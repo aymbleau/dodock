@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
-"POT-Creation-Date: 2026-11-03 18:36+0000\n"
-"PO-Revision-Date: 2026-11-09 04:13\n"
+"POT-Creation-Date: 2026-09-27 09:36+0000\n"
+"PO-Revision-Date: 2026-10-05 04:24\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Croatian\n"
 "MIME-Version: 1.0\n"
@@ -118,8 +118,7 @@ msgstr "'*' je dopušten samo u {0} SQL funkcijama"
 msgid "'In Global Search' is not allowed for field {0} of type {1}"
 msgstr "'U Globalnoj Pretrazi' nije dozvoljeno za polje {0} tipa {1}"
 
-#: frappe/core/doctype/doctype/doctype.py:1436
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1410
 msgid "'In Global Search' not allowed for type {0} in row {1}"
 msgstr "'U Globalnom Pretraživanju' nije dopušteno za tip {0} u retku {1}"
 
@@ -147,8 +146,7 @@ msgstr "'{0}' nije valjani IBAN broj"
 msgid "'{0}' is not a valid URL"
 msgstr "'{0}' nije važeći URL"
 
-#: frappe/core/doctype/doctype/doctype.py:1430
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1404
 msgid "'{0}' not allowed for type {1} in row {2}"
 msgstr "'{0}' nije dopušteno za tip {1} u retku {2}"
 
@@ -157,7 +155,6 @@ msgid "(Mandatory)"
 msgstr "(Obavezno)"
 
 #: frappe/model/rename_doc.py:698
-#, python-brace-format
 msgid "** Failed: {0} to {1}: {2}"
 msgstr "** Neuspješno: {0} do {1}: {2}"
 
@@ -253,7 +250,7 @@ msgstr "Sinkroniziran je 1 događaj Google Kalendara."
 msgid "1 Report"
 msgstr "1 Izvješće"
 
-#: frappe/tests/test_utils.py:977
+#: frappe/tests/test_utils.py:976
 msgid "1 day ago"
 msgstr "prije 1 dan"
 
@@ -262,17 +259,17 @@ msgid "1 hour"
 msgstr "1 sat"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:54
-#: frappe/tests/test_utils.py:975
+#: frappe/tests/test_utils.py:974
 msgid "1 hour ago"
 msgstr "prije 1 sat"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:50
-#: frappe/tests/test_utils.py:973
+#: frappe/tests/test_utils.py:972
 msgid "1 minute ago"
 msgstr "prije 1 minutu"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:68
-#: frappe/tests/test_utils.py:981
+#: frappe/tests/test_utils.py:980
 msgid "1 month ago"
 msgstr "prije 1 mjesec"
 
@@ -306,7 +303,7 @@ msgctxt "User added row to child table"
 msgid "1 row to {0}"
 msgstr "1 red do {0}"
 
-#: frappe/tests/test_utils.py:972
+#: frappe/tests/test_utils.py:971
 msgid "1 second ago"
 msgstr "prije 1 sekundu"
 
@@ -315,32 +312,32 @@ msgid "1 warning found."
 msgstr "1 upozorenje pronađeno."
 
 #: frappe/public/js/frappe/utils/pretty_date.js:64
-#: frappe/tests/test_utils.py:979
+#: frappe/tests/test_utils.py:978
 msgid "1 week ago"
 msgstr "prije 1 tjedan"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:72
-#: frappe/tests/test_utils.py:983
+#: frappe/tests/test_utils.py:982
 msgid "1 year ago"
 msgstr "prije 1 godinu"
 
-#: frappe/tests/test_utils.py:976
+#: frappe/tests/test_utils.py:975
 msgid "2 hours ago"
 msgstr "prije 2 sata"
 
-#: frappe/tests/test_utils.py:982
+#: frappe/tests/test_utils.py:981
 msgid "2 months ago"
 msgstr "prije 2 mjeseca"
 
-#: frappe/tests/test_utils.py:980
+#: frappe/tests/test_utils.py:979
 msgid "2 weeks ago"
 msgstr "prije 2 tjedna"
 
-#: frappe/tests/test_utils.py:984
+#: frappe/tests/test_utils.py:983
 msgid "2 years ago"
 msgstr "prije 2 godine"
 
-#: frappe/tests/test_utils.py:974
+#: frappe/tests/test_utils.py:973
 msgid "3 minutes ago"
 msgstr "prije 3 minute"
 
@@ -356,7 +353,7 @@ msgstr "4 sata"
 msgid "5 Records"
 msgstr "5 Zapisa"
 
-#: frappe/tests/test_utils.py:978
+#: frappe/tests/test_utils.py:977
 msgid "5 days ago"
 msgstr "prije 5 dana"
 
@@ -885,11 +882,7 @@ msgstr ">"
 msgid ">="
 msgstr ">="
 
-#: frappe/core/page/component_explorer/component_explorer.js:367
-msgid "@jane"
-msgstr "@jane"
-
-#: frappe/core/doctype/doctype/doctype.py:1106
+#: frappe/core/doctype/doctype/doctype.py:1079
 msgid "A DocType's name should start with a letter and can only consist of letters, numbers, spaces, underscores and hyphens"
 msgstr "Ime DocType treba započeti slovom i može se sastojati samo od slova, brojeva, razmaka, podvlaka i crtica"
 
@@ -919,8 +912,7 @@ msgstr "Prilagodba za {0} već postoji za ovaj sloj."
 msgid "A field with the name {0} already exists in {1}"
 msgstr "Polje s imenom {0} već postoji u {1}"
 
-#: frappe/core/doctype/file/file.py:394
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:358
 msgid "A file with same name {} already exists"
 msgstr "Datoteka s istim imenom {} već postoji"
 
@@ -1693,11 +1685,7 @@ msgstr "Dodaj Parametre Upita"
 msgid "Add Reply-To header"
 msgstr "Dodaj \"Odgovori na\" zaglavlje"
 
-#: frappe/core/doctype/role/role.js:687
-msgid "Add Report"
-msgstr "Dodaj Izvješće"
-
-#: frappe/core/doctype/user/user.py:985
+#: frappe/core/doctype/user/user.py:870
 msgid "Add Roles"
 msgstr "Dodaj Uloge"
 
@@ -2170,9 +2158,13 @@ msgstr "Administracija"
 msgid "Administrator"
 msgstr "Administrator"
 
-#: frappe/core/doctype/user/user.py:1429
+#: frappe/core/doctype/user/user.py:1297
 msgid "Administrator Logged In"
 msgstr "Administrator je prijavljen"
+
+#: frappe/core/doctype/user/user.py:1291
+msgid "Administrator accessed {0} on {1} via IP Address {2}."
+msgstr "Administrator je pristupio {0} {1} putem IP adrese {2}."
 
 #: frappe/desk/form/document_follow.py:59
 msgid "Administrator can't follow"
@@ -2198,13 +2190,8 @@ msgstr "Napredni Uvjet"
 msgid "Advanced Control"
 msgstr "Napredna Kontrola"
 
-#. Label of the condition (Code) field in DocType 'Automation Flow'
-#: frappe/automation/doctype/automation_flow/automation_flow.json:187
-msgid "Advanced Expression using Python"
-msgstr "Napredno Izražavanje pomoću Pythona"
-
+#: frappe/public/js/frappe/form/controls/link.js:533
 #: frappe/public/js/frappe/form/controls/link.js:535
-#: frappe/public/js/frappe/form/controls/link.js:537
 msgid "Advanced Search"
 msgstr "Napredno Pretraživanje"
 
@@ -2912,16 +2899,11 @@ msgstr "Omogućuje korisniku pregled vrijednosti maskiranog polja u dokumentu."
 msgid "Allows users to enable the mask property for any field of the respective doctype."
 msgstr "Omogućuje korisnicima omogućavanje svojstva maske za bilo koje polje odgovarajućeg tipa dokumenta."
 
-#: frappe/desk/page/setup_wizard/setup_wizard.py:43
-msgid "Almost done"
-msgstr "Skoro gotovo"
-
-#: frappe/core/doctype/user/user.py:1226
+#: frappe/core/doctype/user/user.py:1098
 msgid "Already Registered"
 msgstr "Već registrovan"
 
-#: frappe/public/js/frappe/form/toolbar.js:780
-#, python-brace-format
+#: frappe/public/js/frappe/form/toolbar.js:756
 msgid "Already amended as {0}"
 msgstr "Već izmijenjeno kao {0}"
 
@@ -2981,10 +2963,10 @@ msgstr "Uvijek koristite ovo ime kao ime pošiljaoca"
 #. Label of the amend (Check) field in DocType 'Custom DocPerm'
 #. Label of the amend (Check) field in DocType 'DocPerm'
 #. Label of the amend (Check) field in DocType 'User Document Type'
-#: frappe/core/doctype/custom_docperm/custom_docperm.json:152
-#: frappe/core/doctype/docperm/docperm.json:150
-#: frappe/core/doctype/user_document_type/user_document_type.json:93
-#: frappe/public/js/frappe/form/toolbar.js:776
+#: frappe/core/doctype/custom_docperm/custom_docperm.json
+#: frappe/core/doctype/docperm/docperm.json
+#: frappe/core/doctype/user_document_type/user_document_type.json
+#: frappe/public/js/frappe/form/toolbar.js:752
 msgid "Amend"
 msgstr "Izmijeni"
 
@@ -3109,13 +3091,7 @@ msgstr "Anonimni odgovori"
 msgid "Another transaction is blocking this one. Please try again in a few seconds."
 msgstr "Druga transakcija blokira ovu. Pokušaj ponovo za nekoliko sekundi."
 
-#: frappe/public/js/frappe/widgets/widget_dialog.js:154
-#, python-brace-format
-msgid "Another {0} in this workspace is already labelled {1}. Labels are used to tell widgets apart when the workspace is saved, so the two would overwrite each other. Please pick a different label."
-msgstr "Drugi {0} u ovom radnom prostoru već je nazvan {1} etiketom. Etikete se koriste da bi se widgeti razlikovali prilikom spremanja radnog prostora, pa bi se ova dva prebrisala. Odaberi drugu etiketu."
-
 #: frappe/model/rename_doc.py:371
-#, python-brace-format
 msgid "Another {0} with name {1} exists, select another name"
 msgstr "Drugi {0} s imenom {1} postoji, odaberi drugo ime"
 
@@ -3244,7 +3220,6 @@ msgid "Append To"
 msgstr "E-pošta za"
 
 #: frappe/email/doctype/email_account/email_account.py:176
-#, python-brace-format
 msgid "Append To can be one of {0}"
 msgstr "Dodati u može biti jedan od {0}"
 
@@ -3485,8 +3460,7 @@ msgstr "Jeste li sigurni da želite generisati novi izvještaj?"
 msgid "Are you sure you want to log out?"
 msgstr "Jeste li sigurni da se želite odjaviti?"
 
-#: frappe/public/js/frappe/form/toolbar.js:135
-#, python-brace-format
+#: frappe/public/js/frappe/form/toolbar.js:133
 msgid "Are you sure you want to merge {0} with {1}?"
 msgstr "Jeste li sigurni da želite spojiti {0} sa {1}?"
 
@@ -3880,7 +3854,7 @@ msgstr "Prilog"
 msgid "Attachment Gallery"
 msgstr "Galerija Privitaka"
 
-#: frappe/core/doctype/doctype/doctype.py:1792 frappe/desk/form/load.py:220
+#: frappe/core/doctype/doctype/doctype.py:1766 frappe/desk/form/load.py:218
 msgid "Attachment Gallery filters must target File."
 msgstr "Filtri Galerije Privitaka moraju ciljati Datoteku."
 
@@ -3891,8 +3865,8 @@ msgstr "Filtri Galerije Privitaka moraju ciljati Datoteku."
 msgid "Attachment Limit (MB)"
 msgstr "Ograničenje Priloga (MB)"
 
-#: frappe/core/doctype/file/file.py:473
-#: frappe/public/js/frappe/form/sidebar/attachments.js:40
+#: frappe/core/doctype/file/file.py:427
+#: frappe/public/js/frappe/form/sidebar/attachments.js:36
 msgid "Attachment Limit Reached"
 msgstr "Dostignuto Ograničenje Priloga"
 
@@ -3993,8 +3967,7 @@ msgstr "Autentifikacija"
 msgid "Authentication Apps you can use are:"
 msgstr "Aplikacije za autentifikaciju koje možete koristiti su:"
 
-#: frappe/email/doctype/email_account/email_account.py:442
-#, python-brace-format
+#: frappe/email/doctype/email_account/email_account.py:437
 msgid "Authentication failed while receiving emails from Email Account: {0}."
 msgstr "Autentifikacija nije uspjela prilikom primanja e-pošte sa naloga e-pošte: {0}."
 
@@ -4224,11 +4197,11 @@ msgstr "Automatska Poruka"
 msgid "Automatic"
 msgstr "Automatsko"
 
-#: frappe/email/doctype/email_account/email_account.py:888
+#: frappe/email/doctype/email_account/email_account.py:875
 msgid "Automatic Linking can be activated only for one Email Account."
 msgstr "Automatsko povezivanje se može aktivirati samo za jedan nalog e-pošte."
 
-#: frappe/email/doctype/email_account/email_account.py:882
+#: frappe/email/doctype/email_account/email_account.py:869
 msgid "Automatic Linking can be activated only if Incoming is enabled."
 msgstr "Automatsko povezivanje može se aktivirati samo ako je omogućeno Dolazno."
 
@@ -4796,7 +4769,7 @@ msgstr "Počinje sa"
 msgid "Beta"
 msgstr "Beta"
 
-#: frappe/core/doctype/user/user.py:1450 frappe/utils/password_strength.py:73
+#: frappe/core/doctype/user/user.py:1314 frappe/utils/password_strength.py:73
 msgid "Better add a few more letters or another word"
 msgstr "Bolje dodaj još nekoliko slova ili drugu riječ"
 
@@ -5363,7 +5336,7 @@ msgstr "Može Izraditi"
 msgid "Can not rename as column {0} is already present on DocType."
 msgstr "Ne može se preimenovati jer je kolona {0} već prisutna na DocType."
 
-#: frappe/core/doctype/doctype/doctype.py:1234
+#: frappe/core/doctype/doctype/doctype.py:1208
 msgid "Can only change to/from Autoincrement naming rule when there is no data in the doctype"
 msgstr "Može se promijeniti na/iz pravila imenovanja automatskog povećanja samo kada nema podataka u doctype"
 
@@ -5386,7 +5359,6 @@ msgid "Can't follow since changes are not tracked."
 msgstr "Nije moguće pratiti jer se promjene ne prate."
 
 #: frappe/model/rename_doc.py:358
-#, python-brace-format
 msgid "Can't rename {0} to {1} because {0} doesn't exist."
 msgstr "Nije moguće preimenovati {0} u {1} jer {0} ne postoji."
 
@@ -5502,8 +5474,7 @@ msgstr "Nije Moguće Ukloniti"
 msgid "Cannot Update After Submit"
 msgstr "Nije Moguće Ažurirati Nakon Podnošenja"
 
-#: frappe/core/doctype/file/file.py:818 frappe/utils/file_manager.py:385
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:768 frappe/utils/file_manager.py:385
 msgid "Cannot access file path {0}"
 msgstr "Nije moguće pristupiti putu datoteke {0}"
 
@@ -5549,15 +5520,7 @@ msgstr "Nije moguće promijeniti stanje otkazanog dokumenta <b>({0} State)</b>"
 msgid "Cannot change state of Cancelled Document. Transition row {0}"
 msgstr "Nije moguće promijeniti stanje Otkazanog Dokumenta. Prijelazni red {0}"
 
-#: frappe/core/doctype/user_social_login/user_social_login.py:44
-msgid "Cannot change the provider of this sign-in identifier."
-msgstr "Nije moguće promijeniti pružatelja usluga ovog identifikatora za prijavu."
-
-#: frappe/core/doctype/user_social_login/user_social_login.py:48
-msgid "Cannot change the sign-in identifier for the frappe provider."
-msgstr "Nije moguće promijeniti identifikator za prijavu za frappe poslužitelja."
-
-#: frappe/core/doctype/doctype/doctype.py:1224
+#: frappe/core/doctype/doctype/doctype.py:1198
 msgid "Cannot change to/from autoincrement autoname in Customize Form"
 msgstr "Nije moguće promijeniti u/iz automatskog povećanje automatskog imenovanja u Prilagodi Obrazac"
 
@@ -5583,8 +5546,7 @@ msgstr "Nije moguće izbrisati ikonu na radnoj površini '{0}' jer je ograničen
 msgid "Cannot delete Home and Attachments folders"
 msgstr "Nije moguće izbrisati mape Početna i Prilozi"
 
-#: frappe/model/delete_doc.py:521
-#, python-brace-format
+#: frappe/model/delete_doc.py:496
 msgid "Cannot delete or cancel because {0} {1} is linked with {2} {3} {4}"
 msgstr "Nije moguće izbrisati ili otkazati jer je {0} {1} povezan sa {2} {3} {4}"
 
@@ -5669,22 +5631,11 @@ msgstr "Nije moguće uređivati standardna polja"
 msgid "Cannot enable {0} for a non-submittable doctype"
 msgstr "Nije moguće omogućiti {0} za tip dokumenta koji se ne može podnijeti"
 
-#: frappe/core/doctype/file/utils.py:130
-#, python-brace-format
-msgid "Cannot fetch image from {0}: {1}"
-msgstr "Nije moguće preuzeti sliku s {0}: {1}"
-
-#: frappe/core/doctype/file/file.py:389
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:353
 msgid "Cannot find file {} on disk"
 msgstr "Nije moguće pronaći datoteku {} na disku"
 
-#: frappe/utils/print_format.py:81 frappe/utils/print_format.py:103
-#, python-brace-format
-msgid "Cannot generate PDF for more than {0} documents at a time"
-msgstr "Nije moguće izraditi PDF za više od {0} dokumenata istovremeno"
-
-#: frappe/core/doctype/file/file.py:756
+#: frappe/core/doctype/file/file.py:706
 msgid "Cannot get file contents of a Folder"
 msgstr "Nije moguće dobiti sadržaj mape"
 
@@ -6080,8 +6031,7 @@ msgstr "Podređeni Doctype"
 msgid "Child Item"
 msgstr "Podređena Stavka"
 
-#: frappe/core/doctype/doctype/doctype.py:1731
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1705
 msgid "Child Table {0} for field {1} must be virtual"
 msgstr "Podređena Tablica {0} za polje {1} mora biti virtualna"
 
@@ -6305,10 +6255,9 @@ msgstr "Kliknite na izbornik {0} za uređivanje"
 msgid "Click on {0} to edit"
 msgstr "Kliknite na {0} za uređivanje"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:115
-#: frappe/integrations/doctype/google_contacts/google_contacts.py:39
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:118
+#: frappe/integrations/doctype/google_contacts/google_contacts.py:41
 #: frappe/website/doctype/website_settings/website_settings.py:160
-#, python-brace-format
 msgid "Click on {0} to generate Refresh Token."
 msgstr "Klikni na {0} za generisanje tokena osvježavanja."
 
@@ -6924,12 +6873,8 @@ msgstr "Završeno"
 msgid "Complete By"
 msgstr "Završeno Do"
 
-#. Option for the 'Action' (Select) field in DocType 'Onboarding Step'
-#: frappe/desk/doctype/onboarding_step/onboarding_step.json:67
-msgid "Complete Onboarding"
-msgstr "Završi Introdukciju"
-
-#: frappe/core/doctype/user/user.py:567
+#: frappe/core/doctype/user/user.py:529
+#: frappe/templates/emails/new_user.html:12
 msgid "Complete Registration"
 msgstr "Završi Registraciju"
 
@@ -7372,12 +7317,10 @@ msgid "Contacts"
 msgstr "Kontakti"
 
 #: frappe/utils/change_log.py:387
-#, python-brace-format
 msgid "Contains {0} security fix"
 msgstr "Sadrži {0} sigurnosnu ispravku"
 
 #: frappe/utils/change_log.py:385
-#, python-brace-format
 msgid "Contains {0} security fixes"
 msgstr "Sadrži {0} sigurnosne ispravke"
 
@@ -7539,8 +7482,8 @@ msgid "Copy this board to change its setup"
 msgstr "Kopiraj ovu Oglasnu Tablu da biste promijenili njena podešavanja."
 
 #: frappe/public/js/frappe/form/controls/code.js:32
-#: frappe/public/js/frappe/form/toolbar.js:558
-#: frappe/public/js/frappe/list/list_view.js:3045
+#: frappe/public/js/frappe/form/toolbar.js:556
+#: frappe/public/js/frappe/list/list_view.js:2456
 msgid "Copy to Clipboard"
 msgstr "Kopiraj u Međuspremnik"
 
@@ -7915,13 +7858,8 @@ msgctxt "Description of a list view shortcut"
 msgid "Create a new document"
 msgstr "Stvori novi dokument"
 
-#: frappe/public/js/frappe/views/treeview.js:841
-msgctxt "Description of a tree view shortcut"
-msgid "Create a new document"
-msgstr "Stvori novi dokument"
-
-#: frappe/public/js/frappe/form/controls/link.js:510
-#: frappe/public/js/frappe/form/controls/link.js:512
+#: frappe/public/js/frappe/form/controls/link.js:509
+#: frappe/public/js/frappe/form/controls/link.js:511
 #: frappe/public/js/frappe/form/link_selector.js:146
 #: frappe/public/js/frappe/web_form/web_form_list.js:253
 #, python-brace-format
@@ -8540,9 +8478,9 @@ msgstr "Prilagođavanja za <b>{0}</b> eksportirana u:<br>{1}"
 #. Label of a Sidebar Item
 #: frappe/printing/page/print/print.js:397
 #: frappe/public/js/frappe/form/templates/print_layout.html:39
-#: frappe/public/js/frappe/form/toolbar.js:662
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:199
-#: frappe/website/sidebar/website/website.json:98
+#: frappe/public/js/frappe/form/toolbar.js:650
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:198
+#: frappe/workspace_sidebar/website.json
 msgid "Customize"
 msgstr "Prilagodi"
 
@@ -9168,7 +9106,7 @@ msgid "Default Inbox"
 msgstr "Standard Sanduče Pristigle e-pošte"
 
 #. Label of the default_incoming (Check) field in DocType 'Email Account'
-#: frappe/email/doctype/email_account/email_account.json:255
+#: frappe/email/doctype/email_account/email_account.json
 #: frappe/email/doctype/email_account/email_account.py:316
 msgid "Default Incoming"
 msgstr "Standard Dolazna"
@@ -9193,7 +9131,7 @@ msgid "Default Naming"
 msgstr "Standard Imenovanje"
 
 #. Label of the default_outgoing (Check) field in DocType 'Email Account'
-#: frappe/email/doctype/email_account/email_account.json:362
+#: frappe/email/doctype/email_account/email_account.json
 #: frappe/email/doctype/email_account/email_account.py:324
 msgid "Default Outgoing"
 msgstr "Standard Odlazna"
@@ -9292,21 +9230,7 @@ msgstr "Standard Radni Prostor"
 msgid "Default display currency"
 msgstr "Standard Valuta"
 
-#: frappe/public/js/frappe/form/doctype_settings/registry.js:174
-msgid "Default removed"
-msgstr "Standard je uklonjen"
-
-#: frappe/public/js/frappe/views/communication.js:727
-#, python-brace-format
-msgid "Default template: {0}"
-msgstr "Standard Predložak: {0}"
-
-#: frappe/public/js/frappe/form/doctype_settings/registry.js:161
-msgid "Default updated"
-msgstr "Zadano ažurirano"
-
-#: frappe/core/doctype/doctype/doctype.py:1474
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1448
 msgid "Default value for {0} must be in the list of options."
 msgstr "Standard vrijednost za {0} mora biti na listi opcija."
 
@@ -9375,24 +9299,12 @@ msgstr "Odgođeno"
 #: frappe/core/doctype/user_document_type/user_document_type.json:99
 #: frappe/core/doctype/user_permission/user_permission_list.js:189
 #: frappe/core/page/permission_manager/permission_manager_help.html:46
-#: frappe/public/js/frappe/form/doctype_settings/tabs/email_template.js:59
-#: frappe/public/js/frappe/form/doctype_settings/tabs/naming.js:102
-#: frappe/public/js/frappe/form/doctype_settings/tabs/naming.js:312
-#: frappe/public/js/frappe/form/doctype_settings/tabs/notification.js:80
-#: frappe/public/js/frappe/form/doctype_settings/tabs/user_permissions.js:54
-#: frappe/public/js/frappe/form/doctype_settings/tabs/workflow.js:52
-#: frappe/public/js/frappe/form/footer/form_timeline.js:633
-#: frappe/public/js/frappe/form/grid.js:117
-#: frappe/public/js/frappe/form/grid_row_form.js:72
-#: frappe/public/js/frappe/form/toolbar.js:515
-#: frappe/public/js/frappe/list/list_filter/manage_layouts_dialog.js:70
-#: frappe/public/js/frappe/list/list_view.js:2914
-#: frappe/public/js/frappe/model/model.js:757
-#: frappe/public/js/frappe/ui/components/button.js:34
-#: frappe/public/js/frappe/views/kanban_v2/kanban_page.js:140
-#: frappe/public/js/frappe/views/reports/report_view.js:1886
-#: frappe/public/js/frappe/views/treeview.js:576
-#: frappe/public/js/frappe/views/workspace/workspace.js:762
+#: frappe/public/js/frappe/form/footer/form_timeline.js:628
+#: frappe/public/js/frappe/form/grid.js:92
+#: frappe/public/js/frappe/form/grid_row_form.js:62
+#: frappe/public/js/frappe/form/toolbar.js:513
+#: frappe/public/js/frappe/views/reports/report_view.js:1853
+#: frappe/public/js/frappe/views/treeview.js:347
 #: frappe/public/js/frappe/web_form/web_form_list.js:312
 #: frappe/public/js/print_format_builder/composables/useNodeMenu.js:28
 #: frappe/public/js/print_format_builder/composables/useNodeMenu.js:53
@@ -10145,19 +10057,8 @@ msgstr "Onemogućeno"
 msgid "Disabled Auto Reply"
 msgstr "Automatski Odgovor Onemogućen"
 
-#. Label of the disabled_reason (Small Text) field in DocType 'Automation Flow'
-#: frappe/automation/doctype/automation_flow/automation_flow.json:76
-msgid "Disabled Reason"
-msgstr "Razlog Onemogućavanja"
-
-#: frappe/core/page/component_explorer/component_explorer.js:705
-msgid "Disabled options (a page-size picker)"
-msgstr "Onemogućene opcije (birač veličine stranice)"
-
-#: frappe/desk/page/desktop/desktop.html:56
-#: frappe/desk/page/desktop/desktop_icons.html:46
-#: frappe/public/js/frappe/form/toolbar.js:394
-#: frappe/public/js/frappe/views/communication.js:265
+#: frappe/desk/page/desktop/desktop.html:71
+#: frappe/public/js/frappe/form/toolbar.js:392
 #: frappe/public/js/frappe/views/dashboard/dashboard_view.js:71
 #: frappe/public/js/frappe/views/workspace/workspace.js:1050
 #: frappe/public/js/frappe/web_form/web_form.js:191
@@ -10451,8 +10352,7 @@ msgstr "Dokument Status sljedećih stanja je promijenjen:<br><strong>{0}</strong
 msgid "DocType"
 msgstr "DocType"
 
-#: frappe/core/doctype/doctype/doctype.py:1663
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1636
 msgid "DocType <b>{0}</b> provided for the field <b>{1}</b> must have atleast one Link field"
 msgstr "DocType <b>{0}</b> predviđen za polje <b>{1}</b> mora imati najmanje jedno polje Veze"
 
@@ -10520,11 +10420,11 @@ msgstr "DocType Stanje"
 msgid "DocType View"
 msgstr "DocType Prikaz"
 
-#: frappe/core/doctype/doctype/doctype.py:692
+#: frappe/core/doctype/doctype/doctype.py:673
 msgid "DocType can not be merged"
 msgstr "DocType se ne može spojiti"
 
-#: frappe/core/doctype/doctype/doctype.py:686
+#: frappe/core/doctype/doctype/doctype.py:667
 msgid "DocType can only be renamed by Administrator"
 msgstr "DocType može preimenovati samo Administrator"
 
@@ -10574,7 +10474,7 @@ msgstr "DocType {0} nije pronađen"
 msgid "DocType {} not found"
 msgstr "DocType {} nije pronađen"
 
-#: frappe/core/doctype/doctype/doctype.py:1099
+#: frappe/core/doctype/doctype/doctype.py:1073
 msgid "DocType's name should not start or end with whitespace"
 msgstr "DocType naziv ne smije počinjati niti završavati razmakom"
 
@@ -10629,8 +10529,7 @@ msgstr "DocType"
 msgid "Doctype To Sync"
 msgstr "Doctype za Sinkronizaciju"
 
-#: frappe/core/doctype/doctype/doctype.py:1093
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1067
 msgid "Doctype name is limited to {0} characters ({1})"
 msgstr "Doctype naziv je ograničen na {0} znakova ({1})"
 
@@ -10691,23 +10590,19 @@ msgstr "Povezivanje Dokumenta"
 msgid "Document Links"
 msgstr "Veze Dokumenta"
 
-#: frappe/core/doctype/doctype/doctype.py:1282
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1256
 msgid "Document Links Row #{0}: Could not find field {1} in {2} DocType"
 msgstr "Veze Dokumenta Red #{0}: Nije moguće pronaći polje {1} u {2} DocType"
 
-#: frappe/core/doctype/doctype/doctype.py:1302
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1276
 msgid "Document Links Row #{0}: Invalid doctype or fieldname."
 msgstr "Veze Dokument Red #{0}: Nevažeći doctype ili ime polja."
 
-#: frappe/core/doctype/doctype/doctype.py:1265
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1239
 msgid "Document Links Row #{0}: Parent DocType is mandatory for internal links"
 msgstr "Veze Dokumenta Red #{0}: Nadređeni DocType je obavezan za interne veze"
 
-#: frappe/core/doctype/doctype/doctype.py:1271
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1245
 msgid "Document Links Row #{0}: Table Fieldname is mandatory for internal links"
 msgstr "Veze Dokumenta Red #{0}: Naziv polja tabele je obavezan za interne veze"
 
@@ -10969,17 +10864,11 @@ msgstr "Dokument mogu uređivati samo korisnici sa ulogom"
 msgid "Document not Relinked"
 msgstr "Dokument nije ponovo povezan"
 
-#: frappe/automation_engine/actions/core.py:191
-msgid "Document owner"
-msgstr "Vlasnik dokumenta"
-
-#: frappe/model/rename_doc.py:218 frappe/public/js/frappe/form/toolbar.js:169
-#, python-brace-format
+#: frappe/model/rename_doc.py:218 frappe/public/js/frappe/form/toolbar.js:167
 msgid "Document renamed from {0} to {1}"
 msgstr "Dokument je preimenovan iz {0} u {1}"
 
-#: frappe/public/js/frappe/form/toolbar.js:178
-#, python-brace-format
+#: frappe/public/js/frappe/form/toolbar.js:176
 msgid "Document renaming from {0} to {1} has been queued"
 msgstr "Preimenovanje dokumenta iz {0} u {1} je stavljeno u red čekanja"
 
@@ -11342,14 +11231,8 @@ msgstr "Krajnji Rok"
 msgid "Due Date Based On"
 msgstr "Krajnji Rok na osnovu"
 
-#: frappe/public/js/frappe/form/doctype_settings/tabs/notification.js:77
-#: frappe/public/js/frappe/form/grid_row_form.js:60
-#: frappe/public/js/frappe/form/toolbar.js:447
-#: frappe/public/js/frappe/list/list_filter/manage_layouts_dialog.js:69
-#: frappe/public/js/frappe/views/kanban_v2/kanban_page.js:827
-#: frappe/public/js/frappe/views/kanban_v2/kanban_page.js:1024
-#: frappe/public/js/print_format_builder/composables/useNodeMenu.js:21
-#: frappe/public/js/print_format_builder/composables/useNodeMenu.js:41
+#: frappe/public/js/frappe/form/grid_row_form.js:56
+#: frappe/public/js/frappe/form/toolbar.js:445
 msgid "Duplicate"
 msgstr "Kopiraj"
 
@@ -11523,21 +11406,15 @@ msgstr "Svaki red mapira polje na Pojedinačan (Postavke) doctype kako bi se pri
 #: frappe/core/page/dashboard_view/dashboard_view.js:170
 #: frappe/public/js/desktop_icons.bundle.js:647
 #: frappe/public/js/frappe/form/controls/markdown_editor.js:31
-#: frappe/public/js/frappe/form/doctype_settings/tabs/email_template.js:57
-#: frappe/public/js/frappe/form/doctype_settings/tabs/naming.js:309
-#: frappe/public/js/frappe/form/doctype_settings/tabs/notification.js:78
-#: frappe/public/js/frappe/form/doctype_settings/tabs/workflow.js:50
-#: frappe/public/js/frappe/form/footer/form_timeline.js:675
-#: frappe/public/js/frappe/form/footer/form_timeline.js:683
-#: frappe/public/js/frappe/form/grid.js:124
-#: frappe/public/js/frappe/form/toolbar.js:218
-#: frappe/public/js/frappe/form/toolbar.js:829
-#: frappe/public/js/frappe/list/list_filter/manage_layouts_dialog.js:68
-#: frappe/public/js/frappe/utils/address_and_contact.js:173
-#: frappe/public/js/frappe/views/kanban_v2/kanban_page.js:136
-#: frappe/public/js/frappe/views/reports/query_report.js:1011
-#: frappe/public/js/frappe/views/reports/query_report.js:2042
-#: frappe/public/js/frappe/views/workspace/workspace.js:295
+#: frappe/public/js/frappe/form/footer/form_timeline.js:670
+#: frappe/public/js/frappe/form/footer/form_timeline.js:678
+#: frappe/public/js/frappe/form/grid.js:96
+#: frappe/public/js/frappe/form/templates/address_list.html:13
+#: frappe/public/js/frappe/form/templates/contact_list.html:13
+#: frappe/public/js/frappe/form/toolbar.js:216
+#: frappe/public/js/frappe/form/toolbar.js:805
+#: frappe/public/js/frappe/views/reports/query_report.js:926
+#: frappe/public/js/frappe/views/reports/query_report.js:1946
 #: frappe/public/js/frappe/widgets/base_widget.js:65
 #: frappe/public/js/frappe/widgets/chart_widget.js:317
 #: frappe/public/js/frappe/widgets/number_card_widget.js:365
@@ -11583,7 +11460,7 @@ msgstr "Uredi Prilagođeni Blok"
 msgid "Edit Custom HTML"
 msgstr "Uredite prilagođeni HTML"
 
-#: frappe/public/js/frappe/form/toolbar.js:681
+#: frappe/public/js/frappe/form/toolbar.js:669
 msgid "Edit DocType"
 msgstr "Uredi DocType"
 
@@ -11778,13 +11655,9 @@ msgstr "Izmjene ovdje direktno ažuriraju Zaglavlje dokumenta."
 msgid "Eg. smsgateway.com/api/send_sms.cgi"
 msgstr "Npr. smsgateway.com/api/send_sms.cgi"
 
-#: frappe/rate_limiter.py:171
-msgid "Either key, IP flag, or User flag is required."
-msgstr "Potreban je ili Ključ, IP Zastavica ili Korisnička Zastavica."
-
-#: frappe/desk/form/linked_with.py:575
-msgid "Either the documents to process or a root document is required"
-msgstr "Potrebni su ili dokumenti za obradu ili korijenski dokument"
+#: frappe/rate_limiter.py:152
+msgid "Either key or IP flag is required."
+msgstr "Potreban je ili ključ ili IP zastavica."
 
 #. Label of the element_selector (Data) field in DocType 'Form Tour Step'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json:144
@@ -11834,25 +11707,16 @@ msgstr "Inače"
 #: frappe/core/doctype/user_document_type/user_document_type.json:110
 #: frappe/core/doctype/user_invitation/user_invitation.json:24
 #: frappe/core/page/permission_manager/permission_manager_help.html:56
-#: frappe/desk/doctype/event_notifications/event_notifications.json:21
-#: frappe/desk/doctype/event_participants/event_participants.json:33
-#: frappe/desk/doctype/notification_log/notification_log.json:169
-#: frappe/desk/page/setup_wizard/setup_wizard.js:627
-#: frappe/desktop_icon/email.json:10
-#: frappe/email/doctype/email_group_member/email_group_member.json:31
-#: frappe/email/doctype/email_unsubscribe/email_unsubscribe.json:18
-#: frappe/email/doctype/notification/notification.json:76
-#: frappe/email/doctype/reply_to_address/reply_to_address.json:28
-#: frappe/email/sidebar/email/email.json:113
-#: frappe/email/workspace/email/email.json:14
-#: frappe/printing/page/print/print.js:118
-#: frappe/printing/page/print/print.js:129
-#: frappe/printing/page/print/print.js:745
-#: frappe/public/js/frappe/form/success_action.js:95
-#: frappe/public/js/frappe/form/toolbar.js:407
-#: frappe/public/js/frappe/ui/user_settings_dialog.js:283
-#: frappe/public/js/frappe/ui/user_settings_dialog.js:285
-#: frappe/public/js/frappe/utils/address_and_contact.js:70
+#: frappe/desk/doctype/event_notifications/event_notifications.json
+#: frappe/desk/doctype/event_participants/event_participants.json
+#: frappe/desk/doctype/notification_log/notification_log.json
+#: frappe/desktop_icon/email.json
+#: frappe/email/doctype/email_group_member/email_group_member.json
+#: frappe/email/doctype/email_unsubscribe/email_unsubscribe.json
+#: frappe/email/doctype/notification/notification.json
+#: frappe/email/doctype/reply_to_address/reply_to_address.json
+#: frappe/public/js/frappe/form/success_action.js:85
+#: frappe/public/js/frappe/form/toolbar.js:405
 #: frappe/templates/includes/comments/comments.html:25
 #: frappe/templates/signup.html:13
 #: frappe/website/doctype/personal_data_deletion_request/personal_data_deletion_request.json:20
@@ -11881,7 +11745,7 @@ msgstr "E-pošta"
 msgid "Email Account"
 msgstr "Račun e-pošte"
 
-#: frappe/email/doctype/email_account/email_account.py:445
+#: frappe/email/doctype/email_account/email_account.py:441
 msgid "Email Account Disabled."
 msgstr "Račun e-pošte je onemogućen."
 
@@ -11890,7 +11754,7 @@ msgstr "Račun e-pošte je onemogućen."
 msgid "Email Account Name"
 msgstr "Ime Računa e-pošte"
 
-#: frappe/core/doctype/user/user.py:889
+#: frappe/core/doctype/user/user.py:800
 msgid "Email Account added multiple times"
 msgstr "Račun e-pošte je dodan više puta"
 
@@ -11898,8 +11762,7 @@ msgstr "Račun e-pošte je dodan više puta"
 msgid "Email Account not setup. Please create a new Email Account from Settings > Email Account"
 msgstr "Račun e-pošte nije postavljen. Molimo kreirajte novi račun e-pošte iz Postavke > Račun e-pošte"
 
-#: frappe/email/doctype/email_account/email_account.py:683
-#, python-brace-format
+#: frappe/email/doctype/email_account/email_account.py:679
 msgid "Email Account {0} Disabled"
 msgstr "Račun e-pošte {0} Onemogućen"
 
@@ -12176,7 +12039,7 @@ msgstr "E-pošta"
 msgid "Emails Pulled"
 msgstr "E-pošta Povučena"
 
-#: frappe/email/doctype/email_account/email_account.py:1057
+#: frappe/email/doctype/email_account/email_account.py:1044
 msgid "Emails are already being pulled from this account."
 msgstr "E-pošta se već povlači s ovog računa."
 
@@ -12293,8 +12156,8 @@ msgstr "Omogući Obavještenja e-poštom"
 msgid "Enable Email Notifications for All Users"
 msgstr "Omogući obavijesti e-poštom za sve korisnike"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:103
-#: frappe/integrations/doctype/google_contacts/google_contacts.py:34
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:106
+#: frappe/integrations/doctype/google_contacts/google_contacts.py:36
 #: frappe/website/doctype/website_settings/website_settings.py:128
 msgid "Enable Google API in Google Settings."
 msgstr "Omogući Google API u Google Postavkama."
@@ -12306,7 +12169,7 @@ msgid "Enable Google indexing"
 msgstr "Omogući Google Indeksiranje"
 
 #. Label of the enable_incoming (Check) field in DocType 'Email Account'
-#: frappe/email/doctype/email_account/email_account.json:198
+#: frappe/email/doctype/email_account/email_account.json
 #: frappe/email/doctype/email_account/email_account.py:317
 msgid "Enable Incoming"
 msgstr "Omogući Dolaznu"
@@ -12323,8 +12186,8 @@ msgstr "Omogući Introdukciju"
 
 #. Label of the enable_outgoing (Check) field in DocType 'User Email'
 #. Label of the enable_outgoing (Check) field in DocType 'Email Account'
-#: frappe/core/doctype/user_email/user_email.json:50
-#: frappe/email/doctype/email_account/email_account.json:326
+#: frappe/core/doctype/user_email/user_email.json
+#: frappe/email/doctype/email_account/email_account.json
 #: frappe/email/doctype/email_account/email_account.py:325
 msgid "Enable Outgoing"
 msgstr "Omogući odlazne"
@@ -12511,8 +12374,7 @@ msgstr "Omogućeno"
 msgid "Enabled Scheduler"
 msgstr "Raspoređivač Omogućen"
 
-#: frappe/email/doctype/email_account/email_account.py:1134
-#, python-brace-format
+#: frappe/email/doctype/email_account/email_account.py:1121
 msgid "Enabled email inbox for user {0}"
 msgstr "Omogućeno prijemno sanduče e-pošte za korisnika {0}"
 
@@ -12845,8 +12707,7 @@ msgstr "Pogreška pri parsiranju ugniježđenih filtera: {0}. {1}"
 msgid "Error validating \"Ignore User Permissions\""
 msgstr "Pogreška pri provjeri valjanosti \"Zanemari korisnička dopuštenja\""
 
-#: frappe/email/doctype/email_account/email_account.py:777
-#, python-brace-format
+#: frappe/email/doctype/email_account/email_account.py:773
 msgid "Error while connecting to email account {0}"
 msgstr "Pogreška prilikom povezivanja na račun e-pošte {0}"
 
@@ -13578,7 +13439,7 @@ msgstr "Nije uspjela izrada predloška: {0}"
 msgid "Failed to request login to Frappe Cloud"
 msgstr "Zahtjev za prijavu na Frappe Cloud nije uspio"
 
-#: frappe/email/doctype/email_account/email_account.py:241
+#: frappe/email/doctype/email_account/email_account.py:240
 msgid "Failed to retrieve the list of IMAP folders from the server. Please ensure the mailbox is accessible and the account has permission to list folders."
 msgstr "Nije uspjelo preuzimanje popisa IMAP mapa s servera. Provjerite je li poštanski sandučić dostupan i ima li račun dopuštenje za listanje mapa."
 
@@ -13730,11 +13591,11 @@ msgstr "Preuzimanje najnovijeg statusa..."
 msgid "Field"
 msgstr "Polje"
 
-#: frappe/core/doctype/doctype/doctype.py:440
+#: frappe/core/doctype/doctype/doctype.py:421
 msgid "Field \"route\" is mandatory for Web Views"
 msgstr "Polje \"ruta\" je obavezno za Web Prikaze"
 
-#: frappe/core/doctype/doctype/doctype.py:1611
+#: frappe/core/doctype/doctype/doctype.py:1585
 msgid "Field \"title\" is mandatory if \"Website Search Field\" is set."
 msgstr "Polje \"naslov\" je obavezno ako je postavljeno \"Polje za pretragu web stranice\"."
 
@@ -13752,7 +13613,7 @@ msgstr "Polje <code>{0}</code> nije pronađeno u {1}"
 msgid "Field Description"
 msgstr "Opis polja"
 
-#: frappe/core/doctype/doctype/doctype.py:1148
+#: frappe/core/doctype/doctype/doctype.py:1122
 msgid "Field Missing"
 msgstr "Nedostaje Polje"
 
@@ -13848,8 +13709,7 @@ msgstr "Polje {0} ne postoji na {1}"
 msgid "Field {0} is referring to non-existing doctype {1}."
 msgstr "Polje {0} se odnosi na nepostojeći tip dokumenta {1}."
 
-#: frappe/core/doctype/doctype/doctype.py:1739
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1713
 msgid "Field {0} must be a virtual field to support virtual doctype."
 msgstr "Polje {0} mora biti virtualno polje kako bi podržalo virtualni doctype."
 
@@ -13888,8 +13748,7 @@ msgstr "Ime Polja"
 msgid "Fieldname '{0}' conflicting with a {1} of the name {2} in {3}"
 msgstr "Ime polja '{0}' je u konfliktu sa {1} imena {2} u {3}"
 
-#: frappe/core/doctype/doctype/doctype.py:1147
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1121
 msgid "Fieldname called {0} must exist to enable autonaming"
 msgstr "Ime polja {0} mora postojati da bi se omogućilo automatsko imenovanje"
 
@@ -13922,12 +13781,11 @@ msgstr "Ime polja {0} pojavljuje se više puta"
 msgid "Fieldname {0} cannot have special characters like {1}"
 msgstr "Ime polja {0} ne može imati posebne znakove kao što je {1}"
 
-#: frappe/core/doctype/doctype/doctype.py:2048
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:2014
 msgid "Fieldname {0} conflicting with meta object"
 msgstr "Ime polja {0} je u konfliktu sa meta objektom"
 
-#: frappe/core/doctype/doctype/doctype.py:531
+#: frappe/core/doctype/doctype/doctype.py:512
 #: frappe/public/js/form_builder/utils.js:299
 #, python-brace-format
 msgid "Fieldname {0} is restricted"
@@ -13967,7 +13825,7 @@ msgstr "Polja"
 msgid "Fields Multicheck"
 msgstr "Polja Višestrukog Odabira"
 
-#: frappe/core/doctype/file/file.py:569
+#: frappe/core/doctype/file/file.py:521
 msgid "Fields `file_name` or `file_url` must be set for File"
 msgstr "Polja `file_name` ili `file_url` moraju biti postavljena za datoteku"
 
@@ -14103,8 +13961,7 @@ msgstr "URL datoteke je obavezan prilikom kopiranja postojećeg privitka."
 msgid "File backup is ready"
 msgstr "Sigurnosna Kopija Datoteke je spremna"
 
-#: frappe/core/doctype/file/file.py:821
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:771
 msgid "File name cannot have {0}"
 msgstr "Ime datoteke ne može imati {0}"
 
@@ -14112,7 +13969,7 @@ msgstr "Ime datoteke ne može imati {0}"
 msgid "File not attached"
 msgstr "Datoteka nije priložena"
 
-#: frappe/core/doctype/file/file.py:942 frappe/public/js/frappe/request.js:192
+#: frappe/core/doctype/file/file.py:881 frappe/public/js/frappe/request.js:198
 #: frappe/utils/file_manager.py:221
 #, python-brace-format
 msgid "File size exceeded the maximum allowed size of {0} MB"
@@ -14122,8 +13979,7 @@ msgstr "Veličina datoteke je premašila maksimalnu dozvoljenu veličinu od {0} 
 msgid "File too big"
 msgstr "Datoteka je prevelika"
 
-#: frappe/core/doctype/file/file.py:526
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:480
 msgid "File type of {0} is not allowed"
 msgstr "Tip datoteke {0} nije dozvoljen"
 
@@ -14135,8 +13991,7 @@ msgstr "Otpremanje datoteke"
 msgid "File upload failed."
 msgstr "Prijenos datoteke nije uspio."
 
-#: frappe/core/doctype/file/file.py:512 frappe/core/doctype/file/file.py:586
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:466 frappe/core/doctype/file/file.py:538
 msgid "File {0} does not exist"
 msgstr "Datoteka {0} ne postoji"
 
@@ -14239,8 +14094,7 @@ msgstr "Filtrirani Zapisi"
 msgid "Filtered by \"{0}\""
 msgstr "Filtrirano prema \"{0}\""
 
-#: frappe/public/js/frappe/form/controls/link.js:765
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:763
 msgid "Filtered by: {0}."
 msgstr "Filtrirano po: {0}."
 
@@ -14500,11 +14354,11 @@ msgstr "Plutajući"
 msgid "Fold"
 msgstr "Presavij"
 
-#: frappe/core/doctype/doctype/doctype.py:1535
+#: frappe/core/doctype/doctype/doctype.py:1509
 msgid "Fold can not be at the end of the form"
 msgstr "Presavijanje ne može biti na kraju obrasca"
 
-#: frappe/core/doctype/doctype/doctype.py:1533
+#: frappe/core/doctype/doctype/doctype.py:1507
 msgid "Fold must come before a Section Break"
 msgstr "Presavijanje mora doći prije prekida odjeljka"
 
@@ -14524,8 +14378,7 @@ msgstr "Naziv Mape"
 msgid "Folder name should not include '/' (slash)"
 msgstr "Ime fascikle ne smije uključivati '/' (kosa crta)"
 
-#: frappe/core/doctype/file/file.py:634
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:584
 msgid "Folder {0} is not empty"
 msgstr "Mapa {0} nije prazna"
 
@@ -14534,7 +14387,8 @@ msgstr "Mapa {0} nije prazna"
 msgid "Folio"
 msgstr "Folio"
 
-#: frappe/public/js/frappe/form/toolbar.js:1054
+#: frappe/public/js/frappe/form/templates/form_sidebar.html:150
+#: frappe/public/js/frappe/form/toolbar.js:1018
 msgid "Follow"
 msgstr "Prati"
 
@@ -14803,13 +14657,7 @@ msgstr "Za više adresa, unesi adresu u drugu liniju. npr. test@test.com ⏎ tes
 msgid "For updating, you can update only selective columns."
 msgstr "Za ažuriranje, možete ažurirati samo selektivne kolone."
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:80
-#, python-brace-format
-msgid "For {0}"
-msgstr "Za {0}"
-
-#: frappe/core/doctype/doctype/doctype.py:1884
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1858
 msgid "For {0} at level {1} in {2} in row {3}"
 msgstr "Za {0} na razini {1} u {2} u redu {3}"
 
@@ -15001,7 +14849,7 @@ msgstr "Verzija Frappe Okvira"
 msgid "Frappe Mail"
 msgstr "Frappe Mail"
 
-#: frappe/email/doctype/email_account/email_account.py:654
+#: frappe/email/doctype/email_account/email_account.py:650
 msgid "Frappe Mail OAuth Error"
 msgstr "Frappe Mail OAuth pogreška"
 
@@ -15437,11 +15285,7 @@ msgstr "Globalne Prečice"
 msgid "Global Unsubscribe"
 msgstr "Globalno Otkazivanje Pretplate"
 
-#: frappe/public/js/frappe/form/doctype_settings/tabs/global_search.js:144
-msgid "Global search updated"
-msgstr "Globalna pretraga ažurirana"
-
-#: frappe/public/js/frappe/form/toolbar.js:939
+#: frappe/public/js/frappe/form/toolbar.js:905
 msgid "Go"
 msgstr "Idi"
 
@@ -16777,9 +16621,9 @@ msgstr "Ako je odabrano Primijeni Striktno Korisničko dopuštenje i definirano 
 msgid "If Checked workflow status will not override status in list view"
 msgstr "Ako je odabrano, status radnog toka neće nadjačati status u prikazu liste"
 
-#: frappe/core/doctype/doctype/doctype.py:1896
-#: frappe/core/report/user_doctype_permissions/user_doctype_permissions.py:60
-#: frappe/public/js/frappe/roles_editor.js:112
+#: frappe/core/doctype/doctype/doctype.py:1870
+#: frappe/core/report/user_doctype_permissions/user_doctype_permissions.py:45
+#: frappe/public/js/frappe/roles_editor.js:109
 msgid "If Owner"
 msgstr "Ako je Vlasnik"
 
@@ -16947,7 +16791,7 @@ msgstr "Ako vam ove upute nisu pomogle, dodajte svoje prijedloge o GitHub proble
 msgid "If this email is registered with us, a download link will be sent to it."
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1295
+#: frappe/core/doctype/user/user.py:1166
 msgid "If this email is registered with us, we have sent password reset instructions to it. Please check your inbox."
 msgstr "Ako je ova e-pošta registrirana kod nas, poslali smo joj upute za resetiranje lozinke. Molimo provjerite svoj ulazni sandučić."
 
@@ -17138,11 +16982,11 @@ msgstr "Prikaz Slike"
 msgid "Image Width (px)"
 msgstr "Širina Slike (px)"
 
-#: frappe/core/doctype/doctype/doctype.py:1591
+#: frappe/core/doctype/doctype/doctype.py:1565
 msgid "Image field must be a valid fieldname"
 msgstr "Polje slike mora biti važeće ime polja"
 
-#: frappe/core/doctype/doctype/doctype.py:1593
+#: frappe/core/doctype/doctype/doctype.py:1567
 msgid "Image field must be of type Attach Image"
 msgstr "Polje za sliku mora biti tipa Priloži Sliku"
 
@@ -17435,9 +17279,9 @@ msgstr "U Odgovoru"
 #. Label of the in_standard_filter (Check) field in DocType 'Custom Field'
 #. Label of the in_standard_filter (Check) field in DocType 'Customize Form
 #. Field'
-#: frappe/core/doctype/docfield/docfield.json:182
-#: frappe/custom/doctype/custom_field/custom_field.json:345
-#: frappe/custom/doctype/customize_form_field/customize_form_field.json:152
+#: frappe/core/doctype/docfield/docfield.json
+#: frappe/custom/doctype/custom_field/custom_field.json
+#: frappe/custom/doctype/customize_form_field/customize_form_field.json
 msgid "In Standard Filter"
 msgstr "U Standardnom Filteru"
 
@@ -17856,7 +17700,7 @@ msgstr "Nedovoljne dozvole za brisanje izvještaja"
 msgid "Insufficient Permissions for editing Report"
 msgstr "Nedovoljne Dozvole za uređivanje Izvještaja"
 
-#: frappe/core/doctype/doctype/doctype.py:468
+#: frappe/core/doctype/doctype/doctype.py:449
 msgid "Insufficient attachment limit"
 msgstr "Nedovoljno ograničenje priloga"
 
@@ -18062,13 +17906,12 @@ msgstr "Nevažeći DocType"
 msgid "Invalid Email."
 msgstr "Nevažeća adresa e-pošte."
 
-#: frappe/core/doctype/doctype/doctype.py:1345
-#: frappe/core/doctype/doctype/doctype.py:1354
+#: frappe/core/doctype/doctype/doctype.py:1319
+#: frappe/core/doctype/doctype/doctype.py:1328
 msgid "Invalid Fieldname"
 msgstr "Nevažeći Naziv Polja"
 
-#: frappe/core/doctype/file/file.py:239 frappe/core/doctype/file/file.py:246
-#: frappe/core/doctype/file/file.py:339 frappe/core/doctype/file/file.py:346
+#: frappe/core/doctype/file/file.py:303 frappe/core/doctype/file/file.py:310
 msgid "Invalid File URL"
 msgstr "Nevažeći URL Datoteke"
 
@@ -18086,13 +17929,11 @@ msgstr "Nevažeći Format Filtera za polje {0} tipa {1}. Pokušajte koristiti ik
 msgid "Invalid Filter Value"
 msgstr "Nevažeća Vrijednost Filtera"
 
-#: frappe/core/doctype/doctype/doctype.py:1785
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1758
 msgid "Invalid Filters for field {0}. Filters must be a list of filters, where each filter is a list with four values: doctype, fieldname, operator, and value."
 msgstr "Nevažeći filtri za polje {0}. Filtri moraju biti popis filtara, gdje je svaki filtar popis s četiri vrijednosti: doctype, fieldname, operator i value."
 
-#: frappe/core/doctype/doctype/doctype.py:1775
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1749
 msgid "Invalid Filters for field {0}. Filters must be valid JSON."
 msgstr "Nevažeći filtri za polje {0}. Filtri moraju biti valjani JSON."
 
@@ -18135,8 +17976,8 @@ msgstr "Nevažeća Serija Imenovanja: {}"
 msgid "Invalid Operation"
 msgstr "Nevažeća Operacija"
 
-#: frappe/core/doctype/doctype/doctype.py:1726
-#: frappe/core/doctype/doctype/doctype.py:1734
+#: frappe/core/doctype/doctype/doctype.py:1700
+#: frappe/core/doctype/doctype/doctype.py:1708
 msgid "Invalid Option"
 msgstr "Nevažeća Opcija"
 
@@ -18175,12 +18016,7 @@ msgstr "Nevažeći Zahtjev"
 msgid "Invalid Search Field {0}"
 msgstr "Nevažeće Polje Pretrage {0}"
 
-#: frappe/printing/doctype/print_format_snippet/print_format_snippet.py:44
-#: frappe/printing/doctype/print_format_snippet/print_format_snippet.py:47
-msgid "Invalid Snippet"
-msgstr "Nevažeći isječak"
-
-#: frappe/core/doctype/doctype/doctype.py:1285
+#: frappe/core/doctype/doctype/doctype.py:1259
 msgid "Invalid Table Fieldname"
 msgstr "Nevažeći Naziv Polja Tabele"
 
@@ -18188,18 +18024,10 @@ msgstr "Nevažeći Naziv Polja Tabele"
 msgid "Invalid Transition"
 msgstr "Nevažeća Tranzicija"
 
-#: frappe/utils/typst_emitter.py:952
-msgid "Invalid Typst block"
-msgstr "Nevažeći Typst blok"
-
-#: frappe/printing/doctype/print_format/print_format.py:302
-#: frappe/printing/doctype/print_format/print_format.py:309
-msgid "Invalid Typst markup"
-msgstr "Nevažeći Typst markup"
-
-#: frappe/core/doctype/file/file.py:357
-#: frappe/public/js/frappe/widgets/widget_dialog.js:695
-#: frappe/utils/csvutils.py:261 frappe/utils/csvutils.py:282
+#: frappe/core/doctype/file/file.py:321
+#: frappe/public/js/frappe/file_uploader/FileUploader.vue:551
+#: frappe/public/js/frappe/widgets/widget_dialog.js:602
+#: frappe/utils/csvutils.py:258 frappe/utils/csvutils.py:279
 msgid "Invalid URL"
 msgstr "Nevažeći URL"
 
@@ -18350,8 +18178,7 @@ msgstr "Nevažeći naziv polja {0}"
 msgid "Invalid field type: {0}"
 msgstr "Nevažeći tip polja: {0}"
 
-#: frappe/core/doctype/doctype/doctype.py:1156
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1130
 msgid "Invalid fieldname '{0}' in autoname"
 msgstr "Nevažeći naziv polja '{0}' u automatskom nazivu"
 
@@ -18431,7 +18258,6 @@ msgid "Invalid or expired key"
 msgstr "Nevažeći ili istekli ključ"
 
 #: frappe/website/doctype/website_settings/website_settings.py:138
-#, python-brace-format
 msgid "Invalid redirect regex in row #{}: {}"
 msgstr "Nevažeći regex za preusmjeravanje u redu #{}: {}"
 
@@ -18489,8 +18315,7 @@ msgstr "Nevažeće vrijednosti za polja:"
 msgid "Invalid wkhtmltopdf version"
 msgstr "Nevažeća verzija wkhtmltopdf"
 
-#: frappe/core/doctype/doctype/doctype.py:1649
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1623
 msgid "Invalid {0} condition"
 msgstr "Nevažeći {0} uvjet"
 
@@ -18718,7 +18543,7 @@ msgstr "Je Javno"
 msgid "Is Published Field"
 msgstr "Je Objavljeno Polje"
 
-#: frappe/core/doctype/doctype/doctype.py:1600
+#: frappe/core/doctype/doctype/doctype.py:1574
 msgid "Is Published Field must be a valid fieldname"
 msgstr "Je Objavljeno Polje mora biti važeći naziv polja"
 
@@ -19038,8 +18863,8 @@ msgstr "Poslovi"
 msgid "Join video conference with {0}"
 msgstr "Pridruži se video konferenciji sa {0}"
 
-#: frappe/public/js/frappe/form/toolbar.js:423
-#: frappe/public/js/frappe/form/toolbar.js:928
+#: frappe/public/js/frappe/form/toolbar.js:421
+#: frappe/public/js/frappe/form/toolbar.js:894
 msgid "Jump to field"
 msgstr "Skoči na polje"
 
@@ -19804,21 +19629,8 @@ msgstr "Ostavite prazno kako bi ovaj predložak bio dostupan u svim tiskarskim f
 msgid "Leave blank to repeat always"
 msgstr "Ostavite prazno da se uvijek ponavlja"
 
-#: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:268
-msgid "Leave blank to show every row. Reference the row with"
-msgstr "Ostavite prazno za prikaz svakiog reda. Navedi red s"
-
-#: frappe/core/doctype/role/role.js:311
-#, python-brace-format
-msgid "Leave empty to grant {0} directly."
-msgstr "Ostavite prazno da biste direktno odobrili {0}."
-
-#: frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:678
-msgid "Leave it empty to keep the one it inherits."
-msgstr "Ostavite prazno da zadrži ono što nasljeđuje."
-
-#: frappe/core/doctype/communication/mixins.py:236
-#: frappe/email/doctype/email_account/email_account.py:827
+#: frappe/core/doctype/communication/mixins.py:223
+#: frappe/email/doctype/email_account/email_account.py:823
 msgid "Leave this conversation"
 msgstr "Napusti ovu konverzaciju"
 
@@ -20594,6 +20406,10 @@ msgstr "Postavke Zapisnika"
 msgid "Log in to access this page."
 msgstr "Prijavite se da pristupite ovoj stranici."
 
+#: frappe/templates/emails/login_with_email_link.html:1
+msgid "Log in to {0}"
+msgstr "Prijavite se na {0}"
+
 #: frappe/website/doctype/website_settings/website_settings.py:181
 msgid "Log out"
 msgstr "Odjava"
@@ -21272,8 +21088,7 @@ msgstr "Maksimalni broj automatskih izvještaja putem e-pošte po korisniku"
 msgid "Max signups allowed per hour"
 msgstr "Maksimalan broj dopuštenih prijava po satu"
 
-#: frappe/core/doctype/doctype/doctype.py:1424
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1398
 msgid "Max width for type Currency is 100px in row {0}"
 msgstr "Maksimalna širina za tip Valuta je 100px u redu {0}"
 
@@ -21283,8 +21098,7 @@ msgstr "Maksimalna širina za tip Valuta je 100px u redu {0}"
 msgid "Maximum"
 msgstr "Maksimum"
 
-#: frappe/core/doctype/file/file.py:467
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:421
 msgid "Maximum Attachment Limit of {0} has been reached for {1} {2}."
 msgstr "Maksimalna Granica Priloga {0} je dostignuta za {1} {2}."
 
@@ -21322,7 +21136,6 @@ msgid "Maximum total size a ZIP archive is allowed to expand to when extracted."
 msgstr "Maksimalna ukupna veličina na koju se ZIP arhiva smije proširiti nakon raspakiranja."
 
 #: frappe/model/rename_doc.py:684
-#, python-brace-format
 msgid "Maximum {0} rows allowed"
 msgstr "Maksimalno je dozvoljeno {0} redova"
 
@@ -21395,12 +21208,8 @@ msgstr "Spominjanja"
 msgid "Menu"
 msgstr "Meni"
 
-#: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:106
-msgid "Merge fields"
-msgstr "Spoji polja"
-
-#: frappe/public/js/frappe/form/toolbar.js:274
-#: frappe/public/js/frappe/model/model.js:762
+#: frappe/public/js/frappe/form/toolbar.js:272
+#: frappe/public/js/frappe/model/model.js:725
 msgid "Merge with existing"
 msgstr "Spoji sa postojećim"
 
@@ -21491,8 +21300,7 @@ msgstr "Tip Poruke"
 msgid "Message clipped"
 msgstr "Poruka je isječena"
 
-#: frappe/email/doctype/email_account/email_account.py:446
-#, python-brace-format
+#: frappe/email/doctype/email_account/email_account.py:442
 msgid "Message from server: {0}"
 msgstr "Poruka sa servera: {0}"
 
@@ -21720,7 +21528,7 @@ msgstr "Gospođica"
 msgid "Missing DocType"
 msgstr "Nedostaje DocType"
 
-#: frappe/core/doctype/doctype/doctype.py:1611
+#: frappe/core/doctype/doctype/doctype.py:1585
 msgid "Missing Field"
 msgstr "Nedostaje polje"
 
@@ -21901,8 +21709,7 @@ msgstr "Profil Modula"
 msgid "Module Profile Name"
 msgstr "Naziv Profila Modula"
 
-#: frappe/core/doctype/doctype/doctype.py:907
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:880
 msgid "Module changed to {0}. Files in the previous module were not moved and remain at {1}, remove or relocate them manually."
 msgstr "Modul promijenjen na {0}. Datoteke u prethodnom modulu nisu premještene i ostaju na {1}, uklonite ih ili premjestite ručno."
 
@@ -22079,16 +21886,6 @@ msgstr "Više Članaka o {0}"
 msgid "More content for the bottom of the page."
 msgstr "Više sadržaja na dnu stranice."
 
-#: frappe/public/js/frappe/views/communication.js:157
-#: frappe/public/js/frappe/views/communication.js:473
-msgid "More options"
-msgstr "Više opcija"
-
-#: frappe/public/js/frappe/views/communication.js:236
-msgid "More send options"
-msgstr "Više opcija slanja"
-
-#: frappe/public/js/frappe/list/list_filter/layout_dialog.js:204
 #: frappe/public/js/frappe/ui/sort_selector.js:208
 msgid "Most Used"
 msgstr "Najviše Korišten"
@@ -22241,7 +22038,7 @@ msgid "Mx"
 msgstr "Mx"
 
 #: frappe/templates/includes/web_sidebar.html:41
-#: frappe/website/doctype/web_form/web_form.py:639
+#: frappe/website/doctype/web_form/web_form.py:638
 #: frappe/website/doctype/website_settings/website_settings.py:180
 #: frappe/www/me.html:8 frappe/www/update_password.py:11
 msgid "My Account"
@@ -22587,9 +22384,9 @@ msgid "New Message from Website Contact Page"
 msgstr "Nova Pruka sa Kontaktne Web Stranice"
 
 #. Label of the new_name (Read Only) field in DocType 'Deleted Document'
-#: frappe/core/doctype/deleted_document/deleted_document.json:49
-#: frappe/public/js/frappe/form/toolbar.js:250
-#: frappe/public/js/frappe/model/model.js:770
+#: frappe/core/doctype/deleted_document/deleted_document.json
+#: frappe/public/js/frappe/form/toolbar.js:248
+#: frappe/public/js/frappe/model/model.js:733
 msgid "New Name"
 msgstr "Novo Ime"
 
@@ -22719,11 +22516,11 @@ msgid "New value to be set"
 msgstr "Nova vrijednost koju treba postaviti"
 
 #: frappe/public/js/frappe/form/quick_entry.js:180
-#: frappe/public/js/frappe/form/toolbar.js:46
-#: frappe/public/js/frappe/form/toolbar.js:238
-#: frappe/public/js/frappe/form/toolbar.js:253
-#: frappe/public/js/frappe/form/toolbar.js:612
-#: frappe/public/js/frappe/model/model.js:663
+#: frappe/public/js/frappe/form/toolbar.js:45
+#: frappe/public/js/frappe/form/toolbar.js:236
+#: frappe/public/js/frappe/form/toolbar.js:251
+#: frappe/public/js/frappe/form/toolbar.js:610
+#: frappe/public/js/frappe/model/model.js:632
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:178
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:179
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:228
@@ -22757,12 +22554,10 @@ msgid "New {0}: {1}"
 msgstr "Novi {0}: {1}"
 
 #: frappe/utils/change_log.py:400
-#, python-brace-format
 msgid "New {} releases for the following apps are available"
 msgstr "Dostupna su nova {} izdanja za sljedeće aplikacije"
 
-#: frappe/core/doctype/user/user.py:981
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:866
 msgid "Newly created user {0} has no roles enabled."
 msgstr "Novoizrađeni korisnik {0} nema omogućene uloge."
 
@@ -22816,7 +22611,7 @@ msgstr "Sljedeće Akcije"
 msgid "Next Actions HTML"
 msgstr "HTML Sljedeće Akcije"
 
-#: frappe/public/js/frappe/form/toolbar.js:359
+#: frappe/public/js/frappe/form/toolbar.js:357
 msgid "Next Document"
 msgstr "Sljedeći dokument"
 
@@ -22920,9 +22715,8 @@ msgstr "Sljedeće: {0}"
 #: frappe/integrations/doctype/webhook/webhook.py:135
 #: frappe/printing/doctype/print_format/print_format.json:92
 #: frappe/public/js/form_builder/utils.js:338
-#: frappe/public/js/frappe/form/controls/link.js:610
-#: frappe/public/js/frappe/form/form.js:1170
-#: frappe/public/js/frappe/list/base_list.js:984
+#: frappe/public/js/frappe/form/controls/link.js:608
+#: frappe/public/js/frappe/list/base_list.js:970
 #: frappe/public/js/frappe/list/list_sidebar_group_by.js:170
 #: frappe/public/js/frappe/list/list_view.js:2945
 #: frappe/public/js/frappe/views/reports/query_report.js:49
@@ -23005,12 +22799,7 @@ msgstr "Nema Postavljenih Filtera"
 msgid "No Google Calendar Event to sync."
 msgstr "Nema Događaja Google Kalendara za sinhronizaciju."
 
-#: frappe/public/js/print_format_builder/components/inspector/HtmlBlockRows.vue:3
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:34
-msgid "No HTML content yet."
-msgstr "Još nema HTML sadržaja."
-
-#: frappe/email/doctype/email_account/email_account.py:249
+#: frappe/email/doctype/email_account/email_account.py:248
 msgid "No IMAP folders were found on the server. Please verify the email account settings and ensure the mailbox contains folders."
 msgstr "Na serveru nisu pronađene IMAP mape. Provjerite postavke računa e-pošte i uvjerite se da poštanski sandučić sadrži mape."
 
@@ -23056,7 +22845,7 @@ msgstr "Nije Navedeno Ime za {0}"
 msgid "No New Notifications"
 msgstr "Nema novih obavijesti"
 
-#: frappe/core/doctype/doctype/doctype.py:1876
+#: frappe/core/doctype/doctype/doctype.py:1850
 msgid "No Permissions Specified"
 msgstr "Nema Navedenih Dopuštenja"
 
@@ -23092,7 +22881,7 @@ msgstr "Nema Rezultata"
 msgid "No Role Profiles include this role."
 msgstr "Nijedan profil uloge ne uključuje ovu ulogu."
 
-#: frappe/core/doctype/user/user.py:982
+#: frappe/core/doctype/user/user.py:867
 msgid "No Roles Specified"
 msgstr "Nisu Navedene Uloge"
 
@@ -23211,7 +23000,7 @@ msgstr "Nema kontakata povezanih s dokumentom"
 msgid "No currency fields in {0}"
 msgstr "Nema polja za valutu u {0}"
 
-#: frappe/desk/query_report.py:512
+#: frappe/desk/query_report.py:495
 msgid "No data to export"
 msgstr "Nema podataka za izvoz"
 
@@ -23685,9 +23474,9 @@ msgstr "Normalizovane Kopije"
 msgid "Normalized Query"
 msgstr "Normalizovani Upit"
 
-#: frappe/core/doctype/user/user.py:1221 frappe/utils/oauth.py:323
-#: frappe/website/doctype/web_form/web_form.py:974
-#: frappe/website/doctype/web_form/web_form.py:991
+#: frappe/core/doctype/user/user.py:1093 frappe/utils/oauth.py:320
+#: frappe/website/doctype/web_form/web_form.py:895
+#: frappe/website/doctype/web_form/web_form.py:912
 msgid "Not Allowed"
 msgstr "Nije Dozvoljeno"
 
@@ -23745,8 +23534,7 @@ msgstr "Nemože se Nulirati"
 msgid "Not Permitted"
 msgstr "Nije Dozvoljeno"
 
-#: frappe/desk/query_report.py:890
-#, python-brace-format
+#: frappe/desk/query_report.py:869
 msgid "Not Permitted to read {0}"
 msgstr "Nije Dozvoljeno čitati {0}"
 
@@ -23755,8 +23543,8 @@ msgstr "Nije Dozvoljeno čitati {0}"
 msgid "Not Published"
 msgstr "Nije Objavljeno"
 
-#: frappe/public/js/frappe/form/toolbar.js:320
-#: frappe/public/js/frappe/form/toolbar.js:897
+#: frappe/public/js/frappe/form/toolbar.js:318
+#: frappe/public/js/frappe/form/toolbar.js:873
 #: frappe/public/js/frappe/model/indicator.js:28
 #: frappe/public/js/frappe/views/kanban/kanban_view.js:452
 #: frappe/public/js/frappe/views/reports/report_view.js:181
@@ -23794,7 +23582,7 @@ msgstr "Nije Korišteno"
 msgid "Not a valid Comma Separated Value (CSV File)"
 msgstr "Nije važeća Vrijednost Odvojena Zarezima (CSV datoteka)"
 
-#: frappe/core/doctype/user/user.py:327
+#: frappe/core/doctype/user/user.py:315
 msgid "Not a valid User Image."
 msgstr "Nije važeća Korisnička slika."
 
@@ -23811,7 +23599,11 @@ msgstr "Nije aktivno"
 msgid "Not allowed for {0}: {1}"
 msgstr "Nije dozvoljeno za {0}: {1}"
 
-#: frappe/core/doctype/doctype/doctype.py:358
+#: frappe/email/doctype/notification/notification.py:708
+msgid "Not allowed to attach {0} document, please enable Allow Print For {0} in Print Settings"
+msgstr "Nije dozvoljeno priložiti {0} dokument, omogući Dozvoli Ispis za {0} u Postavkama Ispisa"
+
+#: frappe/core/doctype/doctype/doctype.py:339
 msgid "Not allowed to create custom Virtual DocType."
 msgstr "Nije dozvoljeno kreirati prilagođeni Virtualni DocType."
 
@@ -23843,7 +23635,7 @@ msgstr "Nije uvezeno:"
 msgid "Not in Developer Mode"
 msgstr "Nije u načinu rada za programere"
 
-#: frappe/core/doctype/doctype/doctype.py:353
+#: frappe/core/doctype/doctype/doctype.py:334
 msgid "Not in Developer Mode! Set in site_config.json or make 'Custom' DocType."
 msgstr "Nije u načinu rada za programere! Postavi u site_config.json ili napravi 'Prilagođen' DocType."
 
@@ -24209,7 +24001,7 @@ msgstr "Broj Grupa"
 msgid "Number of Queries"
 msgstr "Broj Upita"
 
-#: frappe/core/doctype/doctype/doctype.py:465
+#: frappe/core/doctype/doctype/doctype.py:446
 #: frappe/public/js/frappe/doctype/index.js:66
 #, python-brace-format
 msgid "Number of attachment fields are more than {}, limit updated to {}."
@@ -24584,7 +24376,7 @@ msgstr "Samo Administrator može koristiti Snimač"
 msgid "Only Allow Edit For"
 msgstr "Dozvoli samo uređivanje za"
 
-#: frappe/desk/query_report.py:561
+#: frappe/desk/query_report.py:544
 msgid "Only CSV and Excel formats are supported for export"
 msgstr "Za izvoz su podržani samo CSV i Excel formati"
 
@@ -24592,7 +24384,7 @@ msgstr "Za izvoz su podržani samo CSV i Excel formati"
 msgid "Only Custom Modules can be renamed."
 msgstr "Samo Prilagođeni Moduli mogu se preimenovati."
 
-#: frappe/core/doctype/doctype/doctype.py:1705
+#: frappe/core/doctype/doctype/doctype.py:1679
 msgid "Only Options allowed for Data field are:"
 msgstr "Jedine dopuštene opcije za polje podataka su:"
 
@@ -24978,8 +24770,7 @@ msgstr "Opcija 2"
 msgid "Option 3"
 msgstr "Opcija 3"
 
-#: frappe/core/doctype/doctype/doctype.py:1723
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1697
 msgid "Option {0} for field {1} is not a child table"
 msgstr "Opcija {0} za polje {1} nije podređena tablica"
 
@@ -25057,7 +24848,7 @@ msgstr "Po želji, postavite broj znamenki u nizu pomoću točke (.) nakon koje 
 msgid "Options"
 msgstr "Opcije"
 
-#: frappe/core/doctype/doctype/doctype.py:1449
+#: frappe/core/doctype/doctype/doctype.py:1422
 msgid "Options 'Dynamic Link' type of field must point to another Link Field with options as 'DocType'"
 msgstr "Opcije Vrsta polja 'Dinamička veza' mora upućivati na drugo polje veze s opcijama kao 'DocType'"
 
@@ -25066,7 +24857,7 @@ msgstr "Opcije Vrsta polja 'Dinamička veza' mora upućivati na drugo polje veze
 msgid "Options Help"
 msgstr "Pomoć Opcija"
 
-#: frappe/core/doctype/doctype/doctype.py:1752
+#: frappe/core/doctype/doctype/doctype.py:1726
 msgid "Options for Rating field can range from 3 to 10"
 msgstr "Opcije Ocjenjivačkog Polja mogu se kretati od 3 do 10"
 
@@ -25074,8 +24865,7 @@ msgstr "Opcije Ocjenjivačkog Polja mogu se kretati od 3 do 10"
 msgid "Options for select. Each option on a new line."
 msgstr "Opcije za odabir. Svaka opcija u novom redu."
 
-#: frappe/core/doctype/doctype/doctype.py:1468
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1442
 msgid "Options for {0} must be set before setting the default value."
 msgstr "Opcije za {0} moraju se postaviti prije postavljanja standard vrijednosti."
 
@@ -25618,12 +25408,12 @@ msgid "Parent Field"
 msgstr "Nadređeno Polje"
 
 #. Label of the nsm_parent_field (Data) field in DocType 'DocType'
-#: frappe/core/doctype/doctype/doctype.json:487
-#: frappe/core/doctype/doctype/doctype.py:998
+#: frappe/core/doctype/doctype/doctype.json
+#: frappe/core/doctype/doctype/doctype.py:972
 msgid "Parent Field (Tree)"
 msgstr "Nadređeno Polje (Stablo)"
 
-#: frappe/core/doctype/doctype/doctype.py:1004
+#: frappe/core/doctype/doctype/doctype.py:978
 msgid "Parent Field must be a valid fieldname"
 msgstr "Nadređeno Polje mora biti važeće ime polja"
 
@@ -25637,7 +25427,7 @@ msgstr "Nadređena Ikona"
 msgid "Parent Label"
 msgstr "Nadređena Oznaka"
 
-#: frappe/core/doctype/doctype/doctype.py:1268
+#: frappe/core/doctype/doctype/doctype.py:1242
 msgid "Parent Missing"
 msgstr "Nedostaje Nadređeni"
 
@@ -25749,7 +25539,7 @@ msgstr "Pasivno"
 msgid "Password"
 msgstr "Lozinka"
 
-#: frappe/core/doctype/user/user.py:545 frappe/core/doctype/user/user.py:1297
+#: frappe/core/doctype/user/user.py:509 frappe/core/doctype/user/user.py:1169
 msgid "Password Reset"
 msgstr "Poništavanje Lozinke"
 
@@ -25792,7 +25582,7 @@ msgstr "Nedostaje Lozinka za Račun e-pošte"
 msgid "Password not found for {0} {1} {2}"
 msgstr "Lozinka nije pronađena za {0} {1} {2}"
 
-#: frappe/core/doctype/user/user.py:1467
+#: frappe/core/doctype/user/user.py:1331
 msgid "Password requirements not met"
 msgstr "Zahtjevi za lozinku nisu ispunjeni"
 
@@ -25800,7 +25590,7 @@ msgstr "Zahtjevi za lozinku nisu ispunjeni"
 msgid "Password size exceeded the maximum allowed size"
 msgstr "Veličina lozinke je premašila maksimalno dozvoljenu veličinu"
 
-#: frappe/core/doctype/user/user.py:1063
+#: frappe/core/doctype/user/user.py:938
 msgid "Password size exceeded the maximum allowed size."
 msgstr "Veličina lozinke je premašila maksimalno dozvoljenu veličinu."
 
@@ -26097,8 +25887,8 @@ msgstr "Dozvola ažurirana."
 msgid "Permissions"
 msgstr "Dozvole"
 
-#: frappe/core/doctype/doctype/doctype.py:1967
-#: frappe/core/doctype/doctype/doctype.py:1977
+#: frappe/core/doctype/doctype/doctype.py:1941
+#: frappe/core/doctype/doctype/doctype.py:1951
 msgid "Permissions Error"
 msgstr "Pogreška Dopuštenja"
 
@@ -26320,12 +26110,7 @@ msgstr "Običan tekst (nizovi se prikazuju kao tekst, nikada kao HTML)"
 msgid "Plant"
 msgstr "Pogon"
 
-#: frappe/public/js/frappe/widgets/onboarding_widget.js:237
-msgid "Play video"
-msgstr "Pusti video"
-
-#: frappe/email/doctype/email_account/email_account.py:651
-#, python-brace-format
+#: frappe/email/doctype/email_account/email_account.py:647
 msgid "Please Authorize OAuth for Email Account {0}"
 msgstr "Ovlasti OAuth za račun e-pošte {0}"
 
@@ -26366,7 +26151,7 @@ msgstr "Dodaj barem jednu seriju imenovanja."
 msgid "Please adjust filters to include some data"
 msgstr "Molimo prilagodite filtere kako biste uključili neke podatke"
 
-#: frappe/core/doctype/user/user.py:1268
+#: frappe/core/doctype/user/user.py:1140
 msgid "Please ask your administrator to verify your sign-up"
 msgstr "Zamoli administratora da potvrdi vašu registraciju"
 
@@ -26401,7 +26186,7 @@ msgstr "Provjeri vrijednosti filtera postavljene za Grafikon Nadzorne Table: {}"
 msgid "Please check the value of \"Fetch From\" set for field {0}"
 msgstr "Provjeri vrijednost \"Preuzmi iz\" postavljenu za polje {0}"
 
-#: frappe/core/doctype/user/user.py:1266
+#: frappe/core/doctype/user/user.py:1138
 msgid "Please check your email for verification"
 msgstr "Provjeri e-poštu za potvrdu"
 
@@ -26728,11 +26513,11 @@ msgstr "Podesite SMS prije nego što ga postavite kao metodu provjere autentičn
 msgid "Please setup a message first"
 msgstr "Postavi Poruku"
 
-#: frappe/core/doctype/user/user.py:507
+#: frappe/core/doctype/user/user.py:474
 msgid "Please setup default outgoing Email Account from Settings > Email Account"
 msgstr "Podesi standard odlazni račun e-pošte iz Podešavanja > Račun e-pošte"
 
-#: frappe/email/doctype/email_account/email_account.py:533
+#: frappe/email/doctype/email_account/email_account.py:530
 msgid "Please setup default outgoing Email Account from Tools > Email Account"
 msgstr "Postavi zadani račun odlazne e-pošte iz Alati > Račun e-pošte"
 
@@ -26931,12 +26716,11 @@ msgstr "Unaprijed popunjeno svim poljima dokumenata. Prilagodite odatle."
 msgid "Precision"
 msgstr "Preciznost"
 
-#: frappe/core/doctype/doctype/doctype.py:1761
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1735
 msgid "Precision ({0}) for {1} cannot be greater than its length ({2})."
 msgstr "Preciznost ({0}) za {1} ne može biti dulja od njegove duljine ({2})."
 
-#: frappe/core/doctype/doctype/doctype.py:1485
+#: frappe/core/doctype/doctype/doctype.py:1459
 msgid "Precision should be between 1 and 6"
 msgstr "Preciznost bi trebala biti između 1 i 6"
 
@@ -27008,7 +26792,7 @@ msgstr "Analitika Pripremljenog Izvješća"
 msgid "Prepared Report User"
 msgstr "Korisnik Pripremljenog Izvještaja"
 
-#: frappe/desk/query_report.py:429
+#: frappe/desk/query_report.py:413
 msgid "Prepared report render failed"
 msgstr "Generisanje Pripremljenog Izvještaja nije uspjelo"
 
@@ -27116,7 +26900,12 @@ msgstr "Pregled: {0}"
 msgid "Previous"
 msgstr "Prethodna"
 
-#: frappe/public/js/frappe/form/toolbar.js:351
+#: frappe/public/js/frappe/ui/slides.js:372
+msgctxt "Go to previous slide"
+msgid "Previous"
+msgstr "Prethodna"
+
+#: frappe/public/js/frappe/form/toolbar.js:349
 msgid "Previous Document"
 msgstr "Prethodni dokument"
 
@@ -27186,7 +26975,7 @@ msgstr "Primarni ključ tipa dokumenta {0} ne može se promijeniti jer postoje p
 #: frappe/public/js/frappe/form/sidebar/form_sidebar.js:97
 #: frappe/public/js/frappe/form/success_action.js:91
 #: frappe/public/js/frappe/form/templates/print_layout.html:46
-#: frappe/public/js/frappe/form/toolbar.js:472
+#: frappe/public/js/frappe/form/toolbar.js:470
 #: frappe/public/js/frappe/list/bulk_operations.js:95
 #: frappe/public/js/frappe/views/reports/query_report.js:2054
 #: frappe/public/js/frappe/views/reports/report_view.js:1607
@@ -27236,14 +27025,11 @@ msgstr "Izrađivač formata za štampanje"
 
 #. Label of the print_format_builder_beta (Check) field in DocType 'Print
 #. Format'
-#. Label of a Sidebar Item
-#: frappe/printing/doctype/print_format/print_format.json:272
-#: frappe/printing/page/print_format_builder_beta/print_format_builder_beta.js:25
-#: frappe/printing/sidebar/printing/printing.json:66
-msgid "Print Format Editor"
-msgstr "Uređivač Formata Ispisa"
+#: frappe/printing/doctype/print_format/print_format.json
+msgid "Print Format Builder Beta"
+msgstr "Izrađivač formata za štampanje Beta"
 
-#: frappe/utils/pdf.py:84
+#: frappe/utils/pdf.py:83
 msgid "Print Format Error"
 msgstr "Pogreška u Ispis Formatu"
 
@@ -27595,7 +27381,7 @@ msgstr "Zaštiti"
 msgid "Protect Attached Files"
 msgstr "Zaštiti Priložene Datoteke"
 
-#: frappe/core/doctype/file/file.py:663
+#: frappe/core/doctype/file/file.py:613
 msgid "Protected File"
 msgstr "Zaštićena Datoteka"
 
@@ -28102,13 +27888,7 @@ msgstr "Sirovi Typst markup"
 msgid "Re-Run in Console"
 msgstr "Ponovo Pokreni u Konzoli"
 
-#. Description of the 'Revalidate on Run' (Check) field in DocType 'Automation
-#. Flow'
-#: frappe/automation/doctype/automation_flow/automation_flow.json:197
-msgid "Re-check filters and condition in the worker before executing."
-msgstr "Ponovo provjeri filtre i uvjete u procesu prije izvršenja."
-
-#: frappe/email/doctype/email_account/email_account.py:833
+#: frappe/email/doctype/email_account/email_account.py:829
 msgid "Re:"
 msgstr "Od:"
 
@@ -28175,7 +27955,8 @@ msgstr "Samo za Čitanje zavisi o"
 msgid "Read Only Depends On (JS)"
 msgstr "Samo za Čitanje zavisi o (JS)"
 
-#: frappe/templates/includes/navbar/navbar_items.html:97
+#: frappe/public/js/frappe/ui/page.html:45
+#: frappe/templates/includes/navbar/navbar_items.html:96
 msgid "Read Only Mode"
 msgstr "Samo za čitanje Način"
 
@@ -28364,18 +28145,7 @@ msgstr "Predloženi Indeks Snimača"
 msgid "Records for following doctypes will be filtered"
 msgstr "Zapisi za sljedeće tipove dokumenata bit će filtrirani"
 
-#: frappe/public/js/frappe/views/treeview.js:351
-msgid "Records you add will appear here."
-msgstr "Zapisi koje dodate prikazat će se ovdje."
-
-#. Label of the depth (Int) field in DocType 'Automation Run'
-#. Label of the depth (Int) field in DocType 'Automation Trigger Queue'
-#: frappe/automation/doctype/automation_run/automation_run.json:83
-#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json:83
-msgid "Recursion Depth"
-msgstr "Dubina Rekurzije"
-
-#: frappe/core/doctype/doctype/doctype.py:1693
+#: frappe/core/doctype/doctype/doctype.py:1667
 msgid "Recursive Fetch From"
 msgstr "Rekurzivno Preuzimanje Iz"
 
@@ -28447,13 +28217,12 @@ msgstr "Preusmjeravanja"
 msgid "Redis cache server not running. Please contact Administrator / Tech support"
 msgstr "Redis server ne radi. Kontaktiraj Administratora/Tehničku podršku"
 
-#: frappe/public/js/frappe/form/toolbar.js:581
-#: frappe/public/js/print_format_builder/PrintFormatBuilder.vue:38
+#: frappe/public/js/frappe/form/toolbar.js:579
 msgid "Redo"
 msgstr "Ponovi"
 
-#: frappe/public/js/frappe/form/form.js:212
-#: frappe/public/js/frappe/form/toolbar.js:589
+#: frappe/public/js/frappe/form/form.js:166
+#: frappe/public/js/frappe/form/toolbar.js:587
 msgid "Redo last action"
 msgstr "Ponovi posljednju radnju"
 
@@ -28740,7 +28509,7 @@ msgstr "Osvježava se"
 msgid "Refreshing..."
 msgstr "Osvježavanje u toku..."
 
-#: frappe/core/doctype/user/user.py:1228
+#: frappe/core/doctype/user/user.py:1100
 msgid "Registered but disabled"
 msgstr "Registrovan, ali onemogućen"
 
@@ -28862,9 +28631,7 @@ msgid "Relinked"
 msgstr "Ponovno povezano"
 
 #: frappe/custom/doctype/customize_form/customize_form.js:129
-#: frappe/public/js/frappe/form/toolbar.js:498
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:486
-#: frappe/public/js/frappe/views/kanban_v2/kanban_page.js:596
+#: frappe/public/js/frappe/form/toolbar.js:496
 msgid "Reload"
 msgstr "Ponovo Učitaj"
 
@@ -28898,7 +28665,7 @@ msgstr "Zapamti Posljednju Odabranu Vrijednost"
 msgid "Remind At"
 msgstr "Podsjeti"
 
-#: frappe/public/js/frappe/form/toolbar.js:530
+#: frappe/public/js/frappe/form/toolbar.js:528
 msgid "Remind Me"
 msgstr "Podsjeti Me"
 
@@ -29042,12 +28809,11 @@ msgid "Removed from global search"
 msgstr "Uklonjeno iz globalne pretrage"
 
 #: frappe/custom/doctype/custom_field/custom_field.js:138
-#: frappe/public/js/frappe/form/toolbar.js:286
-#: frappe/public/js/frappe/form/toolbar.js:290
-#: frappe/public/js/frappe/form/toolbar.js:460
-#: frappe/public/js/frappe/model/model.js:780
-#: frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:555
-#: frappe/public/js/frappe/views/treeview.js:556
+#: frappe/public/js/frappe/form/toolbar.js:284
+#: frappe/public/js/frappe/form/toolbar.js:288
+#: frappe/public/js/frappe/form/toolbar.js:458
+#: frappe/public/js/frappe/model/model.js:743
+#: frappe/public/js/frappe/views/treeview.js:329
 msgid "Rename"
 msgstr "Preimenuj"
 
@@ -29065,7 +28831,7 @@ msgstr "Preimenuj naziv polja"
 msgid "Rename {0}"
 msgstr "Preimenuj {0}"
 
-#: frappe/core/doctype/doctype/doctype.py:741
+#: frappe/core/doctype/doctype/doctype.py:715
 msgid "Renamed files and replaced code in controllers, please check!"
 msgstr "Preimenovane datoteke i zamijenjen kod u kontrolerima, provjerite!"
 
@@ -29078,7 +28844,7 @@ msgstr "Renderer nije dostupan"
 msgid "Reopen"
 msgstr "Ponovo otvori"
 
-#: frappe/public/js/frappe/form/toolbar.js:598
+#: frappe/public/js/frappe/form/toolbar.js:596
 msgid "Repeat"
 msgstr "Ponovi"
 
@@ -29366,7 +29132,7 @@ msgstr "Pregled iIvještaja"
 msgid "Report bug"
 msgstr "Prijavi Grešku"
 
-#: frappe/core/doctype/doctype/doctype.py:1942
+#: frappe/core/doctype/doctype/doctype.py:1916
 msgid "Report cannot be set for Single types"
 msgstr "Izvještaj se ne može postaviti za pojedinačne vrste"
 
@@ -29401,7 +29167,7 @@ msgstr "Granica Izvještaja Dostignuta"
 msgid "Report timed out."
 msgstr "Izvještaj je istekao."
 
-#: frappe/desk/query_report.py:949
+#: frappe/desk/query_report.py:927
 msgid "Report updated successfully"
 msgstr "Izvještaj je uspješno ažuriran"
 
@@ -30139,8 +29905,7 @@ msgstr "Profili uloga koji uključuju ovu ulogu."
 msgid "Role and Level"
 msgstr "Uloga i Razina"
 
-#: frappe/core/doctype/user/user.py:456
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:423
 msgid "Role has been set as per the user type {0}"
 msgstr "Uloga je postavljena prema tipu korisnika {0}"
 
@@ -30298,9 +30063,8 @@ msgstr "Red"
 msgid "Row #"
 msgstr "Red #"
 
-#: frappe/core/doctype/doctype/doctype.py:1965
-#: frappe/core/doctype/doctype/doctype.py:1975
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1938
+#: frappe/core/doctype/doctype/doctype.py:1948
 msgid "Row # {0}: Non administrator user can not set the role {1} to the custom doctype"
 msgstr "Red # {0}: korisnik koji nije administrator ne može postaviti ulogu {1} na prilagođeni tip dokumenta"
 
@@ -30314,18 +30078,7 @@ msgstr "Red #{0}"
 msgid "Row #{0}:"
 msgstr "Red #{0}:"
 
-#: frappe/desk/doctype/dock/dock.py:244
-#, python-brace-format
-msgid "Row #{0}: a dock entry opens a Sidebar, a Workspace or a web address, not a {1}."
-msgstr "Red #{0}: unos u dock otvara bočnu traku, radni prostor ili web adresu, a ne {1}."
-
-#: frappe/desk/doctype/dock/dock.py:266
-#, python-brace-format
-msgid "Row #{0}: an entry on this dock needs an icon and a title of its own."
-msgstr "Red #{0}: unos na ovaj dock treba imati vlastitu ikonu i naslov."
-
-#: frappe/core/doctype/doctype/doctype.py:526
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:507
 msgid "Row #{}: Fieldname is required"
 msgstr "Red #{}: Naziv polja je obavezan"
 
@@ -30632,10 +30385,6 @@ msgstr "SMS je uspješno poslan"
 msgid "SMS was not sent. Please contact Administrator."
 msgstr "SMS nije poslan. Kontaktiraj Administratora."
 
-#: frappe/email/doctype/email_account/email_account_list.js:180
-msgid "SMTP AUTH is turned off for this mailbox. Ask your Microsoft 365 admin to turn on Authenticated SMTP for it."
-msgstr "SMTP autentifikacija je isključena za ovaj poštanski sandučić. Zamolite administratora sustava Microsoft 365 da uključi autentificirani SMTP za njega."
-
 #: frappe/email/doctype/email_account/email_account.py:284
 msgid "SMTP Server is required"
 msgstr "SMTP Server je obavezan"
@@ -30897,14 +30646,10 @@ msgid "Save your changes before importing."
 msgstr "Spremite promjene prije uvoza."
 
 #: frappe/model/rename_doc.py:95
-#: frappe/printing/page/print_format_builder/print_format_builder.js:805
-#: frappe/public/js/frappe/form/toolbar.js:319
-#: frappe/public/js/frappe/ui/user_settings_dialog.js:97
-#: frappe/public/js/frappe/ui/user_settings_dialog.js:814
-#: frappe/public/js/frappe/views/kanban/kanban_board.bundle.js:1656
-#: frappe/public/js/frappe/views/workspace/workspace.js:1526
-#: frappe/public/js/print_format_builder/components/VersionHistory.vue:63
-#: frappe/public/js/print_format_builder/components/VersionHistory.vue:70
+#: frappe/printing/page/print_format_builder/print_format_builder.js:860
+#: frappe/public/js/frappe/form/toolbar.js:317
+#: frappe/public/js/frappe/views/kanban/kanban_board.bundle.js:952
+#: frappe/public/js/frappe/views/workspace/workspace.js:770
 msgid "Saved"
 msgstr "Spremljeno"
 
@@ -31231,12 +30976,7 @@ msgstr "Rezultati Pretrage"
 msgid "Search by filename or extension"
 msgstr "Pretraga po imenu datoteke ili ekstenziji"
 
-#: frappe/public/js/frappe/list/list_filter/layout_field_selector.js:261
-msgid "Search by label or field name"
-msgstr "Pretraži po oznaci ili nazivu polja"
-
-#: frappe/core/doctype/doctype/doctype.py:1552
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1526
 msgid "Search field {0} is not valid"
 msgstr "Polje za pretragu {0} nije važeće"
 
@@ -31301,7 +31041,7 @@ msgstr "Rezultati pretrage za"
 msgid "Search the docs (Press / to focus)"
 msgstr "Pretraži dokumente (Pritisni / za fokusiranje)"
 
-#: frappe/public/js/vue-components/Autocomplete.vue:40
+#: frappe/templates/includes/search_box.html:2
 #: frappe/templates/includes/search_template.html:23
 msgid "Search..."
 msgstr "Traži..."
@@ -31381,19 +31121,11 @@ msgstr "Pozadina sekcije, unutarnji razmak, zaobljenje ili prilagođeni CSS"
 msgid "Section must have at least one column"
 msgstr "Sekcija mora imati najmanje jednu kolonu"
 
-#: frappe/public/js/print_format_builder/composables/useSnippets.js:143
-msgid "Section saved as snippet"
-msgstr "Odjeljak spremljen kao isječak"
-
-#: frappe/public/js/print_format_builder/components/editor/PrintFormat.vue:70
-msgid "Sections hold the columns and fields of your document."
-msgstr "Odjeljci sadrže stupce i polja vašeg dokumenta."
-
-#: frappe/core/doctype/user/user.py:1627
+#: frappe/core/doctype/user/user.py:1490
 msgid "Security Alert: Your account is being impersonated"
 msgstr "Sigurnosno upozorenje: Netko personificira vaš račun"
 
-#: frappe/core/doctype/user/user.py:429
+#: frappe/core/doctype/user/user.py:396
 msgid "Security Alert: Your password has been changed."
 msgstr "Sigurnosno upozorenje: Vaša je lozinka promijenjena."
 
@@ -31579,7 +31311,7 @@ msgstr "Odaberi Tipove Dokumenata da postavite koje se korisničke dozvole koris
 
 #: frappe/public/js/form_builder/components/controls/FetchFromControl.vue:33
 #: frappe/public/js/frappe/doctype/index.js:207
-#: frappe/public/js/frappe/form/toolbar.js:933
+#: frappe/public/js/frappe/form/toolbar.js:899
 msgid "Select Field"
 msgstr "Odaberi Polje"
 
@@ -31722,15 +31454,11 @@ msgstr "Odaberi polje da biste uredili njegova svojstva."
 msgid "Select a group {0} first."
 msgstr "Odaberi grupu {0}."
 
-#: frappe/public/js/print_format_builder/components/inspector/LinkedFieldRows.vue:6
-msgid "Select a link field"
-msgstr "Odaberi polje za vezu"
-
-#: frappe/core/doctype/doctype/doctype.py:2083
+#: frappe/core/doctype/doctype/doctype.py:2049
 msgid "Select a valid Sender Field for creating documents from Email"
 msgstr "Odaberi važeće Polje Pošiljatelja za Izradu dokumenata iz e-pošte"
 
-#: frappe/core/doctype/doctype/doctype.py:2067
+#: frappe/core/doctype/doctype/doctype.py:2033
 msgid "Select a valid Subject field for creating documents from Email"
 msgstr "Odaberi važeće Polje Predmeta za Izradu dokumenata iz e-pošte"
 
@@ -32084,7 +31812,7 @@ msgstr "E-pošta Pošiljatelja"
 msgid "Sender Email Field"
 msgstr "Polje e-pošte Pošiljatelja"
 
-#: frappe/core/doctype/doctype/doctype.py:2086
+#: frappe/core/doctype/doctype/doctype.py:2052
 msgid "Sender Field should have Email in options"
 msgstr "Polje Pošiljatelja treba da ima opciju E-pošta"
 
@@ -32202,15 +31930,7 @@ msgstr "Serija Imenovanja već postoji"
 msgid "Series counter for {} updated to {} successfully"
 msgstr "Brojač Serija Imenovanja za {} uspješno je ažuriran na {}"
 
-#: frappe/public/js/frappe/form/doctype_settings/tabs/naming.js:229
-msgid "Series removed"
-msgstr "Serija Imenovanja uklonjena"
-
-#: frappe/public/js/frappe/form/doctype_settings/tabs/naming.js:208
-msgid "Series updated"
-msgstr "Serija Imenovanja ažurirana"
-
-#: frappe/core/doctype/doctype/doctype.py:1180
+#: frappe/core/doctype/doctype/doctype.py:1154
 #: frappe/core/doctype/document_naming_settings/document_naming_settings.py:170
 #, python-brace-format
 msgid "Series {0} already used in {1}"
@@ -32993,7 +32713,7 @@ msgstr "Prikaži Birač Jezika"
 msgid "Show Line Breaks after Sections"
 msgstr "Prikaži Prijelome Reda nakon Sekcije"
 
-#: frappe/public/js/frappe/form/toolbar.js:435
+#: frappe/public/js/frappe/form/toolbar.js:433
 msgid "Show Links"
 msgstr "Prikaži Veze"
 
@@ -33488,7 +33208,7 @@ msgstr "Prijavi se"
 msgid "Sign Up and Confirmation"
 msgstr "Prijava i Potvrda"
 
-#: frappe/core/doctype/user/user.py:1221
+#: frappe/core/doctype/user/user.py:1093
 msgid "Sign Up is disabled"
 msgstr "Prijava je onemogućena"
 
@@ -33966,8 +33686,7 @@ msgstr "Opcije Sortiranja"
 msgid "Sort Order"
 msgstr "Redoslijed Sortiranja"
 
-#: frappe/core/doctype/doctype/doctype.py:1635
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1609
 msgid "Sort field {0} must be a valid fieldname"
 msgstr "Polje sortiranja {0} mora biti važeći naziv polja"
 
@@ -34762,7 +34481,7 @@ msgstr "Predmet"
 msgid "Subject Field"
 msgstr "Polje Predmeta"
 
-#: frappe/core/doctype/doctype/doctype.py:2076
+#: frappe/core/doctype/doctype/doctype.py:2042
 msgid "Subject Field type should be Data, Text, Long Text, Small Text, Text Editor"
 msgstr "Tip Polja Predmeta treba da bude Podaci, Tekst, Dugi Tekst, Mali Tekst, Uređivač Teksta"
 
@@ -34983,7 +34702,6 @@ msgid "Successful Transactions"
 msgstr "Uspješne Transakcije"
 
 #: frappe/model/rename_doc.py:693
-#, python-brace-format
 msgid "Successful: {0} to {1}"
 msgstr "Uspješno: {0} do {1}"
 
@@ -35016,7 +34734,7 @@ msgstr "Uspješno umetnuto {0} i ažurirano {1} od {2} zapisa."
 msgid "Successfully reset onboarding status for all users."
 msgstr "Uspješno poništen status introdukcije za sve korisnike."
 
-#: frappe/core/doctype/user/user.py:1646
+#: frappe/core/doctype/user/user.py:1509
 msgid "Successfully signed out"
 msgstr "Odjavljen/a"
 
@@ -35048,8 +34766,7 @@ msgstr "Predloženi Stupci"
 msgid "Suggested Indexes"
 msgstr "Predloženi Indeksi"
 
-#: frappe/core/doctype/user/user.py:873
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:784
 msgid "Suggested Username: {0}"
 msgstr "Predloženo Korisničko Ime: {0}"
 
@@ -35590,7 +35307,7 @@ msgstr "Polje Tabele"
 msgid "Table Fieldname"
 msgstr "Naziv Polja Tabele"
 
-#: frappe/core/doctype/doctype/doctype.py:1274
+#: frappe/core/doctype/doctype/doctype.py:1248
 msgid "Table Fieldname Missing"
 msgstr "Nedostaje Naziv Polja Tabele"
 
@@ -35798,7 +35515,7 @@ msgstr "Predložak nije pronađen"
 msgid "Templates"
 msgstr "Prodlošci"
 
-#: frappe/core/doctype/user/user.py:1234
+#: frappe/core/doctype/user/user.py:1106
 msgid "Temporarily Disabled"
 msgstr "Privremeno Onemogućeno"
 
@@ -35949,18 +35666,11 @@ msgstr "ID klijenta dobijen sa Google Cloud Console pod <a href=\"https://consol
 msgid "The Condition '{0}' is invalid"
 msgstr "Uvjet '{0}' je nevažeći"
 
-#. Description of the 'Applies to DocType' (Link) field in DocType 'DocType
-#. Settings Map'
-#: frappe/core/doctype/doctype_settings_map/doctype_settings_map.json:17
-msgid "The DocType these settings apply to."
-msgstr "DocType na koji se ove postavke primjenjuju."
-
-#: frappe/core/doctype/file/file.py:1003
+#: frappe/core/doctype/file/file.py:942
 msgid "The File URL does not belong to this File record"
 msgstr "URL datoteke ne pripada ovom zapisu datoteke"
 
-#: frappe/core/doctype/file/file.py:239 frappe/core/doctype/file/file.py:246
-#: frappe/core/doctype/file/file.py:339 frappe/core/doctype/file/file.py:345
+#: frappe/core/doctype/file/file.py:303 frappe/core/doctype/file/file.py:309
 msgid "The File URL you've entered is incorrect"
 msgstr "URL Datoteke koji ste unijeli nije tačan"
 
@@ -36115,8 +35825,7 @@ msgstr "Prikazani broj je procijenjen. Klikni ovdje da vidite tačan broj."
 msgid "The country's ISO 3166 ALPHA-2 code."
 msgstr "ISO 3166 ALPHA-2 kod zemlje."
 
-#: frappe/core/doctype/doctype/doctype.py:1460
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1434
 msgid "The default value for the Check field {0} must be either '0' or '1'"
 msgstr "Zadana vrijednost za polje za provjeru {0} mora biti '0' ili '1'"
 
@@ -36183,8 +35892,7 @@ msgstr "Sljedeći Dani Dodjele su ponovljeni: {0}"
 msgid "The following Header Script will add the current date to an element in 'Header HTML' with class 'header-content'"
 msgstr "Sljedeća Skripta Zaglavlja će dodati trenutni datum elementu u 'HTML-u zaglavlja' s klasom 'header-content'"
 
-#: frappe/email/doctype/email_account/email_account.py:273
-#, python-brace-format
+#: frappe/email/doctype/email_account/email_account.py:272
 msgid "The following configured IMAP folder(s) were not found or are not accessible on the server:<br><ul>{0}</ul>Please verify the folder names exactly as they appear on the server and ensure the account has access to them."
 msgstr "Sljedeće konfigurirane IMAP mape nisu pronađene ili nisu dostupne na serveru:<br><ul>{0}</ul>Provjeri nazive mapa točno onako kako se pojavljuju na serveru i osiguraj da im račun ima pristup."
 
@@ -36323,11 +36031,11 @@ msgstr "Izvješće koje ste zatražili je generirano.<br><br>Kliknite ovdje za p
 msgid "The request could not be completed. Check your connection and try again."
 msgstr "Zahtjev nije moguće dovršiti. Provjerite vezu i pokušajte ponovno."
 
-#: frappe/core/doctype/user/user.py:1192
+#: frappe/core/doctype/user/user.py:1064
 msgid "The reset password link has been expired"
 msgstr "Veza za poništavanje lozinke je istekla"
 
-#: frappe/core/doctype/user/user.py:1194
+#: frappe/core/doctype/user/user.py:1066
 msgid "The reset password link has either been used before or is invalid"
 msgstr "Veza za poništavanje lozinke je ili ranije korištena ili je nevažeća"
 
@@ -36496,7 +36204,7 @@ msgstr "U redu čekanja već postoji {0} s istim filterima:"
 msgid "There can be only 9 Page Break fields in a Web Form"
 msgstr "U web obrascu može postojati samo 9 polja prijeloma stranice"
 
-#: frappe/core/doctype/doctype/doctype.py:1528
+#: frappe/core/doctype/doctype/doctype.py:1502
 msgid "There can be only one Fold in a form"
 msgstr "U obrascu može postojati samo jedan preklop"
 
@@ -36523,13 +36231,7 @@ msgstr "Ne postoji zadatak pod nazivom \"{}\""
 msgid "There is nothing else you need to do."
 msgstr "Ne trebaš ništa drugo učiniti."
 
-#: frappe/desk/doctype/dock/dock.py:410
-#, python-brace-format
-msgid "There is nothing to export for {0}. Put some entries on its dock first."
-msgstr "Nema ništa za izvoz za {0}. Prvo stavi neke unose na njegov dock."
-
-#: frappe/core/doctype/file/file.py:815 frappe/utils/file_manager.py:381
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:765 frappe/utils/file_manager.py:381
 msgid "There is some problem with the file url: {0}"
 msgstr "Postoji neki problem sa urlom datoteke: {0}"
 
@@ -36624,7 +36326,7 @@ msgstr "Ova Oglasna Tabla će biti privatna"
 msgid "This Month"
 msgstr "Ovaj Mjesec"
 
-#: frappe/core/doctype/file/file.py:534
+#: frappe/core/doctype/file/file.py:486
 msgid "This PDF cannot be uploaded as it contains unsafe content."
 msgstr "Ovaj PDF se ne može prenijeti jer sadrži nesiguran sadržaj."
 
@@ -36661,25 +36363,8 @@ msgstr "Ova radnja je nepovratna. Da li želite da nastavite?"
 msgid "This action is only allowed for {}"
 msgstr "Ova radnja je dozvoljena samo za {}"
 
-#: frappe/automation_engine/api.py:157
-msgid "This action requires a Document Type"
-msgstr "Ova radnja zahtijeva Tip Dokumenta"
-
-#: frappe/public/js/frappe/ui/sidebar/dock_manager.js:91
-msgid "This app has nothing to arrange"
-msgstr "Ova aplikacija nema šta da organizuje"
-
-#: frappe/desk/page/setup_wizard/setup_wizard.js:448
-msgid "This can take a minute. Please keep this page open."
-msgstr "Ovo može potrajati minutu. Ostavite ovu stranicu otvorenu."
-
-#: frappe/public/js/print_format_builder/stores/index.js:412
-#, python-brace-format
-msgid "This can't be saved with a Typst block: {0}"
-msgstr "Ovo se ne može spremiti s Typst blokom: {0}"
-
-#: frappe/public/js/frappe/form/toolbar.js:132
-#: frappe/public/js/frappe/model/model.js:763
+#: frappe/public/js/frappe/form/toolbar.js:130
+#: frappe/public/js/frappe/model/model.js:726
 msgid "This cannot be undone"
 msgstr "Ovo se ne može poništiti"
 
@@ -36706,7 +36391,7 @@ msgstr "Ovaj grafikon će biti dostupan svim korisnicima ako je ovo postavljeno"
 msgid "This doctype has no orphan fields to trim"
 msgstr "Ovaj tip dokumenta nema polja siroče za skraćivanje"
 
-#: frappe/core/doctype/doctype/doctype.py:1126
+#: frappe/core/doctype/doctype/doctype.py:1099
 msgid "This doctype has pending migrations, run 'bench migrate' before modifying the doctype to avoid losing changes."
 msgstr "Ovaj tip dokumenta ima migracije na čekanju, pokrenite 'bench migrate' prije izmjene tipa dokumenta kako biste izbjegli gubitak promjena."
 
@@ -36760,7 +36445,7 @@ msgstr "Ovo vraća dock raspored svake osobe na ovoj stranici za {0} i samu stra
 msgid "This email is autogenerated"
 msgstr "Ova poruka e-pošte je automatski generisana"
 
-#: frappe/printing/doctype/network_printer_settings/network_printer_settings.py:32
+#: frappe/printing/doctype/network_printer_settings/network_printer_settings.py:31
 msgid "This feature can not be used as dependencies are missing.\n"
 "\t\t\t\tPlease contact your system manager to enable this by installing pycups!"
 msgstr "Ova funkcija se ne može koristiti jer nedostaju zavisnosti.\n"
@@ -36786,7 +36471,7 @@ msgstr "Ovo polje će se pojaviti samo ako ovdje definirani naziv polja ima vrij
 "eval:doc.myfield=='Moja vrijednost'\n"
 "eval:doc.age&gt;18"
 
-#: frappe/core/doctype/file/file.py:662
+#: frappe/core/doctype/file/file.py:612
 msgid "This file is attached to a protected document and cannot be deleted."
 msgstr "Ova je datoteka priložena zaštićenom dokumentu i ne može se izbrisati."
 
@@ -36979,44 +36664,7 @@ msgstr "Ovaj izvještaj je generisan {0}."
 msgid "This request has not yet been approved by the user."
 msgstr "Ovaj zahtjev korisnik još nije odobrio."
 
-#: frappe/printing/doctype/print_format/print_format.js:81
-msgid "This restores the classic layout backup and discards the converted layout. Continue?"
-msgstr "Ovo vraća sigurnosnu kopiju klasičnog izgleda i odbacuje pretvoreni izgled. Nastaviti?"
-
-#: frappe/core/doctype/role/role.js:714
-msgid "This role does not have access to any pages."
-msgstr "Ova uloga nema pristup nikakvim stranicama."
-
-#: frappe/core/doctype/role/role.js:684
-msgid "This role does not have access to any reports."
-msgstr "Ova uloga nema pristup nikakvim izvješćima."
-
-#: frappe/core/doctype/role/role.js:745
-msgid "This role does not have access to any workspaces."
-msgstr "Ova uloga nema pristup nikakvim radnim prostorima."
-
-#. Description of the 'Added' (Check) field in DocType 'Dock Item'
-#: frappe/desk/doctype/dock_item/dock_item.json:59
-msgid "This row *is* the entry, rather than an opinion about one a lower layer holds. Stored rather than inferred from the row carrying a body: under partial opinions a reference may carry an icon and no title, so body-presence stops telling the two apart -- and a reference to a row the app has since deleted would resurrect as a label-less button."
-msgstr "Ovaj redak *je* unos, a ne mišljenje o onome koje sadrži niži sloj. Pohranjen je, a ne izveden iz retka koji sadrži tijelo: pod djelomičnim mišljenjima referenca može sadržavati ikonu, a ne i naslov, tako da prisutnost tijela prestaje razlikovati to dvoje -- a referenca na redak koji je aplikacija od tada izbrisala uskrsnula bi se kao gumb bez oznake."
-
-#: frappe/core/doctype/data_import/importer.py:1568
-msgid "This row has fewer cells than the header — check for missing commas or columns"
-msgstr "Ovaj red ima manje ćelija od zaglavlja - provjerite nedostaju li zarezi ili stupci"
-
-#: frappe/core/doctype/data_import/importer.py:1570
-msgid "This row has more cells than the header — check for extra commas or columns"
-msgstr "Ovaj red ima više ćelija od zaglavlja - provjerite ima li dodatnih zareza ili stupaca"
-
-#: frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:170
-msgid "This sidebar is customized on this site, and that arrangement is applied on top of what you save here."
-msgstr "Ova bočna traka prilagođena je na ovoj stranici, a ta se prilagodba primjenjuje na ono što ovdje spremite."
-
-#: frappe/desk/page/workspace_restore/workspace_restore.js:58
-msgid "This site is in developer mode, so edits to standard workspaces belong to the app's JSON and there is nothing to restore."
-msgstr "Ova stranica je u razvojnom načinu, pa izmjene standardnih radnih prostora pripadaju JSON datoteci aplikacije i nema što vratiti."
-
-#: frappe/templates/includes/navbar/navbar_items.html:95
+#: frappe/templates/includes/navbar/navbar_items.html:94
 msgid "This site is in read only mode, full functionality will be restored soon."
 msgstr "Ova stranica je u načinu samo za čitanje, puna funkcionalnost će uskoro biti vraćena."
 
@@ -37091,19 +36739,7 @@ msgstr "Ovo će poništiti ovu introdukciju i prikazati ga svim korisnicima. Jes
 msgid "This will terminate the job immediately and might be dangerous, are you sure?"
 msgstr "Ovo će odmah prekinuti posao i može biti opasno, jeste li sigurni?"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:461
-msgid "This workspace is hidden from other users. You can see it because you're a Workspace Manager."
-msgstr "Ovaj radni prostor je skriven od drugih korisnika. Možete ga vidjeti jer ste Upravitelj Radnog Prostora."
-
-#: frappe/public/js/frappe/views/workspace/workspace.js:494
-msgid "This workspace isn't in any app's sidebar, so it can only be found through search. Ask a Workspace Manager to add it to an app."
-msgstr "Ovaj radni prostor se ne nalazi u bočnoj traci nijedne aplikacije, tako da se može pronaći samo putem pretrage. Zamolite Upravitelja Radnog Prostora da ga doda u aplikaciju."
-
-#: frappe/public/js/frappe/views/workspace/workspace.js:515
-msgid "This workspace isn't in any module's sidebar yet, so there's no way to navigate to it. Pick the module it belongs to."
-msgstr "Ovaj radni prostor još nije na bočnoj traci nijednog modula, pa ga nije moguće pronaći. Odaberite modul kojem pripada."
-
-#: frappe/core/doctype/user/user.py:1476
+#: frappe/core/doctype/user/user.py:1340
 msgid "Throttled"
 msgstr "Prigušeno"
 
@@ -37266,11 +36902,11 @@ msgstr "Veze Vremenske Linije"
 msgid "Timeline Name"
 msgstr "Naziv Vremenske Linije"
 
-#: frappe/core/doctype/doctype/doctype.py:1623
+#: frappe/core/doctype/doctype/doctype.py:1597
 msgid "Timeline field must be a Link or Dynamic Link"
 msgstr "Polje Vremenske Linije mora biti veza ili Dinamička Veza"
 
-#: frappe/core/doctype/doctype/doctype.py:1619
+#: frappe/core/doctype/doctype/doctype.py:1593
 msgid "Timeline field must be a valid fieldname"
 msgstr "Polje vremenske linije mora biti važeće ime polja"
 
@@ -37393,7 +37029,7 @@ msgstr "Polje Naziva"
 msgid "Title Prefix"
 msgstr "Prefiks Naziva"
 
-#: frappe/core/doctype/doctype/doctype.py:1560
+#: frappe/core/doctype/doctype/doctype.py:1534
 msgid "Title field must be a valid fieldname"
 msgstr "Polje Naziva mora biti važeće ime polja"
 
@@ -37574,7 +37210,9 @@ msgstr "Uključi/isključi Blic"
 msgid "Toggle Grid View"
 msgstr "Uključi Prikaz Mreže"
 
-#: frappe/public/js/frappe/form/toolbar.js:487
+#: frappe/public/js/frappe/form/toolbar.js:485
+#: frappe/public/js/frappe/ui/sidebar/sidebar.html:72
+#: frappe/public/js/frappe/ui/sidebar/sidebar_header.js:256
 msgid "Toggle Sidebar"
 msgstr "Prebaci bočnu traku"
 
@@ -37642,7 +37280,7 @@ msgstr "Previše preusmjeravanja"
 msgid "Too many requests. Please try again later."
 msgstr "Previše zahtjeva. Pokušajte ponovno kasnije."
 
-#: frappe/core/doctype/user/user.py:1236
+#: frappe/core/doctype/user/user.py:1107
 msgid "Too many users signed up recently, so the registration is disabled. Please try back in an hour"
 msgstr "Nedavno se prijavilo previše korisnika, pa je registracija onemogućena. Pokušajte ponovo za sat vremena"
 
@@ -37704,7 +37342,7 @@ msgstr "Najviši nivo"
 msgid "Topic"
 msgstr "Tema"
 
-#: frappe/desk/query_report.py:881
+#: frappe/desk/query_report.py:860
 #: frappe/public/js/frappe/views/reports/print_grid.html:50
 #: frappe/public/js/frappe/views/reports/query_report.js:1502
 #: frappe/public/js/frappe/views/reports/report_view.js:1622
@@ -38309,19 +37947,7 @@ msgstr "URL kontakt mora započeti s https://"
 msgid "URL for documentation or help"
 msgstr "URL za dokumentaciju ili pomoć"
 
-#: frappe/automation_engine/actions/core.py:505
-msgid "URL has no host"
-msgstr "URL nema hosta"
-
-#: frappe/automation_engine/actions/core.py:357
-msgid "URL is required"
-msgstr "URL je obavezan"
-
-#: frappe/automation_engine/actions/core.py:503
-msgid "URL must be http or https"
-msgstr "URL mora biti http ili https"
-
-#: frappe/core/doctype/file/file.py:356
+#: frappe/core/doctype/file/file.py:320
 msgid "URL must start with http:// or https://"
 msgstr "URL mora početi s http:// ili https://"
 
@@ -38432,8 +38058,7 @@ msgstr "Nije moguće poslati poštu jer nedostaje račun e-pošte. Postavite zad
 msgid "Unable to update event"
 msgstr "Nije moguće ažurirati događaj"
 
-#: frappe/core/doctype/file/file.py:626
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:576
 msgid "Unable to write file format for {0}"
 msgstr "Nije moguće napisati format datoteke za {0}"
 
@@ -38446,37 +38071,21 @@ msgstr "Poništi dodjelu uvjeta"
 msgid "Uncaught Exception"
 msgstr "Neuhvaćena Iznimka"
 
-#: frappe/public/js/frappe/form/toolbar.js:118
+#: frappe/public/js/frappe/form/toolbar.js:116
 msgid "Unchanged"
 msgstr "Nepromijenjeno"
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:312
-msgid "Underline"
-msgstr "Podcrtano"
-
-#: frappe/public/js/frappe/form/toolbar.js:569
-#: frappe/public/js/frappe/views/communication.js:1779
-#: frappe/public/js/print_format_builder/PrintFormatBuilder.vue:27
+#: frappe/public/js/frappe/form/toolbar.js:567
+#: frappe/public/js/frappe/views/communication.js:904
 msgid "Undo"
 msgstr "Poništi"
 
-#: frappe/core/doctype/data_import/data_import.js:2355
-msgid "Undo Skip"
-msgstr "Poništi preskakanje"
-
-#: frappe/core/doctype/data_import/data_import.js:2449
-msgid "Undo Skip Duplicates"
-msgstr "Poništi Preskakanje Duplikata"
-
-#: frappe/public/js/frappe/form/toolbar.js:577
+#: frappe/public/js/frappe/form/toolbar.js:575
 msgid "Undo last action"
 msgstr "Poništi posljednju radnju"
 
-#: frappe/core/doctype/data_import/data_import.js:240
-msgid "Undo skip"
-msgstr "Poništi preskakanje"
-
-#: frappe/public/js/frappe/form/toolbar.js:1054
+#: frappe/public/js/frappe/form/templates/form_sidebar.html:153
+#: frappe/public/js/frappe/form/toolbar.js:1018
 msgid "Unfollow"
 msgstr "Prestani Pratiti"
 
@@ -38676,17 +38285,7 @@ msgstr "Parametri Otkazivanja"
 msgid "Unsubscribed"
 msgstr "Otkazano"
 
-#: frappe/automation_engine/actions/core.py:362
-msgid "Unsupported HTTP method"
-msgstr "Nepodržana HTTP metoda"
-
-#: frappe/automation_engine/conditions.py:135
-#, python-brace-format
-msgid "Unsupported count comparison: {0}"
-msgstr "Nepodržana usporedba broja: {0}"
-
-#: frappe/desk/query_report.py:560
-#, python-brace-format
+#: frappe/desk/query_report.py:543
 msgid "Unsupported file format: {0}"
 msgstr "Nepodržani format datoteke: {0}"
 
@@ -38904,7 +38503,7 @@ msgstr "Ažuriranje globalnog pretraživanja"
 msgid "Updating naming series options"
 msgstr "Ažuriraju se opcije imenovanja serije"
 
-#: frappe/public/js/frappe/form/toolbar.js:151
+#: frappe/public/js/frappe/form/toolbar.js:149
 msgid "Updating related fields..."
 msgstr "Ažuriraju se povezana polja..."
 
@@ -39459,18 +39058,15 @@ msgstr "Korisničko dopuštenje već postoji"
 msgid "User with email: {0} does not exist in the system. Please ask 'System Administrator' to create the user for you."
 msgstr "Korisnik sa e-poštom: {0} ne postoji u sistemu. Zamoli 'Administratora Sustava' da kreira korisnika za vas."
 
-#: frappe/core/doctype/user/user.py:633
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:589
 msgid "User {0} cannot be deleted"
 msgstr "Korisnik {0} se ne može izbrisati"
 
-#: frappe/core/doctype/user/user.py:385
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:372
 msgid "User {0} cannot be disabled"
 msgstr "Korisnik {0} se ne može onemogućiti"
 
-#: frappe/core/doctype/user/user.py:718
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:662
 msgid "User {0} cannot be renamed"
 msgstr "Korisnik {0} se ne može preimenovati"
 
@@ -39495,13 +39091,11 @@ msgstr "Korisnik {0} nema dozvolu za Izradu Radnog Prostora."
 msgid "User {0} has requested for data deletion"
 msgstr "Korisnik {0} je zatražio brisanje podataka"
 
-#: frappe/core/doctype/user/user.py:1622
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:1484
 msgid "User {0} has started an impersonation session as you. <br><br><b>Reason provided:</b> {1}"
 msgstr "Korisnik {0} započeo je sesiju personifikacije kao vi. <br><br><b>Navedeni razlog:</b> {1}"
 
-#: frappe/core/doctype/user/user.py:1604
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:1467
 msgid "User {0} impersonated as {1}"
 msgstr "Korisnik {0} predstavljen kao {1}"
 
@@ -39534,8 +39128,7 @@ msgstr "URI informacija Korisnika"
 msgid "Username"
 msgstr "Korisničko Ime"
 
-#: frappe/core/doctype/user/user.py:810
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:751
 msgid "Username {0} already exists"
 msgstr "Korisničko Ime {0} već postoji"
 
@@ -39906,7 +39499,7 @@ msgstr "Prikaži Zapisnik Aktivnosti"
 msgid "View All"
 msgstr "Prikaži Sve"
 
-#: frappe/public/js/frappe/form/toolbar.js:631
+#: frappe/public/js/frappe/form/toolbar.js:629
 msgid "View Audit Trail"
 msgstr "Prikaži Povijest Izmjena"
 
@@ -40045,7 +39638,7 @@ msgstr "Virtualni DocType {} zahtijeva statičku metodu pod nazivom {} pronađen
 msgid "Virtual DocType {} requires overriding an instance method called {} found {}"
 msgstr "Virtualni DocType {} zahtijeva nadjačavanje metode instance koja se zove {} pronađena {}"
 
-#: frappe/core/doctype/doctype/doctype.py:1742
+#: frappe/core/doctype/doctype/doctype.py:1716
 msgid "Virtual tables must be virtual fields"
 msgstr "Virtualne tabele moraju biti virtualna polja"
 
@@ -40190,7 +39783,7 @@ msgstr "Upozorenje"
 msgid "Warning: DATA LOSS IMMINENT! Proceeding will permanently delete following database columns from doctype {0}:"
 msgstr "Upozorenje: GUBITAK PODATAKA NEPOSREDAN! Nastavkom će se trajno izbrisati sljedeće kolone baze podataka iz tipa dokumenta {0}:"
 
-#: frappe/core/doctype/doctype/doctype.py:1196
+#: frappe/core/doctype/doctype/doctype.py:1170
 msgid "Warning: Naming is not set"
 msgstr "Upozorenje: Imenovanje nije postavljeno"
 
@@ -40204,7 +39797,7 @@ msgstr "Upozorenje: Nije moguće pronaći {0} ni u jednoj tabeli vezanoj za {1}"
 msgid "Warning: Updating counter may lead to document name conflicts if not done properly"
 msgstr "Upozorenje: Ažuriranje brojača može dovesti do sukoba imena dokumenta ako se ne uradi kako treba"
 
-#: frappe/core/doctype/doctype/doctype.py:479
+#: frappe/core/doctype/doctype/doctype.py:460
 msgid "Warning: Usage of 'format:' is discouraged."
 msgstr "Upozorenje: Korištenje 'formata:' se ne preporučuje."
 
@@ -40506,7 +40099,7 @@ msgstr "Skripta Web Stranice"
 msgid "Website Search Field"
 msgstr "Polje za pretraživanje web stranice"
 
-#: frappe/core/doctype/doctype/doctype.py:1607
+#: frappe/core/doctype/doctype/doctype.py:1581
 msgid "Website Search Field must be a valid fieldname"
 msgstr "Polje za pretragu web stranice mora biti važeće ime polja"
 
@@ -40677,7 +40270,12 @@ msgstr "Prodložak e-pošte Dobrodošlice"
 msgid "Welcome URL"
 msgstr "URL Dobrodošlice"
 
-#: frappe/core/doctype/user/user.py:499
+#. Name of a Workspace
+#: frappe/core/workspace/welcome_workspace/welcome_workspace.json
+msgid "Welcome Workspace"
+msgstr "Dobrodošli radni prostor"
+
+#: frappe/core/doctype/user/user.py:466
 msgid "Welcome email sent"
 msgstr "E-pošta Dobrodošlice poslana"
 
@@ -40692,8 +40290,7 @@ msgstr "Dobrodošli na Portal"
 msgid "Welcome to the {0} workspace"
 msgstr "Dobrodošli u {0} radni prostor"
 
-#: frappe/core/doctype/user/user.py:565 frappe/templates/emails/new_user.html:2
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:527
 msgid "Welcome to {0}"
 msgstr "Dobrodošli u {0}"
 
@@ -41346,9 +40943,8 @@ msgstr "Žuta"
 #: frappe/integrations/doctype/webhook/webhook.py:135
 #: frappe/printing/doctype/print_format/print_format.json:92
 #: frappe/public/js/form_builder/utils.js:333
-#: frappe/public/js/frappe/form/controls/link.js:610
-#: frappe/public/js/frappe/form/form.js:1168
-#: frappe/public/js/frappe/list/base_list.js:984
+#: frappe/public/js/frappe/form/controls/link.js:608
+#: frappe/public/js/frappe/list/base_list.js:970
 #: frappe/public/js/frappe/list/list_sidebar_group_by.js:170
 #: frappe/public/js/frappe/list/list_view.js:2943
 #: frappe/public/js/frappe/views/reports/query_report.js:49
@@ -41601,7 +41197,7 @@ msgstr "Možete nastaviti s drugim radom dok se ovo izvršava. Ovdje će se prik
 msgid "You can disable this {0} instead of deleting it."
 msgstr "Možete onemogućiti ovo {0} umjesto da ga obrišete."
 
-#: frappe/core/doctype/file/file.py:944
+#: frappe/core/doctype/file/file.py:883
 msgid "You can increase the limit from System Settings."
 msgstr "Ograničenje možete povećati u Postavkama Sustava."
 
@@ -41644,7 +41240,7 @@ msgstr "Možete odabrati jedan od sljedećih,"
 msgid "You can set a high value here if multiple users will be logging in from the same network."
 msgstr "Ovdje možete postaviti visoku vrijednost ako će se više korisnika prijavljivati sa iste mreže."
 
-#: frappe/desk/query_report.py:513
+#: frappe/desk/query_report.py:496
 msgid "You can try changing the filters of your report."
 msgstr "Možete pokušati promijeniti filtere vašeg izvještaja."
 
@@ -41763,8 +41359,7 @@ msgstr "Nemate dopuštenje za pristup polju: {0}"
 msgid "You do not have permission to access this file"
 msgstr "Nemate dopuštenje za pristup ovoj datoteci"
 
-#: frappe/desk/query_report.py:1232
-#, python-brace-format
+#: frappe/desk/query_report.py:1210
 msgid "You do not have permission to access {0}: {1}."
 msgstr "Nemate dozvolu za pristup {0}: {1}."
 
@@ -42021,17 +41616,14 @@ msgid "You need to select indexes you want to add first."
 msgstr "Prvo morate odabrati indekse koje želite dodati."
 
 #: frappe/email/doctype/email_account/email_account.py:171
-#, python-brace-format
 msgid "You need to set one IMAP folder for {0}"
 msgstr "Morate postaviti jednu IMAP mapu za {0}"
 
 #: frappe/model/rename_doc.py:383
-#, python-brace-format
 msgid "You need write permission on {0} {1} to merge"
 msgstr "Trebate dozvolu za pisanje na {0} {1} za spajanje"
 
 #: frappe/model/rename_doc.py:378
-#, python-brace-format
 msgid "You need write permission on {0} {1} to rename"
 msgstr "Trebate dozvolu za pisanje na {0} {1} da biste preimenovali"
 
@@ -42246,7 +41838,7 @@ msgstr "Vaša stara lozinka nije tačna."
 msgid "Your organization name and address for the email footer."
 msgstr "Ime vaše organizacije i adresa za podnožje e-pošte."
 
-#: frappe/core/doctype/user/user.py:424
+#: frappe/core/doctype/user/user.py:390
 msgid "Your password has been changed and you might have been logged out of all systems.<br>Please contact the Administrator for further assistance."
 msgstr "Vaša je lozinka promijenjena i moguće je da ste odjavljeni iz svih sustava.<br>Za daljnju pomoć obratite se administratoru."
 
@@ -42263,8 +41855,7 @@ msgstr "Vašu lozinku je promijenio/la {0}"
 msgid "Your query has been received. We will reply back shortly. If you have any additional information, please reply to this mail."
 msgstr "Vaš upit je primljen. Odgovorit ćemo vam uskoro. Ako imate dodatnih informacija, odgovorite na ovu poruku e-pošte."
 
-#: frappe/desk/query_report.py:464 frappe/desk/reportview.py:483
-#, python-brace-format
+#: frappe/desk/query_report.py:447 frappe/desk/reportview.py:451
 msgid "Your report is being generated in the background. You will receive an email on {0} with a download link once it is ready."
 msgstr "Vaše se izvješće generira u pozadini. Primit ćete e-poruku na {0} s vezom za preuzimanje kada bude spremno."
 
@@ -42290,8 +41881,7 @@ msgstr "Nula"
 msgid "Zero means send records updated at anytime"
 msgstr "Nula znači slanje zapisa ažuriranih u bilo koje vrijeme"
 
-#: frappe/core/doctype/file/file.py:711 frappe/core/doctype/file/file.py:729
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:661 frappe/core/doctype/file/file.py:679
 msgid "Zip file extracts to more than the maximum allowed size of {0} MB"
 msgstr "Zip datoteka se raspakira na veličinu veću od maksimalno dopuštene veličine {0} MB"
 
@@ -42599,7 +42189,7 @@ msgstr "prijemno sanduče e-pošte"
 msgid "empty"
 msgstr "prazno"
 
-#: frappe/public/js/frappe/form/controls/link.js:630
+#: frappe/public/js/frappe/form/controls/link.js:628
 msgctxt "Comparison value is empty"
 msgid "empty"
 msgstr "prazno"
@@ -42711,17 +42301,17 @@ msgstr "ikona"
 msgid "import"
 msgstr "uvoz"
 
-#: frappe/public/js/frappe/form/controls/link.js:667
-#: frappe/public/js/frappe/form/controls/link.js:672
-#: frappe/public/js/frappe/form/controls/link.js:685
-#: frappe/public/js/frappe/form/controls/link.js:692
+#: frappe/public/js/frappe/form/controls/link.js:665
+#: frappe/public/js/frappe/form/controls/link.js:670
+#: frappe/public/js/frappe/form/controls/link.js:683
+#: frappe/public/js/frappe/form/controls/link.js:690
 msgid "is disabled"
 msgstr "je onemogućeno"
 
-#: frappe/public/js/frappe/form/controls/link.js:666
-#: frappe/public/js/frappe/form/controls/link.js:673
-#: frappe/public/js/frappe/form/controls/link.js:686
-#: frappe/public/js/frappe/form/controls/link.js:691
+#: frappe/public/js/frappe/form/controls/link.js:664
+#: frappe/public/js/frappe/form/controls/link.js:671
+#: frappe/public/js/frappe/form/controls/link.js:684
+#: frappe/public/js/frappe/form/controls/link.js:689
 msgid "is enabled"
 msgstr "je omogućeno"
 
@@ -42738,9 +42328,7 @@ msgstr "jane@example.com"
 msgid "just now"
 msgstr "upravo sada"
 
-#: frappe/desk/desktop.py:267 frappe/desk/query_report.py:406
-#: frappe/utils/typst_emitter.py:699 frappe/utils/typst_emitter.py:991
-#: frappe/utils/typst_emitter.py:1281
+#: frappe/desk/desktop.py:223 frappe/desk/query_report.py:396
 msgid "label"
 msgstr "oznaka"
 
@@ -43654,8 +43242,7 @@ msgctxt "Form timeline"
 msgid "{0} changed {1} to {2}"
 msgstr "{0} promijenio(la) {1} u {2}"
 
-#: frappe/core/doctype/doctype/doctype.py:1691
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1664
 msgid "{0} contains an invalid Fetch From expression, Fetch From can't be self-referential."
 msgstr "{0} sadrži nevažeći izraz Preuzmi Iz, Preuzmi Iz ne može biti samoreferencijalan."
 
@@ -43664,8 +43251,7 @@ msgstr "{0} sadrži nevažeći izraz Preuzmi Iz, Preuzmi Iz ne može biti samore
 msgid "{0} contains invalid field(s): {1}"
 msgstr "{0} sadrži nevažeća polja: {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:705
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:703
 msgid "{0} contains {1}"
 msgstr "{0} sadrži {1}"
 
@@ -43700,13 +43286,7 @@ msgstr "{0} d"
 msgid "{0} days ago"
 msgstr "{0} dana prije"
 
-#: frappe/public/js/frappe/form/doctype_settings/tabs/global_search.js:75
-#, python-brace-format
-msgid "{0} documents become searchable for everyone in this site"
-msgstr "{0} dokumenti postaju pretraživi za sve na ovoj stranici"
-
-#: frappe/public/js/frappe/form/controls/link.js:707
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:705
 msgid "{0} does not contain {1}"
 msgstr "{0} ne sadrži {1}"
 
@@ -43717,17 +43297,10 @@ msgstr "{0} ne postoji"
 
 #: frappe/website/doctype/website_settings/website_settings.py:95
 #: frappe/website/doctype/website_settings/website_settings.py:115
-#, python-brace-format
 msgid "{0} does not exist in row {1}"
 msgstr "{0} ne postoji u redu {1}"
 
-#: frappe/automation/doctype/automation_flow/automation_flow.py:156
-#, python-brace-format
-msgid "{0} does not support {1} triggers"
-msgstr "{0} ne podržava {1} okidače"
-
-#: frappe/public/js/frappe/form/controls/link.js:680
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:678
 msgid "{0} equals {1}"
 msgstr "{0} jednako je {1}"
 
@@ -43813,7 +43386,6 @@ msgstr "{0} ako ne budete preusmjereni unutar {1} sekundi"
 
 #: frappe/website/doctype/website_settings/website_settings.py:101
 #: frappe/website/doctype/website_settings/website_settings.py:121
-#, python-brace-format
 msgid "{0} in row {1} cannot have both URL and child items"
 msgstr "{0} u redu {1} ne može imati i URL i podređene artikle"
 
@@ -43827,58 +43399,27 @@ msgstr "{0} je virtualni DocType i mora implementirati vlastitu delete() metodu.
 msgid "{0} is a built-in Notification Type and cannot be deleted. Disable it instead."
 msgstr "{0} je ugrađeni tip obavijesti i ne može se izbrisati. Umjesto toga, onemogućite je."
 
-#: frappe/printing/page/print_format_builder/print_format_builder.js:26
-#, python-brace-format
-msgid "{0} is a custom HTML format and cannot be edited in the builder."
-msgstr "{0} je prilagođeni HTML format i ne može se uređivati u graditelju."
-
-#: frappe/public/js/frappe/form/controls/link.js:746
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:744
 msgid "{0} is a descendant of {1}"
 msgstr "{0} je podređen {1}"
 
-#: frappe/core/doctype/doctype/doctype.py:999
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:973
 msgid "{0} is a mandatory field"
 msgstr "{0} je obavezno polje"
 
-#: frappe/core/doctype/file/file.py:724
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:674
 msgid "{0} is a not a valid zip file"
 msgstr "{0} nije važeća zip datoteka"
 
-#: frappe/desk/page/workspace_restore/workspace_restore.py:324
-#, python-brace-format
-msgid "{0} is a shipped {1} edited in place; the app's version is shown."
-msgstr "{0} je isporučeni {1} uređen na mjestu; prikazana je verzija aplikacije."
-
-#: frappe/public/js/frappe/form/print_utils.js:285
-#, python-brace-format
-msgid "{0} is a standard format and cannot be changed. A copy with this name will open in the new builder."
-msgstr "{0} je standardni format i ne može se mijenjati. Kopija s ovim nazivom otvorit će se u novom graditelju."
-
-#: frappe/public/js/frappe/form/controls/link.js:710
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:708
 msgid "{0} is after {1}"
 msgstr "{0} je nakon {1}"
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:433
-#, python-brace-format
-msgid "{0} is already on the sidebar"
-msgstr "{0} je već na bočnoj traci"
-
-#: frappe/public/js/frappe/form/controls/link.js:748
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:746
 msgid "{0} is an ancestor of {1}"
 msgstr "{0} je nadređen {1}"
 
-#: frappe/desk/doctype/workspace_sidebar/workspace_sidebar.py:62
-#, python-brace-format
-msgid "{0} is an archive of the previous navigation and can no longer be edited. Customize the module's sidebar instead."
-msgstr "{0} je arhiva prethodne navigacije i više se ne može uređivati. Umjesto toga prilagodite bočnu traku modula."
-
-#: frappe/core/doctype/doctype/doctype.py:1703
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1677
 msgid "{0} is an invalid Data field."
 msgstr "{0} je nevažeće polje podataka."
 
@@ -43887,29 +43428,16 @@ msgstr "{0} je nevažeće polje podataka."
 msgid "{0} is an invalid email address in 'Recipients'"
 msgstr "{0} je nevažeća adresa e-pošte u 'Primatelji'"
 
-#: frappe/desk/doctype/sidebar/sidebar.py:229
-#, python-brace-format
-msgid "{0} is another module's name, and a sidebar's title is what the desk calls it by."
-msgstr "{0} je naziv drugog modula, a naslov bočne trake je naziv kojim ga radni prostor naziva."
-
-#: frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:212
-#, python-brace-format
-msgid "{0} is back to standard"
-msgstr "{0} se vratilo na standard"
-
-#: frappe/public/js/frappe/form/controls/link.js:715
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:713
 msgid "{0} is before {1}"
 msgstr "{0} je prije {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:744
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:742
 msgid "{0} is between {1}"
 msgstr "{0} je između {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:741
-#: frappe/public/js/frappe/views/reports/report_view.js:1538
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:739
+#: frappe/public/js/frappe/views/reports/report_view.js:1563
 msgid "{0} is between {1} and {2}"
 msgstr "{0} je između {1} i {2}"
 
@@ -43919,21 +43447,13 @@ msgstr "{0} je između {1} i {2}"
 msgid "{0} is currently {1}"
 msgstr "{0} je trenutno {1}"
 
-#: frappe/printing/page/print/print.js:169
-#: frappe/public/js/frappe/form/controls/link.js:678
-#: frappe/public/js/frappe/form/controls/link.js:696
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:676
+#: frappe/public/js/frappe/form/controls/link.js:694
 msgid "{0} is disabled"
 msgstr "{0} je onemogućen"
 
-#: frappe/public/js/print_format_builder/components/letterhead/LetterHeadZoneEditor.vue:43
-#, python-brace-format
-msgid "{0} is empty — click to add"
-msgstr "{0} je prazno — kliknite da dodate"
-
-#: frappe/public/js/frappe/form/controls/link.js:677
-#: frappe/public/js/frappe/form/controls/link.js:697
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:675
+#: frappe/public/js/frappe/form/controls/link.js:695
 msgid "{0} is enabled"
 msgstr "{0} je omogućen"
 
@@ -43942,27 +43462,23 @@ msgstr "{0} je omogućen"
 msgid "{0} is equal to {1}"
 msgstr "{0} je jednako {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:722
-#: frappe/public/js/frappe/views/reports/report_view.js:1527
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:720
+#: frappe/public/js/frappe/views/reports/report_view.js:1552
 msgid "{0} is greater than or equal to {1}"
 msgstr "{0} je veće ili jednako {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:712
-#: frappe/public/js/frappe/views/reports/report_view.js:1517
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:710
+#: frappe/public/js/frappe/views/reports/report_view.js:1542
 msgid "{0} is greater than {1}"
 msgstr "{0} je veće od {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:727
-#: frappe/public/js/frappe/views/reports/report_view.js:1532
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:725
+#: frappe/public/js/frappe/views/reports/report_view.js:1557
 msgid "{0} is less than or equal to {1}"
 msgstr "{0} je manje ili jednako {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:717
-#: frappe/public/js/frappe/views/reports/report_view.js:1522
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:715
+#: frappe/public/js/frappe/views/reports/report_view.js:1547
 msgid "{0} is less than {1}"
 msgstr "{0} je manje od {1}"
 
@@ -43972,28 +43488,10 @@ msgid "{0} is like {1}"
 msgstr "{0} je kao {1}"
 
 #: frappe/email/doctype/email_account/email_account.py:218
-#, python-brace-format
 msgid "{0} is mandatory"
 msgstr "{0} je obavezan"
 
-#: frappe/desk/doctype/sidebar/sidebar.py:680
-#, python-brace-format
-msgid "{0} is no longer a sidebar of {1}. Reopen the one you meant to arrange."
-msgstr "{0} više nije bočna traka od {1}. Ponovno otvorite onu koju ste namjeravali urediti."
-
-#: frappe/desk/doctype/sidebar/sidebar.py:628
-#, python-brace-format
-msgid "{0} is no longer standard; its exported file has been removed."
-msgstr "{0} više nije standard; njegova izvezena datoteka je uklonjena."
-
-#: frappe/printing/doctype/print_format/classic_converter.py:501
-#: frappe/printing/doctype/print_format/print_format.py:529
-#, python-brace-format
-msgid "{0} is not a classic print format"
-msgstr "{0} nije klasični format ispisa"
-
-#: frappe/public/js/frappe/form/controls/link.js:750
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:748
 msgid "{0} is not a descendant of {1}"
 msgstr "{0} nije podređen {1}"
 
@@ -44088,8 +43586,7 @@ msgstr "{0} nije važeće nadređeno polje za {1}"
 msgid "{0} is not a valid report format. Report format should one of the following {1}"
 msgstr "{0} nije važeći format izvještaja. Format izvještaja bi trebao biti jedan od sljedećih {1}"
 
-#: frappe/core/doctype/file/file.py:688
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:638
 msgid "{0} is not a zip file"
 msgstr "{0} nije zip datoteka"
 
@@ -44098,8 +43595,7 @@ msgstr "{0} nije zip datoteka"
 msgid "{0} is not an allowed role for {1}"
 msgstr "{0} nije dopuštena uloga za {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:752
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:750
 msgid "{0} is not an ancestor of {1}"
 msgstr "{0} nije nadređen {1}"
 
@@ -44113,9 +43609,8 @@ msgstr "{0} nije aplikacija na ovoj stranici."
 msgid "{0} is not an enabled Print Format for a Report"
 msgstr "{0} nije omogućeni Format Ispisa za Izvješće"
 
-#: frappe/public/js/frappe/form/controls/link.js:699
-#: frappe/public/js/frappe/views/reports/report_view.js:1512
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:697
+#: frappe/public/js/frappe/views/reports/report_view.js:1537
 msgid "{0} is not equal to {1}"
 msgstr "{0} nije jednako {1}"
 
@@ -44124,15 +43619,13 @@ msgstr "{0} nije jednako {1}"
 msgid "{0} is not like {1}"
 msgstr "{0} nije kao {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:703
-#: frappe/public/js/frappe/views/reports/report_view.js:1553
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:701
+#: frappe/public/js/frappe/views/reports/report_view.js:1578
 msgid "{0} is not one of {1}"
 msgstr "{0} nije jedno od {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:733
-#: frappe/public/js/frappe/views/reports/report_view.js:1563
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:731
+#: frappe/public/js/frappe/views/reports/report_view.js:1588
 msgid "{0} is not set"
 msgstr "{0} nije postavljeno"
 
@@ -44141,48 +43634,20 @@ msgstr "{0} nije postavljeno"
 msgid "{0} is now default print format for {1} doctype"
 msgstr "{0} je sada standardi format ispisivanja za {1} tip dokumenta"
 
-#: frappe/desk/doctype/sidebar/sidebar.py:576
-#, python-brace-format
-msgid "{0} is now standard and exported to {1}."
-msgstr "{0} je sada standard i izvezen u {1}."
-
-#: frappe/public/js/frappe/form/controls/link.js:720
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:718
 msgid "{0} is on or after {1}"
 msgstr "{0} je na ili nakon {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:725
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:723
 msgid "{0} is on or before {1}"
 msgstr "{0} je na ili prije {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:701
-#: frappe/public/js/frappe/views/reports/report_view.js:1546
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:699
+#: frappe/public/js/frappe/views/reports/report_view.js:1571
 msgid "{0} is one of {1}"
 msgstr "{0} je jedan od {1}"
 
-#: frappe/printing/doctype/print_format/print_format.py:524
-#, python-brace-format
-msgid "{0} is rendered from an HTML file and cannot be converted"
-msgstr "{0} se prikazuje iz HTML datoteke i ne može se pretvoriti"
-
-#: frappe/printing/page/print_format_builder_beta/print_format_builder_beta.js:78
-#, python-brace-format
-msgid "{0} is rendered from an HTML file and cannot be edited in the Print Format Editor."
-msgstr "{0} se iscrtava iz HTML datoteke i ne može se uređivati u Uređivaču Formata Ispisa."
-
-#: frappe/printing/page/print_format_builder/print_format_builder.js:17
-#, python-brace-format
-msgid "{0} is rendered from an HTML file and cannot be edited in the builder."
-msgstr "{0} se prikazuje iz HTML datoteke i ne može se uređivati u Uređivaču."
-
-#: frappe/printing/doctype/print_format/print_format.py:476
-#, python-brace-format
-msgid "{0} is rendered from an HTML file, so this format starts from the standard layout"
-msgstr "{0} se prikazuje iz HTML datoteke, tako da ovaj format počinje od standardnog izgleda"
-
-#: frappe/email/doctype/email_account/email_account.py:400
+#: frappe/email/doctype/email_account/email_account.py:396
 #: frappe/model/naming.py:224
 #: frappe/printing/doctype/print_format/print_format.py:148
 #: frappe/printing/doctype/print_format/print_format.py:151
@@ -44196,25 +43661,17 @@ msgstr "{0} je obavezan"
 msgid "{0} is required."
 msgstr "{0} je obavezan."
 
-#: frappe/public/js/frappe/form/controls/link.js:730
-#: frappe/public/js/frappe/views/reports/report_view.js:1562
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:728
+#: frappe/public/js/frappe/views/reports/report_view.js:1587
 msgid "{0} is set"
 msgstr "{0} je postavljeno"
 
-#: frappe/printing/doctype/print_format/print_format.js:184
-#, python-brace-format
-msgid "{0} is the default print format for {1}. Disabling it will remove it as the default. Do you want to continue?"
-msgstr "{0} je standard format ispisa za {1}. Onemogućavanjem ga uklanjate kao standard format. Želite li nastaviti?"
-
-#: frappe/public/js/frappe/form/controls/link.js:754
-#: frappe/public/js/frappe/views/reports/report_view.js:1541
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:752
+#: frappe/public/js/frappe/views/reports/report_view.js:1566
 msgid "{0} is within {1}"
 msgstr "{0} je unutar {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:735
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:733
 msgid "{0} is {1}"
 msgstr "{0} je {1}"
 
@@ -44228,8 +43685,7 @@ msgstr "{0} stavki"
 msgid "{0} items selected"
 msgstr "{0} artikala odabrano"
 
-#: frappe/core/doctype/user/user.py:1613
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:1476
 msgid "{0} just impersonated as you. They gave this reason: {1}"
 msgstr "{0} samo se predstavljao kao vi. Naveli su ovaj razlog: {1}"
 
@@ -44364,7 +43820,6 @@ msgid "{0} not a valid State"
 msgstr "{0} nije važeća Zemlja"
 
 #: frappe/model/rename_doc.py:386
-#, python-brace-format
 msgid "{0} not allowed to be renamed"
 msgstr "{0} nije dozvoljeno preimenovati"
 
@@ -44531,13 +43986,7 @@ msgctxt "User added rows to child table"
 msgid "{0} rows to {1}"
 msgstr "{0} redova do {1}"
 
-#: frappe/public/js/print_format_builder/composables/useSnippets.js:105
-#, python-brace-format
-msgid "{0} saved section(s) already exist by name and were not imported"
-msgstr "{0} spremljenih odjeljaka već postoje po imenu i nisu uvezeni"
-
-#: frappe/desk/query_report.py:964
-#, python-brace-format
+#: frappe/desk/query_report.py:942
 msgid "{0} saved successfully"
 msgstr "{0} uspješno spremljen"
 
@@ -44566,13 +44015,7 @@ msgstr "{0} je podijelio(la) ovaj dokument sa svima"
 msgid "{0} shared this document with {1}"
 msgstr "{0} podijelio(la) ovaj dokument sa {1}"
 
-#: frappe/desk/doctype/dock/dock.py:1297
-#, python-brace-format
-msgid "{0} ships no dock yet. Export one to the app first."
-msgstr "{0} još ne isporučuje dock. Prvo ga izvezite u aplikaciju."
-
-#: frappe/core/doctype/doctype/doctype.py:339
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:320
 msgid "{0} should be indexed because it's referred in dashboard connections"
 msgstr "{0} treba indeksirati jer se poziva na konekcije nadzorne table"
 
@@ -44753,7 +44196,6 @@ msgid "{0} {1} cannot be a leaf node as it has children"
 msgstr "{0} {1} ne može biti nadređeni jer ima podređene"
 
 #: frappe/model/rename_doc.py:368
-#, python-brace-format
 msgid "{0} {1} does not exist, select a new target to merge"
 msgstr "{0} {1} ne postoji, odaberi novi cilj za spajanje"
 
@@ -44838,38 +44280,31 @@ msgstr "{0}/{1} završeno | Ostavite ovu karticu otvorenom do završetka."
 msgid "{0}: '{1}' ({3}) will get truncated, as max characters allowed is {2}"
 msgstr "{0}: '{1}' ({3}) će biti skraćen, jer je maksimalni dozvoljeni broj znakova {2}"
 
-#: frappe/core/doctype/doctype/doctype.py:1933
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1907
 msgid "{0}: Cannot set Amend without Cancel"
 msgstr "{0}: Ne može se postaviti Izmjena bez Otkaži"
 
-#: frappe/core/doctype/doctype/doctype.py:1951
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1925
 msgid "{0}: Cannot set Assign Amend if not Submittable"
 msgstr "{0}: Nije moguće postaviti Dodijeli izmjenu ako se ne može podnijeti"
 
-#: frappe/core/doctype/doctype/doctype.py:1949
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1923
 msgid "{0}: Cannot set Assign Submit if not Submittable"
 msgstr "{0}: Ne može se postaviti Dodijeli podnošenje ako se ne može podnijeti"
 
-#: frappe/core/doctype/doctype/doctype.py:1928
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1902
 msgid "{0}: Cannot set Cancel without Submit"
 msgstr "{0}: Nije moguće postaviti Odustani bez Podnesi"
 
-#: frappe/core/doctype/doctype/doctype.py:1935
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1909
 msgid "{0}: Cannot set Import without Create"
 msgstr "{0}: Nije moguće postaviti Uvoz bez Izradi"
 
-#: frappe/core/doctype/doctype/doctype.py:1931
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1905
 msgid "{0}: Cannot set Submit, Cancel, Amend without Write"
 msgstr "{0}: Nije moguće podesiti Podnesi, Otkaži, Izmijeni bez Piši"
 
-#: frappe/core/doctype/doctype/doctype.py:1955
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1929
 msgid "{0}: Cannot set import as {1} is not importable"
 msgstr "{0}: Nije moguće postaviti uvoz jer {1} nije uvozan"
 
@@ -44878,29 +44313,24 @@ msgstr "{0}: Nije moguće postaviti uvoz jer {1} nije uvozan"
 msgid "{0}: Failed to attach new recurring document. To enable attaching document in the auto repeat notification email, enable {1} in Print Settings"
 msgstr "{0}: Nije uspjelo prilaganje novog ponavljajućeg dokumenta. Da biste omogućili prilaganje dokumenta u automatskom ponavljanju obavijesti e-pošte, omogući {1} u Postavkama Ispisa"
 
-#: frappe/core/doctype/doctype/doctype.py:1511
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1485
 msgid "{0}: Field '{1}' cannot be set as Unique as it has non-unique values"
 msgstr "{0}: Polje '{1}' ne može se postaviti kao jedinstveno jer ima nejedinstvene vrijednosti"
 
-#: frappe/core/doctype/doctype/doctype.py:1416
-#: frappe/website/doctype/web_form/web_form.py:147
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1390
+#: frappe/website/doctype/web_form/web_form.py:146
 msgid "{0}: Field {1} in row {2} cannot be hidden and mandatory without default"
 msgstr "{0}: Polje {1} u redu {2} ne može biti skriveno i obavezno bez standardnog"
 
-#: frappe/core/doctype/doctype/doctype.py:1375
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1349
 msgid "{0}: Field {1} of type {2} cannot be mandatory"
 msgstr "{0}: Polje {1} tipa {2} ne može biti obavezno"
 
-#: frappe/core/doctype/doctype/doctype.py:1363
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1337
 msgid "{0}: Fieldname {1} appears multiple times in rows {2}"
 msgstr "{0}: Ime polja {1} se pojavljuje više puta u redovima {2}"
 
-#: frappe/core/doctype/doctype/doctype.py:1498
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1472
 msgid "{0}: Fieldtype {1} for {2} cannot be unique"
 msgstr "{0}: Tip polja {1} za {2} ne može biti jedinstven"
 
@@ -44909,28 +44339,23 @@ msgstr "{0}: Tip polja {1} za {2} ne može biti jedinstven"
 msgid "{0}: Link field cannot reference DocType {1} without Guest read permission"
 msgstr "{0}: Polje poveznice ne može referencirati DocType {1} bez dopuštenja gosta za čitanje"
 
-#: frappe/core/doctype/doctype/doctype.py:1888
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1862
 msgid "{0}: No basic permissions set"
 msgstr "{0}: Nisu postavljene osnovne dozvole"
 
-#: frappe/core/doctype/doctype/doctype.py:1902
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1876
 msgid "{0}: Only one rule allowed with the same Role, Level and {1}"
 msgstr "{0}: Dopušteno je samo jedno pravilo sa istom ulogom, razinom i {1}"
 
-#: frappe/core/doctype/doctype/doctype.py:1397
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1371
 msgid "{0}: Options must be a valid DocType for field {1} in row {2}"
 msgstr "{0}: Opcije moraju biti važeći DocType za polje {1} u redu {2}"
 
-#: frappe/core/doctype/doctype/doctype.py:1386
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1360
 msgid "{0}: Options required for Link or Table type field {1} in row {2}"
 msgstr "{0}: Obavezne opcije za polje Tip Veze ili Tabele {1} u redu {2}"
 
-#: frappe/core/doctype/doctype/doctype.py:1404
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1378
 msgid "{0}: Options {1} must be the same as doctype name {2} for the field {3}"
 msgstr "{0}: Opcije {1} moraju biti iste kao naziv tipa dokumenta {2} za polje {3}"
 
@@ -44939,8 +44364,7 @@ msgstr "{0}: Opcije {1} moraju biti iste kao naziv tipa dokumenta {2} za polje {
 msgid "{0}: Other permission rules may also apply"
 msgstr "{0}: Mogu se primjenjivati i druga pravila o dopuštenjama"
 
-#: frappe/core/doctype/doctype/doctype.py:1917
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1891
 msgid "{0}: Permission at level 0 must be set before higher levels are set"
 msgstr "{0}: Dopuštenje na razini 0 mora biti postavljeno prije postavljanja viših razina"
 
@@ -44989,13 +44413,11 @@ msgstr "{0}: Dozvole 'Podnesi', 'Otkaži' i 'Izmijeni' ne mogu se dodijeliti bez
 msgid "{0}: You can increase the limit for the field if required via {1}"
 msgstr "{0}: Možete povećati ograničenje za polje ako je potrebno preko {1}"
 
-#: frappe/core/doctype/doctype/doctype.py:1350
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1324
 msgid "{0}: fieldname cannot be set to reserved field {1} in DocType"
 msgstr "{0}: naziv polja se ne može postaviti na rezervirano polje {1} u DocType-u"
 
-#: frappe/core/doctype/doctype/doctype.py:1341
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1315
 msgid "{0}: fieldname cannot be set to reserved keyword {1}"
 msgstr "{0}: naziv polja ne može se postaviti na rezerviranu ključnu riječ {1}"
 
@@ -45030,8 +44452,7 @@ msgstr "{0}: {1} je postavljeno na stanje {2}"
 msgid "{0}: {1} vs {2}"
 msgstr "{0}: {1} naspram {2}"
 
-#: frappe/core/doctype/doctype/doctype.py:1519
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1493
 msgid "{0}:Fieldtype {1} for {2} cannot be indexed"
 msgstr "{0}:Tip polja {1} za {2} ne može se indeksirati"
 
@@ -45060,8 +44481,7 @@ msgstr "{count} red odabran"
 msgid "{count} rows selected"
 msgstr "{count} redova odabrano"
 
-#: frappe/core/doctype/doctype/doctype.py:1573
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1547
 msgid "{{{0}}} is not a valid fieldname pattern. It should be {{field_name}}."
 msgstr "{{{0}}} nije važeća forma naziva polja. Trebalo bi da bude {{field_name}}."
 
@@ -45092,7 +44512,6 @@ msgstr "Polje {} ne može biti prazno."
 
 #: frappe/email/doctype/email_account/email_account.py:315
 #: frappe/email/doctype/email_account/email_account.py:323
-#, python-brace-format
 msgid "{} has been disabled. It can only be enabled if {} is checked."
 msgstr "{} je onemogućen. Može se omogućiti samo ako je odabrano {}."
 

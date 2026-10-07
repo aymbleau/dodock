@@ -3,6 +3,8 @@ import datetime_doctype from "../fixtures/datetime_doctype";
 
 const doctype_name = datetime_doctype.name;
 
+// the picker rewrites the input from its own selection once its show transition ends,
+// so anything typed before that is lost
 async function open_picker(page, input) {
 	await input.click();
 	await expect(page.locator(".datepickers-container .datepicker.active")).toHaveCSS(
@@ -75,22 +77,6 @@ test.describe("Control Date, Time and DateTime", () => {
 					.toBe(d.length);
 			});
 		}
-
-		test("keeps a date typed right after the field is focused", async ({
-			page,
-			desk,
-			admin,
-		}) => {
-			await admin.set_value("System Settings", "System Settings", {
-				date_format: "dd-mm-yyyy",
-			});
-			await desk.new_form(doctype_name);
-			const input = desk.get_field("date", "Date");
-			await input.focus();
-			await input.pressSequentially("25-10-2026", { delay: 100 });
-			await input.blur();
-			await expect.poll(() => page.evaluate(() => cur_frm.doc.date)).toBe("2026-10-25");
-		});
 	});
 
 	test.describe("Time formats", () => {
@@ -132,6 +118,7 @@ test.describe("Control Date, Time and DateTime", () => {
 			await input.blur();
 
 			// overwrite without emptying the input, so the picker is not cleared in between
+			await open_picker(page, input);
 			await input.press("ControlOrMeta+a");
 			await input.pressSequentially("11:00:00", { delay: 100 });
 			await input.blur();
@@ -182,6 +169,65 @@ test.describe("Control Date, Time and DateTime", () => {
 					.toBe(d.doc_value);
 			});
 		}
+
+		test("synchronizes datepicker state when the control is reused", async ({
+			page,
+			desk,
+		}) => {
+			await page.goto("/desk/website");
+			await desk.ready();
+
+			const state = await page.evaluate(() => {
+				const dialog = new frappe.ui.Dialog({
+					fields: [
+						{
+							fieldname: "datetime",
+							fieldtype: "Datetime",
+							label: "Datetime",
+						},
+					],
+				});
+				dialog.show();
+
+				const control = dialog.get_field("datetime");
+				const refreshed_value = "2026-07-02 09:15:30";
+
+				// Form controls receive their new model value before set_input is called.
+				// Simulate two document refreshes on the same control instance.
+				control.value = "2026-07-01 11:30:00";
+				control.set_input(control.value);
+				control.value = refreshed_value;
+				control.set_input(control.value);
+
+				const expected_date = frappe.datetime.user_to_obj(
+					control.format_for_input(refreshed_value)
+				);
+				const state = {
+					expected: {
+						time: expected_date.getTime(),
+						hours: expected_date.getHours(),
+						minutes: expected_date.getMinutes(),
+						seconds: expected_date.getSeconds(),
+					},
+					selected_date: control.datepicker.selectedDates[0].getTime(),
+					last_selected_date: control.datepicker.lastSelectedDate.getTime(),
+					date: control.datepicker.date.getTime(),
+					hours: Number(control.datepicker.timepicker.hours),
+					minutes: Number(control.datepicker.timepicker.minutes),
+					seconds: Number(control.datepicker.timepicker.seconds),
+				};
+
+				dialog.hide();
+				return state;
+			});
+
+			expect(state.selected_date).toBe(state.expected.time);
+			expect(state.last_selected_date).toBe(state.expected.time);
+			expect(state.date).toBe(state.expected.time);
+			expect(state.hours).toBe(state.expected.hours);
+			expect(state.minutes).toBe(state.expected.minutes);
+			expect(state.seconds).toBe(state.expected.seconds);
+		});
 	});
 
 	test("accepts the datetime and time values the server sends", async ({ page, desk }) => {

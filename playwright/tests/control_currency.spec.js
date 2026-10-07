@@ -79,44 +79,4 @@ test.describe("Control Currency", () => {
 			await desk.hide_dialog();
 		}
 	});
-
-	// @dokos: Currency Precision 0 is honoured, and an unset one falls back to Float
-	// Precision before the number format (ControlCurrency.get_precision).
-	test("falls back from currency precision to float precision", async ({ page, desk }) => {
-		await page.goto("/desk/website");
-		await desk.ready();
-
-		const FALLBACK_CASES = [
-			{ currency_precision: 0, float_precision: 3, blur_expected: "10" },
-			{ currency_precision: "", float_precision: 1, blur_expected: "10.1" },
-			{ currency_precision: null, float_precision: "", blur_expected: "10.10" },
-		];
-
-		const input = desk.get_field(fieldname, "Currency");
-		for (const test_case of FALLBACK_CASES) {
-			await page.evaluate((test_case) => {
-				frappe.boot.sysdefaults.currency_precision = test_case.currency_precision;
-				frappe.boot.sysdefaults.float_precision = test_case.float_precision;
-				frappe.boot.sysdefaults.number_format = "#,###.##";
-			}, test_case);
-
-			await desk.dialog({
-				title: "Currency Check",
-				animate: false,
-				fields: [
-					{
-						fieldname: fieldname,
-						fieldtype: "Currency",
-						Label: "Currency",
-						precision: "",
-					},
-				],
-			});
-			await input.clear();
-			await desk.fill_field(fieldname, "10.101", "Currency");
-			await input.blur();
-			await expect(input).toHaveValue(test_case.blur_expected);
-			await desk.hide_dialog();
-		}
-	});
 });

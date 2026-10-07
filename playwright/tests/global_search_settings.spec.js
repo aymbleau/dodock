@@ -4,11 +4,6 @@ const GS_GRID = '.frappe-control[data-fieldname="allowed_in_global_search"]';
 const UPDATE_FIELDS =
 	"/api/method/frappe.desk.doctype.global_search_settings.global_search_settings.update_global_search_fields";
 
-// A Button cell renders twice in a Dodock grid: the live control under
-// `.field-area` and a hidden duplicate under `.static-area`. Only the
-// former is clickable, so scope to it or the locator matches two elements.
-const CONFIGURE_BUTTON = '[data-fieldname="configure"] .field-area button';
-
 async function ensure_first_priority_row(page) {
 	if ((await page.locator(`${GS_GRID} .grid-body .grid-row`).count()) === 0) {
 		await page.locator(`${GS_GRID} .grid-add-row`).click();
@@ -56,7 +51,7 @@ test.describe("Global Search Settings — configure search fields", () => {
 		await page
 			.locator(`${GS_GRID} .grid-body .grid-row`)
 			.last()
-			.locator(CONFIGURE_BUTTON)
+			.locator('[data-fieldname="configure"] button')
 			.click();
 		await expect(page.locator(".msgprint:visible")).toContainText(
 			"Please select Document Type first"
@@ -71,7 +66,7 @@ test.describe("Global Search Settings — configure search fields", () => {
 		await activate_document_type_cell(row);
 		await select_document_type_link(page, row, "ToDo");
 
-		await row.locator(CONFIGURE_BUTTON).click();
+		await row.locator('[data-fieldname="configure"] button').click();
 
 		const dialog = desk.get_open_dialog();
 		await expect(dialog.locator(".modal-title")).toContainText("Configure search fields");
@@ -100,7 +95,7 @@ test.describe("Global Search Settings — configure search fields", () => {
 		// Must not be a Core module DocType — API rejects those (no toast; server error).
 		await select_document_type_link(page, row, "ToDo");
 
-		await row.locator(CONFIGURE_BUTTON).click();
+		await row.locator('[data-fieldname="configure"] button').click();
 
 		const dialog = desk.get_open_dialog();
 		await expect(

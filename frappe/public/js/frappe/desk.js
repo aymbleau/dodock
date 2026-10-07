@@ -500,7 +500,7 @@ frappe.Application = class Application {
 			!change_log.length ||
 			window.Cypress ||
 			navigator.webdriver ||
-			cint(frappe.boot.sysdefaults.disable_change_log_notification) // @dokos
+			frappe.defaults.is_enabled("disable_change_log_notification")
 		) {
 			return;
 		}

@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
-"POT-Creation-Date: 2026-11-03 18:36+0000\n"
-"PO-Revision-Date: 2026-11-09 04:13\n"
+"POT-Creation-Date: 2026-09-27 09:36+0000\n"
+"PO-Revision-Date: 2026-10-05 04:24\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Czech\n"
 "MIME-Version: 1.0\n"
@@ -118,8 +118,7 @@ msgstr "'*' je povoleno pouze ve funkcích SQL {0}"
 msgid "'In Global Search' is not allowed for field {0} of type {1}"
 msgstr "'V globálním vyhledávání' není povoleno pro pole {0} typu {1}"
 
-#: frappe/core/doctype/doctype/doctype.py:1436
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1410
 msgid "'In Global Search' not allowed for type {0} in row {1}"
 msgstr "'V globálním vyhledávání' není povoleno pro typ {0} v řádku {1}"
 
@@ -147,8 +146,7 @@ msgstr "'{0}' není platný IBAN"
 msgid "'{0}' is not a valid URL"
 msgstr "'{0}' není platná adresa URL"
 
-#: frappe/core/doctype/doctype/doctype.py:1430
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1404
 msgid "'{0}' not allowed for type {1} in row {2}"
 msgstr "'{0}' není povoleno pro typ {1} v řádku {2}"
 
@@ -157,7 +155,6 @@ msgid "(Mandatory)"
 msgstr "(Povinné)"
 
 #: frappe/model/rename_doc.py:698
-#, python-brace-format
 msgid "** Failed: {0} to {1}: {2}"
 msgstr "** Selhalo: {0} na {1}: {2}"
 
@@ -253,7 +250,7 @@ msgstr "1 událost z Google Kalendáře byla synchronizována."
 msgid "1 Report"
 msgstr "1 Sestava"
 
-#: frappe/tests/test_utils.py:977
+#: frappe/tests/test_utils.py:976
 msgid "1 day ago"
 msgstr "před 1 dnem"
 
@@ -262,17 +259,17 @@ msgid "1 hour"
 msgstr "1 hodina"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:54
-#: frappe/tests/test_utils.py:975
+#: frappe/tests/test_utils.py:974
 msgid "1 hour ago"
 msgstr "před 1 hodinou"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:50
-#: frappe/tests/test_utils.py:973
+#: frappe/tests/test_utils.py:972
 msgid "1 minute ago"
 msgstr "před 1 minutou"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:68
-#: frappe/tests/test_utils.py:981
+#: frappe/tests/test_utils.py:980
 msgid "1 month ago"
 msgstr "před 1 měsícem"
 
@@ -306,7 +303,7 @@ msgctxt "User added row to child table"
 msgid "1 row to {0}"
 msgstr "1 řádek do {0}"
 
-#: frappe/tests/test_utils.py:972
+#: frappe/tests/test_utils.py:971
 msgid "1 second ago"
 msgstr "před 1 sekundou"
 
@@ -315,32 +312,32 @@ msgid "1 warning found."
 msgstr ""
 
 #: frappe/public/js/frappe/utils/pretty_date.js:64
-#: frappe/tests/test_utils.py:979
+#: frappe/tests/test_utils.py:978
 msgid "1 week ago"
 msgstr "před 1 týdnem"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:72
-#: frappe/tests/test_utils.py:983
+#: frappe/tests/test_utils.py:982
 msgid "1 year ago"
 msgstr "před 1 rokem"
 
-#: frappe/tests/test_utils.py:976
+#: frappe/tests/test_utils.py:975
 msgid "2 hours ago"
 msgstr "před 2 hodinami"
 
-#: frappe/tests/test_utils.py:982
+#: frappe/tests/test_utils.py:981
 msgid "2 months ago"
 msgstr "před 2 měsíci"
 
-#: frappe/tests/test_utils.py:980
+#: frappe/tests/test_utils.py:979
 msgid "2 weeks ago"
 msgstr "před 2 týdny"
 
-#: frappe/tests/test_utils.py:984
+#: frappe/tests/test_utils.py:983
 msgid "2 years ago"
 msgstr "před 2 lety"
 
-#: frappe/tests/test_utils.py:974
+#: frappe/tests/test_utils.py:973
 msgid "3 minutes ago"
 msgstr "před 3 minutami"
 
@@ -356,7 +353,7 @@ msgstr "4 hodiny"
 msgid "5 Records"
 msgstr "5 záznamů"
 
-#: frappe/tests/test_utils.py:978
+#: frappe/tests/test_utils.py:977
 msgid "5 days ago"
 msgstr "před 5 dny"
 
@@ -882,11 +879,7 @@ msgstr ""
 msgid ">="
 msgstr ""
 
-#: frappe/core/page/component_explorer/component_explorer.js:367
-msgid "@jane"
-msgstr ""
-
-#: frappe/core/doctype/doctype/doctype.py:1106
+#: frappe/core/doctype/doctype/doctype.py:1079
 msgid "A DocType's name should start with a letter and can only consist of letters, numbers, spaces, underscores and hyphens"
 msgstr "Název Doctype musí začínat písmenem a může obsahovat pouze písmena, číslice, mezery, podtržítka a pomlčky"
 
@@ -916,8 +909,7 @@ msgstr ""
 msgid "A field with the name {0} already exists in {1}"
 msgstr "Pole s názvem {0} již existuje v {1}"
 
-#: frappe/core/doctype/file/file.py:394
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:358
 msgid "A file with same name {} already exists"
 msgstr "Soubor se stejným názvem {} již existuje"
 
@@ -1690,11 +1682,7 @@ msgstr "Přidat parametry dotazu"
 msgid "Add Reply-To header"
 msgstr "Přidat hlavičku Reply-To"
 
-#: frappe/core/doctype/role/role.js:687
-msgid "Add Report"
-msgstr ""
-
-#: frappe/core/doctype/user/user.py:985
+#: frappe/core/doctype/user/user.py:870
 msgid "Add Roles"
 msgstr "Přidat role"
 
@@ -2159,9 +2147,13 @@ msgstr "Administrace"
 msgid "Administrator"
 msgstr "Administrátor"
 
-#: frappe/core/doctype/user/user.py:1429
+#: frappe/core/doctype/user/user.py:1297
 msgid "Administrator Logged In"
 msgstr "Administrátor se přihlásil"
+
+#: frappe/core/doctype/user/user.py:1291
+msgid "Administrator accessed {0} on {1} via IP Address {2}."
+msgstr "Administrátor přistoupil k {0} dne {1} přes IP adresu {2}."
 
 #: frappe/desk/form/document_follow.py:59
 msgid "Administrator can't follow"
@@ -2187,13 +2179,8 @@ msgstr ""
 msgid "Advanced Control"
 msgstr "Pokročilé řízení"
 
-#. Label of the condition (Code) field in DocType 'Automation Flow'
-#: frappe/automation/doctype/automation_flow/automation_flow.json:187
-msgid "Advanced Expression using Python"
-msgstr ""
-
+#: frappe/public/js/frappe/form/controls/link.js:533
 #: frappe/public/js/frappe/form/controls/link.js:535
-#: frappe/public/js/frappe/form/controls/link.js:537
 msgid "Advanced Search"
 msgstr "Rozšířené vyhledávání"
 
@@ -2905,12 +2892,11 @@ msgstr "Umožňuje uživatelům povolit vlastnost masky pro libovolné pole př�
 msgid "Almost done"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1226
+#: frappe/core/doctype/user/user.py:1098
 msgid "Already Registered"
 msgstr "Již registrováno"
 
-#: frappe/public/js/frappe/form/toolbar.js:780
-#, python-brace-format
+#: frappe/public/js/frappe/form/toolbar.js:756
 msgid "Already amended as {0}"
 msgstr "Již změněno jako {0}"
 
@@ -2970,10 +2956,10 @@ msgstr "Vždy použít toto jméno jako jméno odesílatele"
 #. Label of the amend (Check) field in DocType 'Custom DocPerm'
 #. Label of the amend (Check) field in DocType 'DocPerm'
 #. Label of the amend (Check) field in DocType 'User Document Type'
-#: frappe/core/doctype/custom_docperm/custom_docperm.json:152
-#: frappe/core/doctype/docperm/docperm.json:150
-#: frappe/core/doctype/user_document_type/user_document_type.json:93
-#: frappe/public/js/frappe/form/toolbar.js:776
+#: frappe/core/doctype/custom_docperm/custom_docperm.json
+#: frappe/core/doctype/docperm/docperm.json
+#: frappe/core/doctype/user_document_type/user_document_type.json
+#: frappe/public/js/frappe/form/toolbar.js:752
 msgid "Amend"
 msgstr "Opravit"
 
@@ -3098,13 +3084,7 @@ msgstr "Anonymní odpovědi"
 msgid "Another transaction is blocking this one. Please try again in a few seconds."
 msgstr "Jiná transakce blokuje tuto. Zkuste to prosím znovu za několik sekund."
 
-#: frappe/public/js/frappe/widgets/widget_dialog.js:154
-#, python-brace-format
-msgid "Another {0} in this workspace is already labelled {1}. Labels are used to tell widgets apart when the workspace is saved, so the two would overwrite each other. Please pick a different label."
-msgstr ""
-
 #: frappe/model/rename_doc.py:371
-#, python-brace-format
 msgid "Another {0} with name {1} exists, select another name"
 msgstr "Jiný {0} s názvem {1} již existuje, zvolte jiný název"
 
@@ -3233,7 +3213,6 @@ msgid "Append To"
 msgstr "Připojit k"
 
 #: frappe/email/doctype/email_account/email_account.py:176
-#, python-brace-format
 msgid "Append To can be one of {0}"
 msgstr "Připojit k může být jedno z {0}"
 
@@ -3474,8 +3453,7 @@ msgstr "Opravdu chcete vygenerovat novou sestavu?"
 msgid "Are you sure you want to log out?"
 msgstr ""
 
-#: frappe/public/js/frappe/form/toolbar.js:135
-#, python-brace-format
+#: frappe/public/js/frappe/form/toolbar.js:133
 msgid "Are you sure you want to merge {0} with {1}?"
 msgstr "Opravdu chcete sloučit {0} s {1}?"
 
@@ -3869,7 +3847,7 @@ msgstr "Příloha"
 msgid "Attachment Gallery"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1792 frappe/desk/form/load.py:220
+#: frappe/core/doctype/doctype/doctype.py:1766 frappe/desk/form/load.py:218
 msgid "Attachment Gallery filters must target File."
 msgstr ""
 
@@ -3880,8 +3858,8 @@ msgstr ""
 msgid "Attachment Limit (MB)"
 msgstr "Limit přílohy (MB)"
 
-#: frappe/core/doctype/file/file.py:473
-#: frappe/public/js/frappe/form/sidebar/attachments.js:40
+#: frappe/core/doctype/file/file.py:427
+#: frappe/public/js/frappe/form/sidebar/attachments.js:36
 msgid "Attachment Limit Reached"
 msgstr "Dosažen limit příloh"
 
@@ -3982,8 +3960,7 @@ msgstr "Ověřování"
 msgid "Authentication Apps you can use are:"
 msgstr "Ověřovací aplikace, které můžete použít, jsou:"
 
-#: frappe/email/doctype/email_account/email_account.py:442
-#, python-brace-format
+#: frappe/email/doctype/email_account/email_account.py:437
 msgid "Authentication failed while receiving emails from Email Account: {0}."
 msgstr "Ověření selhalo při přijímání e-mailů z e-mailového účtu: {0}."
 
@@ -4213,11 +4190,11 @@ msgstr "Automatická zpráva"
 msgid "Automatic"
 msgstr "Automatický"
 
-#: frappe/email/doctype/email_account/email_account.py:888
+#: frappe/email/doctype/email_account/email_account.py:875
 msgid "Automatic Linking can be activated only for one Email Account."
 msgstr "Automatické propojení lze aktivovat pouze pro jeden E-mailový účet."
 
-#: frappe/email/doctype/email_account/email_account.py:882
+#: frappe/email/doctype/email_account/email_account.py:869
 msgid "Automatic Linking can be activated only if Incoming is enabled."
 msgstr "Automatické propojení lze aktivovat pouze pokud je povoleno Příchozí."
 
@@ -4789,7 +4766,7 @@ msgstr "Začíná na"
 msgid "Beta"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1450 frappe/utils/password_strength.py:73
+#: frappe/core/doctype/user/user.py:1314 frappe/utils/password_strength.py:73
 msgid "Better add a few more letters or another word"
 msgstr "Přidejte několik dalších písmen nebo další slovo"
 
@@ -5357,7 +5334,7 @@ msgstr ""
 msgid "Can not rename as column {0} is already present on DocType."
 msgstr "Nelze přejmenovat, protože sloupec {0} již na DocType existuje."
 
-#: frappe/core/doctype/doctype/doctype.py:1234
+#: frappe/core/doctype/doctype/doctype.py:1208
 msgid "Can only change to/from Autoincrement naming rule when there is no data in the doctype"
 msgstr "Změna na/z pravidla automatického číslování je možná pouze tehdy, když v doctype nejsou žádná data"
 
@@ -5380,7 +5357,6 @@ msgid "Can't follow since changes are not tracked."
 msgstr "Nelze sledovat, protože změny nejsou sledovány."
 
 #: frappe/model/rename_doc.py:358
-#, python-brace-format
 msgid "Can't rename {0} to {1} because {0} doesn't exist."
 msgstr "Nelze přejmenovat {0} na {1}, protože {0} neexistuje."
 
@@ -5496,8 +5472,7 @@ msgstr "Nelze odebrat"
 msgid "Cannot Update After Submit"
 msgstr "Po odeslání nelze aktualizovat"
 
-#: frappe/core/doctype/file/file.py:818 frappe/utils/file_manager.py:385
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:768 frappe/utils/file_manager.py:385
 msgid "Cannot access file path {0}"
 msgstr "Nelze přistupovat k cestě souboru {0}"
 
@@ -5543,15 +5518,7 @@ msgstr "Nelze změnit stav stornovaného dokumentu <b>(stav {0})</b>"
 msgid "Cannot change state of Cancelled Document. Transition row {0}"
 msgstr "Nelze změnit stav stornovaného dokumentu. Řádek přechodu {0}"
 
-#: frappe/core/doctype/user_social_login/user_social_login.py:44
-msgid "Cannot change the provider of this sign-in identifier."
-msgstr ""
-
-#: frappe/core/doctype/user_social_login/user_social_login.py:48
-msgid "Cannot change the sign-in identifier for the frappe provider."
-msgstr ""
-
-#: frappe/core/doctype/doctype/doctype.py:1224
+#: frappe/core/doctype/doctype/doctype.py:1198
 msgid "Cannot change to/from autoincrement autoname in Customize Form"
 msgstr "Nelze změnit na/z autoincrement autoname v Přizpůsobení formuláře"
 
@@ -5577,8 +5544,7 @@ msgstr "Nelze smazat ikonu plochy '{0}', protože je omezena"
 msgid "Cannot delete Home and Attachments folders"
 msgstr "Nelze smazat složky Domů a Přílohy"
 
-#: frappe/model/delete_doc.py:521
-#, python-brace-format
+#: frappe/model/delete_doc.py:496
 msgid "Cannot delete or cancel because {0} {1} is linked with {2} {3} {4}"
 msgstr "Nelze smazat nebo stornovat, protože {0} {1} je propojen s {2} {3} {4}"
 
@@ -5663,22 +5629,11 @@ msgstr "Nelze upravit standardní pole"
 msgid "Cannot enable {0} for a non-submittable doctype"
 msgstr "Nelze povolit {0} pro neodesílatelný typ dokumentu"
 
-#: frappe/core/doctype/file/utils.py:130
-#, python-brace-format
-msgid "Cannot fetch image from {0}: {1}"
-msgstr "Obrázek z {0} nelze načíst: {1}"
-
-#: frappe/core/doctype/file/file.py:389
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:353
 msgid "Cannot find file {} on disk"
 msgstr "Soubor {} nebyl nalezen na disku"
 
-#: frappe/utils/print_format.py:81 frappe/utils/print_format.py:103
-#, python-brace-format
-msgid "Cannot generate PDF for more than {0} documents at a time"
-msgstr ""
-
-#: frappe/core/doctype/file/file.py:756
+#: frappe/core/doctype/file/file.py:706
 msgid "Cannot get file contents of a Folder"
 msgstr "Nelze získat obsah souboru ze složky"
 
@@ -6079,8 +6034,7 @@ msgstr "Podřízený Doctype"
 msgid "Child Item"
 msgstr "Podřízená položka"
 
-#: frappe/core/doctype/doctype/doctype.py:1731
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1705
 msgid "Child Table {0} for field {1} must be virtual"
 msgstr "Podřízená tabulka {0} pro pole {1} musí být virtuální"
 
@@ -6304,10 +6258,9 @@ msgstr ""
 msgid "Click on {0} to edit"
 msgstr "Klikněte na {0} pro úpravu"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:115
-#: frappe/integrations/doctype/google_contacts/google_contacts.py:39
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:118
+#: frappe/integrations/doctype/google_contacts/google_contacts.py:41
 #: frappe/website/doctype/website_settings/website_settings.py:160
-#, python-brace-format
 msgid "Click on {0} to generate Refresh Token."
 msgstr "Klikněte na {0} pro vygenerování obnovovacího tokenu."
 
@@ -6928,12 +6881,8 @@ msgstr "Dokončit"
 msgid "Complete By"
 msgstr "Dokončit do"
 
-#. Option for the 'Action' (Select) field in DocType 'Onboarding Step'
-#: frappe/desk/doctype/onboarding_step/onboarding_step.json:67
-msgid "Complete Onboarding"
-msgstr ""
-
-#: frappe/core/doctype/user/user.py:567
+#: frappe/core/doctype/user/user.py:529
+#: frappe/templates/emails/new_user.html:12
 msgid "Complete Registration"
 msgstr "Dokončit registraci"
 
@@ -7376,12 +7325,10 @@ msgid "Contacts"
 msgstr "Kontakty"
 
 #: frappe/utils/change_log.py:387
-#, python-brace-format
 msgid "Contains {0} security fix"
 msgstr "Obsahuje {0} bezpečnostní opravu"
 
 #: frappe/utils/change_log.py:385
-#, python-brace-format
 msgid "Contains {0} security fixes"
 msgstr "Obsahuje {0} bezpečnostních oprav"
 
@@ -7543,8 +7490,8 @@ msgid "Copy this board to change its setup"
 msgstr ""
 
 #: frappe/public/js/frappe/form/controls/code.js:32
-#: frappe/public/js/frappe/form/toolbar.js:558
-#: frappe/public/js/frappe/list/list_view.js:3045
+#: frappe/public/js/frappe/form/toolbar.js:556
+#: frappe/public/js/frappe/list/list_view.js:2456
 msgid "Copy to Clipboard"
 msgstr "Kopírovat do schránky"
 
@@ -7919,13 +7866,8 @@ msgctxt "Description of a list view shortcut"
 msgid "Create a new document"
 msgstr ""
 
-#: frappe/public/js/frappe/views/treeview.js:841
-msgctxt "Description of a tree view shortcut"
-msgid "Create a new document"
-msgstr ""
-
-#: frappe/public/js/frappe/form/controls/link.js:510
-#: frappe/public/js/frappe/form/controls/link.js:512
+#: frappe/public/js/frappe/form/controls/link.js:509
+#: frappe/public/js/frappe/form/controls/link.js:511
 #: frappe/public/js/frappe/form/link_selector.js:146
 #: frappe/public/js/frappe/web_form/web_form_list.js:253
 #, python-brace-format
@@ -8512,9 +8454,9 @@ msgstr "Přizpůsobení pro <b>{0}</b> exportováno do:<br>{1}"
 #. Label of a Sidebar Item
 #: frappe/printing/page/print/print.js:397
 #: frappe/public/js/frappe/form/templates/print_layout.html:39
-#: frappe/public/js/frappe/form/toolbar.js:662
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:199
-#: frappe/website/sidebar/website/website.json:98
+#: frappe/public/js/frappe/form/toolbar.js:650
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:198
+#: frappe/workspace_sidebar/website.json
 msgid "Customize"
 msgstr "Přizpůsobit"
 
@@ -9140,7 +9082,7 @@ msgid "Default Inbox"
 msgstr "Výchozí doručená pošta"
 
 #. Label of the default_incoming (Check) field in DocType 'Email Account'
-#: frappe/email/doctype/email_account/email_account.json:255
+#: frappe/email/doctype/email_account/email_account.json
 #: frappe/email/doctype/email_account/email_account.py:316
 msgid "Default Incoming"
 msgstr "Výchozí příchozí"
@@ -9165,7 +9107,7 @@ msgid "Default Naming"
 msgstr "Výchozí pojmenování"
 
 #. Label of the default_outgoing (Check) field in DocType 'Email Account'
-#: frappe/email/doctype/email_account/email_account.json:362
+#: frappe/email/doctype/email_account/email_account.json
 #: frappe/email/doctype/email_account/email_account.py:324
 msgid "Default Outgoing"
 msgstr "Výchozí odchozí"
@@ -9273,12 +9215,7 @@ msgstr ""
 msgid "Default template: {0}"
 msgstr ""
 
-#: frappe/public/js/frappe/form/doctype_settings/registry.js:161
-msgid "Default updated"
-msgstr ""
-
-#: frappe/core/doctype/doctype/doctype.py:1474
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1448
 msgid "Default value for {0} must be in the list of options."
 msgstr "Výchozí hodnota pro {0} musí být v seznamu voleb."
 
@@ -9347,24 +9284,12 @@ msgstr "Zpožděno"
 #: frappe/core/doctype/user_document_type/user_document_type.json:99
 #: frappe/core/doctype/user_permission/user_permission_list.js:189
 #: frappe/core/page/permission_manager/permission_manager_help.html:46
-#: frappe/public/js/frappe/form/doctype_settings/tabs/email_template.js:59
-#: frappe/public/js/frappe/form/doctype_settings/tabs/naming.js:102
-#: frappe/public/js/frappe/form/doctype_settings/tabs/naming.js:312
-#: frappe/public/js/frappe/form/doctype_settings/tabs/notification.js:80
-#: frappe/public/js/frappe/form/doctype_settings/tabs/user_permissions.js:54
-#: frappe/public/js/frappe/form/doctype_settings/tabs/workflow.js:52
-#: frappe/public/js/frappe/form/footer/form_timeline.js:633
-#: frappe/public/js/frappe/form/grid.js:117
-#: frappe/public/js/frappe/form/grid_row_form.js:72
-#: frappe/public/js/frappe/form/toolbar.js:515
-#: frappe/public/js/frappe/list/list_filter/manage_layouts_dialog.js:70
-#: frappe/public/js/frappe/list/list_view.js:2914
-#: frappe/public/js/frappe/model/model.js:757
-#: frappe/public/js/frappe/ui/components/button.js:34
-#: frappe/public/js/frappe/views/kanban_v2/kanban_page.js:140
-#: frappe/public/js/frappe/views/reports/report_view.js:1886
-#: frappe/public/js/frappe/views/treeview.js:576
-#: frappe/public/js/frappe/views/workspace/workspace.js:762
+#: frappe/public/js/frappe/form/footer/form_timeline.js:628
+#: frappe/public/js/frappe/form/grid.js:92
+#: frappe/public/js/frappe/form/grid_row_form.js:62
+#: frappe/public/js/frappe/form/toolbar.js:513
+#: frappe/public/js/frappe/views/reports/report_view.js:1853
+#: frappe/public/js/frappe/views/treeview.js:347
 #: frappe/public/js/frappe/web_form/web_form_list.js:312
 #: frappe/public/js/print_format_builder/composables/useNodeMenu.js:28
 #: frappe/public/js/print_format_builder/composables/useNodeMenu.js:53
@@ -10117,19 +10042,8 @@ msgstr "Zakázáno"
 msgid "Disabled Auto Reply"
 msgstr "Automatická odpověď zakázána"
 
-#. Label of the disabled_reason (Small Text) field in DocType 'Automation Flow'
-#: frappe/automation/doctype/automation_flow/automation_flow.json:76
-msgid "Disabled Reason"
-msgstr ""
-
-#: frappe/core/page/component_explorer/component_explorer.js:705
-msgid "Disabled options (a page-size picker)"
-msgstr ""
-
-#: frappe/desk/page/desktop/desktop.html:56
-#: frappe/desk/page/desktop/desktop_icons.html:46
-#: frappe/public/js/frappe/form/toolbar.js:394
-#: frappe/public/js/frappe/views/communication.js:265
+#: frappe/desk/page/desktop/desktop.html:71
+#: frappe/public/js/frappe/form/toolbar.js:392
 #: frappe/public/js/frappe/views/dashboard/dashboard_view.js:71
 #: frappe/public/js/frappe/views/workspace/workspace.js:1050
 #: frappe/public/js/frappe/web_form/web_form.js:191
@@ -10423,8 +10337,7 @@ msgstr "DocStatus následujících stavů byl změněn:<br><strong>{0}</strong><
 msgid "DocType"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1663
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1636
 msgid "DocType <b>{0}</b> provided for the field <b>{1}</b> must have atleast one Link field"
 msgstr "DocType <b>{0}</b> zadaný pro pole <b>{1}</b> musí mít alespoň jedno pole typu Link"
 
@@ -10492,11 +10405,11 @@ msgstr "Stav DocType"
 msgid "DocType View"
 msgstr "Zobrazení DocType"
 
-#: frappe/core/doctype/doctype/doctype.py:692
+#: frappe/core/doctype/doctype/doctype.py:673
 msgid "DocType can not be merged"
 msgstr "DocType nelze sloučit"
 
-#: frappe/core/doctype/doctype/doctype.py:686
+#: frappe/core/doctype/doctype/doctype.py:667
 msgid "DocType can only be renamed by Administrator"
 msgstr "DocType může přejmenovat pouze Administrátor"
 
@@ -10546,7 +10459,7 @@ msgstr ""
 msgid "DocType {} not found"
 msgstr "DocType {} nebyl nalezen"
 
-#: frappe/core/doctype/doctype/doctype.py:1099
+#: frappe/core/doctype/doctype/doctype.py:1073
 msgid "DocType's name should not start or end with whitespace"
 msgstr "Název DocType nesmí začínat ani končit mezerou"
 
@@ -10601,8 +10514,7 @@ msgstr "DocType"
 msgid "Doctype To Sync"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1093
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1067
 msgid "Doctype name is limited to {0} characters ({1})"
 msgstr "Název DocType je omezen na {0} znaků ({1})"
 
@@ -10663,23 +10575,19 @@ msgstr "Propojení dokumentu"
 msgid "Document Links"
 msgstr "Odkazy dokumentu"
 
-#: frappe/core/doctype/doctype/doctype.py:1282
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1256
 msgid "Document Links Row #{0}: Could not find field {1} in {2} DocType"
 msgstr "Odkazy dokumentu řádek #{0}: Nelze najít pole {1} v DocType {2}"
 
-#: frappe/core/doctype/doctype/doctype.py:1302
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1276
 msgid "Document Links Row #{0}: Invalid doctype or fieldname."
 msgstr "Odkazy dokumentu řádek #{0}: Neplatný DocType nebo název pole."
 
-#: frappe/core/doctype/doctype/doctype.py:1265
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1239
 msgid "Document Links Row #{0}: Parent DocType is mandatory for internal links"
 msgstr "Odkazy dokumentu řádek #{0}: Nadřazený DocType je povinný pro interní odkazy"
 
-#: frappe/core/doctype/doctype/doctype.py:1271
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1245
 msgid "Document Links Row #{0}: Table Fieldname is mandatory for internal links"
 msgstr "Řádek odkazů dokumentu #{0}: Název pole tabulky je povinný pro interní odkazy"
 
@@ -10941,17 +10849,11 @@ msgstr "Dokument mohou upravovat pouze uživatelé s rolí"
 msgid "Document not Relinked"
 msgstr "Dokument nebyl znovu propojen"
 
-#: frappe/automation_engine/actions/core.py:191
-msgid "Document owner"
-msgstr ""
-
-#: frappe/model/rename_doc.py:218 frappe/public/js/frappe/form/toolbar.js:169
-#, python-brace-format
+#: frappe/model/rename_doc.py:218 frappe/public/js/frappe/form/toolbar.js:167
 msgid "Document renamed from {0} to {1}"
 msgstr "Dokument přejmenován z {0} na {1}"
 
-#: frappe/public/js/frappe/form/toolbar.js:178
-#, python-brace-format
+#: frappe/public/js/frappe/form/toolbar.js:176
 msgid "Document renaming from {0} to {1} has been queued"
 msgstr "Přejmenování dokumentu z {0} na {1} bylo zařazeno do fronty"
 
@@ -11314,14 +11216,8 @@ msgstr "Datum splatnosti"
 msgid "Due Date Based On"
 msgstr "Datum splatnosti na základě"
 
-#: frappe/public/js/frappe/form/doctype_settings/tabs/notification.js:77
-#: frappe/public/js/frappe/form/grid_row_form.js:60
-#: frappe/public/js/frappe/form/toolbar.js:447
-#: frappe/public/js/frappe/list/list_filter/manage_layouts_dialog.js:69
-#: frappe/public/js/frappe/views/kanban_v2/kanban_page.js:827
-#: frappe/public/js/frappe/views/kanban_v2/kanban_page.js:1024
-#: frappe/public/js/print_format_builder/composables/useNodeMenu.js:21
-#: frappe/public/js/print_format_builder/composables/useNodeMenu.js:41
+#: frappe/public/js/frappe/form/grid_row_form.js:56
+#: frappe/public/js/frappe/form/toolbar.js:445
 msgid "Duplicate"
 msgstr "Duplikovat"
 
@@ -11495,21 +11391,15 @@ msgstr ""
 #: frappe/core/page/dashboard_view/dashboard_view.js:170
 #: frappe/public/js/desktop_icons.bundle.js:647
 #: frappe/public/js/frappe/form/controls/markdown_editor.js:31
-#: frappe/public/js/frappe/form/doctype_settings/tabs/email_template.js:57
-#: frappe/public/js/frappe/form/doctype_settings/tabs/naming.js:309
-#: frappe/public/js/frappe/form/doctype_settings/tabs/notification.js:78
-#: frappe/public/js/frappe/form/doctype_settings/tabs/workflow.js:50
-#: frappe/public/js/frappe/form/footer/form_timeline.js:675
-#: frappe/public/js/frappe/form/footer/form_timeline.js:683
-#: frappe/public/js/frappe/form/grid.js:124
-#: frappe/public/js/frappe/form/toolbar.js:218
-#: frappe/public/js/frappe/form/toolbar.js:829
-#: frappe/public/js/frappe/list/list_filter/manage_layouts_dialog.js:68
-#: frappe/public/js/frappe/utils/address_and_contact.js:173
-#: frappe/public/js/frappe/views/kanban_v2/kanban_page.js:136
-#: frappe/public/js/frappe/views/reports/query_report.js:1011
-#: frappe/public/js/frappe/views/reports/query_report.js:2042
-#: frappe/public/js/frappe/views/workspace/workspace.js:295
+#: frappe/public/js/frappe/form/footer/form_timeline.js:670
+#: frappe/public/js/frappe/form/footer/form_timeline.js:678
+#: frappe/public/js/frappe/form/grid.js:96
+#: frappe/public/js/frappe/form/templates/address_list.html:13
+#: frappe/public/js/frappe/form/templates/contact_list.html:13
+#: frappe/public/js/frappe/form/toolbar.js:216
+#: frappe/public/js/frappe/form/toolbar.js:805
+#: frappe/public/js/frappe/views/reports/query_report.js:926
+#: frappe/public/js/frappe/views/reports/query_report.js:1946
 #: frappe/public/js/frappe/widgets/base_widget.js:65
 #: frappe/public/js/frappe/widgets/chart_widget.js:317
 #: frappe/public/js/frappe/widgets/number_card_widget.js:365
@@ -11555,7 +11445,7 @@ msgstr "Upravit vlastní blok"
 msgid "Edit Custom HTML"
 msgstr "Upravit vlastní HTML"
 
-#: frappe/public/js/frappe/form/toolbar.js:681
+#: frappe/public/js/frappe/form/toolbar.js:669
 msgid "Edit DocType"
 msgstr "Upravit DocType"
 
@@ -11806,25 +11696,16 @@ msgstr ""
 #: frappe/core/doctype/user_document_type/user_document_type.json:110
 #: frappe/core/doctype/user_invitation/user_invitation.json:24
 #: frappe/core/page/permission_manager/permission_manager_help.html:56
-#: frappe/desk/doctype/event_notifications/event_notifications.json:21
-#: frappe/desk/doctype/event_participants/event_participants.json:33
-#: frappe/desk/doctype/notification_log/notification_log.json:169
-#: frappe/desk/page/setup_wizard/setup_wizard.js:627
-#: frappe/desktop_icon/email.json:10
-#: frappe/email/doctype/email_group_member/email_group_member.json:31
-#: frappe/email/doctype/email_unsubscribe/email_unsubscribe.json:18
-#: frappe/email/doctype/notification/notification.json:76
-#: frappe/email/doctype/reply_to_address/reply_to_address.json:28
-#: frappe/email/sidebar/email/email.json:113
-#: frappe/email/workspace/email/email.json:14
-#: frappe/printing/page/print/print.js:118
-#: frappe/printing/page/print/print.js:129
-#: frappe/printing/page/print/print.js:745
-#: frappe/public/js/frappe/form/success_action.js:95
-#: frappe/public/js/frappe/form/toolbar.js:407
-#: frappe/public/js/frappe/ui/user_settings_dialog.js:283
-#: frappe/public/js/frappe/ui/user_settings_dialog.js:285
-#: frappe/public/js/frappe/utils/address_and_contact.js:70
+#: frappe/desk/doctype/event_notifications/event_notifications.json
+#: frappe/desk/doctype/event_participants/event_participants.json
+#: frappe/desk/doctype/notification_log/notification_log.json
+#: frappe/desktop_icon/email.json
+#: frappe/email/doctype/email_group_member/email_group_member.json
+#: frappe/email/doctype/email_unsubscribe/email_unsubscribe.json
+#: frappe/email/doctype/notification/notification.json
+#: frappe/email/doctype/reply_to_address/reply_to_address.json
+#: frappe/public/js/frappe/form/success_action.js:85
+#: frappe/public/js/frappe/form/toolbar.js:405
 #: frappe/templates/includes/comments/comments.html:25
 #: frappe/templates/signup.html:13
 #: frappe/website/doctype/personal_data_deletion_request/personal_data_deletion_request.json:20
@@ -11853,7 +11734,7 @@ msgstr "E-mail"
 msgid "Email Account"
 msgstr "E-mailový účet"
 
-#: frappe/email/doctype/email_account/email_account.py:445
+#: frappe/email/doctype/email_account/email_account.py:441
 msgid "Email Account Disabled."
 msgstr "E-mailový účet byl deaktivován."
 
@@ -11862,7 +11743,7 @@ msgstr "E-mailový účet byl deaktivován."
 msgid "Email Account Name"
 msgstr "Název e-mailového účtu"
 
-#: frappe/core/doctype/user/user.py:889
+#: frappe/core/doctype/user/user.py:800
 msgid "Email Account added multiple times"
 msgstr "E-mailový účet byl přidán vícekrát"
 
@@ -11870,8 +11751,7 @@ msgstr "E-mailový účet byl přidán vícekrát"
 msgid "Email Account not setup. Please create a new Email Account from Settings > Email Account"
 msgstr "E-mailový účet není nastaven. Vytvořte prosím nový e-mailový účet v Nastavení > E-mailový účet"
 
-#: frappe/email/doctype/email_account/email_account.py:683
-#, python-brace-format
+#: frappe/email/doctype/email_account/email_account.py:679
 msgid "Email Account {0} Disabled"
 msgstr "E-mailový účet {0} deaktivován"
 
@@ -12148,7 +12028,7 @@ msgstr "E-maily"
 msgid "Emails Pulled"
 msgstr "E-maily staženy"
 
-#: frappe/email/doctype/email_account/email_account.py:1057
+#: frappe/email/doctype/email_account/email_account.py:1044
 msgid "Emails are already being pulled from this account."
 msgstr "E-maily jsou z tohoto účtu již stahovány."
 
@@ -12265,8 +12145,8 @@ msgstr "Povolit e-mailová upozornění"
 msgid "Enable Email Notifications for All Users"
 msgstr ""
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:103
-#: frappe/integrations/doctype/google_contacts/google_contacts.py:34
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:106
+#: frappe/integrations/doctype/google_contacts/google_contacts.py:36
 #: frappe/website/doctype/website_settings/website_settings.py:128
 msgid "Enable Google API in Google Settings."
 msgstr "Povolte Google API v Nastavení Google."
@@ -12278,7 +12158,7 @@ msgid "Enable Google indexing"
 msgstr "Povolit indexování Googlem"
 
 #. Label of the enable_incoming (Check) field in DocType 'Email Account'
-#: frappe/email/doctype/email_account/email_account.json:198
+#: frappe/email/doctype/email_account/email_account.json
 #: frappe/email/doctype/email_account/email_account.py:317
 msgid "Enable Incoming"
 msgstr "Povolit příchozí"
@@ -12295,8 +12175,8 @@ msgstr "Povolit úvodní průvodce"
 
 #. Label of the enable_outgoing (Check) field in DocType 'User Email'
 #. Label of the enable_outgoing (Check) field in DocType 'Email Account'
-#: frappe/core/doctype/user_email/user_email.json:50
-#: frappe/email/doctype/email_account/email_account.json:326
+#: frappe/core/doctype/user_email/user_email.json
+#: frappe/email/doctype/email_account/email_account.json
 #: frappe/email/doctype/email_account/email_account.py:325
 msgid "Enable Outgoing"
 msgstr "Povolit odchozí"
@@ -12483,8 +12363,7 @@ msgstr "Aktivováno"
 msgid "Enabled Scheduler"
 msgstr "Plánovač povolen"
 
-#: frappe/email/doctype/email_account/email_account.py:1134
-#, python-brace-format
+#: frappe/email/doctype/email_account/email_account.py:1121
 msgid "Enabled email inbox for user {0}"
 msgstr "Povolena e-mailová schránka pro uživatele {0}"
 
@@ -12817,8 +12696,7 @@ msgstr "Chyba při analýze vnořených filtrů: {0}. {1}"
 msgid "Error validating \"Ignore User Permissions\""
 msgstr ""
 
-#: frappe/email/doctype/email_account/email_account.py:777
-#, python-brace-format
+#: frappe/email/doctype/email_account/email_account.py:773
 msgid "Error while connecting to email account {0}"
 msgstr "Chyba při připojování k e-mailovému účtu {0}"
 
@@ -13550,7 +13428,7 @@ msgstr ""
 msgid "Failed to request login to Frappe Cloud"
 msgstr "Žádost o přihlášení do Frappe Cloud se nezdařila"
 
-#: frappe/email/doctype/email_account/email_account.py:241
+#: frappe/email/doctype/email_account/email_account.py:240
 msgid "Failed to retrieve the list of IMAP folders from the server. Please ensure the mailbox is accessible and the account has permission to list folders."
 msgstr "Nepodařilo se načíst seznam IMAP složek ze serveru. Ujistěte se, že je poštovní schránka přístupná a účet má oprávnění k zobrazení složek."
 
@@ -13702,11 +13580,11 @@ msgstr ""
 msgid "Field"
 msgstr "Pole"
 
-#: frappe/core/doctype/doctype/doctype.py:440
+#: frappe/core/doctype/doctype/doctype.py:421
 msgid "Field \"route\" is mandatory for Web Views"
 msgstr "Pole \"route\" je povinné pro webová zobrazení"
 
-#: frappe/core/doctype/doctype/doctype.py:1611
+#: frappe/core/doctype/doctype/doctype.py:1585
 msgid "Field \"title\" is mandatory if \"Website Search Field\" is set."
 msgstr "Pole \"title\" je povinné, pokud je nastaveno \"Website Search Field\"."
 
@@ -13724,7 +13602,7 @@ msgstr "Pole <code>{0}</code> nebylo nalezeno v {1}"
 msgid "Field Description"
 msgstr "Popis pole"
 
-#: frappe/core/doctype/doctype/doctype.py:1148
+#: frappe/core/doctype/doctype/doctype.py:1122
 msgid "Field Missing"
 msgstr "Pole chybí"
 
@@ -13820,8 +13698,7 @@ msgstr "Pole {0} neexistuje v {1}"
 msgid "Field {0} is referring to non-existing doctype {1}."
 msgstr "Pole {0} odkazuje na neexistující Doctype {1}."
 
-#: frappe/core/doctype/doctype/doctype.py:1739
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1713
 msgid "Field {0} must be a virtual field to support virtual doctype."
 msgstr "Pole {0} musí být virtuální pole pro podporu virtuálního Doctype."
 
@@ -13860,8 +13737,7 @@ msgstr "Název pole"
 msgid "Fieldname '{0}' conflicting with a {1} of the name {2} in {3}"
 msgstr "Název pole '{0}' je v konfliktu s {1} jménem {2} v {3}"
 
-#: frappe/core/doctype/doctype/doctype.py:1147
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1121
 msgid "Fieldname called {0} must exist to enable autonaming"
 msgstr "Název pole {0} musí existovat pro povolení automatického pojmenování"
 
@@ -13894,12 +13770,11 @@ msgstr "Název pole {0} se vyskytuje vícekrát"
 msgid "Fieldname {0} cannot have special characters like {1}"
 msgstr "Název pole {0} nemůže obsahovat speciální znaky jako {1}"
 
-#: frappe/core/doctype/doctype/doctype.py:2048
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:2014
 msgid "Fieldname {0} conflicting with meta object"
 msgstr "Název pole {0} je v konfliktu s meta objektem"
 
-#: frappe/core/doctype/doctype/doctype.py:531
+#: frappe/core/doctype/doctype/doctype.py:512
 #: frappe/public/js/form_builder/utils.js:299
 #, python-brace-format
 msgid "Fieldname {0} is restricted"
@@ -13939,7 +13814,7 @@ msgstr "Pole"
 msgid "Fields Multicheck"
 msgstr "Pole Multicheck"
 
-#: frappe/core/doctype/file/file.py:569
+#: frappe/core/doctype/file/file.py:521
 msgid "Fields `file_name` or `file_url` must be set for File"
 msgstr "Pole `file_name` nebo `file_url` musí být nastavena pro Soubor"
 
@@ -14075,8 +13950,7 @@ msgstr "URL souboru je povinné při kopírování existující přílohy."
 msgid "File backup is ready"
 msgstr "Záloha souborů je připravena"
 
-#: frappe/core/doctype/file/file.py:821
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:771
 msgid "File name cannot have {0}"
 msgstr "Název souboru nesmí obsahovat {0}"
 
@@ -14084,7 +13958,7 @@ msgstr "Název souboru nesmí obsahovat {0}"
 msgid "File not attached"
 msgstr "Soubor není připojen"
 
-#: frappe/core/doctype/file/file.py:942 frappe/public/js/frappe/request.js:192
+#: frappe/core/doctype/file/file.py:881 frappe/public/js/frappe/request.js:198
 #: frappe/utils/file_manager.py:221
 #, python-brace-format
 msgid "File size exceeded the maximum allowed size of {0} MB"
@@ -14094,8 +13968,7 @@ msgstr "Velikost souboru překročila maximální povolenou velikost {0} MB"
 msgid "File too big"
 msgstr "Soubor je příliš velký"
 
-#: frappe/core/doctype/file/file.py:526
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:480
 msgid "File type of {0} is not allowed"
 msgstr "Typ souboru {0} není povolen"
 
@@ -14107,8 +13980,7 @@ msgstr ""
 msgid "File upload failed."
 msgstr "Nahrávání souboru se nezdařilo."
 
-#: frappe/core/doctype/file/file.py:512 frappe/core/doctype/file/file.py:586
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:466 frappe/core/doctype/file/file.py:538
 msgid "File {0} does not exist"
 msgstr "Soubor {0} neexistuje"
 
@@ -14211,8 +14083,7 @@ msgstr "Filtrované záznamy"
 msgid "Filtered by \"{0}\""
 msgstr "Filtrováno podle \"{0}\""
 
-#: frappe/public/js/frappe/form/controls/link.js:765
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:763
 msgid "Filtered by: {0}."
 msgstr "Filtrováno podle: {0}."
 
@@ -14472,11 +14343,11 @@ msgstr ""
 msgid "Fold"
 msgstr "Sbalit"
 
-#: frappe/core/doctype/doctype/doctype.py:1535
+#: frappe/core/doctype/doctype/doctype.py:1509
 msgid "Fold can not be at the end of the form"
 msgstr "Sbalit nemůže být na konci formuláře"
 
-#: frappe/core/doctype/doctype/doctype.py:1533
+#: frappe/core/doctype/doctype/doctype.py:1507
 msgid "Fold must come before a Section Break"
 msgstr "Sbalit musí být před koncem sekce"
 
@@ -14496,8 +14367,7 @@ msgstr "Název složky"
 msgid "Folder name should not include '/' (slash)"
 msgstr "Název složky nesmí obsahovat '/' (lomítko)"
 
-#: frappe/core/doctype/file/file.py:634
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:584
 msgid "Folder {0} is not empty"
 msgstr "Složka {0} není prázdná"
 
@@ -14506,7 +14376,8 @@ msgstr "Složka {0} není prázdná"
 msgid "Folio"
 msgstr ""
 
-#: frappe/public/js/frappe/form/toolbar.js:1054
+#: frappe/public/js/frappe/form/templates/form_sidebar.html:150
+#: frappe/public/js/frappe/form/toolbar.js:1018
 msgid "Follow"
 msgstr "Sledovat"
 
@@ -14775,13 +14646,7 @@ msgstr "Pro více adres zadejte každou adresu na jiný řádek. např. test@tes
 msgid "For updating, you can update only selective columns."
 msgstr "Při aktualizaci můžete aktualizovat pouze vybrané sloupce."
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:80
-#, python-brace-format
-msgid "For {0}"
-msgstr ""
-
-#: frappe/core/doctype/doctype/doctype.py:1884
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1858
 msgid "For {0} at level {1} in {2} in row {3}"
 msgstr "Pro {0} na úrovni {1} v {2} v řádku {3}"
 
@@ -14973,7 +14838,7 @@ msgstr ""
 msgid "Frappe Mail"
 msgstr ""
 
-#: frappe/email/doctype/email_account/email_account.py:654
+#: frappe/email/doctype/email_account/email_account.py:650
 msgid "Frappe Mail OAuth Error"
 msgstr "Chyba OAuth Frappe Mail"
 
@@ -15409,11 +15274,7 @@ msgstr "Globální zkratky"
 msgid "Global Unsubscribe"
 msgstr "Globální odhlášení"
 
-#: frappe/public/js/frappe/form/doctype_settings/tabs/global_search.js:144
-msgid "Global search updated"
-msgstr ""
-
-#: frappe/public/js/frappe/form/toolbar.js:939
+#: frappe/public/js/frappe/form/toolbar.js:905
 msgid "Go"
 msgstr "Přejít"
 
@@ -16749,9 +16610,9 @@ msgstr "Pokud je zaškrtnuto Použít přísné uživatelské oprávnění a už
 msgid "If Checked workflow status will not override status in list view"
 msgstr "Pokud je zaškrtnuto, stav pracovního postupu nepřepíše stav v zobrazení seznamu"
 
-#: frappe/core/doctype/doctype/doctype.py:1896
-#: frappe/core/report/user_doctype_permissions/user_doctype_permissions.py:60
-#: frappe/public/js/frappe/roles_editor.js:112
+#: frappe/core/doctype/doctype/doctype.py:1870
+#: frappe/core/report/user_doctype_permissions/user_doctype_permissions.py:45
+#: frappe/public/js/frappe/roles_editor.js:109
 msgid "If Owner"
 msgstr "Pokud vlastník"
 
@@ -16919,7 +16780,7 @@ msgstr "Pokud tyto pokyny nebyly užitečné, přidejte prosím své návrhy na 
 msgid "If this email is registered with us, a download link will be sent to it."
 msgstr "Pokud je tato e-mailová adresa u nás zaregistrována, bude na ni odeslán odkaz ke stažení."
 
-#: frappe/core/doctype/user/user.py:1295
+#: frappe/core/doctype/user/user.py:1166
 msgid "If this email is registered with us, we have sent password reset instructions to it. Please check your inbox."
 msgstr "Pokud je tento e-mail u nás registrován, odeslali jsme na něj pokyny k resetování hesla. Zkontrolujte prosím svou schránku."
 
@@ -17110,11 +16971,11 @@ msgstr "Zobrazení obrázků"
 msgid "Image Width (px)"
 msgstr "Šířka obrázku (px)"
 
-#: frappe/core/doctype/doctype/doctype.py:1591
+#: frappe/core/doctype/doctype/doctype.py:1565
 msgid "Image field must be a valid fieldname"
 msgstr "Pole obrázku musí být platný název pole"
 
-#: frappe/core/doctype/doctype/doctype.py:1593
+#: frappe/core/doctype/doctype/doctype.py:1567
 msgid "Image field must be of type Attach Image"
 msgstr "Pole obrázku musí být typu Připojit obrázek"
 
@@ -17407,9 +17268,9 @@ msgstr "V odpovědi na"
 #. Label of the in_standard_filter (Check) field in DocType 'Custom Field'
 #. Label of the in_standard_filter (Check) field in DocType 'Customize Form
 #. Field'
-#: frappe/core/doctype/docfield/docfield.json:182
-#: frappe/custom/doctype/custom_field/custom_field.json:345
-#: frappe/custom/doctype/customize_form_field/customize_form_field.json:152
+#: frappe/core/doctype/docfield/docfield.json
+#: frappe/custom/doctype/custom_field/custom_field.json
+#: frappe/custom/doctype/customize_form_field/customize_form_field.json
 msgid "In Standard Filter"
 msgstr "Ve standardním filtru"
 
@@ -17828,7 +17689,7 @@ msgstr "Nedostatečná oprávnění pro smazání sestavy"
 msgid "Insufficient Permissions for editing Report"
 msgstr "Nedostatečná oprávnění pro úpravu sestavy"
 
-#: frappe/core/doctype/doctype/doctype.py:468
+#: frappe/core/doctype/doctype/doctype.py:449
 msgid "Insufficient attachment limit"
 msgstr "Nedostatečný limit příloh"
 
@@ -18034,13 +17895,12 @@ msgstr "Neplatný Doctype"
 msgid "Invalid Email."
 msgstr "Neplatný e-mail."
 
-#: frappe/core/doctype/doctype/doctype.py:1345
-#: frappe/core/doctype/doctype/doctype.py:1354
+#: frappe/core/doctype/doctype/doctype.py:1319
+#: frappe/core/doctype/doctype/doctype.py:1328
 msgid "Invalid Fieldname"
 msgstr "Neplatný název pole"
 
-#: frappe/core/doctype/file/file.py:239 frappe/core/doctype/file/file.py:246
-#: frappe/core/doctype/file/file.py:339 frappe/core/doctype/file/file.py:346
+#: frappe/core/doctype/file/file.py:303 frappe/core/doctype/file/file.py:310
 msgid "Invalid File URL"
 msgstr "Neplatná URL souboru"
 
@@ -18058,13 +17918,11 @@ msgstr "Neplatný formát filtru pro pole {0} typu {1}. Zkuste použít ikonu fi
 msgid "Invalid Filter Value"
 msgstr "Neplatná hodnota filtru"
 
-#: frappe/core/doctype/doctype/doctype.py:1785
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1758
 msgid "Invalid Filters for field {0}. Filters must be a list of filters, where each filter is a list with four values: doctype, fieldname, operator, and value."
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1775
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1749
 msgid "Invalid Filters for field {0}. Filters must be valid JSON."
 msgstr ""
 
@@ -18107,8 +17965,8 @@ msgstr "Neplatná řada pojmenování: {}"
 msgid "Invalid Operation"
 msgstr "Neplatná operace"
 
-#: frappe/core/doctype/doctype/doctype.py:1726
-#: frappe/core/doctype/doctype/doctype.py:1734
+#: frappe/core/doctype/doctype/doctype.py:1700
+#: frappe/core/doctype/doctype/doctype.py:1708
 msgid "Invalid Option"
 msgstr "Neplatná volba"
 
@@ -18147,12 +18005,7 @@ msgstr "Neplatný požadavek"
 msgid "Invalid Search Field {0}"
 msgstr "Neplatné vyhledávací pole {0}"
 
-#: frappe/printing/doctype/print_format_snippet/print_format_snippet.py:44
-#: frappe/printing/doctype/print_format_snippet/print_format_snippet.py:47
-msgid "Invalid Snippet"
-msgstr ""
-
-#: frappe/core/doctype/doctype/doctype.py:1285
+#: frappe/core/doctype/doctype/doctype.py:1259
 msgid "Invalid Table Fieldname"
 msgstr "Neplatný název pole tabulky"
 
@@ -18160,18 +18013,10 @@ msgstr "Neplatný název pole tabulky"
 msgid "Invalid Transition"
 msgstr "Neplatný přechod"
 
-#: frappe/utils/typst_emitter.py:952
-msgid "Invalid Typst block"
-msgstr ""
-
-#: frappe/printing/doctype/print_format/print_format.py:302
-#: frappe/printing/doctype/print_format/print_format.py:309
-msgid "Invalid Typst markup"
-msgstr ""
-
-#: frappe/core/doctype/file/file.py:357
-#: frappe/public/js/frappe/widgets/widget_dialog.js:695
-#: frappe/utils/csvutils.py:261 frappe/utils/csvutils.py:282
+#: frappe/core/doctype/file/file.py:321
+#: frappe/public/js/frappe/file_uploader/FileUploader.vue:551
+#: frappe/public/js/frappe/widgets/widget_dialog.js:602
+#: frappe/utils/csvutils.py:258 frappe/utils/csvutils.py:279
 msgid "Invalid URL"
 msgstr "Neplatná adresa URL"
 
@@ -18322,8 +18167,7 @@ msgstr "Neplatný název pole {0}"
 msgid "Invalid field type: {0}"
 msgstr "Neplatný typ pole: {0}"
 
-#: frappe/core/doctype/doctype/doctype.py:1156
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1130
 msgid "Invalid fieldname '{0}' in autoname"
 msgstr "Neplatný název pole '{0}' v autoname"
 
@@ -18403,7 +18247,6 @@ msgid "Invalid or expired key"
 msgstr ""
 
 #: frappe/website/doctype/website_settings/website_settings.py:138
-#, python-brace-format
 msgid "Invalid redirect regex in row #{}: {}"
 msgstr "Neplatný regex přesměrování v řádku #{}: {}"
 
@@ -18461,8 +18304,7 @@ msgstr "Neplatné hodnoty pro pole:"
 msgid "Invalid wkhtmltopdf version"
 msgstr "Neplatná verze wkhtmltopdf"
 
-#: frappe/core/doctype/doctype/doctype.py:1649
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1623
 msgid "Invalid {0} condition"
 msgstr "Neplatná podmínka {0}"
 
@@ -18690,7 +18532,7 @@ msgstr "Je veřejný"
 msgid "Is Published Field"
 msgstr "Je pole publikace"
 
-#: frappe/core/doctype/doctype/doctype.py:1600
+#: frappe/core/doctype/doctype/doctype.py:1574
 msgid "Is Published Field must be a valid fieldname"
 msgstr "Pole publikace musí být platný název pole"
 
@@ -19010,8 +18852,8 @@ msgstr ""
 msgid "Join video conference with {0}"
 msgstr "Připojte se k videokonferenci přes {0}"
 
-#: frappe/public/js/frappe/form/toolbar.js:423
-#: frappe/public/js/frappe/form/toolbar.js:928
+#: frappe/public/js/frappe/form/toolbar.js:421
+#: frappe/public/js/frappe/form/toolbar.js:894
 msgid "Jump to field"
 msgstr "Přejít na pole"
 
@@ -19788,21 +19630,8 @@ msgstr ""
 msgid "Leave blank to repeat always"
 msgstr "Ponechte prázdné pro neustálé opakování"
 
-#: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:268
-msgid "Leave blank to show every row. Reference the row with"
-msgstr ""
-
-#: frappe/core/doctype/role/role.js:311
-#, python-brace-format
-msgid "Leave empty to grant {0} directly."
-msgstr ""
-
-#: frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:678
-msgid "Leave it empty to keep the one it inherits."
-msgstr ""
-
-#: frappe/core/doctype/communication/mixins.py:236
-#: frappe/email/doctype/email_account/email_account.py:827
+#: frappe/core/doctype/communication/mixins.py:223
+#: frappe/email/doctype/email_account/email_account.py:823
 msgid "Leave this conversation"
 msgstr "Opustit tuto konverzaci"
 
@@ -20578,6 +20407,10 @@ msgstr "Nastavení protokolu"
 msgid "Log in to access this page."
 msgstr "Pro přístup k této stránce se přihlaste."
 
+#: frappe/templates/emails/login_with_email_link.html:1
+msgid "Log in to {0}"
+msgstr ""
+
 #: frappe/website/doctype/website_settings/website_settings.py:181
 msgid "Log out"
 msgstr "Odhlásit se"
@@ -21256,8 +21089,7 @@ msgstr "Max automatických e-mailových reportů na uživatele"
 msgid "Max signups allowed per hour"
 msgstr "Maximální počet registrací povolených za hodinu"
 
-#: frappe/core/doctype/doctype/doctype.py:1424
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1398
 msgid "Max width for type Currency is 100px in row {0}"
 msgstr "Maximální šířka pro typ Měna je 100px v řádku {0}"
 
@@ -21267,8 +21099,7 @@ msgstr "Maximální šířka pro typ Měna je 100px v řádku {0}"
 msgid "Maximum"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:467
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:421
 msgid "Maximum Attachment Limit of {0} has been reached for {1} {2}."
 msgstr "Maximální limit příloh {0} byl dosažen pro {1} {2}."
 
@@ -21306,7 +21137,6 @@ msgid "Maximum total size a ZIP archive is allowed to expand to when extracted."
 msgstr "Maximální celková velikost, na kterou se může ZIP archiv po rozbalení rozšířit."
 
 #: frappe/model/rename_doc.py:684
-#, python-brace-format
 msgid "Maximum {0} rows allowed"
 msgstr "Maximálně {0} řádků povoleno"
 
@@ -21379,12 +21209,8 @@ msgstr "Zmínky"
 msgid "Menu"
 msgstr "Nabídka"
 
-#: frappe/public/js/print_format_builder/components/inspector/TableFieldInspector.vue:106
-msgid "Merge fields"
-msgstr ""
-
-#: frappe/public/js/frappe/form/toolbar.js:274
-#: frappe/public/js/frappe/model/model.js:762
+#: frappe/public/js/frappe/form/toolbar.js:272
+#: frappe/public/js/frappe/model/model.js:725
 msgid "Merge with existing"
 msgstr "Sloučit se stávajícím"
 
@@ -21475,8 +21301,7 @@ msgstr "Typ zprávy"
 msgid "Message clipped"
 msgstr "Zpráva zkrácena"
 
-#: frappe/email/doctype/email_account/email_account.py:446
-#, python-brace-format
+#: frappe/email/doctype/email_account/email_account.py:442
 msgid "Message from server: {0}"
 msgstr "Zpráva ze serveru: {0}"
 
@@ -21704,7 +21529,7 @@ msgstr "Slečna"
 msgid "Missing DocType"
 msgstr "Chybějící Doctype"
 
-#: frappe/core/doctype/doctype/doctype.py:1611
+#: frappe/core/doctype/doctype/doctype.py:1585
 msgid "Missing Field"
 msgstr "Chybějící pole"
 
@@ -21885,8 +21710,7 @@ msgstr "Profil modulu"
 msgid "Module Profile Name"
 msgstr "Název profilu modulu"
 
-#: frappe/core/doctype/doctype/doctype.py:907
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:880
 msgid "Module changed to {0}. Files in the previous module were not moved and remain at {1}, remove or relocate them manually."
 msgstr ""
 
@@ -22063,16 +21887,6 @@ msgstr "Více článků o {0}"
 msgid "More content for the bottom of the page."
 msgstr "Další obsah pro spodní část stránky."
 
-#: frappe/public/js/frappe/views/communication.js:157
-#: frappe/public/js/frappe/views/communication.js:473
-msgid "More options"
-msgstr ""
-
-#: frappe/public/js/frappe/views/communication.js:236
-msgid "More send options"
-msgstr ""
-
-#: frappe/public/js/frappe/list/list_filter/layout_dialog.js:204
 #: frappe/public/js/frappe/ui/sort_selector.js:208
 msgid "Most Used"
 msgstr "Nejpoužívanější"
@@ -22225,7 +22039,7 @@ msgid "Mx"
 msgstr "Mx"
 
 #: frappe/templates/includes/web_sidebar.html:41
-#: frappe/website/doctype/web_form/web_form.py:639
+#: frappe/website/doctype/web_form/web_form.py:638
 #: frappe/website/doctype/website_settings/website_settings.py:180
 #: frappe/www/me.html:8 frappe/www/update_password.py:11
 msgid "My Account"
@@ -22571,9 +22385,9 @@ msgid "New Message from Website Contact Page"
 msgstr "Nová zpráva z kontaktní stránky webu"
 
 #. Label of the new_name (Read Only) field in DocType 'Deleted Document'
-#: frappe/core/doctype/deleted_document/deleted_document.json:49
-#: frappe/public/js/frappe/form/toolbar.js:250
-#: frappe/public/js/frappe/model/model.js:770
+#: frappe/core/doctype/deleted_document/deleted_document.json
+#: frappe/public/js/frappe/form/toolbar.js:248
+#: frappe/public/js/frappe/model/model.js:733
 msgid "New Name"
 msgstr "Nový název"
 
@@ -22703,11 +22517,11 @@ msgid "New value to be set"
 msgstr "Nová hodnota k nastavení"
 
 #: frappe/public/js/frappe/form/quick_entry.js:180
-#: frappe/public/js/frappe/form/toolbar.js:46
-#: frappe/public/js/frappe/form/toolbar.js:238
-#: frappe/public/js/frappe/form/toolbar.js:253
-#: frappe/public/js/frappe/form/toolbar.js:612
-#: frappe/public/js/frappe/model/model.js:663
+#: frappe/public/js/frappe/form/toolbar.js:45
+#: frappe/public/js/frappe/form/toolbar.js:236
+#: frappe/public/js/frappe/form/toolbar.js:251
+#: frappe/public/js/frappe/form/toolbar.js:610
+#: frappe/public/js/frappe/model/model.js:632
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:178
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:179
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:228
@@ -22741,12 +22555,10 @@ msgid "New {0}: {1}"
 msgstr "Nový {0}: {1}"
 
 #: frappe/utils/change_log.py:400
-#, python-brace-format
 msgid "New {} releases for the following apps are available"
 msgstr "Nová {} vydání pro následující aplikace jsou dostupná"
 
-#: frappe/core/doctype/user/user.py:981
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:866
 msgid "Newly created user {0} has no roles enabled."
 msgstr "Nově vytvořený uživatel {0} nemá povolené žádné role."
 
@@ -22800,7 +22612,7 @@ msgstr "Další akce"
 msgid "Next Actions HTML"
 msgstr "Další akce HTML"
 
-#: frappe/public/js/frappe/form/toolbar.js:359
+#: frappe/public/js/frappe/form/toolbar.js:357
 msgid "Next Document"
 msgstr "Další dokument"
 
@@ -22904,9 +22716,8 @@ msgstr ""
 #: frappe/integrations/doctype/webhook/webhook.py:135
 #: frappe/printing/doctype/print_format/print_format.json:92
 #: frappe/public/js/form_builder/utils.js:338
-#: frappe/public/js/frappe/form/controls/link.js:610
-#: frappe/public/js/frappe/form/form.js:1170
-#: frappe/public/js/frappe/list/base_list.js:984
+#: frappe/public/js/frappe/form/controls/link.js:608
+#: frappe/public/js/frappe/list/base_list.js:970
 #: frappe/public/js/frappe/list/list_sidebar_group_by.js:170
 #: frappe/public/js/frappe/list/list_view.js:2945
 #: frappe/public/js/frappe/views/reports/query_report.js:49
@@ -22989,12 +22800,7 @@ msgstr "Nejsou nastaveny žádné filtry"
 msgid "No Google Calendar Event to sync."
 msgstr "Žádná událost Google Calendar k synchronizaci."
 
-#: frappe/public/js/print_format_builder/components/inspector/HtmlBlockRows.vue:3
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:34
-msgid "No HTML content yet."
-msgstr ""
-
-#: frappe/email/doctype/email_account/email_account.py:249
+#: frappe/email/doctype/email_account/email_account.py:248
 msgid "No IMAP folders were found on the server. Please verify the email account settings and ensure the mailbox contains folders."
 msgstr "Na serveru nebyly nalezeny žádné složky IMAP. Ověřte nastavení e-mailového účtu a ujistěte se, že poštovní schránka obsahuje složky."
 
@@ -23040,7 +22846,7 @@ msgstr "Pro {0} nebyl zadán žádný název"
 msgid "No New Notifications"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1876
+#: frappe/core/doctype/doctype/doctype.py:1850
 msgid "No Permissions Specified"
 msgstr "Nejsou zadána oprávnění"
 
@@ -23076,7 +22882,7 @@ msgstr "Žádné výsledky"
 msgid "No Role Profiles include this role."
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:982
+#: frappe/core/doctype/user/user.py:867
 msgid "No Roles Specified"
 msgstr "Nejsou zadány role"
 
@@ -23195,7 +23001,7 @@ msgstr "K dokumentu nejsou přiřazeny žádné kontakty"
 msgid "No currency fields in {0}"
 msgstr "Žádná pole měny v {0}"
 
-#: frappe/desk/query_report.py:512
+#: frappe/desk/query_report.py:495
 msgid "No data to export"
 msgstr "Žádná data k exportu"
 
@@ -23669,9 +23475,9 @@ msgstr "Normalizované kopie"
 msgid "Normalized Query"
 msgstr "Normalizovaný dotaz"
 
-#: frappe/core/doctype/user/user.py:1221 frappe/utils/oauth.py:323
-#: frappe/website/doctype/web_form/web_form.py:974
-#: frappe/website/doctype/web_form/web_form.py:991
+#: frappe/core/doctype/user/user.py:1093 frappe/utils/oauth.py:320
+#: frappe/website/doctype/web_form/web_form.py:895
+#: frappe/website/doctype/web_form/web_form.py:912
 msgid "Not Allowed"
 msgstr "Nepovoleno"
 
@@ -23729,8 +23535,7 @@ msgstr "Nesmí být prázdné"
 msgid "Not Permitted"
 msgstr "Nepovoleno"
 
-#: frappe/desk/query_report.py:890
-#, python-brace-format
+#: frappe/desk/query_report.py:869
 msgid "Not Permitted to read {0}"
 msgstr "Nemáte oprávnění ke čtení {0}"
 
@@ -23739,8 +23544,8 @@ msgstr "Nemáte oprávnění ke čtení {0}"
 msgid "Not Published"
 msgstr "Nepublikováno"
 
-#: frappe/public/js/frappe/form/toolbar.js:320
-#: frappe/public/js/frappe/form/toolbar.js:897
+#: frappe/public/js/frappe/form/toolbar.js:318
+#: frappe/public/js/frappe/form/toolbar.js:873
 #: frappe/public/js/frappe/model/indicator.js:28
 #: frappe/public/js/frappe/views/kanban/kanban_view.js:452
 #: frappe/public/js/frappe/views/reports/report_view.js:181
@@ -23778,7 +23583,7 @@ msgstr ""
 msgid "Not a valid Comma Separated Value (CSV File)"
 msgstr "Neplatný soubor s hodnotami oddělenými čárkami (CSV soubor)"
 
-#: frappe/core/doctype/user/user.py:327
+#: frappe/core/doctype/user/user.py:315
 msgid "Not a valid User Image."
 msgstr "Neplatný obrázek uživatele."
 
@@ -23795,7 +23600,11 @@ msgstr "Neaktivní"
 msgid "Not allowed for {0}: {1}"
 msgstr "Nepovoleno pro {0}: {1}"
 
-#: frappe/core/doctype/doctype/doctype.py:358
+#: frappe/email/doctype/notification/notification.py:708
+msgid "Not allowed to attach {0} document, please enable Allow Print For {0} in Print Settings"
+msgstr "Není povoleno připojit {0} dokument, povolte prosím Povolit tisk pro {0} v Nastavení tisku"
+
+#: frappe/core/doctype/doctype/doctype.py:339
 msgid "Not allowed to create custom Virtual DocType."
 msgstr "Vytváření vlastních virtuálních DocType není povoleno."
 
@@ -23827,7 +23636,7 @@ msgstr ""
 msgid "Not in Developer Mode"
 msgstr "Není v režimu pro vývojáře"
 
-#: frappe/core/doctype/doctype/doctype.py:353
+#: frappe/core/doctype/doctype/doctype.py:334
 msgid "Not in Developer Mode! Set in site_config.json or make 'Custom' DocType."
 msgstr "Není v režimu pro vývojáře! Nastavte v site_config.json nebo vytvořte 'Vlastní' DocType."
 
@@ -24193,7 +24002,7 @@ msgstr "Počet skupin"
 msgid "Number of Queries"
 msgstr "Počet dotazů"
 
-#: frappe/core/doctype/doctype/doctype.py:465
+#: frappe/core/doctype/doctype/doctype.py:446
 #: frappe/public/js/frappe/doctype/index.js:66
 #, python-brace-format
 msgid "Number of attachment fields are more than {}, limit updated to {}."
@@ -24568,7 +24377,7 @@ msgstr "Pouze Administrátor smí používat Záznamník"
 msgid "Only Allow Edit For"
 msgstr "Povolit úpravy pouze pro"
 
-#: frappe/desk/query_report.py:561
+#: frappe/desk/query_report.py:544
 msgid "Only CSV and Excel formats are supported for export"
 msgstr ""
 
@@ -24576,7 +24385,7 @@ msgstr ""
 msgid "Only Custom Modules can be renamed."
 msgstr "Přejmenovat lze pouze vlastní moduly."
 
-#: frappe/core/doctype/doctype/doctype.py:1705
+#: frappe/core/doctype/doctype/doctype.py:1679
 msgid "Only Options allowed for Data field are:"
 msgstr "Povolené možnosti pro datové pole jsou pouze:"
 
@@ -24962,8 +24771,7 @@ msgstr "Volba 2"
 msgid "Option 3"
 msgstr "Volba 3"
 
-#: frappe/core/doctype/doctype/doctype.py:1723
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1697
 msgid "Option {0} for field {1} is not a child table"
 msgstr "Volba {0} pro pole {1} není podřízená tabulka"
 
@@ -25041,7 +24849,7 @@ msgstr ""
 msgid "Options"
 msgstr "Volby"
 
-#: frappe/core/doctype/doctype/doctype.py:1449
+#: frappe/core/doctype/doctype/doctype.py:1422
 msgid "Options 'Dynamic Link' type of field must point to another Link Field with options as 'DocType'"
 msgstr "Volby pole typu 'Dynamic Link' musí odkazovat na jiné pole typu Link s volbami 'Doctype'"
 
@@ -25050,7 +24858,7 @@ msgstr "Volby pole typu 'Dynamic Link' musí odkazovat na jiné pole typu Link s
 msgid "Options Help"
 msgstr "Nápověda k Volbám"
 
-#: frappe/core/doctype/doctype/doctype.py:1752
+#: frappe/core/doctype/doctype/doctype.py:1726
 msgid "Options for Rating field can range from 3 to 10"
 msgstr "Volby pole Hodnocení mohou být v rozsahu od 3 do 10"
 
@@ -25058,8 +24866,7 @@ msgstr "Volby pole Hodnocení mohou být v rozsahu od 3 do 10"
 msgid "Options for select. Each option on a new line."
 msgstr "Volby pro výběr. Každá volba na novém řádku."
 
-#: frappe/core/doctype/doctype/doctype.py:1468
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1442
 msgid "Options for {0} must be set before setting the default value."
 msgstr "Volby pro {0} musí být nastaveny před nastavením výchozí hodnoty."
 
@@ -25602,12 +25409,12 @@ msgid "Parent Field"
 msgstr "Nadřazené pole"
 
 #. Label of the nsm_parent_field (Data) field in DocType 'DocType'
-#: frappe/core/doctype/doctype/doctype.json:487
-#: frappe/core/doctype/doctype/doctype.py:998
+#: frappe/core/doctype/doctype/doctype.json
+#: frappe/core/doctype/doctype/doctype.py:972
 msgid "Parent Field (Tree)"
 msgstr "Nadřazené pole (Strom)"
 
-#: frappe/core/doctype/doctype/doctype.py:1004
+#: frappe/core/doctype/doctype/doctype.py:978
 msgid "Parent Field must be a valid fieldname"
 msgstr "Nadřazené pole musí být platný název pole"
 
@@ -25621,7 +25428,7 @@ msgstr "Ikona nadřazeného"
 msgid "Parent Label"
 msgstr "Popisek nadřazeného"
 
-#: frappe/core/doctype/doctype/doctype.py:1268
+#: frappe/core/doctype/doctype/doctype.py:1242
 msgid "Parent Missing"
 msgstr "Chybí nadřazený"
 
@@ -25733,7 +25540,7 @@ msgstr "Pasivní"
 msgid "Password"
 msgstr "Heslo"
 
-#: frappe/core/doctype/user/user.py:545 frappe/core/doctype/user/user.py:1297
+#: frappe/core/doctype/user/user.py:509 frappe/core/doctype/user/user.py:1169
 msgid "Password Reset"
 msgstr "Resetování hesla"
 
@@ -25776,7 +25583,7 @@ msgstr "Heslo chybí v E-mailovém účtu"
 msgid "Password not found for {0} {1} {2}"
 msgstr "Heslo nebylo nalezeno pro {0} {1} {2}"
 
-#: frappe/core/doctype/user/user.py:1467
+#: frappe/core/doctype/user/user.py:1331
 msgid "Password requirements not met"
 msgstr "Požadavky na heslo nebyly splněny"
 
@@ -25784,7 +25591,7 @@ msgstr "Požadavky na heslo nebyly splněny"
 msgid "Password size exceeded the maximum allowed size"
 msgstr "Velikost hesla překročila maximální povolenou velikost"
 
-#: frappe/core/doctype/user/user.py:1063
+#: frappe/core/doctype/user/user.py:938
 msgid "Password size exceeded the maximum allowed size."
 msgstr "Velikost hesla překročila maximální povolenou velikost."
 
@@ -26081,8 +25888,8 @@ msgstr ""
 msgid "Permissions"
 msgstr "Oprávnění"
 
-#: frappe/core/doctype/doctype/doctype.py:1967
-#: frappe/core/doctype/doctype/doctype.py:1977
+#: frappe/core/doctype/doctype/doctype.py:1941
+#: frappe/core/doctype/doctype/doctype.py:1951
 msgid "Permissions Error"
 msgstr "Chyba oprávnění"
 
@@ -26304,12 +26111,7 @@ msgstr ""
 msgid "Plant"
 msgstr "Závod"
 
-#: frappe/public/js/frappe/widgets/onboarding_widget.js:237
-msgid "Play video"
-msgstr ""
-
-#: frappe/email/doctype/email_account/email_account.py:651
-#, python-brace-format
+#: frappe/email/doctype/email_account/email_account.py:647
 msgid "Please Authorize OAuth for Email Account {0}"
 msgstr "Prosím autorizujte OAuth pro e-mailový účet {0}"
 
@@ -26350,7 +26152,7 @@ msgstr ""
 msgid "Please adjust filters to include some data"
 msgstr "Prosím upravte filtry tak, aby zahrnovaly nějaká data"
 
-#: frappe/core/doctype/user/user.py:1268
+#: frappe/core/doctype/user/user.py:1140
 msgid "Please ask your administrator to verify your sign-up"
 msgstr "Požádejte svého administrátora o ověření vaší registrace"
 
@@ -26385,7 +26187,7 @@ msgstr "Zkontrolujte hodnoty filtrů nastavené pro graf na nástěnce: {}"
 msgid "Please check the value of \"Fetch From\" set for field {0}"
 msgstr "Zkontrolujte prosím hodnotu \"Načíst z\" nastavenou pro pole {0}"
 
-#: frappe/core/doctype/user/user.py:1266
+#: frappe/core/doctype/user/user.py:1138
 msgid "Please check your email for verification"
 msgstr "Zkontrolujte prosím svůj e-mail pro ověření"
 
@@ -26712,11 +26514,11 @@ msgstr "Nastavte prosím SMS před nastavením jako metody ověření, prostřed
 msgid "Please setup a message first"
 msgstr "Nejprve prosím nastavte zprávu"
 
-#: frappe/core/doctype/user/user.py:507
+#: frappe/core/doctype/user/user.py:474
 msgid "Please setup default outgoing Email Account from Settings > Email Account"
 msgstr "Nastavte prosím výchozí odchozí e-mailový účet v Nastavení > E-mailový účet"
 
-#: frappe/email/doctype/email_account/email_account.py:533
+#: frappe/email/doctype/email_account/email_account.py:530
 msgid "Please setup default outgoing Email Account from Tools > Email Account"
 msgstr "Nastavte prosím výchozí odchozí e-mailový účet v Nástroje > E-mailový účet"
 
@@ -26915,12 +26717,11 @@ msgstr ""
 msgid "Precision"
 msgstr "Přesnost"
 
-#: frappe/core/doctype/doctype/doctype.py:1761
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1735
 msgid "Precision ({0}) for {1} cannot be greater than its length ({2})."
 msgstr "Přesnost ({0}) pro {1} nemůže být větší než délka ({2})."
 
-#: frappe/core/doctype/doctype/doctype.py:1485
+#: frappe/core/doctype/doctype/doctype.py:1459
 msgid "Precision should be between 1 and 6"
 msgstr "Přesnost musí být mezi 1 a 6"
 
@@ -26992,7 +26793,7 @@ msgstr "Analytika připravených sestav"
 msgid "Prepared Report User"
 msgstr "Uživatel připravených sestav"
 
-#: frappe/desk/query_report.py:429
+#: frappe/desk/query_report.py:413
 msgid "Prepared report render failed"
 msgstr "Vykreslení připraveného reportu selhalo"
 
@@ -27100,7 +26901,12 @@ msgstr ""
 msgid "Previous"
 msgstr "Předchozí"
 
-#: frappe/public/js/frappe/form/toolbar.js:351
+#: frappe/public/js/frappe/ui/slides.js:372
+msgctxt "Go to previous slide"
+msgid "Previous"
+msgstr "Předchozí"
+
+#: frappe/public/js/frappe/form/toolbar.js:349
 msgid "Previous Document"
 msgstr "Předchozí dokument"
 
@@ -27170,7 +26976,7 @@ msgstr "Primární klíč Doctype {0} nelze změnit, protože existují existuj�
 #: frappe/public/js/frappe/form/sidebar/form_sidebar.js:97
 #: frappe/public/js/frappe/form/success_action.js:91
 #: frappe/public/js/frappe/form/templates/print_layout.html:46
-#: frappe/public/js/frappe/form/toolbar.js:472
+#: frappe/public/js/frappe/form/toolbar.js:470
 #: frappe/public/js/frappe/list/bulk_operations.js:95
 #: frappe/public/js/frappe/views/reports/query_report.js:2054
 #: frappe/public/js/frappe/views/reports/report_view.js:1607
@@ -27579,7 +27385,7 @@ msgstr "Chránit"
 msgid "Protect Attached Files"
 msgstr "Chránit přiložené soubory"
 
-#: frappe/core/doctype/file/file.py:663
+#: frappe/core/doctype/file/file.py:613
 msgid "Protected File"
 msgstr "Chráněný soubor"
 
@@ -28086,13 +27892,7 @@ msgstr ""
 msgid "Re-Run in Console"
 msgstr "Znovu spustit v konzoli"
 
-#. Description of the 'Revalidate on Run' (Check) field in DocType 'Automation
-#. Flow'
-#: frappe/automation/doctype/automation_flow/automation_flow.json:197
-msgid "Re-check filters and condition in the worker before executing."
-msgstr ""
-
-#: frappe/email/doctype/email_account/email_account.py:833
+#: frappe/email/doctype/email_account/email_account.py:829
 msgid "Re:"
 msgstr ""
 
@@ -28159,7 +27959,8 @@ msgstr "Pouze pro čtení závisí na"
 msgid "Read Only Depends On (JS)"
 msgstr "Pouze pro čtení závisí na (JS)"
 
-#: frappe/templates/includes/navbar/navbar_items.html:97
+#: frappe/public/js/frappe/ui/page.html:45
+#: frappe/templates/includes/navbar/navbar_items.html:96
 msgid "Read Only Mode"
 msgstr "Režim pouze pro čtení"
 
@@ -28348,18 +28149,7 @@ msgstr "Doporučený index z nahrávání"
 msgid "Records for following doctypes will be filtered"
 msgstr "Záznamy pro následující DocTypes budou filtrovány"
 
-#: frappe/public/js/frappe/views/treeview.js:351
-msgid "Records you add will appear here."
-msgstr ""
-
-#. Label of the depth (Int) field in DocType 'Automation Run'
-#. Label of the depth (Int) field in DocType 'Automation Trigger Queue'
-#: frappe/automation/doctype/automation_run/automation_run.json:83
-#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json:83
-msgid "Recursion Depth"
-msgstr ""
-
-#: frappe/core/doctype/doctype/doctype.py:1693
+#: frappe/core/doctype/doctype/doctype.py:1667
 msgid "Recursive Fetch From"
 msgstr "Rekurzivní načtení z"
 
@@ -28431,13 +28221,12 @@ msgstr "Přesměrování"
 msgid "Redis cache server not running. Please contact Administrator / Tech support"
 msgstr "Redis server mezipaměti neběží. Kontaktujte prosím administrátora / technickou podporu"
 
-#: frappe/public/js/frappe/form/toolbar.js:581
-#: frappe/public/js/print_format_builder/PrintFormatBuilder.vue:38
+#: frappe/public/js/frappe/form/toolbar.js:579
 msgid "Redo"
 msgstr "Znovu"
 
-#: frappe/public/js/frappe/form/form.js:212
-#: frappe/public/js/frappe/form/toolbar.js:589
+#: frappe/public/js/frappe/form/form.js:166
+#: frappe/public/js/frappe/form/toolbar.js:587
 msgid "Redo last action"
 msgstr "Zopakovat poslední akci"
 
@@ -28724,7 +28513,7 @@ msgstr "Obnovování"
 msgid "Refreshing..."
 msgstr "Obnovování..."
 
-#: frappe/core/doctype/user/user.py:1228
+#: frappe/core/doctype/user/user.py:1100
 msgid "Registered but disabled"
 msgstr "Registrováno, ale zakázáno"
 
@@ -28846,9 +28635,7 @@ msgid "Relinked"
 msgstr "Znovu propojen"
 
 #: frappe/custom/doctype/customize_form/customize_form.js:129
-#: frappe/public/js/frappe/form/toolbar.js:498
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:486
-#: frappe/public/js/frappe/views/kanban_v2/kanban_page.js:596
+#: frappe/public/js/frappe/form/toolbar.js:496
 msgid "Reload"
 msgstr "Obnovit"
 
@@ -28882,7 +28669,7 @@ msgstr "Zapamatovat si poslední vybranou hodnotu"
 msgid "Remind At"
 msgstr "Připomenout v"
 
-#: frappe/public/js/frappe/form/toolbar.js:530
+#: frappe/public/js/frappe/form/toolbar.js:528
 msgid "Remind Me"
 msgstr "Připomeň mi"
 
@@ -29026,12 +28813,11 @@ msgid "Removed from global search"
 msgstr ""
 
 #: frappe/custom/doctype/custom_field/custom_field.js:138
-#: frappe/public/js/frappe/form/toolbar.js:286
-#: frappe/public/js/frappe/form/toolbar.js:290
-#: frappe/public/js/frappe/form/toolbar.js:460
-#: frappe/public/js/frappe/model/model.js:780
-#: frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:555
-#: frappe/public/js/frappe/views/treeview.js:556
+#: frappe/public/js/frappe/form/toolbar.js:284
+#: frappe/public/js/frappe/form/toolbar.js:288
+#: frappe/public/js/frappe/form/toolbar.js:458
+#: frappe/public/js/frappe/model/model.js:743
+#: frappe/public/js/frappe/views/treeview.js:329
 msgid "Rename"
 msgstr "Přejmenovat"
 
@@ -29049,7 +28835,7 @@ msgstr "Přejmenovat název pole"
 msgid "Rename {0}"
 msgstr "Přejmenovat {0}"
 
-#: frappe/core/doctype/doctype/doctype.py:741
+#: frappe/core/doctype/doctype/doctype.py:715
 msgid "Renamed files and replaced code in controllers, please check!"
 msgstr "Soubory přejmenovány a kód v kontrolerech nahrazen, prosím zkontrolujte!"
 
@@ -29062,7 +28848,7 @@ msgstr "Vykreslovací modul není k dispozici"
 msgid "Reopen"
 msgstr "Znovu otevřít"
 
-#: frappe/public/js/frappe/form/toolbar.js:598
+#: frappe/public/js/frappe/form/toolbar.js:596
 msgid "Repeat"
 msgstr "Opakovat"
 
@@ -29350,7 +29136,7 @@ msgstr "Zobrazení sestavy"
 msgid "Report bug"
 msgstr "Nahlásit chybu"
 
-#: frappe/core/doctype/doctype/doctype.py:1942
+#: frappe/core/doctype/doctype/doctype.py:1916
 msgid "Report cannot be set for Single types"
 msgstr "Sestavu nelze nastavit pro jednotlivé typy"
 
@@ -29385,7 +29171,7 @@ msgstr "Dosažen limit sestav"
 msgid "Report timed out."
 msgstr "Časový limit sestavy vypršel."
 
-#: frappe/desk/query_report.py:949
+#: frappe/desk/query_report.py:927
 msgid "Report updated successfully"
 msgstr "Sestava byla úspěšně aktualizována"
 
@@ -30123,8 +29909,7 @@ msgstr ""
 msgid "Role and Level"
 msgstr "Role a úroveň"
 
-#: frappe/core/doctype/user/user.py:456
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:423
 msgid "Role has been set as per the user type {0}"
 msgstr "Role byla nastavena podle typu uživatele {0}"
 
@@ -30282,9 +30067,8 @@ msgstr "Řádek"
 msgid "Row #"
 msgstr "Řádek #"
 
-#: frappe/core/doctype/doctype/doctype.py:1965
-#: frappe/core/doctype/doctype/doctype.py:1975
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1938
+#: frappe/core/doctype/doctype/doctype.py:1948
 msgid "Row # {0}: Non administrator user can not set the role {1} to the custom doctype"
 msgstr "Řádek č. {0}: Uživatel, který není administrátor, nemůže nastavit roli {1} u vlastního DocType"
 
@@ -30298,18 +30082,7 @@ msgstr "Řádek #{0}"
 msgid "Row #{0}:"
 msgstr "Řádek #{0}:"
 
-#: frappe/desk/doctype/dock/dock.py:244
-#, python-brace-format
-msgid "Row #{0}: a dock entry opens a Sidebar, a Workspace or a web address, not a {1}."
-msgstr ""
-
-#: frappe/desk/doctype/dock/dock.py:266
-#, python-brace-format
-msgid "Row #{0}: an entry on this dock needs an icon and a title of its own."
-msgstr ""
-
-#: frappe/core/doctype/doctype/doctype.py:526
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:507
 msgid "Row #{}: Fieldname is required"
 msgstr "Řádek #{}: Název pole je povinný"
 
@@ -30616,10 +30389,6 @@ msgstr "SMS úspěšně odeslána"
 msgid "SMS was not sent. Please contact Administrator."
 msgstr "SMS nebyla odeslána. Kontaktujte prosím administrátora."
 
-#: frappe/email/doctype/email_account/email_account_list.js:180
-msgid "SMTP AUTH is turned off for this mailbox. Ask your Microsoft 365 admin to turn on Authenticated SMTP for it."
-msgstr ""
-
 #: frappe/email/doctype/email_account/email_account.py:284
 msgid "SMTP Server is required"
 msgstr "SMTP server je vyžadován"
@@ -30881,14 +30650,10 @@ msgid "Save your changes before importing."
 msgstr ""
 
 #: frappe/model/rename_doc.py:95
-#: frappe/printing/page/print_format_builder/print_format_builder.js:805
-#: frappe/public/js/frappe/form/toolbar.js:319
-#: frappe/public/js/frappe/ui/user_settings_dialog.js:97
-#: frappe/public/js/frappe/ui/user_settings_dialog.js:814
-#: frappe/public/js/frappe/views/kanban/kanban_board.bundle.js:1656
-#: frappe/public/js/frappe/views/workspace/workspace.js:1526
-#: frappe/public/js/print_format_builder/components/VersionHistory.vue:63
-#: frappe/public/js/print_format_builder/components/VersionHistory.vue:70
+#: frappe/printing/page/print_format_builder/print_format_builder.js:860
+#: frappe/public/js/frappe/form/toolbar.js:317
+#: frappe/public/js/frappe/views/kanban/kanban_board.bundle.js:952
+#: frappe/public/js/frappe/views/workspace/workspace.js:770
 msgid "Saved"
 msgstr "Uloženo"
 
@@ -31215,12 +30980,7 @@ msgstr "Výsledky vyhledávání"
 msgid "Search by filename or extension"
 msgstr "Hledat podle názvu souboru nebo přípony"
 
-#: frappe/public/js/frappe/list/list_filter/layout_field_selector.js:261
-msgid "Search by label or field name"
-msgstr ""
-
-#: frappe/core/doctype/doctype/doctype.py:1552
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1526
 msgid "Search field {0} is not valid"
 msgstr "Vyhledávací pole {0} není platné"
 
@@ -31285,7 +31045,7 @@ msgstr "Výsledky vyhledávání pro"
 msgid "Search the docs (Press / to focus)"
 msgstr "Vyhledávání v dokumentaci (Stiskněte / pro zaměření)"
 
-#: frappe/public/js/vue-components/Autocomplete.vue:40
+#: frappe/templates/includes/search_box.html:2
 #: frappe/templates/includes/search_template.html:23
 msgid "Search..."
 msgstr "Vyhledávání..."
@@ -31365,19 +31125,11 @@ msgstr "Pozadí sekce, vnitřní odsazení, zaoblení nebo vlastní CSS"
 msgid "Section must have at least one column"
 msgstr "Sekce musí mít alespoň jeden sloupec"
 
-#: frappe/public/js/print_format_builder/composables/useSnippets.js:143
-msgid "Section saved as snippet"
-msgstr ""
-
-#: frappe/public/js/print_format_builder/components/editor/PrintFormat.vue:70
-msgid "Sections hold the columns and fields of your document."
-msgstr ""
-
-#: frappe/core/doctype/user/user.py:1627
+#: frappe/core/doctype/user/user.py:1490
 msgid "Security Alert: Your account is being impersonated"
 msgstr "Bezpečnostní upozornění: Někdo se vydává za váš účet"
 
-#: frappe/core/doctype/user/user.py:429
+#: frappe/core/doctype/user/user.py:396
 msgid "Security Alert: Your password has been changed."
 msgstr "Bezpečnostní upozornění: Vaše heslo bylo změněno."
 
@@ -31563,7 +31315,7 @@ msgstr "Vyberte typy dokumentů, abyste nastavili, která uživatelská oprávn�
 
 #: frappe/public/js/form_builder/components/controls/FetchFromControl.vue:33
 #: frappe/public/js/frappe/doctype/index.js:207
-#: frappe/public/js/frappe/form/toolbar.js:933
+#: frappe/public/js/frappe/form/toolbar.js:899
 msgid "Select Field"
 msgstr "Vybrat pole"
 
@@ -31706,15 +31458,11 @@ msgstr "Vyberte pole pro úpravu jeho vlastností."
 msgid "Select a group {0} first."
 msgstr "Nejprve vyberte skupinu {0}."
 
-#: frappe/public/js/print_format_builder/components/inspector/LinkedFieldRows.vue:6
-msgid "Select a link field"
-msgstr ""
-
-#: frappe/core/doctype/doctype/doctype.py:2083
+#: frappe/core/doctype/doctype/doctype.py:2049
 msgid "Select a valid Sender Field for creating documents from Email"
 msgstr "Vyberte platné pole odesílatele pro vytváření dokumentů z e-mailu"
 
-#: frappe/core/doctype/doctype/doctype.py:2067
+#: frappe/core/doctype/doctype/doctype.py:2033
 msgid "Select a valid Subject field for creating documents from Email"
 msgstr "Vyberte platné pole předmětu pro vytváření dokumentů z e-mailu"
 
@@ -32068,7 +31816,7 @@ msgstr "E-mail odesílatele"
 msgid "Sender Email Field"
 msgstr "Pole e-mailu odesílatele"
 
-#: frappe/core/doctype/doctype/doctype.py:2086
+#: frappe/core/doctype/doctype/doctype.py:2052
 msgid "Sender Field should have Email in options"
 msgstr "Pole odesílatele by mělo mít v možnostech E-mail"
 
@@ -32186,15 +31934,7 @@ msgstr ""
 msgid "Series counter for {} updated to {} successfully"
 msgstr "Čítač řady pro {} úspěšně aktualizován na {}"
 
-#: frappe/public/js/frappe/form/doctype_settings/tabs/naming.js:229
-msgid "Series removed"
-msgstr ""
-
-#: frappe/public/js/frappe/form/doctype_settings/tabs/naming.js:208
-msgid "Series updated"
-msgstr ""
-
-#: frappe/core/doctype/doctype/doctype.py:1180
+#: frappe/core/doctype/doctype/doctype.py:1154
 #: frappe/core/doctype/document_naming_settings/document_naming_settings.py:170
 #, python-brace-format
 msgid "Series {0} already used in {1}"
@@ -32977,7 +32717,7 @@ msgstr "Zobrazit výběr jazyka"
 msgid "Show Line Breaks after Sections"
 msgstr "Zobrazit konce řádků za sekcemi"
 
-#: frappe/public/js/frappe/form/toolbar.js:435
+#: frappe/public/js/frappe/form/toolbar.js:433
 msgid "Show Links"
 msgstr "Zobrazit odkazy"
 
@@ -33472,7 +33212,7 @@ msgstr ""
 msgid "Sign Up and Confirmation"
 msgstr "Registrace a potvrzení"
 
-#: frappe/core/doctype/user/user.py:1221
+#: frappe/core/doctype/user/user.py:1093
 msgid "Sign Up is disabled"
 msgstr "Registrace je zakázána"
 
@@ -33950,8 +33690,7 @@ msgstr "Možnosti řazení"
 msgid "Sort Order"
 msgstr "Řazení"
 
-#: frappe/core/doctype/doctype/doctype.py:1635
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1609
 msgid "Sort field {0} must be a valid fieldname"
 msgstr "Pole řazení {0} musí být platný název pole"
 
@@ -34746,7 +34485,7 @@ msgstr "Předmět"
 msgid "Subject Field"
 msgstr "Pole předmětu"
 
-#: frappe/core/doctype/doctype/doctype.py:2076
+#: frappe/core/doctype/doctype/doctype.py:2042
 msgid "Subject Field type should be Data, Text, Long Text, Small Text, Text Editor"
 msgstr "Typ pole předmětu by měl být data, Text, Dlouhý text, Krátký text, Textový editor"
 
@@ -34967,7 +34706,6 @@ msgid "Successful Transactions"
 msgstr "Úspěšné transakce"
 
 #: frappe/model/rename_doc.py:693
-#, python-brace-format
 msgid "Successful: {0} to {1}"
 msgstr "Úspěšně: {0} na {1}"
 
@@ -35000,7 +34738,7 @@ msgstr ""
 msgid "Successfully reset onboarding status for all users."
 msgstr "Stav úvodního nastavení byl úspěšně resetován pro všechny uživatele."
 
-#: frappe/core/doctype/user/user.py:1646
+#: frappe/core/doctype/user/user.py:1509
 msgid "Successfully signed out"
 msgstr "Úspěšně odhlášeno"
 
@@ -35032,8 +34770,7 @@ msgstr ""
 msgid "Suggested Indexes"
 msgstr "Navrhované indexy"
 
-#: frappe/core/doctype/user/user.py:873
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:784
 msgid "Suggested Username: {0}"
 msgstr "Navrhované uživatelské jméno: {0}"
 
@@ -35574,7 +35311,7 @@ msgstr "Pole tabulky"
 msgid "Table Fieldname"
 msgstr "Název pole tabulky"
 
-#: frappe/core/doctype/doctype/doctype.py:1274
+#: frappe/core/doctype/doctype/doctype.py:1248
 msgid "Table Fieldname Missing"
 msgstr "Název pole tabulky chybí"
 
@@ -35782,7 +35519,7 @@ msgstr ""
 msgid "Templates"
 msgstr "Šablony"
 
-#: frappe/core/doctype/user/user.py:1234
+#: frappe/core/doctype/user/user.py:1106
 msgid "Temporarily Disabled"
 msgstr "Dočasně zakázáno"
 
@@ -35933,18 +35670,11 @@ msgstr "ID klienta získané z Google Cloud Console v části <a href=\"https://
 msgid "The Condition '{0}' is invalid"
 msgstr "Podmínka '{0}' je neplatná"
 
-#. Description of the 'Applies to DocType' (Link) field in DocType 'DocType
-#. Settings Map'
-#: frappe/core/doctype/doctype_settings_map/doctype_settings_map.json:17
-msgid "The DocType these settings apply to."
-msgstr ""
-
-#: frappe/core/doctype/file/file.py:1003
+#: frappe/core/doctype/file/file.py:942
 msgid "The File URL does not belong to this File record"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:239 frappe/core/doctype/file/file.py:246
-#: frappe/core/doctype/file/file.py:339 frappe/core/doctype/file/file.py:345
+#: frappe/core/doctype/file/file.py:303 frappe/core/doctype/file/file.py:309
 msgid "The File URL you've entered is incorrect"
 msgstr "Zadaná URL souboru je nesprávná"
 
@@ -36099,8 +35829,7 @@ msgstr "Zobrazený počet je odhadovaný. Kliknutím sem zobrazíte přesný po�
 msgid "The country's ISO 3166 ALPHA-2 code."
 msgstr "Kód země podle ISO 3166 ALPHA-2."
 
-#: frappe/core/doctype/doctype/doctype.py:1460
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1434
 msgid "The default value for the Check field {0} must be either '0' or '1'"
 msgstr ""
 
@@ -36167,8 +35896,7 @@ msgstr "Následující dny přiřazení byly zopakovány: {0}"
 msgid "The following Header Script will add the current date to an element in 'Header HTML' with class 'header-content'"
 msgstr "Následující skript záhlaví přidá aktuální datum k prvku v 'HTML záhlaví' s třídou 'header-content'"
 
-#: frappe/email/doctype/email_account/email_account.py:273
-#, python-brace-format
+#: frappe/email/doctype/email_account/email_account.py:272
 msgid "The following configured IMAP folder(s) were not found or are not accessible on the server:<br><ul>{0}</ul>Please verify the folder names exactly as they appear on the server and ensure the account has access to them."
 msgstr "Následující nakonfigurované složky IMAP nebyly nalezeny nebo nejsou přístupné na serveru:<br><ul>{0}</ul>Ověřte prosím názvy složek přesně tak, jak se zobrazují na serveru, a ujistěte se, že účet k nim má přístup."
 
@@ -36307,11 +36035,11 @@ msgstr "Sestava, kterou jste požadovali, byla vygenerována.<br><br>Klikněte z
 msgid "The request could not be completed. Check your connection and try again."
 msgstr "Žádost se nepodařilo dokončit. Zkontrolujte připojení a zkuste to znovu."
 
-#: frappe/core/doctype/user/user.py:1192
+#: frappe/core/doctype/user/user.py:1064
 msgid "The reset password link has been expired"
 msgstr "Odkaz pro obnovení hesla vypršel"
 
-#: frappe/core/doctype/user/user.py:1194
+#: frappe/core/doctype/user/user.py:1066
 msgid "The reset password link has either been used before or is invalid"
 msgstr "Odkaz pro obnovení hesla byl již použit nebo je neplatný"
 
@@ -36480,7 +36208,7 @@ msgstr "Ve frontě se již nachází {0} se stejnými filtry:"
 msgid "There can be only 9 Page Break fields in a Web Form"
 msgstr "Ve webovém formuláři může být pouze 9 polí konce stránky"
 
-#: frappe/core/doctype/doctype/doctype.py:1528
+#: frappe/core/doctype/doctype/doctype.py:1502
 msgid "There can be only one Fold in a form"
 msgstr "Ve formuláři může být pouze jedno Sbalení"
 
@@ -36512,8 +36240,7 @@ msgstr ""
 msgid "There is nothing to export for {0}. Put some entries on its dock first."
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:815 frappe/utils/file_manager.py:381
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:765 frappe/utils/file_manager.py:381
 msgid "There is some problem with the file url: {0}"
 msgstr "Vyskytl se problém s URL souboru: {0}"
 
@@ -36608,7 +36335,7 @@ msgstr "Tato Kanban nástěnka bude soukromá"
 msgid "This Month"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:534
+#: frappe/core/doctype/file/file.py:486
 msgid "This PDF cannot be uploaded as it contains unsafe content."
 msgstr "Tento PDF nelze nahrát, protože obsahuje nebezpečný obsah."
 
@@ -36645,25 +36372,8 @@ msgstr "Tato akce je nevratná. Chcete pokračovat?"
 msgid "This action is only allowed for {}"
 msgstr "Tato akce je povolena pouze pro {}"
 
-#: frappe/automation_engine/api.py:157
-msgid "This action requires a Document Type"
-msgstr ""
-
-#: frappe/public/js/frappe/ui/sidebar/dock_manager.js:91
-msgid "This app has nothing to arrange"
-msgstr ""
-
-#: frappe/desk/page/setup_wizard/setup_wizard.js:448
-msgid "This can take a minute. Please keep this page open."
-msgstr ""
-
-#: frappe/public/js/print_format_builder/stores/index.js:412
-#, python-brace-format
-msgid "This can't be saved with a Typst block: {0}"
-msgstr ""
-
-#: frappe/public/js/frappe/form/toolbar.js:132
-#: frappe/public/js/frappe/model/model.js:763
+#: frappe/public/js/frappe/form/toolbar.js:130
+#: frappe/public/js/frappe/model/model.js:726
 msgid "This cannot be undone"
 msgstr "Tuto akci nelze vrátit zpět"
 
@@ -36690,7 +36400,7 @@ msgstr "Tento graf bude dostupný všem uživatelům, pokud je toto nastaveno"
 msgid "This doctype has no orphan fields to trim"
 msgstr "Tento Doctype nemá žádná osiřelá pole k oříznutí"
 
-#: frappe/core/doctype/doctype/doctype.py:1126
+#: frappe/core/doctype/doctype/doctype.py:1099
 msgid "This doctype has pending migrations, run 'bench migrate' before modifying the doctype to avoid losing changes."
 msgstr "Tento doctype má čekající migrace, spusťte 'bench migrate' před úpravou doctype, aby nedošlo ke ztrátě změn."
 
@@ -36744,7 +36454,7 @@ msgstr ""
 msgid "This email is autogenerated"
 msgstr "Tento e-mail je automaticky generován"
 
-#: frappe/printing/doctype/network_printer_settings/network_printer_settings.py:32
+#: frappe/printing/doctype/network_printer_settings/network_printer_settings.py:31
 msgid "This feature can not be used as dependencies are missing.\n"
 "\t\t\t\tPlease contact your system manager to enable this by installing pycups!"
 msgstr "Tuto funkci nelze použít, protože chybí závislosti.\n"
@@ -36770,7 +36480,7 @@ msgstr "Toto pole se zobrazí pouze v případě, že název pole definovaný zd
 "eval:doc.myfield=='My Value'\n"
 "eval:doc.age&gt;18"
 
-#: frappe/core/doctype/file/file.py:662
+#: frappe/core/doctype/file/file.py:612
 msgid "This file is attached to a protected document and cannot be deleted."
 msgstr "Tento soubor je přiložen k chráněnému dokumentu a nelze jej smazat."
 
@@ -36963,44 +36673,7 @@ msgstr "Tato sestava byla vygenerována {0}."
 msgid "This request has not yet been approved by the user."
 msgstr "Tento požadavek dosud nebyl schválen uživatelem."
 
-#: frappe/printing/doctype/print_format/print_format.js:81
-msgid "This restores the classic layout backup and discards the converted layout. Continue?"
-msgstr "Tím se obnoví záloha klasického rozvržení a zahodí převedené rozvržení. Pokračovat?"
-
-#: frappe/core/doctype/role/role.js:714
-msgid "This role does not have access to any pages."
-msgstr ""
-
-#: frappe/core/doctype/role/role.js:684
-msgid "This role does not have access to any reports."
-msgstr ""
-
-#: frappe/core/doctype/role/role.js:745
-msgid "This role does not have access to any workspaces."
-msgstr ""
-
-#. Description of the 'Added' (Check) field in DocType 'Dock Item'
-#: frappe/desk/doctype/dock_item/dock_item.json:59
-msgid "This row *is* the entry, rather than an opinion about one a lower layer holds. Stored rather than inferred from the row carrying a body: under partial opinions a reference may carry an icon and no title, so body-presence stops telling the two apart -- and a reference to a row the app has since deleted would resurrect as a label-less button."
-msgstr ""
-
-#: frappe/core/doctype/data_import/importer.py:1568
-msgid "This row has fewer cells than the header — check for missing commas or columns"
-msgstr ""
-
-#: frappe/core/doctype/data_import/importer.py:1570
-msgid "This row has more cells than the header — check for extra commas or columns"
-msgstr ""
-
-#: frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:170
-msgid "This sidebar is customized on this site, and that arrangement is applied on top of what you save here."
-msgstr ""
-
-#: frappe/desk/page/workspace_restore/workspace_restore.js:58
-msgid "This site is in developer mode, so edits to standard workspaces belong to the app's JSON and there is nothing to restore."
-msgstr "Tento web je ve vývojářském režimu, takže úpravy standardních pracovních prostorů patří do JSON aplikace a není co obnovovat."
-
-#: frappe/templates/includes/navbar/navbar_items.html:95
+#: frappe/templates/includes/navbar/navbar_items.html:94
 msgid "This site is in read only mode, full functionality will be restored soon."
 msgstr "Tento web je v režimu pouze pro čtení, plná funkčnost bude brzy obnovena."
 
@@ -37075,19 +36748,7 @@ msgstr "Tím se tato prohlídka resetuje a zobrazí se všem uživatelům. Jste 
 msgid "This will terminate the job immediately and might be dangerous, are you sure?"
 msgstr "Toto okamžitě ukončí úlohu a může být nebezpečné, jste si jistí?"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:461
-msgid "This workspace is hidden from other users. You can see it because you're a Workspace Manager."
-msgstr ""
-
-#: frappe/public/js/frappe/views/workspace/workspace.js:494
-msgid "This workspace isn't in any app's sidebar, so it can only be found through search. Ask a Workspace Manager to add it to an app."
-msgstr ""
-
-#: frappe/public/js/frappe/views/workspace/workspace.js:515
-msgid "This workspace isn't in any module's sidebar yet, so there's no way to navigate to it. Pick the module it belongs to."
-msgstr ""
-
-#: frappe/core/doctype/user/user.py:1476
+#: frappe/core/doctype/user/user.py:1340
 msgid "Throttled"
 msgstr "Omezeno"
 
@@ -37250,11 +36911,11 @@ msgstr "Odkazy časové osy"
 msgid "Timeline Name"
 msgstr "Název časové osy"
 
-#: frappe/core/doctype/doctype/doctype.py:1623
+#: frappe/core/doctype/doctype/doctype.py:1597
 msgid "Timeline field must be a Link or Dynamic Link"
 msgstr "Pole časové osy musí být Odkaz nebo Dynamický odkaz"
 
-#: frappe/core/doctype/doctype/doctype.py:1619
+#: frappe/core/doctype/doctype/doctype.py:1593
 msgid "Timeline field must be a valid fieldname"
 msgstr "Pole časové osy musí být platný název pole"
 
@@ -37377,7 +37038,7 @@ msgstr "Pole nadpisu"
 msgid "Title Prefix"
 msgstr "Předpona názvu"
 
-#: frappe/core/doctype/doctype/doctype.py:1560
+#: frappe/core/doctype/doctype/doctype.py:1534
 msgid "Title field must be a valid fieldname"
 msgstr "Pole nadpisu musí být platný název pole"
 
@@ -37558,7 +37219,9 @@ msgstr ""
 msgid "Toggle Grid View"
 msgstr "Přepnout mřížkové zobrazení"
 
-#: frappe/public/js/frappe/form/toolbar.js:487
+#: frappe/public/js/frappe/form/toolbar.js:485
+#: frappe/public/js/frappe/ui/sidebar/sidebar.html:72
+#: frappe/public/js/frappe/ui/sidebar/sidebar_header.js:256
 msgid "Toggle Sidebar"
 msgstr "Přepnout postranní panel"
 
@@ -37626,7 +37289,7 @@ msgstr ""
 msgid "Too many requests. Please try again later."
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1236
+#: frappe/core/doctype/user/user.py:1107
 msgid "Too many users signed up recently, so the registration is disabled. Please try back in an hour"
 msgstr "V poslední době se zaregistrovalo příliš mnoho uživatelů, registrace je proto zakázána. Zkuste to prosím znovu za hodinu"
 
@@ -37688,7 +37351,7 @@ msgstr ""
 msgid "Topic"
 msgstr "Téma"
 
-#: frappe/desk/query_report.py:881
+#: frappe/desk/query_report.py:860
 #: frappe/public/js/frappe/views/reports/print_grid.html:50
 #: frappe/public/js/frappe/views/reports/query_report.js:1502
 #: frappe/public/js/frappe/views/reports/report_view.js:1622
@@ -38293,19 +37956,7 @@ msgstr "URL kontakt musí začínat https://"
 msgid "URL for documentation or help"
 msgstr "URL pro dokumentaci nebo nápovědu"
 
-#: frappe/automation_engine/actions/core.py:505
-msgid "URL has no host"
-msgstr ""
-
-#: frappe/automation_engine/actions/core.py:357
-msgid "URL is required"
-msgstr ""
-
-#: frappe/automation_engine/actions/core.py:503
-msgid "URL must be http or https"
-msgstr ""
-
-#: frappe/core/doctype/file/file.py:356
+#: frappe/core/doctype/file/file.py:320
 msgid "URL must start with http:// or https://"
 msgstr "URL musí začínat http:// nebo https://"
 
@@ -38416,8 +38067,7 @@ msgstr "Nelze odeslat e-mail z důvodu chybějícího e-mailového účtu. Nasta
 msgid "Unable to update event"
 msgstr "Nelze aktualizovat událost"
 
-#: frappe/core/doctype/file/file.py:626
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:576
 msgid "Unable to write file format for {0}"
 msgstr "Nelze zapsat formát souboru pro {0}"
 
@@ -38430,37 +38080,21 @@ msgstr "Podmínka zrušení přiřazení"
 msgid "Uncaught Exception"
 msgstr "Neošetřená výjimka"
 
-#: frappe/public/js/frappe/form/toolbar.js:118
+#: frappe/public/js/frappe/form/toolbar.js:116
 msgid "Unchanged"
 msgstr "Beze změn"
 
-#: frappe/public/js/frappe/form/controls/text_editor.js:312
-msgid "Underline"
-msgstr ""
-
-#: frappe/public/js/frappe/form/toolbar.js:569
-#: frappe/public/js/frappe/views/communication.js:1779
-#: frappe/public/js/print_format_builder/PrintFormatBuilder.vue:27
+#: frappe/public/js/frappe/form/toolbar.js:567
+#: frappe/public/js/frappe/views/communication.js:904
 msgid "Undo"
 msgstr "Zrušit"
 
-#: frappe/core/doctype/data_import/data_import.js:2355
-msgid "Undo Skip"
-msgstr ""
-
-#: frappe/core/doctype/data_import/data_import.js:2449
-msgid "Undo Skip Duplicates"
-msgstr ""
-
-#: frappe/public/js/frappe/form/toolbar.js:577
+#: frappe/public/js/frappe/form/toolbar.js:575
 msgid "Undo last action"
 msgstr "Zrušit poslední akci"
 
-#: frappe/core/doctype/data_import/data_import.js:240
-msgid "Undo skip"
-msgstr ""
-
-#: frappe/public/js/frappe/form/toolbar.js:1054
+#: frappe/public/js/frappe/form/templates/form_sidebar.html:153
+#: frappe/public/js/frappe/form/toolbar.js:1018
 msgid "Unfollow"
 msgstr "Přestat sledovat"
 
@@ -38660,17 +38294,7 @@ msgstr "Parametry odhlášení odběru"
 msgid "Unsubscribed"
 msgstr "Odhlášeno"
 
-#: frappe/automation_engine/actions/core.py:362
-msgid "Unsupported HTTP method"
-msgstr ""
-
-#: frappe/automation_engine/conditions.py:135
-#, python-brace-format
-msgid "Unsupported count comparison: {0}"
-msgstr ""
-
-#: frappe/desk/query_report.py:560
-#, python-brace-format
+#: frappe/desk/query_report.py:543
 msgid "Unsupported file format: {0}"
 msgstr ""
 
@@ -38888,7 +38512,7 @@ msgstr ""
 msgid "Updating naming series options"
 msgstr "Aktualizace voleb Naming Series"
 
-#: frappe/public/js/frappe/form/toolbar.js:151
+#: frappe/public/js/frappe/form/toolbar.js:149
 msgid "Updating related fields..."
 msgstr "Aktualizace souvisejících polí..."
 
@@ -39443,18 +39067,15 @@ msgstr "Oprávnění uživatele již existuje"
 msgid "User with email: {0} does not exist in the system. Please ask 'System Administrator' to create the user for you."
 msgstr "Uživatel s e-mailem: {0} v systému neexistuje. Požádejte prosím správce systému, aby vám uživatele vytvořil."
 
-#: frappe/core/doctype/user/user.py:633
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:589
 msgid "User {0} cannot be deleted"
 msgstr "Uživatel {0} nemůže být smazán"
 
-#: frappe/core/doctype/user/user.py:385
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:372
 msgid "User {0} cannot be disabled"
 msgstr "Uživatel {0} nemůže být zakázán"
 
-#: frappe/core/doctype/user/user.py:718
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:662
 msgid "User {0} cannot be renamed"
 msgstr "Uživatel {0} nemůže být přejmenován"
 
@@ -39479,13 +39100,11 @@ msgstr "Uživatel {0} nemá oprávnění k vytvoření Pracovního prostoru."
 msgid "User {0} has requested for data deletion"
 msgstr "Uživatel {0} požádal o smazání dat"
 
-#: frappe/core/doctype/user/user.py:1622
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:1484
 msgid "User {0} has started an impersonation session as you. <br><br><b>Reason provided:</b> {1}"
 msgstr "Uživatel {0} zahájil relaci, ve které se vydává za vás. <br><br><b>Uvedený důvod:</b> {1}"
 
-#: frappe/core/doctype/user/user.py:1604
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:1467
 msgid "User {0} impersonated as {1}"
 msgstr "Uživatel {0} se vydával za {1}"
 
@@ -39518,8 +39137,7 @@ msgstr "URI uživatelských informací"
 msgid "Username"
 msgstr "Uživatelské jméno"
 
-#: frappe/core/doctype/user/user.py:810
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:751
 msgid "Username {0} already exists"
 msgstr "Uživatelské jméno {0} již existuje"
 
@@ -39837,9 +39455,9 @@ msgstr ""
 msgid "Version name"
 msgstr ""
 
-#: frappe/public/js/print_format_builder/stores/useVersions.js:66
-msgid "Version restored"
-msgstr ""
+#: frappe/public/js/frappe/form/toolbar.js:629
+msgid "View Audit Trail"
+msgstr "Zobrazit auditní stopu"
 
 #: frappe/public/js/print_format_builder/stores/useVersions.js:50
 msgid "Version saved"
@@ -40033,7 +39651,7 @@ msgstr "Virtuální DocType {} vyžaduje statickou metodu s názvem {} nalezeno 
 msgid "Virtual DocType {} requires overriding an instance method called {} found {}"
 msgstr "Virtuální DocType {} vyžaduje přepsání instanční metody s názvem {} nalezeno {}"
 
-#: frappe/core/doctype/doctype/doctype.py:1742
+#: frappe/core/doctype/doctype/doctype.py:1716
 msgid "Virtual tables must be virtual fields"
 msgstr "Virtuální tabulky musí být virtuální pole"
 
@@ -40178,7 +39796,7 @@ msgstr "Upozornění"
 msgid "Warning: DATA LOSS IMMINENT! Proceeding will permanently delete following database columns from doctype {0}:"
 msgstr "Varování: HROZÍ ZTRÁTA DAT! Pokračování trvale smaže následující databázové sloupce z typu dokumentu {0}:"
 
-#: frappe/core/doctype/doctype/doctype.py:1196
+#: frappe/core/doctype/doctype/doctype.py:1170
 msgid "Warning: Naming is not set"
 msgstr "Upozornění: Pojmenování není nastaveno"
 
@@ -40192,7 +39810,7 @@ msgstr "Upozornění: Nelze najít {0} v žádné tabulce související s {1}"
 msgid "Warning: Updating counter may lead to document name conflicts if not done properly"
 msgstr "Upozornění: Aktualizace čítače může vést ke konfliktu názvů dokumentů, pokud není provedena správně"
 
-#: frappe/core/doctype/doctype/doctype.py:479
+#: frappe/core/doctype/doctype/doctype.py:460
 msgid "Warning: Usage of 'format:' is discouraged."
 msgstr "Upozornění: Použití 'format:' se nedoporučuje."
 
@@ -40494,7 +40112,7 @@ msgstr "Skript webu"
 msgid "Website Search Field"
 msgstr "Vyhledávací pole webových stránek"
 
-#: frappe/core/doctype/doctype/doctype.py:1607
+#: frappe/core/doctype/doctype/doctype.py:1581
 msgid "Website Search Field must be a valid fieldname"
 msgstr "Vyhledávací pole webu musí být platný název pole"
 
@@ -40665,7 +40283,12 @@ msgstr "Šablona uvítacího e-mailu"
 msgid "Welcome URL"
 msgstr "Uvítací URL"
 
-#: frappe/core/doctype/user/user.py:499
+#. Name of a Workspace
+#: frappe/core/workspace/welcome_workspace/welcome_workspace.json
+msgid "Welcome Workspace"
+msgstr "Uvítací pracovní prostor"
+
+#: frappe/core/doctype/user/user.py:466
 msgid "Welcome email sent"
 msgstr "Uvítací e-mail byl odeslán"
 
@@ -40680,8 +40303,7 @@ msgstr ""
 msgid "Welcome to the {0} workspace"
 msgstr "Vítejte v pracovním prostoru {0}"
 
-#: frappe/core/doctype/user/user.py:565 frappe/templates/emails/new_user.html:2
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:527
 msgid "Welcome to {0}"
 msgstr "Vítejte na {0}"
 
@@ -41334,9 +40956,8 @@ msgstr "Žlutá"
 #: frappe/integrations/doctype/webhook/webhook.py:135
 #: frappe/printing/doctype/print_format/print_format.json:92
 #: frappe/public/js/form_builder/utils.js:333
-#: frappe/public/js/frappe/form/controls/link.js:610
-#: frappe/public/js/frappe/form/form.js:1168
-#: frappe/public/js/frappe/list/base_list.js:984
+#: frappe/public/js/frappe/form/controls/link.js:608
+#: frappe/public/js/frappe/list/base_list.js:970
 #: frappe/public/js/frappe/list/list_sidebar_group_by.js:170
 #: frappe/public/js/frappe/list/list_view.js:2943
 #: frappe/public/js/frappe/views/reports/query_report.js:49
@@ -41589,7 +41210,7 @@ msgstr ""
 msgid "You can disable this {0} instead of deleting it."
 msgstr "Místo odstranění můžete tento {0} zakázat."
 
-#: frappe/core/doctype/file/file.py:944
+#: frappe/core/doctype/file/file.py:883
 msgid "You can increase the limit from System Settings."
 msgstr "Limit můžete zvýšit v Systémových nastaveních."
 
@@ -41632,7 +41253,7 @@ msgstr "Můžete vybrat jednu z následujících možností,"
 msgid "You can set a high value here if multiple users will be logging in from the same network."
 msgstr "Zde můžete nastavit vysokou hodnotu, pokud se z jedné sítě bude přihlašovat více uživatelů."
 
-#: frappe/desk/query_report.py:513
+#: frappe/desk/query_report.py:496
 msgid "You can try changing the filters of your report."
 msgstr "Můžete zkusit změnit filtry vaší sestavy."
 
@@ -41751,8 +41372,7 @@ msgstr "Nemáte oprávnění přistupovat k poli: {0}"
 msgid "You do not have permission to access this file"
 msgstr ""
 
-#: frappe/desk/query_report.py:1232
-#, python-brace-format
+#: frappe/desk/query_report.py:1210
 msgid "You do not have permission to access {0}: {1}."
 msgstr "Nemáte oprávnění přistupovat k {0}: {1}."
 
@@ -42009,17 +41629,14 @@ msgid "You need to select indexes you want to add first."
 msgstr "Nejprve musíte vybrat indexy, které chcete přidat."
 
 #: frappe/email/doctype/email_account/email_account.py:171
-#, python-brace-format
 msgid "You need to set one IMAP folder for {0}"
 msgstr "Musíte nastavit jednu složku IMAP pro {0}"
 
 #: frappe/model/rename_doc.py:383
-#, python-brace-format
 msgid "You need write permission on {0} {1} to merge"
 msgstr "Pro sloučení potřebujete oprávnění k zápisu na {0} {1}"
 
 #: frappe/model/rename_doc.py:378
-#, python-brace-format
 msgid "You need write permission on {0} {1} to rename"
 msgstr "Pro přejmenování potřebujete oprávnění k zápisu na {0} {1}"
 
@@ -42234,7 +41851,7 @@ msgstr "Vaše staré heslo je nesprávné."
 msgid "Your organization name and address for the email footer."
 msgstr "Název a adresa vaší organizace pro zápatí e-mailu."
 
-#: frappe/core/doctype/user/user.py:424
+#: frappe/core/doctype/user/user.py:390
 msgid "Your password has been changed and you might have been logged out of all systems.<br>Please contact the Administrator for further assistance."
 msgstr "Vaše heslo bylo změněno a možná jste byli odhlášeni ze všech systémů.<br>Pro další pomoc kontaktujte Administrátora."
 
@@ -42251,8 +41868,7 @@ msgstr ""
 msgid "Your query has been received. We will reply back shortly. If you have any additional information, please reply to this mail."
 msgstr "Váš dotaz byl přijat. Brzy Vám odpovíme. Pokud máte jakékoli další informace, odpovězte prosím na tento e-mail."
 
-#: frappe/desk/query_report.py:464 frappe/desk/reportview.py:483
-#, python-brace-format
+#: frappe/desk/query_report.py:447 frappe/desk/reportview.py:451
 msgid "Your report is being generated in the background. You will receive an email on {0} with a download link once it is ready."
 msgstr "Vaše sestava se generuje na pozadí. Jakmile bude připravena, obdržíte e-mail na adresu {0} s odkazem ke stažení."
 
@@ -42278,8 +41894,7 @@ msgstr "Nula"
 msgid "Zero means send records updated at anytime"
 msgstr "Nula znamená odeslat záznamy aktualizované kdykoli"
 
-#: frappe/core/doctype/file/file.py:711 frappe/core/doctype/file/file.py:729
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:661 frappe/core/doctype/file/file.py:679
 msgid "Zip file extracts to more than the maximum allowed size of {0} MB"
 msgstr "Rozbalený soubor ZIP přesahuje maximální povolenou velikost {0} MB"
 
@@ -42587,7 +42202,7 @@ msgstr "e-mailová schránka"
 msgid "empty"
 msgstr "prázdné"
 
-#: frappe/public/js/frappe/form/controls/link.js:630
+#: frappe/public/js/frappe/form/controls/link.js:628
 msgctxt "Comparison value is empty"
 msgid "empty"
 msgstr "prázdné"
@@ -42699,17 +42314,17 @@ msgstr "ikona"
 msgid "import"
 msgstr "Import"
 
-#: frappe/public/js/frappe/form/controls/link.js:667
-#: frappe/public/js/frappe/form/controls/link.js:672
-#: frappe/public/js/frappe/form/controls/link.js:685
-#: frappe/public/js/frappe/form/controls/link.js:692
+#: frappe/public/js/frappe/form/controls/link.js:665
+#: frappe/public/js/frappe/form/controls/link.js:670
+#: frappe/public/js/frappe/form/controls/link.js:683
+#: frappe/public/js/frappe/form/controls/link.js:690
 msgid "is disabled"
 msgstr "je zakázáno"
 
-#: frappe/public/js/frappe/form/controls/link.js:666
-#: frappe/public/js/frappe/form/controls/link.js:673
-#: frappe/public/js/frappe/form/controls/link.js:686
-#: frappe/public/js/frappe/form/controls/link.js:691
+#: frappe/public/js/frappe/form/controls/link.js:664
+#: frappe/public/js/frappe/form/controls/link.js:671
+#: frappe/public/js/frappe/form/controls/link.js:684
+#: frappe/public/js/frappe/form/controls/link.js:689
 msgid "is enabled"
 msgstr "je aktivováno"
 
@@ -42726,9 +42341,7 @@ msgstr ""
 msgid "just now"
 msgstr "právě nyní"
 
-#: frappe/desk/desktop.py:267 frappe/desk/query_report.py:406
-#: frappe/utils/typst_emitter.py:699 frappe/utils/typst_emitter.py:991
-#: frappe/utils/typst_emitter.py:1281
+#: frappe/desk/desktop.py:223 frappe/desk/query_report.py:396
 msgid "label"
 msgstr "popisek"
 
@@ -43642,8 +43255,7 @@ msgctxt "Form timeline"
 msgid "{0} changed {1} to {2}"
 msgstr "{0} změnil(a) {1} na {2}"
 
-#: frappe/core/doctype/doctype/doctype.py:1691
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1664
 msgid "{0} contains an invalid Fetch From expression, Fetch From can't be self-referential."
 msgstr "{0} obsahuje neplatný výraz Načíst z, Načíst z nemůže odkazovat samo na sebe."
 
@@ -43652,8 +43264,7 @@ msgstr "{0} obsahuje neplatný výraz Načíst z, Načíst z nemůže odkazovat 
 msgid "{0} contains invalid field(s): {1}"
 msgstr ""
 
-#: frappe/public/js/frappe/form/controls/link.js:705
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:703
 msgid "{0} contains {1}"
 msgstr "{0} obsahuje {1}"
 
@@ -43688,13 +43299,7 @@ msgstr ""
 msgid "{0} days ago"
 msgstr "před {0} dní"
 
-#: frappe/public/js/frappe/form/doctype_settings/tabs/global_search.js:75
-#, python-brace-format
-msgid "{0} documents become searchable for everyone in this site"
-msgstr ""
-
-#: frappe/public/js/frappe/form/controls/link.js:707
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:705
 msgid "{0} does not contain {1}"
 msgstr "{0} neobsahuje {1}"
 
@@ -43705,17 +43310,10 @@ msgstr ""
 
 #: frappe/website/doctype/website_settings/website_settings.py:95
 #: frappe/website/doctype/website_settings/website_settings.py:115
-#, python-brace-format
 msgid "{0} does not exist in row {1}"
 msgstr "{0} neexistuje v řádku {1}"
 
-#: frappe/automation/doctype/automation_flow/automation_flow.py:156
-#, python-brace-format
-msgid "{0} does not support {1} triggers"
-msgstr ""
-
-#: frappe/public/js/frappe/form/controls/link.js:680
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:678
 msgid "{0} equals {1}"
 msgstr "{0} se rovná {1}"
 
@@ -43801,7 +43399,6 @@ msgstr "{0} pokud nebudete přesměrováni do {1} sekund"
 
 #: frappe/website/doctype/website_settings/website_settings.py:101
 #: frappe/website/doctype/website_settings/website_settings.py:121
-#, python-brace-format
 msgid "{0} in row {1} cannot have both URL and child items"
 msgstr "{0} v řádku {1} nemůže mít současně URL a podřízené prvky"
 
@@ -43815,58 +43412,27 @@ msgstr "{0} je Virtuální DocType a musí implementovat vlastní metodu delete(
 msgid "{0} is a built-in Notification Type and cannot be deleted. Disable it instead."
 msgstr ""
 
-#: frappe/printing/page/print_format_builder/print_format_builder.js:26
-#, python-brace-format
-msgid "{0} is a custom HTML format and cannot be edited in the builder."
-msgstr "{0} je vlastní formát HTML a v návrháři jej nelze upravovat."
-
-#: frappe/public/js/frappe/form/controls/link.js:746
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:744
 msgid "{0} is a descendant of {1}"
 msgstr "{0} je potomkem {1}"
 
-#: frappe/core/doctype/doctype/doctype.py:999
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:973
 msgid "{0} is a mandatory field"
 msgstr "{0} je povinné pole"
 
-#: frappe/core/doctype/file/file.py:724
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:674
 msgid "{0} is a not a valid zip file"
 msgstr "{0} není platný soubor zip"
 
-#: frappe/desk/page/workspace_restore/workspace_restore.py:324
-#, python-brace-format
-msgid "{0} is a shipped {1} edited in place; the app's version is shown."
-msgstr "{0} je dodaný {1} upravený na místě; zobrazena je verze aplikace."
-
-#: frappe/public/js/frappe/form/print_utils.js:285
-#, python-brace-format
-msgid "{0} is a standard format and cannot be changed. A copy with this name will open in the new builder."
-msgstr "{0} je standardní formát a nelze jej změnit. Kopie s tímto názvem se otevře v novém návrháři."
-
-#: frappe/public/js/frappe/form/controls/link.js:710
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:708
 msgid "{0} is after {1}"
 msgstr "{0} je po {1}"
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:433
-#, python-brace-format
-msgid "{0} is already on the sidebar"
-msgstr ""
-
-#: frappe/public/js/frappe/form/controls/link.js:748
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:746
 msgid "{0} is an ancestor of {1}"
 msgstr "{0} je předkem {1}"
 
-#: frappe/desk/doctype/workspace_sidebar/workspace_sidebar.py:62
-#, python-brace-format
-msgid "{0} is an archive of the previous navigation and can no longer be edited. Customize the module's sidebar instead."
-msgstr ""
-
-#: frappe/core/doctype/doctype/doctype.py:1703
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1677
 msgid "{0} is an invalid Data field."
 msgstr "{0} je neplatné datové pole."
 
@@ -43875,29 +43441,16 @@ msgstr "{0} je neplatné datové pole."
 msgid "{0} is an invalid email address in 'Recipients'"
 msgstr "{0} je neplatná e-mailová adresa v poli 'Příjemci'"
 
-#: frappe/desk/doctype/sidebar/sidebar.py:229
-#, python-brace-format
-msgid "{0} is another module's name, and a sidebar's title is what the desk calls it by."
-msgstr ""
-
-#: frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:212
-#, python-brace-format
-msgid "{0} is back to standard"
-msgstr ""
-
-#: frappe/public/js/frappe/form/controls/link.js:715
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:713
 msgid "{0} is before {1}"
 msgstr "{0} je před {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:744
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:742
 msgid "{0} is between {1}"
 msgstr "{0} je mezi {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:741
-#: frappe/public/js/frappe/views/reports/report_view.js:1538
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:739
+#: frappe/public/js/frappe/views/reports/report_view.js:1563
 msgid "{0} is between {1} and {2}"
 msgstr "{0} je mezi {1} a {2}"
 
@@ -43907,21 +43460,13 @@ msgstr "{0} je mezi {1} a {2}"
 msgid "{0} is currently {1}"
 msgstr "{0} právě {1}"
 
-#: frappe/printing/page/print/print.js:169
-#: frappe/public/js/frappe/form/controls/link.js:678
-#: frappe/public/js/frappe/form/controls/link.js:696
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:676
+#: frappe/public/js/frappe/form/controls/link.js:694
 msgid "{0} is disabled"
 msgstr "{0} je zakázáno"
 
-#: frappe/public/js/print_format_builder/components/letterhead/LetterHeadZoneEditor.vue:43
-#, python-brace-format
-msgid "{0} is empty — click to add"
-msgstr ""
-
-#: frappe/public/js/frappe/form/controls/link.js:677
-#: frappe/public/js/frappe/form/controls/link.js:697
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:675
+#: frappe/public/js/frappe/form/controls/link.js:695
 msgid "{0} is enabled"
 msgstr "{0} je aktivováno"
 
@@ -43930,27 +43475,23 @@ msgstr "{0} je aktivováno"
 msgid "{0} is equal to {1}"
 msgstr "{0} je rovno {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:722
-#: frappe/public/js/frappe/views/reports/report_view.js:1527
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:720
+#: frappe/public/js/frappe/views/reports/report_view.js:1552
 msgid "{0} is greater than or equal to {1}"
 msgstr "{0} je větší než nebo rovno {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:712
-#: frappe/public/js/frappe/views/reports/report_view.js:1517
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:710
+#: frappe/public/js/frappe/views/reports/report_view.js:1542
 msgid "{0} is greater than {1}"
 msgstr "{0} je větší než {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:727
-#: frappe/public/js/frappe/views/reports/report_view.js:1532
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:725
+#: frappe/public/js/frappe/views/reports/report_view.js:1557
 msgid "{0} is less than or equal to {1}"
 msgstr "{0} je menší než nebo rovno {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:717
-#: frappe/public/js/frappe/views/reports/report_view.js:1522
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:715
+#: frappe/public/js/frappe/views/reports/report_view.js:1547
 msgid "{0} is less than {1}"
 msgstr "{0} je menší než {1}"
 
@@ -43960,28 +43501,10 @@ msgid "{0} is like {1}"
 msgstr "{0} je podobné {1}"
 
 #: frappe/email/doctype/email_account/email_account.py:218
-#, python-brace-format
 msgid "{0} is mandatory"
 msgstr "{0} je povinné"
 
-#: frappe/desk/doctype/sidebar/sidebar.py:680
-#, python-brace-format
-msgid "{0} is no longer a sidebar of {1}. Reopen the one you meant to arrange."
-msgstr ""
-
-#: frappe/desk/doctype/sidebar/sidebar.py:628
-#, python-brace-format
-msgid "{0} is no longer standard; its exported file has been removed."
-msgstr ""
-
-#: frappe/printing/doctype/print_format/classic_converter.py:501
-#: frappe/printing/doctype/print_format/print_format.py:529
-#, python-brace-format
-msgid "{0} is not a classic print format"
-msgstr ""
-
-#: frappe/public/js/frappe/form/controls/link.js:750
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:748
 msgid "{0} is not a descendant of {1}"
 msgstr "{0} není potomkem {1}"
 
@@ -44076,8 +43599,7 @@ msgstr "{0} není platné parentfield pro {1}"
 msgid "{0} is not a valid report format. Report format should one of the following {1}"
 msgstr "{0} není platný formát sestavy. Formát sestavy musí být jeden z následujících {1}"
 
-#: frappe/core/doctype/file/file.py:688
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:638
 msgid "{0} is not a zip file"
 msgstr "{0} není soubor zip"
 
@@ -44086,8 +43608,7 @@ msgstr "{0} není soubor zip"
 msgid "{0} is not an allowed role for {1}"
 msgstr "{0} není povolená role pro {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:752
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:750
 msgid "{0} is not an ancestor of {1}"
 msgstr "{0} není předkem {1}"
 
@@ -44096,14 +43617,8 @@ msgstr "{0} není předkem {1}"
 msgid "{0} is not an app on this site."
 msgstr ""
 
-#: frappe/desk/query_report.py:77
-#, python-brace-format
-msgid "{0} is not an enabled Print Format for a Report"
-msgstr "{0} není povolený formát tisku pro sestavu."
-
-#: frappe/public/js/frappe/form/controls/link.js:699
-#: frappe/public/js/frappe/views/reports/report_view.js:1512
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:697
+#: frappe/public/js/frappe/views/reports/report_view.js:1537
 msgid "{0} is not equal to {1}"
 msgstr "{0} není rovno {1}"
 
@@ -44112,15 +43627,13 @@ msgstr "{0} není rovno {1}"
 msgid "{0} is not like {1}"
 msgstr "{0} není podobné {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:703
-#: frappe/public/js/frappe/views/reports/report_view.js:1553
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:701
+#: frappe/public/js/frappe/views/reports/report_view.js:1578
 msgid "{0} is not one of {1}"
 msgstr "{0} není jedním z {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:733
-#: frappe/public/js/frappe/views/reports/report_view.js:1563
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:731
+#: frappe/public/js/frappe/views/reports/report_view.js:1588
 msgid "{0} is not set"
 msgstr "{0} není nastaveno"
 
@@ -44129,48 +43642,20 @@ msgstr "{0} není nastaveno"
 msgid "{0} is now default print format for {1} doctype"
 msgstr "{0} je nyní výchozí formát tisku pro Doctype {1}"
 
-#: frappe/desk/doctype/sidebar/sidebar.py:576
-#, python-brace-format
-msgid "{0} is now standard and exported to {1}."
-msgstr ""
-
-#: frappe/public/js/frappe/form/controls/link.js:720
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:718
 msgid "{0} is on or after {1}"
 msgstr "{0} je k nebo po {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:725
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:723
 msgid "{0} is on or before {1}"
 msgstr "{0} je {1} nebo dříve"
 
-#: frappe/public/js/frappe/form/controls/link.js:701
-#: frappe/public/js/frappe/views/reports/report_view.js:1546
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:699
+#: frappe/public/js/frappe/views/reports/report_view.js:1571
 msgid "{0} is one of {1}"
 msgstr "{0} je jedním z {1}"
 
-#: frappe/printing/doctype/print_format/print_format.py:524
-#, python-brace-format
-msgid "{0} is rendered from an HTML file and cannot be converted"
-msgstr "{0} se vykresluje z HTML souboru a nelze jej převést"
-
-#: frappe/printing/page/print_format_builder_beta/print_format_builder_beta.js:78
-#, python-brace-format
-msgid "{0} is rendered from an HTML file and cannot be edited in the Print Format Editor."
-msgstr ""
-
-#: frappe/printing/page/print_format_builder/print_format_builder.js:17
-#, python-brace-format
-msgid "{0} is rendered from an HTML file and cannot be edited in the builder."
-msgstr "{0} se vykresluje z HTML souboru a nelze jej upravit v návrháři."
-
-#: frappe/printing/doctype/print_format/print_format.py:476
-#, python-brace-format
-msgid "{0} is rendered from an HTML file, so this format starts from the standard layout"
-msgstr ""
-
-#: frappe/email/doctype/email_account/email_account.py:400
+#: frappe/email/doctype/email_account/email_account.py:396
 #: frappe/model/naming.py:224
 #: frappe/printing/doctype/print_format/print_format.py:148
 #: frappe/printing/doctype/print_format/print_format.py:151
@@ -44184,25 +43669,17 @@ msgstr "{0} je povinné"
 msgid "{0} is required."
 msgstr "{0} je povinné."
 
-#: frappe/public/js/frappe/form/controls/link.js:730
-#: frappe/public/js/frappe/views/reports/report_view.js:1562
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:728
+#: frappe/public/js/frappe/views/reports/report_view.js:1587
 msgid "{0} is set"
 msgstr "{0} je nastaveno"
 
-#: frappe/printing/doctype/print_format/print_format.js:184
-#, python-brace-format
-msgid "{0} is the default print format for {1}. Disabling it will remove it as the default. Do you want to continue?"
-msgstr ""
-
-#: frappe/public/js/frappe/form/controls/link.js:754
-#: frappe/public/js/frappe/views/reports/report_view.js:1541
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:752
+#: frappe/public/js/frappe/views/reports/report_view.js:1566
 msgid "{0} is within {1}"
 msgstr "{0} je v rámci {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:735
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:733
 msgid "{0} is {1}"
 msgstr "{0} je {1}"
 
@@ -44216,8 +43693,7 @@ msgstr ""
 msgid "{0} items selected"
 msgstr "{0} položek vybráno"
 
-#: frappe/core/doctype/user/user.py:1613
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:1476
 msgid "{0} just impersonated as you. They gave this reason: {1}"
 msgstr "{0} se právě vydával(a) za vás. Uvedl(a) tento důvod: {1}"
 
@@ -44352,7 +43828,6 @@ msgid "{0} not a valid State"
 msgstr "{0} není platný stav"
 
 #: frappe/model/rename_doc.py:386
-#, python-brace-format
 msgid "{0} not allowed to be renamed"
 msgstr "{0} není povoleno přejmenovat"
 
@@ -44519,13 +43994,7 @@ msgctxt "User added rows to child table"
 msgid "{0} rows to {1}"
 msgstr "{0} řádků do {1}"
 
-#: frappe/public/js/print_format_builder/composables/useSnippets.js:105
-#, python-brace-format
-msgid "{0} saved section(s) already exist by name and were not imported"
-msgstr ""
-
-#: frappe/desk/query_report.py:964
-#, python-brace-format
+#: frappe/desk/query_report.py:942
 msgid "{0} saved successfully"
 msgstr "{0} úspěšně uloženo"
 
@@ -44554,13 +44023,7 @@ msgstr "{0} sdílel(a) tento dokument se všemi"
 msgid "{0} shared this document with {1}"
 msgstr "{0} sdílel(a) tento dokument s {1}"
 
-#: frappe/desk/doctype/dock/dock.py:1297
-#, python-brace-format
-msgid "{0} ships no dock yet. Export one to the app first."
-msgstr ""
-
-#: frappe/core/doctype/doctype/doctype.py:339
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:320
 msgid "{0} should be indexed because it's referred in dashboard connections"
 msgstr "{0} by mělo být indexováno, protože je odkazováno v Propojení panelu"
 
@@ -44741,7 +44204,6 @@ msgid "{0} {1} cannot be a leaf node as it has children"
 msgstr "{0} {1} nemůže být koncový uzel, protože má podřízené prvky"
 
 #: frappe/model/rename_doc.py:368
-#, python-brace-format
 msgid "{0} {1} does not exist, select a new target to merge"
 msgstr "{0} {1} neexistuje, vyberte nový cíl pro sloučení"
 
@@ -44826,38 +44288,31 @@ msgstr "{0}/{1} dokončeno | Ponechte prosím tuto záložku otevřenou do dokon
 msgid "{0}: '{1}' ({3}) will get truncated, as max characters allowed is {2}"
 msgstr "{0}: '{1}' ({3}) bude zkráceno, maximální povolený počet znaků je {2}"
 
-#: frappe/core/doctype/doctype/doctype.py:1933
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1907
 msgid "{0}: Cannot set Amend without Cancel"
 msgstr "{0}: Nelze nastavit Opravit bez Zrušit"
 
-#: frappe/core/doctype/doctype/doctype.py:1951
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1925
 msgid "{0}: Cannot set Assign Amend if not Submittable"
 msgstr "{0}: Nelze nastavit Přiřadit Opravit, pokud není Odesílatelný"
 
-#: frappe/core/doctype/doctype/doctype.py:1949
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1923
 msgid "{0}: Cannot set Assign Submit if not Submittable"
 msgstr "{0}: Nelze nastavit Přiřadit Odeslat, pokud není Odesílatelný"
 
-#: frappe/core/doctype/doctype/doctype.py:1928
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1902
 msgid "{0}: Cannot set Cancel without Submit"
 msgstr "{0}: Nelze nastavit „Zrušit“ bez „Odeslat“"
 
-#: frappe/core/doctype/doctype/doctype.py:1935
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1909
 msgid "{0}: Cannot set Import without Create"
 msgstr "{0}: Nelze nastavit Import bez Vytvořit"
 
-#: frappe/core/doctype/doctype/doctype.py:1931
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1905
 msgid "{0}: Cannot set Submit, Cancel, Amend without Write"
 msgstr "{0}: Nelze nastavit Odeslat, Zrušit, Opravit bez Zápisu"
 
-#: frappe/core/doctype/doctype/doctype.py:1955
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1929
 msgid "{0}: Cannot set import as {1} is not importable"
 msgstr "{0}: Nelze nastavit import, protože {1} nelze importovat"
 
@@ -44866,29 +44321,24 @@ msgstr "{0}: Nelze nastavit import, protože {1} nelze importovat"
 msgid "{0}: Failed to attach new recurring document. To enable attaching document in the auto repeat notification email, enable {1} in Print Settings"
 msgstr "{0}: Připojení nového opakujícího se dokumentu selhalo. Pro povolení připojení dokumentu v e-mailu s oznámením automatického opakování povolte {1} v Nastavení tisku"
 
-#: frappe/core/doctype/doctype/doctype.py:1511
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1485
 msgid "{0}: Field '{1}' cannot be set as Unique as it has non-unique values"
 msgstr "{0}: Pole '{1}' nelze nastavit jako unikátní, protože obsahuje neunikátní hodnoty"
 
-#: frappe/core/doctype/doctype/doctype.py:1416
-#: frappe/website/doctype/web_form/web_form.py:147
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1390
+#: frappe/website/doctype/web_form/web_form.py:146
 msgid "{0}: Field {1} in row {2} cannot be hidden and mandatory without default"
 msgstr "{0}: Pole {1} v řádku {2} nemůže být skryté a povinné bez výchozí hodnoty"
 
-#: frappe/core/doctype/doctype/doctype.py:1375
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1349
 msgid "{0}: Field {1} of type {2} cannot be mandatory"
 msgstr "{0}: Pole {1} typu {2} nemůže být povinné"
 
-#: frappe/core/doctype/doctype/doctype.py:1363
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1337
 msgid "{0}: Fieldname {1} appears multiple times in rows {2}"
 msgstr "{0}: Název pole {1} se vyskytuje vícekrát v řádcích {2}"
 
-#: frappe/core/doctype/doctype/doctype.py:1498
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1472
 msgid "{0}: Fieldtype {1} for {2} cannot be unique"
 msgstr "{0}: Typ pole {1} pro {2} nemůže být unikátní"
 
@@ -44897,28 +44347,23 @@ msgstr "{0}: Typ pole {1} pro {2} nemůže být unikátní"
 msgid "{0}: Link field cannot reference DocType {1} without Guest read permission"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1888
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1862
 msgid "{0}: No basic permissions set"
 msgstr "{0}: Nejsou nastavena žádná základní oprávnění"
 
-#: frappe/core/doctype/doctype/doctype.py:1902
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1876
 msgid "{0}: Only one rule allowed with the same Role, Level and {1}"
 msgstr "{0}: Pouze jedno pravidlo je povoleno se stejnou rolí, úrovní a {1}"
 
-#: frappe/core/doctype/doctype/doctype.py:1397
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1371
 msgid "{0}: Options must be a valid DocType for field {1} in row {2}"
 msgstr "{0}: Volby musí být platný Doctype pro pole {1} v řádku {2}"
 
-#: frappe/core/doctype/doctype/doctype.py:1386
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1360
 msgid "{0}: Options required for Link or Table type field {1} in row {2}"
 msgstr "{0}: Volby jsou vyžadovány pro pole typu Odkaz nebo Tabulka {1} v řádku {2}"
 
-#: frappe/core/doctype/doctype/doctype.py:1404
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1378
 msgid "{0}: Options {1} must be the same as doctype name {2} for the field {3}"
 msgstr "{0}: Volby {1} musí být stejné jako název Doctype {2} pro pole {3}"
 
@@ -44927,8 +44372,7 @@ msgstr "{0}: Volby {1} musí být stejné jako název Doctype {2} pro pole {3}"
 msgid "{0}: Other permission rules may also apply"
 msgstr "{0}: Mohou platit i další pravidla oprávnění"
 
-#: frappe/core/doctype/doctype/doctype.py:1917
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1891
 msgid "{0}: Permission at level 0 must be set before higher levels are set"
 msgstr "{0}: Oprávnění na úrovni 0 musí být nastaveno před nastavením vyšších úrovní"
 
@@ -44977,13 +44421,11 @@ msgstr "{0}: Oprávnění 'Odeslat', 'Zrušit' a 'Změnit' nelze udělit bez opr
 msgid "{0}: You can increase the limit for the field if required via {1}"
 msgstr "{0}: Limit pole můžete v případě potřeby zvýšit prostřednictvím {1}"
 
-#: frappe/core/doctype/doctype/doctype.py:1350
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1324
 msgid "{0}: fieldname cannot be set to reserved field {1} in DocType"
 msgstr "{0}: název pole nelze nastavit na rezervované pole {1} v Doctype"
 
-#: frappe/core/doctype/doctype/doctype.py:1341
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1315
 msgid "{0}: fieldname cannot be set to reserved keyword {1}"
 msgstr "{0}: název pole nemůže být nastaven na vyhrazené klíčové slovo {1}"
 
@@ -45018,8 +44460,7 @@ msgstr "{0}: {1} je nastaveno na stav {2}"
 msgid "{0}: {1} vs {2}"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1519
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1493
 msgid "{0}:Fieldtype {1} for {2} cannot be indexed"
 msgstr "{0}:Typ pole {1} pro {2} nemůže být indexován"
 
@@ -45048,8 +44489,7 @@ msgstr "{count} řádek vybrán"
 msgid "{count} rows selected"
 msgstr "{count} řádků vybráno"
 
-#: frappe/core/doctype/doctype/doctype.py:1573
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1547
 msgid "{{{0}}} is not a valid fieldname pattern. It should be {{field_name}}."
 msgstr "{{{0}}} není platný vzor názvu pole. Správný formát je {{field_name}}."
 
@@ -45080,7 +44520,6 @@ msgstr "Pole {} nemůže být prázdné."
 
 #: frappe/email/doctype/email_account/email_account.py:315
 #: frappe/email/doctype/email_account/email_account.py:323
-#, python-brace-format
 msgid "{} has been disabled. It can only be enabled if {} is checked."
 msgstr "{} bylo deaktivováno. Lze aktivovat pouze tehdy, když je zaškrtnuto {}."
 

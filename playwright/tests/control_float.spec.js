@@ -78,7 +78,6 @@ test.describe("Control Float", () => {
 		for (const { number_format, values } of TEST_CASES) {
 			await page.evaluate((number_format) => {
 				frappe.boot.sysdefaults.number_format = number_format;
-				frappe.boot.sysdefaults.float_precision = 3; // @dokos
 			}, number_format);
 
 			for (const d of values) {

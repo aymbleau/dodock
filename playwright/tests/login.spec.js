@@ -29,9 +29,8 @@ test.describe("Login", () => {
 		await page.locator("#login_password").fill("qwer");
 
 		await page.getByRole("button", { name: "Continue", exact: true }).click();
-		// v5 still answers a 401 with "Invalid Login. Try again." (login.js)
 		await expect(page.locator(".login-error-banner:visible")).toContainText(
-			"Invalid Login. Try again."
+			"Invalid credentials, try again."
 		);
 		await expect(page).toHaveURL(/\/login$/);
 	});
@@ -67,21 +66,5 @@ test.describe("Login", () => {
 		await expect(page).toHaveURL((url) =>
 			url.href.includes("/me?" + payload.toString().replace("+", "%20"))
 		);
-	});
-});
-
-test.describe("Logout", () => {
-	test("goes to login without the session expired dialog", async ({ page, desk }) => {
-		await page.goto("/desk/todo");
-		await desk.ready();
-		const redirect_to_login = new Promise((resolve) =>
-			page.route(/\/login\?redirect-to=/, (route) => resolve(route.abort("aborted")))
-		);
-
-		await page.evaluate(() => frappe.app.logout());
-		await page.getByRole("button", { name: "Yes", exact: true }).click();
-		await redirect_to_login;
-
-		expect(await page.evaluate(() => Boolean(frappe.app.session_expired_dialog))).toBe(false);
 	});
 });

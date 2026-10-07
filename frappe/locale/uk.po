@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
-"POT-Creation-Date: 2026-11-03 18:36+0000\n"
-"PO-Revision-Date: 2026-11-09 04:13\n"
+"POT-Creation-Date: 2026-09-27 09:36+0000\n"
+"PO-Revision-Date: 2026-10-05 04:25\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Ukrainian\n"
 "MIME-Version: 1.0\n"
@@ -118,8 +118,7 @@ msgstr "«*» дозволено лише у SQL-функціях {0}"
 msgid "'In Global Search' is not allowed for field {0} of type {1}"
 msgstr "Параметр «У глобальному пошуку» не дозволений для поля {0} типу {1}"
 
-#: frappe/core/doctype/doctype/doctype.py:1436
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1410
 msgid "'In Global Search' not allowed for type {0} in row {1}"
 msgstr "Поле «У глобальному пошуку» не дозволене для типу {0} в рядку {1}"
 
@@ -147,8 +146,7 @@ msgstr "«{0}» не є коректним IBAN"
 msgid "'{0}' is not a valid URL"
 msgstr "«{0}» не є дійсною URL-адресою"
 
-#: frappe/core/doctype/doctype/doctype.py:1430
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1404
 msgid "'{0}' not allowed for type {1} in row {2}"
 msgstr "Поле «{0}» не дозволене для типу {1} в рядку {2}"
 
@@ -157,7 +155,6 @@ msgid "(Mandatory)"
 msgstr "(Обов’язково)"
 
 #: frappe/model/rename_doc.py:698
-#, python-brace-format
 msgid "** Failed: {0} to {1}: {2}"
 msgstr "** Не вдалося перейменувати {0} на {1}: {2}"
 
@@ -253,7 +250,7 @@ msgstr "Синхронізовано 1 подію Календаря Google."
 msgid "1 Report"
 msgstr "1 звіт"
 
-#: frappe/tests/test_utils.py:977
+#: frappe/tests/test_utils.py:976
 msgid "1 day ago"
 msgstr ""
 
@@ -262,17 +259,17 @@ msgid "1 hour"
 msgstr "1 година"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:54
-#: frappe/tests/test_utils.py:975
+#: frappe/tests/test_utils.py:974
 msgid "1 hour ago"
 msgstr ""
 
 #: frappe/public/js/frappe/utils/pretty_date.js:50
-#: frappe/tests/test_utils.py:973
+#: frappe/tests/test_utils.py:972
 msgid "1 minute ago"
 msgstr ""
 
 #: frappe/public/js/frappe/utils/pretty_date.js:68
-#: frappe/tests/test_utils.py:981
+#: frappe/tests/test_utils.py:980
 msgid "1 month ago"
 msgstr ""
 
@@ -306,7 +303,7 @@ msgctxt "User added row to child table"
 msgid "1 row to {0}"
 msgstr "1 рядок до {0}"
 
-#: frappe/tests/test_utils.py:972
+#: frappe/tests/test_utils.py:971
 msgid "1 second ago"
 msgstr ""
 
@@ -315,32 +312,32 @@ msgid "1 warning found."
 msgstr "Знайдено 1 попередження."
 
 #: frappe/public/js/frappe/utils/pretty_date.js:64
-#: frappe/tests/test_utils.py:979
+#: frappe/tests/test_utils.py:978
 msgid "1 week ago"
 msgstr ""
 
 #: frappe/public/js/frappe/utils/pretty_date.js:72
-#: frappe/tests/test_utils.py:983
+#: frappe/tests/test_utils.py:982
 msgid "1 year ago"
 msgstr ""
 
-#: frappe/tests/test_utils.py:976
+#: frappe/tests/test_utils.py:975
 msgid "2 hours ago"
 msgstr ""
 
-#: frappe/tests/test_utils.py:982
+#: frappe/tests/test_utils.py:981
 msgid "2 months ago"
 msgstr ""
 
-#: frappe/tests/test_utils.py:980
+#: frappe/tests/test_utils.py:979
 msgid "2 weeks ago"
 msgstr ""
 
-#: frappe/tests/test_utils.py:984
+#: frappe/tests/test_utils.py:983
 msgid "2 years ago"
 msgstr ""
 
-#: frappe/tests/test_utils.py:974
+#: frappe/tests/test_utils.py:973
 msgid "3 minutes ago"
 msgstr ""
 
@@ -356,7 +353,7 @@ msgstr "4 години"
 msgid "5 Records"
 msgstr "5 записів"
 
-#: frappe/tests/test_utils.py:978
+#: frappe/tests/test_utils.py:977
 msgid "5 days ago"
 msgstr ""
 
@@ -600,10 +597,10 @@ msgid "<h3>Print Format Help</h3>\n"
 "\t\t</tr>\n"
 "\t</tbody>\n"
 "</table>\n"
-msgstr "<h3>Довідка з друкованих форм</h3>\n"
+msgstr "<h3>Довідка з форм друку</h3>\n"
 "<hr>\n"
 "<h4>Вступ</h4>\n"
-"<p>Друковані форми формуються на сервері мовою шаблонів Jinja. Усім формам доступний об'єкт <code>doc</code> з даними документа, який оформлюється. Загальні утиліти доступні через модуль <code>frappe</code>.</p>\n"
+"<p>Форми друку формуються на сервері мовою шаблонів Jinja. Усім формам доступний об'єкт <code>doc</code> з даними документа, який оформлюється. Загальні утиліти доступні через модуль <code>frappe</code>.</p>\n"
 "<p>Для оформлення доступний CSS-фреймворк Bootstrap з усім набором класів.</p>\n"
 "<hr>\n"
 "<h4>Посилання</h4>\n"
@@ -890,7 +887,7 @@ msgstr ">="
 msgid "@jane"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1106
+#: frappe/core/doctype/doctype/doctype.py:1079
 msgid "A DocType's name should start with a letter and can only consist of letters, numbers, spaces, underscores and hyphens"
 msgstr "Назва типу документа має починатися з літери і містити лише літери, цифри, пробіли, підкреслення та дефіси"
 
@@ -920,8 +917,7 @@ msgstr "Для цього шару вже існує кастомізація д
 msgid "A field with the name {0} already exists in {1}"
 msgstr "Поле з іменем {0} уже є в {1}"
 
-#: frappe/core/doctype/file/file.py:394
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:358
 msgid "A file with same name {} already exists"
 msgstr "Файл з такою назвою {} вже існує"
 
@@ -1690,11 +1686,7 @@ msgstr "Додати параметри запиту"
 msgid "Add Reply-To header"
 msgstr "Додавати заголовок Reply-To"
 
-#: frappe/core/doctype/role/role.js:687
-msgid "Add Report"
-msgstr "Додати звіт"
-
-#: frappe/core/doctype/user/user.py:985
+#: frappe/core/doctype/user/user.py:870
 msgid "Add Roles"
 msgstr "Додати ролі"
 
@@ -2150,9 +2142,13 @@ msgstr "Додає власне поле до типу документа"
 msgid "Administrator"
 msgstr "Адміністратор"
 
-#: frappe/core/doctype/user/user.py:1429
+#: frappe/core/doctype/user/user.py:1297
 msgid "Administrator Logged In"
-msgstr "Адміністратор увійшов у систему"
+msgstr ""
+
+#: frappe/core/doctype/user/user.py:1291
+msgid "Administrator accessed {0} on {1} via IP Address {2}."
+msgstr ""
 
 #: frappe/desk/form/document_follow.py:59
 msgid "Administrator can't follow"
@@ -2178,13 +2174,8 @@ msgstr "Розширена умова"
 msgid "Advanced Control"
 msgstr "Розширений контроль"
 
-#. Label of the condition (Code) field in DocType 'Automation Flow'
-#: frappe/automation/doctype/automation_flow/automation_flow.json:187
-msgid "Advanced Expression using Python"
-msgstr "Розширений вираз на Python"
-
+#: frappe/public/js/frappe/form/controls/link.js:533
 #: frappe/public/js/frappe/form/controls/link.js:535
-#: frappe/public/js/frappe/form/controls/link.js:537
 msgid "Advanced Search"
 msgstr "Розширений пошук"
 
@@ -2244,12 +2235,6 @@ msgstr "Після надсилання"
 #: frappe/core/doctype/server_script/server_script.json:61
 msgid "After Submit"
 msgstr "Після проведення"
-
-#. Label of the agent_instructions (Long Text) field in DocType 'System
-#. Settings'
-#: frappe/core/doctype/system_settings/system_settings.json:889
-msgid "Agent Instructions"
-msgstr ""
 
 #: ui/src/components/GroupBy/GroupBy.vue:70
 msgid "Aggregate"
@@ -2891,12 +2876,11 @@ msgstr "Дозволяє вмикати маскування для будь-я�
 msgid "Almost done"
 msgstr "Майже готово"
 
-#: frappe/core/doctype/user/user.py:1226
+#: frappe/core/doctype/user/user.py:1098
 msgid "Already Registered"
 msgstr "Вже зареєстровано"
 
-#: frappe/public/js/frappe/form/toolbar.js:780
-#, python-brace-format
+#: frappe/public/js/frappe/form/toolbar.js:756
 msgid "Already amended as {0}"
 msgstr "Зміни вже внесено: {0}"
 
@@ -2956,10 +2940,10 @@ msgstr "Завжди використовувати це ім’я як ім’�
 #. Label of the amend (Check) field in DocType 'Custom DocPerm'
 #. Label of the amend (Check) field in DocType 'DocPerm'
 #. Label of the amend (Check) field in DocType 'User Document Type'
-#: frappe/core/doctype/custom_docperm/custom_docperm.json:152
-#: frappe/core/doctype/docperm/docperm.json:150
-#: frappe/core/doctype/user_document_type/user_document_type.json:93
-#: frappe/public/js/frappe/form/toolbar.js:776
+#: frappe/core/doctype/custom_docperm/custom_docperm.json
+#: frappe/core/doctype/docperm/docperm.json
+#: frappe/core/doctype/user_document_type/user_document_type.json
+#: frappe/public/js/frappe/form/toolbar.js:752
 msgid "Amend"
 msgstr "Внести зміни"
 
@@ -3084,13 +3068,7 @@ msgstr "Анонімні відповіді"
 msgid "Another transaction is blocking this one. Please try again in a few seconds."
 msgstr "Інша транзакція блокує цю. Будь ласка, спробуйте ще раз через кілька секунд."
 
-#: frappe/public/js/frappe/widgets/widget_dialog.js:154
-#, python-brace-format
-msgid "Another {0} in this workspace is already labelled {1}. Labels are used to tell widgets apart when the workspace is saved, so the two would overwrite each other. Please pick a different label."
-msgstr "У цьому робочому просторі вже є {0} з міткою {1}. Мітки потрібні, щоб розрізняти віджети під час збереження робочого простору, тож ці два віджети перезаписали б один одного. Будь ласка, виберіть іншу мітку."
-
 #: frappe/model/rename_doc.py:371
-#, python-brace-format
 msgid "Another {0} with name {1} exists, select another name"
 msgstr "{0} з назвою {1} уже існує, виберіть іншу назву"
 
@@ -3219,7 +3197,6 @@ msgid "Append To"
 msgstr "Додати до"
 
 #: frappe/email/doctype/email_account/email_account.py:176
-#, python-brace-format
 msgid "Append To can be one of {0}"
 msgstr "«Додати до» може мати одне зі значень: {0}"
 
@@ -3451,8 +3428,7 @@ msgstr "Ви впевнені, що хочете створити новий з�
 msgid "Are you sure you want to log out?"
 msgstr "Вийти із системи?"
 
-#: frappe/public/js/frappe/form/toolbar.js:135
-#, python-brace-format
+#: frappe/public/js/frappe/form/toolbar.js:133
 msgid "Are you sure you want to merge {0} with {1}?"
 msgstr "Ви впевнені, що хочете об'єднати {0} з {1}?"
 
@@ -3846,7 +3822,7 @@ msgstr "Вкладення"
 msgid "Attachment Gallery"
 msgstr "Галерея вкладень"
 
-#: frappe/core/doctype/doctype/doctype.py:1792 frappe/desk/form/load.py:220
+#: frappe/core/doctype/doctype/doctype.py:1766 frappe/desk/form/load.py:218
 msgid "Attachment Gallery filters must target File."
 msgstr "Фільтри галереї вкладень мають посилатися на «Файл»."
 
@@ -3857,8 +3833,8 @@ msgstr "Фільтри галереї вкладень мають посилат
 msgid "Attachment Limit (MB)"
 msgstr "Ліміт вкладень (МБ)"
 
-#: frappe/core/doctype/file/file.py:473
-#: frappe/public/js/frappe/form/sidebar/attachments.js:40
+#: frappe/core/doctype/file/file.py:427
+#: frappe/public/js/frappe/form/sidebar/attachments.js:36
 msgid "Attachment Limit Reached"
 msgstr "Досягнуто ліміту вкладень"
 
@@ -3959,8 +3935,7 @@ msgstr "Автентифікація"
 msgid "Authentication Apps you can use are:"
 msgstr "Застосунки для автентифікації, якими можна скористатися:"
 
-#: frappe/email/doctype/email_account/email_account.py:442
-#, python-brace-format
+#: frappe/email/doctype/email_account/email_account.py:437
 msgid "Authentication failed while receiving emails from Email Account: {0}."
 msgstr "Помилка автентифікації під час отримання електронних листів з облікового запису електронної пошти: {0}."
 
@@ -4194,11 +4169,11 @@ msgstr "Автоматичне повідомлення"
 msgid "Automatic"
 msgstr "Автоматична"
 
-#: frappe/email/doctype/email_account/email_account.py:888
+#: frappe/email/doctype/email_account/email_account.py:875
 msgid "Automatic Linking can be activated only for one Email Account."
 msgstr "Автоматичне зв'язування можна активувати лише для одного облікового запису електронної пошти."
 
-#: frappe/email/doctype/email_account/email_account.py:882
+#: frappe/email/doctype/email_account/email_account.py:869
 msgid "Automatic Linking can be activated only if Incoming is enabled."
 msgstr "Автоматичне зв’язування можна активувати, лише якщо ввімкнено параметр «Вхідні»."
 
@@ -4770,7 +4745,7 @@ msgstr "Починається з"
 msgid "Beta"
 msgstr "Бета-версія"
 
-#: frappe/core/doctype/user/user.py:1450 frappe/utils/password_strength.py:73
+#: frappe/core/doctype/user/user.py:1314 frappe/utils/password_strength.py:73
 msgid "Better add a few more letters or another word"
 msgstr "Краще додати ще кілька літер або інше слово"
 
@@ -5202,6 +5177,10 @@ msgstr "Копія"
 msgid "CMD"
 msgstr "CMD"
 
+#: frappe/public/js/frappe/color_picker/color_picker.js:26
+msgid "COLOR PICKER"
+msgstr ""
+
 #. Label of the css_section (Section Break) field in DocType 'Custom HTML
 #. Block'
 #. Label of the css (Code) field in DocType 'Print Style'
@@ -5329,7 +5308,7 @@ msgstr ""
 msgid "Can not rename as column {0} is already present on DocType."
 msgstr "Перейменувати не можна: колонка {0} у типі документа вже є."
 
-#: frappe/core/doctype/doctype/doctype.py:1234
+#: frappe/core/doctype/doctype/doctype.py:1208
 msgid "Can only change to/from Autoincrement naming rule when there is no data in the doctype"
 msgstr "Правило нумерації «автоінкремент» можна ввімкнути чи вимкнути лише доки в типі документа немає даних"
 
@@ -5352,7 +5331,6 @@ msgid "Can't follow since changes are not tracked."
 msgstr "Стежити не можна: зміни не відстежуються."
 
 #: frappe/model/rename_doc.py:358
-#, python-brace-format
 msgid "Can't rename {0} to {1} because {0} doesn't exist."
 msgstr "Не можна перейменувати {0} на {1}: {0} не існує."
 
@@ -5468,8 +5446,7 @@ msgstr "Неможливо видалити"
 msgid "Cannot Update After Submit"
 msgstr "Не можна змінювати після проведення"
 
-#: frappe/core/doctype/file/file.py:818 frappe/utils/file_manager.py:385
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:768 frappe/utils/file_manager.py:385
 msgid "Cannot access file path {0}"
 msgstr "Немає доступу до шляху файлу {0}"
 
@@ -5519,8 +5496,8 @@ msgstr "Не можна змінити стан скасованого доку�
 msgid "Cannot change the provider of this sign-in identifier."
 msgstr ""
 
-#: frappe/core/doctype/user_social_login/user_social_login.py:48
-msgid "Cannot change the sign-in identifier for the frappe provider."
+#: frappe/core/doctype/doctype/doctype.py:1198
+msgid "Cannot change to/from autoincrement autoname in Customize Form"
 msgstr ""
 
 #: frappe/core/doctype/doctype/doctype.py:1224
@@ -5549,8 +5526,7 @@ msgstr "Піктограму робочого столу «{0}» видалит�
 msgid "Cannot delete Home and Attachments folders"
 msgstr "Не можна видалити папки «Home» і «Attachments»"
 
-#: frappe/model/delete_doc.py:521
-#, python-brace-format
+#: frappe/model/delete_doc.py:496
 msgid "Cannot delete or cancel because {0} {1} is linked with {2} {3} {4}"
 msgstr "Неможливо видалити або скасувати, оскільки {0} {1} пов'язано з {2} {3} {4}"
 
@@ -5635,13 +5611,7 @@ msgstr "Не можна редагувати стандартні поля"
 msgid "Cannot enable {0} for a non-submittable doctype"
 msgstr "Не можна ввімкнути {0} для типу документа, що не проводиться"
 
-#: frappe/core/doctype/file/utils.py:130
-#, python-brace-format
-msgid "Cannot fetch image from {0}: {1}"
-msgstr "Не вдалося отримати зображення з {0}: {1}"
-
-#: frappe/core/doctype/file/file.py:389
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:353
 msgid "Cannot find file {} on disk"
 msgstr "Файл {} на диску не знайдено"
 
@@ -5650,7 +5620,7 @@ msgstr "Файл {} на диску не знайдено"
 msgid "Cannot generate PDF for more than {0} documents at a time"
 msgstr "Неможливо створити PDF більш ніж для {0} документів за раз"
 
-#: frappe/core/doctype/file/file.py:756
+#: frappe/core/doctype/file/file.py:706
 msgid "Cannot get file contents of a Folder"
 msgstr "Не можна отримати вміст папки як файл"
 
@@ -6046,8 +6016,7 @@ msgstr "Дочірній тип документа"
 msgid "Child Item"
 msgstr "Дочірній пункт"
 
-#: frappe/core/doctype/doctype/doctype.py:1731
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1705
 msgid "Child Table {0} for field {1} must be virtual"
 msgstr "Дочірня таблиця {0} для поля {1} має бути віртуальною"
 
@@ -6263,10 +6232,9 @@ msgstr "Натисніть меню {0} для редагування"
 msgid "Click on {0} to edit"
 msgstr "Натисніть {0}, щоб редагувати"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:115
-#: frappe/integrations/doctype/google_contacts/google_contacts.py:39
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:118
+#: frappe/integrations/doctype/google_contacts/google_contacts.py:41
 #: frappe/website/doctype/website_settings/website_settings.py:160
-#, python-brace-format
 msgid "Click on {0} to generate Refresh Token."
 msgstr "Натисніть {0}, щоб згенерувати токен оновлення."
 
@@ -6892,7 +6860,8 @@ msgstr "Завершити до"
 msgid "Complete Onboarding"
 msgstr "Завершити ознайомлення"
 
-#: frappe/core/doctype/user/user.py:567
+#: frappe/core/doctype/user/user.py:529
+#: frappe/templates/emails/new_user.html:12
 msgid "Complete Registration"
 msgstr "Завершити реєстрацію"
 
@@ -7319,12 +7288,10 @@ msgid "Contacts"
 msgstr "Контакти"
 
 #: frappe/utils/change_log.py:387
-#, python-brace-format
 msgid "Contains {0} security fix"
 msgstr "Містить {0} виправлення безпеки"
 
 #: frappe/utils/change_log.py:385
-#, python-brace-format
 msgid "Contains {0} security fixes"
 msgstr "Виправлень безпеки: {0}"
 
@@ -7486,8 +7453,8 @@ msgid "Copy this board to change its setup"
 msgstr "Скопіюйте цю дошку, щоб змінити її налаштування"
 
 #: frappe/public/js/frappe/form/controls/code.js:32
-#: frappe/public/js/frappe/form/toolbar.js:558
-#: frappe/public/js/frappe/list/list_view.js:3045
+#: frappe/public/js/frappe/form/toolbar.js:556
+#: frappe/public/js/frappe/list/list_view.js:2456
 msgid "Copy to Clipboard"
 msgstr "Скопіювати в буфер обміну"
 
@@ -7867,8 +7834,8 @@ msgctxt "Description of a tree view shortcut"
 msgid "Create a new document"
 msgstr "Створити новий документ"
 
-#: frappe/public/js/frappe/form/controls/link.js:510
-#: frappe/public/js/frappe/form/controls/link.js:512
+#: frappe/public/js/frappe/form/controls/link.js:509
+#: frappe/public/js/frappe/form/controls/link.js:511
 #: frappe/public/js/frappe/form/link_selector.js:146
 #: frappe/public/js/frappe/web_form/web_form_list.js:253
 #, python-brace-format
@@ -8457,9 +8424,9 @@ msgstr "Кастомізації для <b>{0}</b> експортовано до
 #. Label of a Sidebar Item
 #: frappe/printing/page/print/print.js:397
 #: frappe/public/js/frappe/form/templates/print_layout.html:39
-#: frappe/public/js/frappe/form/toolbar.js:662
-#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:199
-#: frappe/website/sidebar/website/website.json:98
+#: frappe/public/js/frappe/form/toolbar.js:650
+#: frappe/public/js/frappe/views/dashboard/dashboard_view.js:198
+#: frappe/workspace_sidebar/website.json
 msgid "Customize"
 msgstr "Налаштувати"
 
@@ -9083,7 +9050,7 @@ msgid "Default Inbox"
 msgstr "Вхідні повідомлення за замовчуванням"
 
 #. Label of the default_incoming (Check) field in DocType 'Email Account'
-#: frappe/email/doctype/email_account/email_account.json:255
+#: frappe/email/doctype/email_account/email_account.json
 #: frappe/email/doctype/email_account/email_account.py:316
 msgid "Default Incoming"
 msgstr "Вхідні за замовчуванням"
@@ -9108,7 +9075,7 @@ msgid "Default Naming"
 msgstr "Нумерація за замовчуванням"
 
 #. Label of the default_outgoing (Check) field in DocType 'Email Account'
-#: frappe/email/doctype/email_account/email_account.json:362
+#: frappe/email/doctype/email_account/email_account.json
 #: frappe/email/doctype/email_account/email_account.py:324
 msgid "Default Outgoing"
 msgstr "Вихідні за замовчуванням"
@@ -9208,17 +9175,7 @@ msgstr "Валюта відображення за замовчуванням"
 msgid "Default removed"
 msgstr "Значення за замовчуванням прибрано"
 
-#: frappe/public/js/frappe/views/communication.js:727
-#, python-brace-format
-msgid "Default template: {0}"
-msgstr "Шаблон за замовчуванням: {0}"
-
-#: frappe/public/js/frappe/form/doctype_settings/registry.js:161
-msgid "Default updated"
-msgstr "Значення за замовчуванням оновлено"
-
-#: frappe/core/doctype/doctype/doctype.py:1474
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1448
 msgid "Default value for {0} must be in the list of options."
 msgstr "Значення за замовчуванням для {0} має бути одним із варіантів списку."
 
@@ -9287,24 +9244,12 @@ msgstr "Затримка"
 #: frappe/core/doctype/user_document_type/user_document_type.json:99
 #: frappe/core/doctype/user_permission/user_permission_list.js:189
 #: frappe/core/page/permission_manager/permission_manager_help.html:46
-#: frappe/public/js/frappe/form/doctype_settings/tabs/email_template.js:59
-#: frappe/public/js/frappe/form/doctype_settings/tabs/naming.js:102
-#: frappe/public/js/frappe/form/doctype_settings/tabs/naming.js:312
-#: frappe/public/js/frappe/form/doctype_settings/tabs/notification.js:80
-#: frappe/public/js/frappe/form/doctype_settings/tabs/user_permissions.js:54
-#: frappe/public/js/frappe/form/doctype_settings/tabs/workflow.js:52
-#: frappe/public/js/frappe/form/footer/form_timeline.js:633
-#: frappe/public/js/frappe/form/grid.js:117
-#: frappe/public/js/frappe/form/grid_row_form.js:72
-#: frappe/public/js/frappe/form/toolbar.js:515
-#: frappe/public/js/frappe/list/list_filter/manage_layouts_dialog.js:70
-#: frappe/public/js/frappe/list/list_view.js:2914
-#: frappe/public/js/frappe/model/model.js:757
-#: frappe/public/js/frappe/ui/components/button.js:34
-#: frappe/public/js/frappe/views/kanban_v2/kanban_page.js:140
-#: frappe/public/js/frappe/views/reports/report_view.js:1886
-#: frappe/public/js/frappe/views/treeview.js:576
-#: frappe/public/js/frappe/views/workspace/workspace.js:762
+#: frappe/public/js/frappe/form/footer/form_timeline.js:628
+#: frappe/public/js/frappe/form/grid.js:92
+#: frappe/public/js/frappe/form/grid_row_form.js:62
+#: frappe/public/js/frappe/form/toolbar.js:513
+#: frappe/public/js/frappe/views/reports/report_view.js:1853
+#: frappe/public/js/frappe/views/treeview.js:347
 #: frappe/public/js/frappe/web_form/web_form_list.js:312
 #: frappe/public/js/print_format_builder/composables/useNodeMenu.js:28
 #: frappe/public/js/print_format_builder/composables/useNodeMenu.js:53
@@ -10062,10 +10007,8 @@ msgstr "Причина вимкнення"
 msgid "Disabled options (a page-size picker)"
 msgstr ""
 
-#: frappe/desk/page/desktop/desktop.html:56
-#: frappe/desk/page/desktop/desktop_icons.html:46
-#: frappe/public/js/frappe/form/toolbar.js:394
-#: frappe/public/js/frappe/views/communication.js:265
+#: frappe/desk/page/desktop/desktop.html:71
+#: frappe/public/js/frappe/form/toolbar.js:392
 #: frappe/public/js/frappe/views/dashboard/dashboard_view.js:71
 #: frappe/public/js/frappe/views/workspace/workspace.js:1050
 #: frappe/public/js/frappe/web_form/web_form.js:191
@@ -10358,8 +10301,7 @@ msgstr "Статус документа змінився для таких ст�
 msgid "DocType"
 msgstr "Тип документа"
 
-#: frappe/core/doctype/doctype/doctype.py:1663
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1636
 msgid "DocType <b>{0}</b> provided for the field <b>{1}</b> must have atleast one Link field"
 msgstr "Тип документа <b>{0}</b>, вказаний для поля <b>{1}</b>, повинен мати принаймні одне поле-посилання"
 
@@ -10427,11 +10369,11 @@ msgstr "Стан типу документа"
 msgid "DocType View"
 msgstr "Перегляд типу документа"
 
-#: frappe/core/doctype/doctype/doctype.py:692
+#: frappe/core/doctype/doctype/doctype.py:673
 msgid "DocType can not be merged"
 msgstr "Тип документа не можна об’єднати"
 
-#: frappe/core/doctype/doctype/doctype.py:686
+#: frappe/core/doctype/doctype/doctype.py:667
 msgid "DocType can only be renamed by Administrator"
 msgstr "Тип документа може перейменувати лише адміністратор"
 
@@ -10481,7 +10423,7 @@ msgstr "Тип документа {0} не знайдено"
 msgid "DocType {} not found"
 msgstr "Тип документа {} не знайдено"
 
-#: frappe/core/doctype/doctype/doctype.py:1099
+#: frappe/core/doctype/doctype/doctype.py:1073
 msgid "DocType's name should not start or end with whitespace"
 msgstr "Назва типу документа не повинна починатися або закінчуватися пробілами"
 
@@ -10536,8 +10478,7 @@ msgstr "Тип документа"
 msgid "Doctype To Sync"
 msgstr "Тип документа для синхронізації"
 
-#: frappe/core/doctype/doctype/doctype.py:1093
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1067
 msgid "Doctype name is limited to {0} characters ({1})"
 msgstr "Назва типу документа обмежена {0} символами ({1})"
 
@@ -10598,23 +10539,19 @@ msgstr "Зв’язування документів"
 msgid "Document Links"
 msgstr "Посилання на документи"
 
-#: frappe/core/doctype/doctype/doctype.py:1282
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1256
 msgid "Document Links Row #{0}: Could not find field {1} in {2} DocType"
 msgstr "Посилання на документи, рядок #{0}: поля {1} у типі документа {2} не знайдено"
 
-#: frappe/core/doctype/doctype/doctype.py:1302
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1276
 msgid "Document Links Row #{0}: Invalid doctype or fieldname."
 msgstr "Посилання на документи, рядок #{0}: некоректний тип документа або ім’я поля."
 
-#: frappe/core/doctype/doctype/doctype.py:1265
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1239
 msgid "Document Links Row #{0}: Parent DocType is mandatory for internal links"
 msgstr "Посилання на документи, рядок #{0}: для внутрішніх посилань обов’язковий батьківський тип документа"
 
-#: frappe/core/doctype/doctype/doctype.py:1271
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1245
 msgid "Document Links Row #{0}: Table Fieldname is mandatory for internal links"
 msgstr "Посилання на документи, рядок #{0}: для внутрішніх посилань обов’язкове ім’я поля таблиці"
 
@@ -10871,17 +10808,11 @@ msgstr "Документ можуть редагувати лише корист
 msgid "Document not Relinked"
 msgstr "Документ не прив’язано повторно"
 
-#: frappe/automation_engine/actions/core.py:191
-msgid "Document owner"
-msgstr "Власник документа"
-
-#: frappe/model/rename_doc.py:218 frappe/public/js/frappe/form/toolbar.js:169
-#, python-brace-format
+#: frappe/model/rename_doc.py:218 frappe/public/js/frappe/form/toolbar.js:167
 msgid "Document renamed from {0} to {1}"
 msgstr "Документ перейменовано з {0} на {1}"
 
-#: frappe/public/js/frappe/form/toolbar.js:178
-#, python-brace-format
+#: frappe/public/js/frappe/form/toolbar.js:176
 msgid "Document renaming from {0} to {1} has been queued"
 msgstr "Перейменування документа з {0} на {1} поставлено в чергу"
 
@@ -11242,16 +11173,10 @@ msgstr "Кінцева дата"
 #. Label of the due_date_based_on (Select) field in DocType 'Assignment Rule'
 #: frappe/automation/doctype/assignment_rule/assignment_rule.json:149
 msgid "Due Date Based On"
-msgstr "Кінцева дата на основі"
+msgstr ""
 
-#: frappe/public/js/frappe/form/doctype_settings/tabs/notification.js:77
-#: frappe/public/js/frappe/form/grid_row_form.js:60
-#: frappe/public/js/frappe/form/toolbar.js:447
-#: frappe/public/js/frappe/list/list_filter/manage_layouts_dialog.js:69
-#: frappe/public/js/frappe/views/kanban_v2/kanban_page.js:827
-#: frappe/public/js/frappe/views/kanban_v2/kanban_page.js:1024
-#: frappe/public/js/print_format_builder/composables/useNodeMenu.js:21
-#: frappe/public/js/print_format_builder/composables/useNodeMenu.js:41
+#: frappe/public/js/frappe/form/grid_row_form.js:56
+#: frappe/public/js/frappe/form/toolbar.js:445
 msgid "Duplicate"
 msgstr "Дублювати"
 
@@ -11425,21 +11350,15 @@ msgstr "Кожен рядок задає поле одиночного типу 
 #: frappe/core/page/dashboard_view/dashboard_view.js:170
 #: frappe/public/js/desktop_icons.bundle.js:647
 #: frappe/public/js/frappe/form/controls/markdown_editor.js:31
-#: frappe/public/js/frappe/form/doctype_settings/tabs/email_template.js:57
-#: frappe/public/js/frappe/form/doctype_settings/tabs/naming.js:309
-#: frappe/public/js/frappe/form/doctype_settings/tabs/notification.js:78
-#: frappe/public/js/frappe/form/doctype_settings/tabs/workflow.js:50
-#: frappe/public/js/frappe/form/footer/form_timeline.js:675
-#: frappe/public/js/frappe/form/footer/form_timeline.js:683
-#: frappe/public/js/frappe/form/grid.js:124
-#: frappe/public/js/frappe/form/toolbar.js:218
-#: frappe/public/js/frappe/form/toolbar.js:829
-#: frappe/public/js/frappe/list/list_filter/manage_layouts_dialog.js:68
-#: frappe/public/js/frappe/utils/address_and_contact.js:173
-#: frappe/public/js/frappe/views/kanban_v2/kanban_page.js:136
-#: frappe/public/js/frappe/views/reports/query_report.js:1011
-#: frappe/public/js/frappe/views/reports/query_report.js:2042
-#: frappe/public/js/frappe/views/workspace/workspace.js:295
+#: frappe/public/js/frappe/form/footer/form_timeline.js:670
+#: frappe/public/js/frappe/form/footer/form_timeline.js:678
+#: frappe/public/js/frappe/form/grid.js:96
+#: frappe/public/js/frappe/form/templates/address_list.html:13
+#: frappe/public/js/frappe/form/templates/contact_list.html:13
+#: frappe/public/js/frappe/form/toolbar.js:216
+#: frappe/public/js/frappe/form/toolbar.js:805
+#: frappe/public/js/frappe/views/reports/query_report.js:926
+#: frappe/public/js/frappe/views/reports/query_report.js:1946
 #: frappe/public/js/frappe/widgets/base_widget.js:65
 #: frappe/public/js/frappe/widgets/chart_widget.js:317
 #: frappe/public/js/frappe/widgets/number_card_widget.js:365
@@ -11485,7 +11404,7 @@ msgstr "Редагувати власний блок"
 msgid "Edit Custom HTML"
 msgstr "Редагувати власний HTML"
 
-#: frappe/public/js/frappe/form/toolbar.js:681
+#: frappe/public/js/frappe/form/toolbar.js:669
 msgid "Edit DocType"
 msgstr "Редагувати тип документа"
 
@@ -11732,25 +11651,16 @@ msgstr "Інакше"
 #: frappe/core/doctype/user_document_type/user_document_type.json:110
 #: frappe/core/doctype/user_invitation/user_invitation.json:24
 #: frappe/core/page/permission_manager/permission_manager_help.html:56
-#: frappe/desk/doctype/event_notifications/event_notifications.json:21
-#: frappe/desk/doctype/event_participants/event_participants.json:33
-#: frappe/desk/doctype/notification_log/notification_log.json:169
-#: frappe/desk/page/setup_wizard/setup_wizard.js:627
-#: frappe/desktop_icon/email.json:10
-#: frappe/email/doctype/email_group_member/email_group_member.json:31
-#: frappe/email/doctype/email_unsubscribe/email_unsubscribe.json:18
-#: frappe/email/doctype/notification/notification.json:76
-#: frappe/email/doctype/reply_to_address/reply_to_address.json:28
-#: frappe/email/sidebar/email/email.json:113
-#: frappe/email/workspace/email/email.json:14
-#: frappe/printing/page/print/print.js:118
-#: frappe/printing/page/print/print.js:129
-#: frappe/printing/page/print/print.js:745
-#: frappe/public/js/frappe/form/success_action.js:95
-#: frappe/public/js/frappe/form/toolbar.js:407
-#: frappe/public/js/frappe/ui/user_settings_dialog.js:283
-#: frappe/public/js/frappe/ui/user_settings_dialog.js:285
-#: frappe/public/js/frappe/utils/address_and_contact.js:70
+#: frappe/desk/doctype/event_notifications/event_notifications.json
+#: frappe/desk/doctype/event_participants/event_participants.json
+#: frappe/desk/doctype/notification_log/notification_log.json
+#: frappe/desktop_icon/email.json
+#: frappe/email/doctype/email_group_member/email_group_member.json
+#: frappe/email/doctype/email_unsubscribe/email_unsubscribe.json
+#: frappe/email/doctype/notification/notification.json
+#: frappe/email/doctype/reply_to_address/reply_to_address.json
+#: frappe/public/js/frappe/form/success_action.js:85
+#: frappe/public/js/frappe/form/toolbar.js:405
 #: frappe/templates/includes/comments/comments.html:25
 #: frappe/templates/signup.html:13
 #: frappe/website/doctype/personal_data_deletion_request/personal_data_deletion_request.json:20
@@ -11779,7 +11689,7 @@ msgstr "Електронна пошта"
 msgid "Email Account"
 msgstr "Обліковий запис електронної пошти"
 
-#: frappe/email/doctype/email_account/email_account.py:445
+#: frappe/email/doctype/email_account/email_account.py:441
 msgid "Email Account Disabled."
 msgstr "Обліковий запис електронної пошти вимкнено."
 
@@ -11788,7 +11698,7 @@ msgstr "Обліковий запис електронної пошти вимк
 msgid "Email Account Name"
 msgstr "Ім'я облікового запису електронної пошти"
 
-#: frappe/core/doctype/user/user.py:889
+#: frappe/core/doctype/user/user.py:800
 msgid "Email Account added multiple times"
 msgstr "Обліковий запис електронної пошти додано кілька разів"
 
@@ -11796,8 +11706,7 @@ msgstr "Обліковий запис електронної пошти дода
 msgid "Email Account not setup. Please create a new Email Account from Settings > Email Account"
 msgstr "Обліковий запис електронної пошти не налаштовано. Створіть новий обліковий запис електронної пошти в розділі «Налаштування > Обліковий запис електронної пошти»"
 
-#: frappe/email/doctype/email_account/email_account.py:683
-#, python-brace-format
+#: frappe/email/doctype/email_account/email_account.py:679
 msgid "Email Account {0} Disabled"
 msgstr "Обліковий запис електронної пошти {0} вимкнено"
 
@@ -12074,7 +11983,7 @@ msgstr "Листи"
 msgid "Emails Pulled"
 msgstr "Листи отримано"
 
-#: frappe/email/doctype/email_account/email_account.py:1057
+#: frappe/email/doctype/email_account/email_account.py:1044
 msgid "Emails are already being pulled from this account."
 msgstr "Листи з цього облікового запису вже завантажуються."
 
@@ -12191,8 +12100,8 @@ msgstr "Увімкнути сповіщення електронною пошт�
 msgid "Enable Email Notifications for All Users"
 msgstr "Увімкнути сповіщення електронною поштою для всіх користувачів"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:103
-#: frappe/integrations/doctype/google_contacts/google_contacts.py:34
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:106
+#: frappe/integrations/doctype/google_contacts/google_contacts.py:36
 #: frappe/website/doctype/website_settings/website_settings.py:128
 msgid "Enable Google API in Google Settings."
 msgstr "Увімкніть API Google у налаштуваннях Google."
@@ -12204,7 +12113,7 @@ msgid "Enable Google indexing"
 msgstr "Увімкнути індексацію Google"
 
 #. Label of the enable_incoming (Check) field in DocType 'Email Account'
-#: frappe/email/doctype/email_account/email_account.json:198
+#: frappe/email/doctype/email_account/email_account.json
 #: frappe/email/doctype/email_account/email_account.py:317
 msgid "Enable Incoming"
 msgstr "Увімкнути вхідні"
@@ -12221,8 +12130,8 @@ msgstr "Увімкнути початкове налаштування"
 
 #. Label of the enable_outgoing (Check) field in DocType 'User Email'
 #. Label of the enable_outgoing (Check) field in DocType 'Email Account'
-#: frappe/core/doctype/user_email/user_email.json:50
-#: frappe/email/doctype/email_account/email_account.json:326
+#: frappe/core/doctype/user_email/user_email.json
+#: frappe/email/doctype/email_account/email_account.json
 #: frappe/email/doctype/email_account/email_account.py:325
 msgid "Enable Outgoing"
 msgstr "Увімкнути вихідну пошту"
@@ -12409,8 +12318,7 @@ msgstr "Увімкнено"
 msgid "Enabled Scheduler"
 msgstr "Планувальник увімкнено"
 
-#: frappe/email/doctype/email_account/email_account.py:1134
-#, python-brace-format
+#: frappe/email/doctype/email_account/email_account.py:1121
 msgid "Enabled email inbox for user {0}"
 msgstr "Увімкнено поштову скриньку для користувача {0}"
 
@@ -12743,8 +12651,7 @@ msgstr "Помилка розбору вкладених фільтрів: {0}. 
 msgid "Error validating \"Ignore User Permissions\""
 msgstr "Помилка перевірки «Ігнорувати дозволи користувача»"
 
-#: frappe/email/doctype/email_account/email_account.py:777
-#, python-brace-format
+#: frappe/email/doctype/email_account/email_account.py:773
 msgid "Error while connecting to email account {0}"
 msgstr "Помилка під час підключення до облікового запису електронної пошти {0}"
 
@@ -13476,7 +13383,7 @@ msgstr "Не вдалося обробити шаблон: {0}"
 msgid "Failed to request login to Frappe Cloud"
 msgstr "Не вдалося запросити вхід до Frappe Cloud"
 
-#: frappe/email/doctype/email_account/email_account.py:241
+#: frappe/email/doctype/email_account/email_account.py:240
 msgid "Failed to retrieve the list of IMAP folders from the server. Please ensure the mailbox is accessible and the account has permission to list folders."
 msgstr "Не вдалося отримати перелік папок IMAP із сервера. Переконайтеся, що поштова скринька доступна, а обліковий запис має право переглядати перелік папок."
 
@@ -13628,11 +13535,11 @@ msgstr "Отримання актуального статусу..."
 msgid "Field"
 msgstr "Поле"
 
-#: frappe/core/doctype/doctype/doctype.py:440
+#: frappe/core/doctype/doctype/doctype.py:421
 msgid "Field \"route\" is mandatory for Web Views"
 msgstr "Поле «route» обов'язкове для веб-переглядів"
 
-#: frappe/core/doctype/doctype/doctype.py:1611
+#: frappe/core/doctype/doctype/doctype.py:1585
 msgid "Field \"title\" is mandatory if \"Website Search Field\" is set."
 msgstr "Поле «title» обов’язкове, якщо задано «Поле пошуку на веб-сайті»."
 
@@ -13650,7 +13557,7 @@ msgstr "Поле <code>{0}</code> у {1} не знайдено"
 msgid "Field Description"
 msgstr "Опис поля"
 
-#: frappe/core/doctype/doctype/doctype.py:1148
+#: frappe/core/doctype/doctype/doctype.py:1122
 msgid "Field Missing"
 msgstr "Бракує поля"
 
@@ -13746,8 +13653,7 @@ msgstr "Поля {0} у {1} немає"
 msgid "Field {0} is referring to non-existing doctype {1}."
 msgstr "Поле {0} посилається на неіснуючий тип документа {1}."
 
-#: frappe/core/doctype/doctype/doctype.py:1739
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1713
 msgid "Field {0} must be a virtual field to support virtual doctype."
 msgstr "Щоб віртуальний тип документа працював, поле {0} має бути віртуальним."
 
@@ -13787,8 +13693,7 @@ msgstr "Назва поля"
 msgid "Fieldname '{0}' conflicting with a {1} of the name {2} in {3}"
 msgstr "Ім’я поля «{0}» конфліктує з {1} на ім’я {2} у {3}"
 
-#: frappe/core/doctype/doctype/doctype.py:1147
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1121
 msgid "Fieldname called {0} must exist to enable autonaming"
 msgstr "Щоб увімкнути автонумерацію, має існувати поле з іменем {0}"
 
@@ -13821,12 +13726,11 @@ msgstr "Ім’я поля {0} трапляється кілька разів"
 msgid "Fieldname {0} cannot have special characters like {1}"
 msgstr "Назва поля {0} не може містити спеціальні символи, як-от {1}"
 
-#: frappe/core/doctype/doctype/doctype.py:2048
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:2014
 msgid "Fieldname {0} conflicting with meta object"
 msgstr "Ім'я поля {0} конфліктує з метаоб'єктом"
 
-#: frappe/core/doctype/doctype/doctype.py:531
+#: frappe/core/doctype/doctype/doctype.py:512
 #: frappe/public/js/form_builder/utils.js:299
 #, python-brace-format
 msgid "Fieldname {0} is restricted"
@@ -13864,7 +13768,7 @@ msgstr "Поля"
 msgid "Fields Multicheck"
 msgstr "Вибір полів"
 
-#: frappe/core/doctype/file/file.py:569
+#: frappe/core/doctype/file/file.py:521
 msgid "Fields `file_name` or `file_url` must be set for File"
 msgstr "Для файлу треба задати `file_name` або `file_url`"
 
@@ -14000,8 +13904,7 @@ msgstr "Щоб скопіювати наявне вкладення, потрі�
 msgid "File backup is ready"
 msgstr "Резервна копія файлів готова"
 
-#: frappe/core/doctype/file/file.py:821
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:771
 msgid "File name cannot have {0}"
 msgstr "Ім'я файлу не може містити {0}"
 
@@ -14009,7 +13912,7 @@ msgstr "Ім'я файлу не може містити {0}"
 msgid "File not attached"
 msgstr "Файл не прикріплено"
 
-#: frappe/core/doctype/file/file.py:942 frappe/public/js/frappe/request.js:192
+#: frappe/core/doctype/file/file.py:881 frappe/public/js/frappe/request.js:198
 #: frappe/utils/file_manager.py:221
 #, python-brace-format
 msgid "File size exceeded the maximum allowed size of {0} MB"
@@ -14019,8 +13922,7 @@ msgstr "Розмір файлу перевищив максимально доп
 msgid "File too big"
 msgstr "Файл занадто великий"
 
-#: frappe/core/doctype/file/file.py:526
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:480
 msgid "File type of {0} is not allowed"
 msgstr "Тип файлу {0} не дозволено"
 
@@ -14032,8 +13934,7 @@ msgstr "Вивантаження файлу"
 msgid "File upload failed."
 msgstr "Не вдалося вивантажити файл."
 
-#: frappe/core/doctype/file/file.py:512 frappe/core/doctype/file/file.py:586
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:466 frappe/core/doctype/file/file.py:538
 msgid "File {0} does not exist"
 msgstr "Файлу {0} не існує"
 
@@ -14136,8 +14037,7 @@ msgstr "Відфільтровані записи"
 msgid "Filtered by \"{0}\""
 msgstr "Відфільтровано за «{0}»"
 
-#: frappe/public/js/frappe/form/controls/link.js:765
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:763
 msgid "Filtered by: {0}."
 msgstr "Відфільтровано за: {0}."
 
@@ -14400,11 +14300,11 @@ msgstr "Плаваючий"
 msgid "Fold"
 msgstr "Згорнути"
 
-#: frappe/core/doctype/doctype/doctype.py:1535
+#: frappe/core/doctype/doctype/doctype.py:1509
 msgid "Fold can not be at the end of the form"
 msgstr "Згортання не може бути в кінці форми"
 
-#: frappe/core/doctype/doctype/doctype.py:1533
+#: frappe/core/doctype/doctype/doctype.py:1507
 msgid "Fold must come before a Section Break"
 msgstr "Згортання має бути перед роздільником секцій"
 
@@ -14424,8 +14324,7 @@ msgstr "Назва папки"
 msgid "Folder name should not include '/' (slash)"
 msgstr "Назва папки не повинна містити «/» (слеш)"
 
-#: frappe/core/doctype/file/file.py:634
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:584
 msgid "Folder {0} is not empty"
 msgstr "Папка {0} не порожня"
 
@@ -14434,7 +14333,8 @@ msgstr "Папка {0} не порожня"
 msgid "Folio"
 msgstr "Folio"
 
-#: frappe/public/js/frappe/form/toolbar.js:1054
+#: frappe/public/js/frappe/form/templates/form_sidebar.html:150
+#: frappe/public/js/frappe/form/toolbar.js:1018
 msgid "Follow"
 msgstr "Стежити"
 
@@ -14703,13 +14603,7 @@ msgstr "Для кількох адрес вводьте кожну з новог
 msgid "For updating, you can update only selective columns."
 msgstr "Під час оновлення можна оновлювати лише вибрані колонки."
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:80
-#, python-brace-format
-msgid "For {0}"
-msgstr "Для {0}"
-
-#: frappe/core/doctype/doctype/doctype.py:1884
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1858
 msgid "For {0} at level {1} in {2} in row {3}"
 msgstr "Для {0} на рівні {1} у {2} в рядку {3}"
 
@@ -14893,14 +14787,18 @@ msgstr "Frappe"
 
 #: frappe/public/js/frappe/ui/toolbar/about.js:39
 msgid "Frappe Framework Version"
-msgstr "Версія Frappe Framework"
+msgstr ""
+
+#: frappe/public/js/frappe/ui/theme_switcher.js:59
+msgid "Frappe Light"
+msgstr "Frappe Light"
 
 #. Option for the 'Service' (Select) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json:182
 msgid "Frappe Mail"
 msgstr "Frappe Mail"
 
-#: frappe/email/doctype/email_account/email_account.py:654
+#: frappe/email/doctype/email_account/email_account.py:650
 msgid "Frappe Mail OAuth Error"
 msgstr "Помилка OAuth у Frappe Mail"
 
@@ -15336,11 +15234,7 @@ msgstr "Глобальні ярлики"
 msgid "Global Unsubscribe"
 msgstr "Глобальна відписка"
 
-#: frappe/public/js/frappe/form/doctype_settings/tabs/global_search.js:144
-msgid "Global search updated"
-msgstr "Глобальний пошук оновлено"
-
-#: frappe/public/js/frappe/form/toolbar.js:939
+#: frappe/public/js/frappe/form/toolbar.js:905
 msgid "Go"
 msgstr "Перейти"
 
@@ -16675,9 +16569,9 @@ msgstr "Якщо ввімкнено «Застосовувати суворі д
 msgid "If Checked workflow status will not override status in list view"
 msgstr "Якщо позначено, стан робочого процесу не замінюватиме статус у списку"
 
-#: frappe/core/doctype/doctype/doctype.py:1896
-#: frappe/core/report/user_doctype_permissions/user_doctype_permissions.py:60
-#: frappe/public/js/frappe/roles_editor.js:112
+#: frappe/core/doctype/doctype/doctype.py:1870
+#: frappe/core/report/user_doctype_permissions/user_doctype_permissions.py:45
+#: frappe/public/js/frappe/roles_editor.js:109
 msgid "If Owner"
 msgstr "Якщо власник"
 
@@ -16845,7 +16739,7 @@ msgstr "Якщо ці інструкції не допомогли, додайт
 msgid "If this email is registered with us, a download link will be sent to it."
 msgstr "Якщо ця адреса зареєстрована в нас, на неї надійде посилання для завантаження."
 
-#: frappe/core/doctype/user/user.py:1295
+#: frappe/core/doctype/user/user.py:1166
 msgid "If this email is registered with us, we have sent password reset instructions to it. Please check your inbox."
 msgstr "Якщо ця адреса в нас зареєстрована, ми надіслали на неї вказівки зі зміни пароля. Перевірте пошту."
 
@@ -17036,11 +16930,11 @@ msgstr "Вигляд зображень"
 msgid "Image Width (px)"
 msgstr "Ширина зображення (px)"
 
-#: frappe/core/doctype/doctype/doctype.py:1591
+#: frappe/core/doctype/doctype/doctype.py:1565
 msgid "Image field must be a valid fieldname"
 msgstr "Поле зображення має бути коректним іменем поля"
 
-#: frappe/core/doctype/doctype/doctype.py:1593
+#: frappe/core/doctype/doctype/doctype.py:1567
 msgid "Image field must be of type Attach Image"
 msgstr "Поле зображення має бути типу «Додати зображення»"
 
@@ -17287,7 +17181,7 @@ msgstr "У глобальному пошуку"
 
 #: frappe/core/doctype/doctype/doctype.js:92
 msgid "In Grid View"
-msgstr "У табличному вигляді"
+msgstr ""
 
 #. Label of the in_list_view (Check) field in DocType 'DocField'
 #. Label of the in_list_view (Check) field in DocType 'Custom Field'
@@ -17332,9 +17226,9 @@ msgstr "У відповідь на"
 #. Label of the in_standard_filter (Check) field in DocType 'Custom Field'
 #. Label of the in_standard_filter (Check) field in DocType 'Customize Form
 #. Field'
-#: frappe/core/doctype/docfield/docfield.json:182
-#: frappe/custom/doctype/custom_field/custom_field.json:345
-#: frappe/custom/doctype/customize_form_field/customize_form_field.json:152
+#: frappe/core/doctype/docfield/docfield.json
+#: frappe/custom/doctype/custom_field/custom_field.json
+#: frappe/custom/doctype/customize_form_field/customize_form_field.json
 msgid "In Standard Filter"
 msgstr "У стандартному фільтрі"
 
@@ -17396,7 +17290,7 @@ msgstr "Вигляд вхідних"
 #. Label of the include_name_field (Check) field in DocType 'Form Tour'
 #: frappe/desk/doctype/form_tour/form_tour.json:98
 msgid "Include Name Field"
-msgstr "Включити поле назви"
+msgstr ""
 
 #: frappe/website/doctype/website_theme/website_theme.js:61
 msgid "Include Theme from Apps"
@@ -17749,7 +17643,7 @@ msgstr "Недостатньо дозволів, щоб видалити зві�
 msgid "Insufficient Permissions for editing Report"
 msgstr "Недостатньо дозволів, щоб редагувати звіт"
 
-#: frappe/core/doctype/doctype/doctype.py:468
+#: frappe/core/doctype/doctype/doctype.py:449
 msgid "Insufficient attachment limit"
 msgstr "Замалий ліміт вкладень"
 
@@ -17798,10 +17692,6 @@ msgstr "Інтеграції можуть використовувати це п
 #: frappe/printing/doctype/print_settings/print_settings.json:166
 msgid "Inter"
 msgstr "Inter"
-
-#: frappe/core/page/component_explorer/component_explorer.js:485
-msgid "Interactive content (a filters panel)"
-msgstr ""
 
 #. Label of the interest (Small Text) field in DocType 'User'
 #: frappe/core/doctype/user/user.json:322
@@ -17955,13 +17845,12 @@ msgstr "Некоректний тип документа"
 msgid "Invalid Email."
 msgstr "Некоректна адреса електронної пошти."
 
-#: frappe/core/doctype/doctype/doctype.py:1345
-#: frappe/core/doctype/doctype/doctype.py:1354
+#: frappe/core/doctype/doctype/doctype.py:1319
+#: frappe/core/doctype/doctype/doctype.py:1328
 msgid "Invalid Fieldname"
 msgstr "Некоректне ім’я поля"
 
-#: frappe/core/doctype/file/file.py:239 frappe/core/doctype/file/file.py:246
-#: frappe/core/doctype/file/file.py:339 frappe/core/doctype/file/file.py:346
+#: frappe/core/doctype/file/file.py:303 frappe/core/doctype/file/file.py:310
 msgid "Invalid File URL"
 msgstr "Некоректне посилання на файл"
 
@@ -17979,13 +17868,11 @@ msgstr "Некоректний формат фільтра для поля {0} �
 msgid "Invalid Filter Value"
 msgstr "Недійсне значення фільтра"
 
-#: frappe/core/doctype/doctype/doctype.py:1785
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1758
 msgid "Invalid Filters for field {0}. Filters must be a list of filters, where each filter is a list with four values: doctype, fieldname, operator, and value."
 msgstr "Некоректні фільтри для поля {0}. Фільтри мають бути списком, де кожен фільтр — список із чотирьох значень: тип документа, ім’я поля, оператор і значення."
 
-#: frappe/core/doctype/doctype/doctype.py:1775
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1749
 msgid "Invalid Filters for field {0}. Filters must be valid JSON."
 msgstr "Некоректні фільтри для поля {0}. Фільтри мають бути коректним JSON."
 
@@ -18020,8 +17907,8 @@ msgstr "Некоректна серія нумерації: {}"
 msgid "Invalid Operation"
 msgstr "Некоректна операція"
 
-#: frappe/core/doctype/doctype/doctype.py:1726
-#: frappe/core/doctype/doctype/doctype.py:1734
+#: frappe/core/doctype/doctype/doctype.py:1700
+#: frappe/core/doctype/doctype/doctype.py:1708
 msgid "Invalid Option"
 msgstr "Недійсний варіант"
 
@@ -18065,7 +17952,7 @@ msgstr "Неправильне поле пошуку {0}"
 msgid "Invalid Snippet"
 msgstr "Недійсний фрагмент"
 
-#: frappe/core/doctype/doctype/doctype.py:1285
+#: frappe/core/doctype/doctype/doctype.py:1259
 msgid "Invalid Table Fieldname"
 msgstr "Некоректне ім’я поля таблиці"
 
@@ -18082,9 +17969,10 @@ msgstr "Недійсний блок Typst"
 msgid "Invalid Typst markup"
 msgstr "Недійсна розмітка Typst"
 
-#: frappe/core/doctype/file/file.py:357
-#: frappe/public/js/frappe/widgets/widget_dialog.js:695
-#: frappe/utils/csvutils.py:261 frappe/utils/csvutils.py:282
+#: frappe/core/doctype/file/file.py:321
+#: frappe/public/js/frappe/file_uploader/FileUploader.vue:551
+#: frappe/public/js/frappe/widgets/widget_dialog.js:602
+#: frappe/utils/csvutils.py:258 frappe/utils/csvutils.py:279
 msgid "Invalid URL"
 msgstr "Недійсна URL-адреса"
 
@@ -18235,8 +18123,7 @@ msgstr "Неправильне ім'я поля {0}"
 msgid "Invalid field type: {0}"
 msgstr "Некоректний тип поля: {0}"
 
-#: frappe/core/doctype/doctype/doctype.py:1156
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1130
 msgid "Invalid fieldname '{0}' in autoname"
 msgstr "Некоректне ім’я поля «{0}» у правилі автоматичного найменування"
 
@@ -18316,7 +18203,6 @@ msgid "Invalid or expired key"
 msgstr "Ключ некоректний або застарілий"
 
 #: frappe/website/doctype/website_settings/website_settings.py:138
-#, python-brace-format
 msgid "Invalid redirect regex in row #{}: {}"
 msgstr "Некоректний регулярний вираз перенаправлення в рядку #{}: {}"
 
@@ -18374,8 +18260,7 @@ msgstr "Некоректні значення полів:"
 msgid "Invalid wkhtmltopdf version"
 msgstr "Невідповідна версія wkhtmltopdf"
 
-#: frappe/core/doctype/doctype/doctype.py:1649
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1623
 msgid "Invalid {0} condition"
 msgstr "Недійсна умова {0}"
 
@@ -18602,7 +18487,7 @@ msgstr "Є публічним"
 msgid "Is Published Field"
 msgstr "Поле «Опубліковано»"
 
-#: frappe/core/doctype/doctype/doctype.py:1600
+#: frappe/core/doctype/doctype/doctype.py:1574
 msgid "Is Published Field must be a valid fieldname"
 msgstr "Поле «Опубліковано» має містити коректне ім’я поля"
 
@@ -18751,7 +18636,7 @@ msgstr "Номенклатура"
 #. Label of the item_label (Data) field in DocType 'Navbar Item'
 #: frappe/core/doctype/navbar_item/navbar_item.json:23
 msgid "Item Label"
-msgstr "Мітка пункту"
+msgstr "Позначка елемента"
 
 #. Label of the item_type (Select) field in DocType 'Navbar Item'
 #: frappe/core/doctype/navbar_item/navbar_item.json:31
@@ -18775,10 +18660,6 @@ msgstr "Визначення елементів (ярлики / діаграми
 #: frappe/desk/doctype/workspace_sidebar/workspace_sidebar.json:32
 msgid "Items"
 msgstr "Номенклатура"
-
-#: frappe/public/js/frappe/ui/sidebar/dock_manager.js:444
-msgid "Its sidebar is derived from the module that owns it."
-msgstr "Його бічна панель береться з модуля, якому належить цей робочий простір."
 
 #. Option for the 'Print Format Type' (Select) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json:116
@@ -18911,8 +18792,8 @@ msgstr "Завдання"
 msgid "Join video conference with {0}"
 msgstr "Приєднатися до відеоконференції з {0}"
 
-#: frappe/public/js/frappe/form/toolbar.js:423
-#: frappe/public/js/frappe/form/toolbar.js:928
+#: frappe/public/js/frappe/form/toolbar.js:421
+#: frappe/public/js/frappe/form/toolbar.js:894
 msgid "Jump to field"
 msgstr "Перейти до поля"
 
@@ -19689,8 +19570,8 @@ msgstr "Залиште поле порожнім, щоб надати {0} без
 msgid "Leave it empty to keep the one it inherits."
 msgstr "Залиште порожнім, щоб зберегти успадкований значок."
 
-#: frappe/core/doctype/communication/mixins.py:236
-#: frappe/email/doctype/email_account/email_account.py:827
+#: frappe/core/doctype/communication/mixins.py:223
+#: frappe/email/doctype/email_account/email_account.py:823
 msgid "Leave this conversation"
 msgstr "Вийти з цієї розмови"
 
@@ -21121,8 +21002,7 @@ msgstr "Максимум автозвітів поштою на користув
 msgid "Max signups allowed per hour"
 msgstr "Максимум реєстрацій за годину"
 
-#: frappe/core/doctype/doctype/doctype.py:1424
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1398
 msgid "Max width for type Currency is 100px in row {0}"
 msgstr "Макс. ширина для типу Валюта — 100 px у рядку {0}"
 
@@ -21132,8 +21012,7 @@ msgstr "Макс. ширина для типу Валюта — 100 px у ряд
 msgid "Maximum"
 msgstr "Максимум"
 
-#: frappe/core/doctype/file/file.py:467
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:421
 msgid "Maximum Attachment Limit of {0} has been reached for {1} {2}."
 msgstr "Для {1} {2} досягнуто межі вкладень: {0}."
 
@@ -21171,7 +21050,6 @@ msgid "Maximum total size a ZIP archive is allowed to expand to when extracted."
 msgstr "Максимальний сумарний розмір, до якого може розпакуватися архів ZIP."
 
 #: frappe/model/rename_doc.py:684
-#, python-brace-format
 msgid "Maximum {0} rows allowed"
 msgstr "Дозволено максимум {0} рядків"
 
@@ -21244,8 +21122,8 @@ msgstr "Меню"
 msgid "Merge fields"
 msgstr "Об'єднати поля"
 
-#: frappe/public/js/frappe/form/toolbar.js:274
-#: frappe/public/js/frappe/model/model.js:762
+#: frappe/public/js/frappe/form/toolbar.js:272
+#: frappe/public/js/frappe/model/model.js:725
 msgid "Merge with existing"
 msgstr "Об'єднати з наявним"
 
@@ -21336,8 +21214,7 @@ msgstr "Тип повідомлення"
 msgid "Message clipped"
 msgstr "Повідомлення обрізано"
 
-#: frappe/email/doctype/email_account/email_account.py:446
-#, python-brace-format
+#: frappe/email/doctype/email_account/email_account.py:442
 msgid "Message from server: {0}"
 msgstr "Повідомлення від сервера: {0}"
 
@@ -21553,7 +21430,7 @@ msgstr "Панна"
 msgid "Missing DocType"
 msgstr "Бракує типу документа"
 
-#: frappe/core/doctype/doctype/doctype.py:1611
+#: frappe/core/doctype/doctype/doctype.py:1585
 msgid "Missing Field"
 msgstr "Бракує поля"
 
@@ -21733,8 +21610,7 @@ msgstr "Профіль модулів"
 msgid "Module Profile Name"
 msgstr "Назва профілю модулів"
 
-#: frappe/core/doctype/doctype/doctype.py:907
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:880
 msgid "Module changed to {0}. Files in the previous module were not moved and remain at {1}, remove or relocate them manually."
 msgstr "Модуль змінено на {0}. Файли попереднього модуля не перенесено, вони лишилися в {1} — приберіть або перемістіть їх вручну."
 
@@ -21907,11 +21783,6 @@ msgstr "Більше контенту для нижньої частини ст�
 msgid "More options"
 msgstr "Додаткові параметри"
 
-#: frappe/public/js/frappe/views/communication.js:236
-msgid "More send options"
-msgstr "Додаткові параметри надсилання"
-
-#: frappe/public/js/frappe/list/list_filter/layout_dialog.js:204
 #: frappe/public/js/frappe/ui/sort_selector.js:208
 msgid "Most Used"
 msgstr "Найбільш використовувані"
@@ -22064,7 +21935,7 @@ msgid "Mx"
 msgstr "Mx"
 
 #: frappe/templates/includes/web_sidebar.html:41
-#: frappe/website/doctype/web_form/web_form.py:639
+#: frappe/website/doctype/web_form/web_form.py:638
 #: frappe/website/doctype/website_settings/website_settings.py:180
 #: frappe/www/me.html:8 frappe/www/update_password.py:11
 msgid "My Account"
@@ -22410,9 +22281,9 @@ msgid "New Message from Website Contact Page"
 msgstr "Нове повідомлення зі сторінки контактів веб-сайту"
 
 #. Label of the new_name (Read Only) field in DocType 'Deleted Document'
-#: frappe/core/doctype/deleted_document/deleted_document.json:49
-#: frappe/public/js/frappe/form/toolbar.js:250
-#: frappe/public/js/frappe/model/model.js:770
+#: frappe/core/doctype/deleted_document/deleted_document.json
+#: frappe/public/js/frappe/form/toolbar.js:248
+#: frappe/public/js/frappe/model/model.js:733
 msgid "New Name"
 msgstr "Нове ім'я"
 
@@ -22542,11 +22413,11 @@ msgid "New value to be set"
 msgstr "Нове значення для встановлення"
 
 #: frappe/public/js/frappe/form/quick_entry.js:180
-#: frappe/public/js/frappe/form/toolbar.js:46
-#: frappe/public/js/frappe/form/toolbar.js:238
-#: frappe/public/js/frappe/form/toolbar.js:253
-#: frappe/public/js/frappe/form/toolbar.js:612
-#: frappe/public/js/frappe/model/model.js:663
+#: frappe/public/js/frappe/form/toolbar.js:45
+#: frappe/public/js/frappe/form/toolbar.js:236
+#: frappe/public/js/frappe/form/toolbar.js:251
+#: frappe/public/js/frappe/form/toolbar.js:610
+#: frappe/public/js/frappe/model/model.js:632
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:178
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:179
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:228
@@ -22580,12 +22451,10 @@ msgid "New {0}: {1}"
 msgstr "Новий документ {0}: {1}"
 
 #: frappe/utils/change_log.py:400
-#, python-brace-format
 msgid "New {} releases for the following apps are available"
 msgstr "Доступні нові {} версії для таких застосунків"
 
-#: frappe/core/doctype/user/user.py:981
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:866
 msgid "Newly created user {0} has no roles enabled."
 msgstr "У щойно створеного користувача {0} не ввімкнено жодної ролі."
 
@@ -22639,7 +22508,7 @@ msgstr "Наступні дії"
 msgid "Next Actions HTML"
 msgstr "HTML наступних дій"
 
-#: frappe/public/js/frappe/form/toolbar.js:359
+#: frappe/public/js/frappe/form/toolbar.js:357
 msgid "Next Document"
 msgstr "Наступний документ"
 
@@ -22742,9 +22611,8 @@ msgstr "Наступна назва: {0}"
 #: frappe/integrations/doctype/webhook/webhook.py:135
 #: frappe/printing/doctype/print_format/print_format.json:92
 #: frappe/public/js/form_builder/utils.js:338
-#: frappe/public/js/frappe/form/controls/link.js:610
-#: frappe/public/js/frappe/form/form.js:1170
-#: frappe/public/js/frappe/list/base_list.js:984
+#: frappe/public/js/frappe/form/controls/link.js:608
+#: frappe/public/js/frappe/list/base_list.js:970
 #: frappe/public/js/frappe/list/list_sidebar_group_by.js:170
 #: frappe/public/js/frappe/list/list_view.js:2945
 #: frappe/public/js/frappe/views/reports/query_report.js:49
@@ -22832,7 +22700,7 @@ msgstr "Немає подій у Календарі Google для синхрон
 msgid "No HTML content yet."
 msgstr "HTML-вмісту ще немає."
 
-#: frappe/email/doctype/email_account/email_account.py:249
+#: frappe/email/doctype/email_account/email_account.py:248
 msgid "No IMAP folders were found on the server. Please verify the email account settings and ensure the mailbox contains folders."
 msgstr "На сервері не знайдено папок IMAP. Перевірте налаштування облікового запису електронної пошти і переконайтеся, що в поштовій скриньці є папки."
 
@@ -22878,7 +22746,7 @@ msgstr "Ім'я не вказано для {0}"
 msgid "No New Notifications"
 msgstr "Немає нових сповіщень"
 
-#: frappe/core/doctype/doctype/doctype.py:1876
+#: frappe/core/doctype/doctype/doctype.py:1850
 msgid "No Permissions Specified"
 msgstr "Дозволи не задано"
 
@@ -22914,7 +22782,7 @@ msgstr "Нічого не знайдено"
 msgid "No Role Profiles include this role."
 msgstr "Жоден профіль ролей не містить цієї ролі."
 
-#: frappe/core/doctype/user/user.py:982
+#: frappe/core/doctype/user/user.py:867
 msgid "No Roles Specified"
 msgstr "Ролі не вказано"
 
@@ -23033,7 +22901,7 @@ msgstr "Немає контактів, пов’язаних із докумен
 msgid "No currency fields in {0}"
 msgstr "У {0} немає полів валюти"
 
-#: frappe/desk/query_report.py:512
+#: frappe/desk/query_report.py:495
 msgid "No data to export"
 msgstr "Немає даних для експорту"
 
@@ -23079,8 +22947,8 @@ msgid "No editable fields available for bulk edit."
 msgstr "Немає полів, доступних для масового редагування."
 
 #: frappe/public/js/frappe/views/inbox/inbox_view.js:21
-msgid "No email account associated with the User. Please add an account under User > Settings > User Emails."
-msgstr "З користувачем не пов’язано облікового запису електронної пошти. Додайте обліковий запис у розділі Користувач > Налаштування > Електронні адреси користувачів."
+msgid "No email account associated with the User. Please add an account under User > Email Inbox."
+msgstr "З користувачем не пов’язано жодного облікового запису пошти. Додайте його в розділі Користувач > Поштова скринька."
 
 #: frappe/core/api/user_invitation.py:17
 msgid "No email addresses to invite"
@@ -23507,9 +23375,9 @@ msgstr "Нормалізовані копії"
 msgid "Normalized Query"
 msgstr "Нормалізований запит"
 
-#: frappe/core/doctype/user/user.py:1221 frappe/utils/oauth.py:323
-#: frappe/website/doctype/web_form/web_form.py:974
-#: frappe/website/doctype/web_form/web_form.py:991
+#: frappe/core/doctype/user/user.py:1093 frappe/utils/oauth.py:320
+#: frappe/website/doctype/web_form/web_form.py:895
+#: frappe/website/doctype/web_form/web_form.py:912
 msgid "Not Allowed"
 msgstr "Не дозволено"
 
@@ -23567,8 +23435,7 @@ msgstr "Не може бути порожнім"
 msgid "Not Permitted"
 msgstr "Не дозволено"
 
-#: frappe/desk/query_report.py:890
-#, python-brace-format
+#: frappe/desk/query_report.py:869
 msgid "Not Permitted to read {0}"
 msgstr "Читати {0} не дозволено"
 
@@ -23577,8 +23444,8 @@ msgstr "Читати {0} не дозволено"
 msgid "Not Published"
 msgstr "Не опубліковано"
 
-#: frappe/public/js/frappe/form/toolbar.js:320
-#: frappe/public/js/frappe/form/toolbar.js:897
+#: frappe/public/js/frappe/form/toolbar.js:318
+#: frappe/public/js/frappe/form/toolbar.js:873
 #: frappe/public/js/frappe/model/indicator.js:28
 #: frappe/public/js/frappe/views/kanban/kanban_view.js:452
 #: frappe/public/js/frappe/views/reports/report_view.js:181
@@ -23616,7 +23483,7 @@ msgstr "Не використано"
 msgid "Not a valid Comma Separated Value (CSV File)"
 msgstr "Некоректний CSV-файл (значення, розділені комами)"
 
-#: frappe/core/doctype/user/user.py:327
+#: frappe/core/doctype/user/user.py:315
 msgid "Not a valid User Image."
 msgstr "Недійсне зображення користувача."
 
@@ -23633,7 +23500,11 @@ msgstr "Неактивний"
 msgid "Not allowed for {0}: {1}"
 msgstr "Не дозволено для {0}: {1}"
 
-#: frappe/core/doctype/doctype/doctype.py:358
+#: frappe/email/doctype/notification/notification.py:708
+msgid "Not allowed to attach {0} document, please enable Allow Print For {0} in Print Settings"
+msgstr ""
+
+#: frappe/core/doctype/doctype/doctype.py:339
 msgid "Not allowed to create custom Virtual DocType."
 msgstr "Створювати власний віртуальний тип документа заборонено."
 
@@ -23665,7 +23536,7 @@ msgstr "Не імпортуються:"
 msgid "Not in Developer Mode"
 msgstr "Не в режимі розробника"
 
-#: frappe/core/doctype/doctype/doctype.py:353
+#: frappe/core/doctype/doctype/doctype.py:334
 msgid "Not in Developer Mode! Set in site_config.json or make 'Custom' DocType."
 msgstr "Не в режимі розробника! Задайте його в site_config.json або позначте тип документа як «Власний»."
 
@@ -24032,7 +23903,7 @@ msgstr "Кількість груп"
 msgid "Number of Queries"
 msgstr "Кількість запитів"
 
-#: frappe/core/doctype/doctype/doctype.py:465
+#: frappe/core/doctype/doctype/doctype.py:446
 #: frappe/public/js/frappe/doctype/index.js:66
 #, python-brace-format
 msgid "Number of attachment fields are more than {}, limit updated to {}."
@@ -24407,7 +24278,7 @@ msgstr "Лише адміністратору дозволено користу�
 msgid "Only Allow Edit For"
 msgstr "Дозволити редагування лише для"
 
-#: frappe/desk/query_report.py:561
+#: frappe/desk/query_report.py:544
 msgid "Only CSV and Excel formats are supported for export"
 msgstr "Для експорту підтримуються лише формати CSV та Excel"
 
@@ -24415,7 +24286,7 @@ msgstr "Для експорту підтримуються лише формат
 msgid "Only Custom Modules can be renamed."
 msgstr "Перейменовувати можна лише власні модулі."
 
-#: frappe/core/doctype/doctype/doctype.py:1705
+#: frappe/core/doctype/doctype/doctype.py:1679
 msgid "Only Options allowed for Data field are:"
 msgstr "Для поля типу «Дані» в «Параметрах» дозволено лише:"
 
@@ -24801,8 +24672,7 @@ msgstr "Варіант 2"
 msgid "Option 3"
 msgstr "Варіант 3"
 
-#: frappe/core/doctype/doctype/doctype.py:1723
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1697
 msgid "Option {0} for field {1} is not a child table"
 msgstr "Тип документа {0}, вказаний у параметрах поля {1}, не є дочірньою таблицею"
 
@@ -24880,7 +24750,7 @@ msgstr "За потреби задайте кількість цифр у сер
 msgid "Options"
 msgstr "Параметри"
 
-#: frappe/core/doctype/doctype/doctype.py:1449
+#: frappe/core/doctype/doctype/doctype.py:1422
 msgid "Options 'Dynamic Link' type of field must point to another Link Field with options as 'DocType'"
 msgstr "У «Параметрах» поля типу «Динамічне посилання» має бути вказане інше поле типу «Посилання» з параметром «DocType»"
 
@@ -24889,7 +24759,7 @@ msgstr "У «Параметрах» поля типу «Динамічне по�
 msgid "Options Help"
 msgstr "Довідка з параметрів"
 
-#: frappe/core/doctype/doctype/doctype.py:1752
+#: frappe/core/doctype/doctype/doctype.py:1726
 msgid "Options for Rating field can range from 3 to 10"
 msgstr "Кількість варіантів поля «Оцінка» — від 3 до 10"
 
@@ -24897,8 +24767,7 @@ msgstr "Кількість варіантів поля «Оцінка» — ві
 msgid "Options for select. Each option on a new line."
 msgstr "Варіанти вибору. Кожен варіант з нового рядка."
 
-#: frappe/core/doctype/doctype/doctype.py:1468
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1442
 msgid "Options for {0} must be set before setting the default value."
 msgstr "Параметри для {0} повинні бути встановлені перед встановленням значення за замовчуванням."
 
@@ -25433,12 +25302,12 @@ msgid "Parent Field"
 msgstr "Батьківське поле"
 
 #. Label of the nsm_parent_field (Data) field in DocType 'DocType'
-#: frappe/core/doctype/doctype/doctype.json:487
-#: frappe/core/doctype/doctype/doctype.py:998
+#: frappe/core/doctype/doctype/doctype.json
+#: frappe/core/doctype/doctype/doctype.py:972
 msgid "Parent Field (Tree)"
 msgstr "Батьківське поле (дерево)"
 
-#: frappe/core/doctype/doctype/doctype.py:1004
+#: frappe/core/doctype/doctype/doctype.py:978
 msgid "Parent Field must be a valid fieldname"
 msgstr "Батьківське поле має бути дійсним ім'ям поля"
 
@@ -25452,7 +25321,7 @@ msgstr "Батьківська піктограма"
 msgid "Parent Label"
 msgstr "Батьківська мітка"
 
-#: frappe/core/doctype/doctype/doctype.py:1268
+#: frappe/core/doctype/doctype/doctype.py:1242
 msgid "Parent Missing"
 msgstr "Не вказано батьківський елемент"
 
@@ -25564,7 +25433,7 @@ msgstr "Пасивний"
 msgid "Password"
 msgstr "Пароль"
 
-#: frappe/core/doctype/user/user.py:545 frappe/core/doctype/user/user.py:1297
+#: frappe/core/doctype/user/user.py:509 frappe/core/doctype/user/user.py:1169
 msgid "Password Reset"
 msgstr "Скидання пароля"
 
@@ -25607,7 +25476,7 @@ msgstr "В обліковому записі пошти не вказано па
 msgid "Password not found for {0} {1} {2}"
 msgstr "Пароль для {0} {1} {2} не знайдено"
 
-#: frappe/core/doctype/user/user.py:1467
+#: frappe/core/doctype/user/user.py:1331
 msgid "Password requirements not met"
 msgstr "Пароль не відповідає вимогам"
 
@@ -25615,7 +25484,7 @@ msgstr "Пароль не відповідає вимогам"
 msgid "Password size exceeded the maximum allowed size"
 msgstr "Пароль перевищує максимально дозволену довжину"
 
-#: frappe/core/doctype/user/user.py:1063
+#: frappe/core/doctype/user/user.py:938
 msgid "Password size exceeded the maximum allowed size."
 msgstr "Пароль перевищує максимально дозволену довжину."
 
@@ -25912,8 +25781,8 @@ msgstr "Дозвіл оновлено."
 msgid "Permissions"
 msgstr "Дозволи"
 
-#: frappe/core/doctype/doctype/doctype.py:1967
-#: frappe/core/doctype/doctype/doctype.py:1977
+#: frappe/core/doctype/doctype/doctype.py:1941
+#: frappe/core/doctype/doctype/doctype.py:1951
 msgid "Permissions Error"
 msgstr "Помилка дозволів"
 
@@ -26139,8 +26008,7 @@ msgstr "Завод"
 msgid "Play video"
 msgstr "Відтворити відео"
 
-#: frappe/email/doctype/email_account/email_account.py:651
-#, python-brace-format
+#: frappe/email/doctype/email_account/email_account.py:647
 msgid "Please Authorize OAuth for Email Account {0}"
 msgstr "Авторизуйте OAuth для облікового запису електронної пошти {0}"
 
@@ -26181,7 +26049,7 @@ msgstr "Додайте щонайменше одну серію нумераці
 msgid "Please adjust filters to include some data"
 msgstr "Змініть фільтри, щоб отримати дані"
 
-#: frappe/core/doctype/user/user.py:1268
+#: frappe/core/doctype/user/user.py:1140
 msgid "Please ask your administrator to verify your sign-up"
 msgstr "Будь ласка, попросіть адміністратора перевірити вашу реєстрацію"
 
@@ -26216,7 +26084,7 @@ msgstr "Перевірте значення фільтра, встановлен
 msgid "Please check the value of \"Fetch From\" set for field {0}"
 msgstr "Будь ласка, перевірте значення «Отримувати з» для поля {0}"
 
-#: frappe/core/doctype/user/user.py:1266
+#: frappe/core/doctype/user/user.py:1138
 msgid "Please check your email for verification"
 msgstr "Будь ласка, перевірте свою електронну пошту для підтвердження"
 
@@ -26543,11 +26411,11 @@ msgstr "Перш ніж використовувати SMS як метод ав�
 msgid "Please setup a message first"
 msgstr "Спочатку налаштуйте повідомлення"
 
-#: frappe/core/doctype/user/user.py:507
+#: frappe/core/doctype/user/user.py:474
 msgid "Please setup default outgoing Email Account from Settings > Email Account"
 msgstr "Налаштуйте основний обліковий запис вихідної пошти в «Налаштування → Обліковий запис електронної пошти»"
 
-#: frappe/email/doctype/email_account/email_account.py:533
+#: frappe/email/doctype/email_account/email_account.py:530
 msgid "Please setup default outgoing Email Account from Tools > Email Account"
 msgstr "Налаштуйте основний обліковий запис для вихідної пошти в «Інструменти → Обліковий запис електронної пошти»"
 
@@ -26746,12 +26614,11 @@ msgstr "Попередньо заповнено всіма полями доку
 msgid "Precision"
 msgstr "Точність"
 
-#: frappe/core/doctype/doctype/doctype.py:1761
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1735
 msgid "Precision ({0}) for {1} cannot be greater than its length ({2})."
 msgstr "Точність ({0}) для {1} не може перевищувати його довжину ({2})."
 
-#: frappe/core/doctype/doctype/doctype.py:1485
+#: frappe/core/doctype/doctype/doctype.py:1459
 msgid "Precision should be between 1 and 6"
 msgstr "Точність має бути від 1 до 6"
 
@@ -26823,7 +26690,7 @@ msgstr "Аналітика підготовлених звітів"
 msgid "Prepared Report User"
 msgstr "Користувач підготовленого звіту"
 
-#: frappe/desk/query_report.py:429
+#: frappe/desk/query_report.py:413
 msgid "Prepared report render failed"
 msgstr "Не вдалося сформувати підготовлений звіт"
 
@@ -26931,7 +26798,7 @@ msgstr "Попередній перегляд: {0}"
 msgid "Previous"
 msgstr "Попередній"
 
-#: frappe/public/js/frappe/form/toolbar.js:351
+#: frappe/public/js/frappe/form/toolbar.js:349
 msgid "Previous Document"
 msgstr "Попередній документ"
 
@@ -27001,7 +26868,7 @@ msgstr "Первинний ключ типу документа {0} змінит
 #: frappe/public/js/frappe/form/sidebar/form_sidebar.js:97
 #: frappe/public/js/frappe/form/success_action.js:91
 #: frappe/public/js/frappe/form/templates/print_layout.html:46
-#: frappe/public/js/frappe/form/toolbar.js:472
+#: frappe/public/js/frappe/form/toolbar.js:470
 #: frappe/public/js/frappe/list/bulk_operations.js:95
 #: frappe/public/js/frappe/views/reports/query_report.js:2054
 #: frappe/public/js/frappe/views/reports/report_view.js:1607
@@ -27409,7 +27276,7 @@ msgstr "Захистити"
 msgid "Protect Attached Files"
 msgstr "Захищати вкладені файли"
 
-#: frappe/core/doctype/file/file.py:663
+#: frappe/core/doctype/file/file.py:613
 msgid "Protected File"
 msgstr "Захищений файл"
 
@@ -27911,13 +27778,7 @@ msgstr "Розмітка Typst як є"
 msgid "Re-Run in Console"
 msgstr "Виконати повторно в консолі"
 
-#. Description of the 'Revalidate on Run' (Check) field in DocType 'Automation
-#. Flow'
-#: frappe/automation/doctype/automation_flow/automation_flow.json:197
-msgid "Re-check filters and condition in the worker before executing."
-msgstr "Повторно перевіряти фільтри й умову у фоновому процесі перед виконанням."
-
-#: frappe/email/doctype/email_account/email_account.py:833
+#: frappe/email/doctype/email_account/email_account.py:829
 msgid "Re:"
 msgstr "Re:"
 
@@ -27981,7 +27842,8 @@ msgstr "Лише читання залежить від"
 msgid "Read Only Depends On (JS)"
 msgstr "Лише читання залежить від (JS)"
 
-#: frappe/templates/includes/navbar/navbar_items.html:97
+#: frappe/public/js/frappe/ui/page.html:45
+#: frappe/templates/includes/navbar/navbar_items.html:96
 msgid "Read Only Mode"
 msgstr "Режим лише для читання"
 
@@ -28170,14 +28032,7 @@ msgstr "Записи наведених нижче типів документі
 msgid "Records you add will appear here."
 msgstr "Додані вами записи з’являться тут."
 
-#. Label of the depth (Int) field in DocType 'Automation Run'
-#. Label of the depth (Int) field in DocType 'Automation Trigger Queue'
-#: frappe/automation/doctype/automation_run/automation_run.json:83
-#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json:83
-msgid "Recursion Depth"
-msgstr "Глибина рекурсії"
-
-#: frappe/core/doctype/doctype/doctype.py:1693
+#: frappe/core/doctype/doctype/doctype.py:1667
 msgid "Recursive Fetch From"
 msgstr "Рекурсивний вираз «Отримувати з»"
 
@@ -28249,13 +28104,12 @@ msgstr "Перенаправлення"
 msgid "Redis cache server not running. Please contact Administrator / Tech support"
 msgstr "Сервер кешу Redis не працює. Зверніться до адміністратора / служби технічної підтримки"
 
-#: frappe/public/js/frappe/form/toolbar.js:581
-#: frappe/public/js/print_format_builder/PrintFormatBuilder.vue:38
+#: frappe/public/js/frappe/form/toolbar.js:579
 msgid "Redo"
 msgstr "Повторити"
 
-#: frappe/public/js/frappe/form/form.js:212
-#: frappe/public/js/frappe/form/toolbar.js:589
+#: frappe/public/js/frappe/form/form.js:166
+#: frappe/public/js/frappe/form/toolbar.js:587
 msgid "Redo last action"
 msgstr "Повторити останню дію"
 
@@ -28541,7 +28395,7 @@ msgstr "Оновлення"
 msgid "Refreshing..."
 msgstr "Оновлюємо…"
 
-#: frappe/core/doctype/user/user.py:1228
+#: frappe/core/doctype/user/user.py:1100
 msgid "Registered but disabled"
 msgstr "Зареєстровано, але вимкнено"
 
@@ -28663,9 +28517,7 @@ msgid "Relinked"
 msgstr "Повторно пов’язано"
 
 #: frappe/custom/doctype/customize_form/customize_form.js:129
-#: frappe/public/js/frappe/form/toolbar.js:498
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:486
-#: frappe/public/js/frappe/views/kanban_v2/kanban_page.js:596
+#: frappe/public/js/frappe/form/toolbar.js:496
 msgid "Reload"
 msgstr "Перезавантажити"
 
@@ -28699,7 +28551,7 @@ msgstr "Запам'ятати останнє вибране значення"
 msgid "Remind At"
 msgstr "Час нагадування"
 
-#: frappe/public/js/frappe/form/toolbar.js:530
+#: frappe/public/js/frappe/form/toolbar.js:528
 msgid "Remind Me"
 msgstr "Нагадати"
 
@@ -28843,12 +28695,11 @@ msgid "Removed from global search"
 msgstr "Видалено з глобального пошуку"
 
 #: frappe/custom/doctype/custom_field/custom_field.js:138
-#: frappe/public/js/frappe/form/toolbar.js:286
-#: frappe/public/js/frappe/form/toolbar.js:290
-#: frappe/public/js/frappe/form/toolbar.js:460
-#: frappe/public/js/frappe/model/model.js:780
-#: frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:555
-#: frappe/public/js/frappe/views/treeview.js:556
+#: frappe/public/js/frappe/form/toolbar.js:284
+#: frappe/public/js/frappe/form/toolbar.js:288
+#: frappe/public/js/frappe/form/toolbar.js:458
+#: frappe/public/js/frappe/model/model.js:743
+#: frappe/public/js/frappe/views/treeview.js:329
 msgid "Rename"
 msgstr "Перейменувати"
 
@@ -28866,7 +28717,7 @@ msgstr "Змінити ім’я поля"
 msgid "Rename {0}"
 msgstr "Перейменувати {0}"
 
-#: frappe/core/doctype/doctype/doctype.py:741
+#: frappe/core/doctype/doctype/doctype.py:715
 msgid "Renamed files and replaced code in controllers, please check!"
 msgstr "Перейменовано файли та замінено код у контролерах, будь ласка, перевірте!"
 
@@ -28879,7 +28730,7 @@ msgstr "Генератор PDF недоступний"
 msgid "Reopen"
 msgstr "Відкрити знову"
 
-#: frappe/public/js/frappe/form/toolbar.js:598
+#: frappe/public/js/frappe/form/toolbar.js:596
 msgid "Repeat"
 msgstr "Повторювати"
 
@@ -29157,7 +29008,7 @@ msgstr "Вигляд звіту"
 msgid "Report bug"
 msgstr "Повідомити про помилку"
 
-#: frappe/core/doctype/doctype/doctype.py:1942
+#: frappe/core/doctype/doctype/doctype.py:1916
 msgid "Report cannot be set for Single types"
 msgstr "Для одиночних типів документів не можна задати «Звіт»"
 
@@ -29192,7 +29043,7 @@ msgstr "Досягнуто ліміту звітів"
 msgid "Report timed out."
 msgstr "Час формування звіту вичерпано."
 
-#: frappe/desk/query_report.py:949
+#: frappe/desk/query_report.py:927
 msgid "Report updated successfully"
 msgstr "Звіт успішно оновлено"
 
@@ -29918,8 +29769,7 @@ msgstr "Профілі ролей, що включають цю роль."
 msgid "Role and Level"
 msgstr "Роль і рівень"
 
-#: frappe/core/doctype/user/user.py:456
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:423
 msgid "Role has been set as per the user type {0}"
 msgstr "Роль задано за типом користувача {0}"
 
@@ -30078,9 +29928,8 @@ msgstr "Рядок"
 msgid "Row #"
 msgstr "Рядок #"
 
-#: frappe/core/doctype/doctype/doctype.py:1965
-#: frappe/core/doctype/doctype/doctype.py:1975
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1938
+#: frappe/core/doctype/doctype/doctype.py:1948
 msgid "Row # {0}: Non administrator user can not set the role {1} to the custom doctype"
 msgstr "Рядок #{0}: користувач без прав адміністратора не може призначити роль {1} власному типу документа"
 
@@ -30094,18 +29943,7 @@ msgstr "Рядок #{0}"
 msgid "Row #{0}:"
 msgstr "Рядок №{0}:"
 
-#: frappe/desk/doctype/dock/dock.py:244
-#, python-brace-format
-msgid "Row #{0}: a dock entry opens a Sidebar, a Workspace or a web address, not a {1}."
-msgstr "Рядок #{0}: пункт док-панелі відкриває бічну панель, робочий простір або веб-адресу, а не {1}."
-
-#: frappe/desk/doctype/dock/dock.py:266
-#, python-brace-format
-msgid "Row #{0}: an entry on this dock needs an icon and a title of its own."
-msgstr "Рядок #{0}: пункт на цій док-панелі потребує окремої іконки та заголовка."
-
-#: frappe/core/doctype/doctype/doctype.py:526
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:507
 msgid "Row #{}: Fieldname is required"
 msgstr "Рядок #{}: потрібне ім’я поля"
 
@@ -30681,14 +30519,10 @@ msgid "Save your changes before importing."
 msgstr "Збережіть зміни перед імпортом."
 
 #: frappe/model/rename_doc.py:95
-#: frappe/printing/page/print_format_builder/print_format_builder.js:805
-#: frappe/public/js/frappe/form/toolbar.js:319
-#: frappe/public/js/frappe/ui/user_settings_dialog.js:97
-#: frappe/public/js/frappe/ui/user_settings_dialog.js:814
-#: frappe/public/js/frappe/views/kanban/kanban_board.bundle.js:1656
-#: frappe/public/js/frappe/views/workspace/workspace.js:1526
-#: frappe/public/js/print_format_builder/components/VersionHistory.vue:63
-#: frappe/public/js/print_format_builder/components/VersionHistory.vue:70
+#: frappe/printing/page/print_format_builder/print_format_builder.js:860
+#: frappe/public/js/frappe/form/toolbar.js:317
+#: frappe/public/js/frappe/views/kanban/kanban_board.bundle.js:952
+#: frappe/public/js/frappe/views/workspace/workspace.js:770
 msgid "Saved"
 msgstr "Збережено"
 
@@ -31011,12 +30845,7 @@ msgstr "Результати пошуку"
 msgid "Search by filename or extension"
 msgstr "Пошук за іменем файлу або розширенням"
 
-#: frappe/public/js/frappe/list/list_filter/layout_field_selector.js:261
-msgid "Search by label or field name"
-msgstr "Пошук за міткою або назвою поля"
-
-#: frappe/core/doctype/doctype/doctype.py:1552
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1526
 msgid "Search field {0} is not valid"
 msgstr "Поле пошуку {0} недійсне"
 
@@ -31069,7 +30898,7 @@ msgstr "Результати пошуку для"
 msgid "Search the docs (Press / to focus)"
 msgstr "Пошук у документації (натисніть / для фокусу)"
 
-#: frappe/public/js/vue-components/Autocomplete.vue:40
+#: frappe/templates/includes/search_box.html:2
 #: frappe/templates/includes/search_template.html:23
 msgid "Search..."
 msgstr "Пошук..."
@@ -31149,19 +30978,11 @@ msgstr "Фон, внутрішній відступ, радіус або вла�
 msgid "Section must have at least one column"
 msgstr "Розділ має містити щонайменше одну колонку"
 
-#: frappe/public/js/print_format_builder/composables/useSnippets.js:143
-msgid "Section saved as snippet"
-msgstr "Розділ збережено як фрагмент"
-
-#: frappe/public/js/print_format_builder/components/editor/PrintFormat.vue:70
-msgid "Sections hold the columns and fields of your document."
-msgstr "Розділи містять стовпці та поля вашого документа."
-
-#: frappe/core/doctype/user/user.py:1627
+#: frappe/core/doctype/user/user.py:1490
 msgid "Security Alert: Your account is being impersonated"
 msgstr "Сповіщення безпеки: від вашого імені працює інший користувач"
 
-#: frappe/core/doctype/user/user.py:429
+#: frappe/core/doctype/user/user.py:396
 msgid "Security Alert: Your password has been changed."
 msgstr "Сповіщення безпеки: ваш пароль змінено."
 
@@ -31347,7 +31168,7 @@ msgstr "Виберіть типи документів, щоб визначит�
 
 #: frappe/public/js/form_builder/components/controls/FetchFromControl.vue:33
 #: frappe/public/js/frappe/doctype/index.js:207
-#: frappe/public/js/frappe/form/toolbar.js:933
+#: frappe/public/js/frappe/form/toolbar.js:899
 msgid "Select Field"
 msgstr "Виберіть поле"
 
@@ -31486,15 +31307,11 @@ msgstr "Виберіть поле, щоб змінити його властив
 msgid "Select a group {0} first."
 msgstr "Спочатку виберіть групу {0}."
 
-#: frappe/public/js/print_format_builder/components/inspector/LinkedFieldRows.vue:6
-msgid "Select a link field"
-msgstr "Виберіть поле посилання"
-
-#: frappe/core/doctype/doctype/doctype.py:2083
+#: frappe/core/doctype/doctype/doctype.py:2049
 msgid "Select a valid Sender Field for creating documents from Email"
 msgstr "Виберіть дійсне поле відправника для створення документів з електронної пошти"
 
-#: frappe/core/doctype/doctype/doctype.py:2067
+#: frappe/core/doctype/doctype/doctype.py:2033
 msgid "Select a valid Subject field for creating documents from Email"
 msgstr "Виберіть коректне поле «Тема» для створення документів з пошти"
 
@@ -31848,7 +31665,7 @@ msgstr "Електронна пошта відправника"
 msgid "Sender Email Field"
 msgstr "Поле адреси відправника"
 
-#: frappe/core/doctype/doctype/doctype.py:2086
+#: frappe/core/doctype/doctype/doctype.py:2052
 msgid "Sender Field should have Email in options"
 msgstr "У параметрах поля відправника має бути вказано «Email»"
 
@@ -31970,11 +31787,7 @@ msgstr "Лічильник серії для {} оновлено до {}"
 msgid "Series removed"
 msgstr "Серію видалено"
 
-#: frappe/public/js/frappe/form/doctype_settings/tabs/naming.js:208
-msgid "Series updated"
-msgstr "Серію оновлено"
-
-#: frappe/core/doctype/doctype/doctype.py:1180
+#: frappe/core/doctype/doctype/doctype.py:1154
 #: frappe/core/doctype/document_naming_settings/document_naming_settings.py:170
 #, python-brace-format
 msgid "Series {0} already used in {1}"
@@ -32741,7 +32554,7 @@ msgstr "Показувати вибір мови"
 msgid "Show Line Breaks after Sections"
 msgstr "Показувати розриви рядків після розділів"
 
-#: frappe/public/js/frappe/form/toolbar.js:435
+#: frappe/public/js/frappe/form/toolbar.js:433
 msgid "Show Links"
 msgstr "Показати зв’язки"
 
@@ -33222,7 +33035,7 @@ msgstr "Зареєструватися"
 msgid "Sign Up and Confirmation"
 msgstr "Реєстрація і підтвердження"
 
-#: frappe/core/doctype/user/user.py:1221
+#: frappe/core/doctype/user/user.py:1093
 msgid "Sign Up is disabled"
 msgstr "Реєстрацію вимкнено"
 
@@ -33301,6 +33114,10 @@ msgstr "Одиночні типи документів не можна нала�
 #: frappe/model/rename_doc.py:347
 msgid "Single DocTypes cannot be renamed"
 msgstr "Одиночні типи документів не можна перейменувати"
+
+#: frappe/model/rename_doc.py:347
+msgid "Single DocTypes cannot be renamed"
+msgstr ""
 
 #. Description of the 'Is Single' (Check) field in DocType 'DocType'
 #: frappe/core/doctype/doctype/doctype.json:147
@@ -33696,8 +33513,7 @@ msgstr "Сортувати варіанти"
 msgid "Sort Order"
 msgstr "Порядок сортування"
 
-#: frappe/core/doctype/doctype/doctype.py:1635
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1609
 msgid "Sort field {0} must be a valid fieldname"
 msgstr "Поле сортування {0} має бути коректною назвою поля"
 
@@ -34491,7 +34307,7 @@ msgstr "Тема"
 msgid "Subject Field"
 msgstr "Поле теми"
 
-#: frappe/core/doctype/doctype/doctype.py:2076
+#: frappe/core/doctype/doctype/doctype.py:2042
 msgid "Subject Field type should be Data, Text, Long Text, Small Text, Text Editor"
 msgstr "Тип поля теми має бути одним із таких: «Дані», «Текст», «Довгий текст», «Малий текст», «Текстовий редактор»"
 
@@ -34532,32 +34348,27 @@ msgstr "Провести"
 #: frappe/website/doctype/web_form/templates/web_form.html:57
 msgctxt "Button in web form"
 msgid "Submit"
-msgstr "Надіслати"
+msgstr "Провести"
 
 #: frappe/public/js/frappe/ui/dialog.js:74
 msgctxt "Primary action in dialog"
 msgid "Submit"
-msgstr "Підтвердити"
+msgstr "Провести"
 
 #: frappe/public/js/frappe/ui/messages.js:119
 msgctxt "Primary action of prompt dialog"
 msgid "Submit"
-msgstr "Підтвердити"
+msgstr "Провести"
 
 #: frappe/public/js/frappe/desk.js:245
 msgctxt "Submit password for Email Account"
 msgid "Submit"
-msgstr "Підтвердити"
+msgstr "Провести"
 
 #. Label of the submit_after_import (Check) field in DocType 'Data Import'
 #: frappe/core/doctype/data_import/data_import.json:174
 msgid "Submit After Import"
 msgstr "Провести після імпорту"
-
-#: frappe/desk/doctype/onboarding_step/onboarding_step.py:151
-#, python-brace-format
-msgid "Submit a {0} to finish this step."
-msgstr "Проведіть документ {0}, щоб завершити цей крок."
 
 #: frappe/core/page/permission_manager/permission_manager_help.html:106
 msgid "Submit an Issue"
@@ -34572,10 +34383,6 @@ msgstr "Надіслати ще одну відповідь"
 #: frappe/website/doctype/web_form/web_form.json:209
 msgid "Submit button label"
 msgstr "Напис на кнопці «Провести»"
-
-#: frappe/public/js/frappe/widgets/onboarding_widget.js:381
-msgid "Submit it to finish this step."
-msgstr "Проведіть його, щоб завершити цей крок."
 
 #. Label of the submit_on_creation (Check) field in DocType 'Auto Repeat'
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json:200
@@ -34620,14 +34427,6 @@ msgstr "Проведено"
 #, python-brace-format
 msgid "Submitting {0}"
 msgstr "Проведення {0}"
-
-#: frappe/public/js/frappe/ui/components/button.js:35
-msgid "Submitting..."
-msgstr "Проведення..."
-
-#: frappe/public/js/frappe/form/controls/text_editor.js:325
-msgid "Subscript"
-msgstr "Підрядковий індекс"
 
 #. Option for the 'Address Type' (Select) field in DocType 'Address'
 #: frappe/contacts/doctype/address/address.json:52
@@ -34712,7 +34511,6 @@ msgid "Successful Transactions"
 msgstr "Успішні транзакції"
 
 #: frappe/model/rename_doc.py:693
-#, python-brace-format
 msgid "Successful: {0} to {1}"
 msgstr "Успішно: {0} на {1}"
 
@@ -34745,7 +34543,7 @@ msgstr "Успішно вставлено {0} та оновлено {1} з {2} �
 msgid "Successfully reset onboarding status for all users."
 msgstr "Стан ознайомлення скинуто для всіх користувачів."
 
-#: frappe/core/doctype/user/user.py:1646
+#: frappe/core/doctype/user/user.py:1509
 msgid "Successfully signed out"
 msgstr "Вихід виконано"
 
@@ -34773,8 +34571,7 @@ msgstr "Запропонувати оптимізації"
 msgid "Suggested Indexes"
 msgstr "Рекомендовані індекси"
 
-#: frappe/core/doctype/user/user.py:873
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:784
 msgid "Suggested Username: {0}"
 msgstr "Рекомендоване ім'я користувача: {0}"
 
@@ -35311,7 +35108,7 @@ msgstr "Поле таблиці"
 msgid "Table Fieldname"
 msgstr "Ім’я поля таблиці"
 
-#: frappe/core/doctype/doctype/doctype.py:1274
+#: frappe/core/doctype/doctype/doctype.py:1248
 msgid "Table Fieldname Missing"
 msgstr "Не вказано ім’я поля таблиці"
 
@@ -35493,7 +35290,7 @@ msgstr "Попередження про шаблон"
 msgid "Templates"
 msgstr "Шаблони"
 
-#: frappe/core/doctype/user/user.py:1234
+#: frappe/core/doctype/user/user.py:1106
 msgid "Temporarily Disabled"
 msgstr "Тимчасово вимкнено"
 
@@ -35644,18 +35441,11 @@ msgstr "Ідентифікатор клієнта, отриманий у Google 
 msgid "The Condition '{0}' is invalid"
 msgstr "Умова «{0}» недійсна"
 
-#. Description of the 'Applies to DocType' (Link) field in DocType 'DocType
-#. Settings Map'
-#: frappe/core/doctype/doctype_settings_map/doctype_settings_map.json:17
-msgid "The DocType these settings apply to."
-msgstr "Тип документа, до якого застосовуються ці налаштування."
-
-#: frappe/core/doctype/file/file.py:1003
+#: frappe/core/doctype/file/file.py:942
 msgid "The File URL does not belong to this File record"
 msgstr "URL файлу не належить цьому запису файлу"
 
-#: frappe/core/doctype/file/file.py:239 frappe/core/doctype/file/file.py:246
-#: frappe/core/doctype/file/file.py:339 frappe/core/doctype/file/file.py:345
+#: frappe/core/doctype/file/file.py:303 frappe/core/doctype/file/file.py:309
 msgid "The File URL you've entered is incorrect"
 msgstr "Введене посилання на файл некоректне"
 
@@ -35810,8 +35600,7 @@ msgstr "Показано приблизну кількість. Натисніт
 msgid "The country's ISO 3166 ALPHA-2 code."
 msgstr "Код країни ISO 3166 ALPHA-2."
 
-#: frappe/core/doctype/doctype/doctype.py:1460
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1434
 msgid "The default value for the Check field {0} must be either '0' or '1'"
 msgstr "Значення за замовчуванням для поля-прапорця {0} має бути «0» або «1»"
 
@@ -35878,8 +35667,7 @@ msgstr "Ці дні призначення повторюються: {0}"
 msgid "The following Header Script will add the current date to an element in 'Header HTML' with class 'header-content'"
 msgstr "Наведений нижче скрипт заголовка додасть поточну дату в елемент із класом «header-content» у полі «HTML заголовка»"
 
-#: frappe/email/doctype/email_account/email_account.py:273
-#, python-brace-format
+#: frappe/email/doctype/email_account/email_account.py:272
 msgid "The following configured IMAP folder(s) were not found or are not accessible on the server:<br><ul>{0}</ul>Please verify the folder names exactly as they appear on the server and ensure the account has access to them."
 msgstr "Такі налаштовані папки IMAP не знайдено на сервері або вони недоступні:<br><ul>{0}</ul>Перевірте, що назви папок указано точно так, як на сервері, і що обліковий запис має до них доступ."
 
@@ -36018,11 +35806,11 @@ msgstr "Запитаний звіт сформовано.<br><br>Заванта�
 msgid "The request could not be completed. Check your connection and try again."
 msgstr "Запит не вдалося виконати. Перевірте з’єднання та повторіть спробу."
 
-#: frappe/core/doctype/user/user.py:1192
+#: frappe/core/doctype/user/user.py:1064
 msgid "The reset password link has been expired"
 msgstr "Термін дії посилання для скидання пароля минув"
 
-#: frappe/core/doctype/user/user.py:1194
+#: frappe/core/doctype/user/user.py:1066
 msgid "The reset password link has either been used before or is invalid"
 msgstr "Посилання для скидання пароля вже використано або воно некоректне"
 
@@ -36187,7 +35975,7 @@ msgstr "У черзі вже є звіти з тими ж фільтрами ({0
 msgid "There can be only 9 Page Break fields in a Web Form"
 msgstr "У веб-формі може бути лише 9 полів розриву сторінки"
 
-#: frappe/core/doctype/doctype/doctype.py:1528
+#: frappe/core/doctype/doctype/doctype.py:1502
 msgid "There can be only one Fold in a form"
 msgstr "У формі може бути лише один елемент згортання"
 
@@ -36219,8 +36007,7 @@ msgstr "Більше нічого робити не потрібно."
 msgid "There is nothing to export for {0}. Put some entries on its dock first."
 msgstr "Немає нічого для експорту для {0}. Спочатку помістіть кілька пунктів на його док-панель."
 
-#: frappe/core/doctype/file/file.py:815 frappe/utils/file_manager.py:381
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:765 frappe/utils/file_manager.py:381
 msgid "There is some problem with the file url: {0}"
 msgstr "Виникла проблема з посиланням на файл: {0}"
 
@@ -36315,7 +36102,7 @@ msgstr "Ця канбан-дошка буде приватною"
 msgid "This Month"
 msgstr "Цього місяця"
 
-#: frappe/core/doctype/file/file.py:534
+#: frappe/core/doctype/file/file.py:486
 msgid "This PDF cannot be uploaded as it contains unsafe content."
 msgstr "Цей PDF не можна вивантажити: він містить небезпечний вміст."
 
@@ -36364,13 +36151,8 @@ msgstr "У цьому застосунку нема чого впорядков�
 msgid "This can take a minute. Please keep this page open."
 msgstr "Це може зайняти хвилину. Не закривайте цю сторінку."
 
-#: frappe/public/js/print_format_builder/stores/index.js:412
-#, python-brace-format
-msgid "This can't be saved with a Typst block: {0}"
-msgstr "Не можна зберегти разом із блоком Typst: {0}"
-
-#: frappe/public/js/frappe/form/toolbar.js:132
-#: frappe/public/js/frappe/model/model.js:763
+#: frappe/public/js/frappe/form/toolbar.js:130
+#: frappe/public/js/frappe/model/model.js:726
 msgid "This cannot be undone"
 msgstr "Цю дію не можна скасувати"
 
@@ -36397,7 +36179,7 @@ msgstr "Ця діаграма буде доступна всім користу�
 msgid "This doctype has no orphan fields to trim"
 msgstr "У цього типу документа немає осиротілих полів для очищення"
 
-#: frappe/core/doctype/doctype/doctype.py:1126
+#: frappe/core/doctype/doctype/doctype.py:1099
 msgid "This doctype has pending migrations, run 'bench migrate' before modifying the doctype to avoid losing changes."
 msgstr "Для цього типу документа є незастосовані міграції — виконайте «bench migrate» перед зміною, щоб не втратити правки."
 
@@ -36451,7 +36233,7 @@ msgstr "Розташування док-панелі для {0} в усіх ко
 msgid "This email is autogenerated"
 msgstr "Цей електронний лист створено автоматично"
 
-#: frappe/printing/doctype/network_printer_settings/network_printer_settings.py:32
+#: frappe/printing/doctype/network_printer_settings/network_printer_settings.py:31
 msgid "This feature can not be used as dependencies are missing.\n"
 "\t\t\t\tPlease contact your system manager to enable this by installing pycups!"
 msgstr "Цю можливість використати не вдасться: бракує залежностей.\n"
@@ -36477,7 +36259,7 @@ msgstr "Це поле з'явиться, лише якщо вказане тут
 "eval:doc.myfield=='My Value'\n"
 "eval:doc.age&gt;18"
 
-#: frappe/core/doctype/file/file.py:662
+#: frappe/core/doctype/file/file.py:612
 msgid "This file is attached to a protected document and cannot be deleted."
 msgstr "Файл прикріплено до захищеного документа, тому видалити його не можна."
 
@@ -36702,7 +36484,7 @@ msgstr "Цю бічну панель налаштовано на цьому са
 msgid "This site is in developer mode, so edits to standard workspaces belong to the app's JSON and there is nothing to restore."
 msgstr "Цей сайт працює в режимі розробника, тому зміни стандартних робочих просторів зберігаються в JSON-файлах застосунку, і відновлювати нічого."
 
-#: frappe/templates/includes/navbar/navbar_items.html:95
+#: frappe/templates/includes/navbar/navbar_items.html:94
 msgid "This site is in read only mode, full functionality will be restored soon."
 msgstr "Сайт працює в режимі лише для читання — повна робота відновиться найближчим часом."
 
@@ -36781,15 +36563,7 @@ msgstr "Це негайно перерве завдання і може бути
 msgid "This workspace is hidden from other users. You can see it because you're a Workspace Manager."
 msgstr "Цей робочий простір приховано від інших користувачів. Ви можете його бачити, оскільки ви менеджер робочих просторів."
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:494
-msgid "This workspace isn't in any app's sidebar, so it can only be found through search. Ask a Workspace Manager to add it to an app."
-msgstr "Цього робочого простору немає на бічній панелі жодного застосунку, тому його можна знайти лише через пошук. Попросіть менеджера робочих просторів додати його до застосунку."
-
-#: frappe/public/js/frappe/views/workspace/workspace.js:515
-msgid "This workspace isn't in any module's sidebar yet, so there's no way to navigate to it. Pick the module it belongs to."
-msgstr "Цього робочого простору ще немає на бічній панелі жодного модуля, тому до нього неможливо перейти. Виберіть модуль, до якого він належить."
-
-#: frappe/core/doctype/user/user.py:1476
+#: frappe/core/doctype/user/user.py:1340
 msgid "Throttled"
 msgstr "Частоту запитів обмежено"
 
@@ -36952,11 +36726,11 @@ msgstr "Посилання стрічки подій"
 msgid "Timeline Name"
 msgstr "Назва стрічки подій"
 
-#: frappe/core/doctype/doctype/doctype.py:1623
+#: frappe/core/doctype/doctype/doctype.py:1597
 msgid "Timeline field must be a Link or Dynamic Link"
 msgstr "Поле стрічки подій має бути типу Link або Dynamic Link"
 
-#: frappe/core/doctype/doctype/doctype.py:1619
+#: frappe/core/doctype/doctype/doctype.py:1593
 msgid "Timeline field must be a valid fieldname"
 msgstr "Поле часової шкали має бути коректним іменем поля"
 
@@ -37079,7 +36853,7 @@ msgstr "Поле заголовка"
 msgid "Title Prefix"
 msgstr "Префікс заголовка"
 
-#: frappe/core/doctype/doctype/doctype.py:1560
+#: frappe/core/doctype/doctype/doctype.py:1534
 msgid "Title field must be a valid fieldname"
 msgstr "Поле заголовка має бути дійсним ім'ям поля"
 
@@ -37260,7 +37034,9 @@ msgstr "Увімкнути/вимкнути спалах"
 msgid "Toggle Grid View"
 msgstr "Увімкнути/вимкнути вигляд сітки"
 
-#: frappe/public/js/frappe/form/toolbar.js:487
+#: frappe/public/js/frappe/form/toolbar.js:485
+#: frappe/public/js/frappe/ui/sidebar/sidebar.html:72
+#: frappe/public/js/frappe/ui/sidebar/sidebar_header.js:256
 msgid "Toggle Sidebar"
 msgstr "Показати або сховати бічну панель"
 
@@ -37328,7 +37104,7 @@ msgstr "Забагато переадресацій"
 msgid "Too many requests. Please try again later."
 msgstr "Забагато запитів. Спробуйте пізніше."
 
-#: frappe/core/doctype/user/user.py:1236
+#: frappe/core/doctype/user/user.py:1107
 msgid "Too many users signed up recently, so the registration is disabled. Please try back in an hour"
 msgstr "Нещодавно зареєструвалося забагато користувачів, тому реєстрацію вимкнено. Будь ласка, спробуйте ще раз через годину"
 
@@ -37390,7 +37166,7 @@ msgstr "Верхній рівень"
 msgid "Topic"
 msgstr "Тема"
 
-#: frappe/desk/query_report.py:881
+#: frappe/desk/query_report.py:860
 #: frappe/public/js/frappe/views/reports/print_grid.html:50
 #: frappe/public/js/frappe/views/reports/query_report.js:1502
 #: frappe/public/js/frappe/views/reports/report_view.js:1622
@@ -37999,7 +37775,7 @@ msgstr "URL-адреса обов'язкова"
 msgid "URL must be http or https"
 msgstr "URL-адреса має бути http або https"
 
-#: frappe/core/doctype/file/file.py:356
+#: frappe/core/doctype/file/file.py:320
 msgid "URL must start with http:// or https://"
 msgstr "Посилання має починатися з http:// або https://"
 
@@ -38110,8 +37886,7 @@ msgstr "Лист не надіслано: немає облікового зап
 msgid "Unable to update event"
 msgstr "Не вдалося оновити подію"
 
-#: frappe/core/doctype/file/file.py:626
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:576
 msgid "Unable to write file format for {0}"
 msgstr "Неможливо записати формат файлу {0}"
 
@@ -38124,7 +37899,7 @@ msgstr "Умова скасування призначення"
 msgid "Uncaught Exception"
 msgstr "Неперехоплений виняток"
 
-#: frappe/public/js/frappe/form/toolbar.js:118
+#: frappe/public/js/frappe/form/toolbar.js:116
 msgid "Unchanged"
 msgstr "Без змін"
 
@@ -38132,9 +37907,8 @@ msgstr "Без змін"
 msgid "Underline"
 msgstr "Підкреслення"
 
-#: frappe/public/js/frappe/form/toolbar.js:569
-#: frappe/public/js/frappe/views/communication.js:1779
-#: frappe/public/js/print_format_builder/PrintFormatBuilder.vue:27
+#: frappe/public/js/frappe/form/toolbar.js:567
+#: frappe/public/js/frappe/views/communication.js:904
 msgid "Undo"
 msgstr "Скасувати"
 
@@ -38142,19 +37916,12 @@ msgstr "Скасувати"
 msgid "Undo Skip"
 msgstr "Скасувати пропуск"
 
-#: frappe/core/doctype/data_import/data_import.js:2449
-msgid "Undo Skip Duplicates"
-msgstr "Скасувати пропуск дублікатів"
-
-#: frappe/public/js/frappe/form/toolbar.js:577
+#: frappe/public/js/frappe/form/toolbar.js:575
 msgid "Undo last action"
 msgstr "Скасувати останню дію"
 
-#: frappe/core/doctype/data_import/data_import.js:240
-msgid "Undo skip"
-msgstr "Скасувати пропуск"
-
-#: frappe/public/js/frappe/form/toolbar.js:1054
+#: frappe/public/js/frappe/form/templates/form_sidebar.html:153
+#: frappe/public/js/frappe/form/toolbar.js:1018
 msgid "Unfollow"
 msgstr "Не стежити"
 
@@ -38358,13 +38125,7 @@ msgstr "Підписка скасована"
 msgid "Unsupported HTTP method"
 msgstr "Непідтримуваний метод HTTP"
 
-#: frappe/automation_engine/conditions.py:135
-#, python-brace-format
-msgid "Unsupported count comparison: {0}"
-msgstr "Непідтримуване порівняння кількості: {0}"
-
-#: frappe/desk/query_report.py:560
-#, python-brace-format
+#: frappe/desk/query_report.py:543
 msgid "Unsupported file format: {0}"
 msgstr "Непідтримуваний формат файлу: {0}"
 
@@ -38582,7 +38343,7 @@ msgstr "Оновлення глобального пошуку"
 msgid "Updating naming series options"
 msgstr "Оновлення варіантів серій нумерації"
 
-#: frappe/public/js/frappe/form/toolbar.js:151
+#: frappe/public/js/frappe/form/toolbar.js:149
 msgid "Updating related fields..."
 msgstr "Оновлення пов’язаних полів…"
 
@@ -39133,18 +38894,15 @@ msgstr "Дозвіл користувача вже існує"
 msgid "User with email: {0} does not exist in the system. Please ask 'System Administrator' to create the user for you."
 msgstr "Користувача з адресою електронної пошти {0} у системі немає. Попросіть системного адміністратора створити його."
 
-#: frappe/core/doctype/user/user.py:633
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:589
 msgid "User {0} cannot be deleted"
 msgstr "Користувача {0} неможливо видалити"
 
-#: frappe/core/doctype/user/user.py:385
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:372
 msgid "User {0} cannot be disabled"
 msgstr "Користувача {0} неможливо вимкнути"
 
-#: frappe/core/doctype/user/user.py:718
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:662
 msgid "User {0} cannot be renamed"
 msgstr "Користувача {0} неможливо перейменувати"
 
@@ -39169,13 +38927,11 @@ msgstr "Користувач {0} не має дозволу створювати
 msgid "User {0} has requested for data deletion"
 msgstr "Користувач {0} подав запит на видалення даних"
 
-#: frappe/core/doctype/user/user.py:1622
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:1484
 msgid "User {0} has started an impersonation session as you. <br><br><b>Reason provided:</b> {1}"
 msgstr "Користувач {0} почав сеанс від вашого імені. <br><br><b>Указана причина:</b> {1}"
 
-#: frappe/core/doctype/user/user.py:1604
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:1467
 msgid "User {0} impersonated as {1}"
 msgstr "Користувач {0} працював від імені {1}"
 
@@ -39208,8 +38964,7 @@ msgstr "URI відомостей про користувача"
 msgid "Username"
 msgstr "Ім'я користувача"
 
-#: frappe/core/doctype/user/user.py:810
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:751
 msgid "Username {0} already exists"
 msgstr "Ім'я користувача {0} вже існує"
 
@@ -39576,7 +39331,7 @@ msgstr "Вигляд"
 msgid "View All"
 msgstr "Переглянути всі"
 
-#: frappe/public/js/frappe/form/toolbar.js:631
+#: frappe/public/js/frappe/form/toolbar.js:629
 msgid "View Audit Trail"
 msgstr "Переглянути журнал аудиту"
 
@@ -39707,7 +39462,7 @@ msgstr "Віртуальному типу документа {} потрібен
 msgid "Virtual DocType {} requires overriding an instance method called {} found {}"
 msgstr "Віртуальний тип документа {} має перевизначати метод екземпляра {}, знайдено {}"
 
-#: frappe/core/doctype/doctype/doctype.py:1742
+#: frappe/core/doctype/doctype/doctype.py:1716
 msgid "Virtual tables must be virtual fields"
 msgstr "Віртуальні таблиці мають бути віртуальними полями"
 
@@ -39852,7 +39607,7 @@ msgstr ""
 msgid "Warning: DATA LOSS IMMINENT! Proceeding will permanently delete following database columns from doctype {0}:"
 msgstr "Увага: БУДЕ ВТРАЧЕНО ДАНІ! Продовження назавжди видалить такі колонки бази з типу документа {0}:"
 
-#: frappe/core/doctype/doctype/doctype.py:1196
+#: frappe/core/doctype/doctype/doctype.py:1170
 msgid "Warning: Naming is not set"
 msgstr "Увага: нумерацію не задано"
 
@@ -39866,7 +39621,7 @@ msgstr "Попередження: не вдається знайти {0} в жо
 msgid "Warning: Updating counter may lead to document name conflicts if not done properly"
 msgstr "Увага: оновлення лічильника може призвести до конфліктів номерів документів, якщо зробити це неправильно"
 
-#: frappe/core/doctype/doctype/doctype.py:479
+#: frappe/core/doctype/doctype/doctype.py:460
 msgid "Warning: Usage of 'format:' is discouraged."
 msgstr "Увага: використовувати «format:» не рекомендовано."
 
@@ -40168,7 +39923,7 @@ msgstr "Скрипт веб-сайту"
 msgid "Website Search Field"
 msgstr "Поле пошуку на веб-сайті"
 
-#: frappe/core/doctype/doctype/doctype.py:1607
+#: frappe/core/doctype/doctype/doctype.py:1581
 msgid "Website Search Field must be a valid fieldname"
 msgstr "Поле пошуку на веб-сайті має бути коректним іменем поля"
 
@@ -40339,7 +40094,7 @@ msgstr "Шаблон вітального листа"
 msgid "Welcome URL"
 msgstr "URL привітання"
 
-#: frappe/core/doctype/user/user.py:499
+#: frappe/core/doctype/user/user.py:466
 msgid "Welcome email sent"
 msgstr "Вітальний лист надіслано"
 
@@ -40354,8 +40109,7 @@ msgstr "Ласкаво просимо на портал"
 msgid "Welcome to the {0} workspace"
 msgstr "Вітаємо в робочому просторі {0}"
 
-#: frappe/core/doctype/user/user.py:565 frappe/templates/emails/new_user.html:2
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:527
 msgid "Welcome to {0}"
 msgstr "Ласкаво просимо до {0}"
 
@@ -41001,9 +40755,8 @@ msgstr "Жовтий"
 #: frappe/integrations/doctype/webhook/webhook.py:135
 #: frappe/printing/doctype/print_format/print_format.json:92
 #: frappe/public/js/form_builder/utils.js:333
-#: frappe/public/js/frappe/form/controls/link.js:610
-#: frappe/public/js/frappe/form/form.js:1168
-#: frappe/public/js/frappe/list/base_list.js:984
+#: frappe/public/js/frappe/form/controls/link.js:608
+#: frappe/public/js/frappe/list/base_list.js:970
 #: frappe/public/js/frappe/list/list_sidebar_group_by.js:170
 #: frappe/public/js/frappe/list/list_view.js:2943
 #: frappe/public/js/frappe/views/reports/query_report.js:49
@@ -41252,7 +41005,7 @@ msgstr "Поки триває імпорт, можна займатися інш
 msgid "You can disable this {0} instead of deleting it."
 msgstr "Замість видалення {0} можна просто вимкнути."
 
-#: frappe/core/doctype/file/file.py:944
+#: frappe/core/doctype/file/file.py:883
 msgid "You can increase the limit from System Settings."
 msgstr "Межу можна збільшити в налаштуваннях системи."
 
@@ -41291,7 +41044,7 @@ msgstr "Ви можете вибрати один із наведених ниж
 msgid "You can set a high value here if multiple users will be logging in from the same network."
 msgstr "Тут можна поставити більше значення, якщо кілька користувачів входять з однієї мережі."
 
-#: frappe/desk/query_report.py:513
+#: frappe/desk/query_report.py:496
 msgid "You can try changing the filters of your report."
 msgstr "Ви можете спробувати змінити фільтри свого звіту."
 
@@ -41410,8 +41163,7 @@ msgstr "У вас немає дозволу на доступ до поля: {0}
 msgid "You do not have permission to access this file"
 msgstr "У вас немає дозволу на доступ до цього файлу"
 
-#: frappe/desk/query_report.py:1232
-#, python-brace-format
+#: frappe/desk/query_report.py:1210
 msgid "You do not have permission to access {0}: {1}."
 msgstr "У вас немає дозволу на доступ до {0}: {1}."
 
@@ -41668,17 +41420,14 @@ msgid "You need to select indexes you want to add first."
 msgstr "Спочатку виберіть індекси, які потрібно додати."
 
 #: frappe/email/doctype/email_account/email_account.py:171
-#, python-brace-format
 msgid "You need to set one IMAP folder for {0}"
 msgstr "Для {0} потрібно вказати одну папку IMAP"
 
 #: frappe/model/rename_doc.py:383
-#, python-brace-format
 msgid "You need write permission on {0} {1} to merge"
 msgstr "Щоб об’єднати, потрібен дозвіл на запис для {0} {1}"
 
 #: frappe/model/rename_doc.py:378
-#, python-brace-format
 msgid "You need write permission on {0} {1} to rename"
 msgstr "Щоб перейменувати, потрібен дозвіл на запис для {0} {1}"
 
@@ -41729,6 +41478,10 @@ msgstr "Ви провели цей документ"
 msgctxt "Form timeline"
 msgid "You submitted this document {0}"
 msgstr "Ви провели цей документ {0}"
+
+#: frappe/public/js/frappe/form/sidebar/document_follow.js:141
+msgid "You unfollowed this document"
+msgstr ""
 
 #: frappe/public/js/frappe/form/footer/form_timeline.js:188
 msgid "You viewed this"
@@ -41893,7 +41646,7 @@ msgstr "Старий пароль неправильний."
 msgid "Your organization name and address for the email footer."
 msgstr "Назва та адреса вашої організації для нижнього колонтитула листів."
 
-#: frappe/core/doctype/user/user.py:424
+#: frappe/core/doctype/user/user.py:390
 msgid "Your password has been changed and you might have been logged out of all systems.<br>Please contact the Administrator for further assistance."
 msgstr "Ваш пароль змінено; можливо, ваші сеанси в усіх системах завершено.<br>По допомогу зверніться до адміністратора."
 
@@ -41910,8 +41663,7 @@ msgstr ""
 msgid "Your query has been received. We will reply back shortly. If you have any additional information, please reply to this mail."
 msgstr "Ваш запит отримано. Ми відповімо найближчим часом. Якщо у вас є додаткова інформація, будь ласка, дайте відповідь на цей лист."
 
-#: frappe/desk/query_report.py:464 frappe/desk/reportview.py:483
-#, python-brace-format
+#: frappe/desk/query_report.py:447 frappe/desk/reportview.py:451
 msgid "Your report is being generated in the background. You will receive an email on {0} with a download link once it is ready."
 msgstr "Звіт формується у фоні. Коли він буде готовий, на {0} надійде лист із посиланням для завантаження."
 
@@ -41937,8 +41689,7 @@ msgstr "Нуль"
 msgid "Zero means send records updated at anytime"
 msgstr "Нуль означає надсилання оновлених записів у будь-який час"
 
-#: frappe/core/doctype/file/file.py:711 frappe/core/doctype/file/file.py:729
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:661 frappe/core/doctype/file/file.py:679
 msgid "Zip file extracts to more than the maximum allowed size of {0} MB"
 msgstr "Розпакований zip перевищує максимально дозволений розмір {0} МБ"
 
@@ -42082,6 +41833,10 @@ msgstr "діаграма"
 #: frappe/printing/doctype/print_settings/print_settings.json:192
 msgid "chrome"
 msgstr "chrome"
+
+#: frappe/templates/includes/list/filters.html:19
+msgid "clear"
+msgstr ""
 
 #: frappe/desk/form/activity.py:574
 #, python-brace-format
@@ -42246,7 +42001,7 @@ msgstr "вхідні листи"
 msgid "empty"
 msgstr "порожній"
 
-#: frappe/public/js/frappe/form/controls/link.js:630
+#: frappe/public/js/frappe/form/controls/link.js:628
 msgctxt "Comparison value is empty"
 msgid "empty"
 msgstr "порожній"
@@ -42358,17 +42113,17 @@ msgstr "піктограма"
 msgid "import"
 msgstr "імпортувати"
 
-#: frappe/public/js/frappe/form/controls/link.js:667
-#: frappe/public/js/frappe/form/controls/link.js:672
-#: frappe/public/js/frappe/form/controls/link.js:685
-#: frappe/public/js/frappe/form/controls/link.js:692
+#: frappe/public/js/frappe/form/controls/link.js:665
+#: frappe/public/js/frappe/form/controls/link.js:670
+#: frappe/public/js/frappe/form/controls/link.js:683
+#: frappe/public/js/frappe/form/controls/link.js:690
 msgid "is disabled"
 msgstr "вимкнено"
 
-#: frappe/public/js/frappe/form/controls/link.js:666
-#: frappe/public/js/frappe/form/controls/link.js:673
-#: frappe/public/js/frappe/form/controls/link.js:686
-#: frappe/public/js/frappe/form/controls/link.js:691
+#: frappe/public/js/frappe/form/controls/link.js:664
+#: frappe/public/js/frappe/form/controls/link.js:671
+#: frappe/public/js/frappe/form/controls/link.js:684
+#: frappe/public/js/frappe/form/controls/link.js:689
 msgid "is enabled"
 msgstr "увімкнено"
 
@@ -42385,9 +42140,7 @@ msgstr "jane@example.com"
 msgid "just now"
 msgstr "щойно"
 
-#: frappe/desk/desktop.py:267 frappe/desk/query_report.py:406
-#: frappe/utils/typst_emitter.py:699 frappe/utils/typst_emitter.py:991
-#: frappe/utils/typst_emitter.py:1281
+#: frappe/desk/desktop.py:223 frappe/desk/query_report.py:396
 msgid "label"
 msgstr "мітка"
 
@@ -43285,8 +43038,7 @@ msgctxt "Form timeline"
 msgid "{0} changed {1} to {2}"
 msgstr "{0} змінив {1} на {2}"
 
-#: frappe/core/doctype/doctype/doctype.py:1691
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1664
 msgid "{0} contains an invalid Fetch From expression, Fetch From can't be self-referential."
 msgstr "{0} містить некоректний вираз «Отримувати з»: він не може посилатися сам на себе."
 
@@ -43295,8 +43047,7 @@ msgstr "{0} містить некоректний вираз «Отримува�
 msgid "{0} contains invalid field(s): {1}"
 msgstr "{0} містить некоректні поля: {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:705
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:703
 msgid "{0} contains {1}"
 msgstr "{0} містить {1}"
 
@@ -43336,8 +43087,7 @@ msgstr "{0} днів тому"
 msgid "{0} documents become searchable for everyone in this site"
 msgstr "Документи {0} стають доступними для пошуку всім користувачам цього сайту"
 
-#: frappe/public/js/frappe/form/controls/link.js:707
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:705
 msgid "{0} does not contain {1}"
 msgstr "{0} не містить {1}"
 
@@ -43348,7 +43098,6 @@ msgstr "{0} не існує"
 
 #: frappe/website/doctype/website_settings/website_settings.py:95
 #: frappe/website/doctype/website_settings/website_settings.py:115
-#, python-brace-format
 msgid "{0} does not exist in row {1}"
 msgstr "{0} не існує в рядку {1}"
 
@@ -43357,8 +43106,7 @@ msgstr "{0} не існує в рядку {1}"
 msgid "{0} does not support {1} triggers"
 msgstr "{0} не підтримує тригери типу {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:680
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:678
 msgid "{0} equals {1}"
 msgstr "{0} дорівнює {1}"
 
@@ -43444,7 +43192,6 @@ msgstr "{0}, якщо перенаправлення не станеться з�
 
 #: frappe/website/doctype/website_settings/website_settings.py:101
 #: frappe/website/doctype/website_settings/website_settings.py:121
-#, python-brace-format
 msgid "{0} in row {1} cannot have both URL and child items"
 msgstr "{0} у рядку {1} не може мати одночасно URL-адресу і дочірні пункти"
 
@@ -43458,38 +43205,19 @@ msgstr "{0} — віртуальний тип документа, тому ві�
 msgid "{0} is a built-in Notification Type and cannot be deleted. Disable it instead."
 msgstr "{0} — вбудований тип сповіщення, його не можна видалити. Вимкніть його."
 
-#: frappe/printing/page/print_format_builder/print_format_builder.js:26
-#, python-brace-format
-msgid "{0} is a custom HTML format and cannot be edited in the builder."
-msgstr "{0} — друкована форма на власному HTML, її не можна редагувати в конструкторі."
-
-#: frappe/public/js/frappe/form/controls/link.js:746
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:744
 msgid "{0} is a descendant of {1}"
 msgstr "{0} є нащадком {1}"
 
-#: frappe/core/doctype/doctype/doctype.py:999
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:973
 msgid "{0} is a mandatory field"
 msgstr "{0} — обов'язкове поле"
 
-#: frappe/core/doctype/file/file.py:724
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:674
 msgid "{0} is a not a valid zip file"
 msgstr "{0} не є коректним zip-файлом"
 
-#: frappe/desk/page/workspace_restore/workspace_restore.py:324
-#, python-brace-format
-msgid "{0} is a shipped {1} edited in place; the app's version is shown."
-msgstr "Стандартний елемент {0} ({1}) було змінено безпосередньо, тому показано його версію із застосунку."
-
-#: frappe/public/js/frappe/form/print_utils.js:285
-#, python-brace-format
-msgid "{0} is a standard format and cannot be changed. A copy with this name will open in the new builder."
-msgstr "{0} — стандартна друкована форма, її не можна змінити. Копія з цією назвою відкриється в новому конструкторі."
-
-#: frappe/public/js/frappe/form/controls/link.js:710
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:708
 msgid "{0} is after {1}"
 msgstr "{0} після {1}"
 
@@ -43498,8 +43226,7 @@ msgstr "{0} після {1}"
 msgid "{0} is already on the sidebar"
 msgstr "{0} вже є на бічній панелі"
 
-#: frappe/public/js/frappe/form/controls/link.js:748
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:746
 msgid "{0} is an ancestor of {1}"
 msgstr "{0} є предком {1}"
 
@@ -43508,8 +43235,7 @@ msgstr "{0} є предком {1}"
 msgid "{0} is an archive of the previous navigation and can no longer be edited. Customize the module's sidebar instead."
 msgstr "{0} — це архів попередньої навігації, і редагувати його більше не можна. Натомість налаштуйте бічну панель модуля."
 
-#: frappe/core/doctype/doctype/doctype.py:1703
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1677
 msgid "{0} is an invalid Data field."
 msgstr "{0} — некоректне поле типу «Дані»."
 
@@ -43518,29 +43244,16 @@ msgstr "{0} — некоректне поле типу «Дані»."
 msgid "{0} is an invalid email address in 'Recipients'"
 msgstr "{0} — недійсна адреса електронної пошти в полі «Одержувачі»"
 
-#: frappe/desk/doctype/sidebar/sidebar.py:229
-#, python-brace-format
-msgid "{0} is another module's name, and a sidebar's title is what the desk calls it by."
-msgstr "{0} – це назва іншого модуля, а заголовок бічної панелі – це те, як її називає робоче місце."
-
-#: frappe/public/js/frappe/ui/sidebar/sidebar_manager.js:212
-#, python-brace-format
-msgid "{0} is back to standard"
-msgstr "{0}: повернуто до стандартного вигляду"
-
-#: frappe/public/js/frappe/form/controls/link.js:715
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:713
 msgid "{0} is before {1}"
 msgstr "{0} до {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:744
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:742
 msgid "{0} is between {1}"
 msgstr "{0} між {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:741
-#: frappe/public/js/frappe/views/reports/report_view.js:1538
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:739
+#: frappe/public/js/frappe/views/reports/report_view.js:1563
 msgid "{0} is between {1} and {2}"
 msgstr "{0} між {1} і {2}"
 
@@ -43550,21 +43263,13 @@ msgstr "{0} між {1} і {2}"
 msgid "{0} is currently {1}"
 msgstr "{0} наразі {1}"
 
-#: frappe/printing/page/print/print.js:169
-#: frappe/public/js/frappe/form/controls/link.js:678
-#: frappe/public/js/frappe/form/controls/link.js:696
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:676
+#: frappe/public/js/frappe/form/controls/link.js:694
 msgid "{0} is disabled"
 msgstr "{0} вимкнено"
 
-#: frappe/public/js/print_format_builder/components/letterhead/LetterHeadZoneEditor.vue:43
-#, python-brace-format
-msgid "{0} is empty — click to add"
-msgstr "Бланк «{0}» порожній — натисніть, щоб додати"
-
-#: frappe/public/js/frappe/form/controls/link.js:677
-#: frappe/public/js/frappe/form/controls/link.js:697
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:675
+#: frappe/public/js/frappe/form/controls/link.js:695
 msgid "{0} is enabled"
 msgstr "{0} увімкнено"
 
@@ -43573,27 +43278,23 @@ msgstr "{0} увімкнено"
 msgid "{0} is equal to {1}"
 msgstr "{0} дорівнює {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:722
-#: frappe/public/js/frappe/views/reports/report_view.js:1527
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:720
+#: frappe/public/js/frappe/views/reports/report_view.js:1552
 msgid "{0} is greater than or equal to {1}"
 msgstr "{0} більше або дорівнює {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:712
-#: frappe/public/js/frappe/views/reports/report_view.js:1517
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:710
+#: frappe/public/js/frappe/views/reports/report_view.js:1542
 msgid "{0} is greater than {1}"
 msgstr "{0} більше за {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:727
-#: frappe/public/js/frappe/views/reports/report_view.js:1532
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:725
+#: frappe/public/js/frappe/views/reports/report_view.js:1557
 msgid "{0} is less than or equal to {1}"
 msgstr "{0} менше або дорівнює {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:717
-#: frappe/public/js/frappe/views/reports/report_view.js:1522
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:715
+#: frappe/public/js/frappe/views/reports/report_view.js:1547
 msgid "{0} is less than {1}"
 msgstr "{0} менше за {1}"
 
@@ -43603,28 +43304,10 @@ msgid "{0} is like {1}"
 msgstr "{0} схоже на {1}"
 
 #: frappe/email/doctype/email_account/email_account.py:218
-#, python-brace-format
 msgid "{0} is mandatory"
-msgstr "{0} є обов'язковим"
+msgstr ""
 
-#: frappe/desk/doctype/sidebar/sidebar.py:680
-#, python-brace-format
-msgid "{0} is no longer a sidebar of {1}. Reopen the one you meant to arrange."
-msgstr "{0} більше не є бічною панеллю модуля {1}. Відкрийте заново ту, яку ви хотіли впорядкувати."
-
-#: frappe/desk/doctype/sidebar/sidebar.py:628
-#, python-brace-format
-msgid "{0} is no longer standard; its exported file has been removed."
-msgstr "Бічна панель {0} більше не стандартна; її експортований файл видалено."
-
-#: frappe/printing/doctype/print_format/classic_converter.py:501
-#: frappe/printing/doctype/print_format/print_format.py:529
-#, python-brace-format
-msgid "{0} is not a classic print format"
-msgstr "{0} не є класичною друкованою формою"
-
-#: frappe/public/js/frappe/form/controls/link.js:750
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:748
 msgid "{0} is not a descendant of {1}"
 msgstr "{0} не є нащадком {1}"
 
@@ -43719,8 +43402,7 @@ msgstr "{0} не є коректним parentfield для {1}"
 msgid "{0} is not a valid report format. Report format should one of the following {1}"
 msgstr "{0} — недійсний формат звіту. Формат звіту має бути одним із таких: {1}"
 
-#: frappe/core/doctype/file/file.py:688
-#, python-brace-format
+#: frappe/core/doctype/file/file.py:638
 msgid "{0} is not a zip file"
 msgstr "{0} не є zip-файлом"
 
@@ -43729,8 +43411,7 @@ msgstr "{0} не є zip-файлом"
 msgid "{0} is not an allowed role for {1}"
 msgstr "{0} не є дозволеною роллю для {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:752
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:750
 msgid "{0} is not an ancestor of {1}"
 msgstr "{0} не є предком {1}"
 
@@ -43744,9 +43425,8 @@ msgstr "{0} не є застосунком цього сайту."
 msgid "{0} is not an enabled Print Format for a Report"
 msgstr "{0} не є ввімкненою друкованою формою звіту"
 
-#: frappe/public/js/frappe/form/controls/link.js:699
-#: frappe/public/js/frappe/views/reports/report_view.js:1512
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:697
+#: frappe/public/js/frappe/views/reports/report_view.js:1537
 msgid "{0} is not equal to {1}"
 msgstr "{0} не дорівнює {1}"
 
@@ -43755,15 +43435,13 @@ msgstr "{0} не дорівнює {1}"
 msgid "{0} is not like {1}"
 msgstr "{0} не схоже на {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:703
-#: frappe/public/js/frappe/views/reports/report_view.js:1553
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:701
+#: frappe/public/js/frappe/views/reports/report_view.js:1578
 msgid "{0} is not one of {1}"
 msgstr "{0} не входить до {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:733
-#: frappe/public/js/frappe/views/reports/report_view.js:1563
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:731
+#: frappe/public/js/frappe/views/reports/report_view.js:1588
 msgid "{0} is not set"
 msgstr "{0} не задано"
 
@@ -43772,24 +43450,16 @@ msgstr "{0} не задано"
 msgid "{0} is now default print format for {1} doctype"
 msgstr "{0} тепер друкована форма за замовчуванням для DocType {1}"
 
-#: frappe/desk/doctype/sidebar/sidebar.py:576
-#, python-brace-format
-msgid "{0} is now standard and exported to {1}."
-msgstr "Бічна панель {0} тепер стандартна й експортована в {1}."
-
-#: frappe/public/js/frappe/form/controls/link.js:720
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:718
 msgid "{0} is on or after {1}"
-msgstr "{0} не раніше {1}"
+msgstr ""
 
-#: frappe/public/js/frappe/form/controls/link.js:725
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:723
 msgid "{0} is on or before {1}"
 msgstr "{0} не пізніше {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:701
-#: frappe/public/js/frappe/views/reports/report_view.js:1546
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:699
+#: frappe/public/js/frappe/views/reports/report_view.js:1571
 msgid "{0} is one of {1}"
 msgstr "{0} входить до {1}"
 
@@ -43803,17 +43473,7 @@ msgstr "Друкована форма {0} генерується з HTML-фай�
 msgid "{0} is rendered from an HTML file and cannot be edited in the Print Format Editor."
 msgstr ""
 
-#: frappe/printing/page/print_format_builder/print_format_builder.js:17
-#, python-brace-format
-msgid "{0} is rendered from an HTML file and cannot be edited in the builder."
-msgstr "{0} формується з HTML-файлу, тому його не можна редагувати в конструкторі."
-
-#: frappe/printing/doctype/print_format/print_format.py:476
-#, python-brace-format
-msgid "{0} is rendered from an HTML file, so this format starts from the standard layout"
-msgstr "{0} формується з HTML-файлу, тому ця форма починається зі стандартного макета"
-
-#: frappe/email/doctype/email_account/email_account.py:400
+#: frappe/email/doctype/email_account/email_account.py:396
 #: frappe/model/naming.py:224
 #: frappe/printing/doctype/print_format/print_format.py:148
 #: frappe/printing/doctype/print_format/print_format.py:151
@@ -43827,9 +43487,8 @@ msgstr "{0} обов’язковий"
 msgid "{0} is required."
 msgstr "Поле {0} обов’язкове."
 
-#: frappe/public/js/frappe/form/controls/link.js:730
-#: frappe/public/js/frappe/views/reports/report_view.js:1562
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:728
+#: frappe/public/js/frappe/views/reports/report_view.js:1587
 msgid "{0} is set"
 msgstr "{0} задано"
 
@@ -43838,14 +43497,12 @@ msgstr "{0} задано"
 msgid "{0} is the default print format for {1}. Disabling it will remove it as the default. Do you want to continue?"
 msgstr "{0} – це друкована форма за замовчуванням для {1}. Якщо її вимкнути, вона перестане бути формою за замовчуванням. Продовжити?"
 
-#: frappe/public/js/frappe/form/controls/link.js:754
-#: frappe/public/js/frappe/views/reports/report_view.js:1541
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:752
+#: frappe/public/js/frappe/views/reports/report_view.js:1566
 msgid "{0} is within {1}"
 msgstr "{0} у межах {1}"
 
-#: frappe/public/js/frappe/form/controls/link.js:735
-#, python-brace-format
+#: frappe/public/js/frappe/form/controls/link.js:733
 msgid "{0} is {1}"
 msgstr "{0} — {1}"
 
@@ -43859,8 +43516,7 @@ msgstr "Елементів: {0}"
 msgid "{0} items selected"
 msgstr "Вибрано: {0}"
 
-#: frappe/core/doctype/user/user.py:1613
-#, python-brace-format
+#: frappe/core/doctype/user/user.py:1476
 msgid "{0} just impersonated as you. They gave this reason: {1}"
 msgstr "{0} щойно почав працювати від вашого імені. Указана причина: {1}"
 
@@ -43995,7 +43651,6 @@ msgid "{0} not a valid State"
 msgstr "{0} не є дійсним станом"
 
 #: frappe/model/rename_doc.py:386
-#, python-brace-format
 msgid "{0} not allowed to be renamed"
 msgstr "{0} не можна перейменувати"
 
@@ -44167,8 +43822,7 @@ msgstr "{0} рядків до {1}"
 msgid "{0} saved section(s) already exist by name and were not imported"
 msgstr "Не імпортовано збережених розділів, назви яких уже існують: {0}"
 
-#: frappe/desk/query_report.py:964
-#, python-brace-format
+#: frappe/desk/query_report.py:942
 msgid "{0} saved successfully"
 msgstr "{0} збережено"
 
@@ -44202,8 +43856,7 @@ msgstr "{0} поділився цим документом з користува
 msgid "{0} ships no dock yet. Export one to the app first."
 msgstr "{0} поки що не постачає док-панель. Спочатку експортуйте її в застосунок."
 
-#: frappe/core/doctype/doctype/doctype.py:339
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:320
 msgid "{0} should be indexed because it's referred in dashboard connections"
 msgstr "Поле {0} потрібно проіндексувати: на нього посилаються зв’язки інформаційної панелі"
 
@@ -44384,7 +44037,6 @@ msgid "{0} {1} cannot be a leaf node as it has children"
 msgstr "{0} {1} не може бути кінцевим вузлом, оскільки має дочірні елементи"
 
 #: frappe/model/rename_doc.py:368
-#, python-brace-format
 msgid "{0} {1} does not exist, select a new target to merge"
 msgstr "{0} {1} не існує, виберіть нову ціль для об’єднання"
 
@@ -44469,38 +44121,31 @@ msgstr "Готово {0} із {1} | Не закривайте цю вкладк�
 msgid "{0}: '{1}' ({3}) will get truncated, as max characters allowed is {2}"
 msgstr "{0}: «{1}» ({3}) буде скорочено, оскільки максимальна дозволена кількість символів становить {2}"
 
-#: frappe/core/doctype/doctype/doctype.py:1933
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1907
 msgid "{0}: Cannot set Amend without Cancel"
 msgstr "{0}: не можна задати «Внести зміни» без «Скасувати»"
 
-#: frappe/core/doctype/doctype/doctype.py:1951
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1925
 msgid "{0}: Cannot set Assign Amend if not Submittable"
 msgstr "{0}: не можна встановити «Призначити зміни», якщо документ не проводиться"
 
-#: frappe/core/doctype/doctype/doctype.py:1949
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1923
 msgid "{0}: Cannot set Assign Submit if not Submittable"
 msgstr "{0}: не можна задати «Призначити проведення», якщо документ не проводиться"
 
-#: frappe/core/doctype/doctype/doctype.py:1928
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1902
 msgid "{0}: Cannot set Cancel without Submit"
 msgstr "{0}: не можна задати «Скасування» без «Проведення»"
 
-#: frappe/core/doctype/doctype/doctype.py:1935
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1909
 msgid "{0}: Cannot set Import without Create"
 msgstr "{0}: не можна задати «Імпорт» без «Створення»"
 
-#: frappe/core/doctype/doctype/doctype.py:1931
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1905
 msgid "{0}: Cannot set Submit, Cancel, Amend without Write"
 msgstr "{0}: не можна задати «Провести», «Скасувати», «Виправити» без «Запису»"
 
-#: frappe/core/doctype/doctype/doctype.py:1955
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1929
 msgid "{0}: Cannot set import as {1} is not importable"
 msgstr "{0}: не можна задати «Імпорт», бо {1} не підтримує імпорт"
 
@@ -44509,29 +44154,24 @@ msgstr "{0}: не можна задати «Імпорт», бо {1} не під
 msgid "{0}: Failed to attach new recurring document. To enable attaching document in the auto repeat notification email, enable {1} in Print Settings"
 msgstr "{0}: Не вдалося вкласти новий повторюваний документ. Щоб вкладати документ у лист-сповіщення автоповтору, увімкніть {1} у Налаштуваннях друку"
 
-#: frappe/core/doctype/doctype/doctype.py:1511
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1485
 msgid "{0}: Field '{1}' cannot be set as Unique as it has non-unique values"
 msgstr "{0}: поле «{1}» не можна зробити унікальним, бо воно містить неунікальні значення"
 
-#: frappe/core/doctype/doctype/doctype.py:1416
-#: frappe/website/doctype/web_form/web_form.py:147
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1390
+#: frappe/website/doctype/web_form/web_form.py:146
 msgid "{0}: Field {1} in row {2} cannot be hidden and mandatory without default"
 msgstr "{0}: поле {1} у рядку {2} не може бути прихованим і обов'язковим без значення за замовчуванням"
 
-#: frappe/core/doctype/doctype/doctype.py:1375
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1349
 msgid "{0}: Field {1} of type {2} cannot be mandatory"
 msgstr "{0}: поле {1} типу {2} не може бути обов'язковим"
 
-#: frappe/core/doctype/doctype/doctype.py:1363
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1337
 msgid "{0}: Fieldname {1} appears multiple times in rows {2}"
 msgstr "{0}: ім'я поля {1} трапляється кілька разів у рядках {2}"
 
-#: frappe/core/doctype/doctype/doctype.py:1498
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1472
 msgid "{0}: Fieldtype {1} for {2} cannot be unique"
 msgstr "{0}: тип поля {1} для {2} не може бути унікальним"
 
@@ -44540,28 +44180,23 @@ msgstr "{0}: тип поля {1} для {2} не може бути унікал�
 msgid "{0}: Link field cannot reference DocType {1} without Guest read permission"
 msgstr "{0}: поле-посилання не може вказувати на тип документа {1} без дозволу на читання для гостя"
 
-#: frappe/core/doctype/doctype/doctype.py:1888
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1862
 msgid "{0}: No basic permissions set"
 msgstr "{0}: не встановлено жодного базового дозволу"
 
-#: frappe/core/doctype/doctype/doctype.py:1902
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1876
 msgid "{0}: Only one rule allowed with the same Role, Level and {1}"
 msgstr "{0}: дозволено лише одне правило з тією самою роллю, рівнем і {1}"
 
-#: frappe/core/doctype/doctype/doctype.py:1397
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1371
 msgid "{0}: Options must be a valid DocType for field {1} in row {2}"
 msgstr "{0}: параметри поля {1} у рядку {2} мають містити дійсний тип документа"
 
-#: frappe/core/doctype/doctype/doctype.py:1386
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1360
 msgid "{0}: Options required for Link or Table type field {1} in row {2}"
 msgstr "{0}: для поля {1} типу «Посилання» або «Таблиця» в рядку {2} потрібно вказати параметри"
 
-#: frappe/core/doctype/doctype/doctype.py:1404
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1378
 msgid "{0}: Options {1} must be the same as doctype name {2} for the field {3}"
 msgstr "{0}: параметри {1} поля {3} мають збігатися з назвою типу документа {2}"
 
@@ -44570,8 +44205,7 @@ msgstr "{0}: параметри {1} поля {3} мають збігатися �
 msgid "{0}: Other permission rules may also apply"
 msgstr "{0}: також можуть діяти інші правила дозволів"
 
-#: frappe/core/doctype/doctype/doctype.py:1917
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1891
 msgid "{0}: Permission at level 0 must be set before higher levels are set"
 msgstr "{0}: дозвіл рівня 0 потрібно встановити раніше, ніж дозволи вищих рівнів"
 
@@ -44580,13 +44214,11 @@ msgstr "{0}: дозвіл рівня 0 потрібно встановити р�
 msgid "{0}: You can increase the limit for the field if required via {1}"
 msgstr "{0}: за потреби ліміт поля можна збільшити через {1}"
 
-#: frappe/core/doctype/doctype/doctype.py:1350
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1324
 msgid "{0}: fieldname cannot be set to reserved field {1} in DocType"
 msgstr "{0}: ім’ям поля не може бути зарезервоване поле {1} типу документа"
 
-#: frappe/core/doctype/doctype/doctype.py:1341
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1315
 msgid "{0}: fieldname cannot be set to reserved keyword {1}"
 msgstr "{0}: ім’ям поля не може бути зарезервоване слово {1}"
 
@@ -44621,8 +44253,7 @@ msgstr "{0}: {1} встановлено у стан {2}"
 msgid "{0}: {1} vs {2}"
 msgstr "{0}: {1} проти {2}"
 
-#: frappe/core/doctype/doctype/doctype.py:1519
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1493
 msgid "{0}:Fieldtype {1} for {2} cannot be indexed"
 msgstr "{0}: тип поля {1} для {2} не можна індексувати"
 
@@ -44651,8 +44282,7 @@ msgstr "Вибрано рядків: {count}"
 msgid "{count} rows selected"
 msgstr "Вибрано рядків: {count}"
 
-#: frappe/core/doctype/doctype/doctype.py:1573
-#, python-brace-format
+#: frappe/core/doctype/doctype/doctype.py:1547
 msgid "{{{0}}} is not a valid fieldname pattern. It should be {{field_name}}."
 msgstr "{{{0}}} — некоректний шаблон імені поля. Має бути {{field_name}}."
 
@@ -44683,7 +44313,6 @@ msgstr "Поле {} не може бути порожнім."
 
 #: frappe/email/doctype/email_account/email_account.py:315
 #: frappe/email/doctype/email_account/email_account.py:323
-#, python-brace-format
 msgid "{} has been disabled. It can only be enabled if {} is checked."
 msgstr "{} вимкнено. Його можна ввімкнути, лише якщо позначено {}."
 

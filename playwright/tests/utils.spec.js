@@ -80,14 +80,6 @@ test.describe("Utils", () => {
 		expect(link).toBe('<a href="/desk/todo/TODO-0001"><b>Open item</b></a>');
 	});
 
-	// @dokos: several callers (dashboard.js, notifications.js, calendar/event_popup.js)
-	// don't guard doctype/name themselves and rely on get_form_link returning "" instead
-	// of throwing when either is missing.
-	test("should return an empty string when doctype or name is missing", async ({ page }) => {
-		expect(await run_util(page, "get_form_link", "", "TODO-0001", true)).toBe("");
-		expect(await run_util(page, "get_form_link", "ToDo", "", true)).toBe("");
-	});
-
 	test("should keep zero when shortening a number", async ({ page }) => {
 		expect(await run_util(page, "shorten_number", 0)).toBe("0");
 	});

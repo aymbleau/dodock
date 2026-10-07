@@ -205,6 +205,12 @@ Datetime control (datepicker selection kept in sync with the field value) — JS
   PR#43802's port (number card NaN for zero) took upstream's whole
   cypress/integration/utils.js and deleted that spec (Mode A) while the behaviour stayed.
   Restored the spec; the Python guard now checks the early return and the spec.
+- Espresso menu rows forward `item.attrs` onto the rendered element (build_item in      -> forktool hotspots: frappe/espresso-menu-item-attrs
+  ui/components/menu.js, a604adc1e74). Grid bulk actions, attachment rows and              + inline // @dokos in
+  add_inner_button groups pass data-label / data-action through it; upstream has no        public/js/frappe/ui/components/menu.js
+  such option, so a menu.js re-export drops it silently and those rows can no longer be
+  selected. The BottomSheet port #43767 exported build_item and moved helpers out of
+  menu.js; the block survived but carried no marker. Tagged.
 
 Communication (email relink search, inbound mail)
 - frappe.email.get_communication_doctype() sources its readable-doctype set from        -> HERE (TestDokosCommunicationDoctypeSearch)

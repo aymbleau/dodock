@@ -54,7 +54,7 @@ class TestCalendar(IntegrationTestCase):
 			doctype="Event",
 			start="2026-05-12",
 			end="2026-05-13",
-			field_map={"start": "starts_on", "end": "ends_on", "title": "subject"},
+			field_map=json.dumps({"start": "starts_on", "end": "ends_on", "title": "subject"}),
 			fields=["description", "event_type"],
 		)
 

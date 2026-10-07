@@ -226,3 +226,203 @@ class TestEmailGroupSource(IntegrationTestCase):
 		self.assertIn("1 origins removed", source.last_sync_summary)
 		member.reload()
 		self.assertEqual(member.membership_status, "Inactive")
+
+	# @dokos
+	def test_source_synchronization_preserves_other_origins_and_manual_members(self):
+		from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition
+		from frappe.email.doctype.email_group_source.email_group_source import synchronize_sources
+
+		hash_value = frappe.generate_hash(length=8)
+		emails = {
+			"shared": f"shared.{hash_value}@example.com",
+			"source_only": f"source.only.{hash_value}@example.com",
+			"manual": f"manual.{hash_value}@example.com",
+			"generic": f"generic.{hash_value}@example.com",
+			"opposed": f"opposed.{hash_value}@example.com",
+		}
+		users = {}
+		for label, email in emails.items():
+			users[label] = frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": email,
+					"first_name": f"{label.title()} {hash_value}",
+					"send_welcome_email": 0,
+				}
+			).insert(ignore_permissions=True)
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"sync.manager.{hash_value}@example.com",
+				"first_name": "Sync Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+		add_members(self.email_group.name, [emails["manual"]])
+		add_members(
+			self.email_group.name,
+			[
+				{
+					"email": emails["generic"],
+					"origin": {
+						"origin_type": "Generic",
+						"reference_doctype": "User",
+						"reference_name": users["generic"].name,
+					},
+				}
+			],
+		)
+		with self.set_user(manager.name):
+			source_one = self.make_source(
+				filters=frappe.as_json(
+					[["name", "in", [users[key].name for key in ("shared", "source_only", "opposed")]]]
+				),
+				responsible_user=manager.name,
+			).insert()
+			source_two = self.make_source(
+				filters=frappe.as_json([["name", "=", users["shared"].name]]),
+				responsible_user=manager.name,
+			).insert()
+
+		synchronize_sources(self.email_group.name)
+		shared_member = frappe.get_doc(
+			"Email Group Member",
+			frappe.db.get_value(
+				"Email Group Member",
+				{"email_group": self.email_group.name, "email": emails["shared"]},
+				"name",
+			),
+		)
+		self.assertEqual(shared_member.membership_status, "Active")
+		self.assertEqual(
+			{row.source for row in shared_member.sources if row.origin_type == "Dynamic" and row.active},
+			{source_one.name, source_two.name},
+		)
+		manual_member = frappe.get_doc(
+			"Email Group Member",
+			frappe.db.get_value(
+				"Email Group Member",
+				{"email_group": self.email_group.name, "email": emails["manual"]},
+				"name",
+			),
+		)
+		self.assertEqual(manual_member.membership_status, "Active")
+		self.assertEqual(manual_member.sources[0].origin_type, "Manual")
+		generic_member = frappe.get_doc(
+			"Email Group Member",
+			frappe.db.get_value(
+				"Email Group Member",
+				{"email_group": self.email_group.name, "email": emails["generic"]},
+				"name",
+			),
+		)
+		self.assertEqual(generic_member.membership_status, "Active")
+		self.assertEqual(generic_member.sources[0].origin_type, "Generic")
+
+		shared_state = (
+			shared_member.modified,
+			[
+				(row.origin_key, row.active, row.started_on, row.ended_on)
+				for row in shared_member.sources
+			],
+		)
+		manual_state = (
+			manual_member.modified,
+			[(row.origin_key, row.active, row.started_on, row.ended_on) for row in manual_member.sources],
+		)
+		generic_state = (
+			generic_member.modified,
+			[(row.origin_key, row.active, row.started_on, row.ended_on) for row in generic_member.sources],
+		)
+		synchronize_sources(self.email_group.name)
+		shared_member.reload()
+		manual_member.reload()
+		generic_member.reload()
+		self.assertEqual(
+			(
+				shared_member.modified,
+				[
+					(row.origin_key, row.active, row.started_on, row.ended_on)
+					for row in shared_member.sources
+				],
+			),
+			shared_state,
+		)
+		self.assertEqual(
+			(
+				manual_member.modified,
+				[(row.origin_key, row.active, row.started_on, row.ended_on) for row in manual_member.sources],
+			),
+			manual_state,
+		)
+		self.assertEqual(
+			(
+				generic_member.modified,
+				[(row.origin_key, row.active, row.started_on, row.ended_on) for row in generic_member.sources],
+			),
+			generic_state,
+		)
+
+		create_opposition(emails["opposed"], scope="List", email_group=self.email_group.name)
+		synchronize_sources(self.email_group.name)
+		opposed_member = frappe.get_doc(
+			"Email Group Member",
+			frappe.db.get_value(
+				"Email Group Member",
+				{"email_group": self.email_group.name, "email": emails["opposed"]},
+				"name",
+			),
+		)
+		self.assertEqual(opposed_member.membership_status, "Inactive")
+		self.assertTrue(opposed_member.unsubscribed)
+		synchronize_sources(self.email_group.name)
+		opposed_member.reload()
+		self.assertEqual(opposed_member.membership_status, "Inactive")
+
+		source_one.db_set("filters", frappe.as_json([["missing_field", "=", 1]]))
+		result = synchronize_sources(self.email_group.name)
+		self.assertEqual(next(row for row in result if row["source"] == source_one.name)["status"], "Failed")
+		source_one_member = frappe.get_doc(
+			"Email Group Member",
+			frappe.db.get_value(
+				"Email Group Member",
+				{"email_group": self.email_group.name, "email": emails["source_only"]},
+				"name",
+			),
+		)
+		self.assertEqual(source_one_member.membership_status, "Active")
+		self.assertTrue(any(row.source == source_one.name and row.active for row in source_one_member.sources))
+		source_one.db_set(
+			"filters",
+			frappe.as_json(
+				[["name", "in", [users[key].name for key in ("shared", "source_only", "opposed")]]]
+			),
+		)
+
+		with self.set_user(manager.name):
+			source_one.enabled = 0
+			source_one.save()
+		synchronize_sources(self.email_group.name)
+		shared_member.reload()
+		source_one_member.reload()
+		manual_member.reload()
+		generic_member.reload()
+		self.assertEqual(shared_member.membership_status, "Active")
+		self.assertEqual(source_one_member.membership_status, "Inactive")
+		self.assertEqual(manual_member.membership_status, "Active")
+		self.assertEqual(generic_member.membership_status, "Active")
+
+		with self.set_user(manager.name):
+			frappe.delete_doc("Email Group Source", source_two.name)
+		shared_member.reload()
+		self.assertEqual(shared_member.membership_status, "Inactive")
+		self.assertTrue(
+			any(
+				not row.source and source_two.name in row.origin_key and not row.active
+				for row in shared_member.sources
+			)
+		)
+		shared_member.save()
+		self.assertEqual(shared_member.membership_status, "Inactive")

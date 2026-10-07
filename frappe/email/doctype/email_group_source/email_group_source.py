@@ -47,6 +47,12 @@ class EmailGroupSource(Document):
 		self._validate_filters()
 		self._validate_resolution_configuration()
 
+	# @dokos
+	def on_trash(self):
+		from frappe.email.doctype.email_group.email_group_service import deactivate_source_origins
+
+		deactivate_source_origins(self.email_group, self.name, unlink=True)
+
 	def _validate_source_doctype(self):
 		meta = frappe.get_meta(self.source_doctype)
 		if meta.istable or meta.issingle:
@@ -324,9 +330,11 @@ def preview_sources(email_group: str, start: int = 0, page_length: int = 50) -> 
 
 # @dokos
 def synchronize_sources(email_group: str) -> list[dict]:
+	from frappe.email.doctype.email_group.email_group_service import deactivate_source_origins
+
 	sources = frappe.get_all(
 		"Email Group Source",
-		filters={"email_group": email_group, "enabled": 1},
+		filters={"email_group": email_group},
 		pluck="name",
 	)
 	results = []
@@ -335,6 +343,26 @@ def synchronize_sources(email_group: str) -> list[dict]:
 		source.db_set(
 			{"last_sync_status": "Running", "last_sync_error": None}, update_modified=False
 		)
+		if not source.enabled:
+			try:
+				deactivated = deactivate_source_origins(email_group, source.name)
+				source.db_set(
+					{
+						"last_sync_status": "Succeeded",
+						"last_sync_at": frappe.utils.now_datetime(),
+						"last_sync_summary": _("{0} origins removed from disabled source").format(
+							deactivated
+						),
+						"last_sync_error": None,
+					},
+					update_modified=False,
+				)
+				results.append(
+					{"source": source.name, "status": "Succeeded", "origins_removed": deactivated}
+				)
+			except Exception:
+				results.append(mark_source_sync_failed(source, "cleanup failed"))
+			continue
 		try:
 			result = synchronize_source(source)
 			source.db_set(
@@ -348,23 +376,28 @@ def synchronize_sources(email_group: str) -> list[dict]:
 			)
 			results.append(result)
 		except Exception:
-			error = frappe.get_traceback()
-			source.db_set(
-				{
-					"last_sync_status": "Failed",
-					"last_sync_at": frappe.utils.now_datetime(),
-					"last_sync_summary": None,
-					"last_sync_error": error,
-				},
-				update_modified=False,
-			)
-			frappe.log_error(
-				title=_("Email Group Source {0}: synchronization failed").format(source.name),
-				reference_doctype="Email Group Source",
-				reference_name=source.name,
-			)
-			results.append({"source": source.name, "status": "Failed", "error": error})
+			results.append(mark_source_sync_failed(source, "synchronization failed"))
 	return results
+
+
+# @dokos
+def mark_source_sync_failed(source, title: str) -> dict:
+	error = frappe.get_traceback()
+	source.db_set(
+		{
+			"last_sync_status": "Failed",
+			"last_sync_at": frappe.utils.now_datetime(),
+			"last_sync_summary": None,
+			"last_sync_error": error,
+		},
+		update_modified=False,
+	)
+	frappe.log_error(
+		title=_("Email Group Source {0}: {1}").format(source.name, _(title)),
+		reference_doctype="Email Group Source",
+		reference_name=source.name,
+	)
+	return {"source": source.name, "status": "Failed", "error": error}
 
 
 # @dokos

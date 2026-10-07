@@ -177,6 +177,23 @@ class TestLegacyEmailGroupMigration(IntegrationTestCase):
 			}
 		).insert()
 		frappe.db.delete("Email Group Member Source", {"parent": member.name})
+		# Seed legacy database state directly; Legacy origins cannot be created through Document validation.
+		frappe.db.sql(
+			"""
+			insert into `tabEmail Group Member Source`
+				(name, parent, parenttype, parentfield, idx, origin_type, reference_doctype,
+				 reference_name, contact, user, active)
+			values (%s, %s, 'Email Group Member', 'sources', 1, 'Legacy', %s, %s, %s, %s, 1)
+			""",
+			(
+				f"legacy-{frappe.generate_hash(length=8)}",
+				member.name,
+				"Contact" if contact else "User" if user else None,
+				contact or user,
+				contact,
+				user,
+			),
+		)
 		frappe.db.set_value(
 			"Email Group Member",
 			member.name,

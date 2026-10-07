@@ -17,6 +17,7 @@ class DialogOpener {
 		source_email_group,
 		selection_mode,
 		selection_read_only,
+		preselect_admissible,
 	} = {}) {
 		const names = [...new Set(docnames ?? (docname ? [docname] : []))];
 		if (!doctype || !names.length) {
@@ -57,6 +58,7 @@ class DialogOpener {
 				source_email_group,
 				selection_mode: vm?.selection_mode,
 				selection_read_only,
+				preselect_admissible,
 				...overrides,
 			});
 		const app = createApp(EmailGroupDialog, {
@@ -66,6 +68,7 @@ class DialogOpener {
 			can_create_list: frappe.model.can_create("Email Group"),
 			can_create_contact: frappe.model.can_create("Contact"),
 			selection_read_only: Boolean(selection_read_only),
+			preselect_admissible: Boolean(preselect_admissible),
 			on_create_list: () => open_create_list(dialog),
 			on_create_contact: (row) => open_create_contact(row),
 			on_complete_contact: ({ contact, list_name, selection_mode: mode }) => {
@@ -114,7 +117,6 @@ function open_create_list(parent_dialog) {
 				reqd: 1,
 			},
 			{
-				// @dokos: fixed values since Email Group Type / Email Legal Basis became Selects (dokos#721)
 				fieldname: "email_group_type",
 				label: __("Type"),
 				fieldtype: "Select",
@@ -179,7 +181,7 @@ function open_create_contact(row) {
 						},
 					],
 				},
-				true
+				true,
 			)
 			.then((quick_entry) => {
 				const onhide = quick_entry.onhide;

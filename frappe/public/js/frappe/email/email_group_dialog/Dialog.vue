@@ -2,10 +2,8 @@
 	<div>
 		<!-- @dokos -->
 		<div class="text-muted small mb-2" aria-live="polite">
-			{{ __("{0} documents selected", [docnames.length]) }}
-			<span v-if="list_loaded">
-				· {{ __("{0} unique candidate addresses", [candidate_count]) }}</span
-			>
+			{{ __("{0} people selected from {1} records", [selectable_checked.length, docnames.length]) }}
+			<span v-if="list_loaded"> · {{ __("{0} unique candidate addresses", [candidate_count]) }}</span>
 		</div>
 		<div v-if="list_info" class="text-muted small mb-2">
 			<span>{{ list_info.nature }}</span>
@@ -15,8 +13,15 @@
 
 		<div class="d-flex justify-content-between align-items-center mb-2">
 			<span>{{ __("People to subscribe") }}</span>
-			<div role="radiogroup" :aria-label="__('People to subscribe')">
-				<label class="mr-2">
+			<div
+				class="email-group-dialog__radio-group"
+				role="radiogroup"
+				:aria-label="__('People to subscribe')"
+			>
+				<label
+					class="email-group-dialog__radio-button"
+					:class="{ 'is-selected': selection_mode === 'Primary Contact' }"
+				>
 					<input
 						type="radio"
 						name="email-group-selection-mode"
@@ -25,9 +30,12 @@
 						:disabled="submitting"
 						@change="set_mode('Primary Contact')"
 					/>
-					{{ __("Primary contact") }}
+					<span>{{ __("Primary contact") }}</span>
 				</label>
-				<label>
+				<label
+					class="email-group-dialog__radio-button"
+					:class="{ 'is-selected': selection_mode === 'All Contacts' }"
+				>
 					<input
 						type="radio"
 						name="email-group-selection-mode"
@@ -36,9 +44,23 @@
 						:disabled="submitting"
 						@change="set_mode('All Contacts')"
 					/>
-					{{ __("All contacts") }}
+					<span>{{ __("All contacts") }}</span>
 				</label>
 			</div>
+		</div>
+
+		<!-- @dokos -->
+		<div v-if="list_loaded" class="mb-2">
+			<label class="email-group-dialog__select-all">
+				<input
+					type="checkbox"
+					:checked="select_all_checked"
+					:indeterminate="select_all_indeterminate"
+					:disabled="!list_loaded || !admissible_emails.length || selection_read_only || submitting"
+					@change="toggle_all($event.target.checked)"
+				/>
+				{{ __("Select all admissible addresses") }}
+			</label>
 		</div>
 
 		<div v-if="loading" class="text-muted p-3 text-center">{{ __("Loading…") }}</div>
@@ -46,31 +68,29 @@
 		<div v-else-if="load_error" class="text-muted p-3" role="alert">{{ load_error }}</div>
 
 		<template v-else>
-			<div class="text-muted small mb-1">
-				{{ __("Document contacts") }} · {{ contact_rows.length }}
-			</div>
 			<candidate-row
-				v-for="row in contact_rows"
-				:key="row.group_key"
-				:row="row"
+				v-for="item in visible_candidate_rows"
+				:key="item.key"
+				:row="item.row"
 				:checked-emails="checked"
 				:selection-read-only="selection_read_only"
 				@toggle="toggle"
 				@complete="complete_record"
-			/>
-
-			<div v-if="generic_rows.length" class="text-muted small mt-3 mb-1">
-				{{ __("Record address") }}
-			</div>
-			<candidate-row
-				v-for="row in generic_rows"
-				:key="row.row_key"
-				:row="row"
-				:checked-emails="checked"
-				:selection-read-only="selection_read_only"
-				@toggle="toggle"
 				@generic-choice="set_generic_choice"
 			/>
+
+			<button
+				v-if="all_candidate_rows.length > preview_row_limit"
+				type="button"
+				class="es-button email-group-dialog__show-all"
+				@click="show_all_rows = !show_all_rows"
+			>
+				{{
+					show_all_rows
+						? __("Show fewer rows")
+						: __("See all {0} rows", [all_candidate_rows.length])
+				}}
+			</button>
 
 			<div
 				v-if="!contact_rows.length && !generic_rows.length && list_loaded"
@@ -176,6 +196,10 @@ export default {
 			type: Boolean,
 			default: false,
 		},
+		preselect_admissible: {
+			type: Boolean,
+			default: false,
+		},
 		on_close: {
 			type: Function,
 			required: true,
@@ -190,6 +214,8 @@ export default {
 			generic_choices: {},
 			candidates: [],
 			checked: [],
+			show_all_rows: false,
+			preview_row_limit: 6,
 			loading: false,
 			submitting: false,
 			list_loaded: false,
@@ -209,6 +235,25 @@ export default {
 		},
 		candidate_count() {
 			return new Set(this.candidates.map((row) => row.canonical_email).filter(Boolean)).size;
+		},
+		// @dokos
+		admissible_emails() {
+			return [
+				...new Set(
+					this.candidates
+						.filter((row) => row.status === "admissible" && row.canonical_email)
+						.map((row) => row.canonical_email)
+				),
+			];
+		},
+		select_all_checked() {
+			return (
+				this.admissible_emails.length > 0 &&
+				this.admissible_emails.every((email) => this.selectable_checked.includes(email))
+			);
+		},
+		select_all_indeterminate() {
+			return this.selectable_checked.length > 0 && !this.select_all_checked;
 		},
 		contact_rows() {
 			const groups = new Map();
@@ -240,6 +285,17 @@ export default {
 					show_exclusive_generic_choice: this.is_exclusive_generic_candidate(row),
 					generic_choice: this.generic_choices[row.row_key] || "generic",
 				}));
+		},
+		all_candidate_rows() {
+			return [
+				...this.contact_rows.map((row) => ({ key: row.group_key, row })),
+				...this.generic_rows.map((row) => ({ key: row.row_key, row })),
+			];
+		},
+		visible_candidate_rows() {
+			return this.show_all_rows
+				? this.all_candidate_rows
+				: this.all_candidate_rows.slice(0, this.preview_row_limit);
 		},
 		selected_contact_rows() {
 			return this.generic_rows.filter(
@@ -281,7 +337,12 @@ export default {
 		exclusion_summary() {
 			const counts = new Map();
 			for (const row of this.candidates) {
-				if (!["duplicate", "excluded", "no_permission"].includes(row.status)) continue;
+				if (
+					!["duplicate", "excluded", "no_permission", "no_email", "no_contact", "error"].includes(
+						row.status
+					)
+				)
+					continue;
 				const key = row.status + ":" + (row.canonical_email || row.row_key);
 				counts.set(key, row.status);
 			}
@@ -293,6 +354,9 @@ export default {
 				totals.duplicate && __("{0} already included", [totals.duplicate]),
 				totals.excluded && __("{0} excluded", [totals.excluded]),
 				totals.no_permission && __("{0} not permitted", [totals.no_permission]),
+				totals.no_email && __("{0} without an email address", [totals.no_email]),
+				totals.no_contact && __("{0} without a contact", [totals.no_contact]),
+				totals.error && __("{0} could not be processed", [totals.error]),
 			]
 				.filter(Boolean)
 				.join(" · ");
@@ -323,6 +387,7 @@ export default {
 			this.checked = [];
 			this.generic_choices = {};
 			this.candidates = [];
+			this.show_all_rows = false;
 			this.list_info = null;
 			this.list_loaded = false;
 			this.load_error = null;
@@ -368,7 +433,7 @@ export default {
 								.map((row) => row.canonical_email)
 						),
 					];
-				} else if (this.selection_read_only) {
+				} else if (this.selection_read_only || this.preselect_admissible) {
 					this.checked = [
 						...new Set(
 							this.candidates
@@ -426,6 +491,12 @@ export default {
 		},
 		is_checked(row) {
 			return row.status === "admissible" && this.checked.includes(row.canonical_email);
+		},
+		// @dokos
+		toggle_all(checked) {
+			if (this.selection_read_only || this.submitting) return;
+			this.checked = checked ? [...this.admissible_emails] : [];
+			if (!checked) this.generic_choices = {};
 		},
 		toggle(row) {
 			if (this.selection_read_only || !row.canonical_email || row.status !== "admissible") {
@@ -545,3 +616,10 @@ export default {
 	},
 };
 </script>
+
+<style>
+/* @dokos */
+.email-group-dialog__show-all {
+	margin-top: var(--spacing-2, 8px);
+}
+</style>

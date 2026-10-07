@@ -10,6 +10,9 @@
   "documentation": "https://doc.dokos.io/dodock/fonctionnalites/outils/groupe-email",
   "engine": "InnoDB",
   "field_order": [
+    "members_tab",
+    "member_dashboard",
+    "settings_tab",
     "title",
     "email_group_type",
     "default_legal_basis",
@@ -20,14 +23,31 @@
     "welcome_email_template",
     "welcome_url",
     "add_query_parameters",
-    "automatic_update_rules_tab",
     "auto_update_section",
     "auto_update",
     "import_doctype",
     "import_filters",
-    "import_filters_display"
+    "import_filters_display",
+    "synchronization_tab",
+    "synchronization_dashboard",
+    "sends_tab",
+    "sends_dashboard"
   ],
   "fields": [
+    {
+      "fieldname": "members_tab",
+      "fieldtype": "Tab Break",
+      "label": "Members"
+    },
+    {
+      "fieldname": "member_dashboard",
+      "fieldtype": "HTML"
+    },
+    {
+      "fieldname": "settings_tab",
+      "fieldtype": "Tab Break",
+      "label": "Settings and Criteria"
+    },
     {
       "fieldname": "title",
       "fieldtype": "Data",
@@ -136,13 +156,26 @@
       "label": "Auto Update Daily"
     },
     {
-      "fieldname": "automatic_update_rules_tab",
-      "fieldtype": "Tab Break",
-      "label": "Automatic Update Rules"
-    },
-    {
       "fieldname": "auto_update_section",
       "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "synchronization_tab",
+      "fieldtype": "Tab Break",
+      "label": "Synchronization Log"
+    },
+    {
+      "fieldname": "synchronization_dashboard",
+      "fieldtype": "HTML"
+    },
+    {
+      "fieldname": "sends_tab",
+      "fieldtype": "Tab Break",
+      "label": "Sends"
+    },
+    {
+      "fieldname": "sends_dashboard",
+      "fieldtype": "HTML"
     }
   ],
   "icon": "mailbox",

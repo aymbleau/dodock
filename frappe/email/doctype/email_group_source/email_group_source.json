@@ -1,7 +1,7 @@
 {
  "actions": [],
  "allow_import": 1,
- "autoname": "hash",
+ "autoname": "EGS-.YY-.######",
  "creation": "2026-09-21 00:00:00",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -136,10 +136,11 @@
   }
  ],
  "links": [],
- "modified": "2026-09-30 20:58:49.430372",
+ "modified": "2026-10-07 19:19:58.524411",
  "modified_by": "Administrator",
  "module": "Email",
  "name": "Email Group Source",
+ "naming_rule": "Expression",
  "owner": "Administrator",
  "permissions": [
   {
@@ -156,9 +157,12 @@
    "write": 1
   },
   {
+   "create": 1,
+   "delete": 1,
    "read": 1,
    "role": "Newsletter Manager",
-   "select": 1
+   "select": 1,
+   "write": 1
   }
  ],
  "quick_entry": 1,

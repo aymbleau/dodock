@@ -364,15 +364,13 @@ Printing (NF525 fiscal print certification)
   (commit b833181456) replaced that try/except wrapper with a comment but left the
   indented fallback `def` dangling -> `IndentationError: unexpected indent` made the
   whole module unimportable, taking get_print and all PDF/printing down with it.
-- frappe.utils.print_format keeps the fork's letter endpoints (`# @dokos`                  -> HERE (TestDokosPrintFormatLetterPort)
-  letter_to_pdf / get_formatted_letter, whitelisted; views/letter.js POSTs to
-  letter_to_pdf), the User.bulk_actions gate on download_multi_pdf(_async), and appends
-  Letter Head.custom_css to the rendered header. Origin: the letterhead tag-balancing
-  backport (PR #43583, dokos/dodock!11334) resolved its conflict by pasting upstream's
-  whole print_format.py and dropped all three.
-- letter_to_pdf (the @dokos views/letter.js endpoint) attaches through a File doc with     -> HERE (TestDokosLetterToPdfAttachment)
-  `content`, never by joining the caller's `title` into a filesystem path (`../` wrote
-  outside private/files), and checks write permission on the target document first.
+- frappe.utils.print_format keeps the User.bulk_actions gate on                             -> HERE (TestDokosPrintFormatLetterPort)
+  download_multi_pdf(_async), and appends Letter Head.custom_css to the rendered header.
+  Origin: the letterhead tag-balancing backport (PR #43583, dokos/dodock!11334) resolved
+  its conflict by pasting upstream's whole print_format.py and dropped both.
+- The Letters feature (letter_to_pdf, get_formatted_letter, views/letter.js,             -> HERE (TestDokosLetterToPdfStaysRemoved)
+  templates/letters/standard.html) stays removed: its UI had not been bundled since
+  67719c0ee76, so the whitelisted endpoint was unused.
 
 Desk theme (Espresso migration / SCSS bundle)
 - desk.bundle.scss imports dokos-desk.scss, which aggregates the 33 dodock/* desk          -> HERE (TestDokosDeskTheme)
@@ -5151,23 +5149,9 @@ class TestDokosPrintFormatLetterPort(FrappeTestCase):
 	"""@dokos: fork additions to frappe.utils.print_format survive an upstream port.
 
 	PR #43583 (dokos/dodock!11334) resolved a one-hunk conflict by taking upstream's whole
-	file: letter_to_pdf vanished while letter.js still calls it, bulk PDF downloads lost
-	their permission gate and the letterhead's custom CSS stopped reaching the PDF.
+	file: bulk PDF downloads lost their permission gate and the letterhead's custom CSS
+	stopped reaching the PDF.
 	"""
-
-	def test_letter_endpoints_stay_whitelisted(self):
-		from frappe.utils import print_format
-
-		self.assertTrue(
-			callable(getattr(print_format, "get_formatted_letter", None)),
-			"@dokos: get_formatted_letter() was dropped from frappe.utils.print_format.",
-		)
-		letter_to_pdf = getattr(print_format, "letter_to_pdf", None)
-		self.assertIn(
-			letter_to_pdf,
-			frappe.whitelisted,
-			"@dokos: letter_to_pdf must stay a whitelisted endpoint — views/letter.js POSTs to it.",
-		)
 
 	def test_bulk_pdf_downloads_require_the_bulk_actions_permission(self):
 		from frappe.utils.print_format import download_multi_pdf, download_multi_pdf_async
@@ -5209,60 +5193,31 @@ class TestDokosPrintFormatLetterPort(FrappeTestCase):
 		self.assertIn("<b>ACME</b></div>", header, "the rendered header must stay balanced (#43583)")
 
 
-class TestDokosLetterToPdfAttachment(FrappeTestCase):
-	"""@dokos letter_to_pdf (views/letter.js "Attach to document") must not trust its inputs.
+class TestDokosLetterToPdfStaysRemoved(FrappeTestCase):
+	"""@dokos: the Letters feature (letter_to_pdf) stays removed.
 
-	It used to join the caller's ``title`` into a filesystem path and write the PDF there
-	before creating the File, so ``../`` in the title wrote outside private/files; and it
-	attached to any ``doctype``/``docname`` without checking the caller could edit it.
+	Its only UI, views/letter.js, had not been bundled since commit 67719c0ee76, so the
+	whitelisted endpoint, get_formatted_letter and the letter template were dead code and
+	were removed. A port or rebase that brings any of it back fails here.
 	"""
 
-	def setUp(self):
-		self.todo = frappe.get_doc({"doctype": "ToDo", "description": "Letter attachment guard"}).insert()
+	def test_letter_endpoint_is_gone(self):
+		from frappe.utils import print_format
 
-	def tearDown(self):
-		frappe.set_user("Administrator")
+		for name in ("letter_to_pdf", "get_formatted_letter"):
+			with self.subTest(name=name):
+				self.assertFalse(hasattr(print_format, name), f"print_format.{name} was re-added")
 
-	def _letter_to_pdf(self, title):
-		from io import BytesIO
-		from unittest.mock import patch
+		exposed = {f"{fn.__module__}.{fn.__qualname__}" for fn in frappe.whitelisted}
+		self.assertNotIn("frappe.utils.print_format.letter_to_pdf", exposed)
 
-		from pypdf import PdfWriter
-
-		from frappe.utils.print_format import letter_to_pdf
-
-		writer, pdf = PdfWriter(), BytesIO()
-		writer.add_blank_page(width=72, height=72)
-		writer.write(pdf)
-		with patch("frappe.utils.print_format.get_pdf", return_value=pdf.getvalue()):
-			letter_to_pdf("<p>Hello</p>", title, attach=True, doctype="ToDo", docname=self.todo.name)
-
-	def _attachments(self):
-		return frappe.get_all(
-			"File",
-			filters={"attached_to_doctype": "ToDo", "attached_to_name": self.todo.name},
-			fields=["name", "file_url"],
-		)
-
-	def test_title_cannot_escape_private_files(self):
-		self._letter_to_pdf("../../../dokos-letter-guard")
-
-		files = self._attachments()
-		self.assertEqual(len(files), 1)
-		file_url = files[0].file_url
-		self.assertTrue(file_url.startswith("/private/files/"), file_url)
-		self.assertNotIn("/", file_url.removeprefix("/private/files/"), file_url)
-
-		private_files = os.path.realpath(frappe.get_site_path("private", "files"))
-		written = os.path.realpath(frappe.get_doc("File", files[0].name).get_full_path())
-		self.assertEqual(os.path.dirname(written), private_files)
-
-	def test_attaching_requires_write_permission_on_the_target(self):
-		frappe.set_user("Guest")
-		with self.assertRaises(frappe.PermissionError):
-			self._letter_to_pdf("Dokos letter guard")
-		frappe.set_user("Administrator")
-		self.assertEqual(self._attachments(), [])
+	def test_letter_ui_and_template_are_gone(self):
+		for path in (
+			("public", "js", "frappe", "views", "letter.js"),
+			("templates", "letters", "standard.html"),
+		):
+			with self.subTest(path="/".join(path)):
+				self.assertFalse(os.path.exists(frappe.get_app_path("frappe", *path)))
 
 
 # @dokos: mailing-list review fixes

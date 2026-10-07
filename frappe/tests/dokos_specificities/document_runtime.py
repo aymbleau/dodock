@@ -1081,3 +1081,39 @@ class TestDokosDeskSaveEmitsNoTelemetry(FrappeTestCase):
 		self.addCleanup(frappe.delete_doc, "ToDo", doc.name, force=True, ignore_permissions=True)
 		discard("ToDo", doc.name)
 		self._assert_no_capture("discard")
+
+
+class TestDokosRegionalJsHookCountry(FrappeTestCase):
+	"""@dokos: get_code_files_via_hooks() keeps its `country` argument.
+
+	FormMeta.add_code_via_hook("doctype_regional_js", "__js", system_country) passes the
+	site's country so a regional app can ship per-country form scripts, shaped
+	``{doctype: {country: [paths]}}``. The conditional-workflow port #42689 rewrote the
+	signature back to upstream's ``(hook, name)`` while the body still reads `country`
+	(Mode A): every form load of a site with a country set raised TypeError, and every
+	other call raised NameError.
+	"""
+
+	def _code_files(self, hook_value, *args):
+		from unittest.mock import patch
+
+		from frappe.desk.form.meta import get_code_files_via_hooks
+
+		with (
+			patch("frappe.get_active_apps", return_value=["frappe"]),
+			patch("frappe.get_hooks", return_value=hook_value),
+		):
+			return get_code_files_via_hooks(*args)
+
+	def test_country_selects_the_regional_entry(self):
+		files = self._code_files(
+			{"Sales Invoice": {"France": ["public/js/fr.js"], "Germany": ["public/js/de.js"]}},
+			"doctype_regional_js",
+			"Sales Invoice",
+			"France",
+		)
+		self.assertEqual(files, [frappe.get_app_path("frappe", "public", "js", "fr.js")])
+
+	def test_without_country_reads_the_doctype_entry(self):
+		files = self._code_files({"Note": "public/js/note.js"}, "doctype_js", "Note")
+		self.assertEqual(files, [frappe.get_app_path("frappe", "public", "js", "note.js")])

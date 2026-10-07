@@ -44,7 +44,14 @@ frappe.ui.form.on("Email Group", {
 			// @dokos
 			frm.add_custom_button(
 				__("Manage Dynamic Sources"),
-				() => frappe.set_route("List", "Email Group Source", { email_group: frm.doc.name }),
+				() =>
+					frappe.set_route("List", "Email Group Source", { email_group: frm.doc.name }),
+				__("Action"),
+			);
+			// @dokos
+			frm.add_custom_button(
+				__("Preview Dynamic Sources"),
+				() => open_dynamic_sources_preview(frm),
 				__("Action"),
 			);
 
@@ -758,7 +765,11 @@ function open_csv_import_dialog(frm) {
 					const page = previewTaskId
 						? await frappe.xcall(
 								"frappe.email.doctype.email_group.email_group.get_csv_import_report",
-								{ task_id: previewTaskId, start: previewRowsLoaded, page_length: 50 },
+								{
+									task_id: previewTaskId,
+									start: previewRowsLoaded,
+									page_length: 50,
+								},
 							)
 						: await frappe.xcall(
 								"frappe.email.doctype.email_group.email_group.preview_csv_import",
@@ -774,14 +785,18 @@ function open_csv_import_dialog(frm) {
 					body.append(
 						page.rows
 							.map((row) => {
-								const reason = row.reason ? `<small>${escape(row.reason)}</small>` : "";
+								const reason = row.reason
+									? `<small>${escape(row.reason)}</small>`
+									: "";
 								const label = escape(statusLabels[row.status] || row.status);
 								return `<tr><td>${row.row}</td><td>${escape(row.email)}</td><td>${label}${reason}</td></tr>`;
 							})
 							.join(""),
 					);
 					previewRowsLoaded += page.rows.length;
-					button.prop("hidden", previewRowsLoaded >= page.total_rows).prop("disabled", false);
+					button
+						.prop("hidden", previewRowsLoaded >= page.total_rows)
+						.prop("disabled", false);
 					dialog.fields_dict.csv_preview.$wrapper
 						.find("[data-csv-preview-count]")
 						.text(__("Showing {0} of {1} rows", [previewRowsLoaded, page.total_rows]));
@@ -940,7 +955,9 @@ function open_csv_import_dialog(frm) {
 				previewed = true;
 				dialog.set_primary_action(
 					result.total_rows >= result.background_threshold
-						? __("Import {0} eligible addresses in background", [result.counts.admissible])
+						? __("Import {0} eligible addresses in background", [
+								result.counts.admissible,
+							])
 						: __("Add {0} eligible addresses", [result.counts.admissible]),
 					dialog.primary_action,
 				);

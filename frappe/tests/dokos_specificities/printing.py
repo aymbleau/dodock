@@ -245,65 +245,28 @@ class TestDokosSaferGetVisibleColumnsRehydration(FrappeTestCase):
 		self.assertTrue(all(isinstance(c, dict) for c in cols))
 
 
-class TestDokosLetterToPdfAttachment(FrappeTestCase):
-	"""@dokos letter_to_pdf (views/letter.js "Attach to document") must not trust its inputs.
+class TestDokosLetterToPdfStaysRemoved(FrappeTestCase):
+	"""@dokos: the Letters feature (letter_to_pdf) stays removed.
 
-	It used to join the caller's ``title`` into a filesystem path and write the PDF there
-	before creating the File, so ``../`` in the title wrote outside private/files; and it
-	attached to any ``doctype``/``docname`` without checking the caller could edit it.
+	Its only UI, views/letter.js, had not been bundled since commit 67719c0ee76, so the
+	whitelisted endpoint, get_formatted_letter and the letter template were dead code and
+	were removed. A port or rebase that brings any of it back fails here.
 	"""
 
-	def setUp(self):
-		self.todo = frappe.get_doc({"doctype": "ToDo", "description": "Letter attachment guard"}).insert()
+	def test_letter_endpoint_is_gone(self):
+		from frappe.utils import print_format
 
-	def test_endpoint_called_by_letter_js_stays_whitelisted(self):
-		# views/letter.js POSTs to this dotted path. The #40344 port (ft-pr-40344) replaced
-		# the whole @dokos block with upstream's render_report_jinja, so letter PDFs failed.
-		from frappe.utils.print_format import get_formatted_letter, letter_to_pdf
+		for name in ("letter_to_pdf", "get_formatted_letter"):
+			with self.subTest(name=name):
+				self.assertFalse(hasattr(print_format, name), f"print_format.{name} was re-added")
 
-		self.assertTrue(letter_to_pdf in frappe.whitelisted, "letter_to_pdf must stay @frappe.whitelist()")
-		self.assertIn("<p>Hello</p>", get_formatted_letter("Guard", "<p>Hello</p>"))
+		exposed = {f"{fn.__module__}.{fn.__qualname__}" for fn in frappe.whitelisted}
+		self.assertNotIn("frappe.utils.print_format.letter_to_pdf", exposed)
 
-	def tearDown(self):
-		frappe.set_user("Administrator")
-
-	def _letter_to_pdf(self, title):
-		from io import BytesIO
-		from unittest.mock import patch
-
-		from pypdf import PdfWriter
-
-		from frappe.utils.print_format import letter_to_pdf
-
-		writer, pdf = PdfWriter(), BytesIO()
-		writer.add_blank_page(width=72, height=72)
-		writer.write(pdf)
-		with patch("frappe.utils.print_format.get_pdf", return_value=pdf.getvalue()):
-			letter_to_pdf("<p>Hello</p>", title, attach=True, doctype="ToDo", docname=self.todo.name)
-
-	def _attachments(self):
-		return frappe.get_all(
-			"File",
-			filters={"attached_to_doctype": "ToDo", "attached_to_name": self.todo.name},
-			fields=["name", "file_url"],
-		)
-
-	def test_title_cannot_escape_private_files(self):
-		self._letter_to_pdf("../../../dokos-letter-guard")
-
-		files = self._attachments()
-		self.assertEqual(len(files), 1)
-		file_url = files[0].file_url
-		self.assertTrue(file_url.startswith("/private/files/"), file_url)
-		self.assertNotIn("/", file_url.removeprefix("/private/files/"), file_url)
-
-		private_files = os.path.realpath(frappe.get_site_path("private", "files"))
-		written = os.path.realpath(frappe.get_doc("File", files[0].name).get_full_path())
-		self.assertEqual(os.path.dirname(written), private_files)
-
-	def test_attaching_requires_write_permission_on_the_target(self):
-		frappe.set_user("Guest")
-		with self.assertRaises(frappe.PermissionError):
-			self._letter_to_pdf("Dokos letter guard")
-		frappe.set_user("Administrator")
-		self.assertEqual(self._attachments(), [])
+	def test_letter_ui_and_template_are_gone(self):
+		for path in (
+			("public", "js", "frappe", "views", "letter.js"),
+			("templates", "letters", "standard.html"),
+		):
+			with self.subTest(path="/".join(path)):
+				self.assertFalse(os.path.exists(frappe.get_app_path("frappe", *path)))

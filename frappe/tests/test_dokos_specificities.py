@@ -1131,11 +1131,9 @@ Printing (NF525 fiscal print certification, cover pages)
   get_visible_columns (commit e8aa2fca54c; upstream only re-fetches the Meta). Its only
   tests sat in test_safe_exec.py (TestSaferGetVisibleColumns), which the #43374 port
   (ft-pr-43374) deleted wholesale while resolving a conflict in that file.
-- letter_to_pdf (the @dokos views/letter.js endpoint) attaches through a File doc with     -> HERE (TestDokosLetterToPdfAttachment)
-  `content`, never by joining the caller's `title` into a filesystem path (`../` wrote
-  outside private/files), and checks write permission on the target document first.
-  The endpoint (+ get_formatted_letter, scrub_urls import) must stay whitelisted in
-  frappe/utils/print_format.py: the #40344 port (ft-pr-40344) replaced the block wholesale.
+- The Letters feature (letter_to_pdf, get_formatted_letter, views/letter.js,             -> HERE (TestDokosLetterToPdfStaysRemoved)
+  templates/letters/standard.html) stays removed: its UI had not been bundled since
+  67719c0ee76, so the whitelisted endpoint was unused.
 
 Web Form (submission validation hook)
 - accept() must call the `webform_validate_doc` hook (`# @dokos`) after setting field      -> forktool hotspots: frappe/web-form-validate-hook;
@@ -1819,7 +1817,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   reportview.py        -> TestDokosListDashboardData, TestDokosBulkDeleteSuccessMessage
   printing.py          -> TestDokosPrintCertificationHook, TestDokosCoverPages,
                           TestDokosGetPrintSpecificities,
-                          TestDokosSaferGetVisibleColumnsRehydration
+                          TestDokosSaferGetVisibleColumnsRehydration,
+                          TestDokosLetterToPdfStaysRemoved
   web_form.py          -> TestWebFormModuleImports, TestDokosWebFormValidateHookDispatch,
                           TestDokosWebFormFooterText,
                           TestDokosWebFormTableMultiSelectLinkFilters,
@@ -2021,7 +2020,7 @@ from frappe.tests.dokos_specificities.permissions import (
 from frappe.tests.dokos_specificities.printing import (
 	TestDokosCoverPages,
 	TestDokosGetPrintSpecificities,
-	TestDokosLetterToPdfAttachment,
+	TestDokosLetterToPdfStaysRemoved,
 	TestDokosPrintCertificationHook,
 	TestDokosSaferGetVisibleColumnsRehydration,
 )

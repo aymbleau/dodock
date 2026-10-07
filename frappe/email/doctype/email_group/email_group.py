@@ -317,9 +317,7 @@ def get_dashboard_data(
 	if legal_basis:
 		filtered_rows = [row for row in filtered_rows if row["legal_basis"] == legal_basis]
 	if legal_basis_source:
-		filtered_rows = [
-			row for row in filtered_rows if row["legal_basis_source"] == legal_basis_source
-		]
+		filtered_rows = [row for row in filtered_rows if row["legal_basis_source"] == legal_basis_source]
 	if origin_type:
 		filtered_rows = [
 			row
@@ -411,12 +409,16 @@ def get_copy_addresses_data(
 		order_by="email asc",
 	)
 	member_names = [member.name for member in members]
-	member_sources = frappe.get_all(
-		"Email Group Member Source",
-		filters={"parenttype": "Email Group Member", "parent": ["in", member_names]},
-		fields=["parent", "origin_type", "source", "reference_doctype", "reference_name"],
-		limit=0,
-	) if member_names else []
+	member_sources = (
+		frappe.get_all(
+			"Email Group Member Source",
+			filters={"parenttype": "Email Group Member", "parent": ["in", member_names]},
+			fields=["parent", "origin_type", "source", "reference_doctype", "reference_name"],
+			limit=0,
+		)
+		if member_names
+		else []
+	)
 	sources_by_member = get_readable_member_sources(email_group, member_sources)
 	visible_members = [member for member in members if sources_by_member.get(member.name)]
 	canonical_emails = list({member.canonical_email for member in visible_members if member.canonical_email})
@@ -457,7 +459,9 @@ def get_copy_addresses_data(
 		counts["active"] += 1
 		address = (member.email or "").strip()
 		validated = validate_email_address(address, throw=False)
-		valid_address = bool(validated) and "," not in validated and validated.casefold() == address.casefold()
+		valid_address = (
+			bool(validated) and "," not in validated and validated.casefold() == address.casefold()
+		)
 		if not valid_address:
 			counts["invalid"] += 1
 			continue
@@ -601,10 +605,7 @@ def get_member_unsubscribe_dates(group, canonical_emails: list[str]) -> dict:
 		applies = (
 			opposition.scope == "All Email Groups"
 			or (opposition.scope == "List" and opposition.email_group == group.name)
-			or (
-				opposition.scope == "Type"
-				and opposition.email_group_type == group.email_group_type
-			)
+			or (opposition.scope == "Type" and opposition.email_group_type == group.email_group_type)
 		)
 		if applies:
 			result.setdefault(opposition.canonical_email, opposition.creation)
@@ -635,9 +636,7 @@ def get_linked_member_details(doctype: str, names: set[str], label_field: str) -
 
 # @dokos
 def get_linked_newsletters(email_group: str) -> dict:
-	if not frappe.db.exists("DocType", "Newsletter") or not frappe.has_permission(
-		"Newsletter", "read"
-	):
+	if not frappe.db.exists("DocType", "Newsletter") or not frappe.has_permission("Newsletter", "read"):
 		return {"available": False, "items": []}
 	meta = frappe.get_meta("Newsletter")
 	group_field = next(

@@ -123,14 +123,20 @@ class TestDokosAddSubscribersAlreadyActive(FrappeTestCase):
 	def test_active_non_manual_member_is_already_subscribed(self):
 		group = make_email_group(f"_Test Guard Legacy Member {frappe.generate_hash(length=8)}")
 		email = f"_test_guard_legacy_{frappe.generate_hash(length=8)}@example.com"
-		frappe.get_doc(
+		member = frappe.get_doc(
 			{
 				"doctype": "Email Group Member",
 				"email_group": group.name,
 				"email": email,
-				"sources": [{"origin_type": "Legacy", "active": 1}],
 			}
 		).insert(ignore_permissions=True)
+		# Model a pre-migration record without creating a new Legacy source through validation.
+		frappe.db.set_value(
+			"Email Group Member Source",
+			member.sources[0].name,
+			{"origin_type": "Legacy", "origin_key": "legacy|||", "active": 1},
+			update_modified=False,
+		)
 
 		frappe.clear_messages()
 		with patch.object(email_group_module, "send_welcome_email") as send_welcome_email:

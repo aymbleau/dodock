@@ -105,7 +105,7 @@ Desk UI
 Link control (`link_filters` with operators + `eval:`) — JS, no runtime Python test
 - ControlLink.parse_filters() returns a LIST of [fieldname, operator, value] triples,   -> inline // @dokos in
   NOT a dict, so that operators (!=, in, like, >, …) and `eval:` values survive              public/js/frappe/form/controls/link.js
-  (origin 2f5c3d2ca7 "feat: Add eval support for link field filters"; upstream's              + cypress/integration/control_link_filters.js
+  (origin 2f5c3d2ca7 "feat: Add eval support for link field filters"; upstream's              + playwright/tests/control_link_filters.spec.js
   equivalent returns a plain {fieldname: value} dict and merges it by object spread).
   The ft-pr-40413 port re-applied upstream's merge verbatim
   (`args.filters = { ...args.filters, ...this.apply_link_field_filters() }`), which
@@ -117,7 +117,7 @@ Link control (`link_filters` with operators + `eval:`) — JS, no runtime Python
   Fixed via merge_link_field_filters(), which merges into whichever shape args.filters
   already uses (list -> concat; dict -> {field: value} / {field: [op, value]} so keys
   search.py reads out of the dict itself, notably `include_disabled`, survive).
-  Guarded by cypress/integration/control_link_filters.js (6 of its 7 assertions fail
+  Guarded by playwright/tests/control_link_filters.spec.js (6 of its 7 assertions fail
   against the un-fixed port).
   The ft-pr-43035 port (upstream #43035, list-format merge) clobbered it again: it called
   Object.keys() on the triples list (-> filters on column "0") and object-spread it in the
@@ -226,6 +226,16 @@ Build / dependency manifest (package.json)
   upstream's @sentry/browser, which the fork does not ship (browser Sentry is disabled
   in boot.py) — now guarded too.
 
+UI tests (Cypress -> Playwright, upstream #44053)
+- The fork's UI tests stay in playwright/tests and run there. The Playwright port took      -> dokos_specificities/desk_ui.py
+  upstream's copy of every spec, which dropped each @dokos UI test (awesome bar frecency      (TestDokosPlaywrightSpecs)
+  and pins, filter banner, desktop-launcher crumb, route history, currency precision
+  fallback, get_form_link guard), and moved the dokos-only control_check / control_link_
+  filters specs as raw Cypress code to *.js files that Playwright never collects. The same
+  port also took upstream's package.json (identity, deps, pins) and upstream's
+  change-log check in desk.js (`cint(frappe.boot.sysdefaults.disable_change_log_
+  notification)`, origin abcbf542faf) -> restored, the latter re-tagged inline // @dokos.
+
 Shared UI package manifest (ui/package.json)
 - ui/package.json stays parseable, keeps every "exports" subpath inside the "exports"    -> HERE (TestDokosUiPackageJson)
   object, points each subpath at a file that exists, and stays formatted the way the
@@ -290,10 +300,10 @@ Datetime / Date controls (datepicker selection kept in sync with the field value
   guard, which is unreachable here because the early @dokos branch already returns on !value
   -> the #40970 feature was dead for Date fields. Moved the reset into the reachable branch.
 
-Currency control (precision fallback chain) — JS, guarded by Cypress
+Currency control (precision fallback chain) — JS, guarded by a Playwright spec
 - ControlCurrency.get_precision() with no field precision honours a Currency Precision    -> inline // @dokos in
   of 0, and an unset one falls back to Float Precision before the number format, the same    public/js/frappe/form/controls/currency.js
-  chain as frappe.utils.data.fmt_money on the server. The port of #43880 (#43809, stop      + cypress/integration/control_currency.js
+  chain as frappe.utils.data.fmt_money on the server. The port of #43880 (#43809, stop      + playwright/tests/control_currency.spec.js
   caching the precision in df so a currency change applies) put back upstream's
   `currency_precision || number format`: 0 was treated as unset and Float Precision was
   skipped, so desk amounts were rounded differently from printed ones. The chain is
@@ -604,7 +614,7 @@ Desk list view (list_view.js)
 Link helpers (utils.js — get_form_link)
 - get_form_link() returns "" when doctype or name is falsy, instead of building a           -> inline // @dokos in
   route/link out of an empty or `undefined` value. JS-only, no runtime Python test.              public/js/frappe/utils/utils.js
-  The XSS-escaping backport (PR #42317, upstream get_form_link docname-escaping fix)             + cypress/integration/utils.js
+  The XSS-escaping backport (PR #42317, upstream get_form_link docname-escaping fix)             + playwright/tests/utils.spec.js
   rewrote the function body and dropped the guard clause along with its `// @dokos` tag —
   every caller that can hit a missing doctype/name (e.g. dashboard.js's
   `get_form_link(doctype, names[0])` on an empty names array) would then render a link to
@@ -612,7 +622,7 @@ Link helpers (utils.js — get_form_link)
   The shorten_number backport (ft-pr-43805, upstream #43805) then deleted the cypress case   + dokos_specificities/desk_ui.py
   itself: upstream's `+6/-0` test hunk landed as `+3/-8`, replacing the dokos `it(...)`       (TestDokosGetFormLinkEmptyGuard)
   with the new shorten_number one. Restored; the Python guard now pins both the guard
-  clause and the presence of its cypress case, from outside the upstream spec file.
+  clause and the presence of its UI test case, from outside the upstream spec file.
 
 Web Forms (request-key / one-time-link port #39194)
 - accept() calls web_form.webform_validate_doc(doc=doc) (# @dokos) — the fork's           -> HERE (TestDokosWebFormRequestKeyPort)

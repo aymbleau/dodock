@@ -2315,7 +2315,8 @@ class TestDokosGetFormLinkEmptyGuard(FrappeTestCase):
 	the doctype or the name is falsy (``// @dokos`` in ``public/js/frappe/utils/utils.js``),
 	where upstream builds a link to ``/desk/<doctype>/undefined``. The behaviour is JS-only,
 	so its runtime check is the "should return an empty string when doctype or name is
-	missing" case in ``cypress/integration/utils.js`` — an upstream spec file.
+	missing" case in ``playwright/tests/utils.spec.js`` — an upstream spec file (it was
+	``cypress/integration/utils.js`` until the Playwright port #44053).
 
 	That spec is rewritten by every port that adds a neighbouring test. The shorten_number
 	backport (ft-pr-43805, upstream #43805) resolved its ``+6/-0`` test hunk by *replacing*
@@ -2342,18 +2343,83 @@ class TestDokosGetFormLinkEmptyGuard(FrappeTestCase):
 			"— upstream builds a link to '/desk/<doctype>/undefined' instead.",
 		)
 
-	def test_cypress_spec_still_exercises_the_empty_guard(self):
-		spec = self._read("..", "cypress", "integration", "utils.js")
-		self.assertIn(
-			'it("should return an empty string when doctype or name is missing"',
-			spec,
+	def test_ui_spec_still_exercises_the_empty_guard(self):
+		spec = self._read("..", "playwright", "tests", "utils.spec.js")
+		# assertTrue, not assertIn: a failure would otherwise dump the whole spec file
+		self.assertTrue(
+			'test("should return an empty string when doctype or name is missing"' in spec,
 			"@dokos: the get_form_link() empty-doctype/name case was dropped from "
-			"cypress/integration/utils.js. It is a fork test living in an upstream spec file; "
+			"playwright/tests/utils.spec.js. It is a fork test living in an upstream spec file; "
 			"a port that adds a test next to it must keep it.",
 		)
 		for args in ('"get_form_link", "ToDo", "", true', '"get_form_link", "", "TODO-0001", true'):
 			self.assertIn(
 				args,
 				spec,
-				f"@dokos: cypress/integration/utils.js no longer calls run_util({args}).",
+				f"@dokos: playwright/tests/utils.spec.js no longer calls run_util(page, {args}).",
 			)
+
+
+class TestDokosPlaywrightSpecs(FrappeTestCase):
+	"""@dokos: the fork's UI tests survive the move from Cypress to Playwright.
+
+	The Playwright port (upstream #44053) deleted ``cypress/integration/`` and replaced each
+	spec with upstream's Playwright copy. Upstream's copies carry none of the fork's tests,
+	so every ``@dokos`` UI test went with them. The two dokos-only specs were moved as raw
+	Cypress code to ``playwright/tests/*.js``, which Playwright does not collect (it only
+	runs ``*.spec.js``). Nothing failed, because nothing ran them. This guard pins the
+	dokos UI tests by title, from outside the spec files a port rewrites.
+	"""
+
+	SPECS: ClassVar[dict[str, tuple[str, ...]]] = {
+		"control_check.spec.js": (
+			"marks a static checked checkbox as checked",
+			"does not treat the string '0' as checked",
+		),
+		"control_link_filters.spec.js": (
+			"sends link_filters as list-form triples, not an index-keyed object",
+			"overrides same-doctype list filters but keeps other-doctype ones (ft-pr-43035)",
+		),
+		"control_currency.spec.js": ("falls back from currency precision to float precision",),
+		"awesome_bar.spec.js": (
+			"lets frecency win a near-tie and marks the result it moved up",
+			"pins the result picked for a query, and unlearns it when contradicted",
+			"lists a doctype once however many sidebars reach it",
+		),
+		"list_view.spec.js": ("names the applied filters in a banner, trimming past three",),
+		"breadcrumbs.spec.js": ("opens the trail on the desktop launcher",),
+		"routing.spec.js": ("records a desk Page, which is a one-segment route",),
+		"utils.spec.js": ("should return an empty string when doctype or name is missing",),
+	}
+
+	@classmethod
+	def _tests_dir(cls):
+		return Path(frappe.get_app_path("frappe")).parent / "playwright" / "tests"
+
+	def test_dokos_ui_tests_are_kept(self):
+		for spec_name, titles in self.SPECS.items():
+			spec = self._tests_dir() / spec_name
+			self.assertTrue(spec.exists(), f"@dokos: playwright/tests/{spec_name} is missing.")
+			source = spec.read_text(encoding="utf-8")
+			for title in titles:
+				with self.subTest(spec=spec_name, title=title):
+					# assertTrue, not assertRegex: a failure would otherwise dump the whole spec
+					self.assertTrue(
+						re.search(r"test\(\s*" + re.escape(json.dumps(title)), source),
+						f"@dokos: playwright/tests/{spec_name} lost its test {title!r}. "
+						"A port took upstream's copy of the spec; restore the fork's test.",
+					)
+
+	def test_every_test_file_is_collected(self):
+		# Playwright's default testMatch only collects *.spec.js / *.test.js
+		stray = sorted(
+			path.name
+			for path in self._tests_dir().glob("*.js")
+			if not path.name.endswith((".spec.js", ".test.js"))
+		)
+		self.assertEqual(
+			stray,
+			[],
+			"@dokos: these files in playwright/tests never run. Port them to Playwright "
+			"and name them *.spec.js.",
+		)

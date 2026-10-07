@@ -22,10 +22,12 @@ frappe.email_group_copy_addresses.open = (frm) => {
 		emailGroup: frm.doc.name,
 		title: frm.doc.title || frm.doc.name,
 		hasNewsletters: Boolean(
-			frm.fields_dict.sends_dashboard?.tab && !frm.fields_dict.sends_dashboard.tab.hidden,
+			frm.fields_dict.sends_dashboard?.tab && !frm.fields_dict.sends_dashboard.tab.hidden
 		),
 		onClose: () => dialog.hide(),
-		onWrite: () => write_to_list(frm, dialog),
+		// @dokos
+		onWrite: () =>
+			frappe.email_group_copy_addresses.write_to_list(frm, vm?.selected_addresses(), dialog),
 		onNewsletters: () => {
 			frm.fields_dict.sends_dashboard.tab.set_active();
 			dialog.hide();
@@ -49,20 +51,20 @@ frappe.email_group_copy_addresses.open = (frm) => {
 };
 
 // @dokos
-async function write_to_list(frm, dialog) {
-	const response = await frappe.xcall(
-		"frappe.email.doctype.email_group.email_group.get_copy_addresses_data",
-		{ email_group: frm.doc.name, include_generic: true },
-	);
-	const addresses = response.emails.join(", ");
-	if (!addresses) {
-		frappe.show_alert({ message: __("No eligible email addresses"), indicator: "orange" });
-		return;
+frappe.email_group_copy_addresses.write_to_list = async (frm, emails = null, dialog = null) => {
+	try {
+		const response = await frappe.xcall(
+			"frappe.email.doctype.email_group.email_group.get_copy_addresses_data",
+			{ email_group: frm.doc.name, selected_emails: emails, for_sending: true }
+		);
+		const addresses = response.emails;
+		if (!addresses.length) {
+			frappe.show_alert({ message: __("No eligible email addresses"), indicator: "orange" });
+			return;
+		}
+		dialog?.hide();
+		return new frappe.views.CommunicationComposer({ doc: frm.doc, bcc: addresses });
+	} catch (error) {
+		frappe.msgprint(error.message || __("Could not load eligible email addresses."));
 	}
-	dialog.hide();
-	frappe.new_doc("Communication", {
-		communication_type: "Communication",
-		communication_medium: "Email",
-		recipients: addresses,
-	});
-}
+};

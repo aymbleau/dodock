@@ -192,6 +192,18 @@ class EmailQueue(Document):
 		if not self.can_send_now() and not force_send:
 			return
 
+		# @dokos
+		if self.reference_doctype == "Email Group":
+			eligible_recipients = self.get_current_email_group_recipients()
+			self.recipients = [
+				recipient
+				for recipient in self.recipients
+				if recipient.is_mail_sent() or recipient.recipient.strip().casefold() in eligible_recipients
+			]
+			if not any(recipient.is_mail_to_be_sent() for recipient in self.recipients):
+				self.update_status(status="Sent", commit=True)
+				return
+
 		with SendMailContext(self, smtp_server_instance, frappe_mail_client) as ctx:
 			ctx.fetch_outgoing_server()
 
@@ -271,6 +283,33 @@ class EmailQueue(Document):
 
 			if last_message and ctx.email_account_doc.append_emails_to_sent_folder:
 				ctx.email_account_doc.append_email_to_sent_folder(last_message)
+
+	# @dokos
+	def get_current_email_group_recipients(self):
+		if not self.communication:
+			frappe.throw(_("Mailing list email must reference its Communication."))
+
+		communication = frappe.get_doc("Communication", self.communication)
+		if split_emails(communication.recipients or "") or split_emails(communication.cc or ""):
+			frappe.throw(_("Mailing list addresses must be sent in BCC."))
+		if split_emails(self.show_as_cc or ""):
+			frappe.throw(_("Mailing list addresses must be sent in BCC."))
+
+		previous_user = frappe.session.user
+		try:
+			if communication.owner:
+				frappe.set_user(communication.owner)
+			frappe.has_permission(
+				"Email Group", doc=self.reference_name, ptype="email", throw=True
+			)
+			from frappe.email.doctype.email_group.email_group import get_copy_addresses_data
+
+			return {
+				email.strip().casefold()
+				for email in get_copy_addresses_data(self.reference_name)["emails"]
+			}
+		finally:
+			frappe.set_user(previous_user)
 
 	@staticmethod
 	def clear_old_logs(days=30):
@@ -793,6 +832,29 @@ class QueueBuilder:
 			unsubscribed = None
 
 		self._unsubscribed_user_emails = unsubscribed or []
+		# @dokos
+		if self.reference_doctype == "Email Group" and self.reference_name:
+			communication_owner = (
+				frappe.db.get_value("Communication", self.communication, "owner")
+				if self.communication
+				else None
+			)
+			previous_user = frappe.session.user
+			try:
+				if communication_owner:
+					frappe.set_user(communication_owner)
+				frappe.has_permission("Email Group", doc=self.reference_name, ptype="email", throw=True)
+				from frappe.email.doctype.email_group.email_group import get_copy_addresses_data
+
+				eligible = {
+					email.strip().casefold()
+					for email in get_copy_addresses_data(self.reference_name)["emails"]
+				}
+				self._unsubscribed_user_emails.extend(
+					email for email in all_ids if email.strip().casefold() not in eligible
+				)
+			finally:
+				frappe.set_user(previous_user)
 		return self._unsubscribed_user_emails
 
 	def final_recipients(self):

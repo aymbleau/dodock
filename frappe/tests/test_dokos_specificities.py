@@ -60,6 +60,13 @@ Install-time setup
   sites, so replacing (rather than extending) the call leaves fresh sites with no
   Domain Settings — silently, since nothing raises. Origin: PR #41513.
 
+Error logging (a v5-dev divergence from develop, no marker)
+- log_error() without a title still logs it as method "Error". Develop dropped the      -> HERE (TestDokosLogErrorDefaultTitle)
+  `title = title or "Error"` line because it derives titles from error fingerprints,
+  which v5-dev does not ship. Ports of develop log fixes paste the removal in, and
+  untitled Error Logs get method None. Origin: the PR #43104 backport (b227eafb74)
+  and again its re-port PR #43648 (dokos/dodock!11551).
+
 Contacts <-> Email Groups (fork-only distribution lists on the Contact form)
 - get_email_groups_for_contact / add_to_email_group / remove_from_email_group are       -> HERE (TestDokosContactEmailGroupBinding)
   fork-only (origin dokos/dodock!9146); the "Distribution lists" form-sidebar card
@@ -5443,3 +5450,14 @@ class TestDokosBlockableModules(FrappeTestCase):
 		source = js.read_text(encoding="utf-8")
 		self.assertIn("label: module.label", source)
 		self.assertIn("value: module.name", source)
+
+
+class TestDokosLogErrorDefaultTitle(FrappeTestCase):
+	def test_untitled_error_log_is_titled_error(self):
+		try:
+			raise ValueError("_test dokos untitled error")
+		except ValueError:
+			error_log = frappe.log_error()
+		self.addCleanup(frappe.db.delete, "Error Log", {"name": error_log.name})
+
+		self.assertEqual(error_log.method, "Error")

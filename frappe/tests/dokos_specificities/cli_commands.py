@@ -223,6 +223,60 @@ class TestDokosRQJobWorkerPoolStaysSkipped(FrappeTestCase):
 		)
 
 
+class TestDokosCommandsDatabaseTestsStaySkipped(FrappeTestCase):
+	"""@dokos: TestCommands' site/database-creation tests stay skipped in CI.
+
+	These tests create, restore or drop sites and database users, which dokos CI runners
+	cannot do, so each carries ``@unittest.skip("@dokos: Database access not working in CI")``.
+	PR #43885's set-config port inserted two tests just above ``test_different_db_username``
+	and the conflict resolution dropped that test's skip line, resurrecting it. The list is
+	a manifest: a port that drops the skip from any of them fails here.
+	"""
+
+	SKIPPED_TESTS = (
+		"test_restore",
+		"test_bench_drop_site_should_archive_site",
+		"test_force_install_app",
+		"test_different_db_username",
+		"test_existing_db_username",
+	)
+
+	def _dokos_skipped_tests(self):
+		path = frappe.get_app_path("frappe", "commands", "test_commands.py")
+		with open(path) as f:
+			tree = ast.parse(f.read())
+
+		test_class = next(
+			node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "TestCommands"
+		)
+		skipped = set()
+		for node in test_class.body:
+			if not isinstance(node, ast.FunctionDef):
+				continue
+			for decorator in node.decorator_list:
+				# the skip reason is read from source: a stacked skipIf that applies on the
+				# running site would overwrite __unittest_skip_why__ at runtime
+				if (
+					isinstance(decorator, ast.Call)
+					and ast.unparse(decorator.func) == "unittest.skip"
+					and "@dokos" in ast.unparse(decorator)
+				):
+					skipped.add(node.name)
+		return skipped
+
+	def test_database_tests_are_skipped(self):
+		skipped = self._dokos_skipped_tests()
+		for name in self.SKIPPED_TESTS:
+			with self.subTest(test=name):
+				self.assertIn(
+					name,
+					skipped,
+					f"@dokos: TestCommands.{name} must keep its "
+					'@unittest.skip("@dokos: ...") decorator — dokos CI runners have no '
+					"database access to create sites or database users.",
+				)
+
+
 class TestDokosFrappeClientTestModuleImports(FrappeTestCase):
 	"""@dokos: test_frappe_client.py keeps binding every name its decorators use.
 

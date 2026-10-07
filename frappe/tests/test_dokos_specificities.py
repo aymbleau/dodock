@@ -1791,7 +1791,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosThemeGeneratorSilentLogger, TestDokosUiPackageJson
   cli_commands.py      -> TestDokosTranslateCommands, TestDokosAppCoverageConfig,
                           TestDokosAutoRepeatTestModuleImports, TestDokosRQJobWorkerPoolStaysSkipped,
-                          TestDokosNoFrappeCloudMigrateCommand
+                          TestDokosNoFrappeCloudMigrateCommand,
+                          TestDokosCommandsDatabaseTestsStaySkipped
   query_builder.py     -> TestDokosPostgresDatePartFunctions,
                           TestDokosPostgresQueryEngineCasts
   query_report.py      -> TestDokosRunCustomColumnsParsing, TestDokosCustomExportFileName
@@ -1871,6 +1872,7 @@ from frappe.tests.dokos_specificities.calendar_events import (
 from frappe.tests.dokos_specificities.cli_commands import (
 	TestDokosAppCoverageConfig,
 	TestDokosAutoRepeatTestModuleImports,
+	TestDokosCommandsDatabaseTestsStaySkipped,
 	TestDokosFrappeClientTestModuleImports,
 	TestDokosNoFrappeCloudMigrateCommand,
 	TestDokosRQJobWorkerPoolStaysSkipped,

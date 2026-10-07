@@ -41,6 +41,12 @@ frappe.ui.form.on("Email Group", {
 				() => open_copy_addresses_dialog(frm),
 				__("Action"),
 			);
+			// @dokos
+			frm.add_custom_button(
+				__("Manage Dynamic Sources"),
+				() => frappe.set_route("List", "Email Group Source", { email_group: frm.doc.name }),
+				__("Action"),
+			);
 
 			if (frm.doc.import_doctype) {
 				frm.add_custom_button(

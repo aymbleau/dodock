@@ -960,18 +960,29 @@ def auto_update_email_groups():
 	# @dokos: one group with a broken import source must not stop the others from updating
 	savepoint = "auto_update_email_group"  # @dokos
 	for email_group in email_groups:
-		frappe.db.savepoint(savepoint)  # @dokos
+		doc = frappe.get_doc("Email Group", email_group)  # @dokos
+		if doc.import_doctype:  # @dokos
+			frappe.db.savepoint(savepoint)  # @dokos
+			try:  # @dokos
+				doc.import_data()  # @dokos
+			except Exception:  # @dokos
+				frappe.db.rollback(save_point=savepoint)  # @dokos
+				frappe.log_error(  # @dokos
+					title=_("Email Group {0}: automatic update failed").format(email_group),  # @dokos
+					reference_doctype="Email Group",  # @dokos
+					reference_name=email_group,  # @dokos
+				)  # @dokos
 		try:  # @dokos
-			doc = frappe.get_doc("Email Group", email_group)  # @dokos
-			doc.import_data()  # @dokos
-			doc.update_total_subscribers()  # @dokos
+			from frappe.email.doctype.email_group_source.email_group_source import synchronize_sources  # @dokos
+
+			synchronize_sources(email_group)  # @dokos
 		except Exception:  # @dokos
-			frappe.db.rollback(save_point=savepoint)  # @dokos
 			frappe.log_error(  # @dokos
-				title=_("Email Group {0}: automatic update failed").format(email_group),  # @dokos
+				title=_("Email Group {0}: dynamic source update failed").format(email_group),  # @dokos
 				reference_doctype="Email Group",  # @dokos
 				reference_name=email_group,  # @dokos
 			)  # @dokos
+		doc.update_total_subscribers()  # @dokos
 
 
 @frappe.whitelist()

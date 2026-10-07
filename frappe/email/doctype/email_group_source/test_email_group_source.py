@@ -76,3 +76,85 @@ class TestEmailGroupSource(IntegrationTestCase):
 			)
 			frappe.delete_doc("Email Group Source", contact_source.name)
 			self.assertFalse(frappe.db.exists("Email Group Source", contact_source.name))
+
+	# @dokos
+	def test_preview_aggregates_sources_exclusions_and_manual_members_without_writing(self):
+		from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition
+		from frappe.email.doctype.email_group_source.email_group_source import preview_sources
+
+		source_group = make_email_group(f"_Test Preview Source {frappe.generate_hash(length=8)}")
+		hash_value = frappe.generate_hash(length=8)
+		shared_email = f"shared.{hash_value}@example.com"
+		excluded_email = f"excluded.{hash_value}@example.com"
+		new_email = f"new.{hash_value}@example.com"
+		manual_email = f"manual.{hash_value}@example.com"
+		add_members(source_group.name, [shared_email, excluded_email, new_email])
+		add_members(self.email_group.name, [shared_email, excluded_email, manual_email])
+		create_opposition(excluded_email, scope="List", email_group=self.email_group.name)
+
+		for email in (shared_email, excluded_email, new_email):
+			frappe.get_doc(
+				{
+					"doctype": "Contact",
+					"first_name": f"Preview {frappe.generate_hash(length=5)}",
+					"last_name": "Contact",
+					"email_id": email,
+				}
+			).insert(ignore_permissions=True)
+
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"preview.manager.{hash_value}@example.com",
+				"first_name": "Preview Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+		member_count = frappe.db.count("Email Group Member", {"email_group": self.email_group.name})
+
+		with self.set_user(manager.name):
+			self.make_source(
+				source_doctype="Email Group Member",
+				contact_discovery="None",
+				selection_mode="Direct Email",
+				generic_email_field="email",
+				filters=frappe.as_json([["email_group", "=", source_group.name]]),
+				responsible_user=manager.name,
+			).insert()
+			self.make_source(
+				source_doctype="Contact",
+				contact_discovery="Contact",
+				selection_mode="Primary Contact",
+				generic_email_field=None,
+				filters=frappe.as_json([["email_id", "in", [shared_email, excluded_email, new_email]]]),
+				responsible_user=manager.name,
+			).insert()
+			first_page = preview_sources(self.email_group.name, start=0, page_length=2)
+			second_page = preview_sources(self.email_group.name, start=2, page_length=2)
+
+		self.assertEqual(first_page["total"], 4)
+		self.assertTrue(first_page["has_more"])
+		self.assertEqual(len(second_page["rows"]), 2)
+		rows = {row["canonical_email"]: row for row in first_page["rows"] + second_page["rows"]}
+		self.assertEqual(rows[shared_email]["status"], "active")
+		self.assertEqual(len(rows[shared_email]["sources"]), 2)
+		self.assertEqual(rows[excluded_email]["status"], "excluded")
+		self.assertEqual(rows[new_email]["status"], "new")
+		self.assertEqual(rows[manual_email]["status"], "manual_retained")
+		self.assertEqual(first_page["counts"]["manual_retained"], 1)
+		self.assertEqual(
+			frappe.db.count("Email Group Member", {"email_group": self.email_group.name}),
+			member_count,
+		)
+
+	# @dokos
+	def test_preview_returns_empty_result_when_no_sources_are_enabled(self):
+		from frappe.email.doctype.email_group_source.email_group_source import preview_sources
+
+		result = preview_sources(self.email_group.name)
+
+		self.assertEqual(result["sources"], [])
+		self.assertEqual(result["rows"], [])
+		self.assertEqual(result["total"], 0)

@@ -44,7 +44,14 @@ frappe.ui.form.on("Email Group", {
 			// @dokos
 			frm.add_custom_button(
 				__("Manage Dynamic Sources"),
-				() => frappe.set_route("List", "Email Group Source", { email_group: frm.doc.name }),
+				() =>
+					frappe.set_route("List", "Email Group Source", { email_group: frm.doc.name }),
+				__("Action"),
+			);
+			// @dokos
+			frm.add_custom_button(
+				__("Preview Dynamic Sources"),
+				() => open_dynamic_sources_preview(frm),
 				__("Action"),
 			);
 
@@ -689,6 +696,128 @@ async function open_copy_addresses_dialog(frm) {
 }
 
 // @dokos
+function open_dynamic_sources_preview(frm) {
+	const escape = (value) => frappe.utils.escape_html(String(value || ""));
+	const status_labels = {
+		new: __("New recipient"),
+		active: __("Active member"),
+		excluded: __("Excluded"),
+		manual_retained: __("Manual addition retained"),
+	};
+	const reason_labels = {
+		all_email_groups: __("Opted out of all mailing lists"),
+		contact_unsubscribed: __("Contact has unsubscribed"),
+		email_group: __("Unsubscribed from this mailing list"),
+		email_group_type: __("Excluded from this mailing list type"),
+		global_email_unsubscribe: __("Global email unsubscribe"),
+		inactive_membership: __("Inactive membership"),
+		legacy_unsubscribe: __("Unsubscribed"),
+	};
+	const dialog = new frappe.ui.Dialog({
+		title: __("Dynamic Sources Preview"),
+		fields: [
+			{ fieldname: "summary", fieldtype: "HTML" },
+			{ fieldname: "rows", fieldtype: "HTML" },
+		],
+		primary_action_label: __("Close"),
+		primary_action: () => dialog.hide(),
+	});
+	const rows_wrapper = dialog.fields_dict.rows.$wrapper;
+	let request_id = 0;
+
+	async function load_page(start) {
+		const current_request = ++request_id;
+		rows_wrapper.html(`<div class="text-muted p-3 text-center">${__("Loading…")}</div>`);
+		try {
+			const result = await frappe.xcall(
+				"frappe.email.doctype.email_group_source.email_group_source.preview_sources",
+				{ email_group: frm.doc.name, start, page_length: 50 },
+			);
+			if (current_request !== request_id) return;
+			const counts = result.counts;
+			const source_labels = new Map(
+				(result.sources || []).map((source, index) => [
+					source.name,
+					__("Source {0}: {1}", [index + 1, __(source.source_doctype)]),
+				]),
+			);
+			const source_rows = (result.sources || [])
+				.map(
+					(source) =>
+						`<li><strong>${escape(source_labels.get(source.name))}</strong> · ${source.records} ${__("records")}<div class="text-muted small">${escape(source.filters)}</div></li>`,
+				)
+				.join("");
+			dialog.fields_dict.summary.$wrapper.html(`
+				<div class="mb-3">
+					<div class="font-weight-bold">${__("Configured sources")}: ${result.sources.length}</div>
+					<ul class="text-muted small mb-2">${source_rows || `<li>${__("No enabled sources")}</li>`}</ul>
+					<div class="d-flex flex-wrap">
+						<span class="mr-3">${__("New recipients")}: <strong>${counts.new}</strong></span>
+						<span class="mr-3">${__("Active members")}: <strong>${counts.active}</strong></span>
+						<span class="mr-3">${__("Excluded")}: <strong>${counts.excluded}</strong></span>
+						<span>${__("Manual additions retained")}: <strong>${counts.manual_retained}</strong></span>
+					</div>
+					<div class="text-muted small">${__("No Contact")}: ${counts.no_contact} · ${__("No email")}: ${counts.no_email} · ${__("Errors")}: ${counts.errors}</div>
+				</div>
+			`);
+			const rows = (result.rows || [])
+				.map((row) => {
+					const source_names = row.sources
+						.map((source) => source_labels.get(source.name) || __("Manual addition"))
+						.join(", ");
+					const retained = row.manual_retained
+						? ` · ${__("Manual addition retained")}`
+						: "";
+					const reason = (row.reason || "")
+						.split(", ")
+						.map((item) => reason_labels[item] || item)
+						.join(", ");
+					return `<tr>
+						<td>${escape(row.email)}</td>
+						<td>${escape(status_labels[row.status] || row.status)}${retained}</td>
+						<td>${escape(source_names)}</td>
+						<td>${escape(reason)}</td>
+					</tr>`;
+				})
+				.join("");
+			const page = Math.floor(result.start / result.page_length) + 1;
+			const page_count = Math.max(1, Math.ceil(result.total / result.page_length));
+			rows_wrapper.html(`
+				${
+					result.total
+						? `
+					<div class="table-responsive">
+						<table class="table table-bordered">
+							<thead><tr><th>${__("Email")}</th><th>${__("Status")}</th><th>${__("Source")}</th><th>${__("Reason")}</th></tr></thead>
+							<tbody>${rows}</tbody>
+						</table>
+					</div>
+					<div class="d-flex justify-content-between align-items-center">
+						<button type="button" class="es-button" data-source-preview-page="${Math.max(0, result.start - result.page_length)}" ${result.start === 0 ? "disabled" : ""}>${__("Previous")}</button>
+						<span class="text-muted small">${__("Page {0} of {1}", [page, page_count])} · ${result.total}</span>
+						<button type="button" class="es-button" data-source-preview-page="${result.start + result.page_length}" ${result.has_more ? "" : "disabled"}>${__("Next")}</button>
+					</div>
+				`
+						: `<div class="text-muted p-3 text-center">${__("No recipients found in the configured sources.")}</div>`
+				}
+			`);
+		} catch (error) {
+			if (current_request !== request_id) return;
+			rows_wrapper.html(
+				`<div class="text-danger p-3" role="alert">${escape(error.message || __("Unable to preview the configured sources."))}</div>`,
+			);
+		}
+	}
+
+	rows_wrapper.on("click", "[data-source-preview-page]", function () {
+		if (this.disabled) return;
+		load_page(Number(this.dataset.sourcePreviewPage));
+	});
+	dialog.show();
+	load_page(0);
+}
+
+// @dokos
 async function write_to_list(frm) {
 	await frappe.require("email_group_copy_addresses.bundle.js");
 	return frappe.email_group_copy_addresses.write_to_list(frm);
@@ -758,7 +887,11 @@ function open_csv_import_dialog(frm) {
 					const page = previewTaskId
 						? await frappe.xcall(
 								"frappe.email.doctype.email_group.email_group.get_csv_import_report",
-								{ task_id: previewTaskId, start: previewRowsLoaded, page_length: 50 },
+								{
+									task_id: previewTaskId,
+									start: previewRowsLoaded,
+									page_length: 50,
+								},
 							)
 						: await frappe.xcall(
 								"frappe.email.doctype.email_group.email_group.preview_csv_import",
@@ -774,14 +907,18 @@ function open_csv_import_dialog(frm) {
 					body.append(
 						page.rows
 							.map((row) => {
-								const reason = row.reason ? `<small>${escape(row.reason)}</small>` : "";
+								const reason = row.reason
+									? `<small>${escape(row.reason)}</small>`
+									: "";
 								const label = escape(statusLabels[row.status] || row.status);
 								return `<tr><td>${row.row}</td><td>${escape(row.email)}</td><td>${label}${reason}</td></tr>`;
 							})
 							.join(""),
 					);
 					previewRowsLoaded += page.rows.length;
-					button.prop("hidden", previewRowsLoaded >= page.total_rows).prop("disabled", false);
+					button
+						.prop("hidden", previewRowsLoaded >= page.total_rows)
+						.prop("disabled", false);
 					dialog.fields_dict.csv_preview.$wrapper
 						.find("[data-csv-preview-count]")
 						.text(__("Showing {0} of {1} rows", [previewRowsLoaded, page.total_rows]));
@@ -940,7 +1077,9 @@ function open_csv_import_dialog(frm) {
 				previewed = true;
 				dialog.set_primary_action(
 					result.total_rows >= result.background_threshold
-						? __("Import {0} eligible addresses in background", [result.counts.admissible])
+						? __("Import {0} eligible addresses in background", [
+								result.counts.admissible,
+							])
 						: __("Add {0} eligible addresses", [result.counts.admissible]),
 					dialog.primary_action,
 				);

@@ -267,6 +267,17 @@ Email Account (per-folder IMAP sync, outgoing account lookup)
   resolving — pure mode B, so the guard asserts the *raised* message and pins it against the
   catalog entry. Re-tagged inline with a `# @dokos:` why-comment.
 
+Desk form meta
+- get_code_files_via_hooks(hook, name, country=None) keeps its `country` argument: the   -> HERE (TestDokosRegionalJsHookCountry)
+  fork-only doctype_regional_js hook ({doctype: {country: [paths]}}) loads per-country
+  form scripts through FormMeta.add_code_via_hook. The conditional-workflow port #42689
+  reverted the signature to upstream's (hook, name) while the body still read `country`
+  (Mode A, F821) -> TypeError on every form load of a site with a country set.
+
+Workflow
+- The workflow Help dialog title is translated (`__("Workflow: ")`). The                 -> inline // @dokos in
+  conditional-workflow port #42689 rewrote the line with upstream's bare string (Mode B).   public/js/frappe/form/workflow.js
+
 Formatters
 - format_value() coerces Text/Small Text/Long Text values to str before formatting   -> HERE (TestDokosFormatValueResilience)
   (origin ccffcea380). The marker has been dropped by two successive upstream ports:
@@ -1785,7 +1796,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosLinklessSidebarItemIsDenied,
                           TestDokosDesktopPageDefaultsToApps,
                           TestDokosDraftNameClientRename, TestDokosDashboardClearsSidebarBase,
-                          TestDokosDocumentGetTags
+                          TestDokosDocumentGetTags, TestDokosRegionalJsHookCountry
   build_manifests.py   -> TestDokosPackageJson, TestDokosPyprojectToml, TestDokosPatchesTxt,
                           TestDokosTaggedSchedulerEvents, TestRtlControlDirectives,
                           TestDokosThemeGeneratorSilentLogger, TestDokosUiPackageJson
@@ -1946,6 +1957,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosLinklessSidebarItemIsDenied,
 	TestDokosOnboardingEmitsNoTelemetry,
 	TestDokosOutOfRangeIntSerialization,
+	TestDokosRegionalJsHookCountry,
 	TestDokosSafeExecNamespace,
 	TestDokosSafeExecRecursionFlag,
 	TestDokosSidebarEntryVisibility,
@@ -2154,6 +2166,7 @@ __all__ = [
 	"TestDokosPrintCertificationHook",
 	"TestDokosPyprojectToml",
 	"TestDokosRQJobWorkerPoolStaysSkipped",
+	"TestDokosRegionalJsHookCountry",
 	"TestDokosReportDomainFilter",
 	"TestDokosResolverGenericEmailField",
 	"TestDokosRevokeApiKeys",

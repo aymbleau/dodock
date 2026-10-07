@@ -280,7 +280,8 @@ def get_workflow_state_docs(states: set[str]) -> list["Document"]:
 	return [frappe.get_doc({"doctype": "Workflow State", **row}) for row in rows]
 
 
-def get_code_files_via_hooks(hook, name):
+def get_code_files_via_hooks(hook, name, country=None):  # @dokos
+	# @dokos: `country` selects the per-country entry of the doctype_regional_js hook (add_code_via_hook).
 	code_files = []
 	for app_name in frappe.get_active_apps():
 		code_hook = frappe.get_hooks(hook, default={}, app_name=app_name)

@@ -24,7 +24,8 @@ frappe.ui.form.States = class FormStates {
 			function () {
 				var state = me.get_state();
 				var d = new frappe.ui.Dialog({
-					title: "Workflow: " + frappe.workflow.get_workflow(me.frm.doc).name,
+					// @dokos: the dialog title is translated
+					title: __("Workflow: ") + frappe.workflow.get_workflow(me.frm.doc).name,
 				});
 
 				frappe.workflow.get_transitions(me.frm.doc).then((transitions) => {

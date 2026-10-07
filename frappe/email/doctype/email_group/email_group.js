@@ -44,7 +44,14 @@ frappe.ui.form.on("Email Group", {
 			// @dokos
 			frm.add_custom_button(
 				__("Manage Dynamic Sources"),
-				() => frappe.set_route("List", "Email Group Source", { email_group: frm.doc.name }),
+				() =>
+					frappe.set_route("List", "Email Group Source", { email_group: frm.doc.name }),
+				__("Action"),
+			);
+			// @dokos
+			frm.add_custom_button(
+				__("Preview Dynamic Sources"),
+				() => open_dynamic_sources_preview(frm),
 				__("Action"),
 			);
 
@@ -754,16 +761,25 @@ function open_csv_import_dialog(frm) {
 			.on("click", "[data-load-csv-preview]", async (event) => {
 				const button = $(event.currentTarget).prop("disabled", true);
 				try {
-					const page = await frappe.xcall(
-						"frappe.email.doctype.email_group.email_group.preview_csv_import",
-						{
-							email_group: frm.doc.name,
-							csv_content: csvContent,
-							email_column: previewResult?.email_column ?? null,
-							start: previewRowsLoaded,
-							page_length: 50,
-						},
-					);
+					const page = previewTaskId
+						? await frappe.xcall(
+								"frappe.email.doctype.email_group.email_group.get_csv_import_report",
+								{
+									task_id: previewTaskId,
+									start: previewRowsLoaded,
+									page_length: 50,
+								},
+							)
+						: await frappe.xcall(
+								"frappe.email.doctype.email_group.email_group.preview_csv_import",
+								{
+									email_group: frm.doc.name,
+									csv_content: csvContent,
+									email_column: dialog.get_value("email_column") || null,
+									start: previewRowsLoaded,
+									page_length: 50,
+								},
+							);
 					const body = dialog.fields_dict.csv_preview.$wrapper.find("tbody");
 					body.append(
 						page.rows
@@ -894,7 +910,11 @@ function open_csv_import_dialog(frm) {
 				previewResult = result;
 				previewed = true;
 				dialog.set_primary_action(
-					__("Add {0} eligible addresses", [result.counts.admissible]),
+					result.total_rows >= result.background_threshold
+						? __("Import {0} eligible addresses in background", [
+								result.counts.admissible,
+							])
+						: __("Add {0} eligible addresses", [result.counts.admissible]),
 					dialog.primary_action,
 				);
 				primaryButton.prop("disabled", !result.counts.admissible);

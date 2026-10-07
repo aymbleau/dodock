@@ -3,6 +3,9 @@
 
 import json
 
+# @dokos
+from collections import Counter
+
 import frappe
 from frappe import _
 from frappe.model.document import Document
@@ -121,3 +124,199 @@ class EmailGroupSource(Document):
 		field = frappe.get_meta(self.source_doctype).get_field(fieldname)
 		if not field or field.fieldtype not in EMAIL_FIELD_TYPES or field.options != "Email":
 			frappe.throw(_("{0} must be an Email field of {1}.").format(fieldname, self.source_doctype))
+
+
+# @dokos
+@frappe.whitelist()
+def preview_sources(email_group: str, start: int = 0, page_length: int = 50) -> dict:
+	from frappe.email.doctype.email_group.email_group_service import get_eligibility, get_writable_group
+	from frappe.email.doctype.email_group.email_group_resolver import RESOLVER_STATUSES, resolve_candidates
+	from frappe.utils import cint
+
+	group = get_writable_group(email_group)
+	start = max(cint(start), 0)
+	page_length = min(max(cint(page_length) or 50, 1), 100)
+	source_docs = frappe.get_list(
+		"Email Group Source",
+		filters={"email_group": group.name, "enabled": 1},
+		fields=["name"],
+		order_by="source_doctype asc, name asc",
+		limit=0,
+	)
+	aggregated = {}
+	source_summaries = []
+	resolution_counts = Counter()
+	page_size = 250
+
+	for source_row in source_docs:
+		source = frappe.get_doc("Email Group Source", source_row.name)
+		frappe.has_permission(source.source_doctype, "read", throw=True)
+		filters = frappe.parse_json(source.filters or "[]")
+		source_counts = Counter()
+		record_count = 0
+		doctype_start = 0
+		references = []
+
+		while True:
+			documents = frappe.get_list(
+				source.source_doctype,
+				filters=filters,
+				fields=["name"],
+				order_by="name asc",
+				limit_start=doctype_start,
+				limit=page_size,
+			)
+			if not documents:
+				break
+
+			record_count += len(documents)
+			references.extend(
+				{"reference_doctype": source.source_doctype, "reference_name": document.name}
+				for document in documents
+			)
+			doctype_start += len(documents)
+			if len(documents) < page_size:
+				break
+
+		if references:
+			resolved = resolve_candidates(
+				references,
+				email_group=group.name,
+				selection_mode=source.selection_mode,
+				contact_discovery=source.contact_discovery,
+				contact_fields=[row.fieldname for row in source.contact_fields],
+				generic_email_field=source.generic_email_field,
+				allow_generic_fallback=bool(
+					source.generic_email_field and source.selection_mode != "Direct Email"
+				),
+			)
+			source_counts.update(resolved["counts"])
+			resolution_counts.update(resolved["counts"])
+			for candidate in resolved["results"]:
+				canonical_email = candidate.get("canonical_email")
+				if not canonical_email:
+					continue
+				entry = aggregated.setdefault(
+					canonical_email,
+					{
+						"email": candidate["email"],
+						"canonical_email": canonical_email,
+						"statuses": [],
+						"reasons": [],
+						"members": [],
+						"sources": [],
+					},
+				)
+				entry["statuses"].append(candidate["status"])
+				if candidate.get("reason") and candidate["reason"] not in entry["reasons"]:
+					entry["reasons"].append(candidate["reason"])
+				if (
+					candidate["status"] == "duplicate"
+					and candidate.get("member")
+					and candidate["member"] not in entry["members"]
+				):
+					entry["members"].append(candidate["member"])
+				source_info = {"name": source.name, "source_doctype": source.source_doctype}
+				if source_info not in entry["sources"]:
+					entry["sources"].append(source_info)
+
+		source_summaries.append(
+			{
+				"name": source.name,
+				"source_doctype": source.source_doctype,
+				"filters": frappe.as_json(filters),
+				"records": record_count,
+				"counts": {key: source_counts.get(key, 0) for key in RESOLVER_STATUSES},
+			}
+		)
+
+	rows = []
+	for entry in aggregated.values():
+		if entry["members"]:
+			status = "active"
+		elif "admissible" in entry["statuses"]:
+			status = "new"
+		else:
+			status = "excluded"
+		rows.append(
+			{
+				"email": entry["email"],
+				"canonical_email": entry["canonical_email"],
+				"status": status,
+				"reason": ", ".join(entry["reasons"]) if status == "excluded" else "",
+				"sources": entry["sources"],
+				"manual_retained": bool(entry.get("manual_retained")),
+			}
+		)
+
+	members = frappe.get_list(
+		"Email Group Member",
+		filters={"email_group": group.name, "membership_status": "Active"},
+		fields=["name", "email", "canonical_email"],
+		limit=0,
+	)
+	member_names = [member.name for member in members]
+	manual_sources = frappe.get_all(
+		"Email Group Member Source",
+		filters={
+			"parenttype": "Email Group Member",
+			"parent": ["in", member_names],
+			"origin_type": ["in", ["Manual", "Generic"]],
+			"active": 1,
+		},
+		fields=["parent", "origin_type"],
+		limit=0,
+	) if member_names else []
+	manual_origins = {}
+	for source in manual_sources:
+		manual_origins.setdefault(source.parent, set()).add(source.origin_type)
+	known_emails = set(aggregated)
+	for member in members:
+		if member.name not in manual_origins:
+			continue
+		canonical_email = member.canonical_email or member.email.casefold()
+		if canonical_email in known_emails:
+			entry = aggregated[canonical_email]
+			entry["manual_retained"] = True
+			for origin in sorted(manual_origins[member.name]):
+				source_info = {"name": origin, "source_doctype": "Manual"}
+				if source_info not in entry["sources"]:
+					entry["sources"].append(source_info)
+			continue
+		eligibility = get_eligibility(group.name, member.email)
+		rows.append(
+			{
+				"email": member.email,
+				"canonical_email": canonical_email,
+				"status": "manual_retained" if eligibility["eligible"] else "excluded",
+				"reason": eligibility["reason"] or "",
+				"manual_retained": True,
+				"sources": [
+					{"name": origin, "source_doctype": "Manual"}
+					for origin in sorted(manual_origins[member.name])
+				],
+			}
+		)
+
+	rows.sort(key=lambda row: row["canonical_email"])
+	counts = Counter(row["status"] for row in rows)
+	return {
+		"sources": source_summaries,
+		"rows": rows[start : start + page_length],
+		"start": start,
+		"page_length": page_length,
+		"total": len(rows),
+		"has_more": start + page_length < len(rows),
+		"counts": {
+			"new": counts.get("new", 0),
+			"active": counts.get("active", 0),
+			"excluded": counts.get("excluded", 0),
+			"manual_retained": sum(
+				row.get("manual_retained", False) or row["status"] == "manual_retained"
+				for row in rows
+			),
+			"no_contact": resolution_counts.get("no_contact", 0),
+			"no_email": resolution_counts.get("no_email", 0),
+			"errors": resolution_counts.get("error", 0),
+		},
+	}

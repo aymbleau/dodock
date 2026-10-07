@@ -122,7 +122,10 @@ def get_events(
 	filters = json.loads(filters) if filters else []
 
 	if not fields:
-		fields = [field_map.start, field_map.end, field_map.title, "name"]
+		fields = [field_map.start, field_map.end, field_map.title]
+
+	# @dokos: callers that request preview fields still need the event name
+	fields.append("name")
 
 	for f in field_map.values():
 		if f in frappe.model.default_fields or doc_meta.has_field(f):

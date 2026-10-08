@@ -284,7 +284,16 @@ def insert_source_if_missing(member_name, values):
 			"parentfield": "sources",
 			**values,
 		}
-	).insert(ignore_permissions=True)
+	).db_insert()
+	if values.get("contact") or values.get("user"):
+		frappe.db.sql(
+			"""
+			update `tabEmail Group Member Source`
+			set contact = %s, user = %s
+			where parent = %s and origin_key = %s
+			""",
+			(values.get("contact"), values.get("user"), member_name, origin_key),
+		)
 
 
 # @dokos

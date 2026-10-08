@@ -4252,15 +4252,21 @@ class TestDokosContactEmailGroupBinding(FrappeTestCase):
 
 		group = make_email_group("Guarded Legacy Member")
 		email = "guarded.legacy@example.com"
-		# what the legacy migration / an import leaves behind: an active member with no Manual source
-		frappe.get_doc(
+		# what the legacy migration / an import leaves behind: an active member with no Manual source.
+		# A new Legacy origin is refused on validate, so flip an existing one like the migration does.
+		member = frappe.get_doc(
 			{
 				"doctype": "Email Group Member",
 				"email_group": group.name,
 				"email": email,
-				"sources": [{"origin_type": "Legacy", "active": 1}],
+				"sources": [{"origin_type": "Manual", "active": 1}],
 			}
 		).insert(ignore_permissions=True)
+		frappe.db.set_value(
+			"Email Group Member Source",
+			member.sources[0].name,
+			{"origin_type": "Legacy", "origin_key": "legacy|||"},
+		)
 
 		frappe.clear_messages()
 		with patch.object(email_group_module, "send_welcome_email") as send_welcome_email:

@@ -580,6 +580,31 @@ def make_resolver_result(results: list[dict[str, Any]]) -> dict[str, Any]:
 
 # @dokos
 @frappe.whitelist()
+def get_add_from_sources(email_group: str) -> list[dict[str, Any]]:
+	from frappe.email.doctype.email_group.email_group_service import get_writable_group
+
+	get_writable_group(email_group)
+	sources = frappe.get_hooks("email_group_add_from_sources") or []
+	return [
+		{
+			"key": source.get("key"),
+			"label": source["label"],
+			"doctype": source["doctype"],
+			"reference_doctype": source.get("reference_doctype"),
+			"method": source["method"],
+			"include_children": bool(source.get("include_children", False)),
+		}
+		for source in sources
+		if isinstance(source, dict)
+		and source.get("label")
+		and source.get("doctype")
+		and source.get("method")
+		and frappe.db.exists("DocType", source["doctype"])
+	]
+
+
+# @dokos
+@frappe.whitelist()
 def preview_candidates(
 	references: list[dict[str, Any]] | str,
 	email_group: str,

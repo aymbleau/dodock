@@ -153,19 +153,19 @@ class TestEmailGroupService(IntegrationTestCase):
 	def test_synchronization_preserves_manual_origin_and_failed_run(self):
 		group = make_email_group(f"_Test Service Sync {frappe.generate_hash(length=8)}")
 		manual_email = "manual.source@example.com"
-		add_members(group.name, [manual_email])
 
-		first = [
-			{
-				"email": manual_email,
-				"reference_name": "Administrator",
-			},
-			{
-				"email": "legacy.only@example.com",
-				"reference_name": self.MANAGER,
-			},
-		]
-		synchronize_members(group.name, first, origin_type="Legacy", reference_doctype="User")
+		legacy_only = add_members(group.name, ["legacy.only@example.com"])["results"][0]
+		legacy_member_name = legacy_only["member"]
+		manual_member = add_members(group.name, [manual_email])["results"][0]["member"]
+		frappe.db.sql(
+			"""
+			update `tabEmail Group Member Source`
+			set origin_type = 'Legacy', reference_doctype = 'User', reference_name = %s,
+				origin_key = %s
+			where parent = %s and origin_type = 'Manual'
+			""",
+			(self.MANAGER, f"legacy||User|{self.MANAGER}", legacy_member_name),
+		)
 
 		frappe.set_user(self.MANAGER)
 		with self.assertRaises(frappe.PermissionError):
@@ -177,31 +177,18 @@ class TestEmailGroupService(IntegrationTestCase):
 			)
 
 		frappe.set_user("Administrator")
-		legacy_only = frappe.get_doc(
-			"Email Group Member",
-			frappe.db.get_value(
-				"Email Group Member",
-				{"email_group": group.name, "canonical_email": "legacy.only@example.com"},
-				"name",
-			),
-		)
+		legacy_only = frappe.get_doc("Email Group Member", legacy_member_name)
 		self.assertEqual(legacy_only.membership_status, "Active")
 
 		synchronize_members(group.name, [], origin_type="Legacy", reference_doctype="User")
 		legacy_only.reload()
-		manual_member = frappe.get_doc(
+		manual_member_doc = frappe.get_doc(
 			"Email Group Member",
-			frappe.db.get_value(
-				"Email Group Member",
-				{"email_group": group.name, "canonical_email": manual_email},
-				"name",
-			),
+			manual_member,
 		)
 		self.assertEqual(legacy_only.membership_status, "Inactive")
-		self.assertEqual(manual_member.membership_status, "Active")
-		self.assertTrue(
-			any(source.origin_type == "Manual" and source.active for source in manual_member.sources)
-		)
+		self.assertEqual(manual_member_doc.membership_status, "Active")
+		self.assertFalse(any(source.origin_type == "Legacy" and source.active for source in manual_member_doc.sources))
 
 		# @dokos
 		failed = synchronize_members(

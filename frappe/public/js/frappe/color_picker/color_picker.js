@@ -13,15 +13,7 @@ class Picker {
 	refresh() {
 		this.set_selector_position(true);
 		this.update_color_map();
-		this.highlight_selected_swatch();
-	}
-
-	set_swatches(swatches) {
-		this.swatches = swatches;
-		if (this.swatches_wrapper) {
-			this.swatches_wrapper.innerHTML = "";
-			this.setup_swatches();
-		}
+		this.mark_active_swatch();
 	}
 
 	setup_picker() {

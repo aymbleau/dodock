@@ -1307,6 +1307,42 @@ def add_subscribers(name: str | int, email_list: str | list[str] | tuple[str, ..
 	return frappe.get_doc("Email Group", name).update_total_subscribers()
 
 
+# @dokos
+@frappe.whitelist()
+def remove_email_group_members(email_group: str, member_names: list[str] | str) -> dict:
+	group = frappe.get_doc("Email Group", email_group)
+	group.check_permission("write")
+	if isinstance(member_names, str):
+		member_names = frappe.parse_json(member_names)
+	if not isinstance(member_names, list) or not member_names:
+		frappe.throw(_("Select at least one mailing list member."))
+	member_names = list(dict.fromkeys(member_names))
+	if not all(isinstance(name, str) and name for name in member_names):
+		frappe.throw(_("Invalid mailing list member selection."))
+	members = frappe.get_all(
+		"Email Group Member",
+		filters={"name": ["in", member_names], "email_group": group.name},
+		fields=["name", "email"],
+		limit=0,
+	)
+	if len(members) != len(member_names):
+		frappe.throw(
+			_("One or more selected members do not belong to this mailing list."),
+			frappe.PermissionError,
+		)
+	from frappe.email.doctype.email_group.email_group_service import create_opposition
+
+	for member in members:
+		create_opposition(
+			member.email,
+			scope="List",
+			email_group=group.name,
+			source="Manual",
+			reason=_("Removed by a mailing list manager."),
+		)
+	return {"removed": len(members)}
+
+
 def send_welcome_email(welcome_email, email, email_group):
 	"""Send welcome email for the subscribers of a given email group."""
 	if not welcome_email:
@@ -1570,7 +1606,16 @@ def get_email_group_sync_status(email_group: str) -> dict:
 	rows = frappe.get_all(
 		"Email Group Sync Log",
 		filters={"email_group": email_group},
-		fields=["name", "status", "started_at", "ended_at", "entries", "exits", "exclusions", "errors"],
+		fields=[
+			"name",
+			"status",
+			"started_at",
+			"ended_at",
+			"entries",
+			"exits",
+			"exclusions",
+			"errors",
+		],
 		order_by="creation desc",
 		limit=1,
 	)

@@ -1149,6 +1149,77 @@ class TestEmailGroup(IntegrationTestCase):
 			frappe.set_user("Administrator")
 
 	# @dokos
+	def test_remove_member_creates_list_opposition_and_blocks_readdition(self):
+		from frappe.email.doctype.email_group.email_group import (
+			get_dashboard_data,
+			remove_email_group_members,
+		)
+		from frappe.email.doctype.email_group.email_group_service import add_members, synchronize_members
+
+		email_group = make_email_group(f"Remove Members {frappe.generate_hash(length=8)}")
+		email = f"removed.{frappe.generate_hash(length=8)}@example.com"
+		member = add_members(email_group.name, [email])["results"][0]["member"]
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"remove.manager.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "Remove Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+
+		with self.set_user(manager.name):
+			result = remove_email_group_members(email_group.name, [member])
+			data = get_dashboard_data(email_group.name)
+			added = add_members(email_group.name, [email])
+			synchronized = synchronize_members(
+				email_group.name,
+				[{"email": email}],
+				origin_type="Dynamic",
+			)
+
+		self.assertEqual(result, {"removed": 1})
+		self.assertEqual(data["counts"]["active"], 0)
+		self.assertEqual(data["counts"]["unsubscribed"], 1)
+		self.assertEqual(added["counts"]["excluded"], 1)
+		self.assertEqual(synchronized["counts"]["excluded"], 1)
+		self.assertTrue(
+			frappe.db.exists(
+				"Email Group Unsubscribe",
+				{"email": email, "scope": "List", "email_group": email_group.name, "status": "Active"},
+			)
+		)
+
+	# @dokos
+	def test_remove_email_group_members_checks_list_write_and_membership(self):
+		from frappe.email.doctype.email_group.email_group import remove_email_group_members
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		target_group = make_email_group(f"Remove Target {frappe.generate_hash(length=8)}")
+		other_group = make_email_group(f"Remove Other {frappe.generate_hash(length=8)}")
+		other_member = add_members(
+			other_group.name,
+			[f"other.{frappe.generate_hash(length=8)}@example.com"],
+		)["results"][0]["member"]
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"remove.permission.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "Remove Permission",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+
+		with self.set_user("Guest"), self.assertRaises(frappe.PermissionError):
+			remove_email_group_members(target_group.name, [other_member])
+		with self.set_user(manager.name), self.assertRaises(frappe.PermissionError):
+			remove_email_group_members(target_group.name, [other_member])
+
+	# @dokos
 	def test_add_from_sources_require_group_write_permission(self):
 		from frappe.email.doctype.email_group.email_group_resolver import get_add_from_sources
 

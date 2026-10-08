@@ -504,6 +504,7 @@ def synchronize_source(source) -> dict:
 		"source": source.name,
 		"status": "Succeeded",
 		"counts": result_counts,
+		"resolution_counts": dict(counts),
 		"summary": _(
 			"{0} records, {1} addresses resolved, {2} added, {3} unchanged, {4} origins removed, {5} excluded, {6} without email, {7} without Contact, {8} errors"
 		).format(

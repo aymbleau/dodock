@@ -23,6 +23,20 @@ class TestEmailGroupSource(IntegrationTestCase):
 		data.update(overrides)
 		return frappe.get_doc(data)
 
+	# @dokos
+	def run_sync(self, email_group):
+		from frappe.email.doctype.email_group.email_group import process_email_group_sync_task
+
+		log = frappe.get_doc(
+			{
+				"doctype": "Email Group Sync Log",
+				"email_group": email_group.name,
+				"trigger": "Scheduled",
+				"status": "Queued",
+			}
+		).insert()
+		return process_email_group_sync_task(email_group.name, log.name)
+
 	def test_direct_email_source_accepts_user_email(self):
 		self.make_source().insert()
 
@@ -161,8 +175,6 @@ class TestEmailGroupSource(IntegrationTestCase):
 
 	# @dokos
 	def test_daily_update_synchronizes_dynamic_sources_and_records_status(self):
-		from frappe.email.doctype.email_group.email_group import auto_update_email_groups
-
 		hash_value = frappe.generate_hash(length=8)
 		email = f"daily.source.{hash_value}@example.com"
 		user = frappe.get_doc(
@@ -193,7 +205,7 @@ class TestEmailGroupSource(IntegrationTestCase):
 				filters=frappe.as_json([["name", "=", user.name]]),
 			).insert()
 
-		auto_update_email_groups()
+		self.run_sync(self.email_group)
 
 		source.reload()
 		self.assertEqual(source.last_sync_status, "Succeeded")
@@ -221,7 +233,7 @@ class TestEmailGroupSource(IntegrationTestCase):
 
 		source.filters = frappe.as_json([["name", "=", "missing-user"]])
 		source.save()
-		auto_update_email_groups()
+		self.run_sync(self.email_group)
 		source.reload()
 		self.assertIn("1 origins removed", source.last_sync_summary)
 		member.reload()

@@ -36,7 +36,7 @@ async function load(filename) {
   new Function("module", "exports", "require", result.outputFiles[0].text)(
     module,
     module.exports,
-    require
+    require,
   );
   return module.exports.default;
 }
@@ -187,8 +187,22 @@ test("exclusive generic choices require one admissible fallback and contact perm
   assert.deepEqual(vm.checked, ["shared-box@example.com"]);
 
   for (const results of [
-    [fallback, { ...candidate("Source"), reference_doctype: "Contact", reference_name: "Source" }],
-    [fallback, { ...fallback, email: "other@example.com", canonical_email: "other@example.com" }],
+    [
+      fallback,
+      {
+        ...candidate("Source"),
+        reference_doctype: "Contact",
+        reference_name: "Source",
+      },
+    ],
+    [
+      fallback,
+      {
+        ...fallback,
+        email: "other@example.com",
+        canonical_email: "other@example.com",
+      },
+    ],
     [{ ...fallback, status: "excluded" }],
   ]) {
     frappe.xcall = async () => ({ results });
@@ -197,9 +211,15 @@ test("exclusive generic choices require one admissible fallback and contact perm
   }
 
   frappe.xcall = async () => ({ results: [fallback] });
-  const no_permission = component({ can_create_contact: false, docnames: ["Source"] });
+  const no_permission = component({
+    can_create_contact: false,
+    docnames: ["Source"],
+  });
   await no_permission.load_preview("First list");
-  assert.equal(no_permission.generic_rows[0].show_exclusive_generic_choice, false);
+  assert.equal(
+    no_permission.generic_rows[0].show_exclusive_generic_choice,
+    false,
+  );
 });
 
 test("creating a contact refreshes candidates and automatically subscribes it", async () => {
@@ -234,7 +254,12 @@ test("creating a contact refreshes candidates and automatically subscribes it", 
         results: [
           previews === 1
             ? fallback
-            : { ...fallback, is_fallback: false, contact: "New Contact", full_name: "New Contact" },
+            : {
+                ...fallback,
+                is_fallback: false,
+                contact: "New Contact",
+                full_name: "New Contact",
+              },
         ],
       };
     }
@@ -283,7 +308,10 @@ test("bulk source previews select eligible rows and keep the first six visible",
     email: `person${index}@example.com`,
   }));
   frappe.xcall = async () => ({ results });
-  const vm = component({ preselect_admissible: true, docnames: results.map((row) => row.reference_name) });
+  const vm = component({
+    preselect_admissible: true,
+    docnames: results.map((row) => row.reference_name),
+  });
   await vm.load_preview("First list");
 
   assert.equal(vm.selectable_checked.length, 7);
@@ -310,21 +338,24 @@ test("bulk preview summary counts missing contacts and addresses", async () => {
 
 // @dokos
 test("select all toggles every admissible email and supports partial selection", async () => {
-	frappe.xcall = async () => ({
-		results: [candidate("One"), { ...candidate("Two"), canonical_email: "two@example.com" }],
-	});
-	const vm = component({ preselect_admissible: true });
-	await vm.load_preview("First list");
-	assert.equal(vm.select_all_checked, true);
-	vm.toggle(vm.candidates[0]);
-	assert.equal(vm.select_all_checked, false);
-	assert.equal(vm.select_all_indeterminate, true);
-	vm.toggle_all(true);
-	assert.deepEqual(vm.checked, ["shared@example.com", "two@example.com"]);
-	assert.equal(vm.select_all_checked, true);
-	vm.toggle_all(false);
-	assert.deepEqual(vm.checked, []);
-	assert.equal(vm.select_all_indeterminate, false);
+  frappe.xcall = async () => ({
+    results: [
+      candidate("One"),
+      { ...candidate("Two"), canonical_email: "two@example.com" },
+    ],
+  });
+  const vm = component({ preselect_admissible: true });
+  await vm.load_preview("First list");
+  assert.equal(vm.select_all_checked, true);
+  vm.toggle(vm.candidates[0]);
+  assert.equal(vm.select_all_checked, false);
+  assert.equal(vm.select_all_indeterminate, true);
+  vm.toggle_all(true);
+  assert.deepEqual(vm.checked, ["shared@example.com", "two@example.com"]);
+  assert.equal(vm.select_all_checked, true);
+  vm.toggle_all(false);
+  assert.deepEqual(vm.checked, []);
+  assert.equal(vm.select_all_indeterminate, false);
 });
 
 // @dokos
@@ -332,7 +363,10 @@ test("candidate checkboxes bind their checked state to the selected email list",
   const filename = path.join(__dirname, "..", "CandidateRow.vue");
   const source = await fs.readFile(filename, "utf8");
 
-  assert.match(source, /:checked="checkedEmails\.includes\(email\.canonical_email\)"/);
+  assert.match(
+    source,
+    /:checked="checkedEmails\.includes\(email\.canonical_email\)"/,
+  );
   assert.match(source, /@change="\$emit\('toggle', email\)"/);
   assert.ok(CandidateRow.props.checkedEmails);
   assert.ok(CandidateRow.props.selectionReadOnly);
@@ -340,12 +374,24 @@ test("candidate checkboxes bind their checked state to the selected email list",
 
 // @dokos
 test("radio choices keep native exclusive controls with button styling", async () => {
-  const dialog_source = await fs.readFile(path.join(__dirname, "..", "Dialog.vue"), "utf8");
-  const row_source = await fs.readFile(path.join(__dirname, "..", "CandidateRow.vue"), "utf8");
+  const dialog_source = await fs.readFile(
+    path.join(__dirname, "..", "Dialog.vue"),
+    "utf8",
+  );
+  const row_source = await fs.readFile(
+    path.join(__dirname, "..", "CandidateRow.vue"),
+    "utf8",
+  );
 
-  assert.match(dialog_source, /type="radio"[\s\S]*?:checked="selection_mode === 'Primary Contact'"/);
+  assert.match(
+    dialog_source,
+    /type="radio"[\s\S]*?:checked="selection_mode === 'Primary Contact'"/,
+  );
   assert.match(dialog_source, /email-group-dialog__radio-button/);
-  assert.match(row_source, /type="radio"[\s\S]*?:checked="generic_choice\(email\) === 'generic'"/);
+  assert.match(
+    row_source,
+    /type="radio"[\s\S]*?:checked="generic_choice\(email\) === 'generic'"/,
+  );
   assert.match(row_source, /email-group-dialog__radio-button/);
   assert.match(row_source, /\.email-group-dialog__radio-button\.is-selected/);
 });
@@ -391,7 +437,7 @@ test("all contacts mode refreshes the preview with every contact address", async
   assert.equal(calls.at(-1).selection_mode, "All Contacts");
   assert.deepEqual(
     vm.candidates.map((row) => row.canonical_email),
-    ["shared@example.com", "secondary@example.com"]
+    ["shared@example.com", "secondary@example.com"],
   );
 });
 
@@ -431,7 +477,7 @@ test("a contact groups its addresses and labels only the primary email", () => {
   assert.equal(vm.contact_rows.length, 1);
   assert.deepEqual(
     vm.contact_rows[0].emails.map((row) => row.canonical_email),
-    ["shared@example.com", "secondary@example.com"]
+    ["shared@example.com", "secondary@example.com"],
   );
   assert.equal(CandidateRow.methods.badge(primary), "Primary email");
   assert.equal(CandidateRow.methods.badge(secondary), null);
@@ -506,7 +552,7 @@ test("submission sends only the snapshot and reports server counts once", async 
   assert.equal(calls.length, 1);
   assert.deepEqual(
     calls[0].references.map((row) => row.reference_name),
-    ["One", "Two"]
+    ["One", "Two"],
   );
   pending.resolve({
     summary: {
@@ -602,7 +648,7 @@ test("list action uses checked names including offscreen rows and freezes the se
   await access.load(state.names.slice(), access.version);
   assert.equal(state.shown, true);
   assert.match(state.header, /2 documents selected/);
-  assert.match(state.header, /1 eligible candidate addresses/);
+  assert.match(state.header, /1 candidates eligible to mailing list/);
   let opened;
   frappe.email_group_dialog.show = (options) => {
     opened = options;

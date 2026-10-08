@@ -68,7 +68,7 @@ export default class EmailGroupListAccess {
 
 	render_summary(summary) {
 		const parts = [__("{0} documents selected", [summary.documents])];
-		parts.push(__("{0} eligible candidate addresses", [summary.candidates]));
+		parts.push(__("{0} candidates eligible to mailing list", [summary.candidates]));
 		parts.push(__("{0} without a contact", [summary.no_contact]));
 		if (summary.no_permission) parts.push(__("{0} not permitted", [summary.no_permission]));
 		if (summary.missing) parts.push(__("{0} unavailable", [summary.missing]));

@@ -2134,6 +2134,19 @@ class TestDokosEmailSidebarMailingList(FrappeTestCase):
 			"@dokos: Mailing List must link to the Email Group DocType.",
 		)
 
+	def test_contact_mailing_list_sidebar_has_doctype_tooltip(self):
+		path = (
+			Path(frappe.get_app_path("frappe"))
+			/ "public/js/frappe/email/email_group_dialog/access.js"
+		)
+		source = path.read_text(encoding="utf-8")
+		self.assertIn(
+			'__("You can add the Contact linked to {0} to a Mailing List", [frm.doctype])',
+			source,
+			"@dokos: the Mailing Lists form-sidebar entry must explain that the linked Contact "
+			"can be added to a mailing list, with the current DocType named in the tooltip.",
+		)
+
 
 class TestDokosDocTypeIconsResolve(FrappeTestCase):
 	"""@dokos: every icon a DocType names must exist in the lucide sprite.

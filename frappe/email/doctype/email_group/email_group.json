@@ -25,6 +25,7 @@
     "add_query_parameters",
     "auto_update_section",
     "auto_update",
+    "daily_sync_time",
     "import_doctype",
     "import_filters",
     "import_filters_display",
@@ -154,6 +155,13 @@
       "fieldname": "auto_update",
       "fieldtype": "Check",
       "label": "Auto Update Daily"
+    },
+    {
+      "default": "06:00:00",
+      "depends_on": "auto_update",
+      "fieldname": "daily_sync_time",
+      "fieldtype": "Time",
+      "label": "Daily Synchronization Time"
     },
     {
       "fieldname": "auto_update_section",

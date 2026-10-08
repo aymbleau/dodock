@@ -25,6 +25,20 @@ def eligible_user_emails(filters=None):
 
 class TestEmailGroup(IntegrationTestCase):
 	# @dokos
+	def run_sync(self, email_group):
+		from frappe.email.doctype.email_group.email_group import process_email_group_sync_task
+
+		log = frappe.get_doc(
+			{
+				"doctype": "Email Group Sync Log",
+				"email_group": email_group.name,
+				"trigger": "Scheduled",
+				"status": "Queued",
+			}
+		).insert()
+		return process_email_group_sync_task(email_group.name, log.name)
+
+	# @dokos
 	def test_csv_preview_reports_rows_without_writing_members(self):
 		from frappe.email.doctype.email_group.email_group import preview_csv_import
 		from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition
@@ -604,8 +618,6 @@ class TestEmailGroup(IntegrationTestCase):
 
 	def test_auto_update_applies_filters(self):  # @dokos
 		"""auto_update_email_groups should respect stored filters."""
-		from frappe.email.doctype.email_group.email_group import auto_update_email_groups
-
 		email_group = make_email_group("Auto Update Test")
 
 		filters = [["User", "user_type", "=", "Website User"]]
@@ -613,7 +625,7 @@ class TestEmailGroup(IntegrationTestCase):
 
 		# Clear members and re-run auto update
 		frappe.db.delete("Email Group Member", {"email_group": email_group.name})
-		auto_update_email_groups()
+		self.run_sync(email_group)
 
 		members = frappe.get_all(
 			"Email Group Member", filters={"email_group": email_group.name}, pluck="email"
@@ -658,8 +670,6 @@ class TestEmailGroup(IntegrationTestCase):
 
 	def test_auto_update_continues_past_a_broken_group(self):  # @dokos
 		"""One group with an unusable import source must not block the other groups."""
-		from frappe.email.doctype.email_group.email_group import auto_update_email_groups
-
 		# @dokos
 		broken_group = make_email_group("Broken Source")
 		broken_group.db_set({"auto_update": 1, "import_doctype": "Note"})
@@ -669,13 +679,15 @@ class TestEmailGroup(IntegrationTestCase):
 		healthy_group.import_from("User", auto_update=True)
 		frappe.db.delete("Email Group Member", {"email_group": healthy_group.name})
 
-		auto_update_email_groups()
+		self.run_sync(broken_group)
+		self.run_sync(healthy_group)
 
 		self.assertTrue(frappe.db.exists("Email Group Member", {"email_group": healthy_group.name}))
-		self.assertTrue(
-			frappe.db.exists(
-				"Error Log", {"reference_doctype": "Email Group", "reference_name": broken_group.name}
-			)
+		self.assertEqual(
+			frappe.db.get_value(
+				"Email Group Sync Log", {"email_group": broken_group.name}, "status"
+			),
+			"Failed",
 		)
 
 	def test_import_from_read_only_email_field(self):  # @dokos

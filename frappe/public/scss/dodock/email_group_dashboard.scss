@@ -89,15 +89,30 @@
 		margin-bottom: var(--spacing-5, 20px);
 	}
 
-	&__indicators > div {
+	&__indicators > div,
+	&__indicators > button {
 		display: flex;
 		flex-direction: column;
+		align-items: flex-start;
 		gap: var(--spacing-1, 4px);
 		min-width: 0;
 		padding: var(--spacing-3, 12px);
 		border: 1px solid var(--outline-gray-1);
 		border-radius: var(--radius-md, 8px);
 		background: var(--surface-white, var(--card-bg));
+	}
+
+	&__indicators > button {
+		width: 100%;
+		color: inherit;
+		font: inherit;
+		text-align: left;
+	}
+
+	&__indicators > button:hover,
+	&__indicators > button:focus-visible {
+		border-color: var(--outline-gray-2);
+		background: var(--surface-gray-1, var(--control-bg));
 	}
 
 	&__indicators span,
@@ -121,6 +136,13 @@
 	}
 
 	&__search-tools {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-2, 8px);
+	}
+
+	// @dokos
+	&__member-actions {
 		display: flex;
 		align-items: center;
 		gap: var(--spacing-2, 8px);
@@ -228,6 +250,17 @@
 		font-weight: var(--font-weight-medium, 500);
 	}
 
+	// @dokos
+	&__member-link {
+		display: block;
+		color: inherit;
+	}
+
+	&__member-link:hover {
+		color: var(--ink-blue-8, var(--text-color));
+		text-decoration: underline;
+	}
+
 	&__member {
 		display: flex;
 		align-items: center;
@@ -269,6 +302,14 @@
 			width: 100%;
 		}
 	}
+}
+
+// @dokos
+.email-group-dashboard__sync-tools {
+	display: flex;
+	align-items: center;
+	gap: var(--spacing-2, 8px);
+	margin-bottom: var(--spacing-3, 12px);
 }
 
 // @dokos

@@ -25,6 +25,488 @@ def eligible_user_emails(filters=None):
 
 class TestEmailGroup(IntegrationTestCase):
 	# @dokos
+	def test_csv_preview_reports_rows_without_writing_members(self):
+		from frappe.email.doctype.email_group.email_group import preview_csv_import
+		from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition
+
+		email_group = make_email_group(f"CSV Preview {frappe.generate_hash(length=8)}")
+		existing_email = f"existing.{frappe.generate_hash(length=8)}@example.com"
+		excluded_email = f"excluded.{frappe.generate_hash(length=8)}@example.com"
+		ready_email = f"ready.{frappe.generate_hash(length=8)}@example.com"
+		add_members(email_group.name, [existing_email])
+		create_opposition(excluded_email, scope="List", email_group=email_group.name)
+		csv_content = (
+			"Email;Name\n"
+			f"{ready_email};Ready\n"
+			"not-an-email;Invalid\n"
+			f"{ready_email.upper()};Repeated\n"
+			f"{existing_email};Existing\n"
+			f"{excluded_email};Excluded\n"
+		)
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"csv.manager.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "CSV Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+		member_count = frappe.db.count("Email Group Member", {"email_group": email_group.name})
+
+		with self.set_user(manager.name):
+			result = preview_csv_import(email_group.name, csv_content)
+
+		self.assertEqual(
+			result["counts"],
+			{
+				"admissible": 1,
+				"internal_duplicate": 1,
+				"already_member": 1,
+				"excluded": 1,
+				"invalid": 1,
+			},
+		)
+		self.assertEqual([row["row"] for row in result["rows"]], [2, 3, 4, 5, 6])
+		self.assertEqual(
+			frappe.db.count("Email Group Member", {"email_group": email_group.name}), member_count
+		)
+
+	# @dokos
+	def test_csv_preview_requires_column_choice_when_headers_are_ambiguous(self):
+		from frappe.email.doctype.email_group.email_group import preview_csv_import
+
+		email_group = make_email_group(f"CSV Column {frappe.generate_hash(length=8)}")
+		first_email = f"first.{frappe.generate_hash(length=8)}@example.com"
+		second_email = f"second.{frappe.generate_hash(length=8)}@example.com"
+		csv_content = f"Email,Mail\n{first_email},{second_email}\n"
+
+		result = preview_csv_import(email_group.name, csv_content)
+
+		self.assertTrue(result["needs_column_selection"])
+		self.assertEqual(result["suggested_columns"], [0, 1])
+		selected = preview_csv_import(email_group.name, csv_content, email_column=1)
+		self.assertFalse(selected["needs_column_selection"])
+		self.assertEqual(selected["rows"][0]["email"], second_email)
+		self.assertEqual(selected["counts"]["admissible"], 1)
+
+	# @dokos
+	def test_csv_import_uses_auto_detected_email_column(self):
+		from frappe.email.doctype.email_group.email_group import add_csv_import, preview_csv_import
+
+		email_group = make_email_group(f"CSV Auto Column {frappe.generate_hash(length=8)}")
+		wrong_value = f"not-an-email-{frappe.generate_hash(length=8)}"
+		email = f"auto-column.{frappe.generate_hash(length=8)}@example.com"
+		csv_content = f"Reference,Mail\n{wrong_value},{email}\n"
+
+		preview = preview_csv_import(email_group.name, csv_content)
+		self.assertEqual(preview["email_column"], 1)
+		self.assertEqual(preview["rows"][0]["email"], email)
+
+		result = add_csv_import(email_group.name, csv_content, email_column=preview["email_column"])
+
+		self.assertEqual(result["counts"]["imported"], 1)
+		self.assertTrue(
+			frappe.db.exists("Email Group Member", {"email_group": email_group.name, "email": email})
+		)
+		self.assertFalse(
+			frappe.db.exists("Email Group Member", {"email_group": email_group.name, "email": wrong_value})
+		)
+
+	# @dokos
+	def test_csv_preview_returns_pages_with_file_wide_counts(self):
+		from frappe.email.doctype.email_group.email_group import preview_csv_import
+
+		email_group = make_email_group(f"CSV Pages {frappe.generate_hash(length=8)}")
+		emails = [f"page.{frappe.generate_hash(length=8)}@example.com" for _ in range(53)]
+		csv_content = "Email\n" + "\n".join(emails) + "\n"
+
+		first_page = preview_csv_import(email_group.name, csv_content, page_length=20)
+		second_page = preview_csv_import(email_group.name, csv_content, start=20, page_length=20)
+		last_page = preview_csv_import(email_group.name, csv_content, start=40, page_length=20)
+
+		self.assertEqual(first_page["total_rows"], len(emails))
+		self.assertEqual(first_page["counts"]["admissible"], len(emails))
+		self.assertEqual(len(first_page["rows"]), 20)
+		self.assertEqual(len(second_page["rows"]), 20)
+		self.assertEqual(len(last_page["rows"]), 13)
+		self.assertEqual(
+			[row["email"] for page in (first_page, second_page, last_page) for row in page["rows"]],
+			emails,
+		)
+
+	# @dokos
+	def test_csv_preview_rejects_empty_malformed_and_header_only_files(self):
+		from frappe.email.doctype.email_group.email_group import preview_csv_import
+
+		email_group = make_email_group(f"CSV Invalid {frappe.generate_hash(length=8)}")
+		for csv_content in ("", "Email\n\"unterminated", "Email\n"):
+			with self.subTest(csv_content=csv_content):
+				with self.assertRaises(frappe.ValidationError):
+					preview_csv_import(email_group.name, csv_content)
+
+	# @dokos
+	def test_csv_import_requires_column_choice_and_imports_selected_column(self):
+		from frappe.email.doctype.email_group.email_group import add_csv_import
+
+		email_group = make_email_group(f"CSV Selected Column {frappe.generate_hash(length=8)}")
+		first_email = f"first.{frappe.generate_hash(length=8)}@example.com"
+		selected_email = f"selected.{frappe.generate_hash(length=8)}@example.com"
+		csv_content = f"Email,Mail\n{first_email},{selected_email}\n"
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"csv.selected.manager.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "CSV Selected Column Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+
+		with self.set_user(manager.name):
+			with self.assertRaises(frappe.ValidationError):
+				add_csv_import(email_group.name, csv_content)
+			result = add_csv_import(email_group.name, csv_content, email_column=1)
+
+		self.assertEqual(result["counts"]["imported"], 1)
+		self.assertEqual(result["email_column_label"], "Mail")
+		self.assertEqual(result["rows"][0]["email"], selected_email)
+		self.assertEqual(result["rows"][0]["status"], "imported")
+		self.assertTrue(
+			frappe.db.exists(
+				"Email Group Member", {"email_group": email_group.name, "email": selected_email}
+			)
+		)
+
+	# @dokos
+	def test_csv_preview_requires_write_permission(self):
+		from frappe.email.doctype.email_group.email_group import preview_csv_import
+
+		email_group = make_email_group(f"CSV Permission {frappe.generate_hash(length=8)}")
+		frappe.set_user("Guest")
+		try:
+			with self.assertRaises(frappe.PermissionError):
+				preview_csv_import(email_group.name, "Email\nreader@example.com\n")
+		finally:
+			frappe.set_user("Administrator")
+
+	# @dokos
+	def test_csv_import_adds_stable_import_origins_and_respects_oppositions(self):
+		from frappe.email.doctype.email_group.email_group import add_csv_import
+		from frappe.email.doctype.email_group.email_group_service import create_opposition
+
+		email_group = make_email_group(f"CSV Import {frappe.generate_hash(length=8)}")
+		first_email = f"first.{frappe.generate_hash(length=8)}@example.com"
+		second_email = f"second.{frappe.generate_hash(length=8)}@example.com"
+		excluded_email = f"excluded.{frappe.generate_hash(length=8)}@example.com"
+		create_opposition(excluded_email, scope="List", email_group=email_group.name)
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"csv.import.manager.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "CSV Import Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+		csv_content = (
+			"Email;Name\n"
+			f"{first_email};First\n"
+			f"{first_email.upper()};Repeated\n"
+			f"{second_email};Second\n"
+			f"{excluded_email};Excluded\n"
+			"not-an-email;Invalid\n"
+		)
+
+		with self.set_user(manager.name):
+			first_import = add_csv_import(email_group.name, csv_content)
+			second_import = add_csv_import(email_group.name, csv_content)
+
+		self.assertEqual(first_import["counts"]["imported"], 2)
+		self.assertEqual(first_import["counts"]["internal_duplicate"], 1)
+		self.assertEqual(first_import["counts"]["excluded"], 1)
+		self.assertEqual(first_import["counts"]["invalid"], 1)
+		self.assertEqual(second_import["counts"]["imported"], 0)
+		self.assertEqual(second_import["counts"]["already_member"], 2)
+		self.assertEqual(email_group.membership_mode, "Static")
+		members = frappe.get_all(
+			"Email Group Member",
+			filters={"email_group": email_group.name},
+			fields=["name", "email"],
+		)
+		self.assertEqual({member.email for member in members}, {first_email, second_email})
+		origins = frappe.get_all(
+			"Email Group Member Source",
+			filters={"parent": ["in", [member.name for member in members]], "origin_type": "Import"},
+			fields=["origin_key", "reference_doctype", "reference_name"],
+		)
+		self.assertEqual(len(origins), 2)
+		self.assertEqual({origin.origin_key for origin in origins}, {"import"})
+		self.assertTrue(all(not origin.reference_doctype and not origin.reference_name for origin in origins))
+
+	# @dokos
+	def test_csv_import_members_survive_later_synchronization(self):
+		from frappe.email.doctype.email_group.email_group import add_csv_import
+		from frappe.email.doctype.email_group.email_group_service import synchronize_members
+
+		email_group = make_email_group(f"CSV Sync {frappe.generate_hash(length=8)}")
+		email = f"csv.member.{frappe.generate_hash(length=8)}@example.com"
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"csv.sync.manager.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "CSV Sync Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+
+		with self.set_user(manager.name):
+			result = add_csv_import(email_group.name, f"Email\n{email}\n")
+			synchronize_members(
+				email_group.name,
+				[],
+				origin_type="Synchronized",
+				reference_doctype="User",
+			)
+
+		self.assertEqual(result["counts"]["imported"], 1)
+		member = frappe.get_doc(
+			"Email Group Member", {"email_group": email_group.name, "email": email}
+		)
+		self.assertEqual(member.membership_status, "Active")
+		self.assertEqual(
+			[(source.origin_type, source.active) for source in member.sources],
+			[("Import", 1)],
+		)
+
+	# @dokos
+	def test_large_csv_import_runs_in_a_background_task(self):
+		from frappe.email.doctype.email_group import email_group as email_group_module
+		from frappe.email.doctype.email_group.email_group import (
+			get_csv_import_report,
+			process_csv_import_task,
+			queue_csv_import,
+			resume_csv_import_task,
+		)
+		from frappe.email.doctype.email_group.email_group_service import add_members
+		from frappe.utils.task_queue import _execute_task
+
+		email_group = make_email_group(f"CSV Background {frappe.generate_hash(length=8)}")
+		emails = [f"background.{frappe.generate_hash(length=8)}@example.com" for _ in range(3)]
+		csv_content = "Email\n" + "\n".join(emails) + "\n"
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"csv.background.manager.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "CSV Background Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+
+		with self.set_user(manager.name), patch.object(
+			email_group_module, "CSV_IMPORT_BACKGROUND_THRESHOLD", 3
+		), patch("frappe.utils.task_queue.frappe.enqueue"), patch.object(frappe.db, "commit"):
+			queued = queue_csv_import(email_group.name, csv_content)
+			self.assertTrue(queued["queued"])
+			task = frappe.get_doc("Background Task", {"task_id": queued["task_id"]})
+			arguments = frappe.parse_json(task.arguments)
+			self.assertEqual(task.status, "Queued")
+			self.assertEqual(arguments["email_group"], email_group.name)
+			self.assertTrue(
+				frappe.db.exists(
+					"File",
+					{
+						"name": arguments["source_file_name"],
+						"is_private": 1,
+						"attached_to_name": email_group.name,
+					},
+				)
+			)
+			add_members(
+				email_group.name,
+				[emails[0]],
+				origin={"origin_type": "Import", "active": 1},
+			)
+			task.db_set(
+				{
+					"status": "Failed",
+					"result": frappe.as_json(
+						{
+							"email_column_label": "Email",
+							"counts": {"imported": 1},
+							"rows": [
+								{"row": 2, "email": emails[0], "status": "imported", "reason": None}
+							],
+							"last_row": 2,
+						}
+					),
+				}
+			)
+			resume_csv_import_task(task.task_id)
+			task.reload()
+			self.assertEqual(task.status, "Queued")
+			self.assertEqual(frappe.parse_json(task.result)["last_row"], 2)
+			_execute_task(
+				task.task_id,
+				process_csv_import_task,
+				manager.name,
+				task_on_success=task.on_success_callback,
+				task_on_failure=task.on_failure_callback,
+				**arguments,
+			)
+
+		task.reload()
+		self.assertEqual(task.status, "Completed")
+		self.assertEqual(frappe.parse_json(task.result)["counts"]["imported"], 3)
+		notification = frappe.get_doc(
+			"Notification Log",
+			{"for_user": manager.name, "document_type": "Background Task", "document_name": task.name},
+		)
+		self.assertIn(f"/desk/background-task/{task.name}", notification.link)
+		report_page = get_csv_import_report(task.task_id, start=1, page_length=1)
+		self.assertEqual(report_page["total_rows"], 3)
+		self.assertEqual(report_page["rows"][0]["email"], emails[1])
+		self.assertEqual(
+			set(
+				frappe.get_all(
+					"Email Group Member",
+					filters={"email_group": email_group.name},
+					pluck="email",
+				)
+			),
+			set(emails),
+		)
+
+	# @dokos
+	def test_large_csv_import_checks_write_permission_in_worker(self):
+		from frappe.email.doctype.email_group.email_group import (
+			process_csv_import_task,
+			process_csv_preview_task,
+		)
+
+		email_group = make_email_group(f"CSV Permission {frappe.generate_hash(length=8)}")
+		reader = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"csv.reader.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "CSV Reader",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		reader.add_roles("Desk User")
+		source_file = frappe.get_doc(
+			{
+				"doctype": "File",
+				"file_name": "members.csv",
+				"attached_to_doctype": "Email Group",
+				"attached_to_name": email_group.name,
+				"content": f"Email\nworker.{frappe.generate_hash(length=8)}@example.com\n",
+				"is_private": 1,
+			}
+		).insert(ignore_permissions=True)
+
+		with self.set_user(reader.name), self.assertRaises(frappe.PermissionError):
+			process_csv_import_task(email_group.name, source_file.name, 0)
+		with self.set_user(reader.name), self.assertRaises(frappe.PermissionError):
+			process_csv_preview_task(email_group.name, source_file.name, 0)
+
+	# @dokos
+	def test_csv_report_returns_only_requested_page(self):
+		from frappe.email.doctype.email_group.email_group import get_csv_import_report
+
+		email_group = make_email_group(f"CSV Report Page {frappe.generate_hash(length=8)}")
+		task = frappe.get_doc(
+			{
+				"doctype": "Background Task",
+				"task_id": frappe.generate_hash(length=16),
+				"task_name": "CSV preview report",
+				"method": "frappe.email.doctype.email_group.email_group.process_csv_preview_task",
+				"user": frappe.session.user,
+				"status": "Completed",
+				"ref_doctype": "Email Group",
+				"ref_docname": email_group.name,
+				"result": frappe.as_json(
+					{
+						"email_column_label": "Email",
+						"counts": {"admissible": 150},
+						"rows": [
+							{"row": index + 2, "email": f"page.{index}@example.com", "status": "admissible"}
+							for index in range(150)
+						],
+					}
+				),
+			}
+		).insert(ignore_permissions=True)
+
+		with self.set_user(frappe.session.user):
+			page = get_csv_import_report(task.task_id, start=50, page_length=50)
+
+		self.assertEqual(page["total_rows"], 150)
+		self.assertEqual(len(page["rows"]), 50)
+		self.assertEqual(page["rows"][0]["email"], "page.50@example.com")
+
+	# @dokos
+	def test_large_csv_preview_runs_in_a_background_task(self):
+		from frappe.email.doctype.email_group import email_group as email_group_module
+		from frappe.email.doctype.email_group.email_group import (
+			get_csv_import_report,
+			process_csv_preview_task,
+			queue_csv_preview,
+		)
+		from frappe.utils.task_queue import _execute_task
+
+		email_group = make_email_group(f"CSV Preview Background {frappe.generate_hash(length=8)}")
+		emails = [f"preview.{frappe.generate_hash(length=8)}@example.com" for _ in range(3)]
+		csv_content = "Email\n" + "\n".join(emails) + "\n"
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"csv.preview.manager.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "CSV Preview Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+
+		with self.set_user(manager.name), patch.object(
+			email_group_module, "CSV_IMPORT_BACKGROUND_THRESHOLD", 3
+		), patch("frappe.utils.task_queue.frappe.enqueue"), patch.object(frappe.db, "commit"):
+			queued = queue_csv_preview(email_group.name, csv_content)
+			self.assertTrue(queued["queued"])
+			task = frappe.get_doc("Background Task", {"task_id": queued["task_id"]})
+			arguments = frappe.parse_json(task.arguments)
+			self.assertEqual(arguments["email_column"], 0)
+			self.assertEqual(task.status, "Queued")
+			_execute_task(task.task_id, process_csv_preview_task, manager.name, **arguments)
+
+		task.reload()
+		self.assertEqual(task.status, "Completed")
+		result = frappe.parse_json(task.result)
+		self.assertEqual(result["counts"]["admissible"], 3)
+		self.assertEqual([row["email"] for row in result["rows"]], emails)
+		self.assertEqual(get_csv_import_report(task.task_id, start=1, page_length=1)["rows"][0]["email"], emails[1])
+		self.assertFalse(
+			frappe.db.exists("Email Group Member", {"email_group": email_group.name})
+		)
+		from frappe.email.doctype.email_group.email_group import queue_csv_import_from_preview
+
+		with self.set_user(manager.name), patch("frappe.utils.task_queue.frappe.enqueue"), patch.object(
+			frappe.db, "commit"
+		):
+			import_task = queue_csv_import_from_preview(task.task_id)
+		queued_import = frappe.get_doc("Background Task", {"task_id": import_task["task_id"]})
+		import_arguments = frappe.parse_json(queued_import.arguments)
+		self.assertEqual(import_arguments["source_file_name"], arguments["source_file_name"])
+
+	# @dokos
 	def test_group_cannot_be_changed_to_legacy(self):
 		email_group = make_email_group(f"_Test Legacy Group {frappe.generate_hash(length=8)}")
 		email_group.email_group_type = "Legacy"

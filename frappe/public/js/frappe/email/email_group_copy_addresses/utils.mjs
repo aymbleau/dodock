@@ -7,6 +7,17 @@ export function build_copy_address_preview(emails, separator, translate) {
 }
 
 // @dokos
+export function get_copy_address_page(emails, page, page_length) {
+	const start = Math.max(0, page) * page_length;
+	return emails.slice(start, start + page_length);
+}
+
+// @dokos
+export function get_selected_copy_addresses(emails, selected_emails) {
+	return emails.filter((email) => selected_emails.has(email));
+}
+
+// @dokos
 export function build_copy_address_csv(emails, translate) {
 	return [[translate("Email")], ...emails.map((email) => [email])];
 }

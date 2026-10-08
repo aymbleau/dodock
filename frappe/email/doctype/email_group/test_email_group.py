@@ -289,7 +289,6 @@ class TestEmailGroup(IntegrationTestCase):
 		email_group.welcome_url = ""
 		self.assertEqual(email_group.get_welcome_url(), None)
 
-
 	# @dokos
 	def test_copy_addresses_uses_admissible_members_for_preview_copy_and_export(self):
 		from frappe.email.doctype.email_group.email_group import (
@@ -309,7 +308,15 @@ class TestEmailGroup(IntegrationTestCase):
 		inactive_email = f"inactive.{frappe.generate_hash(length=8)}@example.com"
 		add_members(
 			email_group.name,
-			[normal_email, role_email, list_opt_out, type_opt_out, global_opt_out, invalid_email, inactive_email],
+			[
+				normal_email,
+				role_email,
+				list_opt_out,
+				type_opt_out,
+				global_opt_out,
+				invalid_email,
+				inactive_email,
+			],
 			origin={"origin_type": "Manual", "active": 1},
 		)
 		add_members(
@@ -328,9 +335,7 @@ class TestEmailGroup(IntegrationTestCase):
 			origin={"origin_type": "Manual", "active": 1},
 		)
 		create_opposition(list_opt_out, scope="List", email_group=email_group.name)
-		create_opposition(
-			type_opt_out, scope="Type", email_group_type=email_group.email_group_type
-		)
+		create_opposition(type_opt_out, scope="Type", email_group_type=email_group.email_group_type)
 		create_opposition(global_opt_out, scope="All Email Groups")
 		frappe.get_doc(
 			{"doctype": "Email Unsubscribe", "email": global_opt_out, "global_unsubscribe": 1}
@@ -375,6 +380,171 @@ class TestEmailGroup(IntegrationTestCase):
 				get_copy_addresses_data(email_group.name)
 		finally:
 			frappe.set_user("Administrator")
+
+	# @dokos
+	def test_write_to_list_returns_only_currently_eligible_recipients(self):
+		from frappe.email.doctype.email_group.email_group import (
+			get_copy_addresses_data,
+			validate_email_group_recipients,
+		)
+		from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition
+
+		email_group = make_email_group(f"Write To List {frappe.generate_hash(length=8)}")
+		eligible_email = f"eligible.{frappe.generate_hash(length=8)}@example.com"
+		blocked_email = f"blocked.{frappe.generate_hash(length=8)}@example.com"
+		add_members(
+			email_group.name,
+			[eligible_email, blocked_email],
+			origin={"origin_type": "Manual", "active": 1},
+		)
+		create_opposition(blocked_email, scope="List", email_group=email_group.name)
+
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"write.to.list.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "List Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+
+		with self.set_user(manager.name):
+			# @dokos
+			with patch(
+				"frappe.core.doctype.communication.email._make",
+				return_value={"name": "_test_communication"},
+			):
+				self.assertEqual(
+					frappe.get_attr("frappe.core.doctype.communication.email.make")(
+						doctype="Email Group",
+						name=email_group.name,
+						send_email=1,
+						bcc=eligible_email,
+					),
+					{"name": "_test_communication"},
+				)
+			self.assertEqual(
+				get_copy_addresses_data(email_group.name, for_sending=True)["emails"], [eligible_email]
+			)
+			self.assertEqual(
+				get_copy_addresses_data(
+					email_group.name,
+					selected_emails=[eligible_email.upper()],
+					for_sending=True,
+				)["emails"],
+				[eligible_email],
+			)
+			validate_email_group_recipients(email_group.name, "", "", eligible_email)
+			with self.assertRaises(frappe.ValidationError):
+				get_copy_addresses_data(
+					email_group.name,
+					selected_emails=[blocked_email],
+					for_sending=True,
+				)
+			with self.assertRaises(frappe.ValidationError):
+				validate_email_group_recipients(email_group.name, eligible_email, "", eligible_email)
+
+	# @dokos
+	def test_communication_requires_mailing_list_recipients_in_bcc(self):
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		email_group = make_email_group(f"BCC validation {frappe.generate_hash(length=8)}")
+		email = f"bcc.validation.{frappe.generate_hash(length=8)}@example.com"
+		add_members(email_group.name, [email], origin={"origin_type": "Manual", "active": 1})
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"bcc.manager.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "BCC Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+
+		with self.set_user(manager.name):
+			with self.assertRaises(frappe.ValidationError):
+				frappe.get_doc(
+					{
+						"doctype": "Communication",
+						"communication_type": "Communication",
+						"communication_medium": "Email",
+						"sent_or_received": "Sent",
+						"reference_doctype": "Email Group",
+						"reference_name": email_group.name,
+						"recipients": email,
+						"subject": "BCC validation",
+					}
+				).insert(ignore_permissions=True)
+
+			communication = frappe.get_doc(
+				{
+					"doctype": "Communication",
+					"communication_type": "Communication",
+					"communication_medium": "Email",
+					"sent_or_received": "Sent",
+					"reference_doctype": "Email Group",
+					"reference_name": email_group.name,
+					"bcc": email,
+					"subject": "BCC validation",
+				}
+			).insert(ignore_permissions=True)
+
+		self.assertEqual(communication.bcc, email)
+
+	# @dokos
+	def test_marketing_list_unsubscribe_message_is_disabled_for_service_lists(self):
+		marketing_group = make_email_group(f"Marketing unsubscribe {frappe.generate_hash(length=8)}")
+		service_group = make_email_group(f"Service unsubscribe {frappe.generate_hash(length=8)}")
+		service_group.email_group_type = "Service"
+		service_group.save()
+
+		marketing_communication = frappe.new_doc(
+			"Communication", reference_doctype="Email Group", reference_name=marketing_group.name
+		)
+		service_communication = frappe.new_doc(
+			"Communication", reference_doctype="Email Group", reference_name=service_group.name
+		)
+
+		self.assertEqual(
+			marketing_communication.get_unsubscribe_message(), "Unsubscribe from this mailing list"
+		)
+		self.assertEqual(service_communication.get_unsubscribe_message(), "")
+		self.assertTrue(
+			frappe.new_doc(
+				"Email Queue", reference_doctype="Email Group", reference_name=marketing_group.name
+			).is_newsletter_email()
+		)
+		self.assertFalse(
+			frappe.new_doc(
+				"Email Queue", reference_doctype="Email Group", reference_name=service_group.name
+			).is_newsletter_email()
+		)
+
+		from frappe.email.queue import unsubscribe
+
+		unsubscribe_email = f"unsubscribe.{frappe.generate_hash(length=8)}@example.com"
+		unsubscribe("Email Group", marketing_group.name, unsubscribe_email)
+		self.assertTrue(
+			frappe.db.exists(
+				"Email Group Unsubscribe",
+				{
+					"canonical_email": unsubscribe_email,
+					"scope": "List",
+					"email_group": marketing_group.name,
+					"source": "Self Service",
+					"status": "Active",
+				},
+			)
+		)
+		self.assertFalse(
+			frappe.db.exists(
+				"Email Group Unsubscribe",
+				{"canonical_email": unsubscribe_email, "email_group": service_group.name},
+			)
+		)
 
 	# @dokos
 	def test_dashboard_data_uses_visible_member_counts_and_source_failures(self):
@@ -430,9 +600,7 @@ class TestEmailGroup(IntegrationTestCase):
 			legal_basis_data = get_dashboard_data(
 				email_group.name, legal_basis=email_group.default_legal_basis
 			)
-			other_legal_basis_data = get_dashboard_data(
-				email_group.name, legal_basis="Legacy - Undocumented"
-			)
+			other_legal_basis_data = get_dashboard_data(email_group.name, legal_basis="Legacy - Undocumented")
 			generic_origin_data = get_dashboard_data(email_group.name, origin_type="Generic")
 			unlinked_data = get_dashboard_data(email_group.name, relationship="Unlinked")
 			search_data = get_dashboard_data(email_group.name, search=active_email)

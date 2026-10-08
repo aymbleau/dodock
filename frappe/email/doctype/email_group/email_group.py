@@ -9,7 +9,7 @@ from frappe.model.document import Document
 
 # @dokos
 from frappe.query_builder.functions import Lower, Trim
-from frappe.utils import validate_email_address
+from frappe.utils import split_emails, validate_email_address
 
 
 class EmailGroup(Document):
@@ -319,9 +319,7 @@ def get_dashboard_data(
 	if legal_basis:
 		filtered_rows = [row for row in filtered_rows if row["legal_basis"] == legal_basis]
 	if legal_basis_source:
-		filtered_rows = [
-			row for row in filtered_rows if row["legal_basis_source"] == legal_basis_source
-		]
+		filtered_rows = [row for row in filtered_rows if row["legal_basis_source"] == legal_basis_source]
 	if origin_type:
 		filtered_rows = [
 			row
@@ -395,9 +393,16 @@ def is_generic_email(email: str, member_sources: list) -> bool:
 
 # @dokos
 @frappe.whitelist()
-def get_copy_addresses_data(email_group: str, include_generic: bool = True) -> dict:
+def get_copy_addresses_data(
+	email_group: str,
+	include_generic: bool = True,
+	selected_emails: list[str] | str | None = None,
+	for_sending: bool = False,
+) -> dict:
 	group = frappe.get_doc("Email Group", email_group)
 	group.check_permission("read")
+	if frappe.utils.cint(for_sending):
+		frappe.has_permission("Email Group", doc=email_group, ptype="email", throw=True)
 	members = frappe.get_list(
 		"Email Group Member",
 		filters={"email_group": email_group},
@@ -406,12 +411,16 @@ def get_copy_addresses_data(email_group: str, include_generic: bool = True) -> d
 		order_by="email asc",
 	)
 	member_names = [member.name for member in members]
-	member_sources = frappe.get_all(
-		"Email Group Member Source",
-		filters={"parenttype": "Email Group Member", "parent": ["in", member_names]},
-		fields=["parent", "origin_type", "source", "reference_doctype", "reference_name"],
-		limit=0,
-	) if member_names else []
+	member_sources = (
+		frappe.get_all(
+			"Email Group Member Source",
+			filters={"parenttype": "Email Group Member", "parent": ["in", member_names]},
+			fields=["parent", "origin_type", "source", "reference_doctype", "reference_name"],
+			limit=0,
+		)
+		if member_names
+		else []
+	)
 	sources_by_member = get_readable_member_sources(email_group, member_sources)
 	visible_members = [member for member in members if sources_by_member.get(member.name)]
 	canonical_emails = list({member.canonical_email for member in visible_members if member.canonical_email})
@@ -452,7 +461,9 @@ def get_copy_addresses_data(email_group: str, include_generic: bool = True) -> d
 		counts["active"] += 1
 		address = (member.email or "").strip()
 		validated = validate_email_address(address, throw=False)
-		valid_address = bool(validated) and "," not in validated and validated.casefold() == address.casefold()
+		valid_address = (
+			bool(validated) and "," not in validated and validated.casefold() == address.casefold()
+		)
 		if not valid_address:
 			counts["invalid"] += 1
 			continue
@@ -476,8 +487,34 @@ def get_copy_addresses_data(email_group: str, include_generic: bool = True) -> d
 			continue
 		eligible_addresses.append(address)
 
+	if frappe.utils.cint(for_sending) and selected_emails is not None:
+		if isinstance(selected_emails, str):
+			selected_emails = split_emails(selected_emails)
+		eligible_by_canonical = {email.strip().casefold(): email for email in eligible_addresses}
+		requested = list(
+			dict.fromkeys(email.strip().casefold() for email in selected_emails if email and email.strip())
+		)
+		if any(email not in eligible_by_canonical for email in requested):
+			frappe.throw(_("One or more selected addresses are no longer eligible. Refresh the list."))
+		eligible_addresses = [eligible_by_canonical[email] for email in requested]
+
 	counts["recipients"] = len(eligible_addresses)
 	return {"emails": eligible_addresses, "counts": counts}
+
+
+# @dokos
+def validate_email_group_recipients(email_group: str, recipients: str, cc: str, bcc: str):
+	if isinstance(recipients, list):
+		recipients = ", ".join(recipients)
+	if isinstance(cc, list):
+		cc = ", ".join(cc)
+	if isinstance(bcc, list):
+		bcc = ", ".join(bcc)
+	if split_emails(recipients) or split_emails(cc):
+		frappe.throw(_("Mailing list addresses must be sent in BCC."))
+	if not (addresses := split_emails(bcc)):
+		frappe.throw(_("Select at least one mailing list address."))
+	get_copy_addresses_data(email_group, selected_emails=addresses, for_sending=True)
 
 
 # @dokos
@@ -570,10 +607,7 @@ def get_member_unsubscribe_dates(group, canonical_emails: list[str]) -> dict:
 		applies = (
 			opposition.scope == "All Email Groups"
 			or (opposition.scope == "List" and opposition.email_group == group.name)
-			or (
-				opposition.scope == "Type"
-				and opposition.email_group_type == group.email_group_type
-			)
+			or (opposition.scope == "Type" and opposition.email_group_type == group.email_group_type)
 		)
 		if applies:
 			result.setdefault(opposition.canonical_email, opposition.creation)
@@ -604,9 +638,7 @@ def get_linked_member_details(doctype: str, names: set[str], label_field: str) -
 
 # @dokos
 def get_linked_newsletters(email_group: str) -> dict:
-	if not frappe.db.exists("DocType", "Newsletter") or not frappe.has_permission(
-		"Newsletter", "read"
-	):
+	if not frappe.db.exists("DocType", "Newsletter") or not frappe.has_permission("Newsletter", "read"):
 		return {"available": False, "items": []}
 	meta = frappe.get_meta("Newsletter")
 	group_field = next(

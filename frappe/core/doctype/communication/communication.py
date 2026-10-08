@@ -169,6 +169,21 @@ class Communication(Document, CommunicationEmailMixin):
 	def validate(self):
 		self.validate_reference()
 
+		# @dokos
+		if (
+			self.reference_doctype == "Email Group"
+			and self.communication_medium == "Email"
+			and self.sent_or_received == "Sent"
+		):
+			from frappe.email.doctype.email_group.email_group import validate_email_group_recipients
+
+			validate_email_group_recipients(
+				self.reference_name,
+				self.recipients or "",
+				self.cc or "",
+				self.bcc or "",
+			)
+
 		if not self.user:
 			self.user = frappe.session.user
 

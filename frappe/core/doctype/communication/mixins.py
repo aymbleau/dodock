@@ -218,7 +218,13 @@ class CommunicationEmailMixin:
 		final_attachments.extend({"fid": a["name"]} for a in self.get_attachments() or [])
 		return final_attachments
 
+	# @dokos
 	def get_unsubscribe_message(self):
+		if self.reference_doctype == "Email Group":
+			if frappe.db.get_value("Email Group", self.reference_name, "email_group_type") == "Marketing":
+				return _("Unsubscribe from this mailing list")
+			return ""
+
 		email_account = self.get_outgoing_email_account()
 		if email_account and email_account.send_unsubscribe_message:
 			return _("Leave this conversation")

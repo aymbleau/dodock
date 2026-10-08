@@ -2110,6 +2110,31 @@ class TestDokosOnboardingStepLanguage(FrappeTestCase):
 		)
 
 
+class TestDokosEmailSidebarMailingList(FrappeTestCase):
+	"""@dokos: the Email sidebar keeps the Mailing List link to Email Group.
+
+	This entry exposes Dokos' distribution-list feature in the desk. JSON cannot carry an
+	inline ``@dokos`` marker, so this test guards the customization directly.
+	"""
+
+	def test_mailing_list_links_to_email_group(self):
+		path = Path(frappe.get_app_path("frappe")) / "email/sidebar/email/email.json"
+		sidebar = json.loads(path.read_text(encoding="utf-8"))
+		mailing_list = next(
+			(item for item in sidebar["items"] if item.get("label") == "Mailing List"),
+			None,
+		)
+		self.assertIsNotNone(
+			mailing_list,
+			"@dokos: Email sidebar must keep the Mailing List entry for distribution lists.",
+		)
+		self.assertEqual(
+			(mailing_list.get("link_to"), mailing_list.get("link_type"), mailing_list.get("type")),
+			("Email Group", "DocType", "Link"),
+			"@dokos: Mailing List must link to the Email Group DocType.",
+		)
+
+
 class TestDokosDocTypeIconsResolve(FrappeTestCase):
 	"""@dokos: every icon a DocType names must exist in the lucide sprite.
 

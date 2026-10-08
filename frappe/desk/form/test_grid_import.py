@@ -17,6 +17,7 @@ from frappe.desk.form.grid_import import (
 	stringify,
 	validate_rows,
 )
+from frappe.permissions import update_permission_property
 from frappe.tests import IntegrationTestCase
 from frappe.utils import format_datetime
 from frappe.utils.xlsxutils import make_xlsx
@@ -256,6 +257,14 @@ class TestGridImport(IntegrationTestCase):
 				parse_google_sheet("Contact", url, docname=self.contact)
 
 	def test_owner_can_import_into_their_own_document_only(self):
+		# @dokos: every desk user gets "Desk User", which dokos grants full Contact write
+		frappe.set_user("Administrator")
+		frappe.db.savepoint("grid_import_perms")
+		self.addCleanup(frappe.clear_cache, doctype="Contact")
+		self.addCleanup(frappe.db.rollback, save_point="grid_import_perms")
+		update_permission_property("Contact", "Desk User", 0, "write", 0, validate=False)
+		frappe.set_user(USER)
+
 		headers = json.dumps(["Number (phone)"])
 		self.assertEqual(get_column_map("Contact", "phone_nos", headers, docname=self.contact), {0: "phone"})
 

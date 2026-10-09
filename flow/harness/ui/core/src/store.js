@@ -1047,23 +1047,6 @@ export function createFlowStore(client, options = {}) {
 		state.codeRefs.splice(index, 1);
 	}
 
-	function clearCodeRefs() {
-		state.codeRefs = [];
-	}
-
-	// Editor selections referenced in the next message as path:lines, not pasted text.
-	function addCodeRef(path, start, end) {
-		const cwd = state.session?.config?.cwd;
-		const rel = cwd && path.startsWith(cwd + "/") ? path.slice(cwd.length + 1) : path;
-		if (state.codeRefs.some((r) => r.path === path && r.start === start && r.end === end))
-			return;
-		state.codeRefs.push({ path, rel, start, end });
-	}
-
-	function removeCodeRef(index) {
-		state.codeRefs.splice(index, 1);
-	}
-
 	// Drop the refs a message carried, or every one after a session switch.
 	function clearCodeRefs(sent = null) {
 		state.codeRefs = sent ? state.codeRefs.filter((ref) => !sent.includes(ref)) : [];

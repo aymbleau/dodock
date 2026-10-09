@@ -82,6 +82,17 @@ test("quotes added to chat travel as blockquotes under the text and split back o
 	assert.deepEqual(splitQuotes("plain"), { body: "plain", quotes: [] });
 });
 
+test("quotes added to chat travel as blockquotes under the text and split back out", () => {
+	assert.equal(quoteBlock("a\n\nb"), "> a\n>\n> b");
+	assert.deepEqual(splitQuotes("hi\n\n> a\n>\n> b\n\n> c"), {
+		body: "hi",
+		quotes: ["a\n\nb", "c"],
+	});
+	assert.deepEqual(splitQuotes("> only"), { body: "", quotes: ["only"] });
+	assert.deepEqual(splitQuotes("> top\n\nplain"), { body: "> top\n\nplain", quotes: [] });
+	assert.deepEqual(splitQuotes("plain"), { body: "plain", quotes: [] });
+});
+
 test("expanded skill messages render as the command the user typed", () => {
 	const expanded =
 		'<skill name="security-review" location="/skills/security-review/SKILL.md">\n' +

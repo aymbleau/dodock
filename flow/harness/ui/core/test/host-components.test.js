@@ -1056,20 +1056,35 @@ test("a quote shows as a chip and travels under the message, before the code ref
 	const flow = {
 		options: { requireCwd: false, maxAttachments: 10, skillsEnabled: false },
 		state: reactive({
-			prefs: { mode: "ask" }, sessionId: "s1", session: null, models: [], queued: [],
-			codeRefs: [{ path: "/w/a.py", rel: "a.py", start: 3, end: 3 }], quotes: ["pins the list\nin place", "stale row"],
-			skills: [], conversation: { running: false }, draft: null,
+			prefs: { mode: "ask", lastModel: "GPT" }, sessionId: null, session: null, models: [], codeRefs: [],
+			quotes: [], queued: [], skills: [], conversation: { running: false }, draft: null,
 		}),
-		send(message) {
-			sent = message
-			return new Promise((resolve) => (finishSend = resolve))
+		prepareAttachment(file, model) {
+			return new Promise((resolve, reject) => requests.push({ file, model, resolve, reject }))
 		},
 		clearCodeRefs(went) { this.state.codeRefs = went ? this.state.codeRefs.filter((ref) => !went.includes(ref)) : [] },
 		clearQuotes(went) { this.state.quotes = went ? this.state.quotes.filter((quote) => !went.includes(quote)) : [] },
 		removeQuote(i) { this.state.quotes.splice(i, 1) },
 		notify() {},
 	}
-	const { el, vm } = mount(t, Composer, { commands: [], mentions: false }, flow)
+	const { el, vm } = mount(t, Composer, { commands: [], mentions: false, imagesOnly: false }, flow)
+	vm.prefill("Read this")
+	const input = el.querySelector("input[type=file]")
+	Object.defineProperty(input, "files", {
+		value: [new dom.window.File(["document"], "notes.pdf", { type: "application/pdf" })],
+	})
+	input.dispatchEvent(new dom.window.Event("change", { bubbles: true }))
+	return { el, flow, requests, sent, discarded }
+}
+
+test("attaching starts preparation before a session exists, and send waits for it", async (t) => {
+	const { el, flow, requests, sent, discarded } = preparingComposer(t)
+	await nextTick()
+	assert.equal(requests.length, 1)
+	assert.equal(requests[0].model, "GPT")
+	assert.equal(flow.state.sessionId, null)
+	assert.equal(el.querySelector('[role="status"]').getAttribute("aria-label"), "Preparing notes.pdf")
+	el.querySelector("button[title='Send']").click()
 	await nextTick()
 	const chips = () => [...el.querySelectorAll("[title]")].filter((node) => flow.state.quotes.includes(node.title))
 	assert.equal(chips().length, 2)

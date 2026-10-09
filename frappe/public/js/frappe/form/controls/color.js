@@ -62,21 +62,8 @@ frappe.ui.form.ControlColor = class ControlColor extends frappe.ui.form.ControlD
 		this.picker = new Picker({
 			parent: picker_wrapper[0],
 			color: this.get_color(),
-			swatches: [
-				"#171717",
-				"#7c7c7c",
-				"#ce2c2c",
-				"#d35a09",
-				"#ca7e0c",
-				"#ab790d",
-				"#268c5c",
-				"#0a857b",
-				"#1f8cad",
-				"#077ddf",
-				"#6e57d1",
-				"#8e49ca",
-				"#cf3a96",
-			],
+			// @dokos: DEFAULT_SWATCHES + recent / custom colour collections, not upstream's fixed palette.
+			swatches: this.get_swatches(),
 		});
 
 		this.$wrapper

@@ -706,7 +706,6 @@ function open_csv_import_dialog(frm) {
 	let csvContent = "";
 	let previewed = false;
 	let previewResult = null;
-	let previewTaskId = null;
 	let previewRowsLoaded = 0;
 	const escape = (value) => frappe.utils.escape_html(String(value || ""));
 	const statusLabels = {
@@ -762,33 +761,32 @@ function open_csv_import_dialog(frm) {
 			.on("click", "[data-load-csv-preview]", async (event) => {
 				const button = $(event.currentTarget).prop("disabled", true);
 				try {
-					const page = previewTaskId
-						? await frappe.xcall(
-								"frappe.email.doctype.email_group.email_group.get_csv_import_report",
-								{ task_id: previewTaskId, start: previewRowsLoaded, page_length: 50 },
-							)
-						: await frappe.xcall(
-								"frappe.email.doctype.email_group.email_group.preview_csv_import",
-								{
-									email_group: frm.doc.name,
-									csv_content: csvContent,
-									email_column: dialog.get_value("email_column") || null,
-									start: previewRowsLoaded,
-									page_length: 50,
-								},
-							);
+					const page = await frappe.xcall(
+						"frappe.email.doctype.email_group.email_group.preview_csv_import",
+						{
+							email_group: frm.doc.name,
+							csv_content: csvContent,
+							email_column: previewResult?.email_column ?? null,
+							start: previewRowsLoaded,
+							page_length: 50,
+						},
+					);
 					const body = dialog.fields_dict.csv_preview.$wrapper.find("tbody");
 					body.append(
 						page.rows
 							.map((row) => {
-								const reason = row.reason ? `<small>${escape(row.reason)}</small>` : "";
+								const reason = row.reason
+									? `<small>${escape(row.reason)}</small>`
+									: "";
 								const label = escape(statusLabels[row.status] || row.status);
 								return `<tr><td>${row.row}</td><td>${escape(row.email)}</td><td>${label}${reason}</td></tr>`;
 							})
 							.join(""),
 					);
 					previewRowsLoaded += page.rows.length;
-					button.prop("hidden", previewRowsLoaded >= page.total_rows).prop("disabled", false);
+					button
+						.prop("hidden", previewRowsLoaded >= page.total_rows)
+						.prop("disabled", false);
 					dialog.fields_dict.csv_preview.$wrapper
 						.find("[data-csv-preview-count]")
 						.text(__("Showing {0} of {1} rows", [previewRowsLoaded, page.total_rows]));
@@ -817,7 +815,6 @@ function open_csv_import_dialog(frm) {
 					if (!previewed) return;
 					previewed = false;
 					previewResult = null;
-					previewTaskId = null;
 					dialog.fields_dict.csv_preview.$wrapper.empty();
 					dialog.set_primary_action(__("Preview"), dialog.primary_action);
 					dialog.get_primary_btn().prop("disabled", false);
@@ -834,30 +831,14 @@ function open_csv_import_dialog(frm) {
 			if (previewed) {
 				primaryButton.prop("disabled", true);
 				try {
-					// @dokos
-					const response = previewTaskId
-						? await frappe.xcall(
-								"frappe.email.doctype.email_group.email_group.queue_csv_import_from_preview",
-								{ task_id: previewTaskId },
-							)
-						: await frappe.xcall(
-								"frappe.email.doctype.email_group.email_group.add_csv_import",
-								{
-									email_group: frm.doc.name,
-									csv_content: csvContent,
-									email_column: previewResult.email_column,
-								},
-							);
-					if (response.queued) {
-						dialog.hide();
-						frappe.show_alert({
-							message: __("Import started in the background."),
-							indicator: "blue",
-						});
-						frappe.set_route("background-task", response.task_id);
-						return;
-					}
-					const result = response.result || response;
+					const result = await frappe.xcall(
+						"frappe.email.doctype.email_group.email_group.add_csv_import",
+						{
+							email_group: frm.doc.name,
+							csv_content: csvContent,
+							email_column: previewResult.email_column,
+						},
+					);
 					renderPreview(result);
 					previewed = false;
 					previewResult = null;
@@ -890,7 +871,7 @@ function open_csv_import_dialog(frm) {
 			primaryButton.prop("disabled", true);
 			try {
 				const response = await frappe.xcall(
-					"frappe.email.doctype.email_group.email_group.queue_csv_preview",
+					"frappe.email.doctype.email_group.email_group.preview_csv_import",
 					{
 						email_group: frm.doc.name,
 						csv_content: csvContent,
@@ -915,40 +896,12 @@ function open_csv_import_dialog(frm) {
 					dialog.refresh();
 					return;
 				}
-				let result;
-				if (response.queued) {
-					previewTaskId = response.task_id;
-					dialog.fields_dict.csv_preview.$wrapper.html(
-						`<p>${__("Preparing CSV preview…")}</p>`,
-					);
-					primaryButton.text(__("Preparing preview…"));
-					while (true) {
-						await new Promise((resolve) => setTimeout(resolve, 1000));
-						const page = await frappe.xcall(
-							"frappe.email.doctype.email_group.email_group.get_csv_import_report",
-							{ task_id: previewTaskId, start: 0, page_length: 50 },
-						);
-						if (page.status === "Failed" || page.status === "Cancelled") {
-							throw new Error(__("Unable to prepare the CSV preview."));
-						}
-						if (page.status === "Completed") {
-							result = page;
-							break;
-						}
-					}
-					result.background_threshold = response.background_threshold;
-				} else {
-					result = response.result;
-					result.background_threshold = response.background_threshold;
-				}
-
+				const result = response;
 				renderPreview(result);
 				previewResult = result;
 				previewed = true;
 				dialog.set_primary_action(
-					result.total_rows >= result.background_threshold
-						? __("Import {0} eligible addresses in background", [result.counts.admissible])
-						: __("Add {0} eligible addresses", [result.counts.admissible]),
+					__("Add {0} eligible addresses", [result.counts.admissible]),
 					dialog.primary_action,
 				);
 				primaryButton.prop("disabled", !result.counts.admissible);
@@ -976,7 +929,6 @@ function open_csv_import_dialog(frm) {
 			csvContent = "";
 			previewed = false;
 			previewResult = null;
-			previewTaskId = null;
 			dialog.fields_dict.csv_preview.$wrapper.empty();
 			dialog.set_df_property("email_column", "hidden", 1);
 			dialog.set_df_property("email_column", "options", "");

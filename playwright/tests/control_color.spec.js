@@ -26,15 +26,31 @@ test.describe("Control Color", () => {
 
 		await page.getByPlaceholder("Choose a color").click();
 
-		await page.locator('.swatch[data-color="#077ddf"]').click();
-		await expect(color_map).toHaveCSS("color", "rgb(7, 125, 223)");
-		await expect(hue_map).toHaveCSS("color", "rgb(0, 140, 255)");
-		expect(await get_color()).toBe("#077ddf");
+		// @dokos: the swatches come from the Dodock palette, under a titled collection
+		const swatch_section = page.locator(".color-picker .swatch-section");
+		await expect(swatch_section.locator(".section-title").first()).toHaveText("SWATCHES");
+		await expect(swatch_section.locator(".swatches").first().locator(".swatch")).toHaveCount(
+			28
+		);
 
-		await page.locator('.swatch[data-color="#ce2c2c"]').click();
+		const blue = page.locator('.swatch[data-color="#0e6dfe"]');
+		await blue.click();
+		await expect(blue).toHaveCSS("background-color", "rgb(14, 109, 254)");
+		await expect(blue).toHaveClass(/\bactive\b/);
+		await expect(color_map).toHaveCSS("color", "rgb(14, 109, 254)");
+		await expect(hue_map).toHaveCSS("color", "rgb(0, 102, 255)");
+		expect(await get_color()).toBe("#0E6DFE");
+
+		await page.locator('.swatch[data-color="#940015"]').click();
+		await expect(blue).not.toHaveClass(/\bactive\b/);
+		await expect(color_map).toHaveCSS("color", "rgb(148, 0, 21)");
+		await expect(hue_map).toHaveCSS("color", "rgb(255, 0, 38)");
+		expect(await get_color()).toBe("#940015");
+
+		// start the map / hue drags from a known colour
+		await dialog.evaluate((d) => d.set_value("color", "#ce2c2c"));
 		await expect(color_map).toHaveCSS("color", "rgb(206, 44, 44)");
 		await expect(hue_map).toHaveCSS("color", "rgb(255, 0, 0)");
-		expect(await get_color()).toBe("#ce2c2c");
 
 		await click_at_offset(color_map.locator("> .color-selector"), 65, 87);
 		await expect(color_map).toHaveCSS("color", "rgb(61, 0, 0)");

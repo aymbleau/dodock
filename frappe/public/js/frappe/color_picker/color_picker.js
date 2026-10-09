@@ -16,6 +16,15 @@ class Picker {
 		this.mark_active_swatch();
 	}
 
+	// @dokos: the Color control rebuilds its swatches (recent and custom colors)
+	set_swatches(swatches) {
+		this.swatches = swatches;
+		if (this.swatches_wrapper) {
+			this.swatches_wrapper.innerHTML = "";
+			this.setup_swatches();
+		}
+	}
+
 	setup_picker() {
 		let color_picker_template = document.createElement("template");
 		color_picker_template.innerHTML = `
@@ -27,7 +36,7 @@ class Picker {
 				<div class="hue-map">
 					<div class="hue-selector"></div>
 				</div>
-				<div class="swatches"></div>
+				<div class="swatch-section"></div>
 			</div>
 		`.trim();
 		this.color_picker_wrapper =
@@ -50,21 +59,25 @@ class Picker {
 	}
 
 	setup_swatches() {
-		let swatch_template = document.createElement("template");
-		swatch_template.innerHTML = '<div class="swatch" tabindex=0 role="button"></div>';
+		this.swatches_wrapper.innerHTML = "";
 		this.swatch_elements = [];
+		// @dokos: swatches come in titled collections, split by "divider:<title>" entries
+		let current_collection = this.make_collection(__("SWATCHES"));
+
 		this.swatches.forEach((color) => {
-			let swatch = swatch_template.content.firstElementChild.cloneNode(true);
-			swatch.dataset.color = color.toLowerCase();
-			swatch.setAttribute("aria-label", color);
-			swatch.title = color;
-			this.swatches_wrapper.appendChild(swatch);
+			if (typeof color === "string" && color.startsWith("divider")) {
+				const text = color.split(":").slice(1).join(":") || "";
+				current_collection = this.make_collection(text);
+				return;
+			}
+
+			const swatch = this.make_swatch(color);
+			current_collection.appendChild(swatch);
 			this.swatch_elements.push(swatch);
 			const set_values = () => {
 				this.set_color(color);
 				this.set_selector_position();
 				this.update_color_map();
-				this.highlight_selected_swatch();
 			};
 			swatch.addEventListener("click", () => {
 				set_values();
@@ -78,6 +91,31 @@ class Picker {
 			};
 		});
 		this.mark_active_swatch();
+	}
+
+	make_swatch(color) {
+		const swatch = document.createElement("div");
+		swatch.classList.add("swatch");
+		swatch.tabIndex = 0;
+		swatch.setAttribute("role", "button");
+		swatch.setAttribute("aria-label", color);
+		swatch.title = color;
+		swatch.dataset.color = color.toLowerCase();
+		swatch.style.backgroundColor = color;
+		return swatch;
+	}
+
+	make_collection(title) {
+		const collection = document.createElement("div");
+		collection.classList.add("swatches");
+		if (title) {
+			const title_element = document.createElement("div");
+			title_element.classList.add("section-title");
+			title_element.innerText = title;
+			this.swatches_wrapper.appendChild(title_element);
+		}
+		this.swatches_wrapper.appendChild(collection);
+		return collection;
 	}
 
 	mark_active_swatch() {
@@ -211,20 +249,6 @@ class Picker {
 
 	get_color() {
 		return this.color || "#ffffff";
-	}
-
-	highlight_selected_swatch() {
-		const prev = this.swatches_wrapper?.querySelector(".swatch.selected");
-		if (prev) {
-			prev.classList.remove("selected");
-		}
-
-		const selected = this.swatches_wrapper?.querySelector(
-			`.swatch[data-color="${this.color?.toUpperCase()}"]`
-		);
-		if (selected) {
-			selected.classList.add("selected");
-		}
 	}
 }
 

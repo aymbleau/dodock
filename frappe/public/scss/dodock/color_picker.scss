@@ -1,62 +1,25 @@
 .dodock {
 	.color-picker {
-		--swatch-size: 20px;
-		--swatch-margin: 10px;
-		--columns: 7;
-		--color-picker-width: calc(
-			var(--swatch-size) * var(--columns) + var(--swatch-margin) * (var(--columns) - 1)
-		);
-
-		&,
+		// @dokos: swatches are split into titled collections (palette, recent, custom colors);
+		// the separator sits above the whole section, not above every collection
 		.swatch-section {
 			display: flex;
 			flex-direction: column;
-			gap: 10px;
+			gap: calc(var(--spacing) * 2);
+			padding-top: calc(var(--spacing) * 3);
+			border-top: 1px solid var(--outline-gray-1);
 		}
 
 		.swatches {
-			display: grid;
-			grid-template-columns: repeat(var(--columns), var(--swatch-size));
-			grid-auto-rows: var(--swatch-size);
-			gap: var(--swatch-margin);
-		}
-
-		.swatch {
-			border-radius: 99px;
-
-			&.selected {
-				box-shadow: inset 0 0 0 2px var(--fg-color), 0 0 0 2px currentColor;
-			}
+			padding-top: 0;
+			border-top: none;
 		}
 
 		.section-title {
-			font-size: var(--text-sm);
+			font-size: var(--text-xs);
 			font-weight: 600;
-			color: var(--text-muted);
-
+			color: var(--ink-gray-5);
 			line-height: 1.2;
-			margin-bottom: -5px;
-		}
-
-		.color-selector,
-		.hue-selector {
-			width: 12px;
-			height: 12px;
-
-			// inside white border
-			box-shadow: inset 0 0 0 2px white;
-
-			// inside dark shadow and inner color
-			&::before {
-				content: " ";
-				border-radius: 50%;
-				width: calc(100% - 4px);
-				height: calc(100% - 4px);
-				background-color: currentColor;
-				border: inherit;
-				top: 2px;
-				left: 2px;
-			}
 		}
 
 		// outside zoom of the color
@@ -88,11 +51,6 @@
 			}
 		}
 
-		.hue-selector {
-			width: 14px;
-			height: 14px;
-		}
-
 		.color-map {
 			&:active::after {
 				/* catch mouseup outside the map to prevent closing the picker after a wide drag */
@@ -102,12 +60,6 @@
 				margin: -128px;
 				z-index: -1;
 			}
-		}
-	}
-
-	.color-picker-popover {
-		.picker-arrow {
-			left: 15px !important;
 		}
 	}
 

@@ -2423,3 +2423,77 @@ class TestDokosPlaywrightSpecs(FrappeTestCase):
 			"@dokos: these files in playwright/tests never run. Port them to Playwright "
 			"and name them *.spec.js.",
 		)
+
+
+class TestDokosColorPickerSwatchSections(FrappeTestCase):
+	"""@dokos: the Color control's swatches keep the fork's palette and titled sections.
+
+	Dodock's ``ControlColor.get_swatches()`` returns its 28-colour palette, then
+	"Recent Colors" (colours used in documents of the same doctype/field), the colours
+	picked in this session and "Custom Colors" (``frappe.boot.custom_colors``), split
+	by ``"divider:<title>"`` entries. ``Picker.set_swatches()`` rebuilds them when the
+	recent colours arrive, and ``Picker.setup_swatches()`` renders one titled
+	``.swatches`` collection per divider inside ``.swatch-section``. Upstream has a
+	single flat list of 12-13 hard-coded swatches.
+
+	The Espresso restyle port #44140 took upstream's picker: it dropped
+	``set_swatches()``, the divider handling and the swatch background, hard-coded
+	upstream's palette in the control, and left ``swatches_wrapper`` pointing at a
+	``.swatch-section`` the template no longer had. Opening a Color field threw a
+	TypeError, and ``refresh_swatches()`` threw on every form refresh.
+	"""
+
+	METHOD_DEF = re.compile(r"^\t(?:async\s+)?(\w+)\s*\([^)]*\)\s*\{", re.MULTILINE)
+
+	@classmethod
+	def _read(cls, relpath):
+		return (Path(frappe.get_app_path("frappe")) / relpath).read_text(encoding="utf-8")
+
+	def setUp(self):
+		self.picker = self._read("public/js/frappe/color_picker/color_picker.js")
+		self.control = self._read("public/js/frappe/form/controls/color.js")
+
+	def test_control_uses_the_fork_swatches(self):
+		self.assertRegex(
+			self.control,
+			r"swatches:\s*this\.get_swatches\(\)",
+			"@dokos: ControlColor passes a hard-coded palette to the Picker — the Dodock "
+			"palette, recent colors and custom colors are lost.",
+		)
+		for label in ('__("Recent Colors")', '__("Custom Colors")', '"divider:"'):
+			self.assertIn(label, self.control, f"@dokos: ControlColor.get_swatches() lost {label}.")
+
+	def test_picker_methods_called_by_the_control_exist(self):
+		defined = set(self.METHOD_DEF.findall(self.picker))
+		called = set(re.findall(r"\bthis\.picker\??\.(\w+)\(", self.control))
+		self.assertIn("set_swatches", called, "Guard regex is stale: no picker.set_swatches() call.")
+		missing = sorted(called - defined)
+		self.assertFalse(
+			missing,
+			f"@dokos: color.js calls picker.{missing}() but color_picker.js does not define it.",
+		)
+
+	def test_picker_self_calls_exist(self):
+		defined = set(self.METHOD_DEF.findall(self.picker))
+		missing = sorted(set(re.findall(r"\bthis\.(\w+)\(", self.picker)) - defined - {"on_change"})
+		self.assertFalse(missing, f"@dokos: color_picker.js calls undefined this.{missing}().")
+
+	def test_picker_renders_titled_collections(self):
+		wrapper = re.search(
+			r"this\.swatches_wrapper\s*=\s*this\.color_picker_wrapper\.getElementsByClassName\(\s*\"([\w-]+)\"",
+			self.picker,
+		)
+		self.assertIsNotNone(wrapper, "Guard regex is stale: swatches_wrapper lookup not found.")
+		self.assertIn(
+			f'<div class="{wrapper.group(1)}">',
+			self.picker,
+			f"color_picker.js looks up .{wrapper.group(1)} but its template has no such element.",
+		)
+		self.assertEqual(wrapper.group(1), "swatch-section", "@dokos: swatches lost their section.")
+		for snippet in ('startsWith("divider")', "make_collection(", "swatch.style.backgroundColor"):
+			self.assertIn(
+				snippet,
+				self.picker,
+				f"@dokos: Picker.setup_swatches() lost `{snippet}` — titled swatch sections "
+				"(or the swatch colour itself) no longer render.",
+			)

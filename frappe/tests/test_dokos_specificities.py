@@ -177,6 +177,12 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   port #40251 (which legitimately adds `bootinfo.doctype_ptype_map`) re-enabled all three
   FC assignments while their import stayed commented -> `bootinfo.is_fc_site = is_fc_site()`
   NameErrors on every desk boot. Restored + re-tagged with a why-comment in boot.py.
+- frappe/integrations/frappe_providers/cloud_settings.py stays unshipped: it is the        -> HERE (TestDokosCloudSettingsNotShipped)
+  Frappe Cloud "Cloud Settings" proxy (domains, marketplace apps, billing, plan changes and
+  a raw `pilot_request` passthrough, all whitelisted) for a backend Dodock sites don't have.
+  The file carries no @dokos marker because the fork never ships it, so a port that edits it
+  upstream lands as a DU conflict that the bot resolves by re-adding the whole module.
+  Origin: ft-pr-44187/v5-dev (dokos/dodock!11619) re-added all 455 lines.
 
 Desk views (DeskViews extraction, backported to the v5 line)
 - is_item_allowed() hides an orphan doctype instead of raising DoesNotExistError            -> HERE (TestDokosDeskViewsExtraction)
@@ -1093,6 +1099,27 @@ class TestDokosBootFCFeaturesDisabled(FrappeTestCase):
 			"DeskViews()" in inspect.getsource(frappe.boot.get_bootinfo),
 			"get_bootinfo() must wire DeskViews().build_entities().add_to_boot(bootinfo). A bare, "
 			"unused `from frappe.desk.desk_views import DeskViews` is the #40251 phantom-import bug.",
+		)
+
+
+class TestDokosCloudSettingsNotShipped(FrappeTestCase):
+	"""@dokos: the Frappe Cloud "Cloud Settings" module must not ship in Dodock.
+
+	``frappe.integrations.frappe_providers.cloud_settings`` proxies domains, marketplace apps,
+	billing, plan changes and a raw ``pilot_request`` call to Frappe Cloud. Dodock sites have no
+	such backend, so the fork does not ship the module (see the ``# @dokos`` note in
+	frappe/boot.py). An upstream change to it reaches the fork as a "deleted by us" conflict,
+	and the port bot resolves it by re-adding the whole file with all its whitelisted
+	endpoints (dokos/dodock!11619).
+	"""
+
+	def test_cloud_settings_module_is_absent(self):
+		import importlib.util
+
+		self.assertIsNone(
+			importlib.util.find_spec("frappe.integrations.frappe_providers.cloud_settings"),
+			"@dokos: frappe/integrations/frappe_providers/cloud_settings.py is a Frappe Cloud "
+			"feature that Dodock does not ship. Drop it from the port instead of re-adding it.",
 		)
 
 

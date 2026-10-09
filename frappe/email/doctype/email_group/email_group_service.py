@@ -239,7 +239,8 @@ def deactivate_missing_origins(
 ):
 	members = frappe.get_all("Email Group Member", filters={"email_group": email_group}, pluck="name")
 	if not members:
-		return
+		# @dokos
+		return 0
 
 	filters = {"parent": ["in", members], "origin_type": origin_type, "active": 1}
 	if source:
@@ -248,6 +249,8 @@ def deactivate_missing_origins(
 		filters["reference_doctype"] = reference_doctype
 
 	changed_members = set()
+	# @dokos
+	deactivated_count = 0
 	for row in frappe.get_all(
 		"Email Group Member Source", filters=filters, fields=["name", "parent", "origin_key"]
 	):
@@ -259,6 +262,8 @@ def deactivate_missing_origins(
 				update_modified=False,
 			)
 			changed_members.add(row.parent)
+			# @dokos
+			deactivated_count += 1
 
 	for member_name in changed_members:
 		member = frappe.get_doc("Email Group Member", member_name)
@@ -266,6 +271,34 @@ def deactivate_missing_origins(
 
 	# @dokos
 	frappe.get_doc("Email Group", email_group).update_total_subscribers()
+	return deactivated_count
+
+
+# @dokos
+def deactivate_source_origins(email_group: str, source: str, *, unlink: bool = False) -> int:
+	get_writable_group(email_group)
+	deactivated = deactivate_missing_origins(
+		email_group,
+		origin_type="Dynamic",
+		source=source,
+		reference_doctype=None,
+		active_keys=set(),
+	)
+	if unlink:
+		members = frappe.get_all("Email Group Member", filters={"email_group": email_group}, pluck="name")
+		if members:
+			frappe.db.set_value(
+				"Email Group Member Source",
+				{
+					"parent": ["in", members],
+					"origin_type": "Dynamic",
+					"source": source,
+				},
+				"source",
+				None,
+				update_modified=False,
+			)
+	return deactivated
 
 
 # @dokos

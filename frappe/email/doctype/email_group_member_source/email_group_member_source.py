@@ -44,8 +44,12 @@ class EmailGroupMemberSource(Document):
 			self.ended_on = None
 
 	def _validate_origin(self):
+		# @dokos
 		if self.origin_type == "Dynamic":
-			if not (self.source and self.reference_doctype and self.reference_name):
+			if not (
+				(self.source and self.reference_doctype and self.reference_name)
+				or (not self.source and not self.active and self.origin_key)
+			):
 				frappe.throw(_("A dynamic origin requires a source and a referenced document."))
 		elif self.origin_type == "Manual":
 			if self.source:
@@ -70,6 +74,8 @@ class EmailGroupMemberSource(Document):
 
 	def _get_origin_key(self):
 		# @dokos
+		if self.origin_type == "Dynamic" and not self.source and not self.active and self.origin_key:
+			return self.origin_key
 		if self.origin_type in ("Manual", "Import") and not self.reference_doctype:
 			return self.origin_type.lower()
 		return "|".join(

@@ -122,6 +122,8 @@ domains = {
 
 
 permission_query_conditions = {
+	# @dokos
+	"Email Group Sync Log": "frappe.email.doctype.email_group_sync_log.email_group_sync_log.get_permission_query_conditions",
 	"Report": [
 		"frappe.core.doctype.report.report.get_permission_query_conditions",
 		"frappe.app_state.get_module_permission_query_conditions",
@@ -173,6 +175,8 @@ permission_query_conditions = {
 }
 
 has_permission = {
+	# @dokos
+	"Email Group Sync Log": "frappe.email.doctype.email_group_sync_log.email_group_sync_log.has_permission",
 	"Report": "frappe.core.doctype.report.report.has_permission",
 	"Event": "frappe.desk.doctype.event.event.has_permission",
 	"ToDo": "frappe.desk.doctype.todo.todo.has_permission",
@@ -288,6 +292,9 @@ doc_events = {
 
 scheduler_events = {
 	"cron": {
+		"* * * * *": [
+			"frappe.email.doctype.email_group.email_group.schedule_due_email_group_syncs",  # @dokos
+		],
 		# 5 minutes
 		"0/5 * * * *": [
 			"frappe.email.doctype.notification.notification.trigger_offset_alerts",
@@ -363,7 +370,6 @@ scheduler_events = {
 		"frappe.sessions.clear_expired_sessions",
 		"frappe.website.doctype.personal_data_deletion_request.personal_data_deletion_request.remove_unverified_record",
 		"frappe.automation.doctype.auto_repeat.auto_repeat.make_auto_repeat_entry",
-		"frappe.email.doctype.email_group.email_group.auto_update_email_groups",  # @dokos
 		"frappe.core.doctype.log_settings.log_settings.run_log_clean_up",
 		"frappe.integrations.doctype.integration_request.integration_request.retry_failed_webhooks",  # @dokos
 		"frappe.automation_engine.drainer.purge_queue",

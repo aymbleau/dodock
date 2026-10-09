@@ -34,6 +34,7 @@ class EmailGroup(Document):
 		default_legal_basis: DF.Literal[
 			"Consent (Opt-In)", "Legitimate Interest", "Contractual Necessity", "Legacy - Undocumented"
 		]
+		daily_sync_time: DF.Time | None
 		email_group_type: DF.Literal["Service", "Marketing", "Legacy"]
 		import_doctype: DF.Link | None
 		import_filters: DF.SmallText | None
@@ -940,6 +941,8 @@ def get_dashboard_data(
 			order_by="last_sync_at desc",
 		)
 	failed_sources = sum(source.last_sync_status == "Failed" for source in group_sources)
+	# @dokos
+	synchronization = get_email_group_sync_status(email_group)
 	newsletter = get_linked_newsletters(email_group)
 
 	page = filtered_rows[start : start + page_length]
@@ -952,6 +955,7 @@ def get_dashboard_data(
 	return {
 		"counts": counts,
 		"failed_sources": failed_sources,
+		"synchronization": synchronization,
 		"sources": group_sources,
 		"newsletters": newsletter["items"],
 		"newsletters_available": newsletter["available"],
@@ -1052,7 +1056,10 @@ def get_copy_addresses_data(
 		is_unsubscribed = is_unsubscribed or any(
 			opposition.scope == "All Email Groups"
 			or (opposition.scope == "List" and opposition.email_group == group.name)
-			or (opposition.scope == "Type" and opposition.email_group_type == group.email_group_type)
+			or (
+				opposition.scope == "Type"
+				and opposition.email_group_type == group.email_group_type
+			)
 			for opposition in active_oppositions.get(canonical_email, [])
 		)
 		if is_unsubscribed:
@@ -1300,6 +1307,42 @@ def add_subscribers(name: str | int, email_list: str | list[str] | tuple[str, ..
 	return frappe.get_doc("Email Group", name).update_total_subscribers()
 
 
+# @dokos
+@frappe.whitelist()
+def remove_email_group_members(email_group: str, member_names: list[str] | str) -> dict:
+	group = frappe.get_doc("Email Group", email_group)
+	group.check_permission("write")
+	if isinstance(member_names, str):
+		member_names = frappe.parse_json(member_names)
+	if not isinstance(member_names, list) or not member_names:
+		frappe.throw(_("Select at least one mailing list member."))
+	member_names = list(dict.fromkeys(member_names))
+	if not all(isinstance(name, str) and name for name in member_names):
+		frappe.throw(_("Invalid mailing list member selection."))
+	members = frappe.get_all(
+		"Email Group Member",
+		filters={"name": ["in", member_names], "email_group": group.name},
+		fields=["name", "email"],
+		limit=0,
+	)
+	if len(members) != len(member_names):
+		frappe.throw(
+			_("One or more selected members do not belong to this mailing list."),
+			frappe.PermissionError,
+		)
+	from frappe.email.doctype.email_group.email_group_service import create_opposition
+
+	for member in members:
+		create_opposition(
+			member.email,
+			scope="List",
+			email_group=group.name,
+			source="Manual",
+			reason=_("Removed by a mailing list manager."),
+		)
+	return {"removed": len(members)}
+
+
 def send_welcome_email(welcome_email, email, email_group):
 	"""Send welcome email for the subscribers of a given email group."""
 	if not welcome_email:
@@ -1326,23 +1369,308 @@ def add_query_params(url: str, params: dict) -> str:
 	return urlunparse(parsed)
 
 
-def auto_update_email_groups():
-	email_groups = frappe.get_all("Email Group", filters={"auto_update": 1}, pluck="name")
-	# @dokos: one group with a broken import source must not stop the others from updating
-	savepoint = "auto_update_email_group"  # @dokos
-	for email_group in email_groups:
-		frappe.db.savepoint(savepoint)  # @dokos
-		try:  # @dokos
-			doc = frappe.get_doc("Email Group", email_group)  # @dokos
-			doc.import_data()  # @dokos
-			doc.update_total_subscribers()  # @dokos
-		except Exception:  # @dokos
-			frappe.db.rollback(save_point=savepoint)  # @dokos
-			frappe.log_error(  # @dokos
-				title=_("Email Group {0}: automatic update failed").format(email_group),  # @dokos
-				reference_doctype="Email Group",  # @dokos
-				reference_name=email_group,  # @dokos
-			)  # @dokos
+# @dokos
+def queue_email_group_sync(email_group: str, trigger: str = "Manual", log_name: str | None = None) -> dict:
+	from frappe.email.doctype.email_group.email_group_service import get_writable_group
+	from frappe.utils.task_queue import enqueue_task
+
+	if trigger == "Manual" or trigger == "Retry":
+		group = get_writable_group(email_group)
+	else:
+		group = frappe.get_doc("Email Group", email_group)
+	lock = frappe.cache.lock(f"email_group_sync_enqueue:{group.name}", timeout=30)
+	if not lock.acquire(blocking=False):
+		return {"queued": False, "reason": "busy"}
+	try:
+		mark_stale_email_group_syncs(group.name)
+		active_log = frappe.db.get_value(
+			"Email Group Sync Log",
+			{"email_group": group.name, "status": ["in", ["Queued", "Running"]]},
+			"name",
+		)
+		if active_log and active_log != log_name:
+			return {"queued": False, "log_name": active_log}
+		if log_name:
+			retry_source = frappe.get_doc("Email Group Sync Log", log_name)
+			if retry_source.email_group != group.name or retry_source.status not in ("Failed", "Interrupted"):
+				frappe.throw(_("This synchronization cannot be retried."))
+			scheduled_for = retry_source.scheduled_for
+		else:
+			retry_source = None
+			scheduled_for = None
+			if trigger == "Scheduled":
+				from frappe.utils import get_datetime_in_timezone, get_system_timezone
+
+				scheduled_for = get_datetime_in_timezone(get_system_timezone()).date()
+		log = frappe.get_doc(
+			{
+				"doctype": "Email Group Sync Log",
+				"email_group": group.name,
+				"trigger": "Retry" if retry_source else trigger,
+				"scheduled_for": scheduled_for,
+				"retry_of": retry_source.name if retry_source else None,
+				"status": "Queued",
+			}
+		).insert()
+		task = enqueue_task(
+			"frappe.email.doctype.email_group.email_group.process_email_group_sync_task",
+			task_name=_("Synchronize mailing list: {0}").format(group.title),
+			queue="long",
+			ref_doctype="Email Group",
+			ref_docname=group.name,
+			allow_user_retry=False,
+			on_failure=mark_email_group_sync_failed,
+			email_group=group.name,
+			log_name=log.name,
+		)
+		log.db_set("background_task_id", task.task_id)
+		return {"queued": True, "log_name": log.name, "task_id": task.task_id}
+	finally:
+		lock.release()
+
+
+# @dokos
+@frappe.whitelist()
+def synchronize_email_group_now(email_group: str) -> dict:
+	frappe.has_permission("Email Group", "write", doc=email_group, throw=True)
+	return queue_email_group_sync(email_group, trigger="Manual")
+
+
+# @dokos
+def schedule_due_email_group_syncs():
+	from frappe.utils import get_datetime_in_timezone, get_system_timezone, get_time
+
+	local_now = get_datetime_in_timezone(get_system_timezone())
+	for row in frappe.get_all(
+		"Email Group",
+		filters={"auto_update": 1},
+		fields=["name", "daily_sync_time"],
+		limit=0,
+	):
+		scheduled_time = get_time(row.daily_sync_time or "06:00:00")
+		if scheduled_time > local_now.time().replace(tzinfo=None):
+			continue
+		if frappe.db.exists(
+			"Email Group Sync Log", {"email_group": row.name, "scheduled_for": local_now.date()}
+		):
+			continue
+		queue_email_group_sync(row.name, trigger="Scheduled")
+
+
+# @dokos
+def process_email_group_sync_task(email_group: str, log_name: str) -> dict:
+	from frappe.email.doctype.email_group_source.email_group_source import synchronize_sources
+
+	group = frappe.get_doc("Email Group", email_group)
+	log = frappe.get_doc("Email Group Sync Log", log_name)
+	lock = frappe.cache.lock(f"email_group_sync:{group.name}", timeout=86400)
+	if not lock.acquire(blocking=False):
+		log.db_set(
+			{
+				"status": "Interrupted",
+				"ended_at": frappe.utils.now_datetime(),
+				"error_details": _("Another synchronization is already running."),
+			}
+		)
+		return {"status": "Interrupted"}
+	log.db_set({"status": "Running", "started_at": frappe.utils.now_datetime()})
+	try:
+		frappe.has_permission("Email Group", "write", doc=group.name, throw=True)
+		before_active_emails = set(
+			frappe.get_all(
+				"Email Group Member",
+				filters={"email_group": group.name, "membership_status": "Active"},
+				pluck="canonical_email",
+				limit=0,
+			)
+		)
+		legacy_result = None
+		legacy_error = None
+		if group.import_doctype:
+			frappe.db.savepoint("email_group_sync_legacy_import")
+			try:
+				legacy_result = group.import_data()
+			except Exception:
+				legacy_error = frappe.get_traceback()
+				frappe.db.rollback(save_point="email_group_sync_legacy_import")
+		results = synchronize_sources(group.name)
+		group.update_total_subscribers()
+		after_active_emails = set(
+			frappe.get_all(
+				"Email Group Member",
+				filters={"email_group": group.name, "membership_status": "Active"},
+				pluck="canonical_email",
+				limit=0,
+			)
+		)
+		entries = len(after_active_emails - before_active_emails)
+		exits = len(before_active_emails - after_active_emails)
+		exclusions = sum(
+			counts.get("excluded", 0)
+			for result in results
+			for counts in (result.get("counts", {}), result.get("resolution_counts", {}))
+		)
+		errors = sum(
+			max(
+				result.get("counts", {}).get("error", 0)
+				+ result.get("resolution_counts", {}).get("error", 0)
+				+ result.get("resolution_counts", {}).get("no_permission", 0),
+				int(result.get("status") == "Failed"),
+			)
+			for result in results
+		) + int(bool(legacy_error))
+		details = {
+			"legacy_import_added": legacy_result or 0,
+			"legacy_import_error": legacy_error,
+			"sources": results,
+		}
+		log.db_set(
+			{
+				"status": "Failed" if errors else "Succeeded",
+				"ended_at": frappe.utils.now_datetime(),
+				"entries": entries,
+				"exits": exits,
+				"exclusions": exclusions,
+				"errors": errors,
+				"details": frappe.as_json(details),
+				"error_details": legacy_error or None,
+			}
+		)
+		return details
+	except Exception:
+		log.db_set(
+			{
+				"status": "Failed",
+				"ended_at": frappe.utils.now_datetime(),
+				"errors": 1,
+				"error_details": frappe.get_traceback(),
+			}
+		)
+		raise
+	finally:
+		lock.release()
+
+
+# @dokos
+def mark_email_group_sync_failed(log_name: str, task=None, exception=None, **kwargs):
+	if not frappe.db.exists("Email Group Sync Log", log_name):
+		return
+	log = frappe.get_doc("Email Group Sync Log", log_name)
+	if log.status in ("Queued", "Running"):
+		log.db_set(
+			{
+				"status": "Failed",
+				"ended_at": frappe.utils.now_datetime(),
+				"errors": max(log.errors or 0, 1),
+				"error_details": getattr(task, "exception", None) or log.error_details,
+			}
+		)
+
+
+# @dokos
+@frappe.whitelist()
+def retry_email_group_sync(log_name: str) -> dict:
+	log = frappe.get_doc("Email Group Sync Log", log_name)
+	frappe.has_permission("Email Group", "write", doc=log.email_group, throw=True)
+	return queue_email_group_sync(log.email_group, trigger="Retry", log_name=log.name)
+
+
+# @dokos
+@frappe.whitelist()
+def get_email_group_sync_logs(email_group: str) -> list[dict]:
+	frappe.has_permission("Email Group", "read", doc=email_group, throw=True)
+	mark_stale_email_group_syncs(email_group)
+	rows = frappe.get_all(
+		"Email Group Sync Log",
+		filters={"email_group": email_group},
+		fields=[
+			"name",
+			"trigger",
+			"status",
+			"started_at",
+			"ended_at",
+			"entries",
+			"exits",
+			"exclusions",
+			"errors",
+			"background_task_id",
+		],
+		order_by="creation desc",
+		limit=5,
+	)
+	return rows
+
+
+# @dokos
+def get_email_group_sync_status(email_group: str) -> dict:
+	rows = frappe.get_all(
+		"Email Group Sync Log",
+		filters={"email_group": email_group},
+		fields=[
+			"name",
+			"status",
+			"started_at",
+			"ended_at",
+			"entries",
+			"exits",
+			"exclusions",
+			"errors",
+		],
+		order_by="creation desc",
+		limit=1,
+	)
+	return rows[0] if rows else {}
+
+
+# @dokos
+def mark_stale_email_group_syncs(email_group: str):
+	rows = frappe.get_all(
+		"Email Group Sync Log",
+		filters={"email_group": email_group, "status": ["in", ["Queued", "Running"]]},
+		fields=["name", "creation", "started_at"],
+		limit=0,
+	)
+	now = frappe.utils.now_datetime()
+	for row in rows:
+		last_activity = row.started_at or row.creation
+		if frappe.utils.time_diff_in_seconds(now, last_activity) <= 86400:
+			continue
+		frappe.db.set_value(
+			"Email Group Sync Log",
+			row.name,
+			{
+				"status": "Interrupted",
+				"ended_at": now,
+				"error_details": _("The background task stopped before the synchronization completed."),
+			},
+			update_modified=False,
+		)
+
+
+# @dokos
+@frappe.whitelist()
+def get_email_group_sync_log(log_name: str) -> dict:
+	log = frappe.get_doc("Email Group Sync Log", log_name)
+	frappe.has_permission("Email Group", "read", doc=log.email_group, throw=True)
+	return {
+		field: log.get(field)
+		for field in (
+			"name",
+			"email_group",
+			"trigger",
+			"scheduled_for",
+			"retry_of",
+			"status",
+			"started_at",
+			"ended_at",
+			"entries",
+			"exits",
+			"exclusions",
+			"errors",
+			"details",
+			"error_details",
+		)
+	}
 
 
 @frappe.whitelist()

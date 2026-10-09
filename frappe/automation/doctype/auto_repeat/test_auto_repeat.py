@@ -209,8 +209,6 @@ class TestAutoRepeat(IntegrationTestCase):
 		self.assertEqual(len(docnames), months)
 		frappe.flags.current_date = None
 
-<<<<<<< HEAD
-=======
 	def test_auto_repeat_period(self):
 		cases = [
 			# full calendar months
@@ -261,8 +259,6 @@ class TestAutoRepeat(IntegrationTestCase):
 		self.assertEqual(getdate(new_todo.from_date), getdate(today()))
 		self.assertEqual(getdate(new_todo.to_date), getdate(today()))
 
-	@requires_test_service(TestService.WEB_SERVER)
->>>>>>> 4c79c8f (fix(Auto Repeat): calculate invoice period from the reference document (#44189))
 	def test_email_notification(self):
 		todo = frappe.get_doc(
 			doctype="ToDo",

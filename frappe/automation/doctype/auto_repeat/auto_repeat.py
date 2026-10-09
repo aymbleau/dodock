@@ -16,8 +16,15 @@ from frappe.desk.form.assign_to import add as assign_to
 from frappe.model.document import Document
 from frappe.utils import (
 	add_days,
+	add_months,  # @dokos: used by AutoRepeatScheduler
+	add_to_date,  # @dokos
+	add_years,  # @dokos
+	cint,  # @dokos
 	date_diff,
+	get_first_day,  # @dokos
+	get_last_day,  # @dokos
 	getdate,
+	month_diff,
 	now_datetime,
 	nowdate,
 	split_emails,
@@ -505,6 +512,22 @@ class AutoRepeat(Document):
 			reverse=True,
 		)
 
+	def add_auto_repeat_log(self, doc):  # @dokos
+		doc = frappe.get_doc(
+			{
+				"doctype": "Auto Repeat Log",
+				"generation_date": now_datetime(),
+				"transaction_date": self.next_schedule_date,
+				"generated_doctype": doc.doctype,
+				"generated_docname": doc.name,
+				"auto_repeat": self.name,
+			}
+		)
+		frappe.flags.ignore_permissions = True
+		doc.insert()
+		doc.submit()
+		frappe.flags.ignore_permissions = False
+
 
 def get_next_date(dt, mcount, day=None):
 	dt = getdate(dt)
@@ -523,18 +546,6 @@ def get_auto_repeat_period(anchor, frequency, n):
 	days = day_map[frequency]
 	from_date = add_days(getdate(anchor), n * days)
 	return from_date, add_days(from_date, days - 1)
-
-
-def get_next_weekday(current_schedule_day, weekdays):
-	days = list(week_map.keys())
-	if current_schedule_day > 0:
-		days = days[(current_schedule_day + 1) :] + days[:current_schedule_day]
-	else:
-		days = days[(current_schedule_day + 1) :]
-
-	for entry in days:
-		if entry in weekdays:
-			return entry
 
 
 # called through hooks

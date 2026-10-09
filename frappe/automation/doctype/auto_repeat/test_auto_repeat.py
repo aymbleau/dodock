@@ -259,7 +259,7 @@ class TestAutoRepeat(IntegrationTestCase):
 		self.assertEqual(getdate(new_todo.from_date), getdate(today()))
 		self.assertEqual(getdate(new_todo.to_date), getdate(today()))
 
-	def test_email_notification(self):
+	def test_notification_is_attached(self):
 		todo = frappe.get_doc(
 			doctype="ToDo",
 			description="Test recurring notification attachment",

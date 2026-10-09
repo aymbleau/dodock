@@ -57,19 +57,22 @@ class TestEvent(IntegrationTestCase):
 		self.assertFalse("_Test Event 2" in subjects)
 
 	def test_get_events_includes_participant_events(self):
+		# @dokos: Event Participants link a mandatory Contact and are matched on their email
+		# (no reference_doctype/reference_docname as upstream)
+		contact = frappe.get_doc(
+			{
+				"doctype": "Contact",
+				"first_name": "_Test Event Participant",
+				"email_ids": [{"email_id": self.test_user, "is_primary": 1}],
+			}
+		).insert()
 		event = frappe.get_doc(
 			{
 				"doctype": "Event",
 				"subject": "_Test Participant Event",
 				"event_type": "Private",
 				"starts_on": "2025-05-10 10:00:00",
-				"event_participants": [
-					{
-						"reference_doctype": "User",
-						"reference_docname": self.test_user,
-						"email": self.test_user,
-					}
-				],
+				"event_participants": [{"contact": contact.name, "email": self.test_user}],
 			}
 		).insert()
 

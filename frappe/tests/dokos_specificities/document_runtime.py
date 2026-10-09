@@ -1117,3 +1117,43 @@ class TestDokosRegionalJsHookCountry(FrappeTestCase):
 	def test_without_country_reads_the_doctype_entry(self):
 		files = self._code_files({"Note": "public/js/note.js"}, "doctype_js", "Note")
 		self.assertEqual(files, [frappe.get_app_path("frappe", "public", "js", "note.js")])
+
+
+class TestDokosUploadFileTags(FrappeTestCase):
+	"""@dokos: upload_file() applies the ``tags`` a desk user sends with the upload.
+
+	Origin 12740efac4 ("feat(upload): Add tags to file on upload for desk users"): the
+	FileUploader posts ``tags`` (JSON list) and ``frappe.handler.upload_file`` adds each
+	one to the new File. The upstream port a684116a94 ("add upload file hook") rewrote
+	the tail of upload_file() and dropped the ``doc.add_tag`` loop, leaving ``tags``
+	parsed but unused (ruff F841) — uploads silently lost their tags.
+	"""
+
+	def setUp(self):
+		from werkzeug.test import EnvironBuilder
+		from werkzeug.wrappers import Request
+
+		builder = EnvironBuilder(path="/", base_url="http://localhost")
+		frappe.local.request = Request(builder.get_environ())
+		frappe.set_user("Administrator")
+
+	def tearDown(self):
+		for key in ("file_url", "file_name", "tags"):
+			frappe.form_dict.pop(key, None)
+
+	def test_upload_applies_tags(self):
+		from frappe.handler import upload_file
+
+		frappe.form_dict.file_url = "https://dokos.io/assets/img/logo.png"
+		frappe.form_dict.file_name = "dokos_tagged_upload.png"
+		frappe.form_dict.tags = json.dumps(["dokos-upload-tag"])
+
+		file_doc = upload_file()
+		self.addCleanup(file_doc.delete)
+
+		self.assertIn(
+			"dokos-upload-tag",
+			(frappe.db.get_value("File", file_doc.name, "_user_tags") or "").split(","),
+			"@dokos: upload_file() must add the desk user's upload tags to the File "
+			"(the `doc.add_tag` loop after save was dropped).",
+		)

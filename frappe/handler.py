@@ -255,7 +255,15 @@ def upload_file():
 		funcs = frappe.get_hooks("after_file_upload")
 		for func in funcs:
 			doc = frappe.call(func, doc=doc)
-		return doc.save(ignore_permissions=ignore_permissions)
+		doc.save(ignore_permissions=ignore_permissions)
+
+		# @dokos: apply the desk user's upload tags (parsed above). Port a684116a949
+		# ("add upload file hook") dropped this loop, leaving `tags` parsed but unused.
+		if isinstance(tags, list):
+			for tag in tags:
+				doc.add_tag(tag)
+
+		return doc
 
 
 def check_write_permission(doctype: str | None = None, name: str | None = None):

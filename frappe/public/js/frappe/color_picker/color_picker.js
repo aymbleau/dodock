@@ -13,24 +13,23 @@ class Picker {
 	refresh() {
 		this.set_selector_position(true);
 		this.update_color_map();
-		this.highlight_selected_swatch();
+		this.mark_active_swatch();
 	}
 
+	// @dokos: the control rebuilds its swatches (recent / custom colours) after the async
+	// colour lookup and on every refresh (ControlColor.refresh_swatches, origin eab69de6a4).
 	set_swatches(swatches) {
 		this.swatches = swatches;
 		if (this.swatches_wrapper) {
-			this.swatches_wrapper.innerHTML = "";
 			this.setup_swatches();
 		}
 	}
 
 	setup_picker() {
 		let color_picker_template = document.createElement("template");
+		// @dokos: `.swatch-section` holds several titled `.swatches` collections, not one grid.
 		color_picker_template.innerHTML = `
 			<div class="color-picker">
-				<div class="swatch-section"></div>
-
-				<div class="section-title">${__("COLOR PICKER")}</div>
 				<div class="color-map">
 					<div class="color-selector"></div>
 				</div>
@@ -38,6 +37,7 @@ class Picker {
 				<div class="hue-map">
 					<div class="hue-selector"></div>
 				</div>
+				<div class="swatch-section"></div>
 			</div>
 		`.trim();
 		this.color_picker_wrapper =
@@ -61,7 +61,10 @@ class Picker {
 
 	setup_swatches() {
 		this.swatches_wrapper.innerHTML = "";
-		let current_collection = this.make_collection(__("SWATCHES"));
+		this.swatch_elements = [];
+		// @dokos: the default palette has no title; each "divider:<label>" entry
+		// (ControlColor.get_swatches) opens a new titled collection.
+		let current_collection = this.make_collection();
 
 		this.swatches.forEach((color) => {
 			if (typeof color === "string" && color.startsWith("divider")) {
@@ -72,12 +75,12 @@ class Picker {
 
 			const swatch = this.make_swatch(color);
 			current_collection.appendChild(swatch);
+			this.swatch_elements.push(swatch);
 
 			const set_values = () => {
 				this.set_color(color);
 				this.set_selector_position();
 				this.update_color_map();
-				this.highlight_selected_swatch();
 			};
 			swatch.addEventListener("click", () => {
 				set_values();
@@ -90,17 +93,19 @@ class Picker {
 				}
 			};
 		});
-
-		this.highlight_selected_swatch();
+		this.mark_active_swatch();
 	}
 
 	make_swatch(color) {
-		const swatch = document.createElement("div");
-		swatch.classList.add("swatch");
-		swatch.tabIndex = 0;
+		let swatch_template = document.createElement("template");
+		swatch_template.innerHTML = '<div class="swatch" tabindex=0 role="button"></div>';
+		const swatch = swatch_template.content.firstElementChild.cloneNode(true);
+		// @dokos: swatches are addressed by their upper-cased hex (DEFAULT_SWATCHES and
+		// get_swatches() in form/controls/color.js normalise to upper case).
 		swatch.dataset.color = color?.toUpperCase();
+		swatch.setAttribute("aria-label", color);
+		swatch.title = color;
 		swatch.style.backgroundColor = color;
-		swatch.style.color = color;
 		return swatch;
 	}
 
@@ -115,6 +120,14 @@ class Picker {
 		}
 		this.swatches_wrapper.appendChild(collection);
 		return collection;
+	}
+
+	mark_active_swatch() {
+		// @dokos: compare case-insensitively, data-color is upper case (see make_swatch).
+		const color = this.get_color().toUpperCase();
+		(this.swatch_elements || []).forEach((swatch) =>
+			swatch.classList.toggle("active", swatch.dataset.color === color)
+		);
 	}
 
 	set_selector_position(silent) {
@@ -236,24 +249,11 @@ class Picker {
 
 	set_color(color) {
 		this.color = color || "#ffffff";
+		this.mark_active_swatch();
 	}
 
 	get_color() {
 		return this.color || "#ffffff";
-	}
-
-	highlight_selected_swatch() {
-		const prev = this.swatches_wrapper?.querySelector(".swatch.selected");
-		if (prev) {
-			prev.classList.remove("selected");
-		}
-
-		const selected = this.swatches_wrapper?.querySelector(
-			`.swatch[data-color="${this.color?.toUpperCase()}"]`
-		);
-		if (selected) {
-			selected.classList.add("selected");
-		}
 	}
 }
 

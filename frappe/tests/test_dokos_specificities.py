@@ -212,6 +212,19 @@ Datetime control (datepicker selection kept in sync with the field value) — JS
   selected. The BottomSheet port #43767 exported build_item and moved helpers out of
   menu.js; the block survived but carried no marker. Tagged.
 
+Color control (dynamic swatch collections) — JS, no runtime Python test
+- ControlColor builds the picker's swatches with get_swatches(): DEFAULT_SWATCHES plus     -> inline // @dokos in
+  "Recent Colors" (colours used in similar documents), the colours picked this session and     public/js/frappe/color_picker/color_picker.js
+  "Custom Colors" (frappe.boot.custom_colors), separated by "divider:<label>" entries, and     + public/js/frappe/form/controls/color.js
+  rebuilds them through Picker.set_swatches() after the async lookup and on refresh             + playwright/tests/control_color.spec.js
+  (origin eab69de6a4 "feat: Revamp color picker"). Swatches carry an upper-cased data-color.
+  The Espresso restyle port ft-pr-44139 (#44139) replaced the list with upstream's fixed
+  13-colour palette, removed set_swatches() / the divider collections while
+  refresh_swatches() still called them (TypeError on every refresh), and pointed
+  swatches_wrapper at a `.swatch-section` the new template no longer had (TypeError on
+  setup -> no picker at all). Restored on top of the restyle; the active ring compares
+  case-insensitively.
+
 Communication (email relink search, inbound mail)
 - frappe.email.get_communication_doctype() sources its readable-doctype set from        -> HERE (TestDokosCommunicationDoctypeSearch)
   `frappe.permissions.get_doctypes_with_read()` rather than `UserPermissions.can_read`

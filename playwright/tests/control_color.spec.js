@@ -23,14 +23,17 @@ test.describe("Control Color", () => {
 		// rgb(). The colour-map and hue-map positions the picker derives from a swatch are
 		// implementation detail; what matters is the value the control ends up holding. Polled,
 		// because the picker commits through the control's async set_value(); the stored value
-		// is lower-cased, hence the toUpperCase().
+		// is lower-cased, hence the toUpperCase(). The active ring follows the selected swatch.
 		await page.getByPlaceholder("Choose a color").click();
 
 		await page.locator('.swatch[data-color="#0E6DFE"]').click();
 		await expect.poll(async () => (await get_color())?.toUpperCase()).toBe("#0E6DFE");
+		await expect(page.locator('.swatch[data-color="#0E6DFE"]')).toHaveClass(/active/);
 
 		await page.locator('.swatch[data-color="#E13321"]').click();
 		await expect.poll(async () => (await get_color())?.toUpperCase()).toBe("#E13321");
+		await expect(page.locator('.swatch[data-color="#E13321"]')).toHaveClass(/active/);
+		await expect(page.locator('.swatch[data-color="#0E6DFE"]')).not.toHaveClass(/active/);
 
 		const input = desk.get_field("color", "Color");
 		await input.click();

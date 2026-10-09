@@ -76,6 +76,7 @@ const widgets = moduleURL(`
 			return h("button", { disabled: this.disabled }, this.label)
 		},
 	}
+	export const Select = text("select")
 `);
 const components = new Set([
 	"Composer.vue",
@@ -96,6 +97,7 @@ const components = new Set([
 	"WorkspacePanel.vue",
 	"FilesBar.vue",
 	"FileTree.vue",
+	"LoadingState.vue",
 ]);
 const compiled = new Map();
 

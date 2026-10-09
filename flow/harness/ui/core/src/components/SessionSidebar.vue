@@ -172,8 +172,12 @@
 					</template>
 				</Dropdown>
 			</div>
+			<LoadingState
+				v-if="filtered.length === 0 && flow.state.sessionsLoading"
+				class="justify-center px-2.5 py-8 text-xs text-ink-gray-5"
+			/>
 			<div
-				v-if="filtered.length === 0"
+				v-else-if="filtered.length === 0"
 				class="px-2.5 py-8 text-center text-xs text-ink-gray-5"
 			>
 				{{ emptyMessage }}
@@ -221,6 +225,7 @@ import PopMenu from "./PopMenu.vue";
 import { useDebouncedValue } from "../debounce.js";
 import { sidebarIsDrawer } from "../layout.js";
 import BrandMark from "./BrandMark.vue";
+import LoadingState from "./LoadingState.vue";
 import PopMenu from "./PopMenu.vue";
 
 const query = ref("");

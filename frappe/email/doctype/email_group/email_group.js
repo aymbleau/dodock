@@ -898,7 +898,8 @@ async function open_copy_addresses_dialog(frm) {
 async function write_to_list(frm) {
 	await frappe.require("email_group_copy_addresses.bundle.js");
 	return frappe.email_group_copy_addresses.write_to_list(frm);
-	
+}
+
 function open_dynamic_sources_preview(frm) {
 	const escape = (value) => frappe.utils.escape_html(String(value || ""));
 	const status_labels = {

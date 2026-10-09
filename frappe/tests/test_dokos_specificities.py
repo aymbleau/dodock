@@ -1074,6 +1074,12 @@ Calendar / Events feed (field_map extra columns)
   `additional_fields` assignment while leaving both consumers -> NameError on *every*
   get_events() call. Both the website events feed and the calendar/PlanningView pass
   field_map, so the whole calendar feed crashed. Restored + re-tagged inline.
+- _get_events() is a query-builder rewrite, so upstream raw-SQL hunks to its WHERE clause   -> test_event.py
+  never apply. #43845 (participants see their events) landed its `OR EXISTS(... tabEvent   (test_get_events_includes_
+  Participants ...)` inside the process_recurring_events() call: a SyntaxError on import.   participant_events)
+  Re-expressed as an ExistsCriterion in `is_visible`, matched on `ep.email` as
+  get_permission_query_conditions does. The fork's Event Participants row has a mandatory
+  `contact` and no reference_doctype/reference_docname, so the upstream test was adapted.
 
 Event reminders and Google Calendar deletions
 - The daily digest filters out terminal statuses (INACTIVE_EVENT_STATUSES) before          -> HERE (TestDokosEventReminderGuards)

@@ -658,6 +658,7 @@ def _get_events(
 
 	event_table = frappe.qb.DocType("Event")
 	docshare = frappe.qb.DocType("DocShare")
+	event_participants = frappe.qb.DocType("Event Participants")
 	starts_on, ends_on = Date(event_table.starts_on), Date(event_table.ends_on)
 
 	in_window = (
@@ -680,6 +681,15 @@ def _get_events(
 				(docshare.share_doctype == "Event")
 				& (docshare.share_name == event_table.name)
 				& (docshare.user == target_user)
+			)
+		)
+		| ExistsCriterion(
+			frappe.qb.from_(event_participants)
+			.select(event_participants.name)
+			.where(
+				(event_participants.parenttype == "Event")
+				& (event_participants.parent == event_table.name)
+				& (event_participants.email == target_user)
 			)
 		)
 	)

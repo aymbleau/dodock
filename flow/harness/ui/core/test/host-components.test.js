@@ -25,28 +25,29 @@ Object.defineProperty(dom.window.HTMLElement.prototype, "inert", {
 	set(value) {
 		this.toggleAttribute("inert", !!value);
 	},
-});
-globalThis.requestAnimationFrame = (callback) => setTimeout(callback, 0);
-const { createApp, h, nextTick, reactive } = await import("vue");
-const { loadComponent } = await import("./helpers/components.js");
-const { applyEvent, initialConversation } = await import("../src/transcript.js");
-const Composer = await loadComponent("Composer");
-const ApprovalCard = await loadComponent("ApprovalCard");
-const ToolGroup = await loadComponent("ToolGroup");
-const MessageList = await loadComponent("MessageList");
-const ModelButton = await loadComponent("ModelButton");
-const SettingsDialog = await loadComponent("SettingsDialog");
-const SettingsPage = await loadComponent("SettingsPage");
-const SubagentView = await loadComponent("SubagentView");
-const TranscriptDialog = await loadComponent("TranscriptDialog");
-const WorkspacePanel = await loadComponent("WorkspacePanel");
-const FilesBar = await loadComponent("FilesBar");
-const SessionSidebar = await loadComponent("SessionSidebar");
-const ModelPalette = await loadComponent("ModelPalette");
-const FileMentionPalette = await loadComponent("FileMentionPalette");
-const ProvidersDialog = await loadComponent("ProvidersDialog");
-const SettingsSkills = await loadComponent("SettingsSkills");
-const ChatHeader = await loadComponent("ChatHeader");
+})
+globalThis.requestAnimationFrame = (callback) => setTimeout(callback, 0)
+const { createApp, h, nextTick, reactive } = await import("vue")
+const { loadComponent } = await import("./helpers/components.js")
+const { applyEvent, initialConversation } = await import("../src/transcript.js")
+const Composer = await loadComponent("Composer")
+const ApprovalCard = await loadComponent("ApprovalCard")
+const ToolGroup = await loadComponent("ToolGroup")
+const MessageList = await loadComponent("MessageList")
+const ModelButton = await loadComponent("ModelButton")
+const SettingsDialog = await loadComponent("SettingsDialog")
+const SettingsPage = await loadComponent("SettingsPage")
+const SubagentView = await loadComponent("SubagentView")
+const TranscriptDialog = await loadComponent("TranscriptDialog")
+const WorkspacePanel = await loadComponent("WorkspacePanel")
+const FilesBar = await loadComponent("FilesBar")
+const SessionSidebar = await loadComponent("SessionSidebar")
+const ModelPalette = await loadComponent("ModelPalette")
+const FileMentionPalette = await loadComponent("FileMentionPalette")
+const ProvidersDialog = await loadComponent("ProvidersDialog")
+const SettingsSkills = await loadComponent("SettingsSkills")
+const ChatHeader = await loadComponent("ChatHeader")
+const MarkdownContent = await loadComponent("MarkdownContent")
 
 function mount(t, component, props, flow) {
 	const el = document.createElement("div");
@@ -1704,6 +1705,17 @@ test("an opened thought stays open as it merges into a tool group and the run en
 	);
 	assert.ok(panel());
 });
+
+test("a streaming table keeps its scroll box as rows and text arrive", async (t) => {
+	const props = reactive({ text: "| a | b |\n| --- | --- |\n| 1 | 2 |" })
+	const { el } = mount(t, { render: () => h(MarkdownContent, props) }, {}, {})
+	const box = el.querySelector(".flow-md-table")
+	props.text += "\n| 3 | 4 |\n\nAfter the table"
+	await nextTick()
+	assert.equal(el.querySelector(".flow-md-table"), box)
+	assert.equal(box.querySelectorAll("tbody tr").length, 2)
+	assert.ok(el.textContent.includes("After the table"))
+})
 
 test("a click doesn't focus the thread's buttons, links or summaries, so a closing dialog can't scroll back to one", async (t) => {
 	const conversation = reactive(initialConversation());

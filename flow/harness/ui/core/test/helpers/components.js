@@ -98,6 +98,7 @@ const components = new Set([
 	"FilesBar.vue",
 	"FileTree.vue",
 	"LoadingState.vue",
+	"AddToChat.vue",
 ]);
 const compiled = new Map();
 

@@ -102,6 +102,13 @@ Desk UI
   survived as dead code and the tour button silently stopped rendering on new
   documents. Call site restored + re-tagged with a why-comment.
 
+Color control swatches (palette + Recent Colors + Custom Colors sections)
+- ControlColor.get_swatches() feeds the Picker the Dodock palette plus titled            -> dokos_specificities/desk_ui.py
+  "divider:<title>" sections; Picker.set_swatches()/make_collection() render them in          (TestDokosColorPickerSwatchSections)
+  .swatch-section. The Espresso restyle port #44140 hard-coded upstream's palette and         + playwright/tests/control_color.spec.js
+  dropped set_swatches()/the dividers/the swatch background while the control still           + inline // @dokos in color_picker.js
+  called them: a TypeError when opening any Color field.
+
 Link control (`link_filters` with operators + `eval:`) — JS, no runtime Python test
 - ControlLink.parse_filters() returns a LIST of [fieldname, operator, value] triples,   -> inline // @dokos in
   NOT a dict, so that operators (!=, in, like, >, …) and `eval:` values survive              public/js/frappe/form/controls/link.js

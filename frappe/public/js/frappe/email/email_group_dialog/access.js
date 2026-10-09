@@ -34,7 +34,9 @@ function render_card(frm, data) {
 				<span class="form-sidebar-items">
 					<span class="form-sidebar-label">
 						${frappe.utils.icon("mail", "sm")}
-						<span class="ellipsis">${__("Mailing lists")}</span>
+						<span class="ellipsis" title="${frappe.utils.escape_html(
+							__("You can add the Contact linked to {0} to a Mailing List", [frm.doctype]),
+						)}">${__("Mailing lists")}</span>
 					</span>
 				</span>
 				${frappe.ui.button.html({

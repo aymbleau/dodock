@@ -388,6 +388,9 @@ Onboarding (per-language)
   Onboarding matching reference_module_onboarding + user language). The onboarding port
   #43789 appended upstream's `module_onboarding` field where `language` sat and dropped
   it, leaving field_order pointing at nothing. JSON, so no marker. Restored.
+- Email sidebar keeps the `Mailing List` link to the `Email Group` DocType, and the          -> HERE (TestDokosEmailSidebarMailingList)
+  form sidebar explains that a linked Contact can be added to a mailing list, naming the
+  current DocType in its tooltip. JSON cannot carry an inline `@dokos` marker.
 
 Desk boot (Frappe Cloud / marketplace features disabled)
 - get_bootinfo() keeps the subscription_conf / marketplace_apps / is_fc_site lines        -> HERE (TestDokosBootFCFeaturesDisabled)
@@ -1935,6 +1938,7 @@ from frappe.tests.dokos_specificities.data_protection import (
 )
 from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosAboutDialogBranding,
+	TestDokosEmailSidebarMailingList,
 	TestDokosActionIconAriaLabel,
 	TestDokosAttachmentsFolderUpload,
 	TestDokosChartWidgetForkMethods,

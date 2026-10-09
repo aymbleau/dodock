@@ -1328,6 +1328,10 @@ Form sidebar attachments (configurable attachments folder) — JS, source-read g
   new_attachment() against upstream and restored the hardcoded literal (stripping
   the `// @dokos` marker) -> every sidebar and gallery-control upload lands in a
   non-existent folder path. Restored + re-tagged with a why-comment.
+- handler.upload_file() adds the desk user's upload `tags` (JSON list) to the new      -> HERE (TestDokosUploadFile
+  File (origin 12740efac4). The upstream "add upload file hook" port a684116a94           Tags)
+  rewrote the function tail and dropped the `doc.add_tag` loop, leaving `tags`
+  parsed but unused (ruff F841). Restored + tagged `# @dokos`.
 
 Migrations (patches.txt fork patch block)
 - patches.txt keeps the dokos [pre_model_sync] block (21 frappe.patches.dokos.* entries     -> HERE (TestDokosPatchesTxt)
@@ -1802,7 +1806,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosLinklessSidebarItemIsDenied,
                           TestDokosDesktopPageDefaultsToApps,
                           TestDokosDraftNameClientRename, TestDokosDashboardClearsSidebarBase,
-                          TestDokosDocumentGetTags, TestDokosRegionalJsHookCountry
+                          TestDokosDocumentGetTags, TestDokosRegionalJsHookCountry,
+                          TestDokosUploadFileTags
   build_manifests.py   -> TestDokosPackageJson, TestDokosPyprojectToml, TestDokosPatchesTxt,
                           TestDokosTaggedSchedulerEvents, TestRtlControlDirectives,
                           TestDokosThemeGeneratorSilentLogger, TestDokosUiPackageJson
@@ -1975,6 +1980,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosSidebarItemTypeNormalization,
 	TestDokosSubmitLifecycle,
 	TestDokosSystemSettingsDuringBootstrap,
+	TestDokosUploadFileTags,
 )
 from frappe.tests.dokos_specificities.email_account import (
 	TestDokosImapCursorMigration,
@@ -2212,6 +2218,7 @@ __all__ = [
 	"TestDokosTreeViewForkMethods",
 	"TestDokosUiPackageJson",
 	"TestDokosUpdatePasswordExpiredLink",
+	"TestDokosUploadFileTags",
 	"TestDokosUserDoctypePermissionsReportColumns",
 	"TestDokosViewSelectGroupPlaceholder",
 	"TestDokosViewSwitcherCustomViews",

@@ -320,6 +320,34 @@
 			}
 		}
 	}
+
+	// ── Email Composer ────────────────────────────────────────────────────────
+
+	// The composer draws its own borderless fields (common/email_composer.scss). Keep the input
+	// frame, the hover border and its transition above out of it.
+	.email-composer-modal {
+		.form-control:not([type="checkbox"]),
+		.like-disabled-input {
+			&,
+			&:hover {
+				border: none;
+				transition: none;
+			}
+
+			&:focus {
+				outline-color: transparent;
+			}
+		}
+
+		.frappe-control[data-fieldtype="Text Editor"]
+			.form-group
+			.control-input-wrapper
+			.control-input {
+			box-shadow: none;
+			padding: 0;
+			border-radius: 0;
+		}
+	}
 }
 
 // ── Link Fields (@dokos — unscoped so the icon/button layout applies in both themes) ──

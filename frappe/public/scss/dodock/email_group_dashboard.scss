@@ -374,6 +374,58 @@
 		overflow-wrap: anywhere;
 	}
 
+	// @dokos
+	&__recipient-selection {
+		margin-top: var(--spacing-4, 16px);
+	}
+
+	// @dokos
+	&__selection-tools,
+	&__pagination {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-2, 8px);
+	}
+
+	// @dokos
+	&__selection-tools {
+		justify-content: space-between;
+		margin-bottom: var(--spacing-2, 8px);
+	}
+
+	// @dokos
+	&__pagination {
+		color: var(--ink-gray-5, var(--text-muted));
+		font-size: var(--text-sm, 0.875rem);
+	}
+
+	// @dokos
+	&__recipient {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-2, 8px);
+		margin: 0;
+		padding: var(--spacing-2, 8px) var(--spacing-3, 12px);
+		border-top: 1px solid var(--outline-gray-1);
+		font-family: var(--font-mono, monospace);
+		font-size: var(--text-sm, 0.875rem);
+		font-weight: var(--font-weight-regular, 400);
+		word-break: break-word;
+	}
+
+	// @dokos
+	&__recipient input {
+		flex: 0 0 auto;
+		margin: 0;
+	}
+
+	// @dokos
+	&__empty {
+		padding: var(--spacing-3, 12px);
+		color: var(--ink-gray-5, var(--text-muted));
+		font-size: var(--text-sm, 0.875rem);
+	}
+
 	&__manual {
 		margin-top: var(--spacing-2, 8px);
 		color: var(--ink-red-7, var(--text-danger));

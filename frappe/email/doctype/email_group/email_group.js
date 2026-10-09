@@ -681,22 +681,9 @@ async function open_copy_addresses_dialog(frm) {
 }
 
 // @dokos
-async function write_to_list(frm, dialog = null) {
-	const response = await frappe.xcall(
-		"frappe.email.doctype.email_group.email_group.get_copy_addresses_data",
-		{ email_group: frm.doc.name, include_generic: true },
-	);
-	const addresses = response.emails.join(", ");
-	if (!addresses) {
-		frappe.show_alert({ message: __("No eligible email addresses"), indicator: "orange" });
-		return;
-	}
-	dialog?.hide();
-	frappe.new_doc("Communication", {
-		communication_type: "Communication",
-		communication_medium: "Email",
-		recipients: addresses,
-	});
+async function write_to_list(frm) {
+	await frappe.require("email_group_copy_addresses.bundle.js");
+	return frappe.email_group_copy_addresses.write_to_list(frm);
 }
 
 // @dokos

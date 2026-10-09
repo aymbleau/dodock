@@ -42,8 +42,9 @@
 				{{ __("Exclude invalid addresses") }} ({{ counts.invalid }})
 				<span class="email-group-copy-addresses__always">{{ __("Always") }}</span></label
 			>
+			<!-- @dokos -->
 			<label
-				><input v-model="include_generic" type="checkbox" @change="load_data" />
+				><input v-model="include_generic" type="checkbox" @change="load_data(true)" />
 				{{ __("Include generic addresses") }} ({{ counts.generic }})</label
 			>
 		</div>
@@ -52,6 +53,61 @@
 			><span>{{ __("{0} addresses", [counts.recipients]) }}</span>
 		</div>
 		<div class="email-group-copy-addresses__preview">{{ preview }}</div>
+		<!-- @dokos -->
+		<div class="email-group-copy-addresses__recipient-selection">
+			<div class="email-group-copy-addresses__preview-heading">
+				<span>{{ __("Recipients for message") }}</span>
+				<span>{{ __("{0} selected", [selected_emails.size]) }}</span>
+			</div>
+			<div class="email-group-copy-addresses__selection-tools">
+				<button
+					type="button"
+					class="es-button"
+					:disabled="!emails.length"
+					@click="select_all"
+				>
+					{{
+						selected_emails.size === emails.length
+							? __("Clear selection")
+							: __("Select all")
+					}}
+				</button>
+				<div class="email-group-copy-addresses__pagination">
+					<span>{{ __("Page {0} of {1}", [page + 1, page_count]) }}</span>
+					<button
+						type="button"
+						class="es-button"
+						:disabled="page === 0"
+						@click="page -= 1"
+					>
+						{{ __("Previous") }}
+					</button>
+					<button
+						type="button"
+						class="es-button"
+						:disabled="page + 1 >= page_count"
+						@click="page += 1"
+					>
+						{{ __("Next") }}
+					</button>
+				</div>
+			</div>
+			<div v-if="!emails.length" class="email-group-copy-addresses__empty">
+				{{ __("No eligible email addresses") }}
+			</div>
+			<label
+				v-for="email in visible_emails"
+				:key="email"
+				class="email-group-copy-addresses__recipient"
+			>
+				<input
+					type="checkbox"
+					:checked="selected_emails.has(email)"
+					@change="toggle_email(email, $event.target.checked)"
+				/>
+				<span>{{ email }}</span>
+			</label>
+		</div>
 		<div v-if="manual_copy" class="email-group-copy-addresses__manual">
 			<p role="alert">
 				{{ __("Clipboard access was denied. Select and copy the addresses below.") }}
@@ -81,10 +137,17 @@
 				{{
 					__(
 						"{0} recipients. Many email clients limit the number of recipients per message.",
-						[counts.recipients],
+						[counts.recipients]
 					)
 				}}
-				<button type="button" class="btn btn-link btn-xs" @click="$emit('write')">
+				<!-- @dokos -->
+				<button
+					type="button"
+					class="es-button"
+					data-variant="ghost"
+					:disabled="!selected_emails.size || loading"
+					@click="$emit('write')"
+				>
 					{{ __("Write to the list in Dokos") }}
 				</button>
 				<button
@@ -102,7 +165,12 @@
 
 <script>
 // @dokos
-import { build_copy_address_csv, build_copy_address_preview } from "./utils.mjs";
+import {
+	build_copy_address_csv,
+	build_copy_address_preview,
+	get_copy_address_page,
+	get_selected_copy_addresses,
+} from "./utils.mjs";
 
 export default {
 	name: "CopyAddressesDialog",
@@ -118,6 +186,9 @@ export default {
 			separator: settings.separator === "semicolon" ? ";" : ",",
 			include_generic: true,
 			data: null,
+			selected_emails: new Set(),
+			page: 0,
+			page_length: 20,
 			loading: false,
 			manual_copy: "",
 			request_id: 0,
@@ -131,7 +202,17 @@ export default {
 			],
 		};
 	},
+	// @dokos
 	computed: {
+		emails() {
+			return this.data?.emails || [];
+		},
+		page_count() {
+			return Math.max(1, Math.ceil(this.emails.length / this.page_length));
+		},
+		visible_emails() {
+			return get_copy_address_page(this.emails, this.page, this.page_length);
+		},
 		counts() {
 			return (
 				this.data?.counts || {
@@ -151,17 +232,34 @@ export default {
 		},
 	},
 	mounted() {
-		this.load_data();
+		this.load_data(true);
 	},
+	// @dokos
 	methods: {
-		async load_data() {
+		selected_addresses() {
+			return get_selected_copy_addresses(this.emails, this.selected_emails);
+		},
+		select_all() {
+			this.selected_emails =
+				this.selected_emails.size === this.emails.length
+					? new Set()
+					: new Set(this.emails);
+		},
+		toggle_email(email, checked) {
+			const selected = new Set(this.selected_emails);
+			if (checked) selected.add(email);
+			else selected.delete(email);
+			this.selected_emails = selected;
+		},
+		// @dokos
+		async load_data(reset_selection = false) {
 			const request_id = ++this.request_id;
 			this.loading = true;
 			this.data = null;
 			try {
 				this.data = await frappe.xcall(
 					"frappe.email.doctype.email_group.email_group.get_copy_addresses_data",
-					{ email_group: this.emailGroup, include_generic: this.include_generic },
+					{ email_group: this.emailGroup, include_generic: this.include_generic }
 				);
 			} catch (error) {
 				if (request_id === this.request_id) {
@@ -173,6 +271,13 @@ export default {
 			} finally {
 				if (request_id === this.request_id) {
 					this.loading = false;
+					const eligible = new Set(this.emails);
+					this.selected_emails = reset_selection
+						? new Set(this.emails)
+						: new Set(
+								[...this.selected_emails].filter((email) => eligible.has(email))
+						  );
+					this.page = Math.min(this.page, this.page_count - 1);
 					this.$emit("state", {
 						ready: Boolean(this.data?.emails?.length),
 						recipients: this.counts.recipients,
@@ -230,7 +335,7 @@ export default {
 			frappe.tools.downloadify(
 				build_copy_address_csv(this.data.emails || [], __),
 				null,
-				frappe.scrub(this.title),
+				frappe.scrub(this.title)
 			);
 		},
 	},

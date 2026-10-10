@@ -203,6 +203,8 @@ Desk views (DeskViews extraction, backported to the v5 line)
   (upstream renamed it to get_workspaces; workspace.js reaches it via frappe.xcall).
 - bootinfo.page_info / dashboards / workspaces["pages"] / workspace_sidebar_item / app_data -> HERE (TestDokosDeskViewsExtraction)
   survive the boot rewiring (app_data sorted by app_title is dokos-only).
+- Workspace save_page keeps accepting new_widgets as a JSON string (the v5 desk posts it   -> test_workspace.py (test_save_page_with_new_widgets_as_str)
+  form-encoded; origin f4b30d43fdf, dropped by a port once and restored in bf5e7c5707).
 - sidebar.js resolve_sidebar() falls back to the first sidebar linking the entity even when  -> RETIRED by #43291 (code removed upstream; develop retired it too)
   the app filter of rule 3 emptied the list (origin 95d92d79ac). Reading the filtered list
   left a reloaded /desk/event/view/calendar/<name> with an empty sidebar: Event's app is

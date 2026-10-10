@@ -4,6 +4,8 @@
 
 import frappe
 from frappe.core.doctype.data_import.exporter import Exporter
+from frappe.core.doctype.data_import.import_provider import ImportProvider
+from frappe.core.doctype.data_import.importer import build_fields_dict_for_column_matching
 from frappe.core.doctype.data_import.test_importer import create_doctype_if_not_exists
 from frappe.core.page.permission_manager.permission_manager import add, reset, update
 from frappe.tests import IntegrationTestCase

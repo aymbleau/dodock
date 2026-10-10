@@ -91,6 +91,14 @@ class Exporter:
 				child_doctype = child_df.options
 				exportable_fields[key] = self.get_exportable_fields(child_doctype, fieldnames)
 
+			elif key in self.provider_tables:
+				exportable_fields[key] = [
+					frappe._dict(df)
+					for df in self.provider_tables[key]["fields"]
+					if df["fieldname"] in fieldnames
+					and df.get("fieldtype") not in (display_fieldtypes + no_value_fields)
+				]
+
 		return exportable_fields
 
 	def serialize_exportable_fields(self):
@@ -105,7 +113,9 @@ class Exporter:
 
 				df.is_child_table_field = key != self.doctype
 				if df.is_child_table_field:
-					df.child_table_df = self.meta.get_field(key)
+					df.child_table_df = self.meta.get_field(key) or frappe._dict(
+						fieldname=key, label=self.provider_tables[key].get("label")
+					)
 				fields.append(df)
 		return fields
 

@@ -404,7 +404,7 @@ def sync_values(values: list):
 	GlobalSearch = frappe.qb.Table("__global_search")
 	conflict_fields = ["content", "published", "title", "route"]
 
-	query = frappe.qb.into(GlobalSearch).columns(["doctype", "name"] + conflict_fields).insert(*values)
+	query = frappe.qb.into(GlobalSearch).columns(["doctype", "name", *conflict_fields]).insert(*values)
 
 	if frappe.db.db_type == "postgres":
 		query = query.on_conflict(GlobalSearch.doctype, GlobalSearch.name)
@@ -540,7 +540,7 @@ def search(text: str, start: int = 0, limit: int = 20, doctype: str = ""):
 						r.image = doc.get(meta.image_field)
 					if meta.title_field:
 						r.title = doc.get(meta.title_field)
-					if doc.has_permission():
+					if frappe.has_permission(r.doctype, doc=doc):
 						sorted_results.append(r)
 				except Exception:
 					frappe.clear_messages()

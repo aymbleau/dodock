@@ -44,6 +44,9 @@ DocType layout integrity (field_order — the other marker-less clobber)
   Tool" channel, and the Message section keeps its collapsible + document_type/event
   visibility rule (origin b9658f877d). PR #41513 pasted upstream's `['Email', 'Slack']`
   and `doc.channel != 'System Notification'` over both.
+  Since PR #43573 (notification_title / notification_message removed), Subject is the
+  only headline of a System Notification rule: the subject rule and the Message section
+  must both keep showing the "System Notification" channel.
 - Notification Log form strips Quill's ql-editor class off dodock-block-editor content  -> HERE (TestDokosNotificationLogBlockEditorStyles)
   -> also inline // @dokos in frappe/desk/doctype/notification_log/notification_log.js
 
@@ -2191,6 +2194,31 @@ class TestDokosNotificationExternalCollaboration(FrappeTestCase):
 			expression,
 			"@dokos: the Notification 'Message' section must stay hidden until both "
 			f"document_type and event are set, got {expression!r}.",
+		)
+
+	def test_system_notification_subject_stays_reachable(self):
+		"""System Notification rules can see and must fill Subject, inside the fork's Message section.
+
+		Upstream PR #43573 removed Notification.notification_title / notification_message: Subject
+		is now the in-app headline and the autoname source. Upstream drops its Message section
+		rule; the fork keeps its own (document_type + event), so it must not re-add the old
+		`doc.channel != 'System Notification'` clause — Subject would be mandatory but hidden.
+		"""
+		path = Path(frappe.get_app_path("frappe")) / "email/doctype/notification/notification.json"
+		meta = json.loads(path.read_text(encoding="utf-8"))
+		fields = {f.get("fieldname"): f for f in meta["fields"]}
+
+		for prop in ("depends_on", "mandatory_depends_on"):
+			self.assertIn(
+				"'System Notification'",
+				fields["subject"].get(prop) or "",
+				f"@dokos: Notification.subject.{prop} must include the 'System Notification' channel.",
+			)
+		self.assertNotIn(
+			"System Notification",
+			fields["message_sb"].get("depends_on") or "",
+			"@dokos: the Message section holds Subject, the only headline of a System "
+			"Notification rule — it must not be hidden for that channel.",
 		)
 
 	def test_message_type_keeps_the_dokos_editors(self):

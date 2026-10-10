@@ -29,8 +29,12 @@ def update_follow(doctype: str, doc_name: str | int, following: bool | str):
 
 
 @frappe.whitelist()
-def follow_document(doctype: str, doc_name: str | int) -> Document | bool:
-	return _follow_document(doctype, doc_name, frappe.session.user)
+def follow_document(doctype: str, doc_name: str | int, throw: bool = False) -> Document | bool:
+	# @dokos: keep the `throw` flag so the desk Follow menu item can tell the user *why*
+	# following was refused (untrackable doctype, notifications disabled, ...) instead of
+	# silently doing nothing. Upstream returns a bare False. The flag is UI feedback only —
+	# it never widens who can be followed, so it is safe to expose on the whitelisted API.
+	return _follow_document(doctype, doc_name, frappe.session.user, throw=throw)
 
 
 def _follow_document(doctype: str, doc_name: str, user: str, *, throw: bool = False) -> Document | bool:

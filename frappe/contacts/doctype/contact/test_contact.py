@@ -219,6 +219,8 @@ class TestContact(IntegrationTestCase):
 
 		# "All" grants owner-only read, which would still count as Contact access
 		update_permission_property("Contact", "All", 0, "read", 0, validate=False)
+		# @dokos: every desk user gets "Desk User", which dokos grants full Contact read
+		update_permission_property("Contact", "Desk User", 0, "read", 0, validate=False)
 		# desk sends a native list
 		with self.set_user(make_caller(can_read_contacts=False).name):
 			result = get_recipient_avatars(frappe.parse_json(emails))

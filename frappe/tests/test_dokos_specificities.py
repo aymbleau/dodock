@@ -596,6 +596,10 @@ Document lifecycle (data integrity / NF203 sealing)
   back on `form/sidebar/document_follow.js`, but that widget was never instantiated —
   upstream #41618 rightly deleted it — so the forwarding lives on `update_follow`, the
   live path. Guarded as a pair, endpoint parameter + desk call site.
+  Dropped a second time by #43412 (MR !11650, "validate string and Literal annotations"),
+  which widened `doc_name` to `str | int` on upstream's signature: `update_follow` kept
+  passing `throw=True`, so every Follow click raised TypeError. Same port dropped the
+  `Desk User` revoke in test_contact.py::test_get_recipient_avatars   -> HERE (TestDokosContactPermissions)
 - `name_after_submit` doctypes are renamed server-side on submit, so the save response    -> HERE (TestDokosDraftNameClientRename)
   carries the new name and no `localname`. `BaseDocument.as_dict()` ships `_draft_name`
   (`# @dokos: Name after submit`) and `frappe.model.sync()` copies it onto `d.localname`
@@ -1944,7 +1948,6 @@ from frappe.tests.dokos_specificities.data_protection import (
 )
 from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosAboutDialogBranding,
-	TestDokosEmailSidebarMailingList,
 	TestDokosActionIconAriaLabel,
 	TestDokosAttachmentsFolderUpload,
 	TestDokosChartWidgetForkMethods,
@@ -1954,6 +1957,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosDesktopOpenCount,
 	TestDokosDocTypeIconsResolve,
 	TestDokosDocumentationLinksPointAtDokos,
+	TestDokosEmailSidebarMailingList,
 	TestDokosFormTourCustomButton,
 	TestDokosGetFormLinkEmptyGuard,
 	TestDokosGridPaginationButtons,

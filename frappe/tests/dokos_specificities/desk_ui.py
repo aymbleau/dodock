@@ -2135,10 +2135,7 @@ class TestDokosEmailSidebarMailingList(FrappeTestCase):
 		)
 
 	def test_contact_mailing_list_sidebar_has_doctype_tooltip(self):
-		path = (
-			Path(frappe.get_app_path("frappe"))
-			/ "public/js/frappe/email/email_group_dialog/access.js"
-		)
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/email/email_group_dialog/access.js"
 		source = path.read_text(encoding="utf-8")
 		self.assertIn(
 			'__("You can add the Contact linked to {0} to a Mailing List", [frm.doctype])',
@@ -2456,7 +2453,11 @@ class TestDokosLinkPreviewFollowsTheElement(FrappeTestCase):
 	A form reuses its Link inputs and its Connections badges across documents and updates
 	them without a ``change`` event. Upstream only rebuilt the cached popover on ``change``,
 	so after navigating, the badge or field kept previewing the previous document
-	(frappe/frappe#43738). This guard reads the JS on disk until upstream ships a fix.
+	(frappe/frappe#43738). The fork fixed it first (5fdfc876f35, keyed on the popover's
+	``previewed_name``); upstream then shipped its own fix (#43852, keyed on a
+	``link-preview-key`` stored on the element), and the fork converged on that one. This
+	guard pins the behaviour either way, plus the fork's own hover delays, which the port
+	only kept through a conflict resolution.
 	"""
 
 	@classmethod
@@ -2465,14 +2466,29 @@ class TestDokosLinkPreviewFollowsTheElement(FrappeTestCase):
 		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/ui/link_preview.js"
 		cls.source = path.read_text(encoding="utf-8")
 
-	def test_popover_is_keyed_on_the_previewed_name(self):
+	def _method(self, name: str) -> str:
+		body = re.search(rf"\n\t{name}\(.*?\) \{{\n(.*?)\n\t\}}\n", self.source, re.S)
+		self.assertIsNotNone(body, f"{name}() is gone from link_preview.js")
+		return body.group(1)
+
+	def test_popover_is_keyed_on_the_previewed_document(self):
 		self.assertIn(
-			"this.popover?.previewed_name !== this.name",
-			self.source,
+			'if (!this.popover || this.element.data("link-preview-key") !== this.get_doc_key()) {',
+			self._method("setup_popover_control"),
 			"@dokos: LinkPreview no longer rebuilds a cached popover when its element now points "
 			"at another document — the Connections badge shows the previous payment again.",
 		)
-		self.assertIn("this.popover.previewed_name = previewed_name", self.source)
+		self.assertIn('element.data("link-preview-key", key);', self._method("create_popover"))
+
+	def test_a_late_response_is_dropped(self):
+		create_popover = self._method("create_popover")
+		self.assertIn(
+			"if (preview_data && is_current()) {",
+			create_popover,
+			"@dokos: a preview that arrives after another link is hovered is rendered (and "
+			"cached) on the wrong element again.",
+		)
+		self.assertIn("element.is(this.element) && this.get_doc_key() === key", create_popover)
 
 	def test_upstream_change_flag_not_resurrected(self):
 		self.assertNotIn(
@@ -2480,4 +2496,16 @@ class TestDokosLinkPreviewFollowsTheElement(FrappeTestCase):
 			self.source,
 			"@dokos: upstream's change-event flag reappeared in link_preview.js; it misses "
 			"programmatic value changes and adds a change listener on every hover.",
+		)
+
+	def test_fork_hover_delays_survive(self):
+		delays = [
+			re.findall(r"\}, (\d+)\);", self._method(name))
+			for name in ("setup_popover_control", "create_popover")
+		]
+		self.assertEqual(
+			delays,
+			[["500", "500"], ["10"]],
+			"@dokos: the link preview's hover delays went back to upstream's 100 / 1000 / 1000 ms "
+			"(the fork uses 500 / 500 / 10 since 50996606ded).",
 		)

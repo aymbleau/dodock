@@ -46,6 +46,8 @@ frappe.ui.LinkPreview = class {
 			return;
 		}
 
+		// @dokos: the 500 / 500 / 10 ms delays below are the fork's own (50996606ded);
+		// upstream waits 100 / 1000 / 1000 ms, which shows the preview a second later
 		if (!this.popover || this.element.data("link-preview-key") !== this.get_doc_key()) {
 			this.data_timeout = setTimeout(() => {
 				this.create_popover(e);

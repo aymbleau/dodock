@@ -687,6 +687,12 @@ DocType fixtures rewritten wholesale by the icon / documentation-link port (#430
   with a dokos equivalent were remapped to verified pages; the other 18 had the key
   dropped. Field-level documentation_url values that document the Frappe REST API
   itself are deliberately left alone.
+- The link hover preview is rebuilt when its element points at another document         -> desk_ui.py
+  (reused Link inputs / Connections badges change without a `change` event), and a        (TestDokosLinkPreview-
+  response arriving after another link is hovered is dropped. Fork fix 5fdfc876f35,        FollowsTheElement)
+  converged on upstream's `link-preview-key` fix by ft-pr-43852. The fork's own hover
+  delays (500 / 500 / 10 ms, 50996606ded) are pinned too; upstream uses 100/1000/1000.
+  The guard class existed since 5fdfc876f35 but was never imported here, so it never ran.
 - The "event colours as a border" feature (26febab27a) keeps its coverage:               -> calendar_events.py
   System Settings.calendar_event_color_style (default Background, exported to            (TestDokosCalendarEvent-
   sysdefaults) and the per-view Calendar View.event_color_style override, whose empty     ColorStyle)
@@ -1809,7 +1815,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosViewSwitcherShortLabels,
                           TestDokosListColumnWidthSpecFocusWait,
                           TestDokosDesktopIconArgumentShape, TestDokosChartWidgetForkMethods,
-                          TestDokosOnboardingStepLanguage
+                          TestDokosOnboardingStepLanguage,
+                          TestDokosLinkPreviewFollowsTheElement
   auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink,
                           TestDokosRevokeApiKeys
   automation.py        -> TestDokosAutoRepeatReferenceTitle,
@@ -1944,7 +1951,6 @@ from frappe.tests.dokos_specificities.data_protection import (
 )
 from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosAboutDialogBranding,
-	TestDokosEmailSidebarMailingList,
 	TestDokosActionIconAriaLabel,
 	TestDokosAttachmentsFolderUpload,
 	TestDokosChartWidgetForkMethods,
@@ -1954,6 +1960,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosDesktopOpenCount,
 	TestDokosDocTypeIconsResolve,
 	TestDokosDocumentationLinksPointAtDokos,
+	TestDokosEmailSidebarMailingList,
 	TestDokosFormTourCustomButton,
 	TestDokosGetFormLinkEmptyGuard,
 	TestDokosGridPaginationButtons,
@@ -1961,6 +1968,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosKanbanIndicatorDefault,
 	TestDokosKanbanWatcherTeardown,
 	TestDokosLinkFiltersListMerge,
+	TestDokosLinkPreviewFollowsTheElement,
 	TestDokosLinkTargetDocTypeIcons,
 	TestDokosListColumnWidthSpecFocusWait,
 	TestDokosListLayoutActiveLabel,
@@ -2183,6 +2191,7 @@ __all__ = [
 	"TestDokosKanbanIndicatorDefault",
 	"TestDokosKanbanWatcherTeardown",
 	"TestDokosLinkFiltersListMerge",
+	"TestDokosLinkPreviewFollowsTheElement",
 	"TestDokosLinkTargetDocTypeIcons",
 	"TestDokosLinklessSidebarItemIsDenied",
 	"TestDokosListColumnWidthSpecFocusWait",

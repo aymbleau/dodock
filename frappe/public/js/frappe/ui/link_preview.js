@@ -45,9 +45,10 @@ frappe.ui.LinkPreview = class {
 		if (!(frappe.boot.link_preview_doctypes || []).includes(this.doctype)) {
 			return;
 		}
-		// @dokos: a form reuses its link inputs and connection badges across documents and
-		// updates them without a change event, so rebuild whenever the element points elsewhere
-		if (this.popover?.previewed_name !== this.name) {
+
+		// @dokos: the 500 / 500 / 10 ms delays below are the fork's own (50996606ded);
+		// upstream waits 100 / 1000 / 1000 ms, which shows the preview a second later
+		if (!this.popover || this.element.data("link-preview-key") !== this.get_doc_key()) {
 			this.data_timeout = setTimeout(() => {
 				this.create_popover(e);
 			}, 500);
@@ -66,27 +67,39 @@ frappe.ui.LinkPreview = class {
 			return;
 		}
 
-		const previewed_name = this.name; // @dokos
+		// by the time the preview arrives, another link may be hovered or the
+		// field may hold another doc: drop it then, or it gets cached as theirs
+		const element = this.element;
+		const key = this.get_doc_key();
+		const is_current = () => element.is(this.element) && this.get_doc_key() === key;
+
 		this.get_preview_data().then((preview_data) => {
-			// @dokos: ignore a late response once another link is hovered
-			if (preview_data && this.name === previewed_name) {
+			if (preview_data && is_current()) {
 				if (this.popover_timeout) {
 					clearTimeout(this.popover_timeout);
 				}
 
 				this.popover_timeout = setTimeout(() => {
-					if (this.popover && this.popover.config) {
-						let new_content = this.get_popover_html(preview_data);
-						this.popover.config.content = new_content;
+					if (!is_current()) {
+						return;
+					}
+					const popover = element.data("bs.popover");
+					if (popover && popover.config) {
+						popover.config.content = this.get_popover_html(preview_data);
 					} else {
 						this.init_preview_popover(preview_data);
 						this.popover = this.element.data("bs.popover"); // @dokos
 					}
-					this.popover.previewed_name = previewed_name; // @dokos
+					element.data("link-preview-key", key);
 					this.show_popover(e);
 				}, 10);
 			}
 		});
+	}
+
+	get_doc_key() {
+		this.identify_doc();
+		return `${this.doctype}::${this.name}`;
 	}
 
 	show_popover(e) {

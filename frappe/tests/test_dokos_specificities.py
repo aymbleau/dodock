@@ -803,6 +803,11 @@ Auto Repeat (fork-only title sync, `submit_after_creation` field name, repeat lo
   (list and single). The `# @dokos` marker on the single-document branch was dropped by
   the #42609 backport (dokos/dodock!10876) while the list branch kept it, so half the
   fork's Auto Repeat Log rows stopped being written.
+- AutoRepeat.add_auto_repeat_log() itself stays defined. The port of upstream #44193      -> HERE (TestDokosAutoRepeatSpecificities)
+  (ft-pr-44193) deleted the method but kept both `# @dokos` call sites.
+- AutoRepeatScheduler (fork-only) keeps its frappe.utils imports. The same port            -> HERE (TestDokosAutoRepeatSpecificities)
+  stripped add_months/add_years/add_to_date/cint/get_first_day/get_last_day, which only
+  the scheduler uses, so every schedule computation raised NameError.
 
 OAuth grant types (fork-only machine-to-machine client_credentials grant)
 - OAuthWebRequestValidator.validate_grant_type() accepts "client_credentials" (`# @dokos`,  -> HERE
@@ -4999,6 +5004,40 @@ class TestDokosAutoRepeatSpecificities(FrappeTestCase):
 			"branches (the list branch and the single-document branch). Dropping either one "
 			"stops half the fork's Auto Repeat Log rows from being written.",
 		)
+
+	def test_repeat_log_method_exists(self):
+		from frappe.automation.doctype.auto_repeat.auto_repeat import AutoRepeat
+
+		self.assertTrue(
+			callable(getattr(AutoRepeat, "add_auto_repeat_log", None)),
+			"@dokos: AutoRepeat.add_auto_repeat_log() was dropped while create_documents() "
+			"still calls it: every generation with a notification raises AttributeError and "
+			"disables the Auto Repeat. Upstream has no such method (ft-pr-44193 removed it).",
+		)
+
+	def test_scheduler_runs_for_every_frequency(self):
+		from frappe.automation.doctype.auto_repeat.auto_repeat import AutoRepeatScheduler
+
+		start = frappe.utils.getdate("2025-01-15")
+		variants = (
+			{},
+			{"repeat_on_day": 5},
+			{"repeat_on_last_day": 1},
+			{"repeat_on_days": [frappe._dict(day="Monday"), frappe._dict(day="Thursday")]},
+		)
+		for frequency in AutoRepeatScheduler(frappe._dict()).frequency_map:
+			for variant in variants:
+				auto_repeat = frappe._dict(frequency=frequency, start_date=start, **variant)
+				with self.subTest(frequency=frequency, variant=list(variant)):
+					next_date = AutoRepeatScheduler(auto_repeat, start).get_next_date(start)
+					self.assertGreater(
+						frappe.utils.getdate(next_date),
+						start,
+						"@dokos: AutoRepeatScheduler (fork-only) must compute a later date for "
+						"every frequency. A port that strips its frappe.utils imports "
+						"(add_months, add_years, add_to_date, cint, get_first_day, get_last_day) "
+						"makes it raise NameError.",
+					)
 
 
 class TestDokosPageToolbar(FrappeTestCase):

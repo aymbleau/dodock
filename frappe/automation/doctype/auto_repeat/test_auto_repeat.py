@@ -253,11 +253,15 @@ class TestAutoRepeat(IntegrationTestCase):
 				start_date=add_days(today(), -1),
 			).insert()
 
-		create_repeated_entries(get_auto_repeat_entries(getdate(today())))
+		# @dokos: the first schedule date is the first one after today
+		self.assertEqual(getdate(doc.next_schedule_date), tomorrow())
+		frappe.flags.current_date = tomorrow()
+		self.addCleanup(setattr, frappe.flags, "current_date", None)
+		create_repeated_entries(get_auto_repeat_entries(tomorrow()))
 
 		new_todo = frappe.get_doc("ToDo", {"auto_repeat": doc.name, "name": ("!=", todo.name)})
-		self.assertEqual(getdate(new_todo.from_date), getdate(today()))
-		self.assertEqual(getdate(new_todo.to_date), getdate(today()))
+		self.assertEqual(getdate(new_todo.from_date), tomorrow())
+		self.assertEqual(getdate(new_todo.to_date), tomorrow())
 
 	def test_notification_is_attached(self):
 		todo = frappe.get_doc(

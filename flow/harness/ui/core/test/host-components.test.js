@@ -1717,6 +1717,17 @@ test("a streaming table keeps its scroll box as rows and text arrive", async (t)
 	assert.ok(el.textContent.includes("After the table"))
 })
 
+test("a streaming table keeps its scroll box as rows and text arrive", async (t) => {
+	const props = reactive({ text: "| a | b |\n| --- | --- |\n| 1 | 2 |" })
+	const { el } = mount(t, { render: () => h(MarkdownContent, props) }, {}, {})
+	const box = el.querySelector(".flow-md-table")
+	props.text += "\n| 3 | 4 |\n\nAfter the table"
+	await nextTick()
+	assert.equal(el.querySelector(".flow-md-table"), box)
+	assert.equal(box.querySelectorAll("tbody tr").length, 2)
+	assert.ok(el.textContent.includes("After the table"))
+})
+
 test("a click doesn't focus the thread's buttons, links or summaries, so a closing dialog can't scroll back to one", async (t) => {
 	const conversation = reactive(initialConversation());
 	applyEvent(conversation, { type: "run_started", seq: 1, ts: 10 });

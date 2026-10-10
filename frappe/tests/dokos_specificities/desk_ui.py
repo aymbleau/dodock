@@ -1998,10 +1998,7 @@ class TestDokosEmailSidebarMailingList(FrappeTestCase):
 		)
 
 	def test_contact_mailing_list_sidebar_has_doctype_tooltip(self):
-		path = (
-			Path(frappe.get_app_path("frappe"))
-			/ "public/js/frappe/email/email_group_dialog/access.js"
-		)
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/email/email_group_dialog/access.js"
 		source = path.read_text(encoding="utf-8")
 		self.assertIn(
 			'__("You can add the Contact linked to {0} to a Mailing List", [frm.doctype])',

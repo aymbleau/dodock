@@ -674,7 +674,6 @@ frappe.setup.get_slide_settings = () => [
 						: __("Update Password"),
 				fieldtype: "Password",
 				length: 512,
-				depends_on: "eval:!frappe.boot.is_fc_site",
 			},
 		],
 		onload: function (slide) {

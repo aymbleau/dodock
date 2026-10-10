@@ -101,6 +101,9 @@ Desk UI
   out with them. Upstream has no such method, so nothing crashed: the definition
   survived as dead code and the tour button silently stopped rendering on new
   documents. Call site restored + re-tagged with a why-comment.
+- Email sidebar keeps the `Mailing List` link to the `Email Group` DocType, and the       -> dokos_specificities/desk_ui.py
+  form sidebar explains that a linked Contact can be added to a mailing list, naming the      (TestDokosEmailSidebarMailingList)
+  current DocType in its tooltip. JSON cannot carry an inline `@dokos` marker.
 
 Color control swatches (palette + Recent Colors + Custom Colors sections)
 - ControlColor.get_swatches() feeds the Picker the Dodock palette plus titled            -> dokos_specificities/desk_ui.py
@@ -879,6 +882,7 @@ from frappe.email.doctype.email_group.email_group_resolver import (
 	preview_candidates,
 )
 from frappe.email.doctype.email_group.test_utils import make_email_group
+from frappe.tests.dokos_specificities.desk_ui import TestDokosEmailSidebarMailingList
 from frappe.tests.utils import FrappeTestCase
 from frappe.translate import print_language
 from frappe.utils.formatters import format_value

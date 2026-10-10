@@ -272,7 +272,7 @@ def _build_csv_import_preview(
 		except csv.Error:
 			delimiter = ","
 		rows = list(csv.reader(StringIO(content), delimiter=delimiter, strict=True))
-	except (csv.Error, UnicodeError):
+	except csv.Error, UnicodeError:
 		frappe.throw(_("The CSV file could not be read."))
 
 	if not rows or not any(value and value.strip() for value in rows[0]):
@@ -304,7 +304,7 @@ def _build_csv_import_preview(
 	else:
 		try:
 			column = int(email_column)
-		except (TypeError, ValueError):
+		except TypeError, ValueError:
 			frappe.throw(_("Choose an email column."))
 		if column < 0 or column >= len(headers):
 			frappe.throw(_("Choose a valid email column."))
@@ -338,9 +338,7 @@ def _build_csv_import_preview(
 				else:
 					seen.add(canonical_email)
 					member = get_member(group.name, canonical_email)
-					exclusion = get_exclusion(
-						group, canonical_email, member=member, include_inactive=False
-					)
+					exclusion = get_exclusion(group, canonical_email, member=member, include_inactive=False)
 					if exclusion:
 						result.update(
 							status="excluded",
@@ -685,10 +683,7 @@ def get_copy_addresses_data(
 		is_unsubscribed = is_unsubscribed or any(
 			opposition.scope == "All Email Groups"
 			or (opposition.scope == "List" and opposition.email_group == group.name)
-			or (
-				opposition.scope == "Type"
-				and opposition.email_group_type == group.email_group_type
-			)
+			or (opposition.scope == "Type" and opposition.email_group_type == group.email_group_type)
 			for opposition in active_oppositions.get(canonical_email, [])
 		)
 		if is_unsubscribed:
@@ -770,7 +765,7 @@ def get_readable_member_sources(email_group: str, member_sources: list) -> dict:
 					limit=0,
 				)
 			}
-		except (frappe.DoesNotExistError, frappe.PermissionError, frappe.ValidationError):
+		except frappe.DoesNotExistError, frappe.PermissionError, frappe.ValidationError:
 			continue
 
 	readable_source_names = set()
@@ -1001,7 +996,6 @@ def add_query_params(url: str, params: dict) -> str:
 # @dokos
 def queue_email_group_sync(email_group: str, trigger: str = "Manual", log_name: str | None = None) -> dict:
 	from frappe.email.doctype.email_group.email_group_service import get_writable_group
-	from frappe.utils.task_queue import enqueue_task
 
 	if trigger == "Manual" or trigger == "Retry":
 		group = get_writable_group(email_group)
@@ -1041,19 +1035,17 @@ def queue_email_group_sync(email_group: str, trigger: str = "Manual", log_name: 
 				"status": "Queued",
 			}
 		).insert()
-		task = enqueue_task(
+		job_id = f"email_group_sync::{log.name}"
+		frappe.enqueue(
 			"frappe.email.doctype.email_group.email_group.process_email_group_sync_task",
-			task_name=_("Synchronize mailing list: {0}").format(group.title),
 			queue="long",
-			ref_doctype="Email Group",
-			ref_docname=group.name,
-			allow_user_retry=False,
-			on_failure=mark_email_group_sync_failed,
+			job_id=job_id,
+			enqueue_after_commit=True,
 			email_group=group.name,
 			log_name=log.name,
 		)
-		log.db_set("background_task_id", task.task_id)
-		return {"queued": True, "log_name": log.name, "task_id": task.task_id}
+		log.db_set("background_task_id", job_id)
+		return {"queued": True, "log_name": log.name, "task_id": job_id}
 	finally:
 		lock.release()
 
@@ -1178,22 +1170,6 @@ def process_email_group_sync_task(email_group: str, log_name: str) -> dict:
 		raise
 	finally:
 		lock.release()
-
-
-# @dokos
-def mark_email_group_sync_failed(log_name: str, task=None, exception=None, **kwargs):
-	if not frappe.db.exists("Email Group Sync Log", log_name):
-		return
-	log = frappe.get_doc("Email Group Sync Log", log_name)
-	if log.status in ("Queued", "Running"):
-		log.db_set(
-			{
-				"status": "Failed",
-				"ended_at": frappe.utils.now_datetime(),
-				"errors": max(log.errors or 0, 1),
-				"error_details": getattr(task, "exception", None) or log.error_details,
-			}
-		)
 
 
 # @dokos

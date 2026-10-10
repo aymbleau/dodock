@@ -2,7 +2,6 @@
 # For license information, please see license.txt
 
 from datetime import date, datetime
-from types import SimpleNamespace
 from unittest.mock import patch
 
 import frappe
@@ -46,8 +45,7 @@ class TestEmailGroupSync(IntegrationTestCase):
 		group = make_email_group(f"Sync Queue {frappe.generate_hash(length=8)}")
 		manager = self.make_manager()
 		with patch(
-			"frappe.utils.task_queue.enqueue_task",
-			return_value=SimpleNamespace(task_id="sync-task-1"),
+			"frappe.enqueue",
 		) as enqueue:
 			with self.set_user(manager.name):
 				first = synchronize_email_group_now(group.name)
@@ -97,8 +95,7 @@ class TestEmailGroupSync(IntegrationTestCase):
 		log = self.make_log(group, status="Failed")
 		log.db_set({"trigger": "Scheduled", "scheduled_for": "2026-10-08"})
 		with patch(
-			"frappe.utils.task_queue.enqueue_task",
-			return_value=SimpleNamespace(task_id="sync-task-retry"),
+			"frappe.enqueue",
 		):
 			with self.set_user(manager.name):
 				result = retry_email_group_sync(log.name)
@@ -106,9 +103,7 @@ class TestEmailGroupSync(IntegrationTestCase):
 		self.assertTrue(result["queued"])
 		self.assertNotEqual(result["log_name"], log.name)
 		self.assertEqual(frappe.db.get_value("Email Group Sync Log", log.name, "status"), "Failed")
-		self.assertEqual(
-			frappe.db.get_value("Email Group Sync Log", result["log_name"], "trigger"), "Retry"
-		)
+		self.assertEqual(frappe.db.get_value("Email Group Sync Log", result["log_name"], "trigger"), "Retry")
 		self.assertEqual(
 			frappe.db.get_value("Email Group Sync Log", result["log_name"], "retry_of"), log.name
 		)
@@ -143,8 +138,7 @@ class TestEmailGroupSync(IntegrationTestCase):
 			patch("frappe.utils.get_datetime_in_timezone", return_value=local_now),
 			patch("frappe.utils.get_system_timezone", return_value="Europe/Paris"),
 			patch(
-				"frappe.utils.task_queue.enqueue_task",
-				return_value=SimpleNamespace(task_id="scheduled-task-1"),
+				"frappe.enqueue",
 			),
 		):
 			result = queue_email_group_sync(group.name, trigger="Scheduled")

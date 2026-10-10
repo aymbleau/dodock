@@ -418,8 +418,6 @@ class Report(Document):
 		return order_by, group_by, aggregate_fields
 
 	def build_standard_report_columns(self, columns, aggregate_fields, group_by):
-		from frappe.model.meta import get_default_df
-
 		report_columns = []
 
 		for fieldname, doctype in columns:
@@ -427,17 +425,12 @@ class Report(Document):
 
 			if df := meta.get_field(fieldname):
 				field = df.as_dict()
-			elif fieldname == DEFAULT_AGGREGATE_FIELDNAME:
-				field = frappe._dict(get_group_by_column_field(group_by_args, meta.name))
+			elif fieldname in aggregate_fields:
+				field = frappe._dict(
+					get_aggregate_field_info(aggregate_fields[fieldname], meta.name, group_by)
+				)
 			else:
-				if fieldname in aggregate_fields:
-					column = get_aggregate_field_info(aggregate_fields[fieldname], doctype, group_by)
-				else:
-					column = frappe._dict(
-						fieldname=fieldname,
-						label=_(frappe.unscrub(fieldname)),
-						fieldtype="Data",
-					)
+				field = frappe._dict(fieldname=fieldname, label=meta.get_label(fieldname))
 
 			report_columns.append(field)
 

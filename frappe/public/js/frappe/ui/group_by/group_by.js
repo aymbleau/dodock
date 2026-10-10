@@ -337,10 +337,13 @@ frappe.ui.GroupBy = class {
 	}
 
 	make_group_by_button() {
+		// @dokos: the selector sits in the filter section, next to the `btn-xs` filter
+		// buttons, so both of its buttons are `btn-xs` too (upstream: `btn-sm`, before the
+		// sort selector). Origin 51b0942b5b9.
 		this.page.wrapper.find(".page-form .filter-section").prepend(
 			$(`<div class="group-by-selector">
 				<div class="btn-group">
-					<button class="btn btn-default btn-sm group-by-button ellipsis">
+					<button class="btn btn-default btn-xs group-by-button ellipsis">
 						<span class="group-by-icon button-icon">
 							${frappe.utils.icon("folder")}
 						</span>
@@ -348,7 +351,7 @@ frappe.ui.GroupBy = class {
 							${__("Add Group")}
 						</span>
 					</button>
-					<button class="btn btn-default btn-sm group-by-x-button" title="${__("Clear Grouping")}">
+					<button class="btn btn-default btn-xs group-by-x-button" title="${__("Clear Grouping")}">
 						<span class="button-icon">
 							${frappe.utils.icon("x")}
 						</span>
@@ -409,7 +412,7 @@ frappe.ui.GroupBy = class {
 
 	apply_group_by_and_refresh() {
 		if (this.apply_group_by()) {
-			this.update_group_by_button();
+			this.update_group_by_button(); // @dokos
 			this.report_view.refresh();
 		}
 	}
@@ -591,10 +594,11 @@ frappe.ui.GroupBy = class {
 	update_group_by_button() {
 		const group_by_applied = Boolean(this.group_by);
 		const group_by_labels = this.get_group_by_field_labels();
+		// @dokos: plain-text label, reused as the tooltip. Upstream puts markup in the msgid
+		// ("Grouped by <span ...>{0}</b>") and a second "Results are Grouped by {0}" title,
+		// neither of which fr.po translates. Origin 0dc707950a9.
 		const button_label = group_by_applied
-			? __("Grouped by <span style='font-weight:600;'>{0}</b>", [
-					frappe.utils.escape_html(group_by_labels),
-			  ])
+			? __("Grouped by {0}", [group_by_labels])
 			: __("Add Group");
 		if (group_by_applied) {
 			this.group_by_button.find(".button-label").css("gap", "4px");
@@ -605,8 +609,8 @@ frappe.ui.GroupBy = class {
 
 		this.group_by_button.find(".group-by-icon").toggleClass("active", group_by_applied);
 
-		this.group_by_button.find(".button-label").html(button_label);
-		this.group_by_button.attr("title", __("Results are Grouped by {0}", [group_by_labels]));
+		this.group_by_button.find(".button-label").text(button_label); // @dokos
+		this.group_by_button.attr("title", button_label); // @dokos
 	}
 
 	get_group_by_field_labels() {

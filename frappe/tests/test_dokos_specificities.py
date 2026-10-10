@@ -1152,6 +1152,16 @@ Report view (List dashboards feature)
   (commit 133e72b0b8) took upstream's `_("Deleted {0} records from {1} doctype").format(len(items),
   doctype)` verbatim: Mode B, the delete still works but a French desk gets an untranslated,
   msgid-orphaned confirmation. Restored + re-tagged with a why-comment.
+- Report.build_standard_report_columns keeps the fork's body (one `field` variable: DocField /   -> reportview.py (TestDokosStandard
+  aggregate / `meta.get_label` standard field; origin 6130e29b5fa + 20e3625c4f7), which differs      ReportColumns)
+  from upstream's `column` + `get_default_df` body. The multi group-by port #44219 (MR !11668)
+  spliced the two: a dead `get_group_by_column_field(group_by_args, ...)` branch (both names
+  deleted by the port) and upstream's `column = ...` under a loop appending `field` ->
+  NameError / UnboundLocalError on every saved Report Builder report (Auto Email Report).
+- group_by.js: the "Group By" button lives in `.filter-section` with `btn-xs` buttons (origin     -> reportview.py (TestDokosGroupBy
+  51b0942b5b9) and a plain-text `__("Grouped by {0}")` label reused as its tooltip (origin           Button) + inline // @dokos
+  0dc707950a9; the only wording fr.po translates). Untagged until #44219 (MR !11668) replaced
+  both with upstream's `btn-sm` and markup-in-msgid label: Mode B. Restored + tagged.
 
 Printing (NF525 fiscal print certification, cover pages)
 - frappe.utils.print_utils wraps get_print with the @sas certification hook                 -> HERE (TestDokosPrintCertificationHook)
@@ -1868,7 +1878,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap,
                           TestDokosEventReminderGuards, TestDokosGoogleCalendarSyncGuards,
                           TestDokosCalendarPyForkSurface, TestDokosCalendarSortingPortGuards
-  reportview.py        -> TestDokosListDashboardData, TestDokosBulkDeleteSuccessMessage
+  reportview.py        -> TestDokosListDashboardData, TestDokosBulkDeleteSuccessMessage,
+                          TestDokosStandardReportColumns, TestDokosGroupByButton
   printing.py          -> TestDokosPrintCertificationHook, TestDokosCoverPages,
                           TestDokosGetPrintSpecificities,
                           TestDokosSaferGetVisibleColumnsRehydration,
@@ -2093,7 +2104,9 @@ from frappe.tests.dokos_specificities.query_report import (
 )
 from frappe.tests.dokos_specificities.reportview import (
 	TestDokosBulkDeleteSuccessMessage,
+	TestDokosGroupByButton,
 	TestDokosListDashboardData,
+	TestDokosStandardReportColumns,
 )
 from frappe.tests.dokos_specificities.translations import (
 	TestDokosJsExtendTranslations,

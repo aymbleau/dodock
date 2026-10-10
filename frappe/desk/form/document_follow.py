@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 
 
 @frappe.whitelist()
-def update_follow(doctype: str, doc_name: str, following: bool | str):
+def update_follow(doctype: str, doc_name: str | int, following: bool | str):
 	following = frappe.utils.sbool(following)
 	if following:
 		# @dokos: the desk form menu (toolbar.js `follow()`) is the only caller, so surface *why*
@@ -29,7 +29,7 @@ def update_follow(doctype: str, doc_name: str, following: bool | str):
 
 
 @frappe.whitelist()
-def follow_document(doctype: str, doc_name: str, throw: bool = False) -> Document | bool:
+def follow_document(doctype: str, doc_name: str | int, throw: bool = False) -> Document | bool:
 	# @dokos: keep the `throw` flag so the desk Follow menu item can tell the user *why*
 	# following was refused (untrackable doctype, notifications disabled, ...) instead of
 	# silently doing nothing. Upstream returns a bare False. The flag is UI feedback only —
@@ -101,7 +101,7 @@ def _follow_document(doctype: str, doc_name: str, user: str, *, throw: bool = Fa
 
 
 @frappe.whitelist()
-def unfollow_document(doctype: str, doc_name: str) -> bool:
+def unfollow_document(doctype: str, doc_name: str | int) -> bool:
 	return _unfollow_document(doctype, doc_name, frappe.session.user)
 
 

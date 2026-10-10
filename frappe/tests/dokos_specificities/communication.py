@@ -39,7 +39,7 @@ class TestDokosCommunicationDoctypeSearch(FrappeTestCase):
 
 	def _search(self, txt):
 		return frappe.email.get_communication_doctype(
-			doctype="DocType", txt=txt, searchfield="name", start=0, page_len=20, filters=None
+			doctype="DocType", txt=txt, searchfield="name", start=0, page_len=20, filters={}
 		)
 
 	def test_read_list_comes_from_doctypes_with_read(self):

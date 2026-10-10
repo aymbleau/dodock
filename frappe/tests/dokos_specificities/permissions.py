@@ -469,6 +469,44 @@ class TestDokosContactPermissions(FrappeTestCase):
 			"row should grant unrestricted access.",
 		)
 
+	def test_recipient_avatars_no_access_case_also_revokes_desk_user(self):
+		"""`test_get_recipient_avatars` simulates "caller cannot read Contact". Revoking `All`
+		alone leaves the fork's `Desk User` grant in place, so the caller still reads every
+		contact and the test fails in CI. #43412 (MR !11650) rewrote the lines around the
+		revoke and dropped the `Desk User` one. Sites with Custom DocPerms on Contact hide the
+		failure, so pin the revoke here.
+		"""
+		import ast
+		import os
+
+		path = os.path.join(frappe.get_app_path("frappe"), "contacts/doctype/contact/test_contact.py")
+		tests = {
+			node.name: node
+			for node in ast.walk(ast.parse(open(path).read()))
+			if isinstance(node, ast.FunctionDef)
+		}
+		self.assertIn("test_get_recipient_avatars", tests)
+
+		revoked_roles = set()
+		for node in ast.walk(tests["test_get_recipient_avatars"]):
+			if not (
+				isinstance(node, ast.Call)
+				and getattr(node.func, "id", None) == "update_permission_property"
+				and len(node.args) >= 5
+			):
+				continue
+			doctype, role, _permlevel, ptype, value = (getattr(arg, "value", None) for arg in node.args[:5])
+			if doctype == "Contact" and ptype == "read" and value == 0:
+				revoked_roles.add(role)
+
+		self.assertIn("All", revoked_roles)
+		self.assertIn(
+			"Desk User",
+			revoked_roles,
+			"@dokos: test_get_recipient_avatars revokes Contact read from `All` only — on Dodock "
+			"every desk user still reads all contacts through `Desk User`, so revoke it there too.",
+		)
+
 
 class TestDokosUserDoctypePermissionsReportColumns(FrappeTestCase):
 	"""The *User Doctype Permissions* report must build its columns and rows from one list.

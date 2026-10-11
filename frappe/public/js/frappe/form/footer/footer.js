@@ -63,9 +63,14 @@ frappe.ui.form.Footer = class FormFooter {
 							comment_email: frappe.session.user,
 							comment_by: frappe.session.user_fullname,
 						})
-						.then(() => {
+						.then((comment) => {
 							this.frm.comment_box.set_value("");
 							frappe.utils.play_sound("click");
+							this.frm.apply_docinfo_update({
+								doc: comment,
+								key: "comments",
+								action: "add",
+							});
 						})
 						.finally(() => {
 							this.frm.comment_box.enable();

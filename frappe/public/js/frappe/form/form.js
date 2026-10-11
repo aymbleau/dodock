@@ -2213,38 +2213,47 @@ frappe.ui.form.Form = class FrappeForm {
 			frappe.realtime.doc_subscribe(doctype, docname);
 		}
 		frappe.realtime.off("docinfo_update");
-		frappe.realtime.on("docinfo_update", ({ doc, key, action = "update" }) => {
-			if (
-				!doc.reference_doctype ||
-				!doc.reference_name ||
-				doc.reference_doctype !== doctype ||
-				doc.reference_name !== docname
-			) {
-				return;
-			}
-			let doc_list = frappe.model.docinfo[doctype][docname][key] || [];
-			let docindex = doc_list.findIndex((old_doc) => {
-				return old_doc.name === doc.name;
-			});
+		frappe.realtime.on("docinfo_update", (data) => this.apply_docinfo_update(data));
+	}
 
-			if (action === "add") {
-				frappe.model.docinfo[doctype][docname][key].push(doc);
-			}
-			if (docindex > -1) {
-				if (action === "update") {
-					frappe.model.docinfo[doctype][docname][key].splice(docindex, 1, doc);
-				}
-				if (action === "delete") {
-					frappe.model.docinfo[doctype][docname][key].splice(docindex, 1);
-				}
-			}
+	// Also called with the server response by the user who made the change: the
+	// realtime event is not guaranteed to come back, so the same entry can arrive twice.
+	apply_docinfo_update({ doc, key, action = "update" }) {
+		let doctype = this.doctype;
+		let docname = this.docname;
 
-			this.timeline && this.timeline.refresh();
-
-			if (["add", "delete"].includes(action) && doc.doctype === "Comment") {
-				this.footer.refresh_comments_count();
-			}
+		if (
+			!doc.reference_doctype ||
+			!doc.reference_name ||
+			doc.reference_doctype !== doctype ||
+			cstr(doc.reference_name) !== cstr(docname)
+		) {
+			return;
+		}
+		let docinfo = frappe.model.docinfo[doctype]?.[docname];
+		if (!docinfo) {
+			return;
+		}
+		let doc_list = (docinfo[key] ??= []);
+		let docindex = doc_list.findIndex((old_doc) => {
+			return old_doc.name === doc.name;
 		});
+
+		if (docindex === -1) {
+			if (action === "add") {
+				doc_list.push(doc);
+			}
+		} else if (action === "delete") {
+			doc_list.splice(docindex, 1);
+		} else {
+			doc_list.splice(docindex, 1, doc);
+		}
+
+		this.timeline && this.timeline.refresh();
+
+		if (["add", "delete"].includes(action) && doc.doctype === "Comment") {
+			this.footer.refresh_comments_count();
+		}
 	}
 
 	// Filters fields from the reference doctype and sets them as options for a Select field

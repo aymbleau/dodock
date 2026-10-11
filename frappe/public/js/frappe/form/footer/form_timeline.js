@@ -722,8 +722,9 @@ class FormTimeline extends BaseTimeline {
 	update_comment(name, content) {
 		return frappe
 			.xcall("frappe.desk.form.utils.update_comment", { name, content })
-			.then(() => {
+			.then((comment) => {
 				frappe.utils.play_sound("click");
+				this.frm.apply_docinfo_update({ doc: comment, key: "comments" });
 			});
 	}
 
@@ -759,6 +760,16 @@ class FormTimeline extends BaseTimeline {
 				})
 				.then(() => {
 					frappe.utils.play_sound("delete");
+					this.frm.apply_docinfo_update({
+						doc: {
+							doctype: "Comment",
+							name: comment_name,
+							reference_doctype: this.frm.doctype,
+							reference_name: this.frm.docname,
+						},
+						key: "comments",
+						action: "delete",
+					});
 				});
 		});
 	}
@@ -781,8 +792,9 @@ class FormTimeline extends BaseTimeline {
 					name: comment_name,
 					publish,
 				})
-				.then(() => {
+				.then((comment) => {
 					frappe.utils.play_sound("click");
+					this.frm.apply_docinfo_update({ doc: comment, key: "comments" });
 				});
 		});
 	}

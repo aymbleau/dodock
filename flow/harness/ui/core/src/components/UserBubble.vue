@@ -61,8 +61,12 @@
 						{{ quote }}
 					</blockquote>
 				</div>
-				<span v-if="slash" class="text-ink-blue-6">{{ slash.prefix }}</span
-				>{{ slash ? slash.rest : body }}
+				<span
+					v-for="(part, i) in parts"
+					:key="i"
+					:class="{ 'text-ink-blue-6': part.skill }"
+					>{{ part.text }}</span
+				>
 			</div>
 			<button
 				v-if="clampable"
@@ -107,6 +111,8 @@ import { dialog } from "frappe-ui/src/utils/dialog";
 import {
 	codeRefLabel,
 	formatTime,
+	invokedSkills,
+	skillSegments,
 	splitCodeRefs,
 	splitQuotes,
 	userAttachments,
@@ -125,10 +131,11 @@ const quoted = computed(() => splitQuotes(split.value.body));
 const body = computed(() => quoted.value.body);
 const quotes = computed(() => quoted.value.quotes);
 const hasText = computed(() => !!body.value || quotes.value.length > 0);
-// a skill command keeps the blue prefix it had in the composer
-const slash = computed(() => {
-	const match = body.value.match(/^\/skill:[^\s]+(?=\s|$)/);
-	return match ? { prefix: match[0], rest: body.value.slice(match[0].length) } : null;
+// skill commands stay blue, as in the composer; a bubble still sending knows only the catalog
+const parts = computed(() => {
+	const sending =
+		props.entry.seq == null ? (flow.state.skills ?? []).map((skill) => skill.name) : [];
+	return skillSegments(body.value, invokedSkills(props.entry) ?? sending);
 });
 // images stage as full previews on their own row; code refs and files share one row of chips
 const imageTiles = computed(() => attachments.value.filter((item) => previews.value[item.id]));

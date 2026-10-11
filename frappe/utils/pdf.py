@@ -119,7 +119,7 @@ def get_pdf(
 
 	pdf = cover_pages.wrap(pdf)  # @dokos
 	if len(pdf) > LARGE_PDF_SIZE:
-		pdf = optimize_pdf(pdf)
+		pdf = optimize_pdf(pdf, notify=False)
 	if password:
 		pdf = encrypt_pdf(pdf, password)
 	return pdf

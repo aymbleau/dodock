@@ -49,7 +49,7 @@ def add_comment(
 
 
 @frappe.whitelist()
-def update_comment(name: str | int, content: str):
+def update_comment(name: str | int, content: str) -> "Comment":
 	"""allow only owner to update comment"""
 	doc = frappe.get_doc("Comment", name)
 
@@ -64,15 +64,19 @@ def update_comment(name: str | int, content: str):
 		doc.content = content
 	doc.save(ignore_permissions=True)
 
+	return doc
+
 
 @frappe.whitelist()
-def update_comment_publicity(name: str, publish: bool):
+def update_comment_publicity(name: str, publish: bool) -> "Comment":
 	doc = frappe.get_doc("Comment", name)
 	if frappe.session.user != doc.owner and "System Manager" not in frappe.get_roles():
 		frappe.throw(_("Comment publicity can only be updated by the original author or a System Manager."))
 
 	doc.published = int(publish)
 	doc.save(ignore_permissions=True)
+
+	return doc
 
 
 @frappe.whitelist()

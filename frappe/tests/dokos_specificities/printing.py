@@ -110,19 +110,98 @@ class TestDokosCoverPages(FrappeTestCase):
 		reader = CoverPages(None).read(cover_page.name)
 		self.assertIsInstance(reader, PdfReader)
 
+	def test_cover_pages_wrap_the_chromium_document(self):
+		"""#44253 removed wkhtmltopdf, whose get_pdf wrapped its pages in
+		`cover_pages.apply_to(...)`. The Chromium get_pdf that replaced it is upstream-shaped:
+		it returns the transformer's bytes as they are, so `CoverPages.wrap` is what puts the
+		front and back covers around them.
+		"""
+		import io
+		from unittest.mock import patch
+
+		from pypdf import PdfReader, PdfWriter
+
+		from frappe.utils.pdf import CoverPages
+
+		def pdf_of(width):
+			buffer = io.BytesIO()
+			writer = PdfWriter()
+			writer.add_blank_page(width=width, height=72)
+			writer.write(buffer)
+			return buffer.getvalue()
+
+		covers = {"front": PdfReader(io.BytesIO(pdf_of(10))), "back": PdfReader(io.BytesIO(pdf_of(30)))}
+		with patch.object(CoverPages, "read", side_effect=covers.get):
+			wrapped = CoverPages(dict(front=["front"], back=["back"])).wrap(pdf_of(20))
+
+		widths = [int(page.mediabox.width) for page in PdfReader(io.BytesIO(wrapped)).pages]
+		self.assertEqual(widths, [10, 20, 30], "@dokos: front cover, document, back cover — in that order")
+
+		document = pdf_of(20)
+		self.assertIs(CoverPages(dict(front=[None], back=[None])).wrap(document), document)
+
+	def test_chromium_get_pdf_applies_cover_pages(self):
+		"""get_pdf must put the covers around the Chromium document on both of its return
+		paths: the bytes it returns, and the `output` writer a bulk print appends to."""
+		import io
+		from unittest.mock import MagicMock, patch
+
+		from pypdf import PdfReader, PdfWriter
+
+		from frappe.utils import pdf as pdfgen
+
+		def pdf_of(width):
+			buffer = io.BytesIO()
+			writer = PdfWriter()
+			writer.add_blank_page(width=width, height=72)
+			writer.write(buffer)
+			return buffer.getvalue()
+
+		class Transformer:
+			def __init__(self, browser):
+				pass
+
+			def transform_pdf(self, output=None):
+				if not output:
+					return pdf_of(20)
+				output.append_pages_from_reader(PdfReader(io.BytesIO(pdf_of(20))))
+				return output
+
+		covers = {"front": PdfReader(io.BytesIO(pdf_of(10))), "back": PdfReader(io.BytesIO(pdf_of(30)))}
+		cover = dict(front=["front"], back=["back"])
+
+		manager = MagicMock()
+		manager.acquire.return_value = (MagicMock(), 1)
+		with (
+			patch("frappe.utils.chromium.ChromiumManager", manager),
+			patch("frappe.utils.pdf_generator.browser.Browser"),
+			patch("frappe.utils.pdf_generator.pdf_merge.PDFTransformer", Transformer),
+			patch.object(pdfgen.CoverPages, "read", side_effect=covers.get),
+		):
+			content = pdfgen.get_pdf("<p>@dokos</p>", cover=cover)
+			writer = pdfgen.get_pdf("<p>@dokos</p>", output=PdfWriter(), cover=cover)
+
+		self.assertEqual(
+			[int(page.mediabox.width) for page in PdfReader(io.BytesIO(content)).pages], [10, 20, 30]
+		)
+		self.assertEqual([int(page.mediabox.width) for page in writer.pages], [10, 20, 30])
+
 
 class TestDokosGetPrintSpecificities(FrappeTestCase):
 	"""frappe.utils.print_utils.get_print must keep its two `# @dokos` blocks:
 
 	- **print tracking** — a `track_print` doctype gets `_printed` stamped (once) on every
 	  render, HTML or PDF (schema.py adds the column);
-	- **cover pages** — the final `get_pdf` call passes
+	- **cover pages** — the `pdf_generator` hooks and the final `get_pdf` call are handed
 	  ``cover=dict(front=[cover_page], back=[cover_page_back])``.
 
 	#43337 ("e2e findings on the new builder renderers", commit 73cdba628f) moved the PDF
 	pipeline inside get_print's try/finally and rewrote the tail upstream-shaped: both
 	blocks vanished, and the `now` import was left orphaned. Nothing crashes — prints just
 	stop being tracked and PDFs silently lose their configured cover/back pages.
+
+	#44253 (wkhtmltopdf removal) dropped the cover block again. Every PDF now leaves get_print
+	through a `pdf_generator` hook (`get_chrome_pdf`), so the hook has to carry `cover` too.
 
 	Rendering is stubbed; the @sas certification wrapper is bypassed via __wrapped__ so
 	the guard sees frappe's own body whether or not certification_caisse is installed.
@@ -138,7 +217,7 @@ class TestDokosGetPrintSpecificities(FrappeTestCase):
 		response = SimpleNamespace(data=b"<p>@dokos get_print guard</p>")
 		with patch("frappe.website.serve.get_response_without_exception_handling", return_value=response):
 			return get_print(
-				"User", "Administrator", print_format="Standard", pdf_generator="wkhtmltopdf", **kwargs
+				"User", "Administrator", print_format="Standard", pdf_generator="chrome", **kwargs
 			)
 
 	def test_pdf_passes_cover_pages(self):

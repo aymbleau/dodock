@@ -73,7 +73,7 @@ class PrintFormat(Document):
 		page_number: DF.Literal[
 			"Hide", "Top Left", "Top Center", "Top Right", "Bottom Left", "Bottom Center", "Bottom Right"
 		]
-		pdf_generator: DF.Literal["wkhtmltopdf", "chrome", "Typst"]
+		pdf_generator: DF.Literal["chrome", "Typst"]
 		print_format_builder: DF.Check
 		print_format_builder_beta: DF.Check
 		print_format_for: DF.Literal["DocType", "Report"]
@@ -132,6 +132,11 @@ class PrintFormat(Document):
 		return download_pdf(self.doc_type, docname, self.name, letterhead)
 
 	def validate(self):
+		from frappe.utils.print_utils import get_pdf_generators
+
+		if self.pdf_generator not in get_pdf_generators():
+			self.pdf_generator = "chrome"
+
 		if (
 			(self.standard == "Yes" or (self._doc_before_save and self._doc_before_save.standard == "Yes"))
 			and not frappe.local.conf.get("developer_mode")

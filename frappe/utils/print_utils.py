@@ -167,6 +167,14 @@ def get_print(
 		for hook in frappe.get_hooks("on_print_pdf"):
 			frappe.call(hook, doctype=doctype, name=name, print_format=print_format)
 
+		# @dokos: Cover pages — prepend/append the Print Format's cover_page(_back). Every PDF
+		# now goes through the `pdf_generator` hooks (#44253 removed wkhtmltopdf), so the hooks
+		# get `cover` too: passing it to the fallback get_pdf alone would never apply it.
+		cover = dict(
+			front=[frappe.db.get_value("Print Format", print_format, "cover_page")],
+			back=[frappe.db.get_value("Print Format", print_format, "cover_page_back")],
+		)
+
 		hook_func = frappe.get_hooks("pdf_generator")
 		for hook in hook_func:
 			"""
@@ -181,6 +189,7 @@ def get_print(
 				options=pdf_options,
 				output=output,
 				pdf_generator=generator,
+				cover=cover,  # @dokos
 			)
 			# if hook returns a value, assume it was the correct pdf_generator and return it
 			if pdf:
@@ -195,7 +204,13 @@ def get_print(
 					return output
 				return pdf
 
-		return get_pdf(html, options=pdf_options, output=output, print_format=print_format)
+		return get_pdf(
+			html,
+			options=pdf_options,
+			output=output,
+			print_format=print_format,
+			cover=cover,  # @dokos
+		)
 	finally:
 		local.form_dict = original_form_dict
 

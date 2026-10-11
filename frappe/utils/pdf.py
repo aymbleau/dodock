@@ -17,6 +17,8 @@ if TYPE_CHECKING:
 	from bs4 import BeautifulSoup
 	from pypdf import PdfReader, PdfWriter
 
+	from frappe.core.doctype.file.file import File
+
 
 def pdf_header_html(soup, head, content, styles, html_id, css, path=None):
 	if not path:
@@ -88,23 +90,34 @@ def get_pdf(
 	options: dict | None = None,
 	output: "PdfWriter" | None = None,
 	print_format: str | None = None,
+	cover: "CoverPages.Spec" = None,  # @dokos
 ):
-	"""Render `html` to PDF with Chromium."""
+	"""Render `html` to PDF with Chromium.
+
+	:param cover: @dokos — Cover Pages to prepend (`front`) and append (`back`) to the document.
+	"""
 	from frappe.utils.chromium import ChromiumManager
 	from frappe.utils.pdf_generator.browser import Browser
 	from frappe.utils.pdf_generator.pdf_merge import PDFTransformer
 
 	options = dict(options or {})
 	password = options.pop("password", None)
+	# @dokos: Cover pages. The wkhtmltopdf get_pdf wrapped its pages in `cover_pages.apply_to`;
+	# the Chromium rewrite (#44253) is upstream-shaped and has no notion of them.
+	cover_pages = CoverPages(cover)
 	generator, token = ChromiumManager.acquire()
 	try:
 		browser = Browser(generator, print_format, html, options)
-		pdf = PDFTransformer(browser).transform_pdf(output=output)
+		transformer = PDFTransformer(browser)
+		if output:
+			with cover_pages.apply_to(output):
+				transformer.transform_pdf(output=output)
+			return output
+		pdf = transformer.transform_pdf()
 	finally:
 		generator.release(token)
 
-	if output:
-		return pdf
+	pdf = cover_pages.wrap(pdf)  # @dokos
 	if len(pdf) > LARGE_PDF_SIZE:
 		pdf = optimize_pdf(pdf)
 	if password:
@@ -122,10 +135,11 @@ def encrypt_pdf(content: bytes, password: str) -> bytes:
 	return stream.getvalue()
 
 
-def get_chrome_pdf(print_format, html, options, output, pdf_generator=None):
+def get_chrome_pdf(print_format, html, options, output, pdf_generator=None, cover=None):
 	if pdf_generator != "chrome":
 		return
-	return get_pdf(html, options, output, print_format=print_format)
+	# @dokos: `cover` carries the Print Format's Cover Pages from get_print.
+	return get_pdf(html, options, output, print_format=print_format, cover=cover)
 
 
 def get_print_format_styles(soup: "BeautifulSoup") -> list["cssutils.css.Property"]:
@@ -283,6 +297,20 @@ class CoverPages:  # @dokos
 		self.append_all(output, self.front)
 		yield  # yield to allow caller to append pages in between the cover pages
 		self.append_all(output, self.back)
+
+	def wrap(self, content: bytes) -> bytes:
+		"""Return `content` between the front and back cover pages, untouched when there are none."""
+		from pypdf import PdfReader, PdfWriter
+
+		if not any(self.front) and not any(self.back):
+			return content
+
+		writer = PdfWriter()
+		with self.apply_to(writer):
+			writer.append_pages_from_reader(PdfReader(io.BytesIO(content)))
+		stream = io.BytesIO()
+		writer.write(stream)
+		return stream.getvalue()
 
 
 def _reader_has_signature(reader: "PdfReader") -> bool:

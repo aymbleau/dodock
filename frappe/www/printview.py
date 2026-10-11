@@ -705,7 +705,7 @@ def get_print_style(
 
 
 def get_page_margin(print_format: "PrintFormat" | None = None) -> str:
-	if not print_format or not print_format.css or resolve_pdf_generator(print_format) != "chrome":
+	if not print_format or not print_format.css or print_format.pdf_generator != "chrome":
 		return " ".join(["15mm"] * 4)
 
 	margins = get_page_rule_margins(print_format.css)

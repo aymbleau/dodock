@@ -270,3 +270,24 @@ class TestDokosLetterToPdfStaysRemoved(FrappeTestCase):
 		):
 			with self.subTest(path="/".join(path)):
 				self.assertFalse(os.path.exists(frappe.get_app_path("frappe", *path)))
+
+
+class TestDokosPrintPreviewPageMargin(FrappeTestCase):
+	"""printview.get_page_margin must resolve every name it uses.
+
+	The #44255 port (chrome pdfs use the print format's @page margin) was cut from an
+	upstream tree that already carried #44253 (wkhtmltopdf removal), which is not in the
+	fork. It rewrote the generator check to `resolve_pdf_generator(print_format)` without
+	the import that #44253 adds to printview.py -> NameError on the print preview of every
+	print format that has custom CSS.
+	"""
+
+	def test_chrome_format_with_css_previews_its_page_margin(self):
+		from frappe.www.printview import get_page_margin
+
+		print_format = frappe._dict(
+			css="@page { margin: 40mm 10mm 20mm 30mm; }",
+			pdf_generator="chrome",
+			print_format_type="Jinja",
+		)
+		self.assertEqual(get_page_margin(print_format), "40mm 10mm 20mm 30mm")

@@ -1188,6 +1188,13 @@ Printing (NF525 fiscal print certification, cover pages)
   get_visible_columns (commit e8aa2fca54c; upstream only re-fetches the Meta). Its only
   tests sat in test_safe_exec.py (TestSaferGetVisibleColumns), which the #43374 port
   (ft-pr-43374) deleted wholesale while resolving a conflict in that file.
+- printview.get_page_margin (print preview @page margin) must resolve every name it     -> HERE (TestDokosPrintPreviewPageMargin)
+  uses. The #44255 port was cut from an upstream tree that already carried #44253
+  (wkhtmltopdf removal, not in the fork): it rewrote the generator check to
+  `resolve_pdf_generator(print_format)` without the import #44253 adds to printview.py
+  -> NameError on the preview of every print format with custom CSS (F821 in the MR
+  diagnostics). It also carried two #44253 tests (page sizes, landscape) that fail
+  without that PR. Check restored to its pre-port form; the tests left to #44253.
 - The Letters feature (letter_to_pdf, get_formatted_letter, views/letter.js,             -> HERE (TestDokosLetterToPdfStaysRemoved)
   templates/letters/standard.html) stays removed: its UI had not been bundled since
   67719c0ee76, so the whitelisted endpoint was unused.
@@ -1883,7 +1890,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   printing.py          -> TestDokosPrintCertificationHook, TestDokosCoverPages,
                           TestDokosGetPrintSpecificities,
                           TestDokosSaferGetVisibleColumnsRehydration,
-                          TestDokosLetterToPdfStaysRemoved
+                          TestDokosLetterToPdfStaysRemoved,
+                          TestDokosPrintPreviewPageMargin
   web_form.py          -> TestWebFormModuleImports, TestDokosWebFormValidateHookDispatch,
                           TestDokosWebFormFooterText,
                           TestDokosWebFormTableMultiSelectLinkFilters,
@@ -2091,6 +2099,7 @@ from frappe.tests.dokos_specificities.printing import (
 	TestDokosGetPrintSpecificities,
 	TestDokosLetterToPdfStaysRemoved,
 	TestDokosPrintCertificationHook,
+	TestDokosPrintPreviewPageMargin,
 	TestDokosSaferGetVisibleColumnsRehydration,
 )
 from frappe.tests.dokos_specificities.query_builder import (

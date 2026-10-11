@@ -1058,6 +1058,28 @@ function replaceSlash(value) {
 	});
 }
 
+// the whole "/word" at the caret (like pickMention), or just the caret when the
+// list was reopened from a sub-page
+function slashRange() {
+	const s = slash.value;
+	if (!s) return [caretPos.value, caretPos.value];
+	const queryEnd = s.start + 1 + s.query.length;
+	return [s.start, queryEnd + text.value.slice(queryEnd).match(/^\S*/)[0].length];
+}
+
+// put `value` in that range as a word of its own, taking the space after it
+function replaceSlash(value) {
+	const [start, end] = slashRange();
+	const before = text.value.slice(0, start);
+	const head = before + (value && /\S$/.test(before) ? " " : "") + value;
+	text.value = head + text.value.slice(end).replace(/^ /, "");
+	caretPos.value = head.length;
+	nextTick(() => {
+		box.value?.focus();
+		box.value?.setSelectionRange(head.length, head.length);
+	});
+}
+
 async function submit() {
 	if (submitting.value) return;
 	const draftText = text.value;

@@ -5,7 +5,9 @@
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import json
 from pathlib import Path
+from unittest.mock import patch
 
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_field
@@ -97,6 +99,13 @@ class TestDokosEmailTemplatePermissions(IntegrationTestCase):
 	redesign port (frappe#42170) replaced that upstream test file wholesale and deleted
 	them (Mode A for the tests; the fix itself survived by luck). They live here now so
 	the next port of the upstream file cannot take them along.
+
+	frappe#44306 (JSON-string ``filters``) then took upstream's signature and first lines
+	over the fork's: ``as_dict``, ``reference_doctype`` and ``ignore_user_permissions``
+	left the signature while the ``get_list`` call kept using them, so every search raised
+	``NameError`` (Mode A). ``test_search_forwards_search_widget_context`` also fails on the
+	quieter resolution, where the names are dropped from both sides and ``frappe.call``
+	discards the context that ``search_widget`` sends.
 
 	The fixtures live in `setUpClass` because adding the `custom_company` Custom Field
 	issues DDL, which implicitly commits in MariaDB and so can't be rolled back per test.
@@ -221,6 +230,40 @@ class TestDokosEmailTemplatePermissions(IntegrationTestCase):
 		self.assertIn(ALLOWED_TEMPLATE, names)
 		self.assertIn(RESTRICTED_TEMPLATE, names)
 		self.assertIn(UNSCOPED_TEMPLATE, names)
+
+	def test_search_forwards_search_widget_context(self):
+		with patch("frappe.get_list", return_value=[]) as get_list:
+			get_email_templates(
+				doctype="Email Template",
+				txt="",
+				searchfield="name",
+				start=0,
+				page_len=20,
+				filters={"reference_doctype": "ToDo"},
+				as_dict=True,
+				reference_doctype="Communication",
+				ignore_user_permissions=True,
+			)
+
+		kwargs = get_list.call_args.kwargs
+		self.assertFalse(kwargs["as_list"])
+		self.assertEqual(kwargs["reference_doctype"], "Communication")
+		self.assertTrue(kwargs["ignore_user_permissions"])
+		self.assertEqual(kwargs["or_filters"][0], ["reference_doctype", "=", "ToDo"])
+
+	def test_search_accepts_json_string_filters(self):
+		"""frappe#44306: `filters` may arrive as a JSON string; the fork's search must keep that."""
+		with patch("frappe.get_list", return_value=[]) as get_list:
+			get_email_templates(
+				doctype="Email Template",
+				txt="",
+				searchfield="name",
+				start=0,
+				page_len=20,
+				filters=json.dumps({"reference_doctype": "ToDo"}),
+			)
+
+		self.assertEqual(get_list.call_args.kwargs["or_filters"][0], ["reference_doctype", "=", "ToDo"])
 
 	def test_get_email_template_checks_read_permission(self):
 		doc = {"doctype": "User", "name": "Administrator"}

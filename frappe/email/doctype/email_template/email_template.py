@@ -87,12 +87,23 @@ def get_email_templates(
 	start: int,
 	page_len: int,
 	filters: dict | str | None = None,
+	as_dict: bool = False,
+	reference_doctype: str | None = None,
+	ignore_user_permissions: bool = False,
 ):
-	"""Search for Email Templates scoped to a DocType or with no DocType assigned."""
+	"""Search for Email Templates scoped to a DocType or with no DocType assigned.
+
+	`filters.reference_doctype` is the Email Template's own `reference_doctype` field,
+	whereas the `reference_doctype` argument is the context in which the link field is
+	being searched (used for contextual user permissions).
+	"""
 	if isinstance(filters, str):
 		filters = json.loads(filters)
 
-	reference_doctype = (filters or {}).get("reference_doctype", "")
+	# @dokos: `as_dict`, `reference_doctype` and `ignore_user_permissions` are the context
+	# `search_widget` passes to custom queries; `frappe.call` drops the ones not declared
+	# here. They feed the permission-aware `get_list` below (origin 0130b957b93).
+	template_reference_doctype = (filters or {}).get("reference_doctype", "")
 
 	return frappe.get_list(
 		"Email Template",

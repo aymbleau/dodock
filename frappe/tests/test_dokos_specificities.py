@@ -1186,6 +1186,9 @@ Printing (NF525 fiscal print certification, cover pages)
   whole module unimportable, taking get_print and all PDF/printing down with it.
   Re-broken by the classic-builder removal #40805 (commit 83192b4776), which overwrote
   the fallback `def` with `_print_format_doc_or_none` and dropped the @sas decorator.
+  Dropped a third time by the print style picker #44232 (ft-pr-44232), which inserted
+  `_run_print_pdf_hooks` right above get_print: the hook stayed defined, so the existing
+  guard still passed. The decorator itself is now asserted from the source.
 - Print Format keeps `cover_page` / `cover_page_back` link fields, and print_utils'          -> HERE (TestDokosCoverPages)
   `get_pdf` prepends/appends them via `cover=dict(front=[...], back=[...])` (the
   `# @dokos: Cover pages` block). The classic-builder removal #40805 (commit d43f96619e)
@@ -1200,6 +1203,8 @@ Printing (NF525 fiscal print certification, cover pages)
   (get_chrome_pdf) as well, and get_pdf applies it with `CoverPages.apply_to` / `.wrap`.
   The stamp is committed with the request (flags.commit), never on the spot: a
   commit=True there committed everything the caller had written before printing.
+  #44232 sends Standard PDFs through the builder renderer and returns before the HTML
+  render (Mode B): the stamp moved to `_track_print`, called on that early return too.
 - safer_get_visible_columns (sandboxed print-format `get_visible_columns`) rehydrates     -> HERE (TestDokosSaferGetVisibleColumnsRehydration)
   plain-dict child rows into real child documents of df.options before calling
   get_visible_columns (commit e8aa2fca54c; upstream only re-fetches the Meta). Its only

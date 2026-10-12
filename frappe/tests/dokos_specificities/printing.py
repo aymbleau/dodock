@@ -42,6 +42,29 @@ class TestDokosPrintCertificationHook(FrappeTestCase):
 			"certification app isn't installed.",
 		)
 
+	def test_sas_certification_hook_wraps_get_print(self):
+		"""#44232 (print style picker) inserted `_run_print_pdf_hooks` right above get_print and
+		the conflict resolution dropped the `@sas_hook_get_print` line with it. The hook stayed
+		defined, so nothing failed: get_print just stopped being certified.
+
+		Read from the source: without certification_caisse the fallback decorator returns the
+		function untouched, which leaves no trace to assert on at runtime.
+		"""
+		import ast
+		import inspect
+
+		from frappe.utils import print_utils
+
+		tree = ast.parse(inspect.getsource(print_utils))
+		get_print = next(
+			node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "get_print"
+		)
+		self.assertIn(
+			"sas_hook_get_print",
+			[getattr(decorator, "id", None) for decorator in get_print.decorator_list],
+			"@sas: get_print must stay decorated with @sas_hook_get_print (NF525 print certification).",
+		)
+
 
 class TestDokosCoverPages(FrappeTestCase):
 	"""Dokos "Cover Pages" feature: a Print Format carries `cover_page` /
@@ -203,6 +226,11 @@ class TestDokosGetPrintSpecificities(FrappeTestCase):
 	#44253 (wkhtmltopdf removal) dropped the cover block again. Every PDF now leaves get_print
 	through a `pdf_generator` hook (`get_chrome_pdf`), so the hook has to carry `cover` too.
 
+	#44232 (print style picker) sends Standard PDFs through the builder renderer and returns
+	before the HTML render, so the stamp has to happen on that early return too. Cover pages
+	are read from the formats that still leave through the `pdf_generator` hooks (custom
+	Jinja formats), which is the case the cover guard renders.
+
 	Rendering is stubbed; the @sas certification wrapper is bypassed via __wrapped__ so
 	the guard sees frappe's own body whether or not certification_caisse is installed.
 	"""
@@ -223,7 +251,11 @@ class TestDokosGetPrintSpecificities(FrappeTestCase):
 	def test_pdf_passes_cover_pages(self):
 		from unittest.mock import patch
 
-		with patch("frappe.utils.pdf.get_pdf", return_value=b"%PDF") as get_pdf:
+		custom_format = frappe._dict(name="Standard", custom_format=1)
+		with (
+			patch("frappe.utils.print_utils._print_format_doc_or_none", return_value=custom_format),
+			patch("frappe.utils.pdf.get_pdf", return_value=b"%PDF") as get_pdf,
+		):
 			self._get_print(as_pdf=True)
 
 		cover = get_pdf.call_args.kwargs.get("cover")
@@ -245,6 +277,38 @@ class TestDokosGetPrintSpecificities(FrappeTestCase):
 
 		tracked.db_set.assert_called_once()
 		self.assertEqual(tracked.db_set.call_args.args[0], "_printed")
+
+	def test_standard_pdf_is_tracked(self):
+		from types import SimpleNamespace
+		from unittest.mock import MagicMock, patch
+
+		tracked = SimpleNamespace(
+			doctype="User",
+			name="Administrator",
+			meta=frappe._dict(track_print=1),
+			_printed=None,
+			db_set=MagicMock(),
+		)
+		with (
+			patch.object(frappe, "get_doc", return_value=tracked),
+			patch("frappe.www.printview.validate_print"),
+			patch("frappe.core.doctype.access_log.access_log.make_access_log"),
+			patch(
+				"frappe.printing.doctype.print_format.classic_converter.get_default_print_format",
+				return_value=frappe._dict(name="Standard"),
+			),
+			patch("frappe.utils.print_utils._render_builder_pdf", return_value=b"%PDF") as render,
+		):
+			self._get_print(as_pdf=True)
+
+		render.assert_called_once()
+		tracked.db_set.assert_called_once()
+		self.assertEqual(
+			tracked.db_set.call_args.args[0],
+			"_printed",
+			"@dokos: a Standard PDF returns from the builder renderer before the HTML render, "
+			"and must stamp `_printed` there.",
+		)
 
 	def test_print_tracking_is_committed_with_the_request(self):
 		from types import SimpleNamespace

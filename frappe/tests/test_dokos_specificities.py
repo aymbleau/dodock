@@ -865,6 +865,14 @@ Block-module editor (User / Module Profile `all_modules` onload)
   the Workspace query for every app module and sent bare strings: every checkbox lost
   its label and value, and saving the form blocked nothing. Custom modules and modules
   already blocked are still added on top (the port's own fix).
+
+Email Template link search
+- get_email_templates stays permission-aware (frappe.get_list, origin 66b742088d) and    -> frappe/email/doctype/email_template/test_email_template.py
+  keeps the `as_dict` / `reference_doctype` / `ignore_user_permissions` context that       (TestEmailTemplatePermissions)
+  search_widget forwards; upstream declares `filters` only and uses frappe.get_all.
+  The email composer port (#42170) deleted the fork's permission tests, so the next port
+  (#44308, dokos/dodock!11722) removed the three arguments while the body kept using them
+  -> NameError on every Email Template search from the composer.
 """
 
 import inspect

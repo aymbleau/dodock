@@ -1067,6 +1067,8 @@ List row activity (comment-count icon/highlight)
   readable to every plain desk user; get_email_template checks read (origin 0130b957b93).
   Its tests lived in the upstream email_template/test_email_template.py, which #42170
   replaced wholesale — moved here so the next port of that file can't delete them.
+  #44306 dropped as_dict/reference_doctype/ignore_user_permissions from the signature
+  while get_list still used them (NameError, Mode A); the forwarding is guarded too.
 
 DocType assets (fork-only client scripts)
 - frappe.model.init_doctype() executes the fork-only `__tour_js` / `__timeline_js` assets   -> HERE (TestDokosDoctypeAssetScripts)

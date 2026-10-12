@@ -86,7 +86,7 @@ def get_email_templates(
 	searchfield: str,
 	start: int,
 	page_len: int,
-	filters: dict,
+	filters: dict | str | None = None,
 	as_dict: bool = False,
 	reference_doctype: str | None = None,
 	ignore_user_permissions: bool = False,
@@ -97,6 +97,12 @@ def get_email_templates(
 	whereas the `reference_doctype` argument is the context in which the link field is
 	being searched (used for contextual user permissions).
 	"""
+	if isinstance(filters, str):
+		filters = json.loads(filters)
+
+	# @dokos: `as_dict`, `reference_doctype` and `ignore_user_permissions` are the context
+	# `search_widget` passes to custom queries; `frappe.call` drops the ones not declared
+	# here. They feed the permission-aware `get_list` below (origin 0130b957b93).
 	template_reference_doctype = (filters or {}).get("reference_doctype", "")
 
 	return frappe.get_list(

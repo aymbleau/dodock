@@ -229,6 +229,18 @@ User lifecycle (Contact creation)
   Upstream has neither the flag nor ignore_links; the #39931 port collapsed the branch
   to the upstream enqueue-only form, silently dropping both.
 
+Fork identity (hooks.py)
+- The head of hooks.py keeps the Dodock identity block: app_title "Dodock", publisher      -> HERE (TestDokosHooksIdentity)
+  "Dokos SAS", source_link on gitlab.com/dokos, app_logo_url dodock-logo.svg,
+  develop_version "6.x.x-develop", app_home "/app", app_email hello@dokos.io. The
+  landing-ladder port #44311 (backport #44321, !11737) only needed upstream's one-line
+  `app_home` move ("/app/build" -> "/desk/build") and took upstream's block: Frappe logo,
+  "15.x.x-develop", and a landing route into the Build workspace. Mode B, no marker,
+  nothing fails (the Frappe logo ships too). Same port overwrote the `# @dokos` "/desk"
+  assertion in test_dock_preferences.py (TestTheLandingFloor), and its Playwright spec
+  looks the framework tile up by upstream's title "Framework" (here: "Administration").
+  Restored + tagged inline.
+
 Build / dependency manifest (package.json)
 - package.json keeps the Dodock identity ("dodock") and the fork-specific frontend       -> HERE (TestDokosPackageJson)
   dependencies that upstream frappe does not ship: the full @editorjs/* plugin
@@ -1351,6 +1363,53 @@ class TestDokosUserContactImmediately(FrappeTestCase):
 			source,
 			"@dokos: User.on_update must pass ignore_links=True when creating the Contact.",
 		)
+
+
+class TestDokosHooksIdentity(FrappeTestCase):
+	"""@dokos: the head of hooks.py is the fork's identity, not upstream's.
+
+	``app_title`` / ``app_publisher`` / ``source_link`` / ``app_logo_url`` /
+	``develop_version`` / ``app_home`` / ``app_email`` sit in one block at the top of
+	hooks.py. An upstream port that changes a single one of them is written against
+	upstream's block, and the conflict resolution takes all of it: #44311 (backport #44321,
+	MR !11737) only moved upstream's ``app_home`` from "/app/build" to "/desk/build", and
+	arrived with Frappe's logo (``frappe-framework-logo.svg``), Frappe's ``develop_version``
+	("15.x.x-develop") and a landing route into the Build workspace. The lines carried no
+	marker, and nothing fails: the Frappe logo ships in the tree too.
+
+	``app_home`` is "/app" because Dodock has no dedicated landing workspace: the framework
+	tile falls back to the desk itself when the user's dock opens nothing.
+	"""
+
+	def test_identity_block_is_dodock(self):
+		from frappe import hooks
+
+		for name, expected in (
+			("app_title", "Dodock"),
+			("app_publisher", "Dokos SAS"),
+			("source_link", "https://gitlab.com/dokos/dodock"),
+			("app_logo_url", "/assets/frappe/images/dodock-logo.svg"),
+			("develop_version", "6.x.x-develop"),
+			("app_home", "/app"),
+			("app_email", "hello@dokos.io"),
+		):
+			self.assertEqual(
+				getattr(hooks, name),
+				expected,
+				f"@dokos: hooks.py `{name}` is no longer the fork's value. A port took "
+				"upstream's identity block (see #44311).",
+			)
+
+	def test_the_logo_ships_and_reaches_the_apps_screen(self):
+		from frappe import hooks
+
+		logo = Path(frappe.get_app_path("frappe")) / "public/images/dodock-logo.svg"
+		self.assertTrue(logo.is_file(), "@dokos: dodock-logo.svg is gone from public/images.")
+
+		[tile] = hooks.add_to_apps_screen
+		self.assertEqual(tile["logo"], "/assets/frappe/images/dodock-logo.svg")
+		self.assertEqual(tile["title"], "Administration")
+		self.assertEqual(tile["route"], "/desk")
 
 
 class TestDokosPackageJson(FrappeTestCase):

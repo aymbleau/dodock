@@ -1681,7 +1681,8 @@ class TestTheLandingFloor(IntegrationTestCase):
 	def test_an_explicitly_declared_route_is_carried(self):
 		"""An app whose own UI is outside the desk needs a front door, and this is the only way to
 		have one. A desk app's rail wins over it, so for a desk app it is the fallback."""
-		self.assertEqual(self.app_entry("frappe")["app_route"], "/desk/build")
+		# @dokos: frappe's `add_to_apps_screen` entry is the "Administration" tile routed to /desk
+		self.assertEqual(self.app_entry("frappe")["app_route"], "/desk")
 
 	def test_the_derived_first_workspace_guess_is_gone(self):
 		"""It picked a workspace by `sequence_id`, which was always a guess, and a worse one under

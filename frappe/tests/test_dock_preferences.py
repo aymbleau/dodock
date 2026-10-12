@@ -1691,10 +1691,10 @@ class TestTheLandingFloor(IntegrationTestCase):
 		return next(app for app in get_app_data() if app["app_name"] == app_name)
 
 	def test_an_explicitly_declared_route_is_carried(self):
-		"""The top of the ladder: an app may have a front door outside its rail, or outside the
-		desk entirely, and this is the only way to have one."""
+		"""An app whose own UI is outside the desk needs a front door, and this is the only way to
+		have one. A desk app's rail wins over it, so for a desk app it is the fallback."""
 		# @dokos: frappe's `add_to_apps_screen` entry routes through `app_home`, which dodock
-		# pins at "/app" rather than upstream's "/app/build" — there is no dedicated landing
+		# pins at "/app" rather than upstream's "/desk/build" — there is no dedicated landing
 		# workspace here.
 		self.assertEqual(self.app_entry("frappe")["app_route"], "/app")
 

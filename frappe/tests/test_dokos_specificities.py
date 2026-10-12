@@ -705,6 +705,18 @@ DocType fixtures rewritten wholesale by the icon / documentation-link port (#430
   upstream's empty boilerplate stub — deleting every assertion while leaving the
   feature in place. Re-homed here, where an upstream test-file rewrite cannot reach it.
 
+Fork identity (hooks.py)
+- The head of hooks.py keeps the Dodock identity block: app_title "Dodock", publisher      -> HERE (TestDokosHooksIdentity)
+  "Dokos SAS", source_link on gitlab.com/dokos, app_logo_url dodock-logo.svg,
+  develop_version on the Dodock major, app_home "/app", app_email hello@dokos.io. The
+  landing-ladder port #44311 (!11727) only needed upstream's one-line `app_home` move
+  ("/app/build" -> "/desk/build") and took upstream's whole block: Frappe logo,
+  "17.x.x-develop", and a landing route into the Build workspace. Mode B, no marker,
+  nothing fails (the Frappe logo ships too). Same port deleted the `# @dokos` "/app"
+  assertion in test_dock_preferences.py (TestTheLandingFloor) and its Playwright spec
+  looks the framework tile up by upstream's title "Framework" (Dodock: "Dodock").
+  Restored + tagged inline.
+
 Build / dependency manifest (package.json)
 - package.json keeps the whole Dodock identity block, not just "name": author            -> HERE (TestDokosPackageJson)
   ("Dokos SAS"), homepage (dokos.io) and the repository/bugs URLs on gitlab.com/dokos.
@@ -1863,7 +1875,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosDraftNameClientRename, TestDokosDashboardClearsSidebarBase,
                           TestDokosDocumentGetTags, TestDokosRegionalJsHookCountry,
                           TestDokosUploadFileTags
-  build_manifests.py   -> TestDokosPackageJson, TestDokosPyprojectToml, TestDokosPatchesTxt,
+  build_manifests.py   -> TestDokosHooksIdentity, TestDokosPackageJson, TestDokosPyprojectToml,
+                          TestDokosPatchesTxt,
                           TestDokosTaggedSchedulerEvents, TestRtlControlDirectives,
                           TestDokosThemeGeneratorSilentLogger, TestDokosUiPackageJson
   cli_commands.py      -> TestDokosTranslateCommands, TestDokosAppCoverageConfig,
@@ -1931,6 +1944,7 @@ from frappe.tests.dokos_specificities.automation import (
 )
 from frappe.tests.dokos_specificities.background_jobs import TestDokosSchedulerLazyImports
 from frappe.tests.dokos_specificities.build_manifests import (
+	TestDokosHooksIdentity,
 	TestDokosPackageJson,
 	TestDokosPatchesTxt,
 	TestDokosPyprojectToml,
@@ -2214,6 +2228,7 @@ __all__ = [
 	"TestDokosGridPaginationButtons",
 	"TestDokosGridRowSpecificities",
 	"TestDokosHelpArticleSidebarTitle",
+	"TestDokosHooksIdentity",
 	"TestDokosImapCursorMigration",
 	"TestDokosInboundMailCrossFolderRelink",
 	"TestDokosInboundMailReloadsAfterAttachments",

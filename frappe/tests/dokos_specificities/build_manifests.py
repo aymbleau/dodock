@@ -323,6 +323,61 @@ class TestDokosPackageJson(FrappeTestCase):
 		)
 
 
+class TestDokosHooksIdentity(FrappeTestCase):
+	"""@dokos: the head of hooks.py is the fork's identity, not upstream's.
+
+	``app_title`` / ``app_publisher`` / ``source_link`` / ``app_logo_url`` /
+	``develop_version`` / ``app_home`` / ``app_email`` sit in one block at the top of
+	hooks.py. An upstream port that changes a single one of them is written against
+	upstream's block, and the conflict resolution takes all of it: #44311 (MR !11727) only
+	moved upstream's ``app_home`` from "/app/build" to "/desk/build", and arrived with
+	Frappe's logo (``frappe-framework-logo.svg``), Frappe's ``develop_version``
+	("17.x.x-develop") and a landing route into the Build workspace. The lines carried no
+	marker, and nothing fails: the Frappe logo ships in the tree too.
+
+	``app_home`` is "/app" because Dodock has no dedicated landing workspace: the framework
+	tile falls back to the desk itself when the user's dock opens nothing.
+	"""
+
+	def test_identity_block_is_dodock(self):
+		from frappe import hooks
+
+		for name, expected in (
+			("app_title", "Dodock"),
+			("app_publisher", "Dokos SAS"),
+			("source_link", "https://gitlab.com/dokos/dodock"),
+			("app_logo_url", "/assets/frappe/images/dodock-logo.svg"),
+			("app_home", "/app"),
+			("app_email", "hello@dokos.io"),
+		):
+			self.assertEqual(
+				getattr(hooks, name),
+				expected,
+				f"@dokos: hooks.py `{name}` is no longer the fork's value. A port took "
+				"upstream's identity block (see #44311).",
+			)
+
+	def test_develop_version_follows_the_fork_major(self):
+		from frappe import hooks
+
+		major = frappe.__version__.split(".")[0]
+		self.assertEqual(
+			hooks.develop_version,
+			f"{major}.x.x-develop",
+			"@dokos: hooks.py `develop_version` must name the Dodock major, not Frappe's.",
+		)
+
+	def test_the_logo_ships_and_reaches_the_apps_screen(self):
+		from frappe import hooks
+
+		logo = Path(frappe.get_app_path("frappe")) / "public/images/dodock-logo.svg"
+		self.assertTrue(logo.is_file(), "@dokos: dodock-logo.svg is gone from public/images.")
+
+		[tile] = hooks.add_to_apps_screen
+		self.assertEqual(tile["logo"], "/assets/frappe/images/dodock-logo.svg")
+		self.assertEqual(tile["route"], "/app")
+
+
 class TestDokosPyprojectToml(FrappeTestCase):
 	"""@dokos: pyproject.toml keeps the fork-specific Python dependencies.
 

@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
-"POT-Creation-Date: 2026-09-20 09:34+0000\n"
-"PO-Revision-Date: 2026-09-21 04:20\n"
+"POT-Creation-Date: 2026-10-04 11:07+0000\n"
+"PO-Revision-Date: 2026-10-12 04:26\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Esperanto\n"
 "MIME-Version: 1.0\n"
@@ -621,7 +621,7 @@ msgstr "crwdns127950:0crwdne127950:0"
 msgid "<span class=\"h2\">Hi,</span>"
 msgstr "crwdns148640:0crwdne148640:0"
 
-#: frappe/custom/doctype/custom_field/custom_field.js:39
+#: frappe/custom/doctype/custom_field/custom_field.js:35
 msgid "<strong>Warning:</strong> This field is system generated and may be overwritten by a future update. Modify it using {0} instead."
 msgstr "crwdns90630:0{0}crwdne90630:0"
 
@@ -662,7 +662,7 @@ msgstr "crwdns206093:0crwdne206093:0"
 msgid "A field with the name {0} already exists in {1}"
 msgstr "crwdns90644:0{0}crwdnd90644:0{1}crwdne90644:0"
 
-#: frappe/core/doctype/file/file.py:354
+#: frappe/core/doctype/file/file.py:365
 msgid "A file with same name {} already exists"
 msgstr "crwdns90646:0crwdne90646:0"
 
@@ -898,6 +898,12 @@ msgstr "crwdns90720:0{0}crwdne90720:0"
 msgid "Accept Invitation"
 msgstr "crwdns157288:0crwdne157288:0"
 
+#. Description of the 'Allow Unregistered Events' (Check) field in DocType
+#. 'Automation Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "Accept emit() calls for events no app registered through the automation_events hook."
+msgstr "crwdns274041:0crwdne274041:0"
+
 #. Option for the 'Status' (Select) field in DocType 'User Invitation'
 #: frappe/core/doctype/user_invitation/user_invitation.json
 msgid "Accepted"
@@ -1010,7 +1016,7 @@ msgstr "crwdns128016:0crwdne128016:0"
 msgid "Action Complete"
 msgstr "crwdns90762:0crwdne90762:0"
 
-#: frappe/model/document.py:2024
+#: frappe/model/document.py:2028
 msgid "Action Failed"
 msgstr "crwdns90764:0crwdne90764:0"
 
@@ -1024,16 +1030,24 @@ msgstr "crwdns128018:0crwdne128018:0"
 msgid "Action Timeout (Seconds)"
 msgstr "crwdns128020:0crwdne128020:0"
 
+#. Label of the action_type (Select) field in DocType 'Automation Action'
+#. Label of the action_type (Data) field in DocType 'Automation Run Step'
 #. Label of the action_type (Select) field in DocType 'DocType Action'
+#: frappe/automation/doctype/automation_action/automation_action.json
+#: frappe/automation/doctype/automation_run_step/automation_run_step.json
 #: frappe/core/doctype/doctype_action/doctype_action.json
 msgid "Action Type"
 msgstr "crwdns128022:0crwdne128022:0"
 
-#: frappe/public/js/frappe/ui/embedded_list.js:367
-msgid "Action failed."
-msgstr "crwdns204427:0crwdne204427:0"
+#: frappe/automation/doctype/automation_flow/automation_flow.py:163
+msgid "Action Type is required for action steps"
+msgstr "crwdns274043:0crwdne274043:0"
 
-#: frappe/core/doctype/submission_queue/submission_queue.py:122
+#: frappe/automation_engine/runner.py:499
+msgid "Action completed"
+msgstr "crwdns274045:0crwdne274045:0"
+
+#: frappe/core/doctype/submission_queue/submission_queue.py:120
 msgid "Action {0} completed successfully on {1} {2}. View it {3}"
 msgstr "crwdns90772:0{0}crwdnd90772:0{1}crwdnd90772:0{2}crwdnd90772:0{3}crwdne90772:0"
 
@@ -1041,10 +1055,14 @@ msgstr "crwdns90772:0{0}crwdnd90772:0{1}crwdnd90772:0{2}crwdnd90772:0{3}crwdne90
 msgid "Action {0} failed on {1} {2}. View it {3}"
 msgstr "crwdns90774:0{0}crwdnd90774:0{1}crwdnd90774:0{2}crwdnd90774:0{3}crwdne90774:0"
 
+#. Label of the actions_section (Section Break) field in DocType 'Automation
+#. Flow'
+#. Label of the actions (Table) field in DocType 'Automation Flow'
 #. Label of the actions_section (Tab Break) field in DocType 'DocType'
 #. Label of the actions_section (Section Break) field in DocType 'User Session
 #. Display'
 #. Label of the actions (Table) field in DocType 'Customize Form'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
 #: frappe/core/doctype/communication/communication.js:66
 #: frappe/core/doctype/communication/communication.js:74
 #: frappe/core/doctype/communication/communication.js:82
@@ -1073,6 +1091,11 @@ msgstr "crwdns90774:0{0}crwdnd90774:0{1}crwdnd90774:0{2}crwdnd90774:0{3}crwdne90
 #: frappe/public/js/frappe/views/reports/query_report.js:910
 msgid "Actions"
 msgstr "crwdns90776:0crwdne90776:0"
+
+#. Label of the actions_snapshot (JSON) field in DocType 'Automation Run'
+#: frappe/automation/doctype/automation_run/automation_run.json
+msgid "Actions Snapshot"
+msgstr "crwdns274047:0crwdne274047:0"
 
 #. Label of the activate (Check) field in DocType 'Package Import'
 #: frappe/core/doctype/package_import/package_import.json
@@ -1239,7 +1262,7 @@ msgid "Add Gray Background"
 msgstr "crwdns128040:0crwdne128040:0"
 
 #: frappe/public/js/frappe/ui/group_by/group_by.js:236
-#: frappe/public/js/frappe/ui/group_by/group_by.js:433
+#: frappe/public/js/frappe/ui/group_by/group_by.js:441
 msgid "Add Group"
 msgstr "crwdns90842:0crwdne90842:0"
 
@@ -1285,7 +1308,7 @@ msgstr "crwdns195914:0crwdne195914:0"
 msgid "Add Report"
 msgstr "crwdns206105:0crwdne206105:0"
 
-#: frappe/core/doctype/user/user.py:896
+#: frappe/core/doctype/user/user.py:871
 msgid "Add Roles"
 msgstr "crwdns90852:0crwdne90852:0"
 
@@ -1437,7 +1460,11 @@ msgstr "crwdns142976:0crwdne142976:0"
 msgid "Add field..."
 msgstr "crwdns206113:0crwdne206113:0"
 
-#: frappe/public/js/frappe/form/grid.js:137
+#: frappe/automation/doctype/automation_flow/automation_flow.js:23
+msgid "Add field rules below, every rule must match before the flow can run"
+msgstr "crwdns274051:0crwdne274051:0"
+
+#: frappe/public/js/frappe/form/grid.js:111
 msgid "Add multiple"
 msgstr "crwdns194646:0crwdne194646:0"
 
@@ -1673,11 +1700,11 @@ msgstr "crwdns90948:0crwdne90948:0"
 msgid "Administrator"
 msgstr "crwdns90950:0crwdne90950:0"
 
-#: frappe/core/doctype/user/user.py:1340
+#: frappe/core/doctype/user/user.py:1301
 msgid "Administrator Logged In"
 msgstr "crwdns90952:0crwdne90952:0"
 
-#: frappe/core/doctype/user/user.py:1334
+#: frappe/core/doctype/user/user.py:1295
 msgid "Administrator accessed {0} on {1} via IP Address {2}."
 msgstr "crwdns90954:0{0}crwdnd90954:0{1}crwdnd90954:0{2}crwdne90954:0"
 
@@ -1692,13 +1719,23 @@ msgstr "crwdns148284:0crwdne148284:0"
 msgid "Advanced"
 msgstr "crwdns128068:0crwdne128068:0"
 
+#. Label of the advanced_condition_section (Section Break) field in DocType
+#. 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Advanced Condition"
+msgstr "crwdns274053:0crwdne274053:0"
+
 #. Label of the advanced_control_section (Section Break) field in DocType 'User
 #. Permission'
 #: frappe/core/doctype/user_permission/user_permission.json
 msgid "Advanced Control"
 msgstr "crwdns128070:0crwdne128070:0"
 
-#: frappe/public/js/frappe/form/controls/link.js:531
+#. Label of the condition (Code) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Advanced Expression using Python"
+msgstr "crwdns274055:0crwdne274055:0"
+
 #: frappe/public/js/frappe/form/controls/link.js:533
 msgid "Advanced Search"
 msgstr "crwdns90962:0crwdne90962:0"
@@ -1708,8 +1745,10 @@ msgstr "crwdns90962:0crwdne90962:0"
 msgid "Advanced Settings"
 msgstr "crwdns128072:0crwdne128072:0"
 
-#: frappe/public/js/frappe/ui/filters/filter.js:44
-#: frappe/public/js/frappe/ui/filters/filter.js:50
+#. Option for the 'Date Direction' (Select) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+#: frappe/public/js/frappe/ui/filters/filter.js:64
+#: frappe/public/js/frappe/ui/filters/filter.js:70
 msgid "After"
 msgstr "crwdns148962:0crwdne148962:0"
 
@@ -1869,7 +1908,11 @@ msgstr "crwdns91012:0crwdne91012:0"
 msgid "All Records"
 msgstr "crwdns91014:0crwdne91014:0"
 
-#: frappe/public/js/frappe/form/form.js:2463
+#: frappe/public/js/frappe/ui/toolbar/search.js:432
+msgid "All Results"
+msgstr "crwdns274057:0crwdne274057:0"
+
+#: frappe/public/js/frappe/form/form.js:2336
 msgid "All Submissions"
 msgstr "crwdns110800:0crwdne110800:0"
 
@@ -2047,6 +2090,12 @@ msgstr "crwdns128156:0crwdne128156:0"
 #: frappe/core/doctype/system_settings/system_settings.json
 msgid "Allow Sending Usage Data for Improving Applications"
 msgstr "crwdns128158:0crwdne128158:0"
+
+#. Label of the allow_unregistered_events (Check) field in DocType 'Automation
+#. Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "Allow Unregistered Events"
+msgstr "crwdns274059:0crwdne274059:0"
 
 #. Description of the 'Allow Self Approval' (Check) field in DocType 'Workflow
 #. Transition'
@@ -2360,7 +2409,7 @@ msgstr "crwdns206145:0crwdne206145:0"
 msgid "Allows users to enable the mask property for any field of the respective doctype."
 msgstr "crwdns194674:0crwdne194674:0"
 
-#: frappe/core/doctype/user/user.py:1132
+#: frappe/core/doctype/user/user.py:1102
 msgid "Already Registered"
 msgstr "crwdns91152:0crwdne91152:0"
 
@@ -2462,7 +2511,7 @@ msgstr "crwdns91186:0crwdne91186:0"
 msgid "Amendment Naming Override"
 msgstr "crwdns128208:0crwdne128208:0"
 
-#: frappe/model/document.py:623
+#: frappe/model/document.py:626
 msgid "Amendment Not Allowed"
 msgstr "crwdns151842:0crwdne151842:0"
 
@@ -3002,12 +3051,20 @@ msgstr "crwdns91372:0crwdne91372:0"
 msgid "Assigned To/Owner"
 msgstr "crwdns91374:0crwdne91374:0"
 
+#: frappe/automation_engine/actions/core.py:331
+msgid "Assigned to {0}"
+msgstr "crwdns274069:0{0}crwdne274069:0"
+
 #. Label of the assignee (Table MultiSelect) field in DocType 'Auto Repeat'
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json
 msgid "Assignee"
 msgstr "crwdns157296:0crwdne157296:0"
 
-#: frappe/public/js/frappe/form/sidebar/assign_to.js:379
+#: frappe/automation_engine/actions/core.py:192
+msgid "Assignees"
+msgstr "crwdns274071:0crwdne274071:0"
+
+#: frappe/public/js/frappe/form/sidebar/assign_to.js:384
 msgid "Assigning..."
 msgstr "crwdns208253:0crwdne208253:0"
 
@@ -3074,7 +3131,11 @@ msgstr "crwdns91410:0crwdne91410:0"
 msgid "Asynchronous"
 msgstr "crwdns157298:0crwdne157298:0"
 
-#: frappe/public/js/frappe/form/grid_row.js:690
+#: frappe/automation_engine/actions/core.py:316
+msgid "At least one assignee is required"
+msgstr "crwdns274073:0crwdne274073:0"
+
+#: frappe/public/js/frappe/form/grid_row.js:697
 msgid "At least one column is required to show in the grid."
 msgstr "crwdns91414:0crwdne91414:0"
 
@@ -3085,6 +3146,10 @@ msgstr "crwdns104472:0crwdne104472:0"
 #: frappe/core/doctype/data_export/data_export.js:44
 msgid "At least one field of Parent Document Type is mandatory"
 msgstr "crwdns104474:0crwdne104474:0"
+
+#: frappe/automation_engine/actions/core.py:247
+msgid "At least one recipient is required"
+msgstr "crwdns274077:0crwdne274077:0"
 
 #. Option for the 'Type' (Select) field in DocType 'DocField'
 #. Option for the 'Field Type' (Select) field in DocType 'Custom Field'
@@ -3178,7 +3243,7 @@ msgstr "crwdns128308:0crwdne128308:0"
 msgid "Attachment Limit (MB)"
 msgstr "crwdns128310:0crwdne128310:0"
 
-#: frappe/core/doctype/file/file.py:423
+#: frappe/core/doctype/file/file.py:434
 #: frappe/public/js/frappe/form/sidebar/attachments.js:36
 msgid "Attachment Limit Reached"
 msgstr "crwdns91468:0crwdne91468:0"
@@ -3208,6 +3273,11 @@ msgstr "crwdns160700:0crwdne160700:0"
 #: frappe/website/doctype/web_form/templates/web_form.html:125
 msgid "Attachments"
 msgstr "crwdns91476:0crwdne91476:0"
+
+#. Label of the attempt (Int) field in DocType 'Automation Trigger Queue'
+#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
+msgid "Attempt"
+msgstr "crwdns274081:0crwdne274081:0"
 
 #: frappe/public/js/frappe/form/print_utils.js:160
 msgid "Attempting Connection to QZ Tray..."
@@ -3457,6 +3527,10 @@ msgstr "crwdns206157:0crwdne206157:0"
 msgid "Auto repeat skipped. The owner cannot access the reference document."
 msgstr "crwdns268257:0crwdne268257:0"
 
+#: frappe/automation_engine/runner.py:611
+msgid "Auto-disabled after {0} consecutive failures"
+msgstr "crwdns274083:0{0}crwdne274083:0"
+
 #. Option for the 'Type' (Select) field in DocType 'DocField'
 #. Option for the 'Field Type' (Select) field in DocType 'Custom Field'
 #. Option for the 'Type' (Select) field in DocType 'Customize Form Field'
@@ -3526,6 +3600,80 @@ msgstr "crwdns202423:0{0}crwdne202423:0"
 #: frappe/public/js/frappe/list/list_filter/layout_dialog.js:35
 msgid "Available to all users"
 msgstr "crwdns206159:0crwdne206159:0"
+
+#. Name of a DocType
+#: frappe/automation/doctype/automation_action/automation_action.json
+msgid "Automation Action"
+msgstr "crwdns274087:0crwdne274087:0"
+
+#. Name of a DocType
+#: frappe/automation/doctype/automation_event_subscription/automation_event_subscription.json
+msgid "Automation Event Subscription"
+msgstr "crwdns274089:0crwdne274089:0"
+
+#. Name of a DocType
+#. Label of the automation (Link) field in DocType 'Automation Run'
+#. Label of the automation (Link) field in DocType 'Automation Trigger Queue'
+#. Label of a Workspace Sidebar Item
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+#: frappe/automation/doctype/automation_run/automation_run.json
+#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
+#: frappe/workspace_sidebar/automation.json
+msgid "Automation Flow"
+msgstr "crwdns274091:0crwdne274091:0"
+
+#. Label of the automation_title (Data) field in DocType 'Automation Run'
+#: frappe/automation/doctype/automation_run/automation_run.json
+msgid "Automation Flow Title"
+msgstr "crwdns274093:0crwdne274093:0"
+
+#: frappe/automation/doctype/automation_flow/automation_flow.py:185
+msgid "Automation Flow cannot target a child table: {0}"
+msgstr "crwdns274095:0{0}crwdne274095:0"
+
+#: frappe/automation_engine/runner.py:637
+msgid "Automation Flow {0} was auto-disabled"
+msgstr "crwdns274097:0{0}crwdne274097:0"
+
+#. Name of a DocType
+#: frappe/automation/doctype/automation_run/automation_run.json
+msgid "Automation Run"
+msgstr "crwdns274101:0crwdne274101:0"
+
+#. Name of a DocType
+#: frappe/automation/doctype/automation_run_step/automation_run_step.json
+msgid "Automation Run Step"
+msgstr "crwdns274103:0crwdne274103:0"
+
+#. Name of a DocType
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "Automation Settings"
+msgstr "crwdns274105:0crwdne274105:0"
+
+#. Name of a DocType
+#. Label of a Workspace Sidebar Item
+#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
+#: frappe/workspace_sidebar/automation.json
+msgid "Automation Trigger Queue"
+msgstr "crwdns274107:0crwdne274107:0"
+
+#. Option for the 'Run As' (Select) field in DocType 'Automation Flow'
+#. Label of the automation_user (Link) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Automation User"
+msgstr "crwdns274109:0crwdne274109:0"
+
+#: frappe/automation/doctype/automation_flow/automation_flow.py:134
+msgid "Automation User {0} is disabled or missing"
+msgstr "crwdns274113:0{0}crwdne274113:0"
+
+#: frappe/automation_engine/events.py:251
+msgid "Automation event payload is too large"
+msgstr "crwdns274115:0crwdne274115:0"
+
+#: frappe/automation_engine/runner.py:392
+msgid "Automation paused"
+msgstr "crwdns274117:0crwdne274117:0"
 
 #. Option for the 'Chart Type' (Select) field in DocType 'Dashboard Chart'
 #. Option for the 'Group By Type' (Select) field in DocType 'Dashboard Chart'
@@ -3855,7 +4003,9 @@ msgstr "crwdns128444:0crwdne128444:0"
 msgid "Basic Info"
 msgstr "crwdns128446:0crwdne128446:0"
 
+#. Option for the 'Date Direction' (Select) field in DocType 'Automation Flow'
 #. Label of the before (Int) field in DocType 'Event Notifications'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
 #: frappe/desk/doctype/event_notifications/event_notifications.json
 #: frappe/public/js/frappe/ui/filters/filter.js:43
 #: frappe/public/js/frappe/ui/filters/filter.js:49
@@ -3926,7 +4076,7 @@ msgstr "crwdns91752:0crwdne91752:0"
 msgid "Beta"
 msgstr "crwdns128470:0crwdne128470:0"
 
-#: frappe/core/doctype/user/user.py:1357 frappe/utils/password_strength.py:73
+#: frappe/core/doctype/user/user.py:1318 frappe/utils/password_strength.py:73
 msgid "Better add a few more letters or another word"
 msgstr "crwdns91756:0crwdne91756:0"
 
@@ -3979,6 +4129,11 @@ msgstr "crwdns128480:0crwdne128480:0"
 #: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:293
 msgid "Blocks"
 msgstr "crwdns202833:0crwdne202833:0"
+
+#. Description of the 'Document Type' (Link) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Blocked for child tables (istable). Required for document and date-based triggers."
+msgstr "crwdns274121:0crwdne274121:0"
 
 #. Option for the 'Color' (Select) field in DocType 'DocType State'
 #. Option for the 'Indicator' (Select) field in DocType 'Kanban Board Column'
@@ -4056,6 +4211,15 @@ msgstr "crwdns128502:0crwdne128502:0"
 #: frappe/core/doctype/communication/communication.json
 msgid "Bounced"
 msgstr "crwdns128504:0crwdne128504:0"
+
+#. Label of the branch (Select) field in DocType 'Automation Action'
+#: frappe/automation/doctype/automation_action/automation_action.json
+msgid "Branch"
+msgstr "crwdns274123:0crwdne274123:0"
+
+#: frappe/automation_engine/api.py:260
+msgid "Branch for step {0} must be If or Else"
+msgstr "crwdns274125:0{0}crwdne274125:0"
 
 #. Label of the brand (Section Break) field in DocType 'Website Settings'
 #: frappe/website/doctype/website_settings/website_settings.json
@@ -4256,6 +4420,18 @@ msgstr "crwdns128546:0crwdne128546:0"
 #: frappe/core/doctype/system_settings/system_settings.json
 msgid "Bypass restricted IP Address check If Two Factor Auth Enabled"
 msgstr "crwdns128548:0crwdne128548:0"
+
+#. Description of the 'Event Payload Limit' (Int) field in DocType 'Automation
+#. Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "Bytes an emitted event payload may carry."
+msgstr "crwdns274127:0crwdne274127:0"
+
+#. Description of the 'Step Output Limit' (Int) field in DocType 'Automation
+#. Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "Bytes of output a step may publish to later steps. Larger output is dropped, not failed."
+msgstr "crwdns274129:0crwdne274129:0"
 
 #. Option for the 'PDF Page Size' (Select) field in DocType 'Print Settings'
 #: frappe/printing/doctype/print_settings/print_settings.json
@@ -4472,11 +4648,14 @@ msgctxt "Title of confirmation dialog"
 msgid "Cancel {0} documents?"
 msgstr "crwdns92032:0{0}crwdne92032:0"
 
+#. Option for the 'Status' (Select) field in DocType 'Automation Event
+#. Subscription'
 #. Option for the 'Comment Type' (Select) field in DocType 'Comment'
 #. Option for the 'Status' (Select) field in DocType 'User Invitation'
 #. Option for the 'Status' (Select) field in DocType 'Event'
 #. Option for the 'Status' (Select) field in DocType 'ToDo'
 #. Option for the 'Status' (Select) field in DocType 'Integration Request'
+#: frappe/automation/doctype/automation_event_subscription/automation_event_subscription.json
 #: frappe/core/doctype/comment/comment.json
 #: frappe/core/doctype/user_invitation/user_invitation.json
 #: frappe/desk/doctype/event/event.json frappe/desk/doctype/todo/todo.json
@@ -4520,7 +4699,7 @@ msgstr "crwdns92058:0crwdne92058:0"
 msgid "Cannot Update After Submit"
 msgstr "crwdns92060:0crwdne92060:0"
 
-#: frappe/core/doctype/file/file.py:764 frappe/utils/file_manager.py:385
+#: frappe/core/doctype/file/file.py:775 frappe/utils/file_manager.py:385
 msgid "Cannot access file path {0}"
 msgstr "crwdns92062:0{0}crwdne92062:0"
 
@@ -4540,11 +4719,11 @@ msgstr "crwdns92066:0{0}crwdne92066:0"
 msgid "Cannot cancel {0}."
 msgstr "crwdns92068:0{0}crwdne92068:0"
 
-#: frappe/model/document.py:1135
+#: frappe/model/document.py:1138
 msgid "Cannot change docstatus from 0 (Draft) to 2 (Cancelled)"
 msgstr "crwdns92070:0crwdne92070:0"
 
-#: frappe/model/document.py:1149
+#: frappe/model/document.py:1152
 msgid "Cannot change docstatus from 1 (Submitted) to 0 (Draft)"
 msgstr "crwdns92072:0crwdne92072:0"
 
@@ -4576,11 +4755,11 @@ msgstr "crwdns92080:0{0}crwdnd92080:0{1}crwdne92080:0"
 msgid "Cannot create private workspace of other users"
 msgstr "crwdns208821:0crwdne208821:0"
 
-#: frappe/desk/doctype/desktop_icon/desktop_icon.py:56
+#: frappe/desk/doctype/desktop_icon/desktop_icon.py:57
 msgid "Cannot delete Desktop Icon '{0}' as it is restricted"
 msgstr "crwdns208823:0{0}crwdne208823:0"
 
-#: frappe/core/doctype/file/file.py:250
+#: frappe/core/doctype/file/file.py:257
 msgid "Cannot delete Home and Attachments folders"
 msgstr "crwdns92084:0crwdne92084:0"
 
@@ -4596,7 +4775,7 @@ msgstr "crwdns92092:0crwdne92092:0"
 msgid "Cannot delete standard document state."
 msgstr "crwdns92094:0crwdne92094:0"
 
-#: frappe/custom/doctype/customize_form/customize_form.js:344
+#: frappe/custom/doctype/customize_form/customize_form.js:343
 msgid "Cannot delete standard field <strong>{0}</strong>. You can hide it instead."
 msgstr "crwdns92096:0{0}crwdne92096:0"
 
@@ -4611,7 +4790,7 @@ msgstr "crwdns143002:0crwdne143002:0"
 msgid "Cannot delete standard link. You can hide it if you want"
 msgstr "crwdns92098:0crwdne92098:0"
 
-#: frappe/custom/doctype/customize_form/customize_form.js:336
+#: frappe/custom/doctype/customize_form/customize_form.js:334
 msgid "Cannot delete system generated field <strong>{0}</strong>. You can hide it instead."
 msgstr "crwdns92100:0{0}crwdne92100:0"
 
@@ -4627,7 +4806,7 @@ msgstr "crwdns92104:0{0}crwdne92104:0"
 msgid "Cannot edit Standard Dashboards"
 msgstr "crwdns92106:0crwdne92106:0"
 
-#: frappe/email/doctype/notification/notification.py:216
+#: frappe/email/doctype/notification/notification.py:232
 msgid "Cannot edit Standard Notification. To edit, please disable this and duplicate it"
 msgstr "crwdns92108:0crwdne92108:0"
 
@@ -4639,7 +4818,7 @@ msgstr "crwdns92110:0crwdne92110:0"
 msgid "Cannot edit a standard report. Please duplicate and create a new report"
 msgstr "crwdns92112:0crwdne92112:0"
 
-#: frappe/model/document.py:1155
+#: frappe/model/document.py:1158
 msgid "Cannot edit cancelled document"
 msgstr "crwdns92114:0crwdne92114:0"
 
@@ -4664,11 +4843,11 @@ msgstr "crwdns92118:0crwdne92118:0"
 msgid "Cannot enable {0} for a non-submittable doctype"
 msgstr "crwdns92120:0{0}crwdne92120:0"
 
-#: frappe/core/doctype/file/file.py:349
+#: frappe/core/doctype/file/file.py:360
 msgid "Cannot find file {} on disk"
 msgstr "crwdns92122:0crwdne92122:0"
 
-#: frappe/core/doctype/file/file.py:702
+#: frappe/core/doctype/file/file.py:713
 msgid "Cannot get file contents of a Folder"
 msgstr "crwdns92124:0crwdne92124:0"
 
@@ -4680,7 +4859,7 @@ msgstr "crwdns92126:0crwdne92126:0"
 msgid "Cannot import table with more than 5000 rows."
 msgstr "crwdns154588:0crwdne154588:0"
 
-#: frappe/model/document.py:1223
+#: frappe/model/document.py:1226
 msgid "Cannot link cancelled document: {0}"
 msgstr "crwdns92128:0{0}crwdne92128:0"
 
@@ -4704,7 +4883,7 @@ msgstr "crwdns92136:0crwdne92136:0"
 msgid "Cannot set 'Report' permission if 'Only If Creator' permission is set"
 msgstr "crwdns110830:0crwdne110830:0"
 
-#: frappe/email/doctype/notification/notification.py:249
+#: frappe/email/doctype/notification/notification.py:265
 msgid "Cannot set Notification with event {0} on Document Type {1}"
 msgstr "crwdns142876:0{0}crwdnd142876:0{1}crwdne142876:0"
 
@@ -4721,11 +4900,11 @@ msgstr "crwdns92142:0{0}crwdne92142:0"
 msgid "Cannot update {0}"
 msgstr "crwdns92146:0{0}crwdne92146:0"
 
-#: frappe/model/db_query.py:1246
+#: frappe/model/db_query.py:1244
 msgid "Cannot use sub-query here."
 msgstr "crwdns157190:0crwdne157190:0"
 
-#: frappe/model/db_query.py:1278
+#: frappe/model/db_query.py:1276
 msgid "Cannot use {0} in order/group by"
 msgstr "crwdns92150:0{0}crwdne92150:0"
 
@@ -4874,7 +5053,16 @@ msgstr "crwdns149112:0crwdne149112:0"
 #. Label of the changed_by (Link) field in DocType 'Permission Log'
 #: frappe/core/doctype/permission_log/permission_log.json
 msgid "Changed by"
-msgstr "crwdns149114:0crwdne149114:0"
+msgstr "crwdns208939:0crwdne208939:0"
+
+#: frappe/automation_engine/actions/core.py:173
+msgid "Changed {0} by {1}"
+msgstr "crwdns274135:0{0}crwdnd274135:0{1}crwdne274135:0"
+
+#. Name of a DocType
+#: frappe/desk/doctype/changelog_feed/changelog_feed.json
+msgid "Changelog Feed"
+msgstr "crwdns208941:0crwdne208941:0"
 
 #. Label of the changed_values (HTML) field in DocType 'Permission Log'
 #: frappe/core/doctype/permission_log/permission_log.json
@@ -5066,6 +5254,10 @@ msgstr "crwdns92284:0crwdne92284:0"
 #: frappe/public/js/print_format_builder/components/editor/PrintFormatSetup.vue:7
 msgid "Choose a starting point for your print format."
 msgstr "crwdns204445:0crwdne204445:0"
+
+#: frappe/automation_engine/actions/core.py:159
+msgid "Choose a numeric field"
+msgstr "crwdns274137:0crwdne274137:0"
 
 #: frappe/public/js/form_builder/components/controls/DataControl.vue:21
 #: frappe/public/js/frappe/form/controls/icon.js:5
@@ -5350,6 +5542,10 @@ msgstr "crwdns128656:0crwdne128656:0"
 #: frappe/website/doctype/web_form/web_form.json
 msgid "Client script"
 msgstr "crwdns151420:0crwdne151420:0"
+
+#: frappe/automation_engine/api.py:165
+msgid "Client-supplied resolver methods are not allowed"
+msgstr "crwdns274141:0crwdne274141:0"
 
 #: frappe/core/doctype/communication/communication.js:39
 #: frappe/desk/doctype/todo/todo.js:23
@@ -5656,6 +5852,11 @@ msgstr "crwdns128696:0crwdne128696:0"
 msgid "Commit"
 msgstr "crwdns128698:0crwdne128698:0"
 
+#. Label of the commit_every (Int) field in DocType 'Automation Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "Commit Every"
+msgstr "crwdns274147:0crwdne274147:0"
+
 #. Label of the committed (Check) field in DocType 'Console Log'
 #: frappe/desk/doctype/console_log/console_log.json
 msgid "Committed"
@@ -5742,7 +5943,7 @@ msgstr "crwdns92548:0crwdne92548:0"
 msgid "Compilation warning"
 msgstr "crwdns92550:0crwdne92550:0"
 
-#: frappe/website/doctype/website_theme/website_theme.py:123
+#: frappe/website/doctype/website_theme/website_theme.py:139
 msgid "Compiled Successfully"
 msgstr "crwdns92552:0crwdne92552:0"
 
@@ -5756,8 +5957,8 @@ msgstr "crwdns92554:0crwdne92554:0"
 msgid "Complete By"
 msgstr "crwdns92558:0crwdne92558:0"
 
-#: frappe/core/doctype/user/user.py:543
-#: frappe/templates/emails/new_user.html:10
+#: frappe/core/doctype/user/user.py:530
+#: frappe/templates/emails/new_user.html:12
 msgid "Complete Registration"
 msgstr "crwdns92560:0crwdne92560:0"
 
@@ -5805,7 +6006,7 @@ msgstr "crwdns92580:0crwdne92580:0"
 msgid "Compressed"
 msgstr "crwdns152535:0crwdne152535:0"
 
-#. Label of the condition (Code) field in DocType 'DocType Layout'
+#. Label of the condition (Code) field in DocType 'Automation Run Step'
 #. Label of the condition (Select) field in DocType 'Document Naming Rule
 #. Condition'
 #. Label of the condition (Code) field in DocType 'Navbar Item'
@@ -5814,7 +6015,7 @@ msgstr "crwdns152535:0crwdne152535:0"
 #. Label of the condition (Data) field in DocType 'Notification Recipient'
 #. Label of the condition (Small Text) field in DocType 'Webhook'
 #. Label of the condition (Code) field in DocType 'Workflow Transition'
-#: frappe/core/doctype/doctype_layout/doctype_layout.json
+#: frappe/automation/doctype/automation_run_step/automation_run_step.json
 #: frappe/core/doctype/document_naming_rule_condition/document_naming_rule_condition.json
 #: frappe/core/doctype/navbar_item/navbar_item.json
 #: frappe/desk/doctype/bulk_update/bulk_update.json
@@ -5844,17 +6045,26 @@ msgstr "crwdns157304:0crwdne157304:0"
 msgid "Condition based field"
 msgstr "crwdns202441:0crwdne202441:0"
 
+#. Label of the condition_values (JSON) field in DocType 'Automation Run Step'
+#: frappe/automation/doctype/automation_run_step/automation_run_step.json
+msgid "Condition Values"
+msgstr "crwdns274155:0crwdne274155:0"
+
 #. Label of the condition_description (HTML) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json
 msgid "Condition description"
 msgstr "crwdns151422:0crwdne151422:0"
 
-#. Label of the section_break_conditions (Section Break) field in DocType
-#. 'DocType Layout Field'
+#: frappe/automation_engine/runner.py:282
+msgid "Condition took the {0} branch"
+msgstr "crwdns274157:0{0}crwdne274157:0"
+
+#. Label of the conditions_section (Section Break) field in DocType 'Automation
+#. Flow'
 #. Label of the conditions (Table) field in DocType 'Document Naming Rule'
 #. Label of the conditions (Section Break) field in DocType 'Workflow
 #. Transition'
-#: frappe/core/doctype/doctype_layout_field/doctype_layout_field.json
+#: frappe/automation/doctype/automation_flow/automation_flow.json
 #: frappe/core/doctype/document_naming_rule/document_naming_rule.json
 #: frappe/workflow/doctype/workflow_transition/workflow_transition.json
 msgid "Conditions"
@@ -6045,6 +6255,12 @@ msgstr "crwdns92650:0crwdne92650:0"
 msgid "Consider indexing: {0}"
 msgstr "crwdns206195:0{0}crwdne206195:0"
 
+#. Description of the 'Failure Threshold' (Int) field in DocType 'Automation
+#. Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "Consecutive failures after which a flow is auto-disabled and its owner notified."
+msgstr "crwdns274159:0crwdne274159:0"
+
 #. Label of the console (Code) field in DocType 'System Console'
 #: frappe/desk/doctype/system_console/system_console.json
 msgid "Console"
@@ -6228,7 +6444,7 @@ msgstr "crwdns128756:0crwdne128756:0"
 msgid "Copied to clipboard."
 msgstr "crwdns92730:0crwdne92730:0"
 
-#: frappe/public/js/frappe/list/list_view.js:2564
+#: frappe/public/js/frappe/list/list_view.js:2570
 msgid "Copied {0} {1} to clipboard"
 msgstr "crwdns161456:0{0}crwdnd161456:0{1}crwdne161456:0"
 
@@ -6285,17 +6501,27 @@ msgstr "crwdns92740:0{0}crwdne92740:0"
 msgid "Correct version :"
 msgstr "crwdns127608:0crwdne127608:0"
 
+#. Label of the correlation_key (Data) field in DocType 'Automation Event
+#. Subscription'
+#: frappe/automation/doctype/automation_event_subscription/automation_event_subscription.json
+msgid "Correlation Key"
+msgstr "crwdns274161:0crwdne274161:0"
+
 #: frappe/email/smtp.py:80
 msgid "Could not connect to outgoing email server"
 msgstr "crwdns92742:0crwdne92742:0"
 
-#: frappe/model/document.py:1219
+#: frappe/model/document.py:1222
 msgid "Could not find {0}"
 msgstr "crwdns92744:0{0}crwdne92744:0"
 
 #: frappe/public/js/frappe/microtemplate.js:223
 msgid "Could not generate PDF"
 msgstr "crwdns268267:0crwdne268267:0"
+
+#: frappe/automation/doctype/automation_flow/automation_flow.js:52
+msgid "Could not load the saved field rules"
+msgstr "crwdns274163:0crwdne274163:0"
 
 #: frappe/core/doctype/data_import/importer.py:952
 msgid "Could not map column {0} to field {1}"
@@ -6305,7 +6531,11 @@ msgstr "crwdns92746:0{0}crwdnd92746:0{1}crwdne92746:0"
 msgid "Could not parse field: {0}"
 msgstr "crwdns155516:0{0}crwdne155516:0"
 
-#: frappe/utils/chromium/process.py:173
+#: frappe/automation_engine/actions/core.py:519
+msgid "Could not resolve host: {0}"
+msgstr "crwdns274165:0{0}crwdne274165:0"
+
+#: frappe/utils/pdf_generator/chrome_pdf_generator.py:175
 msgid "Could not start Chromium. Check logs for details."
 msgstr "crwdns160490:0crwdne160490:0"
 
@@ -6506,7 +6736,6 @@ msgstr "crwdns200454:0crwdne200454:0"
 #: frappe/public/js/frappe/form/controls/link.js:506
 #: frappe/public/js/frappe/form/controls/link.js:508
 #: frappe/public/js/frappe/form/link_selector.js:146
-#: frappe/public/js/frappe/list/list_view.js:602
 #: frappe/public/js/frappe/web_form/web_form_list.js:253
 msgid "Create a new {0}"
 msgstr "crwdns92824:0{0}crwdne92824:0"
@@ -6515,27 +6744,12 @@ msgstr "crwdns92824:0{0}crwdne92824:0"
 msgid "Create a notification to alert users about {0} events."
 msgstr "crwdns206205:0{0}crwdne206205:0"
 
-#: frappe/public/js/frappe/form/doctype_settings/tabs/print_format.js:106
-msgid "Create a print format to customize how {0} prints."
-msgstr "crwdns206207:0{0}crwdne206207:0"
+#: frappe/public/js/frappe/list/list_view.js:547
+msgctxt "Create a new document from list view"
+msgid "Create a new {0}"
+msgstr "crwdns274167:0{0}crwdne274167:0"
 
-#: frappe/public/js/frappe/form/doctype_settings/tabs/email_template.js:67
-msgid "Create a template to reuse when emailing {0}."
-msgstr "crwdns206209:0{0}crwdne206209:0"
-
-#: frappe/public/js/frappe/form/doctype_settings/tabs/workflow.js:65
-msgid "Create a workflow to control the states {0} moves through."
-msgstr "crwdns206211:0{0}crwdne206211:0"
-
-#: frappe/public/js/frappe/form/doctype_settings/tabs/print_format.js:177
-msgid "Create a {0} document first to preview this print format."
-msgstr "crwdns206213:0{0}crwdne206213:0"
-
-#: frappe/public/js/frappe/list/list_filter/layout_dialog.js:75
-msgid "Create layout"
-msgstr "crwdns206215:0crwdne206215:0"
-
-#: frappe/printing/page/print_format_builder/print_format_builder.js:57
+#: frappe/printing/page/print_format_builder_beta/print_format_builder_beta.js:34
 msgid "Create or Edit Print Format"
 msgstr "crwdns92828:0crwdne92828:0"
 
@@ -6543,9 +6757,10 @@ msgstr "crwdns92828:0crwdne92828:0"
 msgid "Create or Edit Workflow"
 msgstr "crwdns92830:0crwdne92830:0"
 
-#: frappe/public/js/frappe/list/list_view.js:605
+#: frappe/public/js/frappe/list/list_view.js:548
+msgctxt "Create a new document from list view"
 msgid "Create your first {0}"
-msgstr "crwdns92832:0{0}crwdne92832:0"
+msgstr "crwdns274169:0{0}crwdne274169:0"
 
 #: frappe/workflow/doctype/workflow/workflow.js:16
 msgid "Create your workflow visually using the Workflow Builder."
@@ -6589,7 +6804,11 @@ msgstr "crwdns92844:0{0}crwdnd92844:0{1}crwdne92844:0"
 msgid "Created On"
 msgstr "crwdns92846:0crwdne92846:0"
 
-#: frappe/public/js/frappe/desk.js:532
+#: frappe/automation_engine/actions/core.py:131
+msgid "Created {0} {1}"
+msgstr "crwdns274171:0{0}crwdnd274171:0{1}crwdne274171:0"
+
+#: frappe/public/js/frappe/desk.js:529
 #: frappe/public/js/frappe/views/treeview.js:411
 msgid "Creating {0}"
 msgstr "crwdns92848:0{0}crwdne92848:0"
@@ -6609,6 +6828,11 @@ msgstr "crwdns204451:0crwdne204451:0"
 #: frappe/core/doctype/server_script/server_script.json
 msgid "Cron"
 msgstr "crwdns128776:0crwdne128776:0"
+
+#. Label of the cron_expression (Data) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Cron Expression"
+msgstr "crwdns274173:0crwdne274173:0"
 
 #. Label of the cron_format (Data) field in DocType 'Scheduled Job Type'
 #. Label of the cron_format (Data) field in DocType 'Server Script'
@@ -6796,6 +7020,16 @@ msgstr "crwdns128802:0crwdne128802:0"
 msgid "Custom Documents"
 msgstr "crwdns92938:0crwdne92938:0"
 
+#. Option for the 'Trigger Type' (Select) field in DocType 'Automation Flow'
+#. Label of the custom_event (Data) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Custom Event"
+msgstr "crwdns274177:0crwdne274177:0"
+
+#: frappe/automation/doctype/automation_flow/automation_flow.py:196
+msgid "Custom Event trigger requires an event name"
+msgstr "crwdns274179:0crwdne274179:0"
+
 #. Label of a Link in the Build Workspace
 #. Name of a DocType
 #: frappe/core/workspace/build/build.json
@@ -6976,6 +7210,7 @@ msgstr "crwdns93022:0crwdne93022:0"
 #: frappe/automation/doctype/auto_repeat/auto_repeat.js:34
 #: frappe/core/doctype/doctype/doctype.js:64
 #: frappe/core/workspace/build/build.json
+#: frappe/custom/doctype/custom_field/custom_field.js:39
 #: frappe/custom/doctype/customize_form/customize_form.json
 #: frappe/public/js/frappe/views/kanban/kanban_view.js:389
 msgid "Customize Form"
@@ -7325,6 +7560,25 @@ msgstr "crwdns128852:0crwdne128852:0"
 msgid "Date"
 msgstr "crwdns93176:0crwdne93176:0"
 
+#. Option for the 'Trigger Type' (Select) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Date Based"
+msgstr "crwdns274183:0crwdne274183:0"
+
+#: frappe/automation/doctype/automation_flow/automation_flow.py:194
+msgid "Date Based trigger requires a Date Field and a Date Direction"
+msgstr "crwdns274185:0crwdne274185:0"
+
+#. Label of the date_direction (Select) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Date Direction"
+msgstr "crwdns274187:0crwdne274187:0"
+
+#. Label of the date_field (Select) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Date Field"
+msgstr "crwdns274189:0crwdne274189:0"
+
 #. Label of the date_format (Select) field in DocType 'Language'
 #. Label of the date_format (Select) field in DocType 'System Settings'
 #. Label of the date_format (Data) field in DocType 'Country'
@@ -7333,6 +7587,11 @@ msgstr "crwdns93176:0crwdne93176:0"
 #: frappe/geo/doctype/country/country.json
 msgid "Date Format"
 msgstr "crwdns128854:0crwdne128854:0"
+
+#. Label of the date_offset (Int) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Date Offset (Days)"
+msgstr "crwdns274191:0crwdne274191:0"
 
 #. Label of the section_break_dfrx (Section Break) field in DocType 'Audit
 #. Trail'
@@ -7352,7 +7611,7 @@ msgstr "crwdns200304:0crwdne200304:0"
 msgid "Date and Number Format"
 msgstr "crwdns128856:0crwdne128856:0"
 
-#: frappe/public/js/frappe/form/controls/date.js:253
+#: frappe/public/js/frappe/form/controls/date.js:257
 msgid "Date {0} must be in format: {1}"
 msgstr "crwdns93204:0{0}crwdnd93204:0{1}crwdne93204:0"
 
@@ -7416,7 +7675,13 @@ msgstr "crwdns128866:0crwdne128866:0"
 msgid "Days Remaining"
 msgstr "crwdns200306:0crwdne200306:0"
 
-#: frappe/public/js/frappe/request.js:274
+#. Description of the 'Queue Retention Days' (Int) field in DocType 'Automation
+#. Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "Days a Failed or Skipped queue row is kept before the nightly sweep removes it."
+msgstr "crwdns274193:0crwdne274193:0"
+
+#: frappe/public/js/frappe/request.js:250
 msgid "Deadlock Occurred"
 msgstr "crwdns93234:0crwdne93234:0"
 
@@ -7947,6 +8212,12 @@ msgstr "crwdns128920:0crwdne128920:0"
 msgid "Delivery Status Notification Type"
 msgstr "crwdns195930:0crwdne195930:0"
 
+#. Description of the 'Automation Flow Title' (Data) field in DocType
+#. 'Automation Run'
+#: frappe/automation/doctype/automation_run/automation_run.json
+msgid "Denormalized so the run survives deletion of its Automation Flow."
+msgstr "crwdns274195:0crwdne274195:0"
+
 #. Option for the 'Sign ups' (Select) field in DocType 'Social Login Key'
 #: frappe/integrations/doctype/social_login_key/social_login_key.json
 #: frappe/templates/includes/oauth_confirmation.html:17
@@ -8136,7 +8407,11 @@ msgstr "crwdns194698:0crwdne194698:0"
 msgid "Desktop Settings"
 msgstr "crwdns161350:0crwdne161350:0"
 
-#. Label of the tab_break_details (Tab Break) field in DocType 'DocType Layout'
+#. Label of the detail (Long Text) field in DocType 'Automation Run Step'
+#: frappe/automation/doctype/automation_run_step/automation_run_step.json
+msgid "Detail"
+msgstr "crwdns274201:0crwdne274201:0"
+
 #. Label of the details_tab (Tab Break) field in DocType 'Module Def'
 #. Label of the details (Code) field in DocType 'Scheduled Job Log'
 #. Label of the details_tab (Tab Break) field in DocType 'Customize Form'
@@ -8214,6 +8489,12 @@ msgstr "crwdns128944:0crwdne128944:0"
 #: frappe/desk/doctype/list_view_settings/list_view_settings.json
 msgid "Disable Automatic Recency Filters"
 msgstr "crwdns154294:0crwdne154294:0"
+
+#. Label of the disable_automations (Check) field in DocType 'Automation
+#. Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "Disable Automations"
+msgstr "crwdns274205:0crwdne274205:0"
 
 #. Label of the disable_change_log_notification (Check) field in DocType
 #. 'System Settings'
@@ -8344,6 +8625,11 @@ msgstr "crwdns93510:0crwdne93510:0"
 #: frappe/email/doctype/email_account/email_account.js:300
 msgid "Disabled Auto Reply"
 msgstr "crwdns93536:0crwdne93536:0"
+
+#. Label of the disabled_reason (Small Text) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Disabled Reason"
+msgstr "crwdns274207:0crwdne274207:0"
 
 #: frappe/desk/page/desktop/desktop.html:71
 #: frappe/public/js/frappe/form/toolbar.js:387
@@ -8479,6 +8765,21 @@ msgstr "crwdns93564:0crwdne93564:0"
 msgid "Do you want to cancel all linked documents?"
 msgstr "crwdns93566:0crwdne93566:0"
 
+#. Option for the 'Trigger Type' (Select) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Doc Cancelled"
+msgstr "crwdns274209:0crwdne274209:0"
+
+#. Option for the 'Trigger Type' (Select) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Doc Created"
+msgstr "crwdns274211:0crwdne274211:0"
+
+#. Option for the 'Trigger Type' (Select) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Doc Deleted"
+msgstr "crwdns274213:0crwdne274213:0"
+
 #. Label of the webhook_docevent (Select) field in DocType 'Webhook'
 #: frappe/integrations/doctype/webhook/webhook.json
 msgid "Doc Event"
@@ -8498,6 +8799,16 @@ msgstr "crwdns128988:0crwdne128988:0"
 #: frappe/workflow/doctype/workflow/workflow.js:141
 msgid "Doc Status Reset"
 msgstr "crwdns197010:0crwdne197010:0"
+
+#. Option for the 'Trigger Type' (Select) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Doc Submitted"
+msgstr "crwdns274215:0crwdne274215:0"
+
+#. Option for the 'Trigger Type' (Select) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Doc Updated"
+msgstr "crwdns274217:0crwdne274217:0"
 
 #. Label of the doc_values (Code) field in DocType 'Web Form Request'
 #: frappe/website/doctype/web_form_request/web_form_request.json
@@ -8859,12 +9170,12 @@ msgstr "crwdns93722:0crwdne93722:0"
 msgid "Document Naming Settings"
 msgstr "crwdns93724:0crwdne93724:0"
 
-#. Label of the document_permissions_html (HTML) field in DocType 'Role'
-#: frappe/core/doctype/role/role.json
-msgid "Document Permissions"
-msgstr "crwdns204459:0crwdne204459:0"
+#. Option for the 'Run As' (Select) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Document Owner"
+msgstr "crwdns274219:0crwdne274219:0"
 
-#: frappe/model/document.py:548
+#: frappe/model/document.py:551
 msgid "Document Queued"
 msgstr "crwdns93726:0crwdne93726:0"
 
@@ -8938,6 +9249,7 @@ msgid "Document Title"
 msgstr "crwdns129014:0crwdne129014:0"
 
 #. Label of the document_type (Link) field in DocType 'Assignment Rule'
+#. Label of the document_type (Link) field in DocType 'Automation Flow'
 #. Label of the reference_type (Link) field in DocType 'Milestone'
 #. Label of the reminder_doctype (Link) field in DocType 'Reminder'
 #. Label of the reference_doctype (Link) field in DocType 'Data Import'
@@ -8962,6 +9274,7 @@ msgstr "crwdns129014:0crwdne129014:0"
 #. Step'
 #. Label of the document_type (Link) field in DocType 'Workflow'
 #: frappe/automation/doctype/assignment_rule/assignment_rule.json
+#: frappe/automation/doctype/automation_flow/automation_flow.json
 #: frappe/automation/doctype/milestone/milestone.json
 #: frappe/automation/doctype/reminder/reminder.json
 #: frappe/core/doctype/data_import/data_import.json
@@ -9026,7 +9339,7 @@ msgid "Document Types and Permissions"
 msgstr "crwdns129022:0crwdne129022:0"
 
 #: frappe/core/doctype/submission_queue/submission_queue.py:163
-#: frappe/model/document.py:2095
+#: frappe/model/document.py:2099
 msgid "Document Unlocked"
 msgstr "crwdns93812:0crwdne93812:0"
 
@@ -9058,7 +9371,11 @@ msgstr "crwdns110888:0crwdne110888:0"
 msgid "Document not Relinked"
 msgstr "crwdns93820:0crwdne93820:0"
 
-#: frappe/model/rename_doc.py:218 frappe/public/js/frappe/form/toolbar.js:162
+#: frappe/automation_engine/actions/core.py:191
+msgid "Document owner"
+msgstr "crwdns274223:0crwdne274223:0"
+
+#: frappe/model/rename_doc.py:218 frappe/public/js/frappe/form/toolbar.js:167
 msgid "Document renamed from {0} to {1}"
 msgstr "crwdns93822:0{0}crwdnd93822:0{1}crwdne93822:0"
 
@@ -9081,6 +9398,10 @@ msgstr "crwdns93830:0{0}crwdnd93830:0{1}crwdnd93830:0{2}crwdne93830:0"
 #: frappe/public/js/frappe/views/reports/query_report.js:1951
 msgid "Documentation"
 msgstr "crwdns202885:0crwdne202885:0"
+
+#: frappe/automation_engine/api.py:99 frappe/automation_engine/api.py:273
+msgid "Document-less automations do not accept a document name"
+msgstr "crwdns274225:0crwdne274225:0"
 
 #. Label of the documentation (Data) field in DocType 'DocType'
 #: frappe/core/doctype/doctype/doctype.json
@@ -9173,6 +9494,8 @@ msgstr "crwdns129038:0crwdne129038:0"
 msgid "Don't have an account?"
 msgstr "crwdns93874:0crwdne93874:0"
 
+#. Option for the 'Status' (Select) field in DocType 'Automation Trigger Queue'
+#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
 #: frappe/public/js/frappe/form/form_tour.js:16
 #: frappe/public/js/frappe/form/sidebar/assign_to.js:295
 #: frappe/public/js/frappe/ui/messages.js:245
@@ -9308,6 +9631,11 @@ msgstr "crwdns206255:0crwdne206255:0"
 msgid "Drop fields here"
 msgstr "crwdns202463:0crwdne202463:0"
 
+#. Label of the drain_seconds (Float) field in DocType 'Automation Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "Drain Seconds"
+msgstr "crwdns274231:0crwdne274231:0"
+
 #: frappe/public/js/frappe/file_uploader/FileUploader.vue:189
 msgid "Drop files here"
 msgstr "crwdns143052:0crwdne143052:0"
@@ -9366,7 +9694,15 @@ msgstr "crwdns202893:0{0}crwdnd202893:0{1}crwdne202893:0"
 msgid "Duplicate Name"
 msgstr "crwdns93924:0crwdne93924:0"
 
-#: frappe/public/js/frappe/form/form.js:218
+#: frappe/automation_engine/actions/base.py:130
+msgid "Duplicate automation action_type: {0}"
+msgstr "crwdns274233:0{0}crwdne274233:0"
+
+#: frappe/automation_engine/relationships.py:119
+msgid "Duplicate automation relationship name on {0}"
+msgstr "crwdns274235:0{0}crwdne274235:0"
+
+#: frappe/public/js/frappe/form/form.js:211
 msgid "Duplicate current row"
 msgstr "crwdns93928:0crwdne93928:0"
 
@@ -9374,7 +9710,11 @@ msgstr "crwdns93928:0crwdne93928:0"
 msgid "Duplicate field"
 msgstr "crwdns143054:0crwdne143054:0"
 
-#: frappe/public/js/frappe/form/grid.js:292
+#: frappe/automation_engine/relationships.py:206
+msgid "Duplicate record alias: {0}"
+msgstr "crwdns274237:0{0}crwdne274237:0"
+
+#: frappe/public/js/frappe/form/grid.js:253
 msgid "Duplicate row"
 msgstr "crwdns194702:0crwdne194702:0"
 
@@ -9403,7 +9743,9 @@ msgstr "crwdns194706:0{0}crwdne194706:0"
 msgid "Duration"
 msgstr "crwdns129054:0crwdne129054:0"
 
+#. Label of the duration_ms (Int) field in DocType 'Automation Run Step'
 #. Label of the duration (Float) field in DocType 'Recorder Event'
+#: frappe/automation/doctype/automation_run_step/automation_run_step.json
 #: frappe/core/doctype/recorder_event/recorder_event.json
 msgid "Duration (ms)"
 msgstr "crwdns242543:0crwdne242543:0"
@@ -9481,6 +9823,10 @@ msgstr "crwdns110894:0crwdne110894:0"
 #: frappe/core/doctype/doctype_settings_map/doctype_settings_map.json
 msgid "Each row maps a field on a Single (Settings) doctype to surface for this doctype."
 msgstr "crwdns206257:0crwdne206257:0"
+
+#: frappe/automation_engine/relationships.py:204
+msgid "Each relationship needs an alias and relationship name"
+msgstr "crwdns274239:0crwdne274239:0"
 
 #. Option for the 'Comment Type' (Select) field in DocType 'Comment'
 #: frappe/core/doctype/comment/comment.json
@@ -9723,6 +10069,11 @@ msgstr "crwdns94030:0crwdne94030:0"
 msgid "Element Selector"
 msgstr "crwdns129070:0crwdne129070:0"
 
+#. Option for the 'Branch' (Select) field in DocType 'Automation Action'
+#: frappe/automation/doctype/automation_action/automation_action.json
+msgid "Else"
+msgstr "crwdns274241:0crwdne274241:0"
+
 #. Option for the 'Type' (Select) field in DocType 'Communication'
 #. Label of the email (Check) field in DocType 'Custom DocPerm'
 #. Label of the email (Check) field in DocType 'DocPerm'
@@ -9804,7 +10155,7 @@ msgstr "crwdns94072:0crwdne94072:0"
 msgid "Email Account Name"
 msgstr "crwdns129072:0crwdne129072:0"
 
-#: frappe/core/doctype/user/user.py:826
+#: frappe/core/doctype/user/user.py:801
 msgid "Email Account added multiple times"
 msgstr "crwdns94076:0crwdne94076:0"
 
@@ -9894,6 +10245,8 @@ msgstr "crwdns129082:0crwdne129082:0"
 
 #. Label of the email_inbox (Section Break) field in DocType 'Communication'
 #: frappe/core/doctype/communication/communication.json
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:328
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:329
 msgid "Email Inbox"
 msgstr "crwdns129084:0crwdne129084:0"
 
@@ -9972,9 +10325,13 @@ msgstr "crwdns129100:0crwdne129100:0"
 
 #. Label of the email_template (Link) field in DocType 'Communication'
 #. Name of a DocType
+#. Label of the email_template (Link) field in DocType 'Notification'
+#. Label of a Workspace Sidebar Item
 #: frappe/core/doctype/communication/communication.json
 #: frappe/email/doctype/email_template/email_template.json
-#: frappe/public/js/frappe/views/communication.js:101
+#: frappe/email/doctype/notification/notification.json
+#: frappe/public/js/frappe/views/communication.js:99
+#: frappe/workspace_sidebar/email.json
 msgid "Email Template"
 msgstr "crwdns94160:0crwdne94160:0"
 
@@ -9982,6 +10339,15 @@ msgstr "crwdns94160:0crwdne94160:0"
 #: frappe/public/js/frappe/form/doctype_settings/tabs/email_template.js:15
 msgid "Email Templates"
 msgstr "crwdns206263:0crwdne206263:0"
+
+#: frappe/email/doctype/notification/notification.py:192
+msgid "Email Template can only be used with the Email channel"
+msgstr "crwdns274243:0crwdne274243:0"
+
+#: frappe/email/doctype/notification/notification.py:197
+#: frappe/email/doctype/notification/notification.py:481
+msgid "Email Template {0} has no content to send"
+msgstr "crwdns274245:0{0}crwdne274245:0"
 
 #. Label of the enable_email_threads_on_assigned_document (Check) field in
 #. DocType 'Notification Settings'
@@ -10063,6 +10429,10 @@ msgstr "crwdns197012:0crwdne197012:0"
 msgid "Email undo window is over. Cannot undo email."
 msgstr "crwdns198964:0crwdne198964:0"
 
+#: frappe/automation_engine/actions/core.py:265
+msgid "Emailed {0}"
+msgstr "crwdns274247:0{0}crwdne274247:0"
+
 #. Label of the section_break_udjs (Section Break) field in DocType 'System
 #. Health Report'
 #: frappe/desk/doctype/system_health_report/system_health_report.json
@@ -10089,6 +10459,12 @@ msgstr "crwdns129108:0crwdne129108:0"
 #: frappe/website/doctype/web_form/web_form.js:34
 msgid "Embed code copied"
 msgstr "crwdns111510:0crwdne111510:0"
+
+#. Description of the 'From Value' (Data) field in DocType 'Automation Flow'
+#. Description of the 'To Value' (Data) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Empty = any value."
+msgstr "crwdns274249:0crwdne274249:0"
 
 #: frappe/database/query.py:2443
 msgid "Empty alias is not allowed"
@@ -10279,6 +10655,10 @@ msgstr "crwdns94244:0crwdne94244:0"
 msgid "Enable Two Factor Auth"
 msgstr "crwdns94246:0crwdne94246:0"
 
+#: frappe/automation/doctype/automation_flow/automation_flow.py:77
+msgid "Enable an Automation Flow only after adding at least one action"
+msgstr "crwdns274251:0crwdne274251:0"
+
 #. Description of the 'Allow Bulk Edit' (Check) field in DocType 'Customize
 #. Form'
 #: frappe/custom/doctype/customize_form/customize_form.json
@@ -10331,6 +10711,7 @@ msgstr "crwdns202473:0crwdne202473:0"
 msgid "Enable the notification type before emailing it to users."
 msgstr "crwdns242551:0crwdne242551:0"
 
+#. Label of the enabled (Check) field in DocType 'Automation Flow'
 #. Label of the enabled (Check) field in DocType 'Language'
 #. Label of the enabled (Check) field in DocType 'User'
 #. Label of the enabled (Check) field in DocType 'Client Script'
@@ -10342,6 +10723,7 @@ msgstr "crwdns242551:0crwdne242551:0"
 #. Label of the enabled (Check) field in DocType 'Webhook'
 #. Label of the enabled (Check) field in DocType 'Portal Menu Item'
 #. Label of the enabled (Check) field in DocType 'Workflow Transition Task'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
 #: frappe/core/doctype/language/language.json
 #: frappe/core/doctype/user/user.json
 #: frappe/custom/doctype/client_script/client_script.json
@@ -10389,6 +10771,11 @@ msgstr "crwdns205399:0{0}crwdne205399:0"
 #: frappe/desk/doctype/notification_type/notification_type.py:103
 msgid "Enabling email for {0} across all users in the background."
 msgstr "crwdns242553:0{0}crwdne242553:0"
+
+#. Description of the 'Enabled' (Check) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Enabling requires at least one action and a valid trigger."
+msgstr "crwdns274253:0crwdne274253:0"
 
 #. Description of a DocType
 #. Description of the 'Relay Settings' (Section Break) field in DocType 'Push
@@ -10447,8 +10834,10 @@ msgstr "crwdns94322:0crwdne94322:0"
 msgid "End Date cannot be today."
 msgstr "crwdns158378:0crwdne158378:0"
 
+#. Label of the ended_at (Datetime) field in DocType 'Automation Run'
 #. Label of the ended_at (Datetime) field in DocType 'RQ Job'
 #. Label of the ended_at (Datetime) field in DocType 'Submission Queue'
+#: frappe/automation/doctype/automation_run/automation_run.json
 #: frappe/core/doctype/rq_job/rq_job.json
 #: frappe/core/doctype/submission_queue/submission_queue.json
 msgid "Ended At"
@@ -10614,6 +11003,11 @@ msgstr "crwdns143308:0crwdne143308:0"
 msgid "Error Message"
 msgstr "crwdns129186:0crwdne129186:0"
 
+#. Label of the error_summary (Small Text) field in DocType 'Automation Run'
+#: frappe/automation/doctype/automation_run/automation_run.json
+msgid "Error Summary"
+msgstr "crwdns274255:0crwdne274255:0"
+
 #: frappe/public/js/frappe/form/print_utils.js:197
 msgid "Error connecting to QZ Tray Application...<br><br> You need to have QZ Tray application installed and running, to use the Raw Print feature.<br><br><a target=\"_blank\" href=\"https://qz.io/download/\">Click here to Download and install QZ Tray</a>.<br> <a target=\"_blank\" href=\"https://erpnext.com/docs/user/manual/en/setting-up/print/raw-printing\">Click here to learn more about Raw Printing</a>."
 msgstr "crwdns94412:0crwdne94412:0"
@@ -10642,9 +11036,9 @@ msgstr "crwdns94422:0crwdne94422:0"
 msgid "Error in Header/Footer Script"
 msgstr "crwdns110924:0crwdne110924:0"
 
-#: frappe/email/doctype/notification/notification.py:711
-#: frappe/email/doctype/notification/notification.py:865
-#: frappe/email/doctype/notification/notification.py:871
+#: frappe/email/doctype/notification/notification.py:763
+#: frappe/email/doctype/notification/notification.py:917
+#: frappe/email/doctype/notification/notification.py:923
 msgid "Error in Notification"
 msgstr "crwdns94424:0crwdne94424:0"
 
@@ -10668,7 +11062,7 @@ msgstr "crwdns162106:0crwdne162106:0"
 msgid "Error while connecting to email account {0}"
 msgstr "crwdns94428:0{0}crwdne94428:0"
 
-#: frappe/email/doctype/notification/notification.py:862
+#: frappe/email/doctype/notification/notification.py:914
 msgid "Error while evaluating Notification {0}. Please fix your template."
 msgstr "crwdns94430:0{0}crwdne94430:0"
 
@@ -10719,6 +11113,12 @@ msgstr "crwdns129190:0crwdne129190:0"
 msgid "Event Frequency"
 msgstr "crwdns129192:0crwdne129192:0"
 
+#. Label of the event_name (Data) field in DocType 'Automation Event
+#. Subscription'
+#: frappe/automation/doctype/automation_event_subscription/automation_event_subscription.json
+msgid "Event Name"
+msgstr "crwdns274259:0crwdne274259:0"
+
 #. Name of a DocType
 #: frappe/desk/doctype/event_notifications/event_notifications.json
 msgid "Event Notifications"
@@ -10730,6 +11130,21 @@ msgstr "crwdns194712:0crwdne194712:0"
 #: frappe/desk/doctype/event_participants/event_participants.json
 msgid "Event Participants"
 msgstr "crwdns94446:0crwdne94446:0"
+
+#. Label of the event_payload (JSON) field in DocType 'Automation Event
+#. Subscription'
+#. Label of the event_payload (JSON) field in DocType 'Automation Trigger
+#. Queue'
+#: frappe/automation/doctype/automation_event_subscription/automation_event_subscription.json
+#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
+msgid "Event Payload"
+msgstr "crwdns274261:0crwdne274261:0"
+
+#. Label of the event_payload_limit (Int) field in DocType 'Automation
+#. Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "Event Payload Limit"
+msgstr "crwdns274263:0crwdne274263:0"
 
 #. Label of the enable_email_event_reminders (Check) field in DocType
 #. 'Notification Settings'
@@ -10821,9 +11236,11 @@ msgstr "crwdns129214:0crwdne129214:0"
 msgid "Excellent"
 msgstr "crwdns94482:0crwdne94482:0"
 
+#. Label of the exception (Data) field in DocType 'Automation Run Step'
 #. Label of the exception (Text) field in DocType 'Data Import Log'
 #. Label of the exc_info (Code) field in DocType 'RQ Job'
 #. Label of the exception (Long Text) field in DocType 'Submission Queue'
+#: frappe/automation/doctype/automation_run_step/automation_run_step.json
 #: frappe/core/doctype/data_import_log/data_import_log.json
 #: frappe/core/doctype/rq_job/rq_job.json
 #: frappe/core/doctype/submission_queue/submission_queue.json
@@ -10934,6 +11351,12 @@ msgstr "crwdns129226:0crwdne129226:0"
 #: frappe/templates/emails/security_txt_expiry_alert.html:9
 msgid "Expires"
 msgstr "crwdns200312:0crwdne200312:0"
+
+#. Label of the expires_at (Datetime) field in DocType 'Automation Event
+#. Subscription'
+#: frappe/automation/doctype/automation_event_subscription/automation_event_subscription.json
+msgid "Expires At"
+msgstr "crwdns274267:0crwdne274267:0"
 
 #. Label of the expires_in (Int) field in DocType 'OAuth Bearer Token'
 #. Label of the expires_in (Int) field in DocType 'Token Cache'
@@ -11118,10 +11541,16 @@ msgstr "crwdns129250:0crwdne129250:0"
 msgid "Fail"
 msgstr "crwdns129252:0crwdne129252:0"
 
+#. Option for the 'Status' (Select) field in DocType 'Automation Run'
+#. Option for the 'Status' (Select) field in DocType 'Automation Run Step'
+#. Option for the 'Status' (Select) field in DocType 'Automation Trigger Queue'
 #. Option for the 'Status' (Select) field in DocType 'Activity Log'
 #. Option for the 'Status' (Select) field in DocType 'Scheduled Job Log'
 #. Option for the 'Status' (Select) field in DocType 'Submission Queue'
 #. Option for the 'Status' (Select) field in DocType 'Integration Request'
+#: frappe/automation/doctype/automation_run/automation_run.json
+#: frappe/automation/doctype/automation_run_step/automation_run_step.json
+#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
 #: frappe/core/doctype/activity_log/activity_log.json
 #: frappe/core/doctype/scheduled_job_log/scheduled_job_log.json
 #: frappe/core/doctype/submission_queue/submission_queue.json
@@ -11209,7 +11638,7 @@ msgstr "crwdns127646:0{0}crwdnd127646:0{1}crwdne127646:0"
 msgid "Failed to enable scheduler: {0}"
 msgstr "crwdns94606:0{0}crwdne94606:0"
 
-#: frappe/email/doctype/notification/notification.py:111
+#: frappe/email/doctype/notification/notification.py:112
 #: frappe/integrations/doctype/webhook/webhook.py:131
 msgid "Failed to evaluate conditions: {}"
 msgstr "crwdns94608:0crwdne94608:0"
@@ -11254,15 +11683,15 @@ msgstr "crwdns94622:0{0}crwdne94622:0"
 msgid "Failed to remove permission."
 msgstr "crwdns204475:0crwdne204475:0"
 
-#: frappe/email/doctype/notification/notification.py:128
+#: frappe/email/doctype/notification/notification.py:133
 msgid "Failed to render message: {}"
 msgstr "crwdns143068:0crwdne143068:0"
 
-#: frappe/email/doctype/notification/notification.py:146
+#: frappe/email/doctype/notification/notification.py:154
 msgid "Failed to render subject: {}"
 msgstr "crwdns143070:0crwdne143070:0"
 
-#: frappe/integrations/frappe_providers/frappecloud_billing.py:103
+#: frappe/integrations/frappe_providers/frappecloud_billing.py:150
 msgid "Failed to request login to Frappe Cloud"
 msgstr "crwdns151804:0crwdne151804:0"
 
@@ -11290,7 +11719,7 @@ msgstr "crwdns94626:0crwdne94626:0"
 msgid "Failed to update global settings"
 msgstr "crwdns94628:0crwdne94628:0"
 
-#: frappe/integrations/frappe_providers/frappecloud_billing.py:83
+#: frappe/integrations/frappe_providers/frappecloud_billing.py:126
 msgid "Failed while calling API {0}"
 msgstr "crwdns151616:0{0}crwdne151616:0"
 
@@ -11309,6 +11738,11 @@ msgstr "crwdns94630:0crwdne94630:0"
 #: frappe/desk/doctype/system_health_report_failing_jobs/system_health_report_failing_jobs.json
 msgid "Failure Rate"
 msgstr "crwdns129266:0crwdne129266:0"
+
+#. Label of the failure_threshold (Int) field in DocType 'Automation Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "Failure Threshold"
+msgstr "crwdns274271:0crwdne274271:0"
 
 #. Label of the favicon (Attach) field in DocType 'Website Settings'
 #: frappe/website/doctype/website_settings/website_settings.json
@@ -11439,11 +11873,20 @@ msgstr "crwdns202901:0crwdne202901:0"
 msgid "Field Type"
 msgstr "crwdns110934:0crwdne110934:0"
 
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:31
-msgid "Field label"
-msgstr "crwdns202903:0crwdne202903:0"
+#. Option for the 'Trigger Type' (Select) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Field Value Changed"
+msgstr "crwdns274273:0crwdne274273:0"
 
-#: frappe/desk/reportview.py:210
+#: frappe/automation/doctype/automation_flow/automation_flow.py:192
+msgid "Field Value Changed trigger requires a Trigger Field"
+msgstr "crwdns274275:0crwdne274275:0"
+
+#: frappe/automation_engine/actions/core.py:154
+msgid "Field is required"
+msgstr "crwdns274277:0crwdne274277:0"
+
+#: frappe/desk/reportview.py:212
 msgid "Field not permitted in query"
 msgstr "crwdns94696:0crwdne94696:0"
 
@@ -11481,7 +11924,7 @@ msgstr "crwdns160494:0{0}crwdne160494:0"
 msgid "Field {0} not found."
 msgstr "crwdns94708:0{0}crwdne94708:0"
 
-#: frappe/email/doctype/notification/notification.py:598
+#: frappe/email/doctype/notification/notification.py:650
 msgid "Field {0} on document {1} is neither a Mobile number field nor a Customer or User link"
 msgstr "crwdns142910:0{0}crwdnd142910:0{1}crwdne142910:0"
 
@@ -11583,11 +12026,11 @@ msgstr "crwdns110936:0crwdne110936:0"
 msgid "Fields Multicheck"
 msgstr "crwdns129288:0crwdne129288:0"
 
-#: frappe/core/doctype/file/file.py:517
+#: frappe/core/doctype/file/file.py:528
 msgid "Fields `file_name` or `file_url` must be set for File"
 msgstr "crwdns94760:0crwdne94760:0"
 
-#: frappe/model/db_query.py:169
+#: frappe/model/db_query.py:167
 msgid "Fields must be a list or tuple when as_list is enabled"
 msgstr "crwdns112694:0crwdne112694:0"
 
@@ -11689,7 +12132,7 @@ msgstr "crwdns200168:0crwdne200168:0"
 msgid "File backup is ready"
 msgstr "crwdns94810:0crwdne94810:0"
 
-#: frappe/core/doctype/file/file.py:767
+#: frappe/core/doctype/file/file.py:778
 msgid "File name cannot have {0}"
 msgstr "crwdns94812:0{0}crwdne94812:0"
 
@@ -11697,7 +12140,7 @@ msgstr "crwdns94812:0{0}crwdne94812:0"
 msgid "File not attached"
 msgstr "crwdns94814:0crwdne94814:0"
 
-#: frappe/core/doctype/file/file.py:877 frappe/public/js/frappe/request.js:198
+#: frappe/core/doctype/file/file.py:888 frappe/public/js/frappe/request.js:198
 #: frappe/utils/file_manager.py:221
 msgid "File size exceeded the maximum allowed size of {0} MB"
 msgstr "crwdns94816:0{0}crwdne94816:0"
@@ -11706,7 +12149,7 @@ msgstr "crwdns94816:0{0}crwdne94816:0"
 msgid "File too big"
 msgstr "crwdns94818:0crwdne94818:0"
 
-#: frappe/core/doctype/file/file.py:476
+#: frappe/core/doctype/file/file.py:487
 msgid "File type of {0} is not allowed"
 msgstr "crwdns94820:0{0}crwdne94820:0"
 
@@ -11714,7 +12157,7 @@ msgstr "crwdns94820:0{0}crwdne94820:0"
 msgid "File upload failed."
 msgstr "crwdns161358:0crwdne161358:0"
 
-#: frappe/core/doctype/file/file.py:462 frappe/core/doctype/file/file.py:534
+#: frappe/core/doctype/file/file.py:473 frappe/core/doctype/file/file.py:545
 msgid "File {0} does not exist"
 msgstr "crwdns94822:0{0}crwdne94822:0"
 
@@ -11807,6 +12250,11 @@ msgstr "crwdns94850:0{0}crwdne94850:0"
 msgid "Filtered by: {0}."
 msgstr "crwdns194720:0{0}crwdne194720:0"
 
+#: frappe/automation_engine/relationships.py:238
+msgid "Filtered relationship queries require one target DocType"
+msgstr "crwdns274283:0crwdne274283:0"
+
+#. Label of the filters (Code) field in DocType 'Automation Flow'
 #. Label of the filters (Code) field in DocType 'Access Log'
 #. Label of the filters_sb (Section Break) field in DocType 'Prepared Report'
 #. Label of the filters (Small Text) field in DocType 'Prepared Report'
@@ -11823,6 +12271,7 @@ msgstr "crwdns194720:0{0}crwdne194720:0"
 #. Label of the filters (Code) field in DocType 'Notification'
 #. Option for the 'Condition Type' (Select) field in DocType 'Notification'
 #. Label of the filters_section (Section Break) field in DocType 'Notification'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
 #: frappe/core/doctype/access_log/access_log.json
 #: frappe/core/doctype/prepared_report/prepared_report.json
 #: frappe/core/doctype/report/report.json
@@ -11883,9 +12332,9 @@ msgstr "crwdns127654:0{0}crwdne127654:0"
 msgid "Filters:"
 msgstr "crwdns110942:0crwdne110942:0"
 
-#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:409
-#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:411
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:152
+#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:412
+#: frappe/public/js/frappe/ui/toolbar/awesome_bar.js:414
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:151
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:155
 msgid "Find {0} in {1}"
 msgstr "crwdns94888:0{0}crwdnd94888:0{1}crwdne94888:0"
@@ -12026,7 +12475,7 @@ msgstr "crwdns129348:0crwdne129348:0"
 msgid "Folder name should not include '/' (slash)"
 msgstr "crwdns94944:0crwdne94944:0"
 
-#: frappe/core/doctype/file/file.py:580
+#: frappe/core/doctype/file/file.py:591
 msgid "Folder {0} is not empty"
 msgstr "crwdns94946:0{0}crwdne94946:0"
 
@@ -12319,6 +12768,10 @@ msgstr "crwdns129410:0crwdne129410:0"
 msgid "Force a new page"
 msgstr "crwdns202909:0crwdne202909:0"
 
+#: frappe/automation_engine/runner.py:281
+msgid "Forced the {0} branch"
+msgstr "crwdns274297:0{0}crwdne274297:0"
+
 #: frappe/www/login.html:166
 msgid "Forgot Password?"
 msgstr "crwdns95068:0crwdne95068:0"
@@ -12561,6 +13014,11 @@ msgstr "crwdns129432:0crwdne129432:0"
 msgid "From User"
 msgstr "crwdns129434:0crwdne129434:0"
 
+#. Label of the from_value (Data) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "From Value"
+msgstr "crwdns274299:0crwdne274299:0"
+
 #: frappe/public/js/frappe/utils/diffview.js:31
 msgid "From version"
 msgstr "crwdns95168:0crwdne95168:0"
@@ -12674,8 +13132,9 @@ msgstr "crwdns95212:0crwdne95212:0"
 msgid "Genderqueer"
 msgstr "crwdns148654:0crwdne148654:0"
 
-#: frappe/public/js/frappe/form/doctype_settings/doctype_settings.js:55
-#: frappe/public/js/frappe/form/doctype_settings/tabs/settings_map.js:14
+#. Label of the general_section (Section Break) field in DocType 'Automation
+#. Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
 #: frappe/www/contact.html:29
 msgid "General"
 msgstr "crwdns111514:0crwdne111514:0"
@@ -13162,7 +13621,7 @@ msgstr "crwdns129504:0crwdne129504:0"
 msgid "Group your custom doctypes under modules"
 msgstr "crwdns127656:0crwdne127656:0"
 
-#: frappe/public/js/frappe/ui/group_by/group_by.js:431
+#: frappe/public/js/frappe/ui/group_by/group_by.js:439
 msgid "Grouped by <span style='font-weight:600;'>{0}</b>"
 msgstr "crwdns95414:0{0}crwdne95414:0"
 
@@ -13766,6 +14225,24 @@ msgstr "crwdns155542:0crwdne155542:0"
 msgid "How do you want to start?"
 msgstr "crwdns204493:0crwdne204493:0"
 
+#. Description of the 'Stale Running Minutes' (Int) field in DocType
+#. 'Automation Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "How long a claimed row may stay Running before it is assumed crashed and requeued."
+msgstr "crwdns274307:0crwdne274307:0"
+
+#. Description of the 'Maximum Attempts' (Int) field in DocType 'Automation
+#. Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "How many times a claimed row is retried when its run fails outside the flow's own steps, before the row is marked Failed."
+msgstr "crwdns274309:0crwdne274309:0"
+
+#. Description of the 'Maximum Recursion Depth' (Int) field in DocType
+#. 'Automation Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "How many times an automation may trigger another before the chain is refused."
+msgstr "crwdns274311:0crwdne274311:0"
+
 #. Description of the 'Number Format' (Select) field in DocType 'Currency'
 #: frappe/geo/doctype/currency/currency.json
 msgid "How should this currency be formatted? If not set, will use system defaults"
@@ -13917,6 +14394,11 @@ msgstr "crwdns129614:0crwdne129614:0"
 #: frappe/desk/doctype/desktop_icon/desktop_icon.json
 msgid "Idx"
 msgstr "crwdns129616:0crwdne129616:0"
+
+#. Option for the 'Branch' (Select) field in DocType 'Automation Action'
+#: frappe/automation/doctype/automation_action/automation_action.json
+msgid "If"
+msgstr "crwdns274313:0crwdne274313:0"
 
 #. Description of the 'Apply Strict User Permissions' (Check) field in DocType
 #. 'System Settings'
@@ -14103,7 +14585,7 @@ msgstr "crwdns110968:0crwdne110968:0"
 msgid "If this email is registered with us, a download link will be sent to it."
 msgstr "crwdns239961:0crwdne239961:0"
 
-#: frappe/core/doctype/user/user.py:1180
+#: frappe/core/doctype/user/user.py:1170
 msgid "If this email is registered with us, we have sent password reset instructions to it. Please check your inbox."
 msgstr "crwdns200316:0crwdne200316:0"
 
@@ -14207,8 +14689,8 @@ msgstr "crwdns129680:0crwdne129680:0"
 msgid "Illegal Document Status for {0}"
 msgstr "crwdns95818:0{0}crwdne95818:0"
 
-#: frappe/model/db_query.py:547 frappe/model/db_query.py:550
-#: frappe/model/db_query.py:1232
+#: frappe/model/db_query.py:545 frappe/model/db_query.py:548
+#: frappe/model/db_query.py:1230
 msgid "Illegal SQL Query"
 msgstr "crwdns95820:0crwdne95820:0"
 
@@ -14660,11 +15142,11 @@ msgstr "crwdns96004:0crwdne96004:0"
 msgid "Incorrect Verification code"
 msgstr "crwdns96006:0crwdne96006:0"
 
-#: frappe/model/document.py:1684
+#: frappe/model/document.py:1688
 msgid "Incorrect value in row {0}:"
 msgstr "crwdns148658:0{0}crwdne148658:0"
 
-#: frappe/model/document.py:1686
+#: frappe/model/document.py:1690
 msgid "Incorrect value:"
 msgstr "crwdns148660:0crwdne148660:0"
 
@@ -14995,7 +15477,7 @@ msgstr "crwdns96136:0crwdne96136:0"
 msgid "Invalid CSV Format"
 msgstr "crwdns96138:0crwdne96138:0"
 
-#: frappe/integrations/frappe_providers/frappecloud_billing.py:120
+#: frappe/integrations/frappe_providers/frappecloud_billing.py:168
 msgid "Invalid Code. Please try again."
 msgstr "crwdns151806:0crwdne151806:0"
 
@@ -15037,7 +15519,7 @@ msgstr "crwdns204503:0crwdne204503:0"
 msgid "Invalid Fieldname"
 msgstr "crwdns96150:0crwdne96150:0"
 
-#: frappe/core/doctype/file/file.py:306
+#: frappe/core/doctype/file/file.py:310 frappe/core/doctype/file/file.py:317
 msgid "Invalid File URL"
 msgstr "crwdns96152:0crwdne96152:0"
 
@@ -15144,7 +15626,7 @@ msgstr "crwdns96186:0crwdne96186:0"
 msgid "Invalid Transition"
 msgstr "crwdns96188:0crwdne96188:0"
 
-#: frappe/core/doctype/file/file.py:317
+#: frappe/core/doctype/file/file.py:328
 #: frappe/public/js/frappe/file_uploader/FileUploader.vue:551
 #: frappe/public/js/frappe/widgets/widget_dialog.js:602
 #: frappe/utils/csvutils.py:226 frappe/utils/csvutils.py:247
@@ -15173,6 +15655,11 @@ msgstr "crwdns205419:0crwdne205419:0"
 msgid "Invalid Webhook Secret"
 msgstr "crwdns96194:0crwdne96194:0"
 
+#: frappe/website/doctype/website_theme/website_theme.py:111
+#: frappe/website/doctype/website_theme/website_theme.py:121
+msgid "Invalid Website Theme Name"
+msgstr "crwdns274323:0crwdne274323:0"
+
 #: frappe/utils/legacy_gravatar_cleanup.py:82
 msgid "Invalid action"
 msgstr "crwdns204505:0crwdne204505:0"
@@ -15197,7 +15684,11 @@ msgstr "crwdns155548:0{0}crwdne155548:0"
 msgid "Invalid argument type: {0}. Only strings, numbers, dicts, and None are allowed."
 msgstr "crwdns161370:0{0}crwdne161370:0"
 
-#: frappe/utils/response.py:300
+#: frappe/automation_engine/relationships.py:134
+msgid "Invalid automation relationship definition"
+msgstr "crwdns274325:0crwdne274325:0"
+
+#: frappe/utils/response.py:289
 msgid "Invalid backup path"
 msgstr "crwdns200458:0crwdne200458:0"
 
@@ -15217,11 +15708,15 @@ msgstr "crwdns155556:0{0}crwdne155556:0"
 msgid "Invalid credentials, try again."
 msgstr "crwdns204507:0crwdne204507:0"
 
+#: frappe/automation/doctype/automation_flow/automation_flow.py:215
+msgid "Invalid cron expression: {0}"
+msgstr "crwdns274327:0{0}crwdne274327:0"
+
 #: frappe/database/query.py:1372
 msgid "Invalid direction in Order By: {0}. Must be 'ASC' or 'DESC'."
 msgstr "crwdns155558:0{0}crwdne155558:0"
 
-#: frappe/model/document.py:1138 frappe/model/document.py:1152
+#: frappe/model/document.py:1141 frappe/model/document.py:1155
 msgid "Invalid docstatus"
 msgstr "crwdns96200:0crwdne96200:0"
 
@@ -16753,6 +17248,12 @@ msgstr "crwdns130012:0crwdne130012:0"
 msgid "Limit must be a non-negative integer"
 msgstr "crwdns155582:0crwdne155582:0"
 
+#. Label of the limits_section (Section Break) field in DocType 'Automation
+#. Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "Limits"
+msgstr "crwdns274331:0crwdne274331:0"
+
 #. Option for the 'Type' (Select) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
 msgid "Line"
@@ -17566,6 +18067,11 @@ msgstr "crwdns97066:0crwdne97066:0"
 msgid "Mandatory:"
 msgstr "crwdns97068:0crwdne97068:0"
 
+#. Option for the 'Trigger Type' (Select) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Manual"
+msgstr "crwdns274343:0crwdne274343:0"
+
 #. Option for the 'Select List View' (Select) field in DocType 'Form Tour'
 #: frappe/desk/doctype/form_tour/form_tour.json
 msgid "Map"
@@ -17698,6 +18204,23 @@ msgstr "crwdns160246:0crwdne160246:0"
 msgid "Master"
 msgstr "crwdns148668:0crwdne148668:0"
 
+#. Label of the filters_editor (HTML) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.js:26
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Match Fields"
+msgstr "crwdns274345:0crwdne274345:0"
+
+#. Option for the 'Status' (Select) field in DocType 'Automation Event
+#. Subscription'
+#: frappe/automation/doctype/automation_event_subscription/automation_event_subscription.json
+msgid "Matched"
+msgstr "crwdns274347:0crwdne274347:0"
+
+#. Description of the 'Custom Event' (Data) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Matches the event name passed to emit()."
+msgstr "crwdns274349:0crwdne274349:0"
+
 #. Description of the 'Limit' (Int) field in DocType 'Bulk Update'
 #: frappe/desk/doctype/bulk_update/bulk_update.json
 msgid "Max 500 records at a time"
@@ -17766,11 +18289,21 @@ msgstr "crwdns97132:0{0}crwdne97132:0"
 msgid "Maximum"
 msgstr "crwdns130158:0crwdne130158:0"
 
-#: frappe/core/doctype/file/file.py:417
+#: frappe/core/doctype/file/file.py:428
 msgid "Maximum Attachment Limit of {0} has been reached for {1} {2}."
 msgstr "crwdns97136:0{0}crwdnd97136:0{1}crwdnd97136:0{2}crwdne97136:0"
 
-#: frappe/public/js/frappe/form/sidebar/attachments.js:42
+#. Label of the max_attempts (Int) field in DocType 'Automation Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "Maximum Attempts"
+msgstr "crwdns274351:0crwdne274351:0"
+
+#. Label of the max_depth (Int) field in DocType 'Automation Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "Maximum Recursion Depth"
+msgstr "crwdns274353:0crwdne274353:0"
+
+#: frappe/public/js/frappe/form/sidebar/attachments.js:38
 msgid "Maximum attachment limit of {0} has been reached."
 msgstr "crwdns97142:0{0}crwdne97142:0"
 
@@ -17863,6 +18396,7 @@ msgid "Merging is only possible between Group-to-Group or Leaf Node-to-Leaf Node
 msgstr "crwdns97172:0crwdne97172:0"
 
 #. Label of the message (Text) field in DocType 'Auto Repeat'
+#. Label of the message (Small Text) field in DocType 'Automation Run Step'
 #. Label of the content (Text Editor) field in DocType 'Activity Log'
 #. Label of the content (Text Editor) field in DocType 'Communication'
 #. Label of the message (Small Text) field in DocType 'SMS Log'
@@ -17876,6 +18410,7 @@ msgstr "crwdns97172:0crwdne97172:0"
 #. Label of the message (Code) field in DocType 'Notification'
 #. Label of the message (Text) field in DocType 'Workflow Document State'
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json
+#: frappe/automation/doctype/automation_run_step/automation_run_step.json
 #: frappe/core/doctype/activity_log/activity_log.json
 #: frappe/core/doctype/communication/communication.json
 #: frappe/core/doctype/data_import/data_import.js:1041
@@ -18649,6 +19184,11 @@ msgstr "crwdns97524:0crwdne97524:0"
 msgid "Name of {0} cannot be {1}"
 msgstr "crwdns97526:0{0}crwdnd97526:0{1}crwdne97526:0"
 
+#. Description of the 'Target' (Data) field in DocType 'Automation Action'
+#: frappe/automation/doctype/automation_action/automation_action.json
+msgid "Named record alias this action operates on."
+msgstr "crwdns274355:0crwdne274355:0"
+
 #: frappe/utils/password_strength.py:174
 msgid "Names and surnames by themselves are easy to guess."
 msgstr "crwdns97528:0crwdne97528:0"
@@ -18763,7 +19303,7 @@ msgstr "crwdns202507:0crwdne202507:0"
 msgid "Need Workspace Manager role to edit public workspaces."
 msgstr "crwdns202509:0crwdne202509:0"
 
-#: frappe/model/document.py:877
+#: frappe/model/document.py:880
 msgid "Negative Value"
 msgstr "crwdns97576:0crwdne97576:0"
 
@@ -19023,7 +19563,7 @@ msgstr "crwdns97640:0{0}crwdne97640:0"
 msgid "New {0} Created"
 msgstr "crwdns97642:0{0}crwdne97642:0"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:391
+#: frappe/public/js/frappe/views/reports/query_report.js:385
 msgid "New {0} {1} added to Dashboard {2}"
 msgstr "crwdns97644:0{0}crwdnd97644:0{1}crwdnd97644:0{2}crwdne97644:0"
 
@@ -19039,7 +19579,7 @@ msgstr "crwdns97648:0{0}crwdnd97648:0{1}crwdne97648:0"
 msgid "New {} releases for the following apps are available"
 msgstr "crwdns97650:0crwdne97650:0"
 
-#: frappe/core/doctype/user/user.py:892
+#: frappe/core/doctype/user/user.py:867
 msgid "Newly created user {0} has no roles enabled."
 msgstr "crwdns97652:0{0}crwdne97652:0"
 
@@ -19119,6 +19659,11 @@ msgstr "crwdns155042:0crwdne155042:0"
 msgid "Next Quarter"
 msgstr "crwdns155044:0crwdne155044:0"
 
+#. Label of the next_run (Datetime) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Next Run"
+msgstr "crwdns274357:0crwdne274357:0"
+
 #. Label of the next_schedule_date (Date) field in DocType 'Auto Repeat'
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json
 msgid "Next Schedule Date"
@@ -19177,8 +19722,8 @@ msgstr "crwdns206377:0{0}crwdne206377:0"
 #: frappe/core/doctype/page/page.json frappe/core/doctype/report/report.json
 #: frappe/desk/doctype/event/event.json
 #: frappe/desk/doctype/event_participants/event_participants.json
-#: frappe/email/doctype/notification/notification.py:106
-#: frappe/email/doctype/notification/notification.py:108
+#: frappe/email/doctype/notification/notification.py:107
+#: frappe/email/doctype/notification/notification.py:109
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.json
 #: frappe/integrations/doctype/webhook/webhook.py:132
 #: frappe/printing/doctype/letter_head/letter_head.json
@@ -19354,7 +19899,7 @@ msgstr "crwdns97752:0crwdne97752:0"
 msgid "No Role Profiles include this role."
 msgstr "crwdns204519:0crwdne204519:0"
 
-#: frappe/core/doctype/user/user.py:893
+#: frappe/core/doctype/user/user.py:868
 msgid "No Roles Specified"
 msgstr "crwdns97754:0crwdne97754:0"
 
@@ -19588,12 +20133,12 @@ msgstr "crwdns202517:0crwdne202517:0"
 msgid "No permission for {0}"
 msgstr "crwdns97808:0{0}crwdne97808:0"
 
-#: frappe/public/js/frappe/form/form.js:1301
+#: frappe/public/js/frappe/form/form.js:1182
 msgctxt "{0} = verb, {1} = object"
 msgid "No permission to '{0}' {1}"
 msgstr "crwdns97810:0{0}crwdnd97810:0{1}crwdne97810:0"
 
-#: frappe/model/db_query.py:1049
+#: frappe/model/db_query.py:1047
 msgid "No permission to read {0}"
 msgstr "crwdns97812:0{0}crwdne97812:0"
 
@@ -19604,6 +20149,10 @@ msgstr "crwdns97814:0{0}crwdnd97814:0{1}crwdnd97814:0{2}crwdne97814:0"
 #: frappe/public/js/frappe/ui/toolbar/search.js:718
 msgid "No pinned document types."
 msgstr "crwdns202519:0crwdne202519:0"
+
+#: frappe/automation_engine/actions/core.py:255
+msgid "No recipients to notify"
+msgstr "crwdns274359:0crwdne274359:0"
 
 #: frappe/core/doctype/user_permission/user_permission_list.js:175
 msgid "No records deleted"
@@ -19669,6 +20218,7 @@ msgid "No session defaults configured."
 msgstr "crwdns206395:0crwdne206395:0"
 
 #: frappe/email/doctype/notification/notification.py:141
+#: frappe/email/doctype/notification/notification.py:149
 msgid "No subject"
 msgstr "crwdns143098:0crwdne143098:0"
 
@@ -19701,7 +20251,7 @@ msgstr "crwdns97824:0{0}crwdne97824:0"
 msgid "No {0} found"
 msgstr "crwdns111078:0{0}crwdne111078:0"
 
-#: frappe/public/js/frappe/list/list_view.js:595
+#: frappe/public/js/frappe/list/list_view.js:539
 msgid "No {0} found with matching filters. Clear filters to see all {0}."
 msgstr "crwdns97826:0{0}crwdnd97826:0{0}crwdne97826:0"
 
@@ -19767,9 +20317,9 @@ msgstr "crwdns130308:0crwdne130308:0"
 msgid "Normalized Query"
 msgstr "crwdns130310:0crwdne130310:0"
 
-#: frappe/core/doctype/user/user.py:1127 frappe/utils/oauth.py:301
-#: frappe/website/doctype/web_form/web_form.py:890
-#: frappe/website/doctype/web_form/web_form.py:907
+#: frappe/core/doctype/user/user.py:1097 frappe/utils/oauth.py:320
+#: frappe/website/doctype/web_form/web_form.py:895
+#: frappe/website/doctype/web_form/web_form.py:912
 msgid "Not Allowed"
 msgstr "crwdns97846:0crwdne97846:0"
 
@@ -19868,7 +20418,7 @@ msgstr "crwdns205433:0crwdne205433:0"
 msgid "Not a valid Comma Separated Value (CSV File)"
 msgstr "crwdns97886:0crwdne97886:0"
 
-#: frappe/core/doctype/user/user.py:323
+#: frappe/core/doctype/user/user.py:316
 msgid "Not a valid User Image."
 msgstr "crwdns97888:0crwdne97888:0"
 
@@ -19884,7 +20434,7 @@ msgstr "crwdns97892:0crwdne97892:0"
 msgid "Not allowed for {0}: {1}"
 msgstr "crwdns97894:0{0}crwdnd97894:0{1}crwdne97894:0"
 
-#: frappe/email/doctype/notification/notification.py:708
+#: frappe/email/doctype/notification/notification.py:760
 msgid "Not allowed to attach {0} document, please enable Allow Print For {0} in Print Settings"
 msgstr "crwdns97896:0{0}crwdnd97896:0{0}crwdne97896:0"
 
@@ -19946,6 +20496,8 @@ msgstr "crwdns161388:0{0}crwdne161388:0"
 #. Name of a DocType
 #: frappe/automation/doctype/auto_repeat/auto_repeat.py:456
 #: frappe/desk/doctype/note/note.json
+#: frappe/public/js/frappe/form/controls/data.js:51
+#: frappe/public/js/frappe/form/workflow.js:49
 msgid "Note"
 msgstr "crwdns97916:0crwdne97916:0"
 
@@ -20098,15 +20650,15 @@ msgstr "crwdns242569:0crwdne242569:0"
 msgid "Notification sent to"
 msgstr "crwdns111084:0crwdne111084:0"
 
-#: frappe/email/doctype/notification/notification.py:595
+#: frappe/email/doctype/notification/notification.py:647
 msgid "Notification: customer {0} has no Mobile number set"
 msgstr "crwdns142914:0{0}crwdne142914:0"
 
-#: frappe/email/doctype/notification/notification.py:581
+#: frappe/email/doctype/notification/notification.py:633
 msgid "Notification: document {0} has no {1} number set (field: {2})"
 msgstr "crwdns142916:0{0}crwdnd142916:0{1}crwdnd142916:0{2}crwdne142916:0"
 
-#: frappe/email/doctype/notification/notification.py:590
+#: frappe/email/doctype/notification/notification.py:642
 msgid "Notification: user {0} has no Mobile number set"
 msgstr "crwdns142918:0{0}crwdne142918:0"
 
@@ -20130,6 +20682,10 @@ msgstr "crwdns111086:0crwdne111086:0"
 #: frappe/email/doctype/email_account/email_account.json
 msgid "Notifications and bulk mails will be sent from this outgoing server."
 msgstr "crwdns130322:0crwdne130322:0"
+
+#: frappe/automation_engine/actions/core.py:295
+msgid "Notified {0}"
+msgstr "crwdns274361:0{0}crwdne274361:0"
 
 #. Label of the notify_on_every_login (Check) field in DocType 'Note'
 #: frappe/desk/doctype/note/note.json
@@ -20165,6 +20721,12 @@ msgstr "crwdns130334:0crwdne130334:0"
 #: frappe/public/js/frappe/form/controls/time.js:37
 msgid "Now"
 msgstr "crwdns97990:0crwdne97990:0"
+
+#. Description of the 'Run After' (Datetime) field in DocType 'Automation
+#. Trigger Queue'
+#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
+msgid "Null = run as soon as possible. Used by waits and date/cron triggers."
+msgstr "crwdns274363:0crwdne274363:0"
 
 #. Label of the phone (Data) field in DocType 'Contact Phone'
 #: frappe/contacts/doctype/contact_phone/contact_phone.json
@@ -20584,13 +21146,17 @@ msgstr "crwdns98124:0crwdne98124:0"
 msgid "Only Send Records Updated in Last X Hours"
 msgstr "crwdns130408:0crwdne130408:0"
 
-#: frappe/core/doctype/file/file.py:212
+#: frappe/core/doctype/file/file.py:219
 msgid "Only System Managers can make this file public."
 msgstr "crwdns163892:0crwdne163892:0"
 
 #: frappe/desk/doctype/workspace/workspace.js:37
 msgid "Only Workspace Manager can edit public workspaces"
 msgstr "crwdns98128:0crwdne98128:0"
+
+#: frappe/automation_engine/actions/core.py:467
+msgid "Only a System Manager can write a script step"
+msgstr "crwdns274365:0crwdne274365:0"
 
 #. Label of the only_allow_system_managers_to_upload_public_files (Check) field
 #. in DocType 'System Settings'
@@ -20602,7 +21168,11 @@ msgstr "crwdns163894:0crwdne163894:0"
 msgid "Only allowed to export customizations in developer mode"
 msgstr "crwdns98132:0crwdne98132:0"
 
-#: frappe/model/document.py:1364
+#: frappe/automation_engine/actions/core.py:452
+msgid "Only an {0} Server Script can be run from a flow"
+msgstr "crwdns274367:0{0}crwdne274367:0"
+
+#: frappe/model/document.py:1368
 msgid "Only draft documents can be discarded"
 msgstr "crwdns127690:0crwdne127690:0"
 
@@ -20887,11 +21457,35 @@ msgstr "crwdns205443:0crwdne205443:0"
 msgid "Optional heading"
 msgstr "crwdns206415:0crwdne206415:0"
 
+#. Description of the 'Output Alias' (Data) field in DocType 'Automation
+#. Action'
+#: frappe/automation/doctype/automation_action/automation_action.json
+msgid "Optional alias for the destination reference returned by this action."
+msgstr "crwdns274369:0crwdne274369:0"
+
 #. Description of the 'Notification Message' (Small Text) field in DocType
 #. 'Notification'
 #: frappe/email/doctype/notification/notification.json
 msgid "Optional body of the in-app notification. Supports Jinja."
 msgstr "crwdns242573:0crwdne242573:0"
+
+#. Description of the 'Related Record Condition' (JSON) field in DocType
+#. 'Automation Action'
+#: frappe/automation/doctype/automation_action/automation_action.json
+msgid "Optional. Checked against a related record."
+msgstr "crwdns274371:0crwdne274371:0"
+
+#. Description of the 'Advanced Expression using Python' (Code) field in
+#. DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Optional. For logic the match fields cannot express, such as OR groups. The document is available as <code>doc</code>; the match fields and this expression must all be true."
+msgstr "crwdns274373:0crwdne274373:0"
+
+#. Description of the 'Step Condition' (Code) field in DocType 'Automation
+#. Action'
+#: frappe/automation/doctype/automation_action/automation_action.json
+msgid "Optional. The step runs only if this expression is true."
+msgstr "crwdns274375:0crwdne274375:0"
 
 #. Description of the 'CC' (Code) field in DocType 'Notification Recipient'
 #: frappe/email/doctype/notification_recipient/notification_recipient.json
@@ -21058,9 +21652,11 @@ msgstr "crwdns203007:0crwdne203007:0"
 msgid "Outlook.com"
 msgstr "crwdns130456:0crwdne130456:0"
 
+#. Label of the output (JSON) field in DocType 'Automation Run Step'
 #. Label of the output (Code) field in DocType 'Permission Inspector'
 #. Label of the output (Code) field in DocType 'System Console'
 #. Label of the output (Code) field in DocType 'Integration Request'
+#: frappe/automation/doctype/automation_run_step/automation_run_step.json
 #: frappe/core/doctype/permission_inspector/permission_inspector.json
 #: frappe/desk/doctype/system_console/system_console.json
 #: frappe/integrations/doctype/integration_request/integration_request.json
@@ -21079,6 +21675,11 @@ msgstr "crwdns206417:0crwdne206417:0"
 msgid "Override whether the standard workspace is shown. \"Inherit\" keeps the app-shipped value."
 msgstr "crwdns206419:0crwdne206419:0"
 
+#. Label of the output_alias (Data) field in DocType 'Automation Action'
+#: frappe/automation/doctype/automation_action/automation_action.json
+msgid "Output Alias"
+msgstr "crwdns274377:0crwdne274377:0"
+
 #: frappe/public/js/frappe/form/templates/form_dashboard.html:5
 msgid "Overview"
 msgstr "crwdns111110:0crwdne111110:0"
@@ -21096,7 +21697,7 @@ msgstr "crwdns130460:0crwdne130460:0"
 msgid "PDF"
 msgstr "crwdns98288:0crwdne98288:0"
 
-#: frappe/utils/print_format.py:154 frappe/utils/print_format.py:198
+#: frappe/utils/print_format.py:151 frappe/utils/print_format.py:195
 msgid "PDF Generation in Progress"
 msgstr "crwdns111458:0crwdne111458:0"
 
@@ -21127,7 +21728,7 @@ msgstr "crwdns130466:0crwdne130466:0"
 msgid "PDF Settings"
 msgstr "crwdns130468:0crwdne130468:0"
 
-#: frappe/utils/print_format.py:391
+#: frappe/utils/print_format.py:395
 msgid "PDF generation failed"
 msgstr "crwdns98298:0crwdne98298:0"
 
@@ -21356,7 +21957,12 @@ msgstr "crwdns204535:0crwdne204535:0"
 msgid "Parameter"
 msgstr "crwdns130494:0crwdne130494:0"
 
-#: frappe/public/js/frappe/model/model.js:142
+#. Label of the params (JSON) field in DocType 'Automation Action'
+#: frappe/automation/doctype/automation_action/automation_action.json
+msgid "Parameters"
+msgstr "crwdns274379:0crwdne274379:0"
+
+#: frappe/public/js/frappe/model/model.js:144
 #: frappe/public/js/frappe/views/workspace/workspace.js:467
 msgid "Parent"
 msgstr "crwdns98386:0crwdne98386:0"
@@ -21420,6 +22026,11 @@ msgstr "crwdns98408:0crwdne98408:0"
 msgid "Parent Page"
 msgstr "crwdns130506:0crwdne130506:0"
 
+#. Label of the parent_step (Int) field in DocType 'Automation Action'
+#: frappe/automation/doctype/automation_action/automation_action.json
+msgid "Parent Step"
+msgstr "crwdns274381:0crwdne274381:0"
+
 #: frappe/core/doctype/data_export/exporter.py:25
 msgid "Parent Table"
 msgstr "crwdns98412:0crwdne98412:0"
@@ -21457,6 +22068,11 @@ msgstr "crwdns130508:0crwdne130508:0"
 #: frappe/core/doctype/data_import/data_import.json
 msgid "Partial Success"
 msgstr "crwdns130510:0crwdne130510:0"
+
+#. Option for the 'Status' (Select) field in DocType 'Automation Run'
+#: frappe/automation/doctype/automation_run/automation_run.json
+msgid "Partially Failed"
+msgstr "crwdns274383:0crwdne274383:0"
 
 #. Option for the 'Status' (Select) field in DocType 'Email Queue'
 #: frappe/email/doctype/email_queue/email_queue.json
@@ -21500,7 +22116,7 @@ msgstr "crwdns130516:0crwdne130516:0"
 msgid "Password"
 msgstr "crwdns98434:0crwdne98434:0"
 
-#: frappe/core/doctype/user/user.py:517 frappe/core/doctype/user/user.py:1203
+#: frappe/core/doctype/user/user.py:510 frappe/core/doctype/user/user.py:1173
 msgid "Password Reset"
 msgstr "crwdns98450:0crwdne98450:0"
 
@@ -21542,7 +22158,7 @@ msgstr "crwdns98462:0crwdne98462:0"
 msgid "Password not found for {0} {1} {2}"
 msgstr "crwdns98464:0{0}crwdnd98464:0{1}crwdnd98464:0{2}crwdne98464:0"
 
-#: frappe/core/doctype/user/user.py:1374
+#: frappe/core/doctype/user/user.py:1335
 msgid "Password requirements not met"
 msgstr "crwdns164042:0crwdne164042:0"
 
@@ -21554,7 +22170,7 @@ msgstr "crwdns98468:0crwdne98468:0"
 msgid "Password size exceeded the maximum allowed size"
 msgstr "crwdns98470:0crwdne98470:0"
 
-#: frappe/core/doctype/user/user.py:964
+#: frappe/core/doctype/user/user.py:939
 msgid "Password size exceeded the maximum allowed size."
 msgstr "crwdns98472:0crwdne98472:0"
 
@@ -21635,16 +22251,24 @@ msgstr "crwdns111460:0{0}crwdne111460:0"
 msgid "Payload Count"
 msgstr "crwdns130530:0crwdne130530:0"
 
+#. Description of the 'Event Payload' (JSON) field in DocType 'Automation
+#. Trigger Queue'
+#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
+msgid "Payload for custom emit() events."
+msgstr "crwdns274385:0crwdne274385:0"
+
 #. Label of the peak_memory_usage (Int) field in DocType 'Prepared Report'
 #: frappe/core/doctype/prepared_report/prepared_report.json
 msgid "Peak Memory Usage"
 msgstr "crwdns152010:0crwdne152010:0"
 
+#. Option for the 'Status' (Select) field in DocType 'Automation Trigger Queue'
 #. Option for the 'Status' (Select) field in DocType 'Data Import'
 #. Option for the 'Contribution Status' (Select) field in DocType 'Translation'
 #. Option for the 'Status' (Select) field in DocType 'User Invitation'
 #. Option for the 'Status' (Select) field in DocType 'Personal Data Deletion
 #. Step'
+#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
 #: frappe/core/doctype/data_import/data_import.json
 #: frappe/core/doctype/translation/translation.json
 #: frappe/core/doctype/user_invitation/user_invitation.json
@@ -21942,6 +22566,14 @@ msgstr "crwdns206431:0crwdne206431:0"
 msgid "Pick a {0} to preview..."
 msgstr "crwdns203027:0{0}crwdne203027:0"
 
+#: frappe/automation_engine/actions/core.py:429
+msgid "Pick a Server Script or write one here, not both"
+msgstr "crwdns274387:0crwdne274387:0"
+
+#: frappe/automation_engine/actions/core.py:461
+msgid "Pick a Server Script, or write one here"
+msgstr "crwdns274389:0crwdne274389:0"
+
 #. Option for the 'Type' (Select) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
 msgid "Pie"
@@ -22002,7 +22634,7 @@ msgstr "crwdns142892:0{0}crwdne142892:0"
 msgid "Please Authorize OAuth for Email Account {}"
 msgstr "crwdns98622:0crwdne98622:0"
 
-#: frappe/website/doctype/website_theme/website_theme.py:77
+#: frappe/website/doctype/website_theme/website_theme.py:78
 msgid "Please Duplicate this Website Theme to customize."
 msgstr "crwdns98624:0crwdne98624:0"
 
@@ -22034,7 +22666,7 @@ msgstr "crwdns204833:0crwdne204833:0"
 msgid "Please adjust filters to include some data"
 msgstr "crwdns195960:0crwdne195960:0"
 
-#: frappe/core/doctype/user/user.py:1174
+#: frappe/core/doctype/user/user.py:1144
 msgid "Please ask your administrator to verify your sign-up"
 msgstr "crwdns98636:0crwdne98636:0"
 
@@ -22062,7 +22694,7 @@ msgstr "crwdns98648:0crwdne98648:0"
 msgid "Please check the value of \"Fetch From\" set for field {0}"
 msgstr "crwdns98650:0{0}crwdne98650:0"
 
-#: frappe/core/doctype/user/user.py:1172
+#: frappe/core/doctype/user/user.py:1142
 msgid "Please check your email for verification"
 msgstr "crwdns98652:0crwdne98652:0"
 
@@ -22238,7 +22870,7 @@ msgstr "crwdns98718:0crwdne98718:0"
 msgid "Please make sure the Reference Communication Docs are not circularly linked."
 msgstr "crwdns98720:0crwdne98720:0"
 
-#: frappe/model/document.py:1110
+#: frappe/model/document.py:1113
 msgid "Please refresh to get the latest document."
 msgstr "crwdns98722:0crwdne98722:0"
 
@@ -22326,7 +22958,7 @@ msgstr "crwdns98752:0crwdne98752:0"
 msgid "Please select applicable Doctypes"
 msgstr "crwdns98754:0crwdne98754:0"
 
-#: frappe/model/db_query.py:1273
+#: frappe/model/db_query.py:1271
 msgid "Please select atleast 1 column from {0} to sort/group"
 msgstr "crwdns98756:0{0}crwdne98756:0"
 
@@ -22384,7 +23016,7 @@ msgstr "crwdns98782:0crwdne98782:0"
 msgid "Please setup a message first"
 msgstr "crwdns98784:0crwdne98784:0"
 
-#: frappe/core/doctype/user/user.py:482
+#: frappe/core/doctype/user/user.py:475
 msgid "Please setup default outgoing Email Account from Settings > Email Account"
 msgstr "crwdns98788:0crwdne98788:0"
 
@@ -22400,27 +23032,27 @@ msgstr "crwdns98790:0crwdne98790:0"
 msgid "Please specify a valid parent DocType for {0}"
 msgstr "crwdns98792:0{0}crwdne98792:0"
 
-#: frappe/email/doctype/notification/notification.py:174
+#: frappe/email/doctype/notification/notification.py:182
 msgid "Please specify at least 10 minutes due to the trigger cadence of the scheduler"
 msgstr "crwdns148938:0crwdne148938:0"
 
-#: frappe/email/doctype/notification/notification.py:181
+#: frappe/email/doctype/notification/notification.py:189
 msgid "Please specify the field from which to attach files"
 msgstr "crwdns160718:0crwdne160718:0"
 
-#: frappe/email/doctype/notification/notification.py:171
+#: frappe/email/doctype/notification/notification.py:179
 msgid "Please specify the minutes offset"
 msgstr "crwdns148940:0crwdne148940:0"
 
-#: frappe/email/doctype/notification/notification.py:165
+#: frappe/email/doctype/notification/notification.py:173
 msgid "Please specify which date field must be checked"
 msgstr "crwdns98794:0crwdne98794:0"
 
-#: frappe/email/doctype/notification/notification.py:169
+#: frappe/email/doctype/notification/notification.py:177
 msgid "Please specify which datetime field must be checked"
 msgstr "crwdns148942:0crwdne148942:0"
 
-#: frappe/email/doctype/notification/notification.py:178
+#: frappe/email/doctype/notification/notification.py:186
 msgid "Please specify which value field must be checked"
 msgstr "crwdns98796:0crwdne98796:0"
 
@@ -23003,7 +23635,7 @@ msgstr "crwdns99022:0crwdne99022:0"
 msgid "Printing"
 msgstr "crwdns195966:0crwdne195966:0"
 
-#: frappe/utils/print_format.py:393
+#: frappe/utils/print_format.py:397
 msgid "Printing failed"
 msgstr "crwdns99026:0crwdne99026:0"
 
@@ -23139,7 +23771,7 @@ msgstr "crwdns130654:0crwdne130654:0"
 msgid "Protect Attached Files"
 msgstr "crwdns154485:0crwdne154485:0"
 
-#: frappe/core/doctype/file/file.py:609
+#: frappe/core/doctype/file/file.py:620
 msgid "Protected File"
 msgstr "crwdns154487:0crwdne154487:0"
 
@@ -23394,6 +24026,12 @@ msgstr "crwdns130692:0crwdne130692:0"
 msgid "Queue Overloaded"
 msgstr "crwdns154310:0crwdne154310:0"
 
+#. Label of the queue_retention_days (Int) field in DocType 'Automation
+#. Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "Queue Retention Days"
+msgstr "crwdns274391:0crwdne274391:0"
+
 #. Label of the queue_status (Table) field in DocType 'System Health Report'
 #: frappe/desk/doctype/system_health_report/system_health_report.json
 msgid "Queue Status"
@@ -23508,6 +24146,10 @@ msgstr "crwdns99234:0crwdne99234:0"
 msgid "Radius"
 msgstr "crwdns206447:0crwdne206447:0"
 
+#: frappe/automation_engine/actions/core.py:487
+msgid "Ran script"
+msgstr "crwdns274393:0crwdne274393:0"
+
 #. Option for the 'Naming Rule' (Select) field in DocType 'DocType'
 #. Option for the 'Naming Rule' (Select) field in DocType 'Customize Form'
 #: frappe/core/doctype/doctype/doctype.json
@@ -23591,7 +24233,13 @@ msgstr "crwdns111152:0crwdne111152:0"
 msgid "Re-Run in Console"
 msgstr "crwdns99268:0crwdne99268:0"
 
-#: frappe/email/doctype/email_account/email_account.py:827
+#. Description of the 'Revalidate on Run' (Check) field in DocType 'Automation
+#. Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Re-check filters and condition in the worker before executing."
+msgstr "crwdns274395:0crwdne274395:0"
+
+#: frappe/email/doctype/email_account/email_account.py:829
 msgid "Re:"
 msgstr "crwdns99270:0crwdne99270:0"
 
@@ -23801,6 +24449,10 @@ msgstr "crwdns130754:0crwdne130754:0"
 msgid "Recipients"
 msgstr "crwdns130756:0crwdne130756:0"
 
+#: frappe/automation_engine/relationships.py:83
+msgid "Record alias could not be resolved"
+msgstr "crwdns274397:0crwdne274397:0"
+
 #. Name of a DocType
 #: frappe/core/doctype/recorder/recorder.json
 msgid "Recorder"
@@ -23825,7 +24477,14 @@ msgstr "crwdns127882:0crwdne127882:0"
 msgid "Records for following doctypes will be filtered"
 msgstr "crwdns111156:0crwdne111156:0"
 
-#: frappe/core/doctype/doctype/doctype.py:1666
+#. Label of the depth (Int) field in DocType 'Automation Run'
+#. Label of the depth (Int) field in DocType 'Automation Trigger Queue'
+#: frappe/automation/doctype/automation_run/automation_run.json
+#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
+msgid "Recursion Depth"
+msgstr "crwdns274399:0crwdne274399:0"
+
+#: frappe/core/doctype/doctype/doctype.py:1667
 msgid "Recursive Fetch From"
 msgstr "crwdns127896:0crwdne127896:0"
 
@@ -24011,6 +24670,8 @@ msgid "Reference Document Name"
 msgstr "crwdns130784:0crwdne130784:0"
 
 #. Label of the reference_doctype (Link) field in DocType 'Auto Repeat'
+#. Label of the reference_doctype (Link) field in DocType 'Automation Run'
+#. Label of the ref_doctype (Data) field in DocType 'Automation Trigger Queue'
 #. Label of the reference_doctype (Link) field in DocType 'Activity Log'
 #. Label of the reference_doctype (Link) field in DocType 'Comment'
 #. Label of the reference_doctype (Link) field in DocType 'Communication'
@@ -24032,6 +24693,8 @@ msgstr "crwdns130784:0crwdne130784:0"
 #. Label of the reference_doctype (Link) field in DocType 'Portal Menu Item'
 #. Label of the reference_doctype (Link) field in DocType 'Workflow Action'
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json
+#: frappe/automation/doctype/automation_run/automation_run.json
+#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
 #: frappe/core/doctype/activity_log/activity_log.json
 #: frappe/core/doctype/comment/comment.json
 #: frappe/core/doctype/communication/communication.json
@@ -24055,6 +24718,8 @@ msgstr "crwdns130784:0crwdne130784:0"
 msgid "Reference Document Type"
 msgstr "crwdns130786:0crwdne130786:0"
 
+#. Label of the reference_name (Dynamic Link) field in DocType 'Automation Run'
+#. Label of the ref_name (Data) field in DocType 'Automation Trigger Queue'
 #. Label of the reference_name (Dynamic Link) field in DocType 'Activity Log'
 #. Label of the reference_name (Dynamic Link) field in DocType 'Comment'
 #. Label of the reference_name (Dynamic Link) field in DocType 'Communication'
@@ -24067,6 +24732,8 @@ msgstr "crwdns130786:0crwdne130786:0"
 #. Unsubscribe'
 #. Label of the reference_name (Dynamic Link) field in DocType 'Workflow
 #. Action'
+#: frappe/automation/doctype/automation_run/automation_run.json
+#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
 #: frappe/core/doctype/activity_log/activity_log.json
 #: frappe/core/doctype/comment/comment.json
 #: frappe/core/doctype/communication/communication.js:152
@@ -24177,7 +24844,7 @@ msgstr "crwdns111160:0crwdne111160:0"
 msgid "Refreshing..."
 msgstr "crwdns99546:0crwdne99546:0"
 
-#: frappe/core/doctype/user/user.py:1134
+#: frappe/core/doctype/user/user.py:1104
 msgid "Registered but disabled"
 msgstr "crwdns99548:0crwdne99548:0"
 
@@ -24192,7 +24859,62 @@ msgstr "crwdns130800:0crwdne130800:0"
 msgid "Rejected malformed encoded address header with synthesized '@': {0}"
 msgstr "crwdns203041:0{0}crwdne203041:0"
 
-#: frappe/integrations/doctype/push_notification_settings/push_notification_settings.py:32
+#. Label of the related_condition (JSON) field in DocType 'Automation Action'
+#: frappe/automation/doctype/automation_action/automation_action.json
+msgid "Related Record Condition"
+msgstr "crwdns274401:0crwdne274401:0"
+
+#: frappe/automation_engine/conditions.py:112
+msgid "Related record condition must be a JSON object"
+msgstr "crwdns274403:0crwdne274403:0"
+
+#: frappe/automation_engine/conditions.py:117
+msgid "Related record condition needs a relationship"
+msgstr "crwdns274405:0crwdne274405:0"
+
+#: frappe/automation_engine/relationships.py:227
+msgid "Related record does not exist: {0} {1}"
+msgstr "crwdns274407:0{0}crwdnd274407:0{1}crwdne274407:0"
+
+#: frappe/automation_engine/relationships.py:225
+msgid "Relationship provider returned an invalid record reference"
+msgstr "crwdns274409:0crwdne274409:0"
+
+#: frappe/automation_engine/relationships.py:136
+msgid "Relationship source DocType does not match"
+msgstr "crwdns274411:0crwdne274411:0"
+
+#: frappe/automation_engine/relationships.py:189
+msgid "Relationship target DocType is not allowed"
+msgstr "crwdns274413:0crwdne274413:0"
+
+#: frappe/automation_engine/relationships.py:47
+msgid "Relationship {0} cannot be used as a single record alias"
+msgstr "crwdns274415:0{0}crwdne274415:0"
+
+#: frappe/automation_engine/relationships.py:69
+msgid "Relationship {0} did not resolve to one record"
+msgstr "crwdns274417:0{0}crwdne274417:0"
+
+#: frappe/automation_engine/relationships.py:65
+msgid "Relationship {0} returns multiple records"
+msgstr "crwdns274419:0{0}crwdne274419:0"
+
+#. Label of the relationships (JSON) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Relationships"
+msgstr "crwdns274421:0crwdne274421:0"
+
+#. Label of the relationships (JSON) field in DocType 'Automation Run'
+#: frappe/automation/doctype/automation_run/automation_run.json
+msgid "Relationships Snapshot"
+msgstr "crwdns274423:0crwdne274423:0"
+
+#: frappe/automation_engine/relationships.py:198
+msgid "Relationships must be a JSON list"
+msgstr "crwdns274425:0crwdne274425:0"
+
+#: frappe/integrations/doctype/push_notification_settings/push_notification_settings.py:30
 msgid "Relay Server URL missing"
 msgstr "crwdns111430:0crwdne111430:0"
 
@@ -24212,6 +24934,12 @@ msgstr "crwdns130804:0crwdne130804:0"
 #: frappe/core/doctype/package_release/package_release.json
 msgid "Release Notes"
 msgstr "crwdns130806:0crwdne130806:0"
+
+#. Label of the reliability_section (Section Break) field in DocType
+#. 'Automation Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "Reliability"
+msgstr "crwdns274427:0crwdne274427:0"
 
 #: frappe/core/doctype/communication/communication.js:48
 #: frappe/core/doctype/communication/communication.js:159
@@ -24845,6 +25573,10 @@ msgstr "crwdns160178:0crwdne160178:0"
 msgid "Requested Numbers"
 msgstr "crwdns130858:0crwdne130858:0"
 
+#: frappe/automation_engine/actions/core.py:528
+msgid "Requests to internal network addresses are not permitted"
+msgstr "crwdns274429:0crwdne274429:0"
+
 #. Label of the require_trusted_certificate (Select) field in DocType 'LDAP
 #. Settings'
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.json
@@ -24957,6 +25689,10 @@ msgstr "crwdns99818:0{0}crwdne99818:0"
 #: frappe/public/js/form_builder/components/Field.vue:104
 msgid "Reset To Default"
 msgstr "crwdns143128:0crwdne143128:0"
+
+#: frappe/templates/includes/login/login.js:280
+msgid "Reset link emailed"
+msgstr "crwdns274431:0crwdne274431:0"
 
 #: frappe/public/js/frappe/utils/datatable.js:8
 msgid "Reset sorting"
@@ -25107,9 +25843,32 @@ msgstr "crwdns99868:0crwdne99868:0"
 msgid "Result"
 msgstr "crwdns99870:0crwdne99870:0"
 
+#. Label of the resume_from_idx (Int) field in DocType 'Automation Trigger
+#. Queue'
+#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
+msgid "Resume From Step"
+msgstr "crwdns274433:0crwdne274433:0"
+
+#. Label of the resume_queue (Link) field in DocType 'Automation Event
+#. Subscription'
+#: frappe/automation/doctype/automation_event_subscription/automation_event_subscription.json
+msgid "Resume Queue"
+msgstr "crwdns274435:0crwdne274435:0"
+
+#. Label of the resume_run (Data) field in DocType 'Automation Trigger Queue'
+#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
+msgid "Resume Run"
+msgstr "crwdns274437:0crwdne274437:0"
+
 #: frappe/email/doctype/email_queue/email_queue_list.js:27
 msgid "Resume Sending"
 msgstr "crwdns99872:0crwdne99872:0"
+
+#. Label of the retention_section (Section Break) field in DocType 'Automation
+#. Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "Retention"
+msgstr "crwdns274439:0crwdne274439:0"
 
 #. Label of the retry (Int) field in DocType 'Email Queue'
 #: frappe/core/doctype/data_import/data_import.js:292
@@ -25133,6 +25892,11 @@ msgstr "crwdns99880:0crwdne99880:0"
 #: frappe/public/js/frappe/form/doctype_settings/tabs/email_template.js:16
 msgid "Reuse email templates when emailing {0}."
 msgstr "crwdns206465:0{0}crwdne206465:0"
+
+#. Label of the revalidate_on_run (Check) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Revalidate on Run"
+msgstr "crwdns274441:0crwdne274441:0"
 
 #: frappe/database/schema.py:165
 msgid "Reverting length to {0} for '{1}' in '{2}'. Setting the length as {3} will cause truncation of data."
@@ -25304,7 +26068,7 @@ msgstr "crwdns204571:0crwdne204571:0"
 msgid "Role and Level"
 msgstr "crwdns130914:0crwdne130914:0"
 
-#: frappe/core/doctype/user/user.py:431
+#: frappe/core/doctype/user/user.py:424
 msgid "Role has been set as per the user type {0}"
 msgstr "crwdns99982:0{0}crwdne99982:0"
 
@@ -25436,7 +26200,7 @@ msgstr "crwdns204837:0crwdne204837:0"
 msgid "Route: Example \"/desk\""
 msgstr "crwdns194922:0crwdne194922:0"
 
-#: frappe/model/base_document.py:993 frappe/model/document.py:862
+#: frappe/model/base_document.py:993 frappe/model/document.py:865
 msgid "Row"
 msgstr "crwdns100054:0crwdne100054:0"
 
@@ -25496,7 +26260,11 @@ msgstr "crwdns111182:0crwdne111182:0"
 msgid "Row {0}"
 msgstr "crwdns111184:0{0}crwdne111184:0"
 
-#: frappe/custom/doctype/customize_form/customize_form.py:358
+#: frappe/automation/doctype/automation_flow/automation_flow.py:140
+msgid "Row {0}: Branch is only meaningful inside an If step"
+msgstr "crwdns274443:0{0}crwdne274443:0"
+
+#: frappe/custom/doctype/customize_form/customize_form.py:359
 msgid "Row {0}: Not allowed to disable Mandatory for standard fields"
 msgstr "crwdns100068:0{0}crwdne100068:0"
 
@@ -25513,6 +26281,46 @@ msgstr "crwdns206469:0crwdne206469:0"
 #: frappe/core/report/postgres_index_suggestions/postgres_index_suggestions.py:38
 msgid "Rows / Seq Scan"
 msgstr "crwdns206471:0crwdne206471:0"
+
+#: frappe/automation/doctype/automation_flow/automation_flow.py:143
+msgid "Row {0}: Parent Step must be an earlier row"
+msgstr "crwdns274445:0{0}crwdne274445:0"
+
+#: frappe/automation/doctype/automation_flow/automation_flow.py:145
+msgid "Row {0}: Parent Step {1} is not an If step"
+msgstr "crwdns274447:0{0}crwdnd274447:0{1}crwdne274447:0"
+
+#: frappe/automation/doctype/automation_flow/automation_flow.py:125
+msgid "Row {0}: Step Key must be unique"
+msgstr "crwdns274449:0{0}crwdne274449:0"
+
+#: frappe/automation/doctype/automation_flow/automation_flow.py:176
+msgid "Row {0}: Wait unit must be one of {1}"
+msgstr "crwdns274451:0{0}crwdnd274451:0{1}crwdne274451:0"
+
+#: frappe/automation/doctype/automation_flow/automation_flow.py:165
+msgid "Row {0}: an If step needs a Step Condition"
+msgstr "crwdns274453:0{0}crwdne274453:0"
+
+#: frappe/automation/doctype/automation_flow/automation_flow.py:147
+msgid "Row {0}: choose the If or Else branch"
+msgstr "crwdns274455:0{0}crwdne274455:0"
+
+#: frappe/automation/doctype/automation_flow/automation_flow.py:120
+msgid "Row {0}: duplicate output alias {1}"
+msgstr "crwdns274457:0{0}crwdnd274457:0{1}crwdne274457:0"
+
+#: frappe/automation/doctype/automation_flow/automation_flow.py:117
+msgid "Row {0}: unknown target alias {1}"
+msgstr "crwdns274459:0{0}crwdnd274459:0{1}crwdne274459:0"
+
+#: frappe/automation/doctype/automation_flow/automation_flow.py:161
+msgid "Row {0}: unsupported Step Type {1}"
+msgstr "crwdns274461:0{0}crwdnd274461:0{1}crwdne274461:0"
+
+#: frappe/automation/doctype/automation_flow/automation_flow.py:104
+msgid "Row {0}: {1}"
+msgstr "crwdns274463:0{0}crwdnd274463:0{1}crwdne274463:0"
 
 #. Label of the rows_added_section (Section Break) field in DocType 'Audit
 #. Trail'
@@ -25535,6 +26343,12 @@ msgstr "crwdns111188:0crwdne111188:0"
 #: frappe/custom/doctype/customize_form/customize_form.json
 msgid "Rows Threshold for Grid Search"
 msgstr "crwdns155342:0crwdne155342:0"
+
+#. Description of the 'Commit Every' (Int) field in DocType 'Automation
+#. Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "Rows a drain runs between commits."
+msgstr "crwdns274465:0crwdne274465:0"
 
 #. Label of the rule (Select) field in DocType 'Assignment Rule'
 #: frappe/automation/doctype/assignment_rule/assignment_rule.json
@@ -25577,16 +26391,55 @@ msgstr "crwdns130950:0crwdne130950:0"
 msgid "Rules with higher priority number will be applied first."
 msgstr "crwdns130952:0crwdne130952:0"
 
+#. Label of the run (Link) field in DocType 'Automation Event Subscription'
+#: frappe/automation/doctype/automation_event_subscription/automation_event_subscription.json
+#: frappe/automation/doctype/automation_flow/automation_flow.js:107
+msgid "Run"
+msgstr "crwdns274467:0crwdne274467:0"
+
+#. Label of the run_after (Datetime) field in DocType 'Automation Trigger
+#. Queue'
+#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
+msgid "Run After"
+msgstr "crwdns274469:0crwdne274469:0"
+
+#. Label of the run_as (Select) field in DocType 'Automation Flow'
+#. Label of the user (Link) field in DocType 'Automation Run'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+#: frappe/automation/doctype/automation_run/automation_run.json
+msgid "Run As"
+msgstr "crwdns274471:0crwdne274471:0"
+
 #. Label of the dormant_days (Int) field in DocType 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
 msgid "Run Jobs only Daily if Inactive For (Days)"
 msgstr "crwdns130954:0crwdne130954:0"
+
+#. Label of the run_state (JSON) field in DocType 'Automation Run'
+#: frappe/automation/doctype/automation_run/automation_run.json
+msgid "Run State"
+msgstr "crwdns274473:0crwdne274473:0"
+
+#: frappe/automation/doctype/automation_flow/automation_flow.js:98
+msgid "Run against"
+msgstr "crwdns274475:0crwdne274475:0"
 
 #. Description of the 'Enable Scheduled Jobs' (Check) field in DocType 'System
 #. Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
 msgid "Run scheduled jobs only if checked"
 msgstr "crwdns130956:0crwdne130956:0"
+
+#. Option for the 'Status' (Select) field in DocType 'Automation Run'
+#. Option for the 'Status' (Select) field in DocType 'Automation Trigger Queue'
+#: frappe/automation/doctype/automation_run/automation_run.json
+#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
+msgid "Running"
+msgstr "crwdns274477:0crwdne274477:0"
+
+#: frappe/automation/doctype/automation_flow/automation_flow.js:121
+msgid "Running…"
+msgstr "crwdns274479:0crwdne274479:0"
 
 #: frappe/core/report/prepared_report_analytics/prepared_report_analytics.py:57
 msgid "Runtime in Minutes"
@@ -25895,8 +26748,12 @@ msgstr "crwdns100206:0crwdne100206:0"
 msgid "Schedule Send At"
 msgstr "crwdns100210:0crwdne100210:0"
 
+#. Option for the 'Trigger Type' (Select) field in DocType 'Automation Flow'
+#. Option for the 'Status' (Select) field in DocType 'Automation Trigger Queue'
 #. Option for the 'Delivery Status' (Select) field in DocType 'Communication'
 #. Option for the 'Status' (Select) field in DocType 'Scheduled Job Log'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
 #: frappe/core/doctype/communication/communication.json
 #: frappe/core/doctype/scheduled_job_log/scheduled_job_log.json
 msgid "Scheduled"
@@ -25936,9 +26793,17 @@ msgstr "crwdns143312:0crwdne143312:0"
 msgid "Scheduled execution for script {0} has updated"
 msgstr "crwdns100240:0{0}crwdne100240:0"
 
+#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue_list.js:14
+msgid "Scheduled for {0}"
+msgstr "crwdns274481:0{0}crwdne274481:0"
+
 #: frappe/email/doctype/auto_email_report/auto_email_report.js:26
 msgid "Scheduled to send"
 msgstr "crwdns100242:0crwdne100242:0"
+
+#: frappe/automation/doctype/automation_flow/automation_flow.py:213
+msgid "Scheduled trigger requires a Cron Expression"
+msgstr "crwdns274483:0crwdne274483:0"
 
 #. Label of the scheduler_section (Section Break) field in DocType 'System
 #. Health Report'
@@ -26192,6 +27057,12 @@ msgctxt "Duration"
 msgid "Seconds"
 msgstr "crwdns155594:0crwdne155594:0"
 
+#. Description of the 'Drain Seconds' (Float) field in DocType 'Automation
+#. Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "Seconds a drain may keep claiming batches. 0 derives it from the queue's own timeout."
+msgstr "crwdns274485:0crwdne274485:0"
+
 #. Option for the 'Type' (Select) field in DocType 'Web Template'
 #: frappe/public/js/form_builder/components/Section.vue:267
 #: frappe/public/js/print_format_builder/components/inspector/FieldInspector.vue:106
@@ -26238,11 +27109,11 @@ msgstr "crwdns143142:0crwdne143142:0"
 msgid "Section:"
 msgstr "crwdns203065:0crwdne203065:0"
 
-#: frappe/core/doctype/user/user.py:1533
+#: frappe/core/doctype/user/user.py:1494
 msgid "Security Alert: Your account is being impersonated"
 msgstr "crwdns195114:0crwdne195114:0"
 
-#: frappe/core/doctype/user/user.py:404
+#: frappe/core/doctype/user/user.py:397
 msgid "Security Alert: Your password has been changed."
 msgstr "crwdns200172:0crwdne200172:0"
 
@@ -26558,7 +27429,11 @@ msgstr "crwdns100456:0crwdne100456:0"
 msgid "Select a DocType to make a new format"
 msgstr "crwdns100458:0crwdne100458:0"
 
-#: frappe/public/js/form_builder/components/Sidebar.vue:58
+#: frappe/automation/doctype/automation_flow/automation_flow.js:24
+msgid "Select a Document Type to add field rules."
+msgstr "crwdns274487:0crwdne274487:0"
+
+#: frappe/public/js/form_builder/components/Sidebar.vue:53
 msgid "Select a field to edit its properties."
 msgstr "crwdns143144:0crwdne143144:0"
 
@@ -26851,6 +27726,11 @@ msgstr "crwdns206489:0crwdne206489:0"
 msgid "Send only if there is any data"
 msgstr "crwdns131096:0crwdne131096:0"
 
+#. Description of the 'Email Template' (Link) field in DocType 'Notification'
+#: frappe/email/doctype/notification/notification.json
+msgid "Send this notification's content from an Email Template instead of Subject/Message. Also used for the bell if Send System Notification is checked. The template is looked up fresh on every send, so editing it later changes what gets sent here too."
+msgstr "crwdns274489:0crwdne274489:0"
+
 #. Label of the send_unsubscribe_message (Check) field in DocType 'Email
 #. Account'
 #: frappe/email/doctype/email_account/email_account.json
@@ -27033,6 +27913,10 @@ msgstr "crwdns131130:0crwdne131130:0"
 #: frappe/core/workspace/build/build.json
 msgid "Server Script"
 msgstr "crwdns100650:0crwdne100650:0"
+
+#: frappe/automation_engine/actions/core.py:433
+msgid "Server Scripts are disabled. Enable them from the bench configuration."
+msgstr "crwdns274491:0crwdne274491:0"
 
 #: frappe/utils/safe_exec.py:104
 msgid "Server Scripts are disabled. Please enable server scripts from bench configuration."
@@ -27248,6 +28132,10 @@ msgstr "crwdns100730:0crwdne100730:0"
 msgid "Set as default"
 msgstr "crwdns206501:0crwdne206501:0"
 
+#: frappe/automation_engine/actions/core.py:63
+msgid "Set at least one field"
+msgstr "crwdns274493:0crwdne274493:0"
+
 #. Option for the 'Naming Rule' (Select) field in DocType 'DocType'
 #. Option for the 'Naming Rule' (Select) field in DocType 'Customize Form'
 #: frappe/core/doctype/doctype/doctype.json
@@ -27336,6 +28224,10 @@ msgid "Set the path to a whitelisted function that will return the data for the 
 "}</code></pre>"
 msgstr "crwdns131158:0crwdne131158:0"
 
+#: frappe/automation_engine/actions/core.py:79
+msgid "Set {0}"
+msgstr "crwdns274495:0{0}crwdne274495:0"
+
 #: frappe/public/js/frappe/views/workspace/blocks/block.js:201
 msgid "Setting"
 msgstr "crwdns199132:0crwdne199132:0"
@@ -27358,6 +28250,8 @@ msgstr "crwdns100752:0crwdne100752:0"
 msgid "Setting up your system"
 msgstr "crwdns100754:0crwdne100754:0"
 
+#. Label of the settings_section (Section Break) field in DocType 'Automation
+#. Flow'
 #. Label of the settings_tab (Tab Break) field in DocType 'DocType'
 #. Label of the section_break_settings (Section Break) field in DocType
 #. 'DocType Layout'
@@ -27366,9 +28260,9 @@ msgstr "crwdns100754:0crwdne100754:0"
 #. Label of a Card Break in the Integrations Workspace
 #. Label of the settings_tab (Tab Break) field in DocType 'Web Form'
 #. Label of the settings (Tab Break) field in DocType 'Web Page'
-#: frappe/core/doctype/doctype/doctype.json
-#: frappe/core/doctype/doctype_layout/doctype_layout.json
-#: frappe/core/doctype/user/user.json
+#. Label of a Workspace Sidebar Item
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+#: frappe/core/doctype/doctype/doctype.json frappe/core/doctype/user/user.json
 #: frappe/integrations/workspace/integrations/integrations.json
 #: frappe/public/js/frappe/form/templates/print_layout.html:25
 #: frappe/public/js/frappe/ui/toolbar/toolbar.js:298
@@ -28006,7 +28900,7 @@ msgstr "crwdns204581:0crwdne204581:0"
 msgid "Sign Up and Confirmation"
 msgstr "crwdns131238:0crwdne131238:0"
 
-#: frappe/core/doctype/user/user.py:1127
+#: frappe/core/doctype/user/user.py:1097
 msgid "Sign Up is disabled"
 msgstr "crwdns100938:0crwdne100938:0"
 
@@ -28129,7 +29023,13 @@ msgstr "crwdns203089:0crwdne203089:0"
 msgid "Skip Step"
 msgstr "crwdns100980:0crwdne100980:0"
 
+#. Option for the 'Status' (Select) field in DocType 'Automation Run'
+#. Option for the 'Status' (Select) field in DocType 'Automation Run Step'
+#. Option for the 'Status' (Select) field in DocType 'Automation Trigger Queue'
 #. Label of the skipped (Check) field in DocType 'Patch Log'
+#: frappe/automation/doctype/automation_run/automation_run.json
+#: frappe/automation/doctype/automation_run_step/automation_run_step.json
+#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
 #: frappe/core/doctype/patch_log/patch_log.json
 msgid "Skipped"
 msgstr "crwdns131256:0crwdne131256:0"
@@ -28229,6 +29129,11 @@ msgstr "crwdns148950:0crwdne148950:0"
 msgid "Small Text"
 msgstr "crwdns131270:0crwdne131270:0"
 
+#. Description of the 'Output' (JSON) field in DocType 'Automation Run Step'
+#: frappe/automation/doctype/automation_run_step/automation_run_step.json
+msgid "Small structured result returned by the action."
+msgstr "crwdns274497:0crwdne274497:0"
+
 #. Label of the smallest_currency_fraction_value (Currency) field in DocType
 #. 'Currency'
 #: frappe/geo/doctype/currency/currency.json
@@ -28245,6 +29150,12 @@ msgstr "crwdns131274:0crwdne131274:0"
 #: frappe/core/doctype/report/report.json
 msgid "Snapshot Report"
 msgstr "crwdns206529:0crwdne206529:0"
+
+#. Label of the snapshot_section (Section Break) field in DocType 'Automation
+#. Run'
+#: frappe/automation/doctype/automation_run/automation_run.json
+msgid "Snapshot"
+msgstr "crwdns274499:0crwdne274499:0"
 
 #. Label of the snapshot_report (Check) field in DocType 'Report'
 #: frappe/core/doctype/report/report.json
@@ -28506,6 +29417,12 @@ msgstr "crwdns203093:0crwdne203093:0"
 msgid "Stack Trace"
 msgstr "crwdns101090:0crwdne101090:0"
 
+#. Label of the stale_running_minutes (Int) field in DocType 'Automation
+#. Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "Stale Running Minutes"
+msgstr "crwdns274501:0crwdne274501:0"
+
 #. Label of the standard (Select) field in DocType 'Page'
 #. Label of the standard (Check) field in DocType 'Desktop Icon'
 #. Label of the standard (Check) field in DocType 'Workspace'
@@ -28533,11 +29450,13 @@ msgstr "crwdns101094:0crwdne101094:0"
 msgid "Standard DocType Layouts can only be modified in developer mode."
 msgstr "crwdns203095:0crwdne203095:0"
 
-#: frappe/core/doctype/doctype_settings_map/doctype_settings_map.py:72
-msgid "Standard DocType Settings Map can only be changed in Developer Mode."
-msgstr "crwdns206539:0crwdne206539:0"
+#. Description of the 'Cron Expression' (Data) field in DocType 'Automation
+#. Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Standard 5-field cron, for example <code>0 9 * * 1</code>."
+msgstr "crwdns274503:0crwdne274503:0"
 
-#: frappe/model/delete_doc.py:117
+#: frappe/model/delete_doc.py:128
 msgid "Standard DocType can not be deleted."
 msgstr "crwdns101108:0crwdne101108:0"
 
@@ -28683,7 +29602,9 @@ msgstr "crwdns131308:0crwdne131308:0"
 msgid "Started"
 msgstr "crwdns131310:0crwdne131310:0"
 
+#. Label of the started_at (Datetime) field in DocType 'Automation Run'
 #. Label of the started_at (Datetime) field in DocType 'RQ Job'
+#: frappe/automation/doctype/automation_run/automation_run.json
 #: frappe/core/doctype/rq_job/rq_job.json
 msgid "Started At"
 msgstr "crwdns131312:0crwdne131312:0"
@@ -28753,6 +29674,11 @@ msgid "Stats Time Interval"
 msgstr "crwdns131324:0crwdne131324:0"
 
 #. Label of the status (Select) field in DocType 'Auto Repeat'
+#. Label of the status (Select) field in DocType 'Automation Event
+#. Subscription'
+#. Label of the status (Select) field in DocType 'Automation Run'
+#. Label of the status (Select) field in DocType 'Automation Run Step'
+#. Label of the status (Select) field in DocType 'Automation Trigger Queue'
 #. Label of the status (Select) field in DocType 'Contact'
 #. Label of the status (Select) field in DocType 'Activity Log'
 #. Label of the status_section (Section Break) field in DocType 'Communication'
@@ -28779,6 +29705,10 @@ msgstr "crwdns131324:0crwdne131324:0"
 #. Label of the status (Select) field in DocType 'Personal Data Deletion Step'
 #. Label of the status (Select) field in DocType 'Workflow Action'
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json
+#: frappe/automation/doctype/automation_event_subscription/automation_event_subscription.json
+#: frappe/automation/doctype/automation_run/automation_run.json
+#: frappe/automation/doctype/automation_run_step/automation_run_step.json
+#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
 #: frappe/contacts/doctype/contact/contact.json
 #: frappe/core/doctype/activity_log/activity_log.json
 #: frappe/core/doctype/communication/communication.json
@@ -28816,13 +29746,56 @@ msgstr "crwdns148708:0crwdne148708:0"
 msgid "Status: {0}"
 msgstr "crwdns101244:0{0}crwdne101244:0"
 
+#. Label of the step_idx (Int) field in DocType 'Automation Run Step'
 #. Label of the step (Link) field in DocType 'Onboarding Step Map'
+#: frappe/automation/doctype/automation_run_step/automation_run_step.json
 #: frappe/desk/doctype/onboarding_step_map/onboarding_step_map.json
 msgid "Step"
 msgstr "crwdns131326:0crwdne131326:0"
 
+#. Label of the step_condition (Code) field in DocType 'Automation Action'
+#: frappe/automation/doctype/automation_action/automation_action.json
+msgid "Step Condition"
+msgstr "crwdns274505:0crwdne274505:0"
+
+#. Label of the step_key (Data) field in DocType 'Automation Action'
+#. Label of the step_key (Data) field in DocType 'Automation Event
+#. Subscription'
+#. Label of the step_key (Data) field in DocType 'Automation Run Step'
+#: frappe/automation/doctype/automation_action/automation_action.json
+#: frappe/automation/doctype/automation_event_subscription/automation_event_subscription.json
+#: frappe/automation/doctype/automation_run_step/automation_run_step.json
+msgid "Step Key"
+msgstr "crwdns274507:0crwdne274507:0"
+
+#. Label of the step_output_limit (Int) field in DocType 'Automation Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "Step Output Limit"
+msgstr "crwdns274509:0crwdne274509:0"
+
+#. Label of the step_type (Data) field in DocType 'Automation Action'
+#: frappe/automation/doctype/automation_action/automation_action.json
+msgid "Step Type"
+msgstr "crwdns274511:0crwdne274511:0"
+
+#: frappe/automation_engine/runner.py:407
+msgid "Step condition did not match"
+msgstr "crwdns274513:0crwdne274513:0"
+
+#. Description of the 'Run State' (JSON) field in DocType 'Automation Run'
+#: frappe/automation/doctype/automation_run/automation_run.json
+msgid "Step outputs, record aliases and branch choices a resumed run picks up."
+msgstr "crwdns274515:0crwdne274515:0"
+
+#: frappe/automation_engine/api.py:262
+msgid "Step {0} is not an If step"
+msgstr "crwdns274517:0{0}crwdne274517:0"
+
+#. Label of the steps_section (Section Break) field in DocType 'Automation Run'
+#. Label of the steps (Table) field in DocType 'Automation Run'
 #. Label of the steps (Table) field in DocType 'Form Tour'
 #. Label of the steps (Table) field in DocType 'Module Onboarding'
+#: frappe/automation/doctype/automation_run/automation_run.json
 #: frappe/desk/doctype/form_tour/form_tour.json
 #: frappe/desk/doctype/module_onboarding/module_onboarding.json
 msgid "Steps"
@@ -28842,6 +29815,17 @@ msgstr "crwdns152394:0crwdne152394:0"
 #: frappe/core/doctype/recorder/recorder_list.js:87
 msgid "Stop"
 msgstr "crwdns101254:0crwdne101254:0"
+
+#. Description of the 'Disable Automations' (Check) field in DocType
+#. 'Automation Settings'
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "Stop dispatching automations site-wide. Queued rows are left untouched."
+msgstr "crwdns274519:0crwdne274519:0"
+
+#. Label of the stop_on_error (Check) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Stop on Error"
+msgstr "crwdns274521:0crwdne274521:0"
 
 #. Label of the stopped (Check) field in DocType 'Scheduled Job Type'
 #: frappe/core/doctype/scheduled_job_type/scheduled_job_type.json
@@ -29108,6 +30092,8 @@ msgstr "crwdns131366:0crwdne131366:0"
 msgid "Subtle"
 msgstr "crwdns161420:0crwdne161420:0"
 
+#. Option for the 'Status' (Select) field in DocType 'Automation Run'
+#. Option for the 'Status' (Select) field in DocType 'Automation Run Step'
 #. Option for the 'Status' (Select) field in DocType 'Activity Log'
 #. Option for the 'Status' (Select) field in DocType 'Data Import'
 #. Label of the success (Check) field in DocType 'Data Import Log'
@@ -29116,6 +30102,8 @@ msgstr "crwdns161420:0crwdne161420:0"
 #. Option for the 'Button Color' (Select) field in DocType 'Customize Form
 #. Field'
 #. Option for the 'Style' (Select) field in DocType 'Workflow State'
+#: frappe/automation/doctype/automation_run/automation_run.json
+#: frappe/automation/doctype/automation_run_step/automation_run_step.json
 #: frappe/core/doctype/activity_log/activity_log.json
 #: frappe/core/doctype/data_import/data_import.js:1003
 #: frappe/core/doctype/data_import/data_import.json
@@ -29199,7 +30187,7 @@ msgstr "crwdns204589:0{0}crwdnd204589:0{1}crwdnd204589:0{2}crwdne204589:0"
 msgid "Successfully reset onboarding status for all users."
 msgstr "crwdns101406:0crwdne101406:0"
 
-#: frappe/core/doctype/user/user.py:1552
+#: frappe/core/doctype/user/user.py:1513
 msgid "Successfully signed out"
 msgstr "crwdns160510:0crwdne160510:0"
 
@@ -29229,7 +30217,7 @@ msgstr "crwdns206549:0crwdne206549:0"
 msgid "Suggested Indexes"
 msgstr "crwdns131380:0crwdne131380:0"
 
-#: frappe/core/doctype/user/user.py:810
+#: frappe/core/doctype/user/user.py:785
 msgid "Suggested Username: {0}"
 msgstr "crwdns101420:0{0}crwdne101420:0"
 
@@ -29462,6 +30450,11 @@ msgstr "crwdns101486:0crwdne101486:0"
 #. Name of a role
 #: frappe/automation/doctype/assignment_rule/assignment_rule.json
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json
+#: frappe/automation/doctype/automation_event_subscription/automation_event_subscription.json
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+#: frappe/automation/doctype/automation_run/automation_run.json
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
 #: frappe/automation/doctype/milestone/milestone.json
 #: frappe/automation/doctype/milestone_tracker/milestone_tracker.json
 #: frappe/contacts/doctype/address/address.json
@@ -29749,7 +30742,7 @@ msgstr "crwdns203103:0crwdne203103:0"
 msgid "Table updated"
 msgstr "crwdns101536:0crwdne101536:0"
 
-#: frappe/model/document.py:1707
+#: frappe/model/document.py:1711
 msgid "Table {0} cannot be empty"
 msgstr "crwdns101538:0{0}crwdne101538:0"
 
@@ -29783,12 +30776,18 @@ msgstr "crwdns101546:0crwdne101546:0"
 msgid "Take Photo"
 msgstr "crwdns101552:0crwdne101552:0"
 
+#. Label of the target (Data) field in DocType 'Automation Action'
 #. Label of the target (Data) field in DocType 'Portal Menu Item'
 #. Label of the target (Small Text) field in DocType 'Website Route Redirect'
+#: frappe/automation/doctype/automation_action/automation_action.json
 #: frappe/website/doctype/portal_menu_item/portal_menu_item.json
 #: frappe/website/doctype/website_route_redirect/website_route_redirect.json
 msgid "Target"
 msgstr "crwdns131414:0crwdne131414:0"
+
+#: frappe/automation_engine/actions/core.py:115
+msgid "Target Document Type is required"
+msgstr "crwdns274523:0crwdne274523:0"
 
 #. Label of the task (Select) field in DocType 'Workflow Transition Task'
 #: frappe/desk/doctype/todo/todo_calendar.js:18
@@ -29905,7 +30904,7 @@ msgstr "crwdns203121:0crwdne203121:0"
 msgid "Templates"
 msgstr "crwdns101586:0crwdne101586:0"
 
-#: frappe/core/doctype/user/user.py:1140
+#: frappe/core/doctype/user/user.py:1110
 msgid "Temporarily Disabled"
 msgstr "crwdns101588:0crwdne101588:0"
 
@@ -29918,6 +30917,15 @@ msgstr "crwdns149014:0crwdne149014:0"
 #: frappe/desk/doctype/system_health_report/system_health_report.json
 msgid "Test Job ID"
 msgstr "crwdns131430:0crwdne131430:0"
+
+#: frappe/automation/doctype/automation_flow/automation_flow.js:86
+#: frappe/automation/doctype/automation_flow/automation_flow.js:94
+msgid "Test Run"
+msgstr "crwdns274525:0crwdne274525:0"
+
+#: frappe/automation/doctype/automation_flow/automation_flow.js:129
+msgid "Test Run: {0}"
+msgstr "crwdns274527:0{0}crwdne274527:0"
 
 #: frappe/core/doctype/translation/test_translation.py:53
 #: frappe/core/doctype/translation/test_translation.py:61
@@ -30007,6 +31015,10 @@ msgstr "crwdns197054:0{0}crwdne197054:0"
 msgid "The <strong>Doc Status</strong> for all states has been reset to <strong>Draft</strong> because <strong>{0}</strong> is not submittable"
 msgstr "crwdns197056:0{0}crwdne197056:0"
 
+#: frappe/automation_engine/actions/core.py:456
+msgid "That Server Script is disabled"
+msgstr "crwdns274529:0crwdne274529:0"
+
 #: frappe/templates/emails/auto_repeat_fail.html:3
 msgid "The Auto Repeat for this document has been disabled."
 msgstr "crwdns101630:0crwdne101630:0"
@@ -30026,17 +31038,15 @@ msgid "The Client ID obtained from the Google Cloud Console under <a href=\"http
 "</a>"
 msgstr "crwdns131442:0crwdne131442:0"
 
-#: frappe/email/doctype/notification/notification.py:233
+#: frappe/email/doctype/notification/notification.py:249
 msgid "The Condition '{0}' is invalid"
 msgstr "crwdns101636:0{0}crwdne101636:0"
 
-#. Description of the 'Applies to DocType' (Link) field in DocType 'DocType
-#. Settings Map'
-#: frappe/core/doctype/doctype_settings_map/doctype_settings_map.json
-msgid "The DocType these settings apply to."
-msgstr "crwdns206557:0crwdne206557:0"
+#: frappe/core/doctype/file/file.py:949
+msgid "The File URL does not belong to this File record"
+msgstr "crwdns272003:0crwdne272003:0"
 
-#: frappe/core/doctype/file/file.py:305
+#: frappe/core/doctype/file/file.py:310 frappe/core/doctype/file/file.py:316
 msgid "The File URL you've entered is incorrect"
 msgstr "crwdns101638:0crwdne101638:0"
 
@@ -30139,7 +31149,17 @@ msgstr "crwdns162124:0{0}crwdnd162124:0{1}crwdnd162124:0{2}crwdnd162124:0{3}crwd
 msgid "The fieldname you've specified in Attached To Field is invalid"
 msgstr "crwdns101666:0crwdne101666:0"
 
-#: frappe/automation/doctype/assignment_rule/assignment_rule.py:64
+#: frappe/automation/doctype/automation_flow/automation_flow.js:102
+msgid "The flow runs for real against this document, then everything it did is rolled back."
+msgstr "crwdns274531:0crwdne274531:0"
+
+#. Description of the 'Actions Snapshot' (JSON) field in DocType 'Automation
+#. Run'
+#: frappe/automation/doctype/automation_run/automation_run.json
+msgid "The flow's steps as they were when the run started. A resumed run executes these, not the current flow."
+msgstr "crwdns274533:0crwdne274533:0"
+
+#: frappe/automation/doctype/assignment_rule/assignment_rule.py:62
 msgid "The following Assignment Days have been repeated: {0}"
 msgstr "crwdns104492:0{0}crwdne104492:0"
 
@@ -30217,7 +31237,7 @@ msgstr "crwdns268351:0crwdne268351:0"
 msgid "The reset password link has been expired"
 msgstr "crwdns101696:0crwdne101696:0"
 
-#: frappe/core/doctype/user/user.py:1100
+#: frappe/core/doctype/user/user.py:1070
 msgid "The reset password link has either been used before or is invalid"
 msgstr "crwdns101698:0crwdne101698:0"
 
@@ -30239,7 +31259,12 @@ msgstr "crwdns101704:0{0}crwdnd101704:0{1}crwdne101704:0"
 msgid "The site's editor.js block layout for this workspace, shown verbatim. Managed by the workspace editor."
 msgstr "crwdns206563:0crwdne206563:0"
 
-#: frappe/utils/response.py:362
+#. Description of the 'Condition' (Code) field in DocType 'Automation Run Step'
+#: frappe/automation/doctype/automation_run_step/automation_run_step.json
+msgid "The step condition that skipped this step."
+msgstr "crwdns274535:0crwdne274535:0"
+
+#: frappe/utils/response.py:366
 msgid "The system is being updated. Please refresh again after a few moments."
 msgstr "crwdns101706:0crwdne101706:0"
 
@@ -30329,7 +31354,12 @@ msgstr "crwdns131466:0crwdne131466:0"
 msgid "Theme and layout preferences."
 msgstr "crwdns206567:0crwdne206567:0"
 
-#: frappe/workflow/doctype/workflow/workflow.js:157
+#: frappe/website/doctype/website_theme/website_theme.py:110
+#: frappe/website/doctype/website_theme/website_theme.py:120
+msgid "Theme name cannot contain '/' or path separators"
+msgstr "crwdns274537:0crwdne274537:0"
+
+#: frappe/workflow/doctype/workflow/workflow.js:129
 msgid "There are documents which have workflow states that do not exist in this Workflow. It is recommended that you add these states to the Workflow and change their states before removing these states."
 msgstr "crwdns111274:0crwdne111274:0"
 
@@ -30370,7 +31400,7 @@ msgstr "crwdns217267:0crwdne217267:0"
 msgid "There is nothing new to show you right now."
 msgstr "crwdns217269:0crwdne217269:0"
 
-#: frappe/core/doctype/file/file.py:761 frappe/utils/file_manager.py:381
+#: frappe/core/doctype/file/file.py:772 frappe/utils/file_manager.py:381
 msgid "There is some problem with the file url: {0}"
 msgstr "crwdns101740:0{0}crwdne101740:0"
 
@@ -30455,7 +31485,7 @@ msgstr "crwdns101774:0crwdne101774:0"
 msgid "This Month"
 msgstr "crwdns155052:0crwdne155052:0"
 
-#: frappe/core/doctype/file/file.py:482
+#: frappe/core/doctype/file/file.py:493
 msgid "This PDF cannot be uploaded as it contains unsafe content."
 msgstr "crwdns159208:0crwdne159208:0"
 
@@ -30479,6 +31509,10 @@ msgstr "crwdns155056:0crwdne155056:0"
 msgid "This Year"
 msgstr "crwdns155058:0crwdne155058:0"
 
+#: frappe/automation_engine/api.py:159
+msgid "This action does not support the selected trigger"
+msgstr "crwdns274539:0crwdne274539:0"
+
 #: frappe/custom/doctype/customize_form/customize_form.js:233
 msgid "This action is irreversible. Do you wish to continue?"
 msgstr "crwdns112746:0crwdne112746:0"
@@ -30487,8 +31521,12 @@ msgstr "crwdns112746:0crwdne112746:0"
 msgid "This action is only allowed for {}"
 msgstr "crwdns101776:0crwdne101776:0"
 
-#: frappe/public/js/frappe/form/toolbar.js:131
-#: frappe/public/js/frappe/model/model.js:743
+#: frappe/automation_engine/api.py:157
+msgid "This action requires a Document Type"
+msgstr "crwdns274541:0crwdne274541:0"
+
+#: frappe/public/js/frappe/form/toolbar.js:130
+#: frappe/public/js/frappe/model/model.js:726
 msgid "This cannot be undone"
 msgstr "crwdns101778:0crwdne101778:0"
 
@@ -30539,7 +31577,7 @@ msgstr "crwdns127762:0crwdne127762:0"
 msgid "This document is already amended, you cannot ammend it again"
 msgstr "crwdns101792:0crwdne101792:0"
 
-#: frappe/model/document.py:545
+#: frappe/model/document.py:548
 msgid "This document is currently locked and queued for execution. Please try again after some time."
 msgstr "crwdns111282:0crwdne111282:0"
 
@@ -30565,7 +31603,7 @@ msgid "This field will appear only if the fieldname defined here has value OR th
 "eval:doc.age&gt;18"
 msgstr "crwdns131480:0crwdne131480:0"
 
-#: frappe/core/doctype/file/file.py:608
+#: frappe/core/doctype/file/file.py:619
 msgid "This file is attached to a protected document and cannot be deleted."
 msgstr "crwdns154489:0crwdne154489:0"
 
@@ -30577,7 +31615,11 @@ msgstr "crwdns154734:0crwdne154734:0"
 msgid "This file is public. It can be accessed without authentication."
 msgstr "crwdns101802:0crwdne101802:0"
 
-#: frappe/public/js/frappe/form/form.js:1367
+#: frappe/automation/doctype/automation_flow/automation_flow.js:131
+msgid "This flow has no steps to run."
+msgstr "crwdns274543:0crwdne274543:0"
+
+#: frappe/public/js/frappe/form/form.js:1250
 msgid "This form has been modified after you have loaded it"
 msgstr "crwdns101804:0crwdne101804:0"
 
@@ -30759,11 +31801,7 @@ msgstr "crwdns101866:0crwdne101866:0"
 msgid "This will terminate the job immediately and might be dangerous, are you sure?"
 msgstr "crwdns158736:0crwdne158736:0"
 
-#: frappe/public/js/frappe/views/workspace/workspace.js:357
-msgid "This workspace is hidden from other users. You can see it because you're a Workspace Manager."
-msgstr "crwdns206575:0crwdne206575:0"
-
-#: frappe/core/doctype/user/user.py:1383
+#: frappe/core/doctype/user/user.py:1344
 msgid "Throttled"
 msgstr "crwdns101870:0crwdne101870:0"
 
@@ -30878,11 +31916,14 @@ msgstr "crwdns131516:0crwdne131516:0"
 msgid "Time series based on is required to create a dashboard chart"
 msgstr "crwdns101928:0crwdne101928:0"
 
-#: frappe/public/js/frappe/form/controls/time.js:124
+#: frappe/public/js/frappe/form/controls/time.js:111
 msgid "Time {0} must be in format: {1}"
 msgstr "crwdns101930:0{0}crwdnd101930:0{1}crwdne101930:0"
 
+#. Option for the 'Status' (Select) field in DocType 'Automation Event
+#. Subscription'
 #. Option for the 'Status' (Select) field in DocType 'Data Import'
+#: frappe/automation/doctype/automation_event_subscription/automation_event_subscription.json
 #: frappe/core/doctype/data_import/data_import.json
 msgid "Timed Out"
 msgstr "crwdns217459:0crwdne217459:0"
@@ -30940,6 +31981,10 @@ msgstr "crwdns131530:0crwdne131530:0"
 msgid "Timeout (In Seconds)"
 msgstr "crwdns148746:0crwdne148746:0"
 
+#: frappe/automation_engine/actions/core.py:365
+msgid "Timeout must be between 1 and {0} seconds"
+msgstr "crwdns274545:0{0}crwdne274545:0"
+
 #. Label of the timeseries (Check) field in DocType 'Dashboard Chart Source'
 #: frappe/desk/doctype/dashboard_chart_source/dashboard_chart_source.json
 msgid "Timeseries"
@@ -30961,11 +32006,17 @@ msgstr "crwdns101958:0crwdne101958:0"
 msgid "Tip: Close the left sidebar for more editing space."
 msgstr "crwdns203135:0crwdne203135:0"
 
+#. Label of the timing_section (Section Break) field in DocType 'Automation
+#. Run'
+#: frappe/automation/doctype/automation_run/automation_run.json
+msgid "Timing"
+msgstr "crwdns274547:0crwdne274547:0"
+
 #: frappe/desk/doctype/system_console/system_console.js:41
 msgid "Tip: Try the new dropdown console using"
 msgstr "crwdns155348:0crwdne155348:0"
 
-#. Label of the title (Data) field in DocType 'DocType Layout'
+#. Label of the title (Data) field in DocType 'Automation Flow'
 #. Label of the title (Data) field in DocType 'DocType State'
 #. Label of the method (Data) field in DocType 'Error Log'
 #. Label of the title (Data) field in DocType 'Page'
@@ -30988,6 +32039,7 @@ msgstr "crwdns155348:0crwdne155348:0"
 #. Label of the meta_title (Data) field in DocType 'Web Page'
 #. Label of the title (Data) field in DocType 'Website Sidebar'
 #. Label of the title (Data) field in DocType 'Website Sidebar Item'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
 #: frappe/core/doctype/doctype/boilerplate/controller_list.html:14
 #: frappe/core/doctype/doctype/boilerplate/controller_list.html:23
 #: frappe/core/doctype/doctype_layout/doctype_layout.json
@@ -31066,6 +32118,11 @@ msgstr "crwdns102028:0crwdne102028:0"
 msgid "To a group of users"
 msgstr "crwdns206577:0crwdne206577:0"
 
+#. Label of the to_value (Data) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "To Value"
+msgstr "crwdns274549:0crwdne274549:0"
+
 #. Description of the 'Subject' (Data) field in DocType 'Auto Repeat'
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json
 msgid "To add dynamic subject, use jinja tags like\n\n"
@@ -31117,11 +32174,11 @@ msgstr "crwdns206579:0crwdne206579:0"
 msgid "To export this step as JSON, link it in a Onboarding document and save the document."
 msgstr "crwdns102048:0crwdne102048:0"
 
-#: frappe/email/doctype/email_account/email_account.js:126
+#: frappe/email/doctype/email_account/email_account.js:124
 msgid "To generate password click {0}"
 msgstr "crwdns155060:0{0}crwdne155060:0"
 
-#: frappe/email/doctype/email_account/email_account.js:139
+#: frappe/email/doctype/email_account/email_account.js:138
 msgid "To know more click {0}"
 msgstr "crwdns155062:0{0}crwdne155062:0"
 
@@ -31164,7 +32221,7 @@ msgstr "crwdns102068:0crwdne102068:0"
 msgid "ToDo"
 msgstr "crwdns102070:0crwdne102070:0"
 
-#: frappe/public/js/frappe/form/controls/date.js:59
+#: frappe/public/js/frappe/form/controls/date.js:63
 #: frappe/public/js/frappe/ui/filters/filter.js:746
 #: frappe/public/js/frappe/views/calendar/calendar.js:281
 msgid "Today"
@@ -31256,11 +32313,15 @@ msgstr "crwdns102110:0crwdne102110:0"
 msgid "Too many queued background jobs ({0}). Please retry after some time."
 msgstr "crwdns154316:0{0}crwdne154316:0"
 
-#: frappe/templates/includes/login/login.js:328
+#: frappe/automation_engine/actions/core.py:550
+msgid "Too many redirects"
+msgstr "crwdns274551:0crwdne274551:0"
+
+#: frappe/templates/includes/login/login.js:330
 msgid "Too many requests. Please try again later."
 msgstr "crwdns194798:0crwdne194798:0"
 
-#: frappe/core/doctype/user/user.py:1141
+#: frappe/core/doctype/user/user.py:1111
 msgid "Too many users signed up recently, so the registration is disabled. Please try back in an hour"
 msgstr "crwdns102112:0crwdne102112:0"
 
@@ -31392,7 +32453,9 @@ msgstr "crwdns102156:0crwdne102156:0"
 msgid "Trace ID"
 msgstr "crwdns131594:0crwdne131594:0"
 
+#. Label of the traceback (Code) field in DocType 'Automation Run Step'
 #. Label of the traceback (Code) field in DocType 'Patch Log'
+#: frappe/automation/doctype/automation_run_step/automation_run_step.json
 #: frappe/core/doctype/patch_log/patch_log.json
 msgid "Traceback"
 msgstr "crwdns131596:0crwdne131596:0"
@@ -31567,6 +32630,17 @@ msgstr "crwdns131628:0crwdne131628:0"
 msgid "Tree view is not available for {0}"
 msgstr "crwdns102218:0{0}crwdne102218:0"
 
+#. Label of the trigger_section (Section Break) field in DocType 'Automation
+#. Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Trigger"
+msgstr "crwdns274553:0crwdne274553:0"
+
+#. Label of the trigger_field (Select) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Trigger Field"
+msgstr "crwdns274555:0crwdne274555:0"
+
 #. Label of the method (Data) field in DocType 'Notification'
 #: frappe/email/doctype/notification/notification.json
 msgid "Trigger Method"
@@ -31575,6 +32649,16 @@ msgstr "crwdns131630:0crwdne131630:0"
 #: frappe/public/js/frappe/ui/keyboard.js:196
 msgid "Trigger Primary Action"
 msgstr "crwdns102222:0crwdne102222:0"
+
+#. Label of the queue_row (Data) field in DocType 'Automation Run'
+#: frappe/automation/doctype/automation_run/automation_run.json
+msgid "Trigger Queue Row"
+msgstr "crwdns274557:0crwdne274557:0"
+
+#. Label of the trigger_type (Select) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Trigger Type"
+msgstr "crwdns274559:0crwdne274559:0"
 
 #: frappe/tests/test_translate.py:72
 msgid "Trigger caching"
@@ -31589,9 +32673,31 @@ msgstr "crwdns131632:0crwdne131632:0"
 msgid "Trigger primary action"
 msgstr "crwdns202591:0crwdne202591:0"
 
+#. Label of the triggered_at (Datetime) field in DocType 'Automation Trigger
+#. Queue'
+#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
+msgid "Triggered At"
+msgstr "crwdns274561:0crwdne274561:0"
+
+#. Label of the triggered_by (Link) field in DocType 'Automation Trigger Queue'
+#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
+msgid "Triggered By"
+msgstr "crwdns274563:0crwdne274563:0"
+
+#. Option for the 'Run As' (Select) field in DocType 'Automation Flow'
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Triggering User"
+msgstr "crwdns274565:0crwdne274565:0"
+
 #: frappe/custom/doctype/customize_form/customize_form.js:153
 msgid "Trim Table"
 msgstr "crwdns112754:0crwdne112754:0"
+
+#. Description of the 'Detail' (Long Text) field in DocType 'Automation Run
+#. Step'
+#: frappe/automation/doctype/automation_run_step/automation_run_step.json
+msgid "Truncated to 5k characters."
+msgstr "crwdns274567:0crwdne274567:0"
 
 #: frappe/public/js/frappe/widgets/onboarding_widget.js:318
 msgid "Try Again"
@@ -31630,6 +32736,11 @@ msgstr "crwdns102234:0crwdne102234:0"
 #: frappe/email/doctype/auto_email_report/auto_email_report.json
 msgid "Tuesday"
 msgstr "crwdns131636:0crwdne131636:0"
+
+#. Description of a DocType
+#: frappe/automation/doctype/automation_settings/automation_settings.json
+msgid "Tuning for the automation engine: dispatch limits, drain behaviour, retention and payload limits."
+msgstr "crwdns274569:0crwdne274569:0"
 
 #. Label of the two_factor_auth (Check) field in DocType 'Role'
 #. Label of the two_factor_authentication (Section Break) field in DocType
@@ -31789,7 +32900,19 @@ msgstr "crwdns200354:0crwdne200354:0"
 msgid "URL for documentation or help"
 msgstr "crwdns131656:0crwdne131656:0"
 
-#: frappe/core/doctype/file/file.py:316
+#: frappe/automation_engine/actions/core.py:505
+msgid "URL has no host"
+msgstr "crwdns274571:0crwdne274571:0"
+
+#: frappe/automation_engine/actions/core.py:357
+msgid "URL is required"
+msgstr "crwdns274573:0crwdne274573:0"
+
+#: frappe/automation_engine/actions/core.py:503
+msgid "URL must be http or https"
+msgstr "crwdns274575:0crwdne274575:0"
+
+#: frappe/core/doctype/file/file.py:327
 msgid "URL must start with http:// or https://"
 msgstr "crwdns102322:0crwdne102322:0"
 
@@ -31892,7 +33015,7 @@ msgstr "crwdns102338:0crwdne102338:0"
 msgid "Unable to update event"
 msgstr "crwdns102340:0crwdne102340:0"
 
-#: frappe/core/doctype/file/file.py:572
+#: frappe/core/doctype/file/file.py:583
 msgid "Unable to write file format for {0}"
 msgstr "crwdns102342:0{0}crwdne102342:0"
 
@@ -31961,17 +33084,57 @@ msgstr "crwdns111298:0crwdne111298:0"
 msgid "Unknown Column: {0}"
 msgstr "crwdns102366:0{0}crwdne102366:0"
 
-#: frappe/utils/data.py:1259
+#: frappe/automation_engine/actions/core.py:117
+msgid "Unknown DocType"
+msgstr "crwdns274577:0crwdne274577:0"
+
+#: frappe/automation_engine/actions/core.py:249
+msgid "Unknown Email Template"
+msgstr "crwdns274579:0crwdne274579:0"
+
+#: frappe/utils/data.py:1256
 msgid "Unknown Rounding Method: {}"
 msgstr "crwdns102368:0crwdne102368:0"
 
-#: frappe/auth.py:336
+#: frappe/automation_engine/actions/core.py:445
+msgid "Unknown Server Script"
+msgstr "crwdns274581:0crwdne274581:0"
+
+#: frappe/auth.py:324
 msgid "Unknown User"
 msgstr "crwdns102370:0crwdne102370:0"
 
-#: frappe/utils/csvutils.py:54
+#: frappe/automation_engine/actions/base.py:140
+msgid "Unknown automation action: {0}"
+msgstr "crwdns274583:0{0}crwdne274583:0"
+
+#: frappe/automation_engine/relationships.py:128
+msgid "Unknown automation relationship: {0}"
+msgstr "crwdns274585:0{0}crwdne274585:0"
+
+#: frappe/automation_engine/schema_relationships.py:259
+msgid "Unknown derived relationship: {0}"
+msgstr "crwdns274587:0{0}crwdne274587:0"
+
+#: frappe/automation_engine/relationships.py:162
+msgid "Unknown derived relationship: {0} on {1}"
+msgstr "crwdns274589:0{0}crwdnd274589:0{1}crwdne274589:0"
+
+#: frappe/utils/csvutils.py:86
 msgid "Unknown file encoding. Tried to use: {0}"
 msgstr "crwdns127890:0{0}crwdne127890:0"
+
+#: frappe/automation_engine/api.py:84
+msgid "Unknown parameter: {0}"
+msgstr "crwdns274591:0{0}crwdne274591:0"
+
+#: frappe/automation_engine/conditions.py:91
+msgid "Unknown related-condition source alias: {0}"
+msgstr "crwdns274593:0{0}crwdne274593:0"
+
+#: frappe/automation_engine/relationships.py:208
+msgid "Unknown relationship source alias: {0}"
+msgstr "crwdns274595:0{0}crwdne274595:0"
 
 #: frappe/core/doctype/submission_queue/submission_queue.js:7
 msgid "Unlock Reference Document"
@@ -31997,6 +33160,10 @@ msgstr "crwdns131668:0crwdne131668:0"
 #: frappe/core/doctype/communication/communication.json
 msgid "Unread Notification Sent"
 msgstr "crwdns131670:0crwdne131670:0"
+
+#: frappe/automation_engine/events.py:135
+msgid "Unregistered automation event: {0}"
+msgstr "crwdns274597:0{0}crwdne274597:0"
 
 #: frappe/utils/safe_exec.py:750 frappe/utils/safe_exec.py:763
 msgid "Unsafe SQL query"
@@ -32037,13 +33204,25 @@ msgstr "crwdns154322:0crwdne154322:0"
 msgid "Unsubscribed"
 msgstr "crwdns102394:0crwdne102394:0"
 
-#: frappe/desk/query_report.py:523
+#: frappe/automation_engine/actions/core.py:362
+msgid "Unsupported HTTP method"
+msgstr "crwdns274599:0crwdne274599:0"
+
+#: frappe/automation_engine/conditions.py:135
+msgid "Unsupported count comparison: {0}"
+msgstr "crwdns274601:0{0}crwdne274601:0"
+
+#: frappe/desk/query_report.py:543
 msgid "Unsupported file format: {0}"
 msgstr "crwdns200466:0{0}crwdne200466:0"
 
 #: frappe/database/query.py:1184
 msgid "Unsupported function or operator: {0}"
 msgstr "crwdns161428:0{0}crwdne161428:0"
+
+#: frappe/automation_engine/conditions.py:115
+msgid "Unsupported related condition: {0}"
+msgstr "crwdns274603:0{0}crwdne274603:0"
 
 #: frappe/database/query.py:2257
 msgid "Unsupported {0}: {1}"
@@ -32381,7 +33560,7 @@ msgstr "crwdns152254:0crwdne152254:0"
 msgid "Use minimum of 8 characters (case sensitive) with at least one number or special character."
 msgstr "crwdns205469:0crwdne205469:0"
 
-#: frappe/model/db_query.py:517
+#: frappe/model/db_query.py:515
 msgid "Use of sub-query or function is restricted"
 msgstr "crwdns102512:0crwdne102512:0"
 
@@ -32734,15 +33913,15 @@ msgstr "crwdns102670:0crwdne102670:0"
 msgid "User with email: {0} does not exist in the system. Please ask 'System Administrator' to create the user for you."
 msgstr "crwdns102674:0{0}crwdne102674:0"
 
-#: frappe/core/doctype/user/user.py:611
+#: frappe/core/doctype/user/user.py:590
 msgid "User {0} cannot be deleted"
 msgstr "crwdns102676:0{0}crwdne102676:0"
 
-#: frappe/core/doctype/user/user.py:380
+#: frappe/core/doctype/user/user.py:373
 msgid "User {0} cannot be disabled"
 msgstr "crwdns102678:0{0}crwdne102678:0"
 
-#: frappe/core/doctype/user/user.py:682
+#: frappe/core/doctype/user/user.py:663
 msgid "User {0} cannot be renamed"
 msgstr "crwdns102680:0{0}crwdne102680:0"
 
@@ -32763,11 +33942,11 @@ msgstr "crwdns127898:0{0}crwdne127898:0"
 msgid "User {0} has requested for data deletion"
 msgstr "crwdns102686:0{0}crwdne102686:0"
 
-#: frappe/core/doctype/user/user.py:1527
+#: frappe/core/doctype/user/user.py:1488
 msgid "User {0} has started an impersonation session as you. <br><br><b>Reason provided:</b> {1}"
 msgstr "crwdns195116:0{0}crwdnd195116:0{1}crwdne195116:0"
 
-#: frappe/core/doctype/user/user.py:1510
+#: frappe/core/doctype/user/user.py:1471
 msgid "User {0} impersonated as {1}"
 msgstr "crwdns111442:0{0}crwdnd111442:0{1}crwdne111442:0"
 
@@ -32797,7 +33976,7 @@ msgstr "crwdns131764:0crwdne131764:0"
 msgid "Username"
 msgstr "crwdns102694:0crwdne102694:0"
 
-#: frappe/core/doctype/user/user.py:777
+#: frappe/core/doctype/user/user.py:752
 msgid "Username {0} already exists"
 msgstr "crwdns102700:0{0}crwdne102700:0"
 
@@ -32956,15 +34135,15 @@ msgstr "crwdns131786:0crwdne131786:0"
 msgid "Value Too Long"
 msgstr "crwdns194800:0crwdne194800:0"
 
-#: frappe/model/base_document.py:1197 frappe/model/document.py:918
+#: frappe/model/base_document.py:1197 frappe/model/document.py:921
 msgid "Value cannot be changed for {0}"
 msgstr "crwdns102750:0{0}crwdne102750:0"
 
-#: frappe/model/document.py:864
+#: frappe/model/document.py:867
 msgid "Value cannot be negative for"
 msgstr "crwdns102752:0crwdne102752:0"
 
-#: frappe/model/document.py:868
+#: frappe/model/document.py:871
 msgid "Value cannot be negative for {0}: {1}"
 msgstr "crwdns102754:0{0}crwdnd102754:0{1}crwdne102754:0"
 
@@ -33273,7 +34452,63 @@ msgstr "crwdns102854:0crwdne102854:0"
 #. Label of the visitor_id (Data) field in DocType 'Web Page View'
 #: frappe/website/doctype/web_page_view/web_page_view.json
 msgid "Visitor ID"
-msgstr "crwdns131816:0crwdne131816:0"
+msgstr "crwdns218277:0crwdne218277:0"
+
+#. Label of the section_break_resume (Section Break) field in DocType
+#. 'Automation Trigger Queue'
+#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
+msgid "Wait Resume"
+msgstr "crwdns274605:0crwdne274605:0"
+
+#: frappe/automation_engine/events.py:37
+msgid "Wait for Event correlation key rendered empty"
+msgstr "crwdns274607:0crwdne274607:0"
+
+#: frappe/automation_engine/events.py:141
+msgid "Wait for Event requires a correlation key"
+msgstr "crwdns274609:0crwdne274609:0"
+
+#: frappe/automation_engine/events.py:143
+msgid "Wait for Event requires a timeout"
+msgstr "crwdns274611:0crwdne274611:0"
+
+#: frappe/automation_engine/events.py:145
+msgid "Wait for Event timeout unit must be one of {0}"
+msgstr "crwdns274613:0{0}crwdne274613:0"
+
+#: frappe/utils/synchronization.py:48
+msgid "Wait for it to finish. Deleting the lock file {} will not release the lock."
+msgstr "crwdns267581:0crwdne267581:0"
+
+#: frappe/automation/doctype/automation_flow/automation_flow.py:174
+msgid "Wait steps require a duration value and unit"
+msgstr "crwdns274615:0crwdne274615:0"
+
+#: frappe/automation_engine/runner.py:324
+msgid "Waited for {0} (simulated)"
+msgstr "crwdns274617:0{0}crwdne274617:0"
+
+#: frappe/automation_engine/runner.py:309
+msgid "Waited {0} {1} (simulated)"
+msgstr "crwdns274619:0{0}crwdnd274619:0{1}crwdne274619:0"
+
+#. Option for the 'Status' (Select) field in DocType 'Automation Event
+#. Subscription'
+#. Option for the 'Status' (Select) field in DocType 'Automation Run'
+#. Option for the 'Status' (Select) field in DocType 'Automation Run Step'
+#: frappe/automation/doctype/automation_event_subscription/automation_event_subscription.json
+#: frappe/automation/doctype/automation_run/automation_run.json
+#: frappe/automation/doctype/automation_run_step/automation_run_step.json
+msgid "Waiting"
+msgstr "crwdns274621:0crwdne274621:0"
+
+#: frappe/automation_engine/runner.py:320
+msgid "Waiting for {0}"
+msgstr "crwdns274623:0{0}crwdne274623:0"
+
+#: frappe/automation_engine/runner.py:305
+msgid "Waiting {0} seconds"
+msgstr "crwdns274625:0{0}crwdne274625:0"
 
 #: frappe/templates/discussions/reply_section.html:39
 msgid "Want to discuss?"
@@ -33305,7 +34540,7 @@ msgstr "crwdns112756:0{0}crwdne112756:0"
 msgid "Warning: Naming is not set"
 msgstr "crwdns148344:0crwdne148344:0"
 
-#: frappe/public/js/frappe/model/meta.js:190
+#: frappe/public/js/frappe/model/meta.js:188
 msgid "Warning: Unable to find {0} in any table related to {1}"
 msgstr "crwdns102864:0{0}crwdnd102864:0{1}crwdne102864:0"
 
@@ -33731,7 +34966,7 @@ msgstr "crwdns131860:0crwdne131860:0"
 msgid "Welcome Workspace"
 msgstr "crwdns103062:0crwdne103062:0"
 
-#: frappe/core/doctype/user/user.py:474
+#: frappe/core/doctype/user/user.py:467
 msgid "Welcome email sent"
 msgstr "crwdns103064:0crwdne103064:0"
 
@@ -33743,7 +34978,7 @@ msgstr "crwdns197064:0crwdne197064:0"
 msgid "Welcome to the {0} workspace"
 msgstr "crwdns197066:0{0}crwdne197066:0"
 
-#: frappe/core/doctype/user/user.py:541
+#: frappe/core/doctype/user/user.py:528
 msgid "Welcome to {0}"
 msgstr "crwdns103066:0{0}crwdne103066:0"
 
@@ -33751,6 +34986,12 @@ msgstr "crwdns103066:0{0}crwdne103066:0"
 #: frappe/www/login.html:195
 msgid "Welcome! Please sign in to continue."
 msgstr "crwdns204609:0crwdne204609:0"
+
+#. Description of the 'Message' (Small Text) field in DocType 'Automation Run
+#. Step'
+#: frappe/automation/doctype/automation_run_step/automation_run_step.json
+msgid "What the action threw as a message, if it failed."
+msgstr "crwdns274627:0crwdne274627:0"
 
 #. Description of the 'Email' (Section Break) field in DocType 'Notification
 #. Log'
@@ -34142,6 +35383,10 @@ msgstr "crwdns154738:0crwdne154738:0"
 msgid "Would you like to unpublish this comment? This means it will no longer be visible to website/portal users."
 msgstr "crwdns154740:0crwdne154740:0"
 
+#: frappe/automation_engine/actions/core.py:381
+msgid "Would {0} {1} (not sent)"
+msgstr "crwdns274629:0{0}crwdnd274629:0{1}crwdne274629:0"
+
 #: frappe/desk/page/setup_wizard/setup_wizard.py:43
 msgid "Wrapping up"
 msgstr "crwdns127790:0crwdne127790:0"
@@ -34257,9 +35502,9 @@ msgstr "crwdns131908:0crwdne131908:0"
 #: frappe/core/doctype/page/page.json frappe/core/doctype/report/report.json
 #: frappe/desk/doctype/event/event.json
 #: frappe/desk/doctype/event_participants/event_participants.json
-#: frappe/email/doctype/notification/notification.py:101
-#: frappe/email/doctype/notification/notification.py:106
-#: frappe/email/doctype/notification/notification.py:108
+#: frappe/email/doctype/notification/notification.py:102
+#: frappe/email/doctype/notification/notification.py:107
+#: frappe/email/doctype/notification/notification.py:109
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.json
 #: frappe/integrations/doctype/webhook/webhook.py:125
 #: frappe/integrations/doctype/webhook/webhook.py:132
@@ -34346,11 +35591,11 @@ msgstr "crwdns204863:0crwdne204863:0"
 msgid "You are not allowed to delete Standard Report"
 msgstr "crwdns103264:0crwdne103264:0"
 
-#: frappe/email/doctype/notification/notification.py:763
+#: frappe/email/doctype/notification/notification.py:815
 msgid "You are not allowed to delete a standard Notification. You can disable it instead."
 msgstr "crwdns197070:0crwdne197070:0"
 
-#: frappe/website/doctype/website_theme/website_theme.py:73
+#: frappe/website/doctype/website_theme/website_theme.py:74
 msgid "You are not allowed to delete a standard Website Theme"
 msgstr "crwdns103266:0crwdne103266:0"
 
@@ -34494,7 +35739,7 @@ msgstr "crwdns103304:0crwdne103304:0"
 msgid "You can disable this {0} instead of deleting it."
 msgstr "crwdns142902:0{0}crwdne142902:0"
 
-#: frappe/core/doctype/file/file.py:879
+#: frappe/core/doctype/file/file.py:890
 msgid "You can increase the limit from System Settings."
 msgstr "crwdns103306:0crwdne103306:0"
 
@@ -34640,7 +35885,7 @@ msgstr "crwdns194812:0{0}crwdne194812:0"
 msgid "You do not have permission to access field: {0}"
 msgstr "crwdns155600:0{0}crwdne155600:0"
 
-#: frappe/core/doctype/file/file.py:240
+#: frappe/core/doctype/file/file.py:247
 msgid "You do not have permission to access this file"
 msgstr "crwdns202621:0crwdne202621:0"
 
@@ -34751,7 +35996,7 @@ msgstr "crwdns103400:0crwdne103400:0"
 msgid "You must login to use this form"
 msgstr "crwdns205483:0crwdne205483:0"
 
-#: frappe/model/document.py:427
+#: frappe/model/document.py:430
 msgid "You need the '{0}' permission on {1} {2} to perform this action."
 msgstr "crwdns151578:0{0}crwdnd151578:0{1}crwdnd151578:0{2}crwdne151578:0"
 
@@ -34820,7 +36065,7 @@ msgstr "crwdns103414:0crwdne103414:0"
 msgid "You need to have \"Share\" permission"
 msgstr "crwdns103416:0crwdne103416:0"
 
-#: frappe/utils/print_format.py:370
+#: frappe/utils/print_format.py:373
 msgid "You need to install pycups to use this feature!"
 msgstr "crwdns103418:0crwdne103418:0"
 
@@ -34998,7 +36243,7 @@ msgstr "crwdns103464:0crwdne103464:0"
 msgid "Your organization name and address for the email footer."
 msgstr "crwdns131910:0crwdne131910:0"
 
-#: frappe/core/doctype/user/user.py:398
+#: frappe/core/doctype/user/user.py:391
 msgid "Your password has been changed and you might have been logged out of all systems.<br>Please contact the Administrator for further assistance."
 msgstr "crwdns200180:0crwdne200180:0"
 
@@ -35044,11 +36289,7 @@ msgstr "crwdns203171:0crwdne203171:0"
 msgid "Zoom in"
 msgstr "crwdns203173:0crwdne203173:0"
 
-#: frappe/public/js/print_format_builder/PrintFormatBuilder.vue:46
-msgid "Zoom out"
-msgstr "crwdns203175:0crwdne203175:0"
-
-#: frappe/core/doctype/file/file.py:657 frappe/core/doctype/file/file.py:675
+#: frappe/core/doctype/file/file.py:668 frappe/core/doctype/file/file.py:686
 msgid "Zip file extracts to more than the maximum allowed size of {0} MB"
 msgstr "crwdns242603:0{0}crwdne242603:0"
 
@@ -35329,9 +36570,14 @@ msgctxt "Comparison value is empty"
 msgid "empty"
 msgstr "crwdns194814:0crwdne194814:0"
 
+#: frappe/automation_engine/runner.py:324
+msgid "event"
+msgstr "crwdns274631:0crwdne274631:0"
+
 #. Option for the 'Permission Type' (Select) field in DocType 'Permission
 #. Inspector'
 #: frappe/core/doctype/permission_inspector/permission_inspector.json
+#: frappe/public/js/frappe/views/reports/query_report.js:1094
 msgid "export"
 msgstr "crwdns131960:0crwdne131960:0"
 
@@ -35401,7 +36647,12 @@ msgctxt "Hours (Field: Duration)"
 msgid "h"
 msgstr "crwdns103694:0crwdne103694:0"
 
-#: frappe/public/js/frappe/ui/toolbar/search_utils.js:349
+#: frappe/email/doctype/email_account/email_account.js:126
+#: frappe/email/doctype/email_account/email_account.js:139
+msgid "here"
+msgstr "crwdns274633:0crwdne274633:0"
+
+#: frappe/public/js/frappe/ui/toolbar/search_utils.js:315
 msgid "hub"
 msgstr "crwdns103712:0crwdne103712:0"
 
@@ -35686,7 +36937,8 @@ msgstr "crwdns202643:0crwdne202643:0"
 msgid "results"
 msgstr "crwdns202645:0crwdne202645:0"
 
-#: frappe/public/js/frappe/form/grid.js:1370
+#: frappe/public/js/frappe/form/grid.js:1224
+#: frappe/public/js/frappe/list/list_view.js:2572
 msgid "row"
 msgstr "crwdns202647:0crwdne202647:0"
 
@@ -35694,7 +36946,8 @@ msgstr "crwdns202647:0crwdne202647:0"
 msgid "row {0}"
 msgstr "crwdns203177:0{0}crwdne203177:0"
 
-#: frappe/public/js/frappe/form/grid.js:1370
+#: frappe/public/js/frappe/form/grid.js:1224
+#: frappe/public/js/frappe/list/list_view.js:2572
 msgid "rows"
 msgstr "crwdns202649:0crwdne202649:0"
 
@@ -35869,6 +37122,11 @@ msgstr "crwdns242621:0{0}crwdne242621:0"
 msgid "use % as wildcard"
 msgstr "crwdns103998:0crwdne103998:0"
 
+#: frappe/public/js/frappe/form/link_selector.js:24
+#: frappe/public/js/frappe/form/multi_select_dialog.js:81
+msgid "value"
+msgstr "crwdns274635:0crwdne274635:0"
+
 #: frappe/public/js/frappe/ui/filters/filter.js:362
 msgid "values separated by commas"
 msgstr "crwdns104002:0crwdne104002:0"
@@ -35896,7 +37154,7 @@ msgstr "crwdns104008:0crwdne104008:0"
 msgid "via Google Meet"
 msgstr "crwdns132068:0crwdne132068:0"
 
-#: frappe/email/doctype/notification/notification.py:419
+#: frappe/email/doctype/notification/notification.py:435
 msgid "via Notification"
 msgstr "crwdns104012:0crwdne104012:0"
 
@@ -35978,8 +37236,13 @@ msgstr "crwdns104048:0{0}crwdne104048:0"
 msgid "{0} ${type}"
 msgstr "crwdns104050:0{0}crwdnd104050:0${type}crwdne104050:0"
 
-#: frappe/public/js/frappe/data_import/data_exporter.js:96
-#: frappe/public/js/frappe/views/gantt/gantt_view.js:111
+#: frappe/automation_engine/schema_relationships.py:220
+msgid "{0} (by {1})"
+msgstr "crwdns274637:0{0}crwdnd274637:0{1}crwdne274637:0"
+
+#: frappe/automation_engine/schema_relationships.py:186
+#: frappe/public/js/frappe/data_import/data_exporter.js:78
+#: frappe/public/js/frappe/views/gantt/gantt_view.js:54
 msgid "{0} ({1})"
 msgstr "crwdns104052:0{0}crwdnd104052:0{1}crwdne104052:0"
 
@@ -36149,7 +37412,7 @@ msgctxt "Form timeline"
 msgid "{0} cancelled this document {1}"
 msgstr "crwdns104130:0{0}crwdnd104130:0{1}crwdne104130:0"
 
-#: frappe/model/document.py:620
+#: frappe/model/document.py:623
 msgid "{0} cannot be amended because it is not cancelled. Please cancel the document before creating an amendment."
 msgstr "crwdns151848:0{0}crwdne151848:0"
 
@@ -36240,7 +37503,11 @@ msgstr "crwdns242625:0{0}crwdne242625:0"
 msgid "{0} does not exist in row {1}"
 msgstr "crwdns104166:0{0}crwdnd104166:0{1}crwdne104166:0"
 
-#: frappe/public/js/frappe/form/controls/link.js:676
+#: frappe/automation/doctype/automation_flow/automation_flow.py:156
+msgid "{0} does not support {1} triggers"
+msgstr "crwdns274639:0{0}crwdnd274639:0{1}crwdne274639:0"
+
+#: frappe/public/js/frappe/form/controls/link.js:678
 msgid "{0} equals {1}"
 msgstr "crwdns194824:0{0}crwdnd194824:0{1}crwdne194824:0"
 
@@ -36284,6 +37551,10 @@ msgstr "crwdns161448:0{0}crwdnd161448:0{1}crwdne161448:0"
 msgid "{0} has left the conversation in {1} {2}"
 msgstr "crwdns104190:0{0}crwdnd104190:0{1}crwdnd104190:0{2}crwdne104190:0"
 
+#: frappe/automation_engine/actions/core.py:70
+msgid "{0} has no field {1}"
+msgstr "crwdns274641:0{0}crwdnd274641:0{1}crwdne274641:0"
+
 #: frappe/public/js/frappe/utils/pretty_date.js:56
 msgid "{0} hours ago"
 msgstr "crwdns104194:0{0}crwdne104194:0"
@@ -36309,7 +37580,7 @@ msgstr "crwdns194826:0{0}crwdnd194826:0{1}crwdne194826:0"
 msgid "{0} is a mandatory field"
 msgstr "crwdns104200:0{0}crwdne104200:0"
 
-#: frappe/core/doctype/file/file.py:670
+#: frappe/core/doctype/file/file.py:681
 msgid "{0} is a not a valid zip file"
 msgstr "crwdns104202:0{0}crwdne104202:0"
 
@@ -36450,7 +37721,7 @@ msgstr "crwdns104244:0{0}crwdnd104244:0{1}crwdne104244:0"
 msgid "{0} is not a valid report format. Report format should one of the following {1}"
 msgstr "crwdns104246:0{0}crwdnd104246:0{1}crwdne104246:0"
 
-#: frappe/core/doctype/file/file.py:634
+#: frappe/core/doctype/file/file.py:645
 msgid "{0} is not a zip file"
 msgstr "crwdns104248:0{0}crwdne104248:0"
 
@@ -36528,7 +37799,7 @@ msgstr "crwdns194848:0{0}crwdnd194848:0{1}crwdne194848:0"
 msgid "{0} items selected"
 msgstr "crwdns104268:0{0}crwdne104268:0"
 
-#: frappe/core/doctype/user/user.py:1519
+#: frappe/core/doctype/user/user.py:1480
 msgid "{0} just impersonated as you. They gave this reason: {1}"
 msgstr "crwdns111448:0{0}crwdnd111448:0{1}crwdne111448:0"
 
@@ -36568,23 +37839,27 @@ msgstr "crwdns104280:0{0}crwdne104280:0"
 msgid "{0} months ago"
 msgstr "crwdns104282:0{0}crwdne104282:0"
 
-#: frappe/model/document.py:1944
+#: frappe/automation_engine/actions/core.py:561
+msgid "{0} must be a JSON object"
+msgstr "crwdns274643:0{0}crwdne274643:0"
+
+#: frappe/model/document.py:1948
 msgid "{0} must be after {1}"
 msgstr "crwdns104284:0{0}crwdnd104284:0{1}crwdne104284:0"
 
-#: frappe/model/document.py:1693
+#: frappe/model/document.py:1697
 msgid "{0} must be beginning with '{1}'"
 msgstr "crwdns148714:0{0}crwdnd148714:0{1}crwdne148714:0"
 
-#: frappe/model/document.py:1695
+#: frappe/model/document.py:1699
 msgid "{0} must be equal to '{1}'"
 msgstr "crwdns148716:0{0}crwdnd148716:0{1}crwdne148716:0"
 
-#: frappe/model/document.py:1691
+#: frappe/model/document.py:1695
 msgid "{0} must be none of {1}"
 msgstr "crwdns148718:0{0}crwdnd148718:0{1}crwdne148718:0"
 
-#: frappe/model/document.py:1689 frappe/utils/csvutils.py:161
+#: frappe/model/document.py:1693 frappe/utils/csvutils.py:193
 msgid "{0} must be one of {1}"
 msgstr "crwdns104286:0{0}crwdnd104286:0{1}crwdne104286:0"
 
@@ -36596,7 +37871,7 @@ msgstr "crwdns104288:0{0}crwdne104288:0"
 msgid "{0} must be unique"
 msgstr "crwdns104290:0{0}crwdne104290:0"
 
-#: frappe/model/document.py:1697
+#: frappe/model/document.py:1701
 msgid "{0} must be {1} {2}"
 msgstr "crwdns148720:0{0}crwdnd148720:0{1}crwdnd148720:0{2}crwdne148720:0"
 
@@ -36650,7 +37925,7 @@ msgstr "crwdns104308:0{0}crwdne104308:0"
 msgid "{0} records are not automatically deleted."
 msgstr "crwdns104310:0{0}crwdne104310:0"
 
-#: frappe/public/js/frappe/logtypes.js:29
+#: frappe/public/js/frappe/logtypes.js:28
 msgid "{0} records are retained for {1} days."
 msgstr "crwdns104312:0{0}crwdnd104312:0{1}crwdne104312:0"
 
@@ -36679,6 +37954,14 @@ msgstr "crwdns104320:0{0}crwdne104320:0"
 msgid "{0} removed {1} rows from {2}"
 msgstr "crwdns159006:0{0}crwdnd159006:0{1}crwdnd159006:0{2}crwdne159006:0"
 
+#: frappe/automation/doctype/automation_flow/automation_flow.py:154
+msgid "{0} requires a Document Type"
+msgstr "crwdns274645:0{0}crwdne274645:0"
+
+#: frappe/automation_engine/actions/core.py:32
+msgid "{0} requires a target document"
+msgstr "crwdns274647:0{0}crwdne274647:0"
+
 #: frappe/public/js/frappe/form/linked_with.js:94
 msgid "{0} restricted document"
 msgstr "crwdns197082:0{0}crwdne197082:0"
@@ -36691,7 +37974,7 @@ msgstr "crwdns197084:0{0}crwdne197084:0"
 msgid "{0} role does not have permission on any doctype"
 msgstr "crwdns111370:0{0}crwdne111370:0"
 
-#: frappe/model/document.py:1935
+#: frappe/model/document.py:1939
 msgid "{0} row #{1}:"
 msgstr "crwdns158750:0{0}crwdnd158750:0#{1}crwdne158750:0"
 
@@ -36761,7 +38044,11 @@ msgstr "crwdns104350:0{0}crwdnd104350:0{1}crwdne104350:0"
 msgid "{0} tree structure warnings found."
 msgstr "crwdns203185:0{0}crwdne203185:0"
 
-#: frappe/core/doctype/docshare/docshare.py:91
+#: frappe/automation/doctype/automation_flow/automation_flow.py:190
+msgid "{0} trigger requires a Document Type"
+msgstr "crwdns274649:0{0}crwdne274649:0"
+
+#: frappe/core/doctype/docshare/docshare.py:89
 msgid "{0} un-shared this document with {1}"
 msgstr "crwdns104352:0{0}crwdnd104352:0{1}crwdne104352:0"
 
@@ -36834,11 +38121,19 @@ msgstr "crwdns104378:0{0}crwdnd104378:0{1}crwdne104378:0"
 msgid "{0} {1} is linked with the following submitted documents: {2}"
 msgstr "crwdns104380:0{0}crwdnd104380:0{1}crwdnd104380:0{2}crwdne104380:0"
 
-#: frappe/model/document.py:296 frappe/permissions.py:607
+#: frappe/model/document.py:297 frappe/permissions.py:607
 msgid "{0} {1} not found"
 msgstr "crwdns104382:0{0}crwdnd104382:0{1}crwdne104382:0"
 
-#: frappe/model/delete_doc.py:291
+#: frappe/automation_engine/actions/core.py:389
+msgid "{0} {1} returned {2}"
+msgstr "crwdns274651:0{0}crwdnd274651:0{1}crwdnd274651:0{2}crwdne274651:0"
+
+#: frappe/automation_engine/actions/core.py:386
+msgid "{0} {1} returned {2}: {3}"
+msgstr "crwdns274653:0{0}crwdnd274653:0{1}crwdnd274653:0{2}crwdnd274653:0{3}crwdne274653:0"
+
+#: frappe/model/delete_doc.py:302
 msgid "{0} {1}: Submitted Record cannot be deleted. You must {2} Cancel {3} it first."
 msgstr "crwdns104384:0{0}crwdnd104384:0{1}crwdnd104384:0{2}crwdnd104384:0{3}crwdne104384:0"
 
@@ -36851,7 +38146,7 @@ msgctxt "Money in words"
 msgid "{0}."
 msgstr "crwdns194926:0{0}crwdne194926:0"
 
-#: frappe/utils/print_format.py:155 frappe/utils/print_format.py:199
+#: frappe/utils/print_format.py:152 frappe/utils/print_format.py:196
 msgid "{0}/{1} complete | Please leave this tab open until completion."
 msgstr "crwdns151120:0{0}crwdnd151120:0{1}crwdne151120:0"
 

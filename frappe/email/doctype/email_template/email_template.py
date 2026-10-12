@@ -84,18 +84,13 @@ def get_email_templates(
 	searchfield: str,
 	start: int,
 	page_len: int,
-	filters: dict,
-	as_dict: bool = False,
-	reference_doctype: str | None = None,
-	ignore_user_permissions: bool = False,
+	filters: dict | str | None = None,
 ):
-	"""Search for Email Templates scoped to a DocType or with no DocType assigned.
+	"""Search for Email Templates scoped to a DocType or with no DocType assigned."""
+	if isinstance(filters, str):
+		filters = json.loads(filters)
 
-	`filters.reference_doctype` is the Email Template's own `reference_doctype` field,
-	whereas the `reference_doctype` argument is the context in which the link field is
-	being searched (used for contextual user permissions).
-	"""
-	template_reference_doctype = (filters or {}).get("reference_doctype", "")
+	reference_doctype = (filters or {}).get("reference_doctype", "")
 
 	return frappe.get_list(
 		"Email Template",

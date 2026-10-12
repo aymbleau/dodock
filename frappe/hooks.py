@@ -6,9 +6,14 @@ app_publisher = "Dokos SAS"
 app_description = "Full stack web framework with Python, Javascript, MariaDB, Redis, Node"
 source_link = "https://gitlab.com/dokos/dodock"
 app_license = "MIT"
-app_logo_url = "/assets/frappe/images/dodock-logo.svg"
-develop_version = "6.x.x-develop"
-app_home = "/app"
+app_logo_url = "/assets/frappe/images/frappe-framework-logo.svg"
+<<<<<<< HEAD
+develop_version = "15.x.x-develop"
+app_home = "/app/build"
+=======
+develop_version = "17.x.x-develop"
+app_home = "/desk/build"
+>>>>>>> 21264d4 (fix: open a desk app from its dock's first entry)
 
 app_email = "hello@dokos.io"
 

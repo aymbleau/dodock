@@ -1239,6 +1239,10 @@ Web Form (submission validation hook)
 - Web Form keeps its `footer_text` field (origin c1fa2ead43) in field_order, on the        -> HERE (TestDokosWebFormFooterText)
   Details tab. The #42757 port (ft-pr-42757 / !11278) dropped it from field_order when
   it moved web_form_fields, which sent the field to the last tab.
+- Web Form field_order lists each field once. The fork kept `hide_navbar` / `hide_footer`    -> HERE (TestDokosWebFormFieldOrderHasNoDuplicates)
+  in the Access Control section (origin 246d6421933). The #44168 port (ft-pr-44168 /
+  !11733) moved them to the Page Display section and merged cleanly, so both positions
+  stayed and Customize Form failed on Web Form. The upstream position is kept.
 - Table MultiSelect Link options come from the fork-only get_table_multiselect_fields     -> HERE (TestDokosWebFormTableMultiSelectLinkFilters)
   (origin b6e4994226). The #43533 port (!11303) made web form Link fields honour DocField
   link_filters but only wired process_link_field; the MultiSelect path is now passed the

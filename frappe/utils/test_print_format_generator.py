@@ -1611,13 +1611,6 @@ class TestPrintFormatGenerator(IntegrationTestCase):
 
 		from pypdf import PdfReader
 
-		self.addCleanup(
-			frappe.db.set_single_value,
-			"Print Settings",
-			"pdf_generator",
-			frappe.db.get_single_value("Print Settings", "pdf_generator"),
-		)
-		frappe.db.set_single_value("Print Settings", "pdf_generator", "chrome")
 		self.addCleanup(frappe.set_user, "Administrator")
 		frappe.set_user("test@example.com")
 		todo = frappe.get_doc({"doctype": "ToDo", "description": "settings handoff"}).insert()
@@ -1635,13 +1628,6 @@ class TestPrintFormatGenerator(IntegrationTestCase):
 
 		from frappe.utils.print_utils import attach_print
 
-		self.addCleanup(
-			frappe.db.set_single_value,
-			"Print Settings",
-			"pdf_generator",
-			frappe.db.get_single_value("Print Settings", "pdf_generator"),
-		)
-		frappe.db.set_single_value("Print Settings", "pdf_generator", "wkhtmltopdf")
 		self.addCleanup(frappe.set_user, "Administrator")
 		frappe.set_user("test@example.com")
 		todo = frappe.get_doc({"doctype": "ToDo", "description": "attachment"}).insert()

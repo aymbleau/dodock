@@ -66,6 +66,25 @@ class TestDokosWebFormFooterText(FrappeTestCase):
 		)
 
 
+class TestDokosWebFormFieldOrderHasNoDuplicates(FrappeTestCase):
+	"""The fork keeps ``hide_navbar`` / ``hide_footer`` at another place in Web Form's
+	``field_order`` than upstream (origin 246d6421933). A port that moves them (#44168,
+	ft-pr-44168 / !11733) therefore merges without a conflict and lists them twice, which
+	breaks Customize Form on Web Form.
+	"""
+
+	def test_field_order_has_no_duplicates(self):
+		path = Path(frappe.get_app_path("frappe")) / "website/doctype/web_form/web_form.json"
+		order = json.loads(path.read_text(encoding="utf-8"))["field_order"]
+
+		duplicates = sorted({f for f in order if order.count(f) > 1})
+		self.assertEqual(
+			duplicates,
+			[],
+			f"@dokos: Web Form field_order lists fields twice: {duplicates}. Keep the upstream position.",
+		)
+
+
 class TestDokosWebFormValidateHookDispatch(FrappeTestCase):
 	"""@dokos: accept() must dispatch through webform_validate_doc -- the hook the
 	payments fork overrides (payment_webform.PaymentWebForm) to set payment_gateway

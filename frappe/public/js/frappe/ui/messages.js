@@ -329,12 +329,24 @@ frappe.msgprint = function (msg, title, is_minimizable, re_route) {
 window.msgprint = frappe.msgprint;
 
 frappe.re_route_on_msgprint_hide = function () {
+	// @dokos: a failed secondary call (e.g. an unknown link value) must not discard
+	// the unsaved document the user is editing.
+	if (frappe.is_editing_unsaved_form()) return;
+
 	frappe.msg_dialog.custom_onhide = function () {
 		frappe.route_flags.replace_route = true;
 		let prev_route = frappe.get_prev_route();
 		if (prev_route.length == 0) frappe.set_route("");
 		frappe.set_route(prev_route);
 	};
+};
+
+frappe.is_editing_unsaved_form = function () {
+	const frm = window.cur_frm;
+	if (!frm?.doc || !(frm.is_new() || frm.is_dirty())) return false;
+
+	const [view, doctype, docname] = frappe.get_route() || [];
+	return view === "Form" && doctype === frm.doctype && docname === frm.docname;
 };
 
 frappe.hide_msgprint = function (instant) {

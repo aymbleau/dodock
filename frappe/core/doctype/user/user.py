@@ -1235,7 +1235,15 @@ def _get_user_for_update_password(key, old_password):
 				and now_datetime()
 				> last_reset_password_key_generated_on + timedelta(seconds=reset_password_link_expiry)
 			):
-				result.message = _("The reset password link has been expired")
+				# @dokos: the fork's wording (the msgid fr.po carries) and a structured 410 payload.
+				# www/update-password.html reads message.indicator / message.primary_action.
+				result.message = _("The reset password link has expired")
+				result.indicator = "red"
+				result.primary_action = {
+					"label": _("Send me a new link"),
+					"client_action": "window.open",
+					"args": "/login#forgot",
+				}
 			else:
 				# consume the key while the row is locked; clearing sessions later commits and releases it
 				frappe.db.set_value("User", result.user, "reset_password_key", "", update_modified=False)

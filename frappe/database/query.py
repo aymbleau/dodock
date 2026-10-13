@@ -359,7 +359,11 @@ class Engine:
 			self.query._parent_doctype = self.parent_doctype
 			self.query._fields_list = getattr(self, "fields", [])
 
-		if getattr(self.query, "_name_field_injected", False) and (distinct or self.is_aggregate_query):
+		if getattr(self.query, "_name_field_injected", False) and (
+			distinct
+			or group_by
+			or any(getattr(f, "is_aggregate", False) for f in getattr(self, "fields", []))
+		):
 			frappe.throw(
 				_("Child table fields need 'name' in `fields` when using distinct or aggregate queries."),
 				exc=frappe.ValidationError,

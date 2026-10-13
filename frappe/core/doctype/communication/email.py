@@ -59,7 +59,9 @@ def make(
 	raw_html: int | bool = False,
 	add_css: int | bool = True,
 	in_reply_to: str | None = None,
-	**kwargs: Any,
+	print_style: str | None = None,
+	print_settings: str | dict | None = None,
+	**kwargs,
 ) -> dict[str, str]:
 	"""Make a new communication. Checks for email permissions for specified Document.
 
@@ -139,6 +141,8 @@ def make(
 		add_signature=False,
 		send_after=send_after,
 		print_language=print_language,
+		print_style=print_style,
+		print_settings=print_settings,
 		now=now,
 		raw_html=raw_html,
 		add_css=add_css,
@@ -175,6 +179,8 @@ def _make(
 	raw_html=False,
 	add_css=True,
 	in_reply_to=None,
+	print_style=None,
+	print_settings=None,
 ) -> dict[str, str]:
 	"""Internal method to make a new communication that ignores Permission checks."""
 	sender = sender or get_formatted_email(frappe.session.user)
@@ -237,6 +243,8 @@ def _make(
 			print_letterhead=print_letterhead,
 			letterhead=letterhead,
 			print_language=print_language,
+			print_style=print_style,
+			print_settings=print_settings,
 			now=now,
 			raw_html=raw_html,
 			add_css=add_css,

@@ -849,7 +849,13 @@ class TestCustomSidebars(IntegrationTestCase):
 		archive(cls.GENERATED, [home(cls.GENERATED), *items])
 		archive(f"{cls.GENERATED}-{cls.OTHER_USER}", [home(cls.GENERATED), items[0]], for_user=cls.OTHER_USER)
 
-		cls.output = run_conversion()
+		# @dokos: frappe's apps-screen tile is open to every desk user, so stand in upstream's
+		# System Manager gate to see the patch ask the hook
+		with patch(
+			"frappe.utils.desk.check_app_permission",
+			side_effect=lambda: "System Manager" in frappe.get_roles(),
+		):
+			cls.output = run_conversion()
 
 	@classmethod
 	def tearDownClass(cls):

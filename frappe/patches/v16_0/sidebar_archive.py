@@ -78,7 +78,26 @@ def is_custom(row) -> bool:
 	When v16 imported a sidebar from an app, it set `standard` and `app` on the row. A row with
 	neither was made on the site, unless v16 generated it from an app's workspace.
 	"""
-	return not row.standard and not row.app and not generated_from_app_workspace(row)
+	if row.standard or row.app or generated_from_app_workspace(row):
+		return False
+	# @dokos: a generated row whose workspace is gone is the app's too, see below
+	return not opens_on_removed_workspace(row)
+
+
+def opens_on_removed_workspace(row) -> bool:
+	"""Whether v16 generated this row from a workspace the site no longer has.
+
+	@dokos: most of Dodock's own workspaces (Administration, Settings, Tools, Utilities, Blog, ...)
+	shipped no sidebar, so every Dokos site holds the rows v16 generated from them, and several of
+	those workspaces have since been removed as an app's orphans. `app_workspace` finds nothing
+	for such a row, and taken as the site's own it became a duplicate custom module on the app's
+	dock (1af44cedce). A workspace the site made is never removed that way, so a missing one
+	makes the row the app's.
+	"""
+	first = next(iter(row.rows or ()), None)
+	if not first or first.get("link_type") != "Workspace" or first.get("link_to") != row.name:
+		return False
+	return frappe.db.get_value("Workspace", row.name, "standard") is None
 
 
 def generated_from_app_workspace(row) -> bool:

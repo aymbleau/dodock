@@ -131,8 +131,9 @@
    "read_only": 1
   }
  ],
+ "is_virtual": 1,
  "links": [],
- "modified": "2026-02-22 21:38:16.455337",
+ "modified": "2026-10-06 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "Access Log",

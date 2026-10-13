@@ -69,7 +69,6 @@ def is_item_allowed(name, item_type, ctx):
 				and frappe.has_permission(name)
 			)
 		except frappe.DoesNotExistError:
-			# @dokos: a sidebar row naming a deleted DocType must not fail the session boot
 			frappe.clear_last_message()
 			return False
 	if item_type == "page":

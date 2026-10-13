@@ -1075,6 +1075,8 @@ List row activity (comment-count icon/highlight)
   recipients/cc/bcc/sender from the per-document draft cache before dialog.set_values, so    + inline // @dokos in
   a Reply opened after a Reply All keeps its own addressing (origin 2571b117948). The        public/js/frappe/views/communication.js
   composer redesign port #42170 rewrote the method without the unmarked loop (Mode B).
+  #44357 added two lines right below it and its conflict resolution deleted the tagged
+  loop again (Mode A, +2/-0 upstream arriving as +2/-7); restored.
 - Email Template link search (get_email_templates) applies User Permissions yet stays      -> HERE (TestDokosEmailTemplatePermissions)
   readable to every plain desk user; get_email_template checks read (origin 0130b957b93).
   Its tests lived in the upstream email_template/test_email_template.py, which #42170

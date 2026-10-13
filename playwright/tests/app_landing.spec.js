@@ -31,7 +31,9 @@ function framework_landing(page) {
 async function framework_tile_href(page) {
 	await page.evaluate(() => frappe.set_route("desktop"));
 	// @dokos: the framework's tile is titled "Administration" on the apps screen, not "Framework".
-	const tile = page.locator(".desktop-icon", { hasText: "Administration" }).locator(".icon-title");
+	const tile = page
+		.locator(".desktop-icon", { hasText: "Administration" })
+		.locator(".icon-title");
 	await expect(tile).toBeVisible();
 	return tile.getAttribute("href");
 }
@@ -127,5 +129,27 @@ test.describe("Where an app's icon leads", () => {
 		});
 
 		expect(route).toBe("/crm");
+	});
+});
+
+test.describe("The header's Apps menu on a touch screen", () => {
+	test.use({ hasTouch: true, isMobile: true, viewport: { width: 1180, height: 820 } });
+
+	test("opens an app outside the desk on its own route", async ({ page, desk }) => {
+		await open_desk(page, desk);
+		await page.evaluate(() =>
+			frappe.boot.app_data.push({
+				app_name: "outside-app",
+				app_title: "Outside App",
+				app_route: "/me",
+				on_apps_screen: 1,
+			})
+		);
+
+		await page.locator(".sidebar-header").click();
+		await page.getByRole("menuitem", { name: "Apps", exact: true }).click();
+		await page.getByRole("menuitem", { name: "Outside App", exact: true }).click();
+
+		await expect(page).toHaveURL((url) => url.pathname === "/me");
 	});
 });

@@ -340,6 +340,18 @@ async function skillExists({ scope, name, path }) {
 	}
 }
 
+// the list may be cut off, or older than a skill made since, so the daemon is asked too
+async function skillExists({ scope, name, path }) {
+	if (rows.value.some((row) => row.scope === scope && row.name === name)) return true;
+	try {
+		await flow.client.readSkill(path, projectCwd.value);
+		return true;
+	} catch (error) {
+		if (error.status === 404) return false;
+		throw error;
+	}
+}
+
 function back() {
 	if (!dirty.value) {
 		editing.value = null;

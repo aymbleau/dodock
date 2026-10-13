@@ -44,6 +44,11 @@ DOMPurify.addHook("uponSanitizeAttribute", (node, data) => {
 	if (data.attrName === "class") data.keepAttr = data.attrValue === "flow-md-table";
 });
 
+// only the renderer's own class: the model's could pull in the app's styles (a fixed overlay)
+DOMPurify.addHook("uponSanitizeAttribute", (node, data) => {
+	if (data.attrName === "class") data.keepAttr = data.attrValue === "flow-md-table";
+});
+
 DOMPurify.addHook("afterSanitizeAttributes", (node) => {
 	// an image loads as soon as it renders, sending whatever its URL carries: it becomes a link
 	const src = node.tagName === "IMG" ? node.getAttribute("src") : null;

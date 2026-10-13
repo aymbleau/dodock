@@ -615,6 +615,12 @@ function deriveFileChanges(entries, turnByEntry) {
 	return filesByTurn;
 }
 
+function saysSomething(entry) {
+	return (entry.content ?? []).some(
+		(block) => (block.type === "text" && block.text?.trim()) || block.type === "tool_call"
+	);
+}
+
 // Files touched by a turn's settled edit/write calls, keyed by turn, aggregated
 // per path in first-touch order. Denied/failed calls don't count; a write
 // reports its full line count as additions.

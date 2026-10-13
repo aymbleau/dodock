@@ -171,4 +171,13 @@ function onAskKey(e) {
 	e.preventDefault();
 	sendAsk();
 }
+
+// an IME's Enter and Escape pick or drop a candidate (Safari marks its closing key by keyCode 229)
+function onAskKey(e) {
+	if (e.isComposing || e.keyCode === 229) return;
+	if (e.key === "Escape") return cancelAsk();
+	if (e.key !== "Enter" || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
+	e.preventDefault();
+	sendAsk();
+}
 </script>

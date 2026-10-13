@@ -31,6 +31,16 @@ function attachmentNames(content) {
 	return blocks.filter((block) => block.type === "attachment").map((block) => block.name);
 }
 
+// the same files in any order: a host's echo can list inlined files after the rest
+function sameFiles(left, right) {
+	return sameArray([...left].sort(), [...right].sort());
+}
+
+function attachmentNames(content) {
+	const blocks = Array.isArray(content) ? content : [];
+	return blocks.filter((block) => block.type === "attachment").map((block) => block.name);
+}
+
 // A run that ended on its own hands the queue its next turn; a pause, a stop, a failure
 // or a denied tool call leaves the queue waiting for the user.
 function ranItsCourse(reason) {

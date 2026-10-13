@@ -608,6 +608,45 @@ class TestDokosListColumnWidthSpecFocusWait(FrappeTestCase):
 		)
 
 
+class TestDokosGridPaginationSpecFixture(FrappeTestCase):
+	"""@dokos: the grid pagination spec runs on the fork's fixture doctype, not on Contact.
+
+	Dodock hides Contact's standard ``phone_nos`` grid (``hideStandardTable()`` in
+	contact.js), so ``playwright/tests/grid_pagination.spec.js`` drives the
+	``child_table_1`` grid of "Doctype With Child Table" instead. The #43513 port (!11760)
+	added upstream's "deletes selected rows from every page" test verbatim: it read
+	``cur_frm.doc.phone_nos``, which is undefined on that form, so the test could only
+	throw. The same port resurrected ``cypress/integration/grid_pagination.js`` from an
+	intermediate upstream commit, although the fork removed Cypress with #43757 (!11456).
+	"""
+
+	def test_spec_reads_the_fixture_grid(self):
+		path = Path(frappe.get_app_path("frappe")).parent / "playwright/tests/grid_pagination.spec.js"
+		code = "\n".join(
+			line
+			for line in path.read_text(encoding="utf-8").splitlines()
+			if not line.strip().startswith("//")
+		)
+		self.assertIn('data-fieldname="child_table_1"', code)
+		for upstream_only in ("phone_nos", "/desk/contact/"):
+			self.assertNotIn(
+				upstream_only,
+				code,
+				f"@dokos: grid_pagination.spec.js uses upstream's Contact form again ({upstream_only}); "
+				"Dodock hides that grid, the spec runs on the child_table_1 fixture.",
+			)
+
+	def test_no_cypress_spec_resurrected(self):
+		root = Path(frappe.get_app_path("frappe")).parent / "cypress"
+		specs = sorted(str(p.relative_to(root.parent)) for p in root.rglob("*.js")) if root.exists() else []
+		self.assertEqual(
+			specs,
+			[],
+			"@dokos: Cypress was removed from the fork (#43757); a port brought Cypress specs "
+			"back. Port the test to playwright/tests/ instead.",
+		)
+
+
 class TestDokosViewSwitcherPlanningView(FrappeTestCase):
 	"""@dokos: the Planning view row is gated on ``meta.get_views_of_doctype``.
 

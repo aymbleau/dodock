@@ -1,6 +1,6 @@
 <template>
 	<!-- the child's thread, drawn by the same list as the session's -->
-	<MessageList v-if="thread" :conversation="thread" />
+	<MessageList v-if="thread" :key="id" :conversation="thread" />
 	<LoadingState
 		v-else-if="flow.state.loading"
 		class="flex-1 justify-center text-xs text-ink-gray-4"

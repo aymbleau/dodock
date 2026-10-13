@@ -1,10 +1,17 @@
-"""Helpers shared by the patches that turn a v16 site's `Workspace Sidebar` rows into v17 sidebars,
-one patch per kind of row:
+"""Helpers for the patches that turn v16 sidebars into v17 ones.
 
-	convert_sidebars                 app rows the app no longer ships a sidebar for
-	convert_custom_sidebars          a site's own sidebars, into a custom module each
-	move_custom_sidebar_workspaces   the workspace such a sidebar opened on, into that module
-	convert_personal_sidebars        a user's personal copy, into their `Custom Sidebar`
+v16 kept every sidebar as a `Workspace Sidebar` row. These rows are now read only during the
+upgrade, by five patches that each handle one kind of row:
+
+	convert_sidebars                 an app's sidebar that the app no longer ships
+	convert_custom_sidebars          a sidebar the site made, which becomes a custom module
+	move_custom_sidebar_workspaces   that sidebar's workspace, which moves into the new module
+	convert_personal_sidebars        a user's personal copy, which becomes their `Custom Sidebar`
+	remove_modules_made_from_generated_sidebars
+	                                 the custom modules an earlier run made from rows v16 had
+	                                 generated from app workspaces
+
+This file is not a patch, so it is not listed in `patches.txt`.
 """
 
 import hashlib
@@ -36,7 +43,10 @@ def archive_exists() -> bool:
 
 
 def site_rows() -> list[frappe._dict]:
-	"""The site-level v16 rows with their items, skipping "My Workspaces"."""
+	"""The archive's site-level rows, with their items, minus the private containers.
+
+	`module` is what the row said, or else the module most of its links point at.
+	"""
 	rows = frappe.get_all(
 		ARCHIVE_DOCTYPE,
 		filters={"for_user": ["is", "not set"]},
@@ -52,7 +62,10 @@ def site_rows() -> list[frappe._dict]:
 		row.rows = archive_items(row.name)
 		# the archive has no `sequence_id`; the `creation` order stands in for it
 		row.sequence_id = 0
-		row.module = row.module or majority_module_of(row.rows)
+		# a row v16 generated from a workspace carries no module of its own: it belongs where the
+		# workspace does, not where most of its links point
+		workspace = app_workspace_of(row)
+		row.module = (workspace and workspace.module) or row.module or majority_module_of(row.rows)
 		if row.rows:
 			converted.append(row)
 
@@ -60,31 +73,74 @@ def site_rows() -> list[frappe._dict]:
 
 
 def is_custom(row) -> bool:
-	"""Whether the site made this sidebar: v16 set `standard` and `app` on an app's rows."""
-	# @dokos: also skip v16's copies of app workspaces, which carry neither flag
-	return not row.standard and not row.app and not mirrors_app_workspace(row)
+	"""Whether the site made this sidebar itself.
 
-
-def mirrors_app_workspace(row) -> bool:
-	"""Whether v16 wrote this row as a copy of an app's workspace, not the site.
-
-	@dokos: v16's `create_workspace_sidebar_for_workspaces` copied every public workspace that
-	shipped no sidebar into a row with neither `standard` nor `app`. A row it wrote opens on
-	its own workspace. Most of Dodock's own workspaces (Administration, Settings, Tools,
-	Utilities, Blog, ...) shipped no sidebar, so every Dokos site holds such rows, and taken
-	as the site's own each became a duplicate custom module on the app's dock. A workspace
-	that is standard, or that was removed as an app's orphan, makes the row the app's.
+	When v16 imported a sidebar from an app, it set `standard` and `app` on the row. A row with
+	neither was made on the site, unless v16 generated it from an app's workspace.
 	"""
-	home = row.rows[0] if row.get("rows") else None
-	if not home or home.link_type != "Workspace" or home.link_to != row.name:
+	if row.standard or row.app or generated_from_app_workspace(row):
 		return False
+	# @dokos: a generated row whose workspace is gone is the app's too, see below
+	return not opens_on_removed_workspace(row)
 
-	standard = frappe.db.get_value("Workspace", row.name, "standard")
-	return standard is None or bool(standard)
+
+def opens_on_removed_workspace(row) -> bool:
+	"""Whether v16 generated this row from a workspace the site no longer has.
+
+	@dokos: most of Dodock's own workspaces (Administration, Settings, Tools, Utilities, Blog, ...)
+	shipped no sidebar, so every Dokos site holds the rows v16 generated from them, and several of
+	those workspaces have since been removed as an app's orphans. `app_workspace` finds nothing
+	for such a row, and taken as the site's own it became a duplicate custom module on the app's
+	dock (1af44cedce). A workspace the site made is never removed that way, so a missing one
+	makes the row the app's.
+	"""
+	first = next(iter(row.rows or ()), None)
+	if not first or first.get("link_type") != "Workspace" or first.get("link_to") != row.name:
+		return False
+	return frappe.db.get_value("Workspace", row.name, "standard") is None
+
+
+def generated_from_app_workspace(row) -> bool:
+	"""Whether v16 built this row from an app's workspace rather than a person writing it.
+
+	v16 made a `Workspace Sidebar` for every public workspace that had none, on install and in
+	`auto_generate_desktop_icon_and_sidebar`: titled after the workspace, opening with a `Home` link
+	to it, with neither `standard` nor `app` set. One built from an app's workspace is that app's
+	content under another name, so it belongs in the app's module like any other app row, not in a
+	custom module of its own.
+	"""
+	return app_workspace_of(row) is not None
+
+
+def app_workspace_of(row) -> frappe._dict | None:
+	"""The app's workspace v16 generated `row` from, with its module, or None.
+
+	The row is named after the workspace, and its first item is the link to it. Only the first:
+	a person's own sidebar may well link to a workspace somewhere down the list, and treating it as
+	the app's would drop what they wrote.
+	"""
+	first = next(iter(row.rows or ()), None)
+	if not first or first.get("link_type") != "Workspace" or first.get("link_to") != row.name:
+		return None
+	return app_workspace(row.name)
+
+
+def app_workspace(title: str) -> frappe._dict | None:
+	"""The app's workspace named `title`, with its module, or None when the site made it or
+	there is none. By name, so the lookup is cached across the patches that each ask this of
+	every row."""
+	workspace = frappe.db.get_value(
+		"Workspace", title, ["name", "module", "standard"], as_dict=True, cache=True
+	)
+	return workspace if workspace and workspace.standard else None
 
 
 def converted_module_of(title: str) -> str | None:
-	"""The module the v16 sidebar `title` was converted into on its own."""
+	"""The module the v16 sidebar `title` was converted into on its own, as `merged_from` records.
+
+	Compared as JSON rather than as text, so a `merged_from` written with other spacing still
+	matches.
+	"""
 	return next(iter(modules_converted_from(title)), None)
 
 
@@ -100,7 +156,11 @@ def modules_converted_from(title: str) -> list[str]:
 
 
 def custom_module_of(title: str) -> str | None:
-	"""The custom module a site's own v16 sidebar `title` became, if any."""
+	"""The custom module a site's own v16 sidebar `title` became, if it has become one.
+
+	Only a custom module counts: a sidebar converted alone into an app's module is a base, not a
+	custom sidebar's home.
+	"""
 	return next(
 		(
 			module
@@ -120,8 +180,19 @@ def parse_json_list(value: str | None) -> list:
 
 
 def module_holding(title: str) -> str | None:
-	"""The module the v16 sidebar `title` lives in now, following an app that moved it."""
-	return converted_module_of(title) or frappe.db.get_value("Sidebar", title, "module")
+	"""The module the v16 sidebar `title` lives in now.
+
+	That is the module it was converted into, or else the module of the app's sidebar with the
+	same title. The second covers an app that moved a sidebar: if `Books` was under `Library` in
+	v16 and the app now ships it under `Catalog`, this returns `Catalog`. A row v16 generated
+	from an app's workspace may have become neither, when the app ships its sidebar under another
+	title; it lives where the workspace does.
+	"""
+	return (
+		converted_module_of(title)
+		or frappe.db.get_value("Sidebar", title, "module")
+		or ((workspace := app_workspace(title)) and workspace.module)
+	)
 
 
 def is_private_container(sidebar) -> bool:
@@ -129,7 +200,8 @@ def is_private_container(sidebar) -> bool:
 
 
 def is_module(module: str | None) -> bool:
-	"""Whether the site still has this module."""
+	"""Return whether the site still has this module. A sidebar outlives the app that authored
+	it."""
 	return bool(module) and bool(frappe.db.exists("Module Def", module))
 
 
@@ -149,7 +221,9 @@ def archive_items(sidebar: str, spacer_scope: str | None = None) -> list[frappe.
 		# v16's report-group button; its doctype is gone and nothing draws the row now
 		if row.type == "Sidebar Item Group":
 			continue
-		# a spacer is keyed by its label, so each needs one no other sidebar's spacer shares
+		# an unlinked row is keyed by type and label, and a module's sidebars are merged, so an
+		# unnamed spacer needs a label no other sidebar's spacer can share. The sidebar is hashed
+		# because its title alone can fill the label's 140 characters.
 		if row.type == "Spacer" and not row.label:
 			spacers += 1
 			row.label = f"Spacer {spacers} {scope}"
@@ -175,7 +249,13 @@ def write_base(module: str, plan, as_of) -> None:
 	"""Write the merged list as the module's base sidebar."""
 	doc = frappe.new_doc("Sidebar")
 	doc.module = module
-	# a title is a URL segment now, so one like `Buying / Selling` is repaired rather than refused
+	# the site's own name for the module: one sidebar keeps its workspace's title, a merge of
+	# several takes the module name.
+	#
+	# A v16 title was free text, and a title is a segment of the desk URL now, so one that cannot
+	# be -- `Buying / Selling`, or one slugging like another shell -- is repaired rather than
+	# inserted as it stands. `insert` would refuse it, and one label must not abort a migrate
+	# any more than one dead link may (see below).
 	doc.title = routable_title(plan["title"], module)
 	doc.header_icon = plan["header_icon"]
 	doc.standard = 0
@@ -184,26 +264,40 @@ def write_base(module: str, plan, as_of) -> None:
 	for item in plan["items"]:
 		doc.append("items", {field: item.get(field) for field in SIDEBAR_ITEM_FIELDS})
 
-	# a v16 row can point at something since deleted, and one dead link must not stop the migrate
+	# `ignore_links`, because these rows are the site's, not ours. A v16 site has been
+	# accumulating them for two release lines, and some of them point at things that are gone:
+	# erpnext's shipped v16 sidebars still name `Repost Accounting Ledger Settings`, a doctype it
+	# deleted in April, and an uninstalled app leaves the same kind of row behind. Validating them
+	# would let one dead link abort the whole migrate, and the item is worth more carried than
+	# dropped -- it is a broken link on a sidebar, which the user can see and remove, rather than a
+	# customer stuck partway through `bench update`.
 	doc.insert(ignore_permissions=True, ignore_links=True)
 
-	# dated as v16 last wrote it, or `import_file` would skip the app's own sidebar as older
+	# Stamped with what it was converted from, not with today: `import_file` skips a file older
+	# than the row it overwrites, so a row stamped `now` would keep the app's own sidebar out.
 	frappe.db.set_value("Sidebar", doc.name, "modified", as_of, update_modified=False)
 
 
 def write_user_layer(module: str, user: str, rows: list[dict]) -> None:
-	"""Store one user's arrangement of `module`'s sidebar, without renaming it."""
+	"""Store one person's arrangement of `module`'s sidebar, over whatever its base is.
+
+	No title or icon: a fork only carries v16's names, and that shouldn't rename the module.
+	"""
 	doc = frappe.new_doc("Custom Sidebar")
 	doc.module = module
 	doc.user = user
 	for row in rows:
 		doc.append("sidebar_items", row)
-	# the same dead links as `write_base`
+	# Same reason as `write_base`: a fork is the site's data too, and holds the same dead links.
 	doc.insert(ignore_permissions=True, ignore_links=True)
 
 
 def layer_rows(items: list[dict], below: list, dropped: set[str] | None = None) -> list[dict]:
-	"""`items` as a layer over `below`: kept items by reference, new ones whole, dropped ones hidden."""
+	"""The merged list, expressed as a delta on what sits below it.
+
+	An item already below is stored as a reference, so its label and link stay live; a new one is
+	stored whole; a dropped one is stored hidden.
+	"""
 	below_keys = {item_key(row) for row in below}
 	kept = {item_key(item) for item in items}
 

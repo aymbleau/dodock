@@ -862,7 +862,9 @@ v16 sidebar upgrade (patches.v16_0.sidebar_archive)
   nor `app`. Most of Dodock's own workspaces (Administration, Settings, Tools, Utilities,
   Blog, ...) shipped no v16 sidebar, so every Dokos site holds 5-15 of them. The port of
   #43871 (MR !11512) took each one as the site's own: a duplicate custom module, added to
-  the app's dock on every site.
+  the app's dock on every site. The port of #44299 (MR !11775) kept only the copies whose
+  workspace is still there and standard; one whose workspace was removed as an app's orphan
+  is the app's too (sidebar_archive.opens_on_removed_workspace).
 - convert_custom_sidebars asks the apps-screen hook, and frappe's `# @dokos` tile           -> frappe/tests/test_v16_upgrade.py
   (frappe.utils.desk.check_app_permission) is open to every desk user, so a sidebar under    (TestCustomSidebars)
   it is not blocked. The upstream test assumed upstream's System Manager gate.

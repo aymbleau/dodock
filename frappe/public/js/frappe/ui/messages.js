@@ -180,7 +180,9 @@ frappe.msgprint = function (msg, title, is_minimizable, re_route) {
 		return;
 	}
 
-	if (frappe.msg_dialog && data.re_route) {
+	// @dokos: a failed secondary call (e.g. an unknown link value) must not discard
+	// the unsaved document the user is editing.
+	if (frappe.msg_dialog && data.re_route && !frappe.is_editing_unsaved_form()) {
 		frappe.msg_dialog.custom_onhide = function () {
 			frappe.route_flags.replace_route = true;
 			let prev_route = frappe.get_prev_route();
@@ -320,6 +322,14 @@ frappe.msgprint = function (msg, title, is_minimizable, re_route) {
 };
 
 window.msgprint = frappe.msgprint;
+
+frappe.is_editing_unsaved_form = function () {
+	const frm = window.cur_frm;
+	if (!frm?.doc || !(frm.is_new() || frm.is_dirty())) return false;
+
+	const [view, doctype, docname] = frappe.get_route() || [];
+	return view === "Form" && doctype === frm.doctype && docname === frm.docname;
+};
 
 frappe.hide_msgprint = function (instant) {
 	// clear msgprint

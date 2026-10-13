@@ -78,8 +78,11 @@ test.describe("Grid Pagination", () => {
 		await expect
 			.poll(() =>
 				page.evaluate(
+					// @dokos: child_table_1, not upstream's phone_nos — this spec runs on
+					// the fork's fixture doctype, not on Contact (see the note above)
 					(deleted) =>
-						cur_frm.doc.phone_nos.filter((row) => deleted.includes(row.name)).length,
+						cur_frm.doc.child_table_1.filter((row) => deleted.includes(row.name))
+							.length,
 					[first_row, last_row]
 				)
 			)

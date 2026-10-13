@@ -1549,6 +1549,12 @@ List view switcher (view dropdown + saved layouts) — JS, guarded via source-re
   focus before typing, and checks the input value (lost keystrokes turned "180" into           WidthSpecFocusWait)
   "150180"). The #43828 port (!11460) took upstream's whole file and dropped both
   (Mode A, on a test file). Restored and tagged.
+- playwright/tests/grid_pagination.spec.js runs on the fork's fixture doctype (grid         -> HERE (TestDokosGridPagination
+  child_table_1), because Dodock hides Contact's standard phone_nos grid. The #43513 port      SpecFixture)
+  (!11760) added upstream's "deletes selected rows from every page" test verbatim, reading     + inline // @dokos in
+  cur_frm.doc.phone_nos — undefined on that form (Mode B, on a test file) — and resurrected    the spec
+  cypress/integration/grid_pagination.js from an intermediate upstream commit, although
+  Cypress left the fork with #43757. Field adapted and tagged, Cypress spec deleted.
 - Not guarded: the dodock SCSS rules keying off `.view-actions` (list.scss dropdown-menu
   icon alignment, page.scss flex) are now dead — #41261 removed the `.view-actions` wrapper
   that base_list.js used to insert and appends the switcher straight into `.custom-actions`
@@ -1849,6 +1855,7 @@ Cypress test tooling
 
 File manifest — which sub-module guards each domain (all under frappe/tests/dokos_specificities/):
   desk_ui.py           -> TestDokosAboutDialogBranding,
+                          TestDokosGridPaginationSpecFixture,
                           TestDokosSetupWizardSlideApi, TestDokosSlidesEngine,
                           TestDokosSetupWizardTranslateButtons,
                           TestDokosSetupWizardTimezone, TestDokosGridRowSpecificities,

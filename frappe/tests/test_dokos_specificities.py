@@ -1581,6 +1581,7 @@ class TestDokosUiPackageJson(FrappeTestCase):
 		"./FileUpload",
 		"./InviteUser",
 		"./experimental/List",
+		"./AutomationCanvas",
 		"./ListView",
 		"./SortBy",
 		"./Filter",

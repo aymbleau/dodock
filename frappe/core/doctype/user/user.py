@@ -1220,7 +1220,10 @@ def _get_user_for_update_password(key, old_password):
 	if key:
 		hashed_key = sha256_hash(key)
 		user = frappe.db.get_value(
-			"User", {"reset_password_key": hashed_key}, ["name", "last_reset_password_key_generated_on"]
+			"User",
+			{"reset_password_key": hashed_key},
+			["name", "last_reset_password_key_generated_on"],
+			for_update=True,
 		)
 		result.user, last_reset_password_key_generated_on = user or (None, None)
 		if result.user:
@@ -1232,6 +1235,8 @@ def _get_user_for_update_password(key, old_password):
 				and now_datetime()
 				> last_reset_password_key_generated_on + timedelta(seconds=reset_password_link_expiry)
 			):
+				# @dokos: the fork's wording (the msgid fr.po carries) and a structured 410 payload.
+				# www/update-password.html reads message.indicator / message.primary_action.
 				result.message = _("The reset password link has expired")
 				result.indicator = "red"
 				result.primary_action = {
@@ -1239,6 +1244,9 @@ def _get_user_for_update_password(key, old_password):
 					"client_action": "window.open",
 					"args": "/login#forgot",
 				}
+			else:
+				# consume the key while the row is locked; clearing sessions later commits and releases it
+				frappe.db.set_value("User", result.user, "reset_password_key", "", update_modified=False)
 		else:
 			result.message = _("The reset password link has either been used before or is invalid")
 

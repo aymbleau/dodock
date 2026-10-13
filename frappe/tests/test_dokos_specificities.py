@@ -1580,6 +1580,7 @@ class TestDokosUiPackageJson(FrappeTestCase):
 		"./ActivityTimeline",
 		"./FileUpload",
 		"./InviteUser",
+		"./experimental/List",
 		"./ListView",
 		"./SortBy",
 		"./Filter",

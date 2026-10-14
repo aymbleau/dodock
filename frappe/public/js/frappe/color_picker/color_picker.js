@@ -16,15 +16,6 @@ class Picker {
 		this.mark_active_swatch();
 	}
 
-	// @dokos: the Color control rebuilds its swatches (recent and custom colors)
-	set_swatches(swatches) {
-		this.swatches = swatches;
-		if (this.swatches_wrapper) {
-			this.swatches_wrapper.innerHTML = "";
-			this.setup_swatches();
-		}
-	}
-
 	setup_picker() {
 		let color_picker_template = document.createElement("template");
 		color_picker_template.innerHTML = `
@@ -36,7 +27,7 @@ class Picker {
 				<div class="hue-map">
 					<div class="hue-selector"></div>
 				</div>
-				<div class="swatch-section"></div>
+				<div class="swatches"></div>
 			</div>
 		`.trim();
 		this.color_picker_wrapper =
@@ -59,20 +50,15 @@ class Picker {
 	}
 
 	setup_swatches() {
-		this.swatches_wrapper.innerHTML = "";
+		let swatch_template = document.createElement("template");
+		swatch_template.innerHTML = '<div class="swatch" tabindex=0 role="button"></div>';
 		this.swatch_elements = [];
-		// @dokos: swatches come in titled collections, split by "divider:<title>" entries
-		let current_collection = this.make_collection(__("SWATCHES"));
-
 		this.swatches.forEach((color) => {
-			if (typeof color === "string" && color.startsWith("divider")) {
-				const text = color.split(":").slice(1).join(":") || "";
-				current_collection = this.make_collection(text);
-				return;
-			}
-
-			const swatch = this.make_swatch(color);
-			current_collection.appendChild(swatch);
+			let swatch = swatch_template.content.firstElementChild.cloneNode(true);
+			swatch.dataset.color = color.toLowerCase();
+			swatch.setAttribute("aria-label", color);
+			swatch.title = color;
+			this.swatches_wrapper.appendChild(swatch);
 			this.swatch_elements.push(swatch);
 			const set_values = () => {
 				this.set_color(color);
@@ -91,31 +77,6 @@ class Picker {
 			};
 		});
 		this.mark_active_swatch();
-	}
-
-	make_swatch(color) {
-		const swatch = document.createElement("div");
-		swatch.classList.add("swatch");
-		swatch.tabIndex = 0;
-		swatch.setAttribute("role", "button");
-		swatch.setAttribute("aria-label", color);
-		swatch.title = color;
-		swatch.dataset.color = color.toLowerCase();
-		swatch.style.backgroundColor = color;
-		return swatch;
-	}
-
-	make_collection(title) {
-		const collection = document.createElement("div");
-		collection.classList.add("swatches");
-		if (title) {
-			const title_element = document.createElement("div");
-			title_element.classList.add("section-title");
-			title_element.innerText = title;
-			this.swatches_wrapper.appendChild(title_element);
-		}
-		this.swatches_wrapper.appendChild(collection);
-		return collection;
 	}
 
 	mark_active_swatch() {

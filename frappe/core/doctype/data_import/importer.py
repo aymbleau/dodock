@@ -171,7 +171,9 @@ class Importer:
 
 		# parse docs from rows
 		payloads = self.import_file.get_payloads_for_import()
-		if self.data_import.name:
+		self.data_import.payload_count = len(payloads)
+		# Subclasses such as Bank Statement Import pass a doc without this column.
+		if self.data_import.name and self.data_import.meta.has_field("payload_count"):
 			self.data_import.db_set("payload_count", len(payloads))
 
 		# dont import if there are non-ignorable warnings
@@ -2256,12 +2258,25 @@ def build_fields_dict_for_column_matching(parent_doctype):
 
 
 def get_df_for_column_header(doctype, header):
-	return _get_fields_dict(doctype, frappe.session.user).get(header)
+	from frappe.core.doctype.data_import.import_provider import get_import_provider
+
+	if get_import_provider(doctype):
+		# A provider's fields can depend on the user (e.g. their permissions) and on other
+		# DocTypes, so they can't be shared or cleared with this DocType's cache.
+		return _get_provider_fields_dict(doctype, frappe.session.user).get(header)
+
+	def build_fields_dict_for_doctype():
+		return build_fields_dict_for_column_matching(doctype)
 
 
 @request_cache
 def _get_fields_dict(doctype, user):
 	# A provider's fields can depend on the user (e.g. their permissions)
+	return build_fields_dict_for_column_matching(doctype)
+
+
+@request_cache
+def _get_provider_fields_dict(doctype, user):
 	return build_fields_dict_for_column_matching(doctype)
 
 

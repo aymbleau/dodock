@@ -5,6 +5,8 @@ HTTP using a site-scoped token both written into site_config on site creation.""
 import re
 from urllib.parse import parse_qs, quote, urlsplit
 
+import requests
+
 import frappe
 from frappe import _
 from frappe.utils import cint

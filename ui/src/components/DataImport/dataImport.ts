@@ -1,123 +1,18 @@
-import { t } from "./translate";
-import type {
-  DataImportDoc,
-  DataImportPreview,
-  DataImportStatus,
-  DataImportWarning,
-  DocField,
-  DocType,
-} from "./types";
+import { call, toast } from "frappe-ui";
+import type { DataImportStatus } from "./types";
 
-export const METHODS = "frappe.core.doctype.data_import.data_import";
+export const getBadgeColor = (status: DataImportStatus) => {
+  const colorMap = {
+    Pending: "amber",
+    Success: "green",
+    "Partial Success": "amber",
+    Error: "red",
+    "Timed Out": "amber",
+  } as const;
+  return colorMap[status as DataImportStatus] || "gray";
+};
 
-/** Desk's is_import_complete: the records are in, so the import can't be edited. */
-export const isImportComplete = (status: DataImportStatus) =>
-  status === "Success" || status === "Partial Success";
-
-const RETRYABLE_STATUSES: DataImportStatus[] = [
-  "Error",
-  "Partial Success",
-  "Timed Out",
-];
-
-export const canRetryImport = (status: DataImportStatus) =>
-  RETRYABLE_STATUSES.includes(status);
-
-export const isImportFinished = (status: DataImportStatus) =>
-  status === "Success" || canRetryImport(status);
-
-/** The warnings saved by a blocked import and the latest preview's, without repeats. */
-export function importWarnings(
-  doc: DataImportDoc,
-  preview: DataImportPreview | null | undefined
-): DataImportWarning[] {
-  const saved = parseJson<DataImportWarning[]>(doc.template_warnings, []);
-  return dedupeWarnings(saved.concat(preview?.warnings ?? []));
-}
-
-/** Rows the file check warned about, saved or from the latest preview, in order. */
-export function errorRowNumbers(
-  doc: DataImportDoc,
-  preview: DataImportPreview | null | undefined
-): number[] {
-  const rows = new Set<number>();
-  for (const warning of importWarnings(doc, preview)) {
-    if (warning.row) rows.add(Number(warning.row));
-  }
-  return [...rows].sort((a, b) => a - b);
-}
-
-/** A row's cells, from the first rows shown or from the warned rows past them. */
-export function previewRowCells(
-  preview: DataImportPreview | null | undefined,
-  row: number
-): unknown[] | undefined {
-  const { data = [], warning_rows = [] } = preview ?? {};
-  return [...data, ...warning_rows].find((cells) => Number(cells[0]) === row);
-}
-
-/** Adds the rows to `skipped_rows`, keeping their cells for the skipped rows export. */
-export function skipRows(
-  doc: DataImportDoc,
-  preview: DataImportPreview | null | undefined,
-  rows: number[]
-) {
-  const skipped = new Set(
-    doc.skipped_rows.map((row) => Number(row.row_number))
-  );
-  for (const row of rows) {
-    if (skipped.has(row)) continue;
-    const cells = previewRowCells(preview, row);
-    doc.skipped_rows.push({
-      row_number: row,
-      row_data: JSON.stringify(cells ? cells.slice(1) : []),
-    });
-  }
-}
-
-/** Like Desk's cint, but keeps `fallback` for anything that isn't a number. */
-export const cint = (value: unknown, fallback = 0) =>
-  Number.isFinite(Number(value)) ? Math.trunc(Number(value)) : fallback;
-
-/** The server stores JSON in text fields, which can be empty or malformed. */
-export function parseJson<T>(value: string | null | undefined, fallback: T): T {
-  if (!value) return fallback;
-  try {
-    return JSON.parse(value) ?? fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-export function escapeHtml(text: string) {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-/** Desk's open_url_post: a hidden form POST, so the browser downloads the file the server sends back. */
-export function postDownload(url: string, params: Record<string, unknown>) {
-  const form = document.createElement("form");
-  form.action = url;
-  form.method = "POST";
-  form.style.display = "none";
-  const values = { ...params };
-  const token = (globalThis as { csrf_token?: string }).csrf_token;
-  if (token && token !== "{{ csrf_token }}") values.csrf_token = token;
-  for (const [name, value] of Object.entries(values)) {
-    const field = document.createElement("textarea");
-    field.name = name;
-    field.value = typeof value === "string" ? value : JSON.stringify(value);
-    form.appendChild(field);
-  }
-  document.body.appendChild(form);
-  form.submit();
-  form.remove();
-}
-
-const NO_VALUE_FIELDTYPES = [
+export const fieldsToIgnore = [
   "Section Break",
   "Column Break",
   "Tab Break",

@@ -21,7 +21,8 @@ from frappe.database.utils import (
 )
 from frappe.model import CORE_DOCTYPES as PERMITTED_CORE_DOCTYPES
 from frappe.model import OPTIONAL_FIELDS, get_permitted_fields, numeric_fieldtypes
-from frappe.model.document import DOCTYPES_FOR_DOCTYPE, Document
+from frappe.model.base_document import DOCTYPES_FOR_DOCTYPE
+from frappe.model.document import Document
 from frappe.query_builder import Criterion, Field, Order, functions
 from frappe.query_builder.custom import Month, MonthName, Quarter, Year
 from frappe.query_builder.utils import render_criterion
@@ -416,7 +417,6 @@ class Engine:
 					has_name_field = True
 
 				if isinstance(field, Star) or is_source_name:
-					# an unbound name is the main table's: with a join, SQL rejects it as ambiguous
 					selects_own_name = selects_own_name or getattr(field, "table", None) in (None, self.table)
 
 		if not has_select_field:

@@ -16,13 +16,7 @@ from frappe.desk.form.assign_to import add as assign_to
 from frappe.model.document import Document
 from frappe.utils import (
 	add_days,
-	add_months,  # @dokos: used by AutoRepeatScheduler
-	add_to_date,  # @dokos
-	add_years,  # @dokos
-	cint,  # @dokos
 	date_diff,
-	get_first_day,  # @dokos
-	get_last_day,  # @dokos
 	getdate,
 	month_diff,
 	now_datetime,
@@ -340,6 +334,53 @@ class AutoRepeat(Document):
 		new_doc.set("from_date", from_date)
 		new_doc.set("to_date", to_date)
 
+	def get_next_schedule_date(self, schedule_date, for_full_schedule=False):
+		"""
+		Return the next schedule date for auto repeat after a recurring document has been created.
+		Add required offset to the schedule_date param and return the next schedule date.
+
+		:param schedule_date: The date when the last recurring document was created.
+		:param for_full_schedule: If True, return the immediate next schedule date, else the full schedule.
+		"""
+		if month_map.get(self.frequency):
+			month_count = month_map.get(self.frequency) + month_diff(schedule_date, self.start_date) - 1
+		else:
+			month_count = 0
+
+		day_count = 0
+		if month_count:
+			day_count = 31 if self.repeat_on_last_day else self.repeat_on_day or None
+			next_date = get_next_date(self.start_date, month_count, day_count)
+		else:
+			days = self.get_days(schedule_date)
+			next_date = add_days(schedule_date, days)
+
+		# next schedule date should be after or on current date
+		if not for_full_schedule:
+			while getdate(next_date) < getdate(today()):
+				if month_count:
+					month_count += month_map.get(self.frequency, 0)
+					next_date = get_next_date(self.start_date, month_count, day_count)
+				else:
+					days = self.get_days(next_date)
+					next_date = add_days(next_date, days)
+
+			if self.end_date and getdate(next_date) > getdate(self.end_date):
+				next_date = schedule_date
+
+		return next_date
+
+		# the reference document is period 0, the document scheduled n steps after `start_date` is period n
+		schedule_date = getdate(self.next_schedule_date)
+		if mcount := month_map.get(self.frequency):
+			n = (month_diff(schedule_date, self.start_date) - 1) // mcount
+		else:
+			n = date_diff(schedule_date, self.start_date) // day_map[self.frequency]
+
+		from_date, to_date = get_auto_repeat_period(anchor, self.frequency, n)
+		new_doc.set("from_date", from_date)
+		new_doc.set("to_date", to_date)
+
 	# def get_next_schedule_date(self, schedule_date, for_full_schedule=False): # @dokos
 	# 	"""
 	# 	Return the next schedule date for auto repeat after a recurring document has been created.
@@ -546,6 +587,23 @@ def get_next_date(dt, mcount, day=None):
 
 def get_auto_repeat_period(anchor, frequency, n):
 	"""Return period n as `[anchor + n * frequency, anchor + (n + 1) * frequency - 1 day]`.
+
+	Always counted from the anchor, so month-end dates do not drift (31 Jan -> 28 Feb -> 31 Mar).
+	"""
+	if mcount := month_map.get(frequency):
+		return get_next_date(anchor, n * mcount), add_days(get_next_date(anchor, (n + 1) * mcount), -1)
+
+	days = day_map[frequency]
+	from_date = add_days(getdate(anchor), n * days)
+	return from_date, add_days(from_date, days - 1)
+
+
+def get_next_weekday(current_schedule_day, weekdays):
+	days = list(week_map.keys())
+	if current_schedule_day > 0:
+		days = days[(current_schedule_day + 1) :] + days[:current_schedule_day]
+	else:
+		days = days[(current_schedule_day + 1) :]
 
 	Always counted from the anchor, so month-end dates do not drift (31 Jan -> 28 Feb -> 31 Mar).
 	"""

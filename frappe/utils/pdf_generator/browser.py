@@ -290,6 +290,17 @@ class Browser:
 			return {}
 		return get_page_rule_margins(print_format.css)
 
+	def _get_print_format_page_margins(self):
+		from frappe.printing.doctype.print_format.classic_converter import uses_beta_renderer
+		from frappe.www.printview import get_page_rule_margins
+
+		if not self.print_format or not frappe.db.exists("Print Format", self.print_format):
+			return {}
+		print_format = frappe.get_cached_doc("Print Format", self.print_format)
+		if not print_format.css or uses_beta_renderer(print_format) or print_format.pdf_generator != "chrome":
+			return {}
+		return get_page_rule_margins(print_format.css)
+
 	def _set_default_page_size(self):
 		options = self.options
 		pdf_page_size = (

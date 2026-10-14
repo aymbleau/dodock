@@ -1321,13 +1321,9 @@ frappe.views.Workspace = class Workspace {
 						// because the rail lists the entries an app's `Dock` record
 						// names, and a new workspace reaches the shell through its module's
 						// sidebar instead.
-						//
-						// A private page shows in the Private shell, which is its home whatever
-						// module it was filed under. The module says where else it appears, and
-						// landing there instead would move you out of the shell you were in.
 						const module = new_page.public
 							? frappe.app.sidebar.module_for_workspace(new_page.name)
-							: frappe.ui.PRIVATE_SHELL;
+							: me.shell_for_private_page(new_page.name);
 						if (module) {
 							frappe.app.sidebar.setup(module);
 						}

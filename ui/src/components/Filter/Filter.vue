@@ -148,7 +148,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from "vue";
 import { Button, Combobox, Popover, Select } from "frappe-ui";
-import { useListFieldMeta } from "../../composables/useListFieldMeta"; // @dokos: explicit portal fields
+import { useDoctypeMeta } from "../../composables/useDoctypeMeta";
 import { getFilterableFields, pickFilterFields } from "./getFilterableFields";
 import { getOperators, conditionFor, carryOver, defaultValueFor } from "./operators";
 import type { Filter, FilterField, FilterOperator, FilterProps, FilterValue } from "./types";
@@ -175,12 +175,7 @@ const meta = useListFieldMeta(props.doctype, props.fieldOptions !== undefined);
 
 // @dokos: prefer host-provided fields; otherwise derive options from Meta.
 const allFields = computed<FilterField[]>(() =>
-	props.fieldOptions !== undefined
-		? pickFilterFields([], props.fieldOptions)
-		: pickFilterFields(
-				getFilterableFields(meta.value?.fields ?? [], props.doctype),
-				props.fields
-		  )
+	pickFilterFields(getFilterableFields(meta.value?.fields ?? [], props.doctype), props.fields)
 );
 
 // Both the empty-state picker and the in-row picker offer every filterable field.

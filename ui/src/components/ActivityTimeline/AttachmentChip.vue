@@ -41,15 +41,6 @@
 				>
 					{{ textContent }}
 				</div>
-				<Editor
-					v-else-if="preview === 'markdown' && textContent"
-					:model-value="textContent"
-					format="markdown"
-					:extensions="markdownExtensions"
-					:editable="false"
-				>
-					<EditorContent class="max-w-none" />
-				</Editor>
 				<img
 					v-else-if="preview === 'image'"
 					:src="url"

@@ -10,6 +10,7 @@ from frappe.contacts.doctype.address.address import (
 	get_address_list,
 	get_list_context,
 )
+from frappe.permissions import add_permission, update_permission_property
 from frappe.tests import IntegrationTestCase
 
 

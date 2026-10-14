@@ -16,6 +16,7 @@ from frappe.core.doctype.data_import.importer import (
 	_parse_number,
 	build_fields_dict_for_column_matching,
 	create_import_log,
+	get_df_for_column_header,
 	get_tree_alias_fieldname,
 	uses_tree_alias_references,
 )
@@ -51,6 +52,14 @@ def _delete_doctype_records(doctype, names):
 	frappe.db.commit()  # nosemgrep
 
 
+def _delete_import_doc(doctype, name):
+	"""Remove an import document and its logs; Importer commits them row by row."""
+	for log in frappe.get_all("Data Import Log", filters={"data_import": name}, pluck="name"):
+		frappe.delete_doc("Data Import Log", log, force=1, ignore_permissions=True)
+	frappe.delete_doc(doctype, name, force=1, ignore_permissions=True)
+	frappe.db.commit()  # nosemgrep
+
+
 def _register_data_import_cleanup(test_case, data_import):
 	test_case.addCleanup(_delete_data_import, data_import.name)
 
@@ -72,6 +81,21 @@ class RecordingImportProvider(ImportProvider):
 		record.description = "created by provider"
 		record.insert()
 		return record, None
+
+
+class MetaFieldsImportProvider(RecordingImportProvider):
+	# the sample file uses the DocType's own fields and child tables
+	def get_import_fields(self):
+		return None
+
+
+class UserScopedImportProvider(RecordingImportProvider):
+	# offers Description only to test@example.com, like a provider hiding tables a user can't read
+	def get_import_fields(self):
+		schema = super().get_import_fields()
+		if frappe.session.user == "test@example.com":
+			schema["fields"].append({"fieldname": "description", "label": "Description", "fieldtype": "Data"})
+		return schema
 
 
 class RejectingImportProvider(RecordingImportProvider):
@@ -767,12 +791,34 @@ class TestImporter(IntegrationTestCase):
 		self.assertEqual(response["status"], "not_running")
 		self.assertEqual(frappe.db.get_value("Data Import", data_import.name, "status"), "Error")
 
+	def test_import_through_doctype_without_payload_count(self):
+		"""Apps pass their own import doctype (e.g. Bank Statement Import) that has no payload_count column."""
+		import_doctype = create_import_doctype_without_payload_count()
+		self.addCleanup(_delete_doctype_records, doctype_name, SAMPLE_IMPORT_DOC_NAMES)
+
+		with self.set_user("test@example.com"):
+			import_doc = frappe.get_doc(
+				{
+					"doctype": import_doctype,
+					"reference_doctype": doctype_name,
+					"import_type": "Insert New Records",
+					"import_file": get_import_file("sample_import_file").file_url,
+				}
+			).insert()
+			self.addCleanup(_delete_import_doc, import_doctype, import_doc.name)
+
+			Importer(doctype_name, data_import=import_doc).import_data()
+
+		self.assertEqual(import_doc.payload_count, 3)
+		self.assertEqual(frappe.db.get_value(import_doctype, import_doc.name, "status"), "Success")
+		self.assertTrue(frappe.db.exists(doctype_name, "Test"))
+
 	def test_import_provider_creates_the_records(self):
 		_delete_doctype_records(doctype_name, SAMPLE_IMPORT_DOC_NAMES)
 		self.addCleanup(_delete_doctype_records, doctype_name, SAMPLE_IMPORT_DOC_NAMES)
 		data_import = self.get_importer(doctype_name, get_import_file("sample_import_file"))
 
-		with self.patch_hooks(_provider_hooks(RecordingImportProvider)):
+		with self.patch_hooks(_provider_hooks(MetaFieldsImportProvider)):
 			data_import.start_import()
 
 		self.assertEqual(data_import.reload().status, "Success")
@@ -811,6 +857,19 @@ class TestImporter(IntegrationTestCase):
 			self.assertEqual(get_import_fields(doctype_name), RecordingImportProvider().get_import_fields())
 			with self.set_user("Guest"):
 				self.assertRaises(frappe.PermissionError, get_import_fields, doctype_name)
+
+	def test_provider_columns_are_matched_for_the_importing_user(self):
+		frappe.local.request_cache.clear()  # a fresh request
+
+		with self.patch_hooks(_provider_hooks(UserScopedImportProvider)):
+			with self.set_user("test@example.com"):
+				self.assertEqual(
+					get_df_for_column_header(doctype_name, "Description").fieldname, "description"
+				)
+			# another user must not get the first user's columns
+			with self.set_user("test1@example.com"):
+				self.assertIsNone(get_df_for_column_header(doctype_name, "Description"))
+				self.assertEqual(get_df_for_column_header(doctype_name, "Title").fieldname, "title")
 
 	def get_importer(self, doctype, import_file, update=False, use_sniffer=False, import_type=None):
 		data_import = frappe.new_doc("Data Import")

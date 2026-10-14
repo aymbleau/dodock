@@ -776,26 +776,8 @@ def get_print_style(
 	return css
 
 
-def get_page_size_mm(overrides: dict | None = None) -> tuple[float, float]:
-	from frappe.utils.print_format_generator import page_size_mm
-
-	page_settings = frappe.get_cached_doc("Print Settings").as_dict() | (overrides or {})
-	width, height = page_size_mm(page_settings)
-	if page_settings.get("pdf_page_size") != "Custom":
-		width, height = sorted((width, height))
-	if page_settings.get("page_orientation") == "Landscape":
-		width, height = height, width
-	return width, height
-
-
 def get_page_margin(print_format: "PrintFormat" | None = None) -> str:
-	from frappe.utils.print_utils import resolve_pdf_generator
-
-	if (
-		not print_format
-		or not print_format.css
-		or (print_format.pdf_generator or resolve_pdf_generator()) not in ("chrome", "PlutoPrint")
-	):
+	if not print_format or not print_format.css or print_format.pdf_generator != "chrome":
 		return " ".join(["15mm"] * 4)
 
 	margins = get_page_rule_margins(print_format.css)
@@ -805,81 +787,35 @@ def get_page_margin(print_format: "PrintFormat" | None = None) -> str:
 PAGE_MARGIN_SIDES = ("margin-top", "margin-right", "margin-bottom", "margin-left")
 
 
-PAGE_LENGTH = r"[+-]?(\d*\.)?\d+(px|mm|cm|in)"
-
-
-def get_page_rule_properties(css: str):
+def get_page_rule_margins(css: str) -> dict[str, str]:
 	import cssutils
 
 	cssutils.log.setLog(frappe.logger("cssutils"))
-	rules = list(cssutils.CSSParser(fetcher=lambda url: (None, "")).parseString(css))
-	while rules:
-		rule = rules.pop(0)
-		if isinstance(rule, cssutils.css.CSSPageRule) and not rule.selectorText:
-			yield from rule.style
-		elif isinstance(rule, cssutils.css.CSSMediaRule) and {"all", "print"} & {
-			medium.strip().lower() for medium in rule.media.mediaText.split(",")
-		}:
-			rules[:0] = list(rule.cssRules)
-
-
-def get_page_rule_margins(css: str) -> dict[str, str]:
 	margins = {}
 	important = set()
-	for prop in get_page_rule_properties(css):
-		if prop.name == "margin" and (values := [v.cssText for v in prop.propertyValue]):
-			top = values[0]
-			right = values[1] if len(values) > 1 else top
-			bottom = values[2] if len(values) > 2 else top
-			left = values[3] if len(values) > 3 else right
-			updates = zip(PAGE_MARGIN_SIDES, (top, right, bottom, left), strict=True)
-		elif prop.name in PAGE_MARGIN_SIDES:
-			updates = [(prop.name, prop.value)]
-		else:
+	for rule in cssutils.parseString(css):
+		if not isinstance(rule, cssutils.css.CSSPageRule) or rule.selectorText:
 			continue
-		for side, value in updates:
-			if not re.fullmatch(f"0|{PAGE_LENGTH}", value.strip()):
+		for prop in rule.style:
+			if prop.name == "margin" and (values := [v.cssText for v in prop.propertyValue]):
+				top = values[0]
+				right = values[1] if len(values) > 1 else top
+				bottom = values[2] if len(values) > 2 else top
+				left = values[3] if len(values) > 3 else right
+				updates = zip(PAGE_MARGIN_SIDES, (top, right, bottom, left), strict=True)
+			elif prop.name in PAGE_MARGIN_SIDES:
+				updates = [(prop.name, prop.value)]
+			else:
 				continue
-			if prop.priority or side not in important:
-				margins[side] = value
-				if prop.priority:
-					important.add(side)
+			for side, value in updates:
+				if not re.fullmatch(r"0|[+-]?(\d*\.)?\d+(px|mm|cm|in)", value.strip()):
+					continue
+				if prop.priority or side not in important:
+					margins[side] = value
+					if prop.priority:
+						important.add(side)
 
 	return margins
-
-
-def get_page_rule_size(css: str) -> dict[str, str]:
-	size = {}
-	important = False
-	for prop in get_page_rule_properties(css):
-		if prop.name != "size" or (important and not prop.priority):
-			continue
-		if (value := parse_page_size(prop.value)) is not None:
-			size = value
-			important = important or bool(prop.priority)
-
-	return size
-
-
-def parse_page_size(value: str) -> dict[str, str] | None:
-	from frappe.utils.pdf_generator.browser import PageSize
-
-	page_sizes = {name.lower(): dimensions for name, dimensions in PageSize.page_sizes.items()}
-	parts = value.lower().split()
-	if parts == ["auto"]:
-		return {}
-	if 0 < len(parts) <= 2 and all(re.fullmatch(PAGE_LENGTH, part) for part in parts):
-		return {"page-width": parts[0], "page-height": parts[-1]}
-	size = {}
-	for part in parts:
-		if part in ("portrait", "landscape") and "orientation" not in size:
-			size["orientation"] = part
-		elif part in page_sizes and "page-width" not in size:
-			width, height = sorted(page_sizes[part])
-			size |= {"page-width": f"{width}mm", "page-height": f"{height}mm"}
-		else:
-			return None
-	return size or None
 
 
 def get_font(

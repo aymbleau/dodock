@@ -30,10 +30,7 @@ function framework_landing(page) {
 
 async function framework_tile_href(page) {
 	await page.evaluate(() => frappe.set_route("desktop"));
-	// @dokos: the framework's tile is titled "Administration" on the apps screen, not "Framework".
-	const tile = page
-		.locator(".desktop-icon", { hasText: "Administration" })
-		.locator(".icon-title");
+	const tile = page.locator(".desktop-icon", { hasText: "Framework" }).locator(".icon-title");
 	await expect(tile).toBeVisible();
 	return tile.getAttribute("href");
 }

@@ -908,6 +908,52 @@ class TestDokosUiPackageJson(FrappeTestCase):
 			return None
 		return cls._PRERELEASE_RANK[match.group(1)], int(match.group(2))
 
+	def test_export_subpaths_stay_inside_exports(self):
+		pkg = json.loads(self._manifest_path().read_text(encoding="utf-8"))
+		stray = sorted(k for k in pkg if k.startswith("."))
+		self.assertEqual(
+			stray,
+			[],
+			f"@dokos: ui/package.json declares export subpaths {stray} at the top level "
+			"instead of inside 'exports' — the manifest was merged with a duplicated "
+			"exports block.",
+		)
+
+	def test_exports_only_holds_subpaths(self):
+		pkg = json.loads(self._manifest_path().read_text(encoding="utf-8"))
+		stray = sorted(k for k in pkg.get("exports", {}) if not k.startswith("."))
+		self.assertEqual(
+			stray,
+			[],
+			f"@dokos: ui/package.json 'exports' contains non-subpath keys {stray} — a "
+			"top-level manifest section was merged into the exports map.",
+		)
+
+	def test_every_export_subpath_resolves(self):
+		"""@dokos: each export subpath points at a file that exists.
+
+		The group-by port #44420 (ft-pr-44420) added a 4-line ``./GroupBy`` export and landed
+		upstream's whole manifest instead — the 14th recurrence of the duplicate tail.
+		"""
+		pkg = json.loads(self._manifest_path().read_text(encoding="utf-8"))
+		exports = pkg.get("exports", {})
+		self.assertIn(
+			"./GroupBy",
+			exports,
+			"@dokos: the './GroupBy' export was dropped from ui/package.json — "
+			"`import ... from '@framework/ui/GroupBy'` stops resolving.",
+		)
+		ui_dir = self._manifest_path().parent
+		for subpath, entry in exports.items():
+			if "*" in subpath or not isinstance(entry, dict):
+				continue
+			for kind, target in entry.items():
+				self.assertTrue(
+					(ui_dir / target).exists(),
+					f"@dokos: ui/package.json export '{subpath}' ({kind}) points at "
+					f"'{target}', which does not exist — the subpath cannot resolve.",
+				)
+
 	def test_fork_dev_dependencies_present(self):
 		pkg = json.loads(self._manifest_path().read_text(encoding="utf-8"))
 		dev = pkg.get("devDependencies", {})

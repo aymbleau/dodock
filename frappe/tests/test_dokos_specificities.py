@@ -690,7 +690,8 @@ DocType fixtures rewritten wholesale by the icon / documentation-link port (#430
   would have sent Dokos users into a competitor's docs from inside the product. The 83
   with a dokos equivalent were remapped to verified pages; the other 18 had the key
   dropped. Field-level documentation_url values that document the Frappe REST API
-  itself are deliberately left alone.
+  itself are deliberately left alone. help_links.js stays empty for the same reason:
+  ft-pr-44474 (-Xtheirs) re-added upstream's whole docs.erpnext.com list (fork 63a04073bf3).
 - The link hover preview is rebuilt when its element points at another document         -> desk_ui.py
   (reused Link inputs / Connections badges change without a `change` event), and a        (TestDokosLinkPreview-
   response arriving after another link is hovered is dropped. Fork fix 5fdfc876f35,        FollowsTheElement)

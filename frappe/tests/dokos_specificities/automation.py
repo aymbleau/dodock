@@ -11,6 +11,10 @@ Plus the two the follow-up port (PR #42682, ft-pr-42682 / MR !11125) landed on: 
 System-Manager-only permission rule the fork ships on Auto Repeat, and the ordering that
 keeps the fork's Auto Repeat Log purge behind on_trash()'s new permission check.
 
+Plus the runtime bindings the invoice-period port (PR #44189, ft-pr-44189 / MR !11793)
+deleted: the ``add_auto_repeat_log()`` method and the date helpers ``AutoRepeatScheduler``
+calls.
+
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
@@ -19,10 +23,10 @@ import inspect
 import json
 
 import frappe
-from frappe.automation.doctype.auto_repeat.auto_repeat import AutoRepeat
+from frappe.automation.doctype.auto_repeat.auto_repeat import AutoRepeat, AutoRepeatScheduler
 from frappe.automation.doctype.auto_repeat.test_auto_repeat import add_custom_fields
 from frappe.tests.utils import FrappeTestCase
-from frappe.utils import today
+from frappe.utils import getdate, today
 
 
 class AutoRepeatFixture(FrappeTestCase):
@@ -197,6 +201,74 @@ class TestDokosAutoRepeatLog(FrappeTestCase):
 			"@dokos: the single-document branch must record an Auto Repeat Log too — "
 			"this is the branch that runs for ordinary (non per-assignee) schedules.",
 		)
+
+
+class TestDokosAutoRepeatRuntimeBindings(AutoRepeatFixture):
+	"""@dokos: the fork's Auto Repeat code paths keep the names they call at runtime.
+
+	The PR #44189 port (invoice period from the reference document) was cherry-picked with
+	``-Xtheirs``. Upstream's side of the conflict deleted three things the fork still calls:
+
+	- the ``add_auto_repeat_log()`` method, while both ``# @dokos`` call sites in
+	  ``create_documents()`` stayed (``TestDokosAutoRepeatLog`` only checks the call sites);
+	- the ``add_months`` / ``add_years`` / ``add_to_date`` / ``cint`` / ``get_first_day`` /
+	  ``get_last_day`` imports that the fork-only ``AutoRepeatScheduler`` uses;
+	- and it did not import ``month_diff`` / ``relativedelta``, which upstream's new period
+	  code uses.
+
+	Mode A: the module imports fine, and every scheduled run then fails with ``NameError`` or
+	``AttributeError``. ``create_documents()`` catches the error and disables the Auto Repeat.
+	"""
+
+	def _make_auto_repeat(self, **kwargs):
+		todo = self._make_todo("dokos guard — runtime bindings")
+		return todo, frappe.get_doc(
+			doctype="Auto Repeat",
+			reference_doctype="ToDo",
+			reference_document=todo.name,
+			frequency="Daily",
+			start_date=today(),
+			**kwargs,
+		).insert(ignore_permissions=True)
+
+	def test_add_auto_repeat_log_writes_a_log(self):
+		todo, auto_repeat = self._make_auto_repeat()
+		auto_repeat.add_auto_repeat_log(todo)
+
+		self.assertTrue(
+			frappe.db.exists(
+				"Auto Repeat Log",
+				{"auto_repeat": auto_repeat.name, "generated_docname": todo.name, "docstatus": 1},
+			),
+			"@dokos: add_auto_repeat_log() must record a submitted Auto Repeat Log.",
+		)
+
+	def test_scheduler_resolves_every_frequency(self):
+		weekly_days = [frappe._dict(day="Wednesday")]
+		cases = [
+			(dict(frequency="Monthly", repeat_on_last_day=1), "2025-01-01", "2025-02-28"),
+			(dict(frequency="Monthly", repeat_on_day=5), "2025-01-15", "2025-02-05"),
+			(dict(frequency="Quarterly"), "2025-01-01", "2025-04-01"),
+			(dict(frequency="Yearly"), "2025-01-01", "2026-01-01"),
+			(dict(frequency="Weekly", repeat_on_days=weekly_days), "2025-01-06", "2025-01-15"),
+			(dict(frequency="Fortnightly"), "2025-01-01", "2025-01-15"),
+		]
+		for settings, start, expected in cases:
+			with self.subTest(**{k: v for k, v in settings.items() if k != "repeat_on_days"}):
+				scheduler = AutoRepeatScheduler(frappe._dict(start_date=start, **settings))
+				self.assertEqual(getdate(scheduler.get_next_date(start)), getdate(expected))
+
+	def test_period_is_set_for_month_based_frequencies(self):
+		auto_repeat = frappe._dict(
+			frequency="Monthly", start_date=getdate("2025-01-01"), next_schedule_date="2025-03-01"
+		)
+		new_doc = frappe._dict(meta=frappe._dict(get_field=lambda fieldname: True))
+		new_doc.set = new_doc.__setitem__
+		reference_doc = frappe._dict(from_date=getdate("2025-01-01"))
+
+		AutoRepeat.set_auto_repeat_period(auto_repeat, new_doc, reference_doc)
+
+		self.assertEqual((new_doc.from_date, new_doc.to_date), (getdate("2025-03-01"), getdate("2025-03-31")))
 
 
 class TestDokosAutoRepeatRoleFixture(FrappeTestCase):

@@ -402,10 +402,7 @@ frappe.ui.form.Dashboard = class FormDashboard {
 		let doctype = $link.attr("data-doctype"),
 			names = $link.attr("data-names") || [];
 
-		const fieldname =
-			$link.find(".document-link-badge").attr("data-fieldname") ||
-			(this.data.non_standard_fieldnames && this.data.non_standard_fieldnames[doctype]) ||
-			this.data.fieldname;
+		const fieldname = this.get_document_link_fieldname($link);
 
 		if (names.length) {
 			frappe.route_options = { name: ["in", names] };
@@ -423,6 +420,15 @@ frappe.ui.form.Dashboard = class FormDashboard {
 		}
 
 		frappe.set_route("List", doctype, "List");
+	}
+
+	get_document_link_fieldname($link) {
+		return (
+			$link.find(".document-link-badge").attr("data-fieldname") ||
+			(this.data.non_standard_fieldnames &&
+				this.data.non_standard_fieldnames[$link.attr("data-doctype")]) ||
+			this.data.fieldname
+		);
 	}
 
 	get_document_filter(doctype, fieldname) {
@@ -528,24 +534,21 @@ frappe.ui.form.Dashboard = class FormDashboard {
 				d.doctype,
 				d.open_count,
 				d.count,
-				d.docname,
-				d, // @dokos: pass full data for summary fields
-				d.names
+				d.names,
+				d.fieldname
 			);
 		});
 	}
 
-	set_badge_count_for_external_link(doctype, open_count, count, docname, extra, names) {
-		// @dokos: Immediately click if only one document; pass extra summary data.
-		// @dokos: `names` is only sent when several child tables share the link fieldname
-		// (upstream #42377); otherwise the server sends `docname` for the single match.
-		this.set_badge_count_for_internal_link(
-			doctype,
-			open_count,
-			count,
-			names && names.length ? names : docname ? [docname] : null,
-			extra // @dokos
-		);
+	set_badge_count_for_external_link(doctype, open_count, count, names, fieldname) {
+		let $link = $(this.transactions_area)
+			.find('.document-link[data-doctype="' + doctype + '"]')
+			.filter(
+				(i, link) => !fieldname || this.get_document_link_fieldname($(link)) === fieldname
+			);
+
+		this.set_badge_count_common(open_count, count, $link);
+		$link.attr("data-names", names ? names.join(",") : "");
 	}
 
 	set_badge_count_for_internal_link(doctype, open_count, count, names, extra) {

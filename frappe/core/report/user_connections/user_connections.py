@@ -7,6 +7,7 @@ import frappe
 from frappe import _
 from frappe.query_builder.functions import Count, Date
 from frappe.utils import format_date
+from frappe.utils.logging import get_log_db, log_table
 
 
 def execute(filters=None):
@@ -15,28 +16,43 @@ def execute(filters=None):
 
 
 def get_data(filters):
-	activity_log = frappe.qb.DocType("Activity Log")
-	user = frappe.qb.DocType("User")
+	# Activity Log rows live in the SQLite log database while User stays in frappe.db, so the two
+	# can no longer be joined in SQL: count logins per user and day there, then fold users into
+	# their user type here.
+	qb, activity_log = log_table("Activity Log")
 
 	query = (
-		frappe.qb.from_(activity_log)
+		qb.from_(activity_log)
 		.select(
 			Date(activity_log.communication_date).as_("date"),
-			user.user_type,
+			activity_log.user,
 			Count(activity_log.name).as_("connections"),
 		)
-		.left_join(user)
-		.on(user.name == activity_log.user)
 		.where((activity_log.operation == "Login") & (activity_log.status == "Success"))
-		.groupby(user.user_type)
+		.groupby(activity_log.user)
 		.groupby(Date(activity_log.communication_date))
-		.orderby(Date(activity_log.communication_date), order=frappe.qb.desc)
+		.orderby(Date(activity_log.communication_date), order=qb.desc)
 	)
 
 	if filters.get("from_date"):
 		query = query.where(Date(activity_log.communication_date) >= filters.get("from_date"))
 
-	result = query.run(as_dict=True)
+	logins = get_log_db().sql(query, as_dict=True)
+	user_type_of = dict(
+		frappe.get_all(
+			"User",
+			filters={"name": ("in", list({login.user for login in logins}))},
+			fields=["name", "user_type"],
+			as_list=True,
+		)
+		if logins
+		else []
+	)
+
+	result = defaultdict(int)
+	for login in logins:
+		result[(login.date, user_type_of.get(login.user))] += login.connections
+	result = [{"date": d, "user_type": t, "connections": c} for (d, t), c in result.items()]
 
 	user_types = set()
 	rows_by_date = defaultdict(dict)

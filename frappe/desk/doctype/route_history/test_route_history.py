@@ -15,6 +15,7 @@ from frappe.desk.doctype.route_history.route_history import (
 	visit_key,
 )
 from frappe.tests import IntegrationTestCase, UnitTestCase
+from frappe.utils.logging import get_log_db, log_table
 
 TODAY = date(2026, 7, 30)
 
@@ -135,9 +136,16 @@ class TestIsPermittedLink(IntegrationTestCase):
 
 class TestFrequentlyVisitedLinks(IntegrationTestCase):
 	def setUp(self):
-		frappe.db.delete("Route History", {"user": frappe.session.user})
+		# @dokos: Route History is a log DocType; its rows are committed to the log database.
+		self.clear_visits()
+		self.addCleanup(self.clear_visits)
 		self.visit("List/Note/List", 3)
 		self.visit("List/ToDo/List", 1)
+
+	def clear_visits(self):
+		log_table("Route History")
+		get_log_db().delete("Route History", {"user": frappe.session.user})
+		get_log_db().commit()
 
 	def visit(self, route: str, times: int):
 		"""Return the last visit inserted, so a test can backdate it."""

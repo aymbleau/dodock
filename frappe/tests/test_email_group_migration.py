@@ -8,6 +8,7 @@ import frappe
 from frappe.email.doctype.email_group.test_utils import make_email_group
 from frappe.patches.dokos.v5_0 import migrate_legacy_email_groups as migration
 from frappe.tests import IntegrationTestCase
+from frappe.utils.logging import connection_for
 
 
 # @dokos
@@ -127,9 +128,11 @@ class TestLegacyEmailGroupMigration(IntegrationTestCase):
 				"Email Group Unsubscribe", {"email_group": group.name, "email": "invalid address"}
 			)
 		)
-		self.assertTrue(frappe.db.exists("Error Log", {"error": ["like", f"%member {invalid.name}%"]}))
+		# @dokos: Error Log rows live in the SQLite log database since #43000
+		error_log_db = connection_for("Error Log")
+		self.assertTrue(error_log_db.exists("Error Log", {"error": ["like", f"%member {invalid.name}%"]}))
 		self.assertEqual(
-			frappe.db.count(
+			error_log_db.count(
 				"Error Log",
 				{
 					"method": "Legacy email group migration requires duplicate review",
@@ -138,8 +141,8 @@ class TestLegacyEmailGroupMigration(IntegrationTestCase):
 			),
 			2,
 		)
-		self.assertTrue(frappe.db.exists("Error Log", {"error": ["like", f"%{second.name}%"]}))
-		self.assertTrue(frappe.db.exists("Error Log", {"error": ["like", f"%{third.name}%"]}))
+		self.assertTrue(error_log_db.exists("Error Log", {"error": ["like", f"%{second.name}%"]}))
+		self.assertTrue(error_log_db.exists("Error Log", {"error": ["like", f"%{third.name}%"]}))
 		modern_member.reload()
 		self.assertEqual(modern_member.legal_basis_source, "List Default")
 		self.assertEqual([source.origin_type for source in modern_member.sources], ["Manual"])

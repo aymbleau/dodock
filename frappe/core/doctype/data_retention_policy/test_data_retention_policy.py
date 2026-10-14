@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, getdate, nowdate
+from frappe.utils.logging import connection_for
 
 if TYPE_CHECKING:
 	from frappe.contacts.doctype.contact.contact import Contact
@@ -173,7 +174,9 @@ class TestDataRetentionPolicy(IntegrationTestCase):
 			}
 		).insert(ignore_permissions=True)  # type: ignore
 
-		frappe.db.set_value("Activity Log", log.name, "creation", add_days(nowdate(), -400))
+		connection_for("Activity Log").set_value(
+			"Activity Log", log.name, "creation", add_days(nowdate(), -400)
+		)
 
 		policy: DataRetentionPolicy = self.create_policy("Activity Log")
 		policy.execute_policy()
@@ -192,12 +195,12 @@ class TestDataRetentionPolicy(IntegrationTestCase):
 			}
 		).insert(ignore_permissions=True)  # type: ignore
 
-		frappe.db.set_value("Access Log", log.name, "creation", add_days(nowdate(), -400))
+		connection_for("Access Log").set_value("Access Log", log.name, "creation", add_days(nowdate(), -400))
 
 		policy: DataRetentionPolicy = self.create_policy("Access Log", action_type="Delete")
 		policy.execute_policy()
 
-		self.assertFalse(frappe.db.exists("Access Log", log.name))
+		self.assertFalse(connection_for("Access Log").exists("Access Log", log.name))
 
 	def test_communication_deletion(self):
 		comm: Communication = frappe.get_doc(
@@ -229,7 +232,7 @@ class TestDataRetentionPolicy(IntegrationTestCase):
 				"page": "Dashboard",
 			}
 		).insert(ignore_permissions=True)  # type: ignore
-		frappe.db.set_value("Access Log", log.name, "creation", add_days(nowdate(), -400))
+		connection_for("Access Log").set_value("Access Log", log.name, "creation", add_days(nowdate(), -400))
 
 		policy = self.create_policy("Access Log", action_type="Delete")
 		frappe.db.set_value("Data Retention Policy", policy.name, "disabled", 1)
@@ -237,7 +240,7 @@ class TestDataRetentionPolicy(IntegrationTestCase):
 		execute_all_policies()
 
 		self.assertTrue(
-			frappe.db.exists("Access Log", log.name),
+			connection_for("Access Log").exists("Access Log", log.name),
 			"Disabled policy must not process records",
 		)
 
@@ -251,13 +254,13 @@ class TestDataRetentionPolicy(IntegrationTestCase):
 				"page": "Dashboard",
 			}
 		).insert(ignore_permissions=True)  # type: ignore
-		frappe.db.set_value("Access Log", log.name, "creation", add_days(nowdate(), -1))
+		connection_for("Access Log").set_value("Access Log", log.name, "creation", add_days(nowdate(), -1))
 
 		policy = self.create_policy("Access Log", action_type="Delete", period=365)
 		policy.execute_policy()
 
 		self.assertTrue(
-			frappe.db.exists("Access Log", log.name),
+			connection_for("Access Log").exists("Access Log", log.name),
 			"Record within retention window must not be deleted",
 		)
 
@@ -420,7 +423,7 @@ class TestStandardDataRetentionPolicies(IntegrationTestCase):
 				"page": "Dashboard",
 			}
 		).insert(ignore_permissions=True)  # type: ignore
-		frappe.db.set_value("Access Log", log.name, "creation", add_days(nowdate(), -400))
+		connection_for("Access Log").set_value("Access Log", log.name, "creation", add_days(nowdate(), -400))
 
 		doc = self._insert_standard_policy(
 			{
@@ -436,6 +439,6 @@ class TestStandardDataRetentionPolicies(IntegrationTestCase):
 		execute_all_policies()
 
 		self.assertTrue(
-			frappe.db.exists("Access Log", log.name),
+			connection_for("Access Log").exists("Access Log", log.name),
 			"Disabled standard policy must not process records",
 		)

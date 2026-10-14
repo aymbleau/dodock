@@ -4,8 +4,9 @@
 from datetime import datetime
 
 import frappe
+from frappe import _  # @dokos: translated chart and summary labels
 from frappe.query_builder.functions import Coalesce, Count, Function
-from frappe.utils import get_start_of_week_index, getdate
+from frappe.utils import get_start_of_week_index, getdate, global_date_format  # @dokos
 from frappe.utils.dateutils import get_dates_from_timegrain
 from frappe.utils.logging import get_log_db, log_table
 

@@ -7,8 +7,20 @@ from typing import TYPE_CHECKING, Any  # @dokos
 
 import frappe
 from frappe.deferred_insert import deferred_insert as _deferred_insert
+from frappe.query_builder.functions import Count, Date  # @dokos
 from frappe.utils.logging import get_log_db, log_cutoff, log_table
 from frappe.utils.sqlite_document import SQLiteLogDocument
+
+# @dokos: _is_permitted_link below reads the user's permissions off a DeskViews
+if TYPE_CHECKING:
+	from frappe.desk.desk_views import DeskViews
+
+# @dokos: keep well below Route History retention (90 days), or there is little left to decay.
+FRECENCY_HALF_LIFE_DAYS = 14.0
+# Older visits weigh under 1%.
+FRECENCY_WINDOW_DAYS = round(7 * FRECENCY_HALF_LIFE_DAYS)
+# More than the navbar's five, so the awesome bar can rank beyond them.
+MAX_LINKS = 30
 
 
 class RouteHistory(SQLiteLogDocument):
@@ -68,20 +80,23 @@ def visit_key(route: str) -> str:
 # @dokos: frecency scoring, feeds frequently_visited_links below
 def daily_visits(user: str) -> list[dict]:
 	"""Relies on the index on `user`."""
-	table = frappe.qb.DocType("Route History")
+	# @dokos: Route History rows live in the SQLite log database, not in frappe.db, so read them
+	# there; SQLite's DATE() rather than CalendarDate, which follows the site database's dialect.
+	qb, table = log_table("Route History")
 	# A string bound rather than NOW(), which sqlite lacks.
 	oldest_scored_day = frappe.utils.add_to_date(days=-FRECENCY_WINDOW_DAYS, as_string=True)
-	return (
-		frappe.qb.from_(table)
+	return get_log_db().sql(
+		qb.from_(table)
 		.select(
 			table.route,
-			CalendarDate(table.creation).as_("day"),
+			Date(table.creation).as_("day"),
 			Count("*").as_("count"),
 		)
 		.where(table.user == user)
 		.where(table.creation >= oldest_scored_day)
-		.groupby(table.route, CalendarDate(table.creation))
-	).run(as_dict=True)
+		.groupby(table.route, Date(table.creation)),
+		as_dict=True,
+	)
 
 
 # @dokos: frecency scoring, feeds frequently_visited_links below

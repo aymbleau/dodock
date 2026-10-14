@@ -1839,6 +1839,24 @@ Automation (Auto Repeat)
   cleanup above the check, or slides the check down next to the unlink it guards, makes a
   denied delete destroy the auto repeat history first, irrecoverably. Ordering guarded.
 
+Log storage (SQLite log database, #43000)
+- Route History, Activity Log, Error Log, Access Log and Web Page View keep their rows in    -> HERE (TestDokosLogReaders
+  the SQLite log database since #43000 (ft-pr-43000). Upstream readers were rewritten;         UseTheLogDatabase)
+  the dokos-only ones were not: route_history.daily_visits() (frecency ranking behind
+  frequently_visited_links, read at boot) and the User Connections report kept querying
+  frappe.qb, i.e. the site database, which no longer gets the rows (Mode B — both returned
+  nothing). The port also dropped the frecency constants, the CalendarDate/Count import and
+  the DeskViews TYPE_CHECKING import (Mode A — NameError in boot). Restored + re-tagged;
+  daily_visits reads log_table()/get_log_db(), User Connections counts logins per user in
+  the log database and folds them into user types from frappe.db (no cross-database join).
+- Data Retention Policy's DataAnonymizer writes through connection_for(doctype), so an     -> test_data_retention_policy
+  Activity Log / Access Log policy anonymizes the rows where they now live. It used          (test_activity_log_
+  frappe.db.set_value, which after #43000 updated nothing (Mode B). Its tests backdated and   anonymization)
+  checked log rows through frappe.db too, so the deletion test passed vacuously.
+- Website Analytics formats chart labels with global_date_format and translates dataset     -> HERE (TestDokosWebsite
+  and summary names with _(). The #43000 port took upstream's import block and dropped       AnalyticsLabels)
+  both imports while the code still used them (Mode A — NameError). Restored + tagged.
+
 Cypress test tooling
 - file_uploader.js open_upload_dialog() keeps `cy.wait(1000)`. Upstream reduced that     -> inline // @dokos in
   wait to 500ms as part of the cy.desk_ready() rollout (#41805), which also converts        cypress/integration/
@@ -1903,6 +1921,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosCommandsDatabaseTestsStaySkipped
   query_builder.py     -> TestDokosPostgresDatePartFunctions,
                           TestDokosPostgresQueryEngineCasts
+  log_storage.py       -> TestDokosLogReadersUseTheLogDatabase, TestDokosWebsiteAnalyticsLabels
   query_report.py      -> TestDokosRunCustomColumnsParsing, TestDokosCustomExportFileName,
                           TestDokosQueryReportTabulatorImport
   permissions.py       -> TestDokosMaskRightSurvivesPermlevelCollapse,
@@ -2101,6 +2120,10 @@ from frappe.tests.dokos_specificities.integrations import (
 	TestOAuth2ModuleImports,
 	TestOAuthBearerTokenHashing,
 )
+from frappe.tests.dokos_specificities.log_storage import (
+	TestDokosLogReadersUseTheLogDatabase,
+	TestDokosWebsiteAnalyticsLabels,
+)
 from frappe.tests.dokos_specificities.mailing_lists import (
 	TestDokosAddSubscribersAlreadyActive,
 	TestDokosEmailGroupImportFailsLoudly,
@@ -2262,6 +2285,7 @@ __all__ = [
 	"TestDokosListDashboardData",
 	"TestDokosListLayoutActiveLabel",
 	"TestDokosListPagingAreaLayout",
+	"TestDokosLogReadersUseTheLogDatabase",
 	"TestDokosMaskRightSurvivesPermlevelCollapse",
 	"TestDokosNotificationDefaultCalendar",
 	"TestDokosNotificationExternalCollaboration",
@@ -2324,6 +2348,7 @@ __all__ = [
 	"TestDokosWebFormTableMultiSelectLinkFilters",
 	"TestDokosWebFormValidateHookDispatch",
 	"TestDokosWebSearchPhraseMatch",
+	"TestDokosWebsiteAnalyticsLabels",
 	"TestDokosWebsiteBundleScss",
 	"TestOAuth2ModuleImports",
 	"TestOAuthBearerTokenHashing",

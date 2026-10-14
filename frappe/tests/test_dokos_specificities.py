@@ -1840,6 +1840,14 @@ Automation (Auto Repeat)
   that order — a later port that reproduces upstream's on_trash and re-appends the fork's
   cleanup above the check, or slides the check down next to the unlink it guards, makes a
   denied delete destroy the auto repeat history first, irrecoverably. Ordering guarded.
+- Auto Repeat keeps the names its fork-only code calls at runtime: the                  -> HERE (TestDokosAutoRepeatRuntimeBindings)
+  `add_auto_repeat_log()` method (called by both `# @dokos` lines in create_documents())
+  and the add_months / add_years / add_to_date / cint / get_first_day / get_last_day
+  imports AutoRepeatScheduler uses. The PR #44189 port (ft-pr-44189 / MR !11793,
+  `-Xtheirs`) deleted the method and those imports, and did not import upstream's
+  month_diff / relativedelta (Mode A). The module imports fine, then every scheduled run
+  raises NameError/AttributeError and create_documents() disables the Auto Repeat.
+  Restored; method re-tagged.
 
 Log storage (SQLite log database, #43000)
 - Route History, Activity Log, Error Log, Access Log and Web Page View keep their rows in    -> HERE (TestDokosLogReaders
@@ -1896,7 +1904,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink,
                           TestDokosRevokeApiKeys
   automation.py        -> TestDokosAutoRepeatReferenceTitle,
-                          TestDokosAutoRepeatSubmitAfterCreation, TestDokosAutoRepeatLog
+                          TestDokosAutoRepeatSubmitAfterCreation, TestDokosAutoRepeatLog,
+                          TestDokosAutoRepeatRuntimeBindings
   background_jobs.py   -> TestDokosSchedulerLazyImports
   document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
                           TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled,
@@ -1979,6 +1988,7 @@ from frappe.tests.dokos_specificities.auth import (
 from frappe.tests.dokos_specificities.automation import (
 	TestDokosAutoRepeatLog,
 	TestDokosAutoRepeatReferenceTitle,
+	TestDokosAutoRepeatRuntimeBindings,
 	TestDokosAutoRepeatSubmitAfterCreation,
 )
 from frappe.tests.dokos_specificities.background_jobs import TestDokosSchedulerLazyImports
@@ -2211,6 +2221,7 @@ __all__ = [
 	"TestDokosAttachmentsFolderUpload",
 	"TestDokosAutoRepeatLog",
 	"TestDokosAutoRepeatReferenceTitle",
+	"TestDokosAutoRepeatRuntimeBindings",
 	"TestDokosAutoRepeatSubmitAfterCreation",
 	"TestDokosAutoRepeatTestModuleImports",
 	"TestDokosBlockEditorFieldtype",

@@ -254,22 +254,27 @@ class TestAutoRepeat(IntegrationTestCase):
 			todo = frappe.get_doc(
 				doctype="ToDo",
 				description="test recurring todo with period",
-				from_date=add_days(today(), -1),
-				to_date=add_days(today(), -1),
+				from_date=today(),
+				to_date=today(),
 			).insert()
 			doc = frappe.get_doc(
 				doctype="Auto Repeat",
 				reference_doctype="ToDo",
 				reference_document=todo.name,
 				frequency="Daily",
-				start_date=add_days(today(), -1),
+				start_date=today(),
 			).insert()
 
-		create_repeated_entries(get_auto_repeat_entries(getdate(today())))
+		# @dokos: AutoRepeatScheduler never schedules on or before today, so the first
+		# document is generated tomorrow, not on a past start date as upstream does
+		self.assertEqual(getdate(doc.next_schedule_date), tomorrow())
+		frappe.flags.current_date = tomorrow()
+		self.addCleanup(setattr, frappe.flags, "current_date", None)
+		create_repeated_entries(get_auto_repeat_entries(tomorrow()))
 
 		new_todo = frappe.get_doc("ToDo", {"auto_repeat": doc.name, "name": ("!=", todo.name)})
-		self.assertEqual(getdate(new_todo.from_date), getdate(today()))
-		self.assertEqual(getdate(new_todo.to_date), getdate(today()))
+		self.assertEqual(getdate(new_todo.from_date), tomorrow())
+		self.assertEqual(getdate(new_todo.to_date), tomorrow())
 
 	@requires_test_service(TestService.WEB_SERVER)
 	def test_email_notification(self):

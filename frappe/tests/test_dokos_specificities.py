@@ -197,6 +197,8 @@ Desk views (DeskViews extraction, backported to the v5 line)
   landed as an unused 262-line phantom desk_views.py while the real crash path
   (boot.get_sidebar_items -> WorkspaceSidebar.is_item_allowed -> frappe.has_permission ->
   get_meta) stayed unguarded. The extraction is now backported.
+  Upstream #44358 (ported in dokos/dodock!11792) re-added the same except clause and
+  dropped the `# @dokos` marker on it; the marker was restored.
 - DeskViews._build_user_pages_or_reports keeps the restrict_to_domain report filter         -> HERE (TestDokosDeskViewsExtraction)
   (origin 0146aa1163; dropped once by the desk-entity extraction — reports of inactive
   domains leak into boot).

@@ -270,6 +270,9 @@ UI tests (Cypress -> Playwright, upstream #44053)
   port also took upstream's package.json (identity, deps, pins) and upstream's
   change-log check in desk.js (`cint(frappe.boot.sysdefaults.disable_change_log_
   notification)`, origin abcbf542faf) -> restored, the latter re-tagged inline // @dokos.
+- cypress/integration stays deleted. A version-16 backport that touches a Cypress spec
+  (ft-pr-43526) resolves modify/delete to upstream and restores the whole 205-line spec,
+  which nothing runs, while the new test never reaches playwright/tests.
 
 Shared UI package manifest (ui/package.json)
 - ui/package.json stays parseable, keeps every "exports" subpath inside the "exports"    -> HERE (TestDokosUiPackageJson)

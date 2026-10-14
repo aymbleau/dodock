@@ -104,6 +104,30 @@ test.describe("Control Date, Time and DateTime", () => {
 				await expect(desk.get_field("time")).toHaveValue(d.match_value);
 			});
 		}
+
+		test("keeps a typed time when the field is focused again", async ({
+			page,
+			desk,
+			admin,
+		}) => {
+			await admin.set_value("System Settings", "System Settings", {
+				time_format: "HH:mm:ss",
+			});
+			await desk.new_form(doctype_name);
+			const input = await fill_picker_field(page, desk, "time", "10:00:00", "Time");
+			await input.blur();
+
+			// overwrite without emptying the input, so the picker is not cleared in between
+			await input.press("ControlOrMeta+a");
+			await input.pressSequentially("11:00:00", { delay: 100 });
+			await input.blur();
+			await expect.poll(() => page.evaluate(() => cur_frm.doc.time)).toBe("11:00:00");
+
+			await open_picker(page, input);
+			await expect(input).toHaveValue("11:00:00");
+			await input.blur();
+			await expect.poll(() => page.evaluate(() => cur_frm.doc.time)).toBe("11:00:00");
+		});
 	});
 
 	test.describe("DateTime formats", () => {

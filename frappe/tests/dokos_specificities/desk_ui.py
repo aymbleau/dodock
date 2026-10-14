@@ -2459,6 +2459,18 @@ class TestDokosPlaywrightSpecs(FrappeTestCase):
 			"and name them *.spec.js.",
 		)
 
+	def test_no_cypress_spec_comes_back(self):
+		# a backport that touches a deleted Cypress spec resolves modify/delete to "theirs",
+		# which restores the whole file. Nothing runs it, and its test is never ported.
+		integration_dir = self._tests_dir().parent.parent / "cypress" / "integration"
+		resurrected = sorted(path.name for path in integration_dir.glob("*"))
+		self.assertEqual(
+			resurrected,
+			[],
+			"@dokos: these Cypress specs never run. Port their new tests to "
+			"playwright/tests/*.spec.js and delete them.",
+		)
+
 
 class TestDokosColorPickerSwatchSections(FrappeTestCase):
 	"""@dokos: the Color control's swatches keep the fork's palette and titled sections.

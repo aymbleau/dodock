@@ -9,6 +9,7 @@
   "introduction_section",
   "is_disabled",
   "send_acknowledgement_email",
+  "acknowledgement_email_template",
   "forward_to_email",
   "heading",
   "introduction",
@@ -131,13 +132,21 @@
    "fieldname": "send_acknowledgement_email",
    "fieldtype": "Check",
    "label": "Send Acknowledgement Email"
+  },
+  {
+   "depends_on": "send_acknowledgement_email",
+   "description": "Leave empty to use the default message. The template can use {{ sender }}, {{ subject }} and {{ message }}.",
+   "fieldname": "acknowledgement_email_template",
+   "fieldtype": "Link",
+   "label": "Acknowledgement Email Template",
+   "options": "Email Template"
   }
  ],
  "icon": "fa fa-cog",
  "idx": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-08-03 15:41:06.808383",
+ "modified": "2026-10-14 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Website",
  "name": "Contact Us Settings",

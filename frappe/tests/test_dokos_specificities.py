@@ -1971,7 +1971,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   fieldtypes.py        -> TestDokosBlockEditorFieldtype
   formatters.py        -> TestDokosCurrencyPrecisionFloatFallback, TestDokosCurrencyControlPrecision
   contacts.py          -> TestDokosAddressListHidesDisabled, TestDokosContactEmailGroupTrimming
-  contact_us.py        -> TestDokosContactFormRevealsSenderEmail
+  contact_us.py        -> TestDokosContactFormRevealsSenderEmail,
+                          TestDokosContactFormAcknowledgementTemplate
   communication.py     -> TestDokosCommunicationDoctypeSearch,
                           TestDokosInboundMailReloadsAfterAttachments, TestDokosCommentCacheSeenFlag,
                           TestDokosComposerDraftDropsAddressing
@@ -2033,7 +2034,10 @@ from frappe.tests.dokos_specificities.communication import (
 	TestDokosComposerDraftDropsAddressing,
 	TestDokosInboundMailReloadsAfterAttachments,
 )
-from frappe.tests.dokos_specificities.contact_us import TestDokosContactFormRevealsSenderEmail
+from frappe.tests.dokos_specificities.contact_us import (
+	TestDokosContactFormAcknowledgementTemplate,
+	TestDokosContactFormRevealsSenderEmail,
+)
 from frappe.tests.dokos_specificities.contacts import (
 	TestDokosAddressListHidesDisabled,
 	TestDokosAddressTitleField,

@@ -52,19 +52,8 @@ def send_message(sender: str, message: str, subject: str | None = None):
 				subject=subject,
 			)
 
-		reply = _(
-			"""Thank you for reaching out to us. We will get back to you at the earliest.
-
-
-Your query:
-
-{0}"""
-		).format(message)
-		frappe.sendmail(
-			recipients=sender,
-			content=f"<div style='white-space: pre-wrap'>{reply}</div>",
-			subject=_("We've received your query!"),
-		)
+		if frappe.get_single_value("Contact Us Settings", "send_acknowledgement_email"):
+			frappe.sendmail(recipients=sender, **get_acknowledgement_email(doc, sender, subject, message))
 
 	# for clearing outgoing email error message
 	frappe.clear_last_message()
@@ -78,3 +67,19 @@ Your query:
 		content=message,
 		status="Open",
 	).insert(ignore_permissions=True)
+
+
+def get_acknowledgement_email(settings, sender: str, subject: str, message: str) -> dict:
+	"""Return the subject and content of the email sent back to the visitor."""
+	# @dokos: let the site use its own Email Template for the acknowledgement
+	if settings.acknowledgement_email_template:
+		email_template = frappe.get_cached_doc("Email Template", settings.acknowledgement_email_template)
+		context = {"sender": sender, "subject": escape_html(subject), "message": message}
+		email = email_template.get_formatted_email(context)
+		return {"subject": email["subject"], "content": email["message"]}
+
+	reply = _("Thank you for reaching out to us. We will get back to you at the earliest.")
+	return {
+		"subject": _("We've received your query!"),
+		"content": f"<div style='white-space: pre-wrap'>{reply}</div>",
+	}

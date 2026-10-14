@@ -1501,6 +1501,12 @@ msgstr "A8"
 msgid "A9"
 msgstr "A9"
 
+#. Label of the acknowledgement_email_template (Link) field in DocType 'Contact
+#. Us Settings'
+#: frappe/website/doctype/contact_us_settings/contact_us_settings.json
+msgid "Acknowledgement Email Template"
+msgstr "Modèle d'e-mail d'accusé de réception"
+
 #. Option for the 'Email Sync Option' (Select) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "ALL"
@@ -14159,7 +14165,27 @@ msgstr "Générer le CSV"
 msgid "Generate Keys"
 msgstr "Générer des clés"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:933
+#. Description of the 'Acknowledgement Email Template' (Link) field in DocType
+#. 'Contact Us Settings'
+#: frappe/website/doctype/contact_us_settings/contact_us_settings.json
+msgid "Leave empty to use the default message. The template can use {{ sender }}, {{ subject }} and {{ message }}."
+msgstr "Laissez vide pour utiliser le message par défaut. Le modèle peut utiliser {{ sender }}, {{ subject }} et {{ message }}."
+
+#. Label of the revoke_keys (Button) field in DocType 'User'
+#: frappe/core/doctype/user/user.json
+msgid "Revoke Keys"
+msgstr "Révoquer les clés"
+
+#: frappe/core/doctype/user/user.js
+#: frappe/core/doctype/user/user.py
+msgid "API keys revoked"
+msgstr "Clés d'API révoquées"
+
+#: frappe/core/doctype/user/user.js
+msgid "Revoke the API keys of this user? Integrations using them will stop working."
+msgstr "Révoquer les clés d'API de cet utilisateur ? Les intégrations qui les utilisent cesseront de fonctionner."
+
+#: frappe/public/js/frappe/views/reports/query_report.js:1007
 msgid "Generate New Report"
 msgstr "Générer un nouveau rapport"
 

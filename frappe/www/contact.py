@@ -74,7 +74,7 @@ def get_acknowledgement_email(settings, sender: str, subject: str, message: str)
 	# @dokos: let the site use its own Email Template for the acknowledgement
 	if settings.acknowledgement_email_template:
 		email_template = frappe.get_cached_doc("Email Template", settings.acknowledgement_email_template)
-		context = {"sender": sender, "subject": escape_html(subject), "message": message}
+		context = {"sender": escape_html(sender), "subject": escape_html(subject), "message": message}
 		email = email_template.get_formatted_email(context)
 		return {"subject": email["subject"], "content": email["message"]}
 

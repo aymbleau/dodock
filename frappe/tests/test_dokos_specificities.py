@@ -887,6 +887,12 @@ Email Template link search
   The email composer port (#42170) deleted the fork's permission tests, so the next port
   (#44308, dokos/dodock!11722) removed the three arguments while the body kept using them
   -> NameError on every Email Template search from the composer.
+
+Email composer draft restore
+- CommunicationComposer.set_values_from_last_edited_communication never restores        -> inline // @dokos in
+  recipients/cc/bcc/sender from the per-document draft cache (origin 2571b117948), so a     frappe/public/js/frappe/views/communication.js
+  "Reply" after a "Reply All" does not inherit stale addressing. The print-page email port (#44356,
+  dokos/dodock!11789) dropped the block while adding its print-format/letter-head skips.
 """
 
 import inspect

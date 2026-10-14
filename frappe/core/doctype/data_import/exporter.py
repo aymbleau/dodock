@@ -41,6 +41,7 @@ class Exporter:
 		self.csv_array = []
 
 		# tables an import provider adds that are not child tables of the DocType (e.g. Contact)
+		self.provider = self.get_import_provider()
 		self.provider_tables = self.get_provider_tables()
 
 		# fields that get exported
@@ -54,11 +55,13 @@ class Exporter:
 			self.data = []
 		self.add_data()
 
-	def get_provider_tables(self):
+	def get_import_provider(self):
 		from frappe.core.doctype.data_import.import_provider import get_import_provider
 
-		provider = get_import_provider(self.doctype)
-		schema = provider.get_import_fields() if provider else None
+		return get_import_provider(self.doctype)
+
+	def get_provider_tables(self):
+		schema = self.provider.get_import_fields() if self.provider else None
 		return {
 			table["fieldname"]: table
 			for table in (schema or {}).get("child_tables") or []
@@ -219,7 +222,7 @@ class Exporter:
 
 		child_data = {}
 		for key in self.exportable_fields:
-			# provider tables are not stored on the record, so their columns stay blank
+			# provider tables are not stored on the record; the provider supplies their rows below
 			if key == self.doctype or key in self.provider_tables:
 				continue
 			child_table_df = self.meta.get_field(key)

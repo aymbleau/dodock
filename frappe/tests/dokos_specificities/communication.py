@@ -207,6 +207,17 @@ class TestDokosCommentCacheSeenFlag(FrappeTestCase):
 		self.assertEqual(self._cache_entry(1), [{"name": "dokos-seen-comm", "seen": 1}])
 		self.assertEqual(self._list_flag(), [False, False])
 
+	def test_flag_reaches_distinct_rows_that_alias_the_name(self):
+		# #44391 decorates distinct rows that carry the name under an alias: the flag rides along
+		from frappe.model.db_query import DatabaseQuery
+
+		self._cache_entry(0)
+		args = dict(
+			filters={"name": self.todo.name}, fields=["name as id"], distinct=True, with_comment_count=1
+		)
+		rows = [frappe.get_list("ToDo", **args)[0], DatabaseQuery("ToDo").execute(**args)[0]]
+		self.assertEqual([row.get("_has_unseen_communications") for row in rows], [True, True])
+
 	def test_legacy_entries_are_trimmed_but_keep_seen(self):
 		from frappe.core.doctype.comment.comment import update_comments_in_parent
 

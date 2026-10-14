@@ -70,6 +70,7 @@ def is_item_allowed(name, item_type, ctx):
 			)
 		except frappe.DoesNotExistError:
 			# @dokos: a sidebar row naming a deleted DocType must not fail the session boot
+			# (upstream re-added the same guard in #44358 without the marker; keep both in sync)
 			frappe.clear_last_message()
 			return False
 	if item_type == "page":

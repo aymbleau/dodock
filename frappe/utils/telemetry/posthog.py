@@ -39,11 +39,11 @@ def init_telemetry():
 
 @lru_cache
 def _get_posthog_instance(project_id, host):
-	return Posthog(project_id, host=host, timeout=5, max_retries=3)
+	return Posthog(project_id, host=host, timeout=5, max_retries=3)  # noqa: F821 @dokos: posthog import disabled
 
 
 def flush_telemetry():
-	ph: Posthog = getattr(frappe.local, "posthog", None)
+	ph: Posthog = getattr(frappe.local, "posthog", None)  # noqa: F821 @dokos: posthog import disabled
 	with suppress(Exception):
 		ph and ph.flush()
 
@@ -60,7 +60,8 @@ def capture_doc(doc, action):
 		if not age or age > 15:
 			return
 
+		app = frappe.local.module_app.get(frappe.scrub(doc.meta.module), "frappe")
 		if doc.get("__islocal") or not doc.get("name"):
-			capture("document_created", "frappe", properties={"doctype": doc.doctype, "action": "Insert"})
+			capture("document_created", app, properties={"doctype": doc.doctype, "action": "Insert"})
 		else:
-			capture("document_modified", "frappe", properties={"doctype": doc.doctype, "action": action})
+			capture("document_modified", app, properties={"doctype": doc.doctype, "action": action})

@@ -895,6 +895,13 @@ Email composer draft restore
   recipients/cc/bcc/sender from the per-document draft cache (origin 2571b117948), so a     frappe/public/js/frappe/views/communication.js
   "Reply" after a "Reply All" does not inherit stale addressing. The print-page email port (#44356,
   dokos/dodock!11789) dropped the block while adding its print-format/letter-head skips.
+
+Telemetry (no telemetry in the fork)
+- frappe.utils.telemetry.capture_doc stays bound to the posthog provider's capture_doc,   -> HERE (TestDokosNoDocumentTelemetry)
+  whose capture() is a `# @dokos: no telemetry` no-op. The #43233 port (dokos/dodock!11807)
+  pasted upstream's own capture_doc into __init__.py: dropping the backward-compat alias to
+  "fix" the F811 would route document events to the pulse provider.
+- desk/form/save.py never calls capture_doc (removed in c40199a13f8 / a38e7af111a).      -> HERE (TestDokosNoDocumentTelemetry)
 """
 
 import inspect
@@ -5663,3 +5670,35 @@ class TestDokosLogErrorDefaultTitle(FrappeTestCase):
 		self.addCleanup(frappe.db.delete, "Error Log", {"name": error_log.name})
 
 		self.assertEqual(error_log.method, "Error")
+
+
+class TestDokosNoDocumentTelemetry(FrappeTestCase):
+	"""@dokos: saving, cancelling or discarding a document sends no telemetry event."""
+
+	def test_capture_doc_does_not_reach_any_provider(self):
+		from frappe.utils import telemetry
+
+		with (
+			patch.object(telemetry, "site_age", return_value=1),
+			patch.object(telemetry, "is_pulse_enabled", return_value=True),
+			patch.object(telemetry, "pulse_capture") as pulse_capture,
+		):
+			telemetry.capture_doc(frappe.new_doc("ToDo"), "Insert")
+
+		pulse_capture.assert_not_called()
+		self.assertIs(
+			telemetry.capture_doc,
+			telemetry._ph_capture_doc,
+			"@dokos: frappe.utils.telemetry.capture_doc must stay the posthog provider's no-op "
+			"(see #43233 port, dokos/dodock!11807).",
+		)
+
+	def test_form_save_does_not_capture_doc(self):
+		from frappe.desk.form import save
+
+		self.assertNotIn(
+			"capture_doc",
+			Path(save.__file__).read_text(),
+			"@dokos: the fork ships no telemetry — desk/form/save.py must not call capture_doc "
+			"(removed in c40199a13f8 / a38e7af111a).",
+		)

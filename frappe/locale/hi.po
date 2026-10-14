@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
-"POT-Creation-Date: 2026-09-06 09:32+0000\n"
-"PO-Revision-Date: 2026-09-14 04:19\n"
+"POT-Creation-Date: 2026-09-27 09:36+0000\n"
+"PO-Revision-Date: 2026-10-05 04:24\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Hindi\n"
 "MIME-Version: 1.0\n"
@@ -114,7 +114,7 @@ msgstr ""
 msgid "'In Global Search' is not allowed for field {0} of type {1}"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1409
+#: frappe/core/doctype/doctype/doctype.py:1410
 msgid "'In Global Search' not allowed for type {0} in row {1}"
 msgstr ""
 
@@ -138,7 +138,7 @@ msgstr "'{0}' एक मान्य IBAN नहीं है"
 msgid "'{0}' is not a valid URL"
 msgstr "'{0}' एक मान्य URL नहीं है"
 
-#: frappe/core/doctype/doctype/doctype.py:1403
+#: frappe/core/doctype/doctype/doctype.py:1404
 msgid "'{0}' not allowed for type {1} in row {2}"
 msgstr ""
 
@@ -146,7 +146,7 @@ msgstr ""
 msgid "(Mandatory)"
 msgstr "(अनिवार्य)"
 
-#: frappe/model/rename_doc.py:710
+#: frappe/model/rename_doc.py:698
 msgid "** Failed: {0} to {1}: {2}"
 msgstr "** असफल: {0} से {1}: {2}"
 
@@ -204,7 +204,7 @@ msgstr ""
 msgid "1 Report"
 msgstr "1 रिपोर्ट"
 
-#: frappe/tests/test_utils.py:975
+#: frappe/tests/test_utils.py:976
 msgid "1 day ago"
 msgstr "1 दिन पहले"
 
@@ -213,17 +213,17 @@ msgid "1 hour"
 msgstr "1 घंटा"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:54
-#: frappe/tests/test_utils.py:973
+#: frappe/tests/test_utils.py:974
 msgid "1 hour ago"
 msgstr "1 घंटा पहले"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:50
-#: frappe/tests/test_utils.py:971
+#: frappe/tests/test_utils.py:972
 msgid "1 minute ago"
 msgstr "1 मिनट पहले"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:68
-#: frappe/tests/test_utils.py:979
+#: frappe/tests/test_utils.py:980
 msgid "1 month ago"
 msgstr "1 महीने पहले"
 
@@ -253,7 +253,7 @@ msgctxt "User added row to child table"
 msgid "1 row to {0}"
 msgstr ""
 
-#: frappe/tests/test_utils.py:970
+#: frappe/tests/test_utils.py:971
 msgid "1 second ago"
 msgstr "1 सेकंड पहले"
 
@@ -262,32 +262,32 @@ msgid "1 tree structure warning found."
 msgstr ""
 
 #: frappe/public/js/frappe/utils/pretty_date.js:64
-#: frappe/tests/test_utils.py:977
+#: frappe/tests/test_utils.py:978
 msgid "1 week ago"
 msgstr "1 सप्ताह पहले"
 
 #: frappe/public/js/frappe/utils/pretty_date.js:72
-#: frappe/tests/test_utils.py:981
+#: frappe/tests/test_utils.py:982
 msgid "1 year ago"
 msgstr "1 साल पहले"
 
-#: frappe/tests/test_utils.py:974
+#: frappe/tests/test_utils.py:975
 msgid "2 hours ago"
 msgstr "2 घंटे पहले"
 
-#: frappe/tests/test_utils.py:980
+#: frappe/tests/test_utils.py:981
 msgid "2 months ago"
 msgstr "2 महीने पहले"
 
-#: frappe/tests/test_utils.py:978
+#: frappe/tests/test_utils.py:979
 msgid "2 weeks ago"
 msgstr "2 सप्ताह पहले"
 
-#: frappe/tests/test_utils.py:982
+#: frappe/tests/test_utils.py:983
 msgid "2 years ago"
 msgstr "2 साल पहले"
 
-#: frappe/tests/test_utils.py:972
+#: frappe/tests/test_utils.py:973
 msgid "3 minutes ago"
 msgstr "3 मिनट पहले"
 
@@ -303,7 +303,7 @@ msgstr "4 घंटे"
 msgid "5 Records"
 msgstr "5 रिकॉर्ड"
 
-#: frappe/tests/test_utils.py:976
+#: frappe/tests/test_utils.py:977
 msgid "5 days ago"
 msgstr "5 दिन पहले"
 
@@ -642,7 +642,7 @@ msgstr ">"
 msgid ">="
 msgstr ">="
 
-#: frappe/core/doctype/doctype/doctype.py:1078
+#: frappe/core/doctype/doctype/doctype.py:1079
 msgid "A DocType's name should start with a letter and can only consist of letters, numbers, spaces, underscores and hyphens"
 msgstr ""
 
@@ -655,7 +655,7 @@ msgstr ""
 msgid "A field with the name {0} already exists in {1}"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:365
+#: frappe/core/doctype/file/file.py:358
 msgid "A file with same name {} already exists"
 msgstr "इसी नाम की एक फ़ाइल पहले से मौजूद है {}"
 
@@ -1296,7 +1296,7 @@ msgstr ""
 msgid "Add Reply-To header"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:871
+#: frappe/core/doctype/user/user.py:870
 msgid "Add Roles"
 msgstr ""
 
@@ -1680,11 +1680,11 @@ msgstr ""
 msgid "Administrator"
 msgstr "प्रशासक"
 
-#: frappe/core/doctype/user/user.py:1301
+#: frappe/core/doctype/user/user.py:1297
 msgid "Administrator Logged In"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1295
+#: frappe/core/doctype/user/user.py:1291
 msgid "Administrator accessed {0} on {1} via IP Address {2}."
 msgstr ""
 
@@ -1711,12 +1711,8 @@ msgstr ""
 msgid "Advanced Control"
 msgstr "उन्नत नियंत्रण"
 
-#. Label of the condition (Code) field in DocType 'Automation Flow'
-#: frappe/automation/doctype/automation_flow/automation_flow.json
-msgid "Advanced Expression using Python"
-msgstr ""
-
 #: frappe/public/js/frappe/form/controls/link.js:533
+#: frappe/public/js/frappe/form/controls/link.js:535
 msgid "Advanced Search"
 msgstr "उन्नत खोज"
 
@@ -1930,7 +1926,7 @@ msgstr ""
 msgid "Allow"
 msgstr "अनुमति दें"
 
-#: frappe/website/doctype/website_settings/website_settings.py:160
+#: frappe/website/doctype/website_settings/website_settings.py:159
 msgid "Allow API Indexing Access"
 msgstr ""
 
@@ -2387,11 +2383,11 @@ msgstr ""
 msgid "Allows users to enable the mask property for any field of the respective doctype."
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1102
+#: frappe/core/doctype/user/user.py:1098
 msgid "Already Registered"
 msgstr "पहले से ही पंजीकृत"
 
-#: frappe/public/js/frappe/form/toolbar.js:751
+#: frappe/public/js/frappe/form/toolbar.js:756
 msgid "Already amended as {0}"
 msgstr "पहले ही {0} के रूप में संशोधित किया जा चुका है"
 
@@ -2446,7 +2442,7 @@ msgstr ""
 #: frappe/core/doctype/custom_docperm/custom_docperm.json
 #: frappe/core/doctype/docperm/docperm.json
 #: frappe/core/doctype/user_document_type/user_document_type.json
-#: frappe/public/js/frappe/form/toolbar.js:747
+#: frappe/public/js/frappe/form/toolbar.js:752
 msgid "Amend"
 msgstr "सुधार करना"
 
@@ -2561,7 +2557,7 @@ msgstr "अनाम प्रतिक्रियाएँ"
 msgid "Another transaction is blocking this one. Please try again in a few seconds."
 msgstr ""
 
-#: frappe/model/rename_doc.py:369
+#: frappe/model/rename_doc.py:371
 msgid "Another {0} with name {1} exists, select another name"
 msgstr "नाम {1} वाला एक और {0} मौजूद है, कोई दूसरा नाम चुनें"
 
@@ -2674,7 +2670,7 @@ msgstr ""
 msgid "Append To"
 msgstr ""
 
-#: frappe/email/doctype/email_account/email_account.py:174
+#: frappe/email/doctype/email_account/email_account.py:176
 msgid "Append To can be one of {0}"
 msgstr ""
 
@@ -2881,7 +2877,7 @@ msgstr "क्या आप वाकई एक नई रिपोर्ट ब
 msgid "Are you sure you want to log out?"
 msgstr "क्या आप लॉग आउट करना चाहते हैं?"
 
-#: frappe/public/js/frappe/form/toolbar.js:134
+#: frappe/public/js/frappe/form/toolbar.js:133
 msgid "Are you sure you want to merge {0} with {1}?"
 msgstr ""
 
@@ -3222,6 +3218,19 @@ msgstr ""
 msgid "Attachment"
 msgstr "लगाव"
 
+#. Option for the 'Type' (Select) field in DocType 'DocField'
+#. Option for the 'Field Type' (Select) field in DocType 'Custom Field'
+#. Option for the 'Type' (Select) field in DocType 'Customize Form Field'
+#: frappe/core/doctype/docfield/docfield.json
+#: frappe/custom/doctype/custom_field/custom_field.json
+#: frappe/custom/doctype/customize_form_field/customize_form_field.json
+msgid "Attachment Gallery"
+msgstr ""
+
+#: frappe/core/doctype/doctype/doctype.py:1766 frappe/desk/form/load.py:218
+msgid "Attachment Gallery filters must target File."
+msgstr ""
+
 #. Label of the attachment_limit (Int) field in DocType 'Email Account'
 #. Label of the attachment_limit (Int) field in DocType 'Email Domain'
 #: frappe/email/doctype/email_account/email_account.json
@@ -3229,7 +3238,7 @@ msgstr "लगाव"
 msgid "Attachment Limit (MB)"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:434
+#: frappe/core/doctype/file/file.py:427
 #: frappe/public/js/frappe/form/sidebar/attachments.js:36
 msgid "Attachment Limit Reached"
 msgstr ""
@@ -3322,7 +3331,7 @@ msgstr ""
 msgid "Authentication Apps you can use are:"
 msgstr ""
 
-#: frappe/email/doctype/email_account/email_account.py:435
+#: frappe/email/doctype/email_account/email_account.py:437
 msgid "Authentication failed while receiving emails from Email Account: {0}."
 msgstr ""
 
@@ -4047,7 +4056,7 @@ msgstr "शुरुआत के साथ"
 msgid "Beta"
 msgstr "बीटा"
 
-#: frappe/core/doctype/user/user.py:1318 frappe/utils/password_strength.py:73
+#: frappe/core/doctype/user/user.py:1314 frappe/utils/password_strength.py:73
 msgid "Better add a few more letters or another word"
 msgstr ""
 
@@ -4547,7 +4556,7 @@ msgstr "अभियान का विवरण (वैकल्पिक)"
 msgid "Can not rename as column {0} is already present on DocType."
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1207
+#: frappe/core/doctype/doctype/doctype.py:1208
 msgid "Can only change to/from Autoincrement naming rule when there is no data in the doctype"
 msgstr ""
 
@@ -4561,7 +4570,7 @@ msgstr ""
 msgid "Can't follow since changes are not tracked."
 msgstr ""
 
-#: frappe/model/rename_doc.py:356
+#: frappe/model/rename_doc.py:358
 msgid "Can't rename {0} to {1} because {0} doesn't exist."
 msgstr ""
 
@@ -4663,7 +4672,7 @@ msgstr "हटाया नहीं जा सकता"
 msgid "Cannot Update After Submit"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:775 frappe/utils/file_manager.py:385
+#: frappe/core/doctype/file/file.py:768 frappe/utils/file_manager.py:385
 msgid "Cannot access file path {0}"
 msgstr "फ़ाइल पथ {0} तक पहुँच नहीं सकते"
 
@@ -4707,7 +4716,7 @@ msgstr "रद्द किए गए दस्तावेज़ की स्�
 msgid "Cannot change state of Cancelled Document. Transition row {0}"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1197
+#: frappe/core/doctype/doctype/doctype.py:1198
 msgid "Cannot change to/from autoincrement autoname in Customize Form"
 msgstr ""
 
@@ -4731,7 +4740,7 @@ msgstr ""
 msgid "Cannot delete Home and Attachments folders"
 msgstr ""
 
-#: frappe/model/delete_doc.py:483
+#: frappe/model/delete_doc.py:496
 msgid "Cannot delete or cancel because {0} {1} is linked with {2} {3} {4}"
 msgstr ""
 
@@ -4811,11 +4820,11 @@ msgstr ""
 msgid "Cannot enable {0} for a non-submittable doctype"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:360
+#: frappe/core/doctype/file/file.py:353
 msgid "Cannot find file {} on disk"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:713
+#: frappe/core/doctype/file/file.py:706
 msgid "Cannot get file contents of a Folder"
 msgstr ""
 
@@ -5181,7 +5190,7 @@ msgstr ""
 msgid "Child Item"
 msgstr "बच्चे की वस्तु"
 
-#: frappe/core/doctype/doctype/doctype.py:1704
+#: frappe/core/doctype/doctype/doctype.py:1705
 msgid "Child Table {0} for field {1} must be virtual"
 msgstr ""
 
@@ -5351,9 +5360,9 @@ msgstr ""
 msgid "Click on {0} to edit"
 msgstr "संपादन करने के लिए {0} पर क्लिक करें"
 
-#: frappe/integrations/doctype/google_calendar/google_calendar.py:120
-#: frappe/integrations/doctype/google_contacts/google_contacts.py:43
-#: frappe/website/doctype/website_settings/website_settings.py:161
+#: frappe/integrations/doctype/google_calendar/google_calendar.py:118
+#: frappe/integrations/doctype/google_contacts/google_contacts.py:41
+#: frappe/website/doctype/website_settings/website_settings.py:160
 msgid "Click on {0} to generate Refresh Token."
 msgstr ""
 
@@ -5895,7 +5904,7 @@ msgstr "पूरा"
 msgid "Complete By"
 msgstr "द्वारा पूरा करें"
 
-#: frappe/core/doctype/user/user.py:530
+#: frappe/core/doctype/user/user.py:529
 #: frappe/templates/emails/new_user.html:12
 msgid "Complete Registration"
 msgstr "पूरा पंजीकरण"
@@ -6272,11 +6281,11 @@ msgstr ""
 msgid "Contacts"
 msgstr "संपर्क"
 
-#: frappe/utils/change_log.py:378
+#: frappe/utils/change_log.py:387
 msgid "Contains {0} security fix"
 msgstr "इसमें {0} सुरक्षा संबंधी सुधार शामिल है"
 
-#: frappe/utils/change_log.py:376
+#: frappe/utils/change_log.py:385
 msgid "Contains {0} security fixes"
 msgstr "इसमें {0} सुरक्षा संबंधी सुधार शामिल हैं"
 
@@ -6407,8 +6416,8 @@ msgid "Copy file URL to clipboard"
 msgstr ""
 
 #: frappe/public/js/frappe/form/controls/code.js:32
-#: frappe/public/js/frappe/form/toolbar.js:551
-#: frappe/public/js/frappe/list/list_view.js:2448
+#: frappe/public/js/frappe/form/toolbar.js:556
+#: frappe/public/js/frappe/list/list_view.js:2456
 msgid "Copy to Clipboard"
 msgstr ""
 
@@ -6669,8 +6678,8 @@ msgctxt "Description of a list view shortcut"
 msgid "Create a new document"
 msgstr "एक नया दस्तावेज़ बनाएँ"
 
-#: frappe/public/js/frappe/form/controls/link.js:506
-#: frappe/public/js/frappe/form/controls/link.js:508
+#: frappe/public/js/frappe/form/controls/link.js:509
+#: frappe/public/js/frappe/form/controls/link.js:511
 #: frappe/public/js/frappe/form/link_selector.js:146
 #: frappe/public/js/frappe/web_form/web_form_list.js:253
 msgid "Create a new {0}"
@@ -7122,7 +7131,7 @@ msgstr ""
 
 #: frappe/printing/page/print/print.js:197
 #: frappe/public/js/frappe/form/templates/print_layout.html:39
-#: frappe/public/js/frappe/form/toolbar.js:645
+#: frappe/public/js/frappe/form/toolbar.js:650
 #: frappe/public/js/frappe/views/dashboard/dashboard_view.js:198
 msgid "Customize"
 msgstr ""
@@ -7703,7 +7712,7 @@ msgstr ""
 
 #. Label of the default_incoming (Check) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
-#: frappe/email/doctype/email_account/email_account.py:314
+#: frappe/email/doctype/email_account/email_account.py:316
 msgid "Default Incoming"
 msgstr ""
 
@@ -7730,7 +7739,7 @@ msgstr ""
 
 #. Label of the default_outgoing (Check) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
-#: frappe/email/doctype/email_account/email_account.py:322
+#: frappe/email/doctype/email_account/email_account.py:324
 msgid "Default Outgoing"
 msgstr ""
 
@@ -7831,7 +7840,7 @@ msgstr ""
 msgid "Default display currency"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1447
+#: frappe/core/doctype/doctype/doctype.py:1448
 msgid "Default value for {0} must be in the list of options."
 msgstr ""
 
@@ -7856,7 +7865,7 @@ msgstr ""
 msgid "Defaults"
 msgstr "चूक"
 
-#: frappe/email/doctype/email_account/email_account.py:333
+#: frappe/email/doctype/email_account/email_account.py:335
 msgid "Defaults Updated"
 msgstr ""
 
@@ -7903,8 +7912,8 @@ msgstr ""
 #: frappe/public/js/frappe/form/footer/form_timeline.js:633
 #: frappe/public/js/frappe/form/grid.js:118
 #: frappe/public/js/frappe/form/grid_row_form.js:62
-#: frappe/public/js/frappe/form/toolbar.js:508
-#: frappe/public/js/frappe/views/reports/report_view.js:1857
+#: frappe/public/js/frappe/form/toolbar.js:513
+#: frappe/public/js/frappe/views/reports/report_view.js:1853
 #: frappe/public/js/frappe/views/treeview.js:347
 #: frappe/public/js/frappe/views/workspace/workspace.js:439
 #: frappe/public/js/frappe/web_form/web_form_list.js:312
@@ -8557,7 +8566,7 @@ msgid "Disabled Reason"
 msgstr ""
 
 #: frappe/desk/page/desktop/desktop.html:71
-#: frappe/public/js/frappe/form/toolbar.js:387
+#: frappe/public/js/frappe/form/toolbar.js:392
 #: frappe/public/js/frappe/views/dashboard/dashboard_view.js:71
 #: frappe/public/js/frappe/views/workspace/workspace.js:382
 #: frappe/public/js/frappe/web_form/web_form.js:188
@@ -8813,7 +8822,7 @@ msgstr ""
 msgid "DocType"
 msgstr "दस्तावेज़ प्रकार"
 
-#: frappe/core/doctype/doctype/doctype.py:1635
+#: frappe/core/doctype/doctype/doctype.py:1636
 msgid "DocType <b>{0}</b> provided for the field <b>{1}</b> must have atleast one Link field"
 msgstr ""
 
@@ -8887,11 +8896,11 @@ msgstr "दस्तावेज़ प्रकार स्थिति"
 msgid "DocType View"
 msgstr "दस्तावेज़ प्रकार दृश्य"
 
-#: frappe/core/doctype/doctype/doctype.py:672
+#: frappe/core/doctype/doctype/doctype.py:673
 msgid "DocType can not be merged"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:666
+#: frappe/core/doctype/doctype/doctype.py:667
 msgid "DocType can only be renamed by Administrator"
 msgstr ""
 
@@ -8937,7 +8946,7 @@ msgstr ""
 msgid "DocType {} not found"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1072
+#: frappe/core/doctype/doctype/doctype.py:1073
 msgid "DocType's name should not start or end with whitespace"
 msgstr ""
 
@@ -8960,7 +8969,7 @@ msgstr ""
 msgid "Doctype To Sync"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1066
+#: frappe/core/doctype/doctype/doctype.py:1067
 msgid "Doctype name is limited to {0} characters ({1})"
 msgstr ""
 
@@ -9020,19 +9029,19 @@ msgstr ""
 msgid "Document Links"
 msgstr "दस्तावेज़ लिंक"
 
-#: frappe/core/doctype/doctype/doctype.py:1255
+#: frappe/core/doctype/doctype/doctype.py:1256
 msgid "Document Links Row #{0}: Could not find field {1} in {2} DocType"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1275
+#: frappe/core/doctype/doctype/doctype.py:1276
 msgid "Document Links Row #{0}: Invalid doctype or fieldname."
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1238
+#: frappe/core/doctype/doctype/doctype.py:1239
 msgid "Document Links Row #{0}: Parent DocType is mandatory for internal links"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1244
+#: frappe/core/doctype/doctype/doctype.py:1245
 msgid "Document Links Row #{0}: Table Fieldname is mandatory for internal links"
 msgstr ""
 
@@ -9286,15 +9295,11 @@ msgstr ""
 msgid "Document not Relinked"
 msgstr "दस्तावेज़ पुनः लिंक नहीं किया गया"
 
-#: frappe/automation_engine/actions/core.py:191
-msgid "Document owner"
-msgstr ""
-
 #: frappe/model/rename_doc.py:218 frappe/public/js/frappe/form/toolbar.js:167
 msgid "Document renamed from {0} to {1}"
 msgstr ""
 
-#: frappe/public/js/frappe/form/toolbar.js:171
+#: frappe/public/js/frappe/form/toolbar.js:176
 msgid "Document renaming from {0} to {1} has been queued"
 msgstr ""
 
@@ -9563,7 +9568,7 @@ msgstr ""
 
 #: frappe/public/js/frappe/form/doctype_settings/tabs/notification.js:77
 #: frappe/public/js/frappe/form/grid_row_form.js:56
-#: frappe/public/js/frappe/form/toolbar.js:440
+#: frappe/public/js/frappe/form/toolbar.js:445
 msgid "Duplicate"
 msgstr ""
 
@@ -9717,8 +9722,8 @@ msgstr ""
 #: frappe/public/js/frappe/form/grid.js:122
 #: frappe/public/js/frappe/form/templates/address_list.html:13
 #: frappe/public/js/frappe/form/templates/contact_list.html:13
-#: frappe/public/js/frappe/form/toolbar.js:211
-#: frappe/public/js/frappe/form/toolbar.js:800
+#: frappe/public/js/frappe/form/toolbar.js:216
+#: frappe/public/js/frappe/form/toolbar.js:805
 #: frappe/public/js/frappe/views/reports/query_report.js:926
 #: frappe/public/js/frappe/views/reports/query_report.js:1946
 #: frappe/public/js/frappe/widgets/base_widget.js:65
@@ -9766,7 +9771,7 @@ msgstr ""
 msgid "Edit Custom HTML"
 msgstr ""
 
-#: frappe/public/js/frappe/form/toolbar.js:664
+#: frappe/public/js/frappe/form/toolbar.js:669
 msgid "Edit DocType"
 msgstr ""
 
@@ -9996,7 +10001,7 @@ msgstr ""
 #: frappe/email/doctype/reply_to_address/reply_to_address.json
 #: frappe/email/workspace/email/email.json
 #: frappe/public/js/frappe/form/success_action.js:85
-#: frappe/public/js/frappe/form/toolbar.js:400
+#: frappe/public/js/frappe/form/toolbar.js:405
 #: frappe/templates/includes/comments/comments.html:25
 #: frappe/templates/signup.html:10
 #: frappe/website/doctype/personal_data_deletion_request/personal_data_deletion_request.json
@@ -10023,7 +10028,7 @@ msgstr "ईमेल"
 msgid "Email Account"
 msgstr "ईमेल खाता"
 
-#: frappe/email/doctype/email_account/email_account.py:439
+#: frappe/email/doctype/email_account/email_account.py:441
 msgid "Email Account Disabled."
 msgstr ""
 
@@ -10032,7 +10037,7 @@ msgstr ""
 msgid "Email Account Name"
 msgstr "ईमेल खाता नाम"
 
-#: frappe/core/doctype/user/user.py:801
+#: frappe/core/doctype/user/user.py:800
 msgid "Email Account added multiple times"
 msgstr "ईमेल खाता कई बार जोड़ा गया"
 
@@ -10040,7 +10045,7 @@ msgstr "ईमेल खाता कई बार जोड़ा गया"
 msgid "Email Account not setup. Please create a new Email Account from Settings > Email Account"
 msgstr ""
 
-#: frappe/email/doctype/email_account/email_account.py:677
+#: frappe/email/doctype/email_account/email_account.py:679
 msgid "Email Account {0} Disabled"
 msgstr "ईमेल खाता {0} अक्षम"
 
@@ -10396,7 +10401,7 @@ msgstr ""
 
 #: frappe/integrations/doctype/google_calendar/google_calendar.py:106
 #: frappe/integrations/doctype/google_contacts/google_contacts.py:36
-#: frappe/website/doctype/website_settings/website_settings.py:129
+#: frappe/website/doctype/website_settings/website_settings.py:128
 msgid "Enable Google API in Google Settings."
 msgstr ""
 
@@ -10408,7 +10413,7 @@ msgstr ""
 
 #. Label of the enable_incoming (Check) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
-#: frappe/email/doctype/email_account/email_account.py:315
+#: frappe/email/doctype/email_account/email_account.py:317
 msgid "Enable Incoming"
 msgstr ""
 
@@ -10421,7 +10426,7 @@ msgstr ""
 #. Label of the enable_outgoing (Check) field in DocType 'Email Account'
 #: frappe/core/doctype/user_email/user_email.json
 #: frappe/email/doctype/email_account/email_account.json
-#: frappe/email/doctype/email_account/email_account.py:323
+#: frappe/email/doctype/email_account/email_account.py:325
 msgid "Enable Outgoing"
 msgstr ""
 
@@ -10582,7 +10587,7 @@ msgstr "सक्रिय"
 msgid "Enabled Scheduler"
 msgstr ""
 
-#: frappe/email/doctype/email_account/email_account.py:1117
+#: frappe/email/doctype/email_account/email_account.py:1121
 msgid "Enabled email inbox for user {0}"
 msgstr ""
 
@@ -10884,7 +10889,7 @@ msgstr ""
 msgid "Error validating \"Ignore User Permissions\""
 msgstr ""
 
-#: frappe/email/doctype/email_account/email_account.py:771
+#: frappe/email/doctype/email_account/email_account.py:773
 msgid "Error while connecting to email account {0}"
 msgstr ""
 
@@ -11435,8 +11440,8 @@ msgstr ""
 msgid "Failed to compute request body: {}"
 msgstr "अनुरोध निकाय की गणना करने में विफल: {}"
 
-#: frappe/printing/doctype/network_printer_settings/network_printer_settings.py:48
-#: frappe/printing/doctype/network_printer_settings/network_printer_settings.py:50
+#: frappe/printing/doctype/network_printer_settings/network_printer_settings.py:47
+#: frappe/printing/doctype/network_printer_settings/network_printer_settings.py:49
 msgid "Failed to connect to server"
 msgstr ""
 
@@ -11513,7 +11518,7 @@ msgstr "विषय को प्रस्तुत करने में व�
 msgid "Failed to request login to Frappe Cloud"
 msgstr ""
 
-#: frappe/email/doctype/email_account/email_account.py:238
+#: frappe/email/doctype/email_account/email_account.py:240
 msgid "Failed to retrieve the list of IMAP folders from the server. Please ensure the mailbox is accessible and the account has permission to list folders."
 msgstr ""
 
@@ -11645,11 +11650,11 @@ msgstr ""
 msgid "Field"
 msgstr "मैदान"
 
-#: frappe/core/doctype/doctype/doctype.py:423
+#: frappe/core/doctype/doctype/doctype.py:421
 msgid "Field \"route\" is mandatory for Web Views"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1584
+#: frappe/core/doctype/doctype/doctype.py:1585
 msgid "Field \"title\" is mandatory if \"Website Search Field\" is set."
 msgstr ""
 
@@ -11666,7 +11671,7 @@ msgstr "फ़ील्ड <code>{0}</code> {1} में नहीं मिल
 msgid "Field Description"
 msgstr "क्षेत्र विवरण"
 
-#: frappe/core/doctype/doctype/doctype.py:1121
+#: frappe/core/doctype/doctype/doctype.py:1122
 msgid "Field Missing"
 msgstr ""
 
@@ -11734,7 +11739,7 @@ msgstr "फ़ील्ड {0} {1} पर मौजूद नहीं है"
 msgid "Field {0} is referring to non-existing doctype {1}."
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1712
+#: frappe/core/doctype/doctype/doctype.py:1713
 msgid "Field {0} must be a virtual field to support virtual doctype."
 msgstr ""
 
@@ -11771,7 +11776,7 @@ msgstr ""
 msgid "Fieldname '{0}' conflicting with a {1} of the name {2} in {3}"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1120
+#: frappe/core/doctype/doctype/doctype.py:1121
 msgid "Fieldname called {0} must exist to enable autonaming"
 msgstr ""
 
@@ -11801,11 +11806,11 @@ msgstr ""
 msgid "Fieldname {0} cannot have special characters like {1}"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:2008
+#: frappe/core/doctype/doctype/doctype.py:2014
 msgid "Fieldname {0} conflicting with meta object"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:514
+#: frappe/core/doctype/doctype/doctype.py:512
 #: frappe/public/js/form_builder/utils.js:299
 msgid "Fieldname {0} is restricted"
 msgstr ""
@@ -11844,7 +11849,7 @@ msgstr "क्षेत्र"
 msgid "Fields Multicheck"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:528
+#: frappe/core/doctype/file/file.py:521
 msgid "Fields `file_name` or `file_url` must be set for File"
 msgstr "फ़ाइल के लिए `file_name` या `file_url` फ़ील्ड सेट होना आवश्यक है"
 
@@ -11950,7 +11955,7 @@ msgstr ""
 msgid "File backup is ready"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:778
+#: frappe/core/doctype/file/file.py:771
 msgid "File name cannot have {0}"
 msgstr "फ़ाइल नाम में {0} नहीं हो सकता"
 
@@ -11958,7 +11963,7 @@ msgstr "फ़ाइल नाम में {0} नहीं हो सकता
 msgid "File not attached"
 msgstr "फ़ाइल संलग्न नहीं है"
 
-#: frappe/core/doctype/file/file.py:888 frappe/public/js/frappe/request.js:198
+#: frappe/core/doctype/file/file.py:881 frappe/public/js/frappe/request.js:198
 #: frappe/utils/file_manager.py:221
 msgid "File size exceeded the maximum allowed size of {0} MB"
 msgstr ""
@@ -11967,7 +11972,7 @@ msgstr ""
 msgid "File too big"
 msgstr "फ़ाइल बहुत बड़ी है"
 
-#: frappe/core/doctype/file/file.py:487
+#: frappe/core/doctype/file/file.py:480
 msgid "File type of {0} is not allowed"
 msgstr "{0} फ़ाइल प्रकार की अनुमति नहीं है"
 
@@ -11975,7 +11980,7 @@ msgstr "{0} फ़ाइल प्रकार की अनुमति नह�
 msgid "File upload failed."
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:473 frappe/core/doctype/file/file.py:545
+#: frappe/core/doctype/file/file.py:466 frappe/core/doctype/file/file.py:538
 msgid "File {0} does not exist"
 msgstr "फ़ाइल {0} मौजूद नहीं है"
 
@@ -12059,7 +12064,7 @@ msgstr ""
 msgid "Filtered by \"{0}\""
 msgstr ""
 
-#: frappe/public/js/frappe/form/controls/link.js:761
+#: frappe/public/js/frappe/form/controls/link.js:763
 msgid "Filtered by: {0}."
 msgstr ""
 
@@ -12264,11 +12269,11 @@ msgstr ""
 msgid "Fold"
 msgstr "तह करना"
 
-#: frappe/core/doctype/doctype/doctype.py:1508
+#: frappe/core/doctype/doctype/doctype.py:1509
 msgid "Fold can not be at the end of the form"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1506
+#: frappe/core/doctype/doctype/doctype.py:1507
 msgid "Fold must come before a Section Break"
 msgstr ""
 
@@ -12288,7 +12293,7 @@ msgstr ""
 msgid "Folder name should not include '/' (slash)"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:591
+#: frappe/core/doctype/file/file.py:584
 msgid "Folder {0} is not empty"
 msgstr ""
 
@@ -12298,7 +12303,7 @@ msgid "Folio"
 msgstr ""
 
 #: frappe/public/js/frappe/form/templates/form_sidebar.html:150
-#: frappe/public/js/frappe/form/toolbar.js:1013
+#: frappe/public/js/frappe/form/toolbar.js:1018
 msgid "Follow"
 msgstr "अनुसरण करना"
 
@@ -12540,7 +12545,7 @@ msgstr ""
 msgid "For updating, you can update only selective columns."
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1852
+#: frappe/core/doctype/doctype/doctype.py:1858
 msgid "For {0} at level {1} in {2} in row {3}"
 msgstr ""
 
@@ -12717,7 +12722,7 @@ msgstr ""
 msgid "Frappe Mail"
 msgstr ""
 
-#: frappe/email/doctype/email_account/email_account.py:648
+#: frappe/email/doctype/email_account/email_account.py:650
 msgid "Frappe Mail OAuth Error"
 msgstr ""
 
@@ -13116,7 +13121,7 @@ msgstr ""
 msgid "Global Unsubscribe"
 msgstr ""
 
-#: frappe/public/js/frappe/form/toolbar.js:900
+#: frappe/public/js/frappe/form/toolbar.js:905
 msgid "Go"
 msgstr "जाना"
 
@@ -14133,16 +14138,16 @@ msgstr "IMAP विवरण"
 msgid "IMAP Folder"
 msgstr ""
 
-#: frappe/email/doctype/email_account/email_account.py:277
+#: frappe/email/doctype/email_account/email_account.py:279
 msgid "IMAP Folder Not Found"
 msgstr ""
 
-#: frappe/email/doctype/email_account/email_account.py:241
-#: frappe/email/doctype/email_account/email_account.py:249
+#: frappe/email/doctype/email_account/email_account.py:243
+#: frappe/email/doctype/email_account/email_account.py:251
 msgid "IMAP Folder Validation Failed"
 msgstr ""
 
-#: frappe/email/doctype/email_account/email_account.py:257
+#: frappe/email/doctype/email_account/email_account.py:259
 msgid "IMAP Folder name cannot be empty."
 msgstr ""
 
@@ -14237,7 +14242,7 @@ msgstr ""
 msgid "If Checked workflow status will not override status in list view"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1864
+#: frappe/core/doctype/doctype/doctype.py:1870
 #: frappe/core/report/user_doctype_permissions/user_doctype_permissions.py:45
 #: frappe/public/js/frappe/roles_editor.js:109
 msgid "If Owner"
@@ -14407,7 +14412,7 @@ msgstr ""
 msgid "If this email is registered with us, a download link will be sent to it."
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1170
+#: frappe/core/doctype/user/user.py:1166
 msgid "If this email is registered with us, we have sent password reset instructions to it. Please check your inbox."
 msgstr ""
 
@@ -14577,11 +14582,11 @@ msgstr "छवि दृश्य"
 msgid "Image Width (px)"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1564
+#: frappe/core/doctype/doctype/doctype.py:1565
 msgid "Image field must be a valid fieldname"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1566
+#: frappe/core/doctype/doctype/doctype.py:1567
 msgid "Image field must be of type Attach Image"
 msgstr ""
 
@@ -14773,11 +14778,6 @@ msgstr ""
 msgid "In Grid View"
 msgstr ""
 
-#. Label of the in_standard_filter (Check) field in DocType 'DocField'
-#: frappe/core/doctype/docfield/docfield.json
-msgid "In List Filter"
-msgstr ""
-
 #. Label of the in_list_view (Check) field in DocType 'DocField'
 #. Label of the in_list_view (Check) field in DocType 'DocType Layout Field'
 #. Label of the in_list_view (Check) field in DocType 'Custom Field'
@@ -14816,12 +14816,11 @@ msgstr ""
 msgid "In Reply To"
 msgstr "इसके जवाब में"
 
-#. Label of the in_standard_filter (Check) field in DocType 'DocType Layout
-#. Field'
+#. Label of the in_standard_filter (Check) field in DocType 'DocField'
 #. Label of the in_standard_filter (Check) field in DocType 'Custom Field'
 #. Label of the in_standard_filter (Check) field in DocType 'Customize Form
 #. Field'
-#: frappe/core/doctype/doctype_layout_field/doctype_layout_field.json
+#: frappe/core/doctype/docfield/docfield.json
 #: frappe/custom/doctype/custom_field/custom_field.json
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
 msgid "In Standard Filter"
@@ -14882,11 +14881,6 @@ msgstr "विकलांगों को शामिल करें"
 #: frappe/desk/doctype/form_tour/form_tour.json
 msgid "Include Name Field"
 msgstr "नाम फ़ील्ड शामिल करें"
-
-#. Label of the navbar_search (Check) field in DocType 'Website Settings'
-#: frappe/website/doctype/website_settings/website_settings.json
-msgid "Include Search in Top Bar"
-msgstr "शीर्ष बार में खोज सुविधा शामिल करें"
 
 #: frappe/website/doctype/website_theme/website_theme.js:61
 msgid "Include Theme from Apps"
@@ -15184,7 +15178,7 @@ msgstr ""
 msgid "Insufficient Permissions for editing Report"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:451
+#: frappe/core/doctype/doctype/doctype.py:449
 msgid "Insufficient attachment limit"
 msgstr ""
 
@@ -15352,12 +15346,12 @@ msgstr "अमान्य दस्तावेज़ प्रकार"
 msgid "Invalid Email."
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1318
-#: frappe/core/doctype/doctype/doctype.py:1327
+#: frappe/core/doctype/doctype/doctype.py:1319
+#: frappe/core/doctype/doctype/doctype.py:1328
 msgid "Invalid Fieldname"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:310 frappe/core/doctype/file/file.py:317
+#: frappe/core/doctype/file/file.py:303 frappe/core/doctype/file/file.py:310
 msgid "Invalid File URL"
 msgstr "अमान्य फ़ाइल URL"
 
@@ -15374,7 +15368,15 @@ msgstr ""
 msgid "Invalid Filter Value"
 msgstr ""
 
-#: frappe/website/doctype/website_settings/website_settings.py:83
+#: frappe/core/doctype/doctype/doctype.py:1758
+msgid "Invalid Filters for field {0}. Filters must be a list of filters, where each filter is a list with four values: doctype, fieldname, operator, and value."
+msgstr ""
+
+#: frappe/core/doctype/doctype/doctype.py:1749
+msgid "Invalid Filters for field {0}. Filters must be valid JSON."
+msgstr ""
+
+#: frappe/website/doctype/website_settings/website_settings.py:82
 msgid "Invalid Home Page"
 msgstr "अमान्य होम पेज"
 
@@ -15413,8 +15415,8 @@ msgstr ""
 msgid "Invalid Operation"
 msgstr "अवैध ऑपरेशन"
 
-#: frappe/core/doctype/doctype/doctype.py:1699
-#: frappe/core/doctype/doctype/doctype.py:1707
+#: frappe/core/doctype/doctype/doctype.py:1700
+#: frappe/core/doctype/doctype/doctype.py:1708
 msgid "Invalid Option"
 msgstr "अमान्य विकल्प"
 
@@ -15456,7 +15458,7 @@ msgstr "अमान्य अनुरोध"
 msgid "Invalid Search Field {0}"
 msgstr "अमान्य खोज फ़ील्ड {0}"
 
-#: frappe/core/doctype/doctype/doctype.py:1258
+#: frappe/core/doctype/doctype/doctype.py:1259
 msgid "Invalid Table Fieldname"
 msgstr ""
 
@@ -15464,7 +15466,7 @@ msgstr ""
 msgid "Invalid Transition"
 msgstr "अमान्य संक्रमण"
 
-#: frappe/core/doctype/file/file.py:328
+#: frappe/core/doctype/file/file.py:321
 #: frappe/public/js/frappe/file_uploader/FileUploader.vue:551
 #: frappe/public/js/frappe/widgets/widget_dialog.js:602
 #: frappe/utils/csvutils.py:226 frappe/utils/csvutils.py:247
@@ -15590,7 +15592,7 @@ msgstr "अमान्य फ़ील्ड नाम {0}"
 msgid "Invalid field type: {0}"
 msgstr "अमान्य फ़ील्ड प्रकार: {0}"
 
-#: frappe/core/doctype/doctype/doctype.py:1129
+#: frappe/core/doctype/doctype/doctype.py:1130
 msgid "Invalid fieldname '{0}' in autoname"
 msgstr ""
 
@@ -15655,7 +15657,7 @@ msgstr "आयात के लिए अमान्य या दूषित 
 msgid "Invalid or expired key"
 msgstr ""
 
-#: frappe/website/doctype/website_settings/website_settings.py:139
+#: frappe/website/doctype/website_settings/website_settings.py:138
 msgid "Invalid redirect regex in row #{}: {}"
 msgstr ""
 
@@ -15705,7 +15707,7 @@ msgstr "फ़ील्ड के लिए अमान्य मान:"
 msgid "Invalid wkhtmltopdf version"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1622
+#: frappe/core/doctype/doctype/doctype.py:1623
 msgid "Invalid {0} condition"
 msgstr "अमान्य {0} शर्त"
 
@@ -15923,7 +15925,7 @@ msgstr "सार्वजनिक है"
 msgid "Is Published Field"
 msgstr "क्या प्रकाशित क्षेत्र है"
 
-#: frappe/core/doctype/doctype/doctype.py:1573
+#: frappe/core/doctype/doctype/doctype.py:1574
 msgid "Is Published Field must be a valid fieldname"
 msgstr ""
 
@@ -16200,8 +16202,8 @@ msgstr "कार्य सफलतापूर्वक समाप्त ह
 msgid "Join video conference with {0}"
 msgstr ""
 
-#: frappe/public/js/frappe/form/toolbar.js:416
-#: frappe/public/js/frappe/form/toolbar.js:889
+#: frappe/public/js/frappe/form/toolbar.js:421
+#: frappe/public/js/frappe/form/toolbar.js:894
 msgid "Jump to field"
 msgstr "फ़ील्ड पर जाएं"
 
@@ -16840,8 +16842,8 @@ msgstr ""
 msgid "Leave blank to repeat always"
 msgstr ""
 
-#: frappe/core/doctype/communication/mixins.py:224
-#: frappe/email/doctype/email_account/email_account.py:821
+#: frappe/core/doctype/communication/mixins.py:223
+#: frappe/email/doctype/email_account/email_account.py:823
 msgid "Leave this conversation"
 msgstr "इस बातचीत को यहीं छोड़ दें"
 
@@ -17525,7 +17527,11 @@ msgstr ""
 msgid "Log in to access this page."
 msgstr ""
 
-#: frappe/website/doctype/website_settings/website_settings.py:182
+#: frappe/templates/emails/login_with_email_link.html:1
+msgid "Log in to {0}"
+msgstr ""
+
+#: frappe/website/doctype/website_settings/website_settings.py:181
 msgid "Log out"
 msgstr "लॉग आउट"
 
@@ -17565,7 +17571,7 @@ msgstr ""
 msgid "Login Failed please try again"
 msgstr ""
 
-#: frappe/email/doctype/email_account/email_account.py:153
+#: frappe/email/doctype/email_account/email_account.py:155
 msgid "Login Id is required"
 msgstr ""
 
@@ -18130,7 +18136,7 @@ msgstr ""
 msgid "Max signups allowed per hour"
 msgstr "प्रति घंटे अधिकतम पंजीकरण की अनुमति है"
 
-#: frappe/core/doctype/doctype/doctype.py:1397
+#: frappe/core/doctype/doctype/doctype.py:1398
 msgid "Max width for type Currency is 100px in row {0}"
 msgstr ""
 
@@ -18139,7 +18145,7 @@ msgstr ""
 msgid "Maximum"
 msgstr "अधिकतम"
 
-#: frappe/core/doctype/file/file.py:428
+#: frappe/core/doctype/file/file.py:421
 msgid "Maximum Attachment Limit of {0} has been reached for {1} {2}."
 msgstr ""
 
@@ -18163,7 +18169,7 @@ msgstr ""
 msgid "Maximum total size a ZIP archive is allowed to expand to when extracted."
 msgstr ""
 
-#: frappe/model/rename_doc.py:681
+#: frappe/model/rename_doc.py:684
 msgid "Maximum {0} rows allowed"
 msgstr ""
 
@@ -18236,8 +18242,8 @@ msgstr "का उल्लेख है"
 msgid "Menu"
 msgstr ""
 
-#: frappe/public/js/frappe/form/toolbar.js:267
-#: frappe/public/js/frappe/model/model.js:723
+#: frappe/public/js/frappe/form/toolbar.js:272
+#: frappe/public/js/frappe/model/model.js:725
 msgid "Merge with existing"
 msgstr "मौजूदा के साथ विलय करें"
 
@@ -18314,7 +18320,7 @@ msgstr "संदेश प्रकार"
 msgid "Message clipped"
 msgstr "संदेश संक्षिप्त किया गया"
 
-#: frappe/email/doctype/email_account/email_account.py:440
+#: frappe/email/doctype/email_account/email_account.py:442
 msgid "Message from server: {0}"
 msgstr "सर्वर से संदेश: {0}"
 
@@ -18513,7 +18519,7 @@ msgstr "याद"
 msgid "Missing DocType"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1584
+#: frappe/core/doctype/doctype/doctype.py:1585
 msgid "Missing Field"
 msgstr "लुप्त क्षेत्र"
 
@@ -18675,7 +18681,7 @@ msgstr ""
 msgid "Module Profile Name"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:879
+#: frappe/core/doctype/doctype/doctype.py:880
 msgid "Module changed to {0}. Files in the previous module were not moved and remain at {1}, remove or relocate them manually."
 msgstr ""
 
@@ -18817,8 +18823,7 @@ msgstr "{0} पर और भी लेख"
 msgid "More content for the bottom of the page."
 msgstr ""
 
-#: frappe/public/js/frappe/list/list_filter/layout_dialog.js:181
-#: frappe/public/js/frappe/ui/sort_selector.js:200
+#: frappe/public/js/frappe/ui/sort_selector.js:208
 msgid "Most Used"
 msgstr ""
 
@@ -18941,8 +18946,8 @@ msgid "Mx"
 msgstr ""
 
 #: frappe/templates/includes/web_sidebar.html:41
-#: frappe/website/doctype/web_form/web_form.py:632
-#: frappe/website/doctype/website_settings/website_settings.py:181
+#: frappe/website/doctype/web_form/web_form.py:638
+#: frappe/website/doctype/website_settings/website_settings.py:180
 #: frappe/www/me.html:8 frappe/www/update_password.py:11
 msgid "My Account"
 msgstr "मेरा खाता"
@@ -19257,8 +19262,8 @@ msgstr "वेबसाइट के संपर्क पृष्ठ से �
 
 #. Label of the new_name (Read Only) field in DocType 'Deleted Document'
 #: frappe/core/doctype/deleted_document/deleted_document.json
-#: frappe/public/js/frappe/form/toolbar.js:243
-#: frappe/public/js/frappe/model/model.js:731
+#: frappe/public/js/frappe/form/toolbar.js:248
+#: frappe/public/js/frappe/model/model.js:733
 msgid "New Name"
 msgstr "नया नाम"
 
@@ -19353,7 +19358,7 @@ msgstr ""
 msgid "New role created successfully."
 msgstr ""
 
-#: frappe/utils/change_log.py:405
+#: frappe/utils/change_log.py:414
 msgid "New updates are available"
 msgstr "नए अपडेट उपलब्ध हैं"
 
@@ -19371,10 +19376,10 @@ msgstr "नया मान निर्धारित किया जान�
 
 #: frappe/public/js/frappe/form/quick_entry.js:180
 #: frappe/public/js/frappe/form/toolbar.js:45
-#: frappe/public/js/frappe/form/toolbar.js:231
-#: frappe/public/js/frappe/form/toolbar.js:246
-#: frappe/public/js/frappe/form/toolbar.js:605
-#: frappe/public/js/frappe/model/model.js:630
+#: frappe/public/js/frappe/form/toolbar.js:236
+#: frappe/public/js/frappe/form/toolbar.js:251
+#: frappe/public/js/frappe/form/toolbar.js:610
+#: frappe/public/js/frappe/model/model.js:632
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:178
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:179
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:228
@@ -19402,11 +19407,11 @@ msgstr "नया {0} {1} बनाया गया"
 msgid "New {0}: {1}"
 msgstr "नया {0}: {1}"
 
-#: frappe/utils/change_log.py:391
+#: frappe/utils/change_log.py:400
 msgid "New {} releases for the following apps are available"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:867
+#: frappe/core/doctype/user/user.py:866
 msgid "Newly created user {0} has no roles enabled."
 msgstr ""
 
@@ -19464,7 +19469,7 @@ msgstr ""
 msgid "Next Actions HTML"
 msgstr ""
 
-#: frappe/public/js/frappe/form/toolbar.js:352
+#: frappe/public/js/frappe/form/toolbar.js:357
 msgid "Next Document"
 msgstr "अगला दस्तावेज़"
 
@@ -19556,8 +19561,8 @@ msgstr ""
 #: frappe/printing/doctype/letter_head/letter_head.json
 #: frappe/printing/doctype/print_format/print_format.json
 #: frappe/public/js/form_builder/utils.js:338
-#: frappe/public/js/frappe/form/controls/link.js:606
-#: frappe/public/js/frappe/list/base_list.js:974
+#: frappe/public/js/frappe/form/controls/link.js:608
+#: frappe/public/js/frappe/list/base_list.js:970
 #: frappe/public/js/frappe/list/list_sidebar_group_by.js:170
 #: frappe/public/js/frappe/views/reports/query_report.js:47
 #: frappe/public/js/print_format_builder/components/editor/Field.vue:439
@@ -19641,12 +19646,7 @@ msgstr ""
 msgid "No Google Calendar Event to sync."
 msgstr ""
 
-#: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:20
-#: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:52
-msgid "No HTML content yet."
-msgstr ""
-
-#: frappe/email/doctype/email_account/email_account.py:246
+#: frappe/email/doctype/email_account/email_account.py:248
 msgid "No IMAP folders were found on the server. Please verify the email account settings and ensure the mailbox contains folders."
 msgstr ""
 
@@ -19685,7 +19685,7 @@ msgstr ""
 msgid "No New notifications"
 msgstr "कोई नए संदेश नहीं"
 
-#: frappe/core/doctype/doctype/doctype.py:1844
+#: frappe/core/doctype/doctype/doctype.py:1850
 msgid "No Permissions Specified"
 msgstr ""
 
@@ -19717,7 +19717,7 @@ msgstr "कोई परिणाम नहीं"
 msgid "No Results found"
 msgstr "कोई परिणाम नहीं मिला"
 
-#: frappe/core/doctype/user/user.py:868
+#: frappe/core/doctype/user/user.py:867
 msgid "No Roles Specified"
 msgstr ""
 
@@ -19777,7 +19777,7 @@ msgstr "दस्तावेज़ में कोई बदलाव नह�
 msgid "No changes made"
 msgstr "कोई बदलाव नहीं किया गया"
 
-#: frappe/model/rename_doc.py:359
+#: frappe/model/rename_doc.py:361
 msgid "No changes made because old and new name are the same."
 msgstr ""
 
@@ -19809,7 +19809,7 @@ msgstr "दस्तावेज़ से कोई संपर्क सं�
 msgid "No currency fields in {0}"
 msgstr "{0} में कोई मुद्रा फ़ील्ड नहीं है"
 
-#: frappe/desk/query_report.py:447
+#: frappe/desk/query_report.py:495
 msgid "No data to export"
 msgstr ""
 
@@ -20119,7 +20119,7 @@ msgstr ""
 msgid "Normalized Query"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1097 frappe/utils/oauth.py:320
+#: frappe/core/doctype/user/user.py:1093 frappe/utils/oauth.py:320
 #: frappe/website/doctype/web_form/web_form.py:895
 #: frappe/website/doctype/web_form/web_form.py:912
 msgid "Not Allowed"
@@ -20172,7 +20172,7 @@ msgstr "शून्य नहीं किया जा सकता"
 msgid "Not Permitted"
 msgstr "अनुमति नहीं है"
 
-#: frappe/desk/query_report.py:849
+#: frappe/desk/query_report.py:869
 msgid "Not Permitted to read {0}"
 msgstr "पढ़ने की अनुमति नहीं है {0}"
 
@@ -20181,8 +20181,8 @@ msgstr "पढ़ने की अनुमति नहीं है {0}"
 msgid "Not Published"
 msgstr "प्रकाशित नहीं है"
 
-#: frappe/public/js/frappe/form/toolbar.js:313
-#: frappe/public/js/frappe/form/toolbar.js:868
+#: frappe/public/js/frappe/form/toolbar.js:318
+#: frappe/public/js/frappe/form/toolbar.js:873
 #: frappe/public/js/frappe/model/indicator.js:28
 #: frappe/public/js/frappe/views/kanban/kanban_view.js:215
 #: frappe/public/js/frappe/views/reports/report_view.js:219
@@ -20220,7 +20220,7 @@ msgstr ""
 msgid "Not a valid Comma Separated Value (CSV File)"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:316
+#: frappe/core/doctype/user/user.py:315
 msgid "Not a valid User Image."
 msgstr ""
 
@@ -20240,7 +20240,7 @@ msgstr "{0}: {1} के लिए अनुमति नहीं है"
 msgid "Not allowed to attach {0} document, please enable Allow Print For {0} in Print Settings"
 msgstr "{0} दस्तावेज़ संलग्न करने की अनुमति नहीं है, कृपया प्रिंट सेटिंग में {0} के लिए प्रिंट की अनुमति दें को सक्षम करें"
 
-#: frappe/core/doctype/doctype/doctype.py:341
+#: frappe/core/doctype/doctype/doctype.py:339
 msgid "Not allowed to create custom Virtual DocType."
 msgstr ""
 
@@ -20268,7 +20268,7 @@ msgstr "नहीं मिला"
 msgid "Not in Developer Mode"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:336
+#: frappe/core/doctype/doctype/doctype.py:334
 msgid "Not in Developer Mode! Set in site_config.json or make 'Custom' DocType."
 msgstr ""
 
@@ -20562,7 +20562,7 @@ msgstr "समूहों की संख्या"
 msgid "Number of Queries"
 msgstr "प्रश्नों की संख्या"
 
-#: frappe/core/doctype/doctype/doctype.py:448
+#: frappe/core/doctype/doctype/doctype.py:446
 #: frappe/public/js/frappe/doctype/index.js:66
 msgid "Number of attachment fields are more than {}, limit updated to {}."
 msgstr ""
@@ -20915,7 +20915,7 @@ msgstr ""
 msgid "Only Allow Edit For"
 msgstr "केवल संपादन की अनुमति दें"
 
-#: frappe/desk/query_report.py:524
+#: frappe/desk/query_report.py:544
 msgid "Only CSV and Excel formats are supported for export"
 msgstr ""
 
@@ -20923,7 +20923,7 @@ msgstr ""
 msgid "Only Custom Modules can be renamed."
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1678
+#: frappe/core/doctype/doctype/doctype.py:1679
 msgid "Only Options allowed for Data field are:"
 msgstr ""
 
@@ -21229,7 +21229,7 @@ msgstr "विकल्प 2"
 msgid "Option 3"
 msgstr "विकल्प 3"
 
-#: frappe/core/doctype/doctype/doctype.py:1696
+#: frappe/core/doctype/doctype/doctype.py:1697
 msgid "Option {0} for field {1} is not a child table"
 msgstr ""
 
@@ -21297,7 +21297,7 @@ msgstr ""
 msgid "Options"
 msgstr "विकल्प"
 
-#: frappe/core/doctype/doctype/doctype.py:1421
+#: frappe/core/doctype/doctype/doctype.py:1422
 msgid "Options 'Dynamic Link' type of field must point to another Link Field with options as 'DocType'"
 msgstr ""
 
@@ -21306,7 +21306,7 @@ msgstr ""
 msgid "Options Help"
 msgstr "विकल्प सहायता"
 
-#: frappe/core/doctype/doctype/doctype.py:1725
+#: frappe/core/doctype/doctype/doctype.py:1726
 msgid "Options for Rating field can range from 3 to 10"
 msgstr ""
 
@@ -21314,7 +21314,7 @@ msgstr ""
 msgid "Options for select. Each option on a new line."
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1441
+#: frappe/core/doctype/doctype/doctype.py:1442
 msgid "Options for {0} must be set before setting the default value."
 msgstr ""
 
@@ -21767,11 +21767,11 @@ msgstr "मूल क्षेत्र"
 
 #. Label of the nsm_parent_field (Data) field in DocType 'DocType'
 #: frappe/core/doctype/doctype/doctype.json
-#: frappe/core/doctype/doctype/doctype.py:971
+#: frappe/core/doctype/doctype/doctype.py:972
 msgid "Parent Field (Tree)"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:977
+#: frappe/core/doctype/doctype/doctype.py:978
 msgid "Parent Field must be a valid fieldname"
 msgstr ""
 
@@ -21785,7 +21785,7 @@ msgstr ""
 msgid "Parent Label"
 msgstr "मूल लेबल"
 
-#: frappe/core/doctype/doctype/doctype.py:1241
+#: frappe/core/doctype/doctype/doctype.py:1242
 msgid "Parent Missing"
 msgstr ""
 
@@ -21884,7 +21884,7 @@ msgstr "निष्क्रिय"
 msgid "Password"
 msgstr "पासवर्ड"
 
-#: frappe/core/doctype/user/user.py:510 frappe/core/doctype/user/user.py:1173
+#: frappe/core/doctype/user/user.py:509 frappe/core/doctype/user/user.py:1169
 msgid "Password Reset"
 msgstr ""
 
@@ -21910,7 +21910,7 @@ msgstr ""
 msgid "Password for Base DN"
 msgstr ""
 
-#: frappe/email/doctype/email_account/email_account.py:212
+#: frappe/email/doctype/email_account/email_account.py:214
 msgid "Password is required or select Awaiting Password"
 msgstr "पासवर्ड आवश्यक है या पासवर्ड की प्रतीक्षा का विकल्प चुनें"
 
@@ -21926,7 +21926,7 @@ msgstr ""
 msgid "Password not found for {0} {1} {2}"
 msgstr "{0} {1} {2} के लिए पासवर्ड नहीं मिला"
 
-#: frappe/core/doctype/user/user.py:1335
+#: frappe/core/doctype/user/user.py:1331
 msgid "Password requirements not met"
 msgstr ""
 
@@ -21938,7 +21938,7 @@ msgstr "पासवर्ड सेट"
 msgid "Password size exceeded the maximum allowed size"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:939
+#: frappe/core/doctype/user/user.py:938
 msgid "Password size exceeded the maximum allowed size."
 msgstr ""
 
@@ -22216,8 +22216,8 @@ msgstr ""
 msgid "Permissions"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1935
-#: frappe/core/doctype/doctype/doctype.py:1945
+#: frappe/core/doctype/doctype/doctype.py:1941
+#: frappe/core/doctype/doctype/doctype.py:1951
 msgid "Permissions Error"
 msgstr ""
 
@@ -22384,7 +22384,7 @@ msgstr "सादे पाठ"
 msgid "Plant"
 msgstr ""
 
-#: frappe/email/doctype/email_account/email_account.py:645
+#: frappe/email/doctype/email_account/email_account.py:647
 msgid "Please Authorize OAuth for Email Account {0}"
 msgstr ""
 
@@ -22424,7 +22424,7 @@ msgstr ""
 msgid "Please adjust filters to include some data"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1144
+#: frappe/core/doctype/user/user.py:1140
 msgid "Please ask your administrator to verify your sign-up"
 msgstr ""
 
@@ -22452,7 +22452,7 @@ msgstr ""
 msgid "Please check the value of \"Fetch From\" set for field {0}"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1142
+#: frappe/core/doctype/user/user.py:1138
 msgid "Please check your email for verification"
 msgstr ""
 
@@ -22711,7 +22711,7 @@ msgstr ""
 msgid "Please select a transaction."
 msgstr ""
 
-#: frappe/model/rename_doc.py:691
+#: frappe/model/rename_doc.py:679
 msgid "Please select a valid csv file with data"
 msgstr ""
 
@@ -22781,11 +22781,11 @@ msgstr ""
 msgid "Please setup a message first"
 msgstr "कृपया पहले एक संदेश सेट करें"
 
-#: frappe/core/doctype/user/user.py:475
+#: frappe/core/doctype/user/user.py:474
 msgid "Please setup default outgoing Email Account from Settings > Email Account"
 msgstr ""
 
-#: frappe/email/doctype/email_account/email_account.py:528
+#: frappe/email/doctype/email_account/email_account.py:530
 msgid "Please setup default outgoing Email Account from Tools > Email Account"
 msgstr ""
 
@@ -22968,11 +22968,11 @@ msgstr ""
 msgid "Precision"
 msgstr "शुद्धता"
 
-#: frappe/core/doctype/doctype/doctype.py:1734
+#: frappe/core/doctype/doctype/doctype.py:1735
 msgid "Precision ({0}) for {1} cannot be greater than its length ({2})."
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1458
+#: frappe/core/doctype/doctype/doctype.py:1459
 msgid "Precision should be between 1 and 6"
 msgstr ""
 
@@ -23032,7 +23032,7 @@ msgstr "तैयार रिपोर्ट विश्लेषण"
 msgid "Prepared Report User"
 msgstr "तैयार रिपोर्ट उपयोगकर्ता"
 
-#: frappe/desk/query_report.py:365
+#: frappe/desk/query_report.py:413
 msgid "Prepared report render failed"
 msgstr ""
 
@@ -23132,7 +23132,7 @@ msgctxt "Go to previous slide"
 msgid "Previous"
 msgstr "पहले का"
 
-#: frappe/public/js/frappe/form/toolbar.js:344
+#: frappe/public/js/frappe/form/toolbar.js:349
 msgid "Previous Document"
 msgstr "पिछला दस्तावेज़"
 
@@ -23196,7 +23196,7 @@ msgstr ""
 #: frappe/public/js/frappe/form/sidebar/form_sidebar.js:108
 #: frappe/public/js/frappe/form/success_action.js:81
 #: frappe/public/js/frappe/form/templates/print_layout.html:46
-#: frappe/public/js/frappe/form/toolbar.js:465
+#: frappe/public/js/frappe/form/toolbar.js:470
 #: frappe/public/js/frappe/list/bulk_operations.js:95
 #: frappe/public/js/frappe/views/reports/query_report.js:1952
 #: frappe/public/js/frappe/views/reports/report_view.js:1632
@@ -23536,7 +23536,7 @@ msgstr ""
 msgid "Protect Attached Files"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:620
+#: frappe/core/doctype/file/file.py:613
 msgid "Protected File"
 msgstr "संरक्षित फ़ाइल"
 
@@ -24000,12 +24000,6 @@ msgstr ""
 msgid "Re-Run in Console"
 msgstr ""
 
-#. Description of the 'Revalidate on Run' (Check) field in DocType 'Automation
-#. Flow'
-#: frappe/automation/doctype/automation_flow/automation_flow.json
-msgid "Re-check filters and condition in the worker before executing."
-msgstr ""
-
 #: frappe/email/doctype/email_account/email_account.py:829
 msgid "Re:"
 msgstr "दोबारा:"
@@ -24071,8 +24065,8 @@ msgstr "केवल पढ़ने योग्य, निर्भर कर�
 msgid "Read Only Depends On (JS)"
 msgstr "केवल पढ़ने के लिए निर्भर करता है (जेएस)"
 
-#: frappe/public/js/frappe/ui/page.html:54
-#: frappe/templates/includes/navbar/navbar_items.html:98
+#: frappe/public/js/frappe/ui/page.html:45
+#: frappe/templates/includes/navbar/navbar_items.html:96
 msgid "Read Only Mode"
 msgstr ""
 
@@ -24225,13 +24219,6 @@ msgstr ""
 msgid "Records for following doctypes will be filtered"
 msgstr ""
 
-#. Label of the depth (Int) field in DocType 'Automation Run'
-#. Label of the depth (Int) field in DocType 'Automation Trigger Queue'
-#: frappe/automation/doctype/automation_run/automation_run.json
-#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
-msgid "Recursion Depth"
-msgstr ""
-
 #: frappe/core/doctype/doctype/doctype.py:1667
 msgid "Recursive Fetch From"
 msgstr ""
@@ -24298,12 +24285,12 @@ msgstr ""
 msgid "Redis cache server not running. Please contact Administrator / Tech support"
 msgstr ""
 
-#: frappe/public/js/frappe/form/toolbar.js:574
+#: frappe/public/js/frappe/form/toolbar.js:579
 msgid "Redo"
 msgstr "फिर से करना"
 
 #: frappe/public/js/frappe/form/form.js:166
-#: frappe/public/js/frappe/form/toolbar.js:582
+#: frappe/public/js/frappe/form/toolbar.js:587
 msgid "Redo last action"
 msgstr "पिछली कार्रवाई को पुनः करें"
 
@@ -24598,7 +24585,7 @@ msgstr ""
 msgid "Refreshing..."
 msgstr "ताज़गी भरा..."
 
-#: frappe/core/doctype/user/user.py:1104
+#: frappe/core/doctype/user/user.py:1100
 msgid "Registered but disabled"
 msgstr "पंजीकृत लेकिन विकलांग"
 
@@ -24710,7 +24697,7 @@ msgid "Relinked"
 msgstr "फिर से जोड़ दिया"
 
 #: frappe/custom/doctype/customize_form/customize_form.js:129
-#: frappe/public/js/frappe/form/toolbar.js:491
+#: frappe/public/js/frappe/form/toolbar.js:496
 msgid "Reload"
 msgstr "पुनः लोड करें"
 
@@ -24737,7 +24724,7 @@ msgstr "अंतिम चयनित मान याद रखें"
 msgid "Remind At"
 msgstr ""
 
-#: frappe/public/js/frappe/form/toolbar.js:523
+#: frappe/public/js/frappe/form/toolbar.js:528
 msgid "Remind Me"
 msgstr ""
 
@@ -24860,10 +24847,10 @@ msgid "Removed from global search"
 msgstr ""
 
 #: frappe/custom/doctype/custom_field/custom_field.js:138
-#: frappe/public/js/frappe/form/toolbar.js:279
-#: frappe/public/js/frappe/form/toolbar.js:283
-#: frappe/public/js/frappe/form/toolbar.js:453
-#: frappe/public/js/frappe/model/model.js:741
+#: frappe/public/js/frappe/form/toolbar.js:284
+#: frappe/public/js/frappe/form/toolbar.js:288
+#: frappe/public/js/frappe/form/toolbar.js:458
+#: frappe/public/js/frappe/model/model.js:743
 #: frappe/public/js/frappe/views/treeview.js:329
 msgid "Rename"
 msgstr ""
@@ -24877,7 +24864,7 @@ msgstr ""
 msgid "Rename {0}"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:714
+#: frappe/core/doctype/doctype/doctype.py:715
 msgid "Renamed files and replaced code in controllers, please check!"
 msgstr ""
 
@@ -24886,7 +24873,7 @@ msgstr ""
 msgid "Reopen"
 msgstr ""
 
-#: frappe/public/js/frappe/form/toolbar.js:591
+#: frappe/public/js/frappe/form/toolbar.js:596
 msgid "Repeat"
 msgstr "दोहराना"
 
@@ -24989,7 +24976,7 @@ msgstr "सभी को उत्तर दें"
 msgid "Reply To Address"
 msgstr "पता पर उत्तर दें"
 
-#: frappe/email/doctype/email_account/email_account.py:292
+#: frappe/email/doctype/email_account/email_account.py:294
 msgid "Reply To email is required"
 msgstr "ईमेल का जवाब देना आवश्यक है"
 
@@ -25154,7 +25141,7 @@ msgstr "रिपोर्ट दृश्य"
 msgid "Report bug"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1910
+#: frappe/core/doctype/doctype/doctype.py:1916
 msgid "Report cannot be set for Single types"
 msgstr ""
 
@@ -25180,7 +25167,7 @@ msgstr "रिपोर्ट करने की सीमा पूरी ह�
 msgid "Report timed out."
 msgstr ""
 
-#: frappe/desk/query_report.py:907
+#: frappe/desk/query_report.py:927
 msgid "Report updated successfully"
 msgstr "रिपोर्ट सफलतापूर्वक अपडेट हो गई"
 
@@ -25822,7 +25809,7 @@ msgstr ""
 msgid "Role and Level"
 msgstr "भूमिका और स्तर"
 
-#: frappe/core/doctype/user/user.py:424
+#: frappe/core/doctype/user/user.py:423
 msgid "Role has been set as per the user type {0}"
 msgstr "उपयोगकर्ता प्रकार के अनुसार भूमिका निर्धारित की गई है {0}"
 
@@ -25956,8 +25943,8 @@ msgstr ""
 msgid "Row #"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1932
-#: frappe/core/doctype/doctype/doctype.py:1942
+#: frappe/core/doctype/doctype/doctype.py:1938
+#: frappe/core/doctype/doctype/doctype.py:1948
 msgid "Row # {0}: Non administrator user can not set the role {1} to the custom doctype"
 msgstr ""
 
@@ -25965,7 +25952,7 @@ msgstr ""
 msgid "Row #{0}:"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:509
+#: frappe/core/doctype/doctype/doctype.py:507
 msgid "Row #{}: Fieldname is required"
 msgstr ""
 
@@ -26227,7 +26214,7 @@ msgstr "एसएमएस सफलतापूर्वक भेजा गय
 msgid "SMS was not sent. Please contact Administrator."
 msgstr ""
 
-#: frappe/email/doctype/email_account/email_account.py:282
+#: frappe/email/doctype/email_account/email_account.py:284
 msgid "SMTP Server is required"
 msgstr ""
 
@@ -26420,7 +26407,7 @@ msgstr ""
 
 #: frappe/model/rename_doc.py:95
 #: frappe/printing/page/print_format_builder/print_format_builder.js:860
-#: frappe/public/js/frappe/form/toolbar.js:312
+#: frappe/public/js/frappe/form/toolbar.js:317
 #: frappe/public/js/frappe/views/kanban/kanban_board.bundle.js:952
 #: frappe/public/js/frappe/views/workspace/workspace.js:770
 msgid "Saved"
@@ -26702,7 +26689,7 @@ msgstr "खोज के परिणाम"
 msgid "Search by filename or extension"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1525
+#: frappe/core/doctype/doctype/doctype.py:1526
 msgid "Search field {0} is not valid"
 msgstr "खोज फ़ील्ड {0} मान्य नहीं है"
 
@@ -26761,8 +26748,7 @@ msgstr "के लिए खोज परिणाम"
 msgid "Search the docs (Press / to focus)"
 msgstr ""
 
-#: frappe/public/js/vue-components/Autocomplete.vue:40
-#: frappe/templates/includes/navbar/navbar_search.html:6
+#: frappe/templates/includes/search_box.html:2
 #: frappe/templates/includes/search_template.html:23
 msgid "Search..."
 msgstr "खोज..."
@@ -26828,11 +26814,11 @@ msgstr ""
 msgid "Section must have at least one column"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1494
+#: frappe/core/doctype/user/user.py:1490
 msgid "Security Alert: Your account is being impersonated"
 msgstr "सुरक्षा चेतावनी: आपके खाते का दुरुपयोग किया जा रहा है"
 
-#: frappe/core/doctype/user/user.py:397
+#: frappe/core/doctype/user/user.py:396
 msgid "Security Alert: Your password has been changed."
 msgstr ""
 
@@ -27019,7 +27005,7 @@ msgstr ""
 
 #: frappe/public/js/form_builder/components/controls/FetchFromControl.vue:33
 #: frappe/public/js/frappe/doctype/index.js:207
-#: frappe/public/js/frappe/form/toolbar.js:894
+#: frappe/public/js/frappe/form/toolbar.js:899
 msgid "Select Field"
 msgstr "फ़ील्ड का चयन करें"
 
@@ -27160,11 +27146,11 @@ msgstr ""
 msgid "Select a group {0} first."
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:2043
+#: frappe/core/doctype/doctype/doctype.py:2049
 msgid "Select a valid Sender Field for creating documents from Email"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:2027
+#: frappe/core/doctype/doctype/doctype.py:2033
 msgid "Select a valid Subject field for creating documents from Email"
 msgstr ""
 
@@ -27476,7 +27462,7 @@ msgstr ""
 msgid "Sender Email Field"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:2046
+#: frappe/core/doctype/doctype/doctype.py:2052
 msgid "Sender Field should have Email in options"
 msgstr ""
 
@@ -27592,7 +27578,7 @@ msgstr ""
 msgid "Series counter for {} updated to {} successfully"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1153
+#: frappe/core/doctype/doctype/doctype.py:1154
 #: frappe/core/doctype/document_naming_settings/document_naming_settings.py:170
 msgid "Series {0} already used in {1}"
 msgstr "श्रृंखला {0} का उपयोग पहले ही {1} में किया जा चुका है"
@@ -28225,7 +28211,7 @@ msgstr ""
 msgid "Show Line Breaks after Sections"
 msgstr ""
 
-#: frappe/public/js/frappe/form/toolbar.js:428
+#: frappe/public/js/frappe/form/toolbar.js:433
 msgid "Show Links"
 msgstr ""
 
@@ -28602,7 +28588,7 @@ msgstr ""
 msgid "Sign Up and Confirmation"
 msgstr "पंजीकरण और पुष्टि"
 
-#: frappe/core/doctype/user/user.py:1097
+#: frappe/core/doctype/user/user.py:1093
 msgid "Sign Up is disabled"
 msgstr "साइन अप अक्षम है"
 
@@ -28668,6 +28654,10 @@ msgstr ""
 
 #: frappe/custom/doctype/customize_form/customize_form.py:132
 msgid "Single DocTypes cannot be customized."
+msgstr ""
+
+#: frappe/model/rename_doc.py:347
+msgid "Single DocTypes cannot be renamed"
 msgstr ""
 
 #. Description of the 'Is Single' (Check) field in DocType 'DocType'
@@ -28996,7 +28986,7 @@ msgstr ""
 msgid "Sort Order"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1608
+#: frappe/core/doctype/doctype/doctype.py:1609
 msgid "Sort field {0} must be a valid fieldname"
 msgstr ""
 
@@ -29656,7 +29646,7 @@ msgstr "विषय"
 msgid "Subject Field"
 msgstr "विषय क्षेत्र"
 
-#: frappe/core/doctype/doctype/doctype.py:2036
+#: frappe/core/doctype/doctype/doctype.py:2042
 msgid "Subject Field type should be Data, Text, Long Text, Small Text, Text Editor"
 msgstr ""
 
@@ -29852,7 +29842,7 @@ msgstr "सफल नौकरियों की संख्या"
 msgid "Successful Transactions"
 msgstr ""
 
-#: frappe/model/rename_doc.py:705
+#: frappe/model/rename_doc.py:693
 msgid "Successful: {0} to {1}"
 msgstr "सफल: {0} से {1}"
 
@@ -29881,7 +29871,7 @@ msgstr ""
 msgid "Successfully reset onboarding status for all users."
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1513
+#: frappe/core/doctype/user/user.py:1509
 msgid "Successfully signed out"
 msgstr "सफलतापूर्वक लॉग आउट हो गया"
 
@@ -29911,7 +29901,7 @@ msgstr ""
 msgid "Suggested Indexes"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:785
+#: frappe/core/doctype/user/user.py:784
 msgid "Suggested Username: {0}"
 msgstr "सुझाया गया उपयोगकर्ता नाम: {0}"
 
@@ -30402,7 +30392,7 @@ msgstr ""
 msgid "Table Fieldname"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1247
+#: frappe/core/doctype/doctype/doctype.py:1248
 msgid "Table Fieldname Missing"
 msgstr ""
 
@@ -30621,7 +30611,7 @@ msgstr ""
 msgid "Templates"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1110
+#: frappe/core/doctype/user/user.py:1106
 msgid "Temporarily Disabled"
 msgstr "अस्थायी रूप से विकलांग"
 
@@ -30751,11 +30741,11 @@ msgstr ""
 msgid "The Condition '{0}' is invalid"
 msgstr "'{0}' की शर्त अमान्य है"
 
-#: frappe/core/doctype/file/file.py:949
+#: frappe/core/doctype/file/file.py:942
 msgid "The File URL does not belong to this File record"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:310 frappe/core/doctype/file/file.py:316
+#: frappe/core/doctype/file/file.py:303 frappe/core/doctype/file/file.py:309
 msgid "The File URL you've entered is incorrect"
 msgstr ""
 
@@ -30804,7 +30794,7 @@ msgstr ""
 msgid "The comment cannot be empty"
 msgstr "टिप्पणी खाली नहीं हो सकती"
 
-#: frappe/email/doctype/email_account/email_account.py:304
+#: frappe/email/doctype/email_account/email_account.py:306
 msgid "The configured SMTP server does not support DSN (Delivery Status Notification)."
 msgstr ""
 
@@ -30821,7 +30811,7 @@ msgstr ""
 msgid "The country's ISO 3166 ALPHA-2 code."
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1433
+#: frappe/core/doctype/doctype/doctype.py:1434
 msgid "The default value for the Check field {0} must be either '0' or '1'"
 msgstr ""
 
@@ -30876,7 +30866,7 @@ msgstr ""
 msgid "The following Header Script will add the current date to an element in 'Header HTML' with class 'header-content'"
 msgstr ""
 
-#: frappe/email/doctype/email_account/email_account.py:270
+#: frappe/email/doctype/email_account/email_account.py:272
 msgid "The following configured IMAP folder(s) were not found or are not accessible on the server:<br><ul>{0}</ul>Please verify the folder names exactly as they appear on the server and ensure the account has access to them."
 msgstr ""
 
@@ -30938,11 +30928,11 @@ msgstr ""
 msgid "The request could not be completed. Check your connection and try again."
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1068
+#: frappe/core/doctype/user/user.py:1064
 msgid "The reset password link has been expired"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1070
+#: frappe/core/doctype/user/user.py:1066
 msgid "The reset password link has either been used before or is invalid"
 msgstr ""
 
@@ -31075,7 +31065,7 @@ msgstr ""
 msgid "There can be only 9 Page Break fields in a Web Form"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1501
+#: frappe/core/doctype/doctype/doctype.py:1502
 msgid "There can be only one Fold in a form"
 msgstr "एक फॉर्म में केवल एक ही तह हो सकती है"
 
@@ -31095,7 +31085,7 @@ msgstr ""
 msgid "There is nothing new to show you right now."
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:772 frappe/utils/file_manager.py:381
+#: frappe/core/doctype/file/file.py:765 frappe/utils/file_manager.py:381
 msgid "There is some problem with the file url: {0}"
 msgstr ""
 
@@ -31180,7 +31170,7 @@ msgstr ""
 msgid "This Month"
 msgstr "इस महीने"
 
-#: frappe/core/doctype/file/file.py:493
+#: frappe/core/doctype/file/file.py:486
 msgid "This PDF cannot be uploaded as it contains unsafe content."
 msgstr ""
 
@@ -31208,10 +31198,6 @@ msgstr ""
 msgid "This action is only allowed for {}"
 msgstr ""
 
-#: frappe/automation_engine/api.py:157
-msgid "This action requires a Document Type"
-msgstr ""
-
 #: frappe/public/js/frappe/form/toolbar.js:130
 #: frappe/public/js/frappe/model/model.js:726
 msgid "This cannot be undone"
@@ -31236,7 +31222,7 @@ msgstr ""
 msgid "This doctype has no orphan fields to trim"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1098
+#: frappe/core/doctype/doctype/doctype.py:1099
 msgid "This doctype has pending migrations, run 'bench migrate' before modifying the doctype to avoid losing changes."
 msgstr ""
 
@@ -31272,7 +31258,7 @@ msgstr ""
 msgid "This email is autogenerated"
 msgstr "यह ईमेल स्वतः उत्पन्न हुआ है"
 
-#: frappe/printing/doctype/network_printer_settings/network_printer_settings.py:32
+#: frappe/printing/doctype/network_printer_settings/network_printer_settings.py:31
 msgid "This feature can not be used as dependencies are missing.\n"
 "\t\t\t\tPlease contact your system manager to enable this by installing pycups!"
 msgstr ""
@@ -31290,7 +31276,7 @@ msgid "This field will appear only if the fieldname defined here has value OR th
 "eval:doc.age&gt;18"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:619
+#: frappe/core/doctype/file/file.py:612
 msgid "This file is attached to a protected document and cannot be deleted."
 msgstr ""
 
@@ -31400,27 +31386,7 @@ msgstr ""
 msgid "This request has not yet been approved by the user."
 msgstr ""
 
-#: frappe/core/doctype/role/role.js:597
-msgid "This role has no Page access."
-msgstr ""
-
-#: frappe/core/doctype/role/role.js:569
-msgid "This role has no Report access."
-msgstr ""
-
-#: frappe/core/doctype/role/role.js:626
-msgid "This role has no Workspace access."
-msgstr ""
-
-#: frappe/core/doctype/data_import/importer.py:1287
-msgid "This row has fewer cells than the header — check for missing commas or columns"
-msgstr ""
-
-#: frappe/core/doctype/data_import/importer.py:1289
-msgid "This row has more cells than the header — check for extra commas or columns"
-msgstr ""
-
-#: frappe/templates/includes/navbar/navbar_items.html:96
+#: frappe/templates/includes/navbar/navbar_items.html:94
 msgid "This site is in read only mode, full functionality will be restored soon."
 msgstr ""
 
@@ -31480,7 +31446,7 @@ msgstr ""
 msgid "This will terminate the job immediately and might be dangerous, are you sure?"
 msgstr "इससे नौकरी तुरंत समाप्त हो जाएगी और यह खतरनाक भी हो सकता है, क्या आप निश्चित हैं?"
 
-#: frappe/core/doctype/user/user.py:1344
+#: frappe/core/doctype/user/user.py:1340
 msgid "Throttled"
 msgstr ""
 
@@ -31642,11 +31608,11 @@ msgstr ""
 msgid "Timeline Name"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1596
+#: frappe/core/doctype/doctype/doctype.py:1597
 msgid "Timeline field must be a Link or Dynamic Link"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1592
+#: frappe/core/doctype/doctype/doctype.py:1593
 msgid "Timeline field must be a valid fieldname"
 msgstr ""
 
@@ -31754,7 +31720,7 @@ msgstr "शीर्षक फ़ील्ड"
 msgid "Title Prefix"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1533
+#: frappe/core/doctype/doctype/doctype.py:1534
 msgid "Title field must be a valid fieldname"
 msgstr ""
 
@@ -31914,7 +31880,7 @@ msgstr ""
 msgid "Toggle Grid View"
 msgstr ""
 
-#: frappe/public/js/frappe/form/toolbar.js:480
+#: frappe/public/js/frappe/form/toolbar.js:485
 #: frappe/public/js/frappe/ui/sidebar/sidebar.html:72
 #: frappe/public/js/frappe/ui/sidebar/sidebar_header.js:256
 msgid "Toggle Sidebar"
@@ -31992,7 +31958,7 @@ msgstr ""
 msgid "Too many requests. Please try again later."
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1111
+#: frappe/core/doctype/user/user.py:1107
 msgid "Too many users signed up recently, so the registration is disabled. Please try back in an hour"
 msgstr ""
 
@@ -32050,7 +32016,7 @@ msgstr "ठीक तरह से ऊपर"
 msgid "Topic"
 msgstr "विषय"
 
-#: frappe/desk/query_report.py:840
+#: frappe/desk/query_report.py:860
 #: frappe/public/js/frappe/views/reports/print_grid.html:50
 #: frappe/public/js/frappe/views/reports/query_report.js:1401
 #: frappe/public/js/frappe/views/reports/report_view.js:1647
@@ -32558,19 +32524,7 @@ msgstr ""
 msgid "URL for documentation or help"
 msgstr "दस्तावेज़ या सहायता के लिए URL"
 
-#: frappe/automation_engine/actions/core.py:505
-msgid "URL has no host"
-msgstr ""
-
-#: frappe/automation_engine/actions/core.py:357
-msgid "URL is required"
-msgstr ""
-
-#: frappe/automation_engine/actions/core.py:503
-msgid "URL must be http or https"
-msgstr ""
-
-#: frappe/core/doctype/file/file.py:327
+#: frappe/core/doctype/file/file.py:320
 msgid "URL must start with http:// or https://"
 msgstr ""
 
@@ -32677,7 +32631,7 @@ msgstr ""
 msgid "Unable to update event"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:583
+#: frappe/core/doctype/file/file.py:576
 msgid "Unable to write file format for {0}"
 msgstr ""
 
@@ -32690,21 +32644,21 @@ msgstr ""
 msgid "Uncaught Exception"
 msgstr ""
 
-#: frappe/public/js/frappe/form/toolbar.js:117
+#: frappe/public/js/frappe/form/toolbar.js:116
 msgid "Unchanged"
 msgstr "स्थिर"
 
-#: frappe/public/js/frappe/form/toolbar.js:562
-#: frappe/public/js/frappe/views/communication.js:905
+#: frappe/public/js/frappe/form/toolbar.js:567
+#: frappe/public/js/frappe/views/communication.js:904
 msgid "Undo"
 msgstr ""
 
-#: frappe/public/js/frappe/form/toolbar.js:570
+#: frappe/public/js/frappe/form/toolbar.js:575
 msgid "Undo last action"
 msgstr ""
 
 #: frappe/public/js/frappe/form/templates/form_sidebar.html:153
-#: frappe/public/js/frappe/form/toolbar.js:1013
+#: frappe/public/js/frappe/form/toolbar.js:1018
 msgid "Unfollow"
 msgstr "करें"
 
@@ -32854,14 +32808,6 @@ msgstr ""
 msgid "Unsubscribed"
 msgstr "सदस्यता छोड़ दी गई"
 
-#: frappe/automation_engine/actions/core.py:362
-msgid "Unsupported HTTP method"
-msgstr ""
-
-#: frappe/automation_engine/conditions.py:135
-msgid "Unsupported count comparison: {0}"
-msgstr ""
-
 #: frappe/desk/query_report.py:543
 msgid "Unsupported file format: {0}"
 msgstr ""
@@ -32993,7 +32939,7 @@ msgstr "अनुवाद अपडेट करें"
 msgid "Update Value"
 msgstr "मान अपडेट करें"
 
-#: frappe/utils/change_log.py:397
+#: frappe/utils/change_log.py:406
 msgid "Update from Frappe Cloud"
 msgstr ""
 
@@ -33058,7 +33004,7 @@ msgstr ""
 msgid "Updating naming series options"
 msgstr ""
 
-#: frappe/public/js/frappe/form/toolbar.js:156
+#: frappe/public/js/frappe/form/toolbar.js:149
 msgid "Updating related fields..."
 msgstr "संबंधित फ़ील्ड अपडेट किए जा रहे हैं..."
 
@@ -33554,15 +33500,15 @@ msgstr "उपयोगकर्ता की अनुमति पहले �
 msgid "User with email: {0} does not exist in the system. Please ask 'System Administrator' to create the user for you."
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:590
+#: frappe/core/doctype/user/user.py:589
 msgid "User {0} cannot be deleted"
 msgstr "उपयोगकर्ता {0} को हटाया नहीं जा सकता"
 
-#: frappe/core/doctype/user/user.py:373
+#: frappe/core/doctype/user/user.py:372
 msgid "User {0} cannot be disabled"
 msgstr "उपयोगकर्ता {0} को अक्षम नहीं किया जा सकता"
 
-#: frappe/core/doctype/user/user.py:663
+#: frappe/core/doctype/user/user.py:662
 msgid "User {0} cannot be renamed"
 msgstr "उपयोगकर्ता {0} का नाम नहीं बदला जा सकता"
 
@@ -33583,11 +33529,11 @@ msgstr ""
 msgid "User {0} has requested for data deletion"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1488
+#: frappe/core/doctype/user/user.py:1484
 msgid "User {0} has started an impersonation session as you. <br><br><b>Reason provided:</b> {1}"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1471
+#: frappe/core/doctype/user/user.py:1467
 msgid "User {0} impersonated as {1}"
 msgstr ""
 
@@ -33617,7 +33563,7 @@ msgstr ""
 msgid "Username"
 msgstr "उपयोगकर्ता नाम"
 
-#: frappe/core/doctype/user/user.py:752
+#: frappe/core/doctype/user/user.py:751
 msgid "Username {0} already exists"
 msgstr "उपयोगकर्ता नाम {0} पहले से मौजूद है"
 
@@ -33921,7 +33867,7 @@ msgstr ""
 msgid "View All"
 msgstr "सभी को देखें"
 
-#: frappe/public/js/frappe/form/toolbar.js:624
+#: frappe/public/js/frappe/form/toolbar.js:629
 msgid "View Audit Trail"
 msgstr ""
 
@@ -34047,7 +33993,7 @@ msgstr ""
 msgid "Virtual DocType {} requires overriding an instance method called {} found {}"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1715
+#: frappe/core/doctype/doctype/doctype.py:1716
 msgid "Virtual tables must be virtual fields"
 msgstr ""
 
@@ -34177,7 +34123,7 @@ msgstr "चेतावनी"
 msgid "Warning: DATA LOSS IMMINENT! Proceeding will permanently delete following database columns from doctype {0}:"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1169
+#: frappe/core/doctype/doctype/doctype.py:1170
 msgid "Warning: Naming is not set"
 msgstr ""
 
@@ -34190,7 +34136,7 @@ msgstr ""
 msgid "Warning: Updating counter may lead to document name conflicts if not done properly"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:462
+#: frappe/core/doctype/doctype/doctype.py:460
 msgid "Warning: Usage of 'format:' is discouraged."
 msgstr ""
 
@@ -34431,7 +34377,7 @@ msgstr "वेबसाइट स्क्रिप्ट"
 msgid "Website Search Field"
 msgstr "वेबसाइट खोज फ़ील्ड"
 
-#: frappe/core/doctype/doctype/doctype.py:1580
+#: frappe/core/doctype/doctype/doctype.py:1581
 msgid "Website Search Field must be a valid fieldname"
 msgstr ""
 
@@ -34607,7 +34553,7 @@ msgstr ""
 msgid "Welcome Workspace"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:467
+#: frappe/core/doctype/user/user.py:466
 msgid "Welcome email sent"
 msgstr "स्वागत ईमेल भेजा गया"
 
@@ -34619,7 +34565,7 @@ msgstr ""
 msgid "Welcome to the {0} workspace"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:528
+#: frappe/core/doctype/user/user.py:527
 msgid "Welcome to {0}"
 msgstr "{0} में आपका स्वागत है"
 
@@ -35155,8 +35101,8 @@ msgstr "पीला"
 #: frappe/printing/doctype/letter_head/letter_head.json
 #: frappe/printing/doctype/print_format/print_format.json
 #: frappe/public/js/form_builder/utils.js:333
-#: frappe/public/js/frappe/form/controls/link.js:606
-#: frappe/public/js/frappe/list/base_list.js:974
+#: frappe/public/js/frappe/form/controls/link.js:608
+#: frappe/public/js/frappe/list/base_list.js:970
 #: frappe/public/js/frappe/list/list_sidebar_group_by.js:170
 #: frappe/public/js/frappe/views/reports/query_report.js:47
 #: frappe/public/js/print_format_builder/components/editor/Field.vue:439
@@ -35375,7 +35321,7 @@ msgstr ""
 msgid "You can disable this {0} instead of deleting it."
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:890
+#: frappe/core/doctype/file/file.py:883
 msgid "You can increase the limit from System Settings."
 msgstr ""
 
@@ -35421,7 +35367,7 @@ msgstr ""
 msgid "You can set a high value here if multiple users will be logging in from the same network."
 msgstr ""
 
-#: frappe/desk/query_report.py:448
+#: frappe/desk/query_report.py:496
 msgid "You can try changing the filters of your report."
 msgstr ""
 
@@ -35521,7 +35467,7 @@ msgstr "आपको इस फ़ील्ड तक पहुँचने क�
 msgid "You do not have permission to access this file"
 msgstr "आपको इस फ़ाइल तक पहुँचने की अनुमति नहीं है"
 
-#: frappe/desk/query_report.py:1190
+#: frappe/desk/query_report.py:1210
 msgid "You do not have permission to access {0}: {1}."
 msgstr ""
 
@@ -35701,15 +35647,15 @@ msgstr ""
 msgid "You need to select indexes you want to add first."
 msgstr ""
 
-#: frappe/email/doctype/email_account/email_account.py:169
+#: frappe/email/doctype/email_account/email_account.py:171
 msgid "You need to set one IMAP folder for {0}"
 msgstr ""
 
-#: frappe/model/rename_doc.py:381
+#: frappe/model/rename_doc.py:383
 msgid "You need write permission on {0} {1} to merge"
 msgstr ""
 
-#: frappe/model/rename_doc.py:376
+#: frappe/model/rename_doc.py:378
 msgid "You need write permission on {0} {1} to rename"
 msgstr ""
 
@@ -35875,7 +35821,7 @@ msgstr ""
 msgid "Your organization name and address for the email footer."
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:391
+#: frappe/core/doctype/user/user.py:390
 msgid "Your password has been changed and you might have been logged out of all systems.<br>Please contact the Administrator for further assistance."
 msgstr ""
 
@@ -35887,7 +35833,7 @@ msgstr ""
 msgid "Your query has been received. We will reply back shortly. If you have any additional information, please reply to this mail."
 msgstr ""
 
-#: frappe/desk/query_report.py:399 frappe/desk/reportview.py:409
+#: frappe/desk/query_report.py:447 frappe/desk/reportview.py:451
 msgid "Your report is being generated in the background. You will receive an email on {0} with a download link once it is ready."
 msgstr ""
 
@@ -35905,7 +35851,7 @@ msgstr "शून्य"
 msgid "Zero means send records updated at anytime"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:668 frappe/core/doctype/file/file.py:686
+#: frappe/core/doctype/file/file.py:661 frappe/core/doctype/file/file.py:679
 msgid "Zip file extracts to more than the maximum allowed size of {0} MB"
 msgstr ""
 
@@ -35949,7 +35895,7 @@ msgid "and {0} more"
 msgstr "और {0} अधिक"
 
 #: frappe/public/js/frappe/ui/sort_selector.html:5
-#: frappe/public/js/frappe/ui/sort_selector.js:48
+#: frappe/public/js/frappe/ui/sort_selector.js:54
 msgid "ascending"
 msgstr ""
 
@@ -36101,7 +36047,7 @@ msgid "delete"
 msgstr ""
 
 #: frappe/public/js/frappe/ui/sort_selector.html:5
-#: frappe/public/js/frappe/ui/sort_selector.js:48
+#: frappe/public/js/frappe/ui/sort_selector.js:50
 msgid "descending"
 msgstr ""
 
@@ -36165,7 +36111,7 @@ msgstr ""
 msgid "empty"
 msgstr "खाली"
 
-#: frappe/public/js/frappe/form/controls/link.js:626
+#: frappe/public/js/frappe/form/controls/link.js:628
 msgctxt "Comparison value is empty"
 msgid "empty"
 msgstr "खाली"
@@ -36267,17 +36213,17 @@ msgstr ""
 msgid "import"
 msgstr "आयात"
 
-#: frappe/public/js/frappe/form/controls/link.js:663
-#: frappe/public/js/frappe/form/controls/link.js:668
-#: frappe/public/js/frappe/form/controls/link.js:681
-#: frappe/public/js/frappe/form/controls/link.js:688
+#: frappe/public/js/frappe/form/controls/link.js:665
+#: frappe/public/js/frappe/form/controls/link.js:670
+#: frappe/public/js/frappe/form/controls/link.js:683
+#: frappe/public/js/frappe/form/controls/link.js:690
 msgid "is disabled"
 msgstr "अक्षम है"
 
-#: frappe/public/js/frappe/form/controls/link.js:662
-#: frappe/public/js/frappe/form/controls/link.js:669
-#: frappe/public/js/frappe/form/controls/link.js:682
-#: frappe/public/js/frappe/form/controls/link.js:687
+#: frappe/public/js/frappe/form/controls/link.js:664
+#: frappe/public/js/frappe/form/controls/link.js:671
+#: frappe/public/js/frappe/form/controls/link.js:684
+#: frappe/public/js/frappe/form/controls/link.js:689
 msgid "is enabled"
 msgstr "सक्षम है"
 
@@ -36290,7 +36236,7 @@ msgstr "jane@example.com"
 msgid "just now"
 msgstr "बस अब"
 
-#: frappe/desk/desktop.py:223 frappe/desk/query_report.py:348
+#: frappe/desk/desktop.py:223 frappe/desk/query_report.py:396
 msgid "label"
 msgstr "लेबल"
 
@@ -37021,7 +36967,7 @@ msgctxt "Form timeline"
 msgid "{0} changed {1} to {2}"
 msgstr "{0} ने {1} को {2} में बदल दिया"
 
-#: frappe/core/doctype/doctype/doctype.py:1663
+#: frappe/core/doctype/doctype/doctype.py:1664
 msgid "{0} contains an invalid Fetch From expression, Fetch From can't be self-referential."
 msgstr ""
 
@@ -37029,7 +36975,7 @@ msgstr ""
 msgid "{0} contains invalid field(s): {1}"
 msgstr ""
 
-#: frappe/public/js/frappe/form/controls/link.js:701
+#: frappe/public/js/frappe/form/controls/link.js:703
 msgid "{0} contains {1}"
 msgstr "{0} में {1} शामिल है"
 
@@ -37058,7 +37004,7 @@ msgstr ""
 msgid "{0} days ago"
 msgstr "{0} दिन पहले"
 
-#: frappe/public/js/frappe/form/controls/link.js:703
+#: frappe/public/js/frappe/form/controls/link.js:705
 msgid "{0} does not contain {1}"
 msgstr "{0} में {1} शामिल नहीं है"
 
@@ -37066,13 +37012,9 @@ msgstr "{0} में {1} शामिल नहीं है"
 msgid "{0} does not exist"
 msgstr ""
 
-#: frappe/website/doctype/website_settings/website_settings.py:96
-#: frappe/website/doctype/website_settings/website_settings.py:116
+#: frappe/website/doctype/website_settings/website_settings.py:95
+#: frappe/website/doctype/website_settings/website_settings.py:115
 msgid "{0} does not exist in row {1}"
-msgstr ""
-
-#: frappe/automation/doctype/automation_flow/automation_flow.py:156
-msgid "{0} does not support {1} triggers"
 msgstr ""
 
 #: frappe/public/js/frappe/form/controls/link.js:678
@@ -37127,8 +37069,8 @@ msgstr "{0} घंटे पहले"
 msgid "{0} if you are not redirected within {1} seconds"
 msgstr ""
 
-#: frappe/website/doctype/website_settings/website_settings.py:102
-#: frappe/website/doctype/website_settings/website_settings.py:122
+#: frappe/website/doctype/website_settings/website_settings.py:101
+#: frappe/website/doctype/website_settings/website_settings.py:121
 msgid "{0} in row {1} cannot have both URL and child items"
 msgstr ""
 
@@ -37136,27 +37078,27 @@ msgstr ""
 msgid "{0} is a built-in Notification Type and cannot be deleted. Disable it instead."
 msgstr ""
 
-#: frappe/public/js/frappe/form/controls/link.js:740
+#: frappe/public/js/frappe/form/controls/link.js:744
 msgid "{0} is a descendant of {1}"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:972
+#: frappe/core/doctype/doctype/doctype.py:973
 msgid "{0} is a mandatory field"
 msgstr "{0} एक अनिवार्य फ़ील्ड है"
 
-#: frappe/core/doctype/file/file.py:681
+#: frappe/core/doctype/file/file.py:674
 msgid "{0} is a not a valid zip file"
 msgstr ""
 
-#: frappe/public/js/frappe/form/controls/link.js:706
+#: frappe/public/js/frappe/form/controls/link.js:708
 msgid "{0} is after {1}"
 msgstr "{0} {1} के बाद है"
 
-#: frappe/public/js/frappe/form/controls/link.js:744
+#: frappe/public/js/frappe/form/controls/link.js:746
 msgid "{0} is an ancestor of {1}"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1676
+#: frappe/core/doctype/doctype/doctype.py:1677
 msgid "{0} is an invalid Data field."
 msgstr ""
 
@@ -37164,16 +37106,16 @@ msgstr ""
 msgid "{0} is an invalid email address in 'Recipients'"
 msgstr ""
 
-#: frappe/public/js/frappe/form/controls/link.js:711
+#: frappe/public/js/frappe/form/controls/link.js:713
 msgid "{0} is before {1}"
 msgstr "{0} {1} से पहले है"
 
-#: frappe/public/js/frappe/form/controls/link.js:740
+#: frappe/public/js/frappe/form/controls/link.js:742
 msgid "{0} is between {1}"
 msgstr "{0} {1} के बीच में है"
 
-#: frappe/public/js/frappe/form/controls/link.js:737
-#: frappe/public/js/frappe/views/reports/report_view.js:1569
+#: frappe/public/js/frappe/form/controls/link.js:739
+#: frappe/public/js/frappe/views/reports/report_view.js:1563
 msgid "{0} is between {1} and {2}"
 msgstr ""
 
@@ -37182,13 +37124,13 @@ msgstr ""
 msgid "{0} is currently {1}"
 msgstr "{0} वर्तमान में {1} है"
 
-#: frappe/public/js/frappe/form/controls/link.js:674
-#: frappe/public/js/frappe/form/controls/link.js:692
+#: frappe/public/js/frappe/form/controls/link.js:676
+#: frappe/public/js/frappe/form/controls/link.js:694
 msgid "{0} is disabled"
 msgstr "{0} अक्षम है"
 
-#: frappe/public/js/frappe/form/controls/link.js:673
-#: frappe/public/js/frappe/form/controls/link.js:693
+#: frappe/public/js/frappe/form/controls/link.js:675
+#: frappe/public/js/frappe/form/controls/link.js:695
 msgid "{0} is enabled"
 msgstr "{0} सक्षम है"
 
@@ -37196,23 +37138,23 @@ msgstr "{0} सक्षम है"
 msgid "{0} is equal to {1}"
 msgstr "{0} {1} के बराबर है"
 
-#: frappe/public/js/frappe/form/controls/link.js:718
-#: frappe/public/js/frappe/views/reports/report_view.js:1558
+#: frappe/public/js/frappe/form/controls/link.js:720
+#: frappe/public/js/frappe/views/reports/report_view.js:1552
 msgid "{0} is greater than or equal to {1}"
 msgstr "{0} {1} से बड़ा या बराबर है"
 
-#: frappe/public/js/frappe/form/controls/link.js:708
-#: frappe/public/js/frappe/views/reports/report_view.js:1548
+#: frappe/public/js/frappe/form/controls/link.js:710
+#: frappe/public/js/frappe/views/reports/report_view.js:1542
 msgid "{0} is greater than {1}"
 msgstr "{0} {1} से बड़ा है"
 
-#: frappe/public/js/frappe/form/controls/link.js:723
-#: frappe/public/js/frappe/views/reports/report_view.js:1563
+#: frappe/public/js/frappe/form/controls/link.js:725
+#: frappe/public/js/frappe/views/reports/report_view.js:1557
 msgid "{0} is less than or equal to {1}"
 msgstr "{0} {1} से कम या बराबर है"
 
-#: frappe/public/js/frappe/form/controls/link.js:713
-#: frappe/public/js/frappe/views/reports/report_view.js:1553
+#: frappe/public/js/frappe/form/controls/link.js:715
+#: frappe/public/js/frappe/views/reports/report_view.js:1547
 msgid "{0} is less than {1}"
 msgstr "{0} {1} से कम है"
 
@@ -37220,11 +37162,11 @@ msgstr "{0} {1} से कम है"
 msgid "{0} is like {1}"
 msgstr "{0} {1} के समान है"
 
-#: frappe/email/doctype/email_account/email_account.py:216
+#: frappe/email/doctype/email_account/email_account.py:218
 msgid "{0} is mandatory"
 msgstr "{0} अनिवार्य है"
 
-#: frappe/public/js/frappe/form/controls/link.js:746
+#: frappe/public/js/frappe/form/controls/link.js:748
 msgid "{0} is not a descendant of {1}"
 msgstr ""
 
@@ -37285,7 +37227,7 @@ msgstr ""
 msgid "{0} is not a valid report format. Report format should one of the following {1}"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:645
+#: frappe/core/doctype/file/file.py:638
 msgid "{0} is not a zip file"
 msgstr ""
 
@@ -37293,12 +37235,16 @@ msgstr ""
 msgid "{0} is not an allowed role for {1}"
 msgstr ""
 
-#: frappe/public/js/frappe/form/controls/link.js:748
+#: frappe/public/js/frappe/form/controls/link.js:750
 msgid "{0} is not an ancestor of {1}"
 msgstr "{0} {1} का पूर्वज नहीं है"
 
-#: frappe/public/js/frappe/form/controls/link.js:695
-#: frappe/public/js/frappe/views/reports/report_view.js:1543
+#: frappe/desk/query_report.py:71
+msgid "{0} is not an enabled Print Format for a Report"
+msgstr ""
+
+#: frappe/public/js/frappe/form/controls/link.js:697
+#: frappe/public/js/frappe/views/reports/report_view.js:1537
 msgid "{0} is not equal to {1}"
 msgstr "{0} {1} के बराबर नहीं है"
 
@@ -37306,13 +37252,13 @@ msgstr "{0} {1} के बराबर नहीं है"
 msgid "{0} is not like {1}"
 msgstr "{0} {1} जैसा नहीं है"
 
-#: frappe/public/js/frappe/form/controls/link.js:699
-#: frappe/public/js/frappe/views/reports/report_view.js:1584
+#: frappe/public/js/frappe/form/controls/link.js:701
+#: frappe/public/js/frappe/views/reports/report_view.js:1578
 msgid "{0} is not one of {1}"
 msgstr "{0} {1} में से एक नहीं है"
 
-#: frappe/public/js/frappe/form/controls/link.js:729
-#: frappe/public/js/frappe/views/reports/report_view.js:1594
+#: frappe/public/js/frappe/form/controls/link.js:731
+#: frappe/public/js/frappe/views/reports/report_view.js:1588
 msgid "{0} is not set"
 msgstr "{0} सेट नहीं है"
 
@@ -37320,24 +37266,24 @@ msgstr "{0} सेट नहीं है"
 msgid "{0} is now default print format for {1} doctype"
 msgstr ""
 
-#: frappe/public/js/frappe/form/controls/link.js:716
+#: frappe/public/js/frappe/form/controls/link.js:718
 msgid "{0} is on or after {1}"
 msgstr "{0} {1} पर या उसके बाद है"
 
-#: frappe/public/js/frappe/form/controls/link.js:721
+#: frappe/public/js/frappe/form/controls/link.js:723
 msgid "{0} is on or before {1}"
 msgstr "{0} {1} पर या उससे पहले है"
 
-#: frappe/public/js/frappe/form/controls/link.js:697
-#: frappe/public/js/frappe/views/reports/report_view.js:1577
+#: frappe/public/js/frappe/form/controls/link.js:699
+#: frappe/public/js/frappe/views/reports/report_view.js:1571
 msgid "{0} is one of {1}"
 msgstr "{0} {1} में से एक है"
 
-#: frappe/email/doctype/email_account/email_account.py:394
-#: frappe/model/naming.py:227
-#: frappe/printing/doctype/print_format/print_format.py:117
-#: frappe/printing/doctype/print_format/print_format.py:120
-#: frappe/utils/csvutils.py:156
+#: frappe/email/doctype/email_account/email_account.py:396
+#: frappe/model/naming.py:224
+#: frappe/printing/doctype/print_format/print_format.py:101
+#: frappe/printing/doctype/print_format/print_format.py:104
+#: frappe/utils/csvutils.py:188
 msgid "{0} is required"
 msgstr "{0} आवश्यक है"
 
@@ -37345,17 +37291,17 @@ msgstr "{0} आवश्यक है"
 msgid "{0} is required."
 msgstr ""
 
-#: frappe/public/js/frappe/form/controls/link.js:726
-#: frappe/public/js/frappe/views/reports/report_view.js:1593
+#: frappe/public/js/frappe/form/controls/link.js:728
+#: frappe/public/js/frappe/views/reports/report_view.js:1587
 msgid "{0} is set"
 msgstr "{0} सेट है"
 
-#: frappe/public/js/frappe/form/controls/link.js:750
-#: frappe/public/js/frappe/views/reports/report_view.js:1572
+#: frappe/public/js/frappe/form/controls/link.js:752
+#: frappe/public/js/frappe/views/reports/report_view.js:1566
 msgid "{0} is within {1}"
 msgstr "{0} {1} के भीतर है"
 
-#: frappe/public/js/frappe/form/controls/link.js:731
+#: frappe/public/js/frappe/form/controls/link.js:733
 msgid "{0} is {1}"
 msgstr ""
 
@@ -37363,7 +37309,7 @@ msgstr ""
 msgid "{0} items selected"
 msgstr ""
 
-#: frappe/core/doctype/user/user.py:1480
+#: frappe/core/doctype/user/user.py:1476
 msgid "{0} just impersonated as you. They gave this reason: {1}"
 msgstr ""
 
@@ -37447,7 +37393,7 @@ msgstr ""
 msgid "{0} not a valid State"
 msgstr "{0} एक मान्य राज्य नहीं है"
 
-#: frappe/model/rename_doc.py:384
+#: frappe/model/rename_doc.py:386
 msgid "{0} not allowed to be renamed"
 msgstr "{0} का नाम बदलने की अनुमति नहीं है"
 
@@ -37548,7 +37494,7 @@ msgctxt "User added rows to child table"
 msgid "{0} rows to {1}"
 msgstr ""
 
-#: frappe/desk/query_report.py:922
+#: frappe/desk/query_report.py:942
 msgid "{0} saved successfully"
 msgstr ""
 
@@ -37568,7 +37514,7 @@ msgstr "{0} ने यह दस्तावेज़ सभी के साथ
 msgid "{0} shared this document with {1}"
 msgstr "{0} ने यह दस्तावेज़ {1} के साथ साझा किया"
 
-#: frappe/core/doctype/doctype/doctype.py:322
+#: frappe/core/doctype/doctype/doctype.py:320
 msgid "{0} should be indexed because it's referred in dashboard connections"
 msgstr ""
 
@@ -37669,7 +37615,7 @@ msgstr ""
 msgid "{0} {1} cannot be a leaf node as it has children"
 msgstr ""
 
-#: frappe/model/rename_doc.py:366
+#: frappe/model/rename_doc.py:368
 msgid "{0} {1} does not exist, select a new target to merge"
 msgstr "{0} {1} मौजूद नहीं है, विलय करने के लिए एक नया लक्ष्य चुनें"
 
@@ -37714,31 +37660,31 @@ msgstr ""
 msgid "{0}: '{1}' ({3}) will get truncated, as max characters allowed is {2}"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1901
+#: frappe/core/doctype/doctype/doctype.py:1907
 msgid "{0}: Cannot set Amend without Cancel"
 msgstr "{0}: रद्द किए बिना संशोधन सेट नहीं किया जा सकता"
 
-#: frappe/core/doctype/doctype/doctype.py:1919
+#: frappe/core/doctype/doctype/doctype.py:1925
 msgid "{0}: Cannot set Assign Amend if not Submittable"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1917
+#: frappe/core/doctype/doctype/doctype.py:1923
 msgid "{0}: Cannot set Assign Submit if not Submittable"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1896
+#: frappe/core/doctype/doctype/doctype.py:1902
 msgid "{0}: Cannot set Cancel without Submit"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1903
+#: frappe/core/doctype/doctype/doctype.py:1909
 msgid "{0}: Cannot set Import without Create"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1899
+#: frappe/core/doctype/doctype/doctype.py:1905
 msgid "{0}: Cannot set Submit, Cancel, Amend without Write"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1923
+#: frappe/core/doctype/doctype/doctype.py:1929
 msgid "{0}: Cannot set import as {1} is not importable"
 msgstr "{0}: आयात सेट नहीं किया जा सकता क्योंकि {1} आयात करने योग्य नहीं है"
 
@@ -37746,44 +37692,48 @@ msgstr "{0}: आयात सेट नहीं किया जा सकत�
 msgid "{0}: Failed to attach new recurring document. To enable attaching document in the auto repeat notification email, enable {1} in Print Settings"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1484
+#: frappe/core/doctype/doctype/doctype.py:1485
 msgid "{0}: Field '{1}' cannot be set as Unique as it has non-unique values"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1389
-#: frappe/website/doctype/web_form/web_form.py:121
+#: frappe/core/doctype/doctype/doctype.py:1390
+#: frappe/website/doctype/web_form/web_form.py:146
 msgid "{0}: Field {1} in row {2} cannot be hidden and mandatory without default"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1348
+#: frappe/core/doctype/doctype/doctype.py:1349
 msgid "{0}: Field {1} of type {2} cannot be mandatory"
 msgstr "{0}: प्रकार {2} का फ़ील्ड {1} अनिवार्य नहीं हो सकता"
 
-#: frappe/core/doctype/doctype/doctype.py:1336
+#: frappe/core/doctype/doctype/doctype.py:1337
 msgid "{0}: Fieldname {1} appears multiple times in rows {2}"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1471
+#: frappe/core/doctype/doctype/doctype.py:1472
 msgid "{0}: Fieldtype {1} for {2} cannot be unique"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1856
+#: frappe/website/doctype/web_form/web_form.py:121
+msgid "{0}: Link field cannot reference DocType {1} without Guest read permission"
+msgstr ""
+
+#: frappe/core/doctype/doctype/doctype.py:1862
 msgid "{0}: No basic permissions set"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1870
+#: frappe/core/doctype/doctype/doctype.py:1876
 msgid "{0}: Only one rule allowed with the same Role, Level and {1}"
 msgstr "{0}: एक ही भूमिका, स्तर और {1} के साथ केवल एक ही नियम की अनुमति है"
 
-#: frappe/core/doctype/doctype/doctype.py:1370
+#: frappe/core/doctype/doctype/doctype.py:1371
 msgid "{0}: Options must be a valid DocType for field {1} in row {2}"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1359
+#: frappe/core/doctype/doctype/doctype.py:1360
 msgid "{0}: Options required for Link or Table type field {1} in row {2}"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1377
+#: frappe/core/doctype/doctype/doctype.py:1378
 msgid "{0}: Options {1} must be the same as doctype name {2} for the field {3}"
 msgstr ""
 
@@ -37791,7 +37741,7 @@ msgstr ""
 msgid "{0}: Other permission rules may also apply"
 msgstr "{0}: अन्य अनुमति नियम भी लागू हो सकते हैं"
 
-#: frappe/core/doctype/doctype/doctype.py:1885
+#: frappe/core/doctype/doctype/doctype.py:1891
 msgid "{0}: Permission at level 0 must be set before higher levels are set"
 msgstr "{0}: उच्च स्तरों की अनुमति देने से पहले स्तर 0 पर अनुमति देना आवश्यक है"
 
@@ -37839,11 +37789,11 @@ msgstr ""
 msgid "{0}: You can increase the limit for the field if required via {1}"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1323
+#: frappe/core/doctype/doctype/doctype.py:1324
 msgid "{0}: fieldname cannot be set to reserved field {1} in DocType"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1314
+#: frappe/core/doctype/doctype/doctype.py:1315
 msgid "{0}: fieldname cannot be set to reserved keyword {1}"
 msgstr ""
 
@@ -37860,7 +37810,7 @@ msgstr "{0}: {1} को {2} अवस्था पर सेट किया ग
 msgid "{0}: {1} vs {2}"
 msgstr "{0}: {1} बनाम {2}"
 
-#: frappe/core/doctype/doctype/doctype.py:1492
+#: frappe/core/doctype/doctype/doctype.py:1493
 msgid "{0}:Fieldtype {1} for {2} cannot be indexed"
 msgstr ""
 
@@ -37884,7 +37834,7 @@ msgstr ""
 msgid "{count} rows selected"
 msgstr ""
 
-#: frappe/core/doctype/doctype/doctype.py:1546
+#: frappe/core/doctype/doctype/doctype.py:1547
 msgid "{{{0}}} is not a valid fieldname pattern. It should be {{field_name}}."
 msgstr ""
 
@@ -37908,8 +37858,8 @@ msgstr ""
 msgid "{} field cannot be empty."
 msgstr ""
 
-#: frappe/email/doctype/email_account/email_account.py:313
-#: frappe/email/doctype/email_account/email_account.py:321
+#: frappe/email/doctype/email_account/email_account.py:315
+#: frappe/email/doctype/email_account/email_account.py:323
 msgid "{} has been disabled. It can only be enabled if {} is checked."
 msgstr ""
 

@@ -19,6 +19,7 @@ from frappe.tests import IntegrationTestCase
 from frappe.tests.test_model_utils import set_user
 from frappe.tests.utils.test_capabilities import TestService, requires_test_service
 from frappe.utils import add_days, add_months, getdate, nowdate, today
+from frappe.utils.logging import connection_for
 
 if TYPE_CHECKING:
 	from frappe.custom.doctype.custom_field.custom_field import CustomField
@@ -57,7 +58,8 @@ class TestAutoRepeat(IntegrationTestCase):
 
 	@classmethod
 	def tearDownClass(cls):
-		frappe.db.delete("Access Log")  # @dokos: causes issues in access log tests if not deleted
+		# @dokos: causes issues in access log tests if not deleted; rows live in the log database
+		connection_for("Access Log").delete("Access Log")
 		frappe.db.delete("DocShare")  # @dokos: causes issues in get_permitted_fields
 		# @dokos: grant_auto_repeat_access() adds a Custom DocPerm because the fork ships no
 		# ERPNext roles on Auto Repeat. Every test here commits, so drop it again — a leftover

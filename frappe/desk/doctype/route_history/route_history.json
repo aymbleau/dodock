@@ -31,8 +31,9 @@
   }
  ],
  "in_create": 1,
+ "is_virtual": 1,
  "links": [],
- "modified": "2026-09-10 14:27:41.583912",
+ "modified": "2026-10-06 17:00:00.000000",
  "modified_by": "Administrator",
  "module": "Desk",
  "name": "Route History",

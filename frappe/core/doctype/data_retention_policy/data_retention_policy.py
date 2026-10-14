@@ -8,6 +8,7 @@ import frappe
 from frappe.model import attachment_fieldtypes, datetime_fields, numeric_fieldtypes
 from frappe.model.document import Document
 from frappe.utils import add_days, add_to_date, getdate, now_datetime, nowdate
+from frappe.utils.logging import connection_for
 
 
 class DataRetentionPolicy(Document):
@@ -205,7 +206,9 @@ class DataAnonymizer:
 					continue
 
 				anonymized_value = self.get_anonymized_value(original_value, fieldtype)
-				frappe.db.set_value(doctype, name, field_name, anonymized_value)
+				# @dokos: log DocTypes (Activity Log, Access Log...) keep their rows in the SQLite log
+				# database since #43000; frappe.db.set_value would anonymize nothing there.
+				connection_for(doctype).set_value(doctype, name, field_name, anonymized_value)
 
 		self._log_anonymization(doctype, name)
 

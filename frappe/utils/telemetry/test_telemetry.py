@@ -7,10 +7,10 @@ from frappe.utils.telemetry import capture_doc
 
 class TestCaptureDoc(IntegrationTestCase):
 	def setUp(self):
-		for target, value in (("site_age", 1), ("capture", None)):
+		for target, value in (("site_age", 1), ("posthog.capture", None)):
 			patcher = patch(f"frappe.utils.telemetry.{target}", return_value=value)
 			self.addCleanup(patcher.stop)
-			setattr(self, target, patcher.start())
+			setattr(self, target.rpartition(".")[2], patcher.start())
 
 	def assertCapturedApp(self, doctype, app):
 		capture_doc(frappe.new_doc(doctype), "Insert")

@@ -61,7 +61,7 @@ def make(
 	in_reply_to: str | None = None,
 	print_style: str | None = None,
 	print_settings: str | dict | None = None,
-	**kwargs: Any,
+	**kwargs,
 ) -> dict[str, str]:
 	"""Make a new communication. Checks for email permissions for specified Document.
 

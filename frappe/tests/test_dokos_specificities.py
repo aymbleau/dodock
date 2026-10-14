@@ -1062,6 +1062,8 @@ List row activity (comment-count icon/highlight)
   (frappe.model.utils.has_unseen_communications, both query engines) and list_view.js reads it.
   The db_query import of the helper looks unused to an upstream eye: the import-cleanup port
   #43684 dropped it (Mode A, NameError on every with_comment_count list); re-tagged `# @dokos`.
+  #44391 counts comments on distinct rows that alias the name (`name as id`); the flag must
+  ride along on that path in both engines (audited clean, guarded).
 - Notification.preview_message previews the Email Template body when `email_template` is  -> HERE (TestDokosNotificationPreviewUsesEmailTemplate)
   set, like sending does (origin 51b9d230f58). The #42927 port dropped the branch while
   resolving its hunk (Mode B); restored + tagged.

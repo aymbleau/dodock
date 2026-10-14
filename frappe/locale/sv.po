@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
-"POT-Creation-Date: 2026-10-04 11:07+0000\n"
-"PO-Revision-Date: 2026-10-12 04:26\n"
+"POT-Creation-Date: 2026-09-06 09:32+0000\n"
+"PO-Revision-Date: 2026-09-14 04:19\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Swedish\n"
 "MIME-Version: 1.0\n"
@@ -48,7 +48,7 @@ msgstr "'Överordnad' betyder överordnad tabell där denna rad skall infogas"
 msgid "\"Team Members\" or \"Management\""
 msgstr "\"Lag Medlemmar\" eller \"Ledning\""
 
-#: frappe/public/js/frappe/form/form.js:1131
+#: frappe/public/js/frappe/form/form.js:1132
 msgid "\"amended_from\" field must be present to do an amendment."
 msgstr "\"ändrad_från\" fält måste finnas att skapa ändring."
 
@@ -106,7 +106,7 @@ msgstr "&copy; Frappe Technologies Pvt. Ltd. och bidragsgivare"
 msgid "&lt;head&gt; HTML"
 msgstr "&lt;head&gt; HTML"
 
-#: frappe/database/query.py:2390
+#: frappe/database/query.py:2383
 msgid "'*' is only allowed in {0} SQL function(s)"
 msgstr "'*' är endast tillåtet i {0} SQL funktion(er)"
 
@@ -1177,8 +1177,7 @@ msgstr "Exakt antal kan inte hämtas, klicka här för att se alla dokument"
 #. Label of the action (Link) field in DocType 'Workflow Transition'
 #: frappe/core/doctype/amended_document_naming_settings/amended_document_naming_settings.json
 #: frappe/core/doctype/navbar_item/navbar_item.json
-#: frappe/core/doctype/role/role.js:93
-#: frappe/core/page/permission_manager/permission_manager.js:710
+#: frappe/core/doctype/role/role.js:44
 #: frappe/desk/doctype/onboarding_step/onboarding_step.json
 #: frappe/email/doctype/email_flag_queue/email_flag_queue.json
 #: frappe/email/doctype/email_group/email_group.js:34
@@ -1393,20 +1392,20 @@ msgstr "Lägg till CSS"
 
 #: frappe/desk/doctype/number_card/number_card.js:37
 msgid "Add Card to Dashboard"
-msgstr "Lägg till i Översikt Panel"
+msgstr "Lägg till i Översikt"
 
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.js:34
 #: frappe/public/js/frappe/views/reports/query_report.js:211
 msgid "Add Chart to Dashboard"
-msgstr "Lägg till Diagram i Översikt Panel"
+msgstr "Lägg till Diagram i Översikt"
 
 #: frappe/public/js/frappe/views/treeview.js:319
 msgid "Add Child"
 msgstr "Lägg till Underval"
 
 #: frappe/public/js/frappe/views/kanban/kanban_board.html:4
-#: frappe/public/js/frappe/views/reports/query_report.js:2001
-#: frappe/public/js/frappe/views/reports/query_report.js:2004
+#: frappe/public/js/frappe/views/reports/query_report.js:1990
+#: frappe/public/js/frappe/views/reports/query_report.js:1993
 #: frappe/public/js/frappe/views/reports/report_view.js:368
 #: frappe/public/js/frappe/views/reports/report_view.js:393
 #: frappe/public/js/print_format_builder/Field.vue:112
@@ -1601,19 +1600,19 @@ msgstr "Lägg till Kommentar"
 msgid "Add a new section"
 msgstr "Lägg till ny sektion"
 
-#: frappe/public/js/frappe/form/form.js:202
+#: frappe/public/js/frappe/form/form.js:195
 msgid "Add a row above the current row"
 msgstr "Lägg till Rad Ovanför denna Rad"
 
-#: frappe/public/js/frappe/form/form.js:214
+#: frappe/public/js/frappe/form/form.js:207
 msgid "Add a row at the bottom"
 msgstr "Lägg till Rad Nederst"
 
-#: frappe/public/js/frappe/form/form.js:210
+#: frappe/public/js/frappe/form/form.js:203
 msgid "Add a row at the top"
 msgstr "Lägg till Rad Överst"
 
-#: frappe/public/js/frappe/form/form.js:206
+#: frappe/public/js/frappe/form/form.js:199
 msgid "Add a row below the current row"
 msgstr "Lägg till Rad Under denna Rad"
 
@@ -1681,7 +1680,7 @@ msgstr "Lägg till flik"
 #: frappe/public/js/frappe/utils/dashboard_utils.js:275
 #: frappe/public/js/frappe/views/reports/query_report.js:258
 msgid "Add to Dashboard"
-msgstr "Lägg till i Översikt Panel"
+msgstr "Lägg till i Översikt"
 
 #: frappe/public/js/frappe/form/sidebar/assign_to.js:110
 msgid "Add to ToDo"
@@ -1988,9 +1987,9 @@ msgstr "Aggregerad Funktion baserad på"
 
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.py:413
 msgid "Aggregate Function field is required to create a dashboard chart"
-msgstr "Aggregerad Funktion fält erfordras att skapa Översikt Panel Diagram"
+msgstr "Aggregerad Funktion fält erfordras att skapa Översikt Diagram"
 
-#: frappe/database/query.py:2439
+#: frappe/database/query.py:2432
 msgid "Alias must be a string"
 msgstr "Alias måste vara sträng"
 
@@ -2083,10 +2082,6 @@ msgstr "Alla Bilder bifogade till Hemsida Bildspel ska vara allmänna bilder"
 #: frappe/public/js/frappe/data_import/data_exporter.js:38
 msgid "All Records"
 msgstr "Alla Poster"
-
-#: frappe/public/js/frappe/ui/toolbar/search.js:432
-msgid "All Results"
-msgstr "Alla Resultat"
 
 #: frappe/public/js/frappe/form/form.js:2336
 msgid "All Submissions"
@@ -2449,7 +2444,7 @@ msgstr "Tillåtna inbäddning av domäner"
 msgid "Allowed special characters are '/' and '-'"
 msgstr "Tillåtna specialtecken är '/' och '-'"
 
-#: frappe/public/js/frappe/form/form.js:1319
+#: frappe/public/js/frappe/form/form.js:1320
 msgid "Allowing DocType, DocType. Be careful!"
 msgstr "Tillåter DokumentTyp, DokumentTyp. Var försiktig!"
 
@@ -3450,16 +3445,11 @@ msgstr "Bilaga Inställningar"
 msgid "Attachments"
 msgstr "Bilagor"
 
-#. Label of the attempt (Int) field in DocType 'Automation Trigger Queue'
-#: frappe/automation/doctype/automation_trigger_queue/automation_trigger_queue.json
-msgid "Attempt"
-msgstr "Försök"
-
-#: frappe/public/js/frappe/form/print_utils.js:160
+#: frappe/public/js/frappe/form/print_utils.js:149
 msgid "Attempting Connection to QZ Tray..."
 msgstr "Försöker ansluta till QZ Aktivitet Fält..."
 
-#: frappe/public/js/frappe/form/print_utils.js:176
+#: frappe/public/js/frappe/form/print_utils.js:165
 msgid "Attempting to launch QZ Tray..."
 msgstr "Försöker starta QZ Aktivitet Fält..."
 
@@ -4447,7 +4437,7 @@ msgstr "Skapa"
 #. Description of a Card Break in the Build Workspace
 #: frappe/core/workspace/build/build.json
 msgid "Build your own reports, print formats, and dashboards. Create personalized workspaces for easier navigation"
-msgstr "Skapa dina egna rapporter, utskrift format och översikt paneler. Skapa personliga arbetsytor för enklare navigering"
+msgstr "Skapa egna rapporter, utskrift format och översikter. Skapa personliga arbetsytor för enklare navigering"
 
 #: frappe/workflow/doctype/workflow/workflow_list.js:18
 msgid "Build {0}"
@@ -4718,7 +4708,7 @@ msgid "Calls"
 msgstr "Samtal"
 
 #: frappe/public/js/frappe/file_uploader/FileUploader.vue:150
-#: frappe/public/js/frappe/ui/capture.js:335
+#: frappe/public/js/frappe/ui/capture.js:340
 msgid "Camera"
 msgstr "Kamera"
 
@@ -4782,11 +4772,11 @@ msgctxt "Secondary button in warning dialog"
 msgid "Cancel"
 msgstr "Annullera"
 
-#: frappe/public/js/frappe/form/form.js:1020
+#: frappe/public/js/frappe/form/form.js:1021
 msgid "Cancel All"
 msgstr "Annullera"
 
-#: frappe/public/js/frappe/form/form.js:1007
+#: frappe/public/js/frappe/form/form.js:1008
 msgid "Cancel All Documents"
 msgstr "Annullera Alla Dokument"
 
@@ -4957,13 +4947,13 @@ msgstr "Kan inte ta bort system skapad fält <strong>{0}</strong>. Dölj det ist
 msgid "Cannot delete {0}"
 msgstr "Kan inte ta bort {0}"
 
-#: frappe/utils/nestedset.py:316
+#: frappe/utils/nestedset.py:318
 msgid "Cannot delete {0} as it has child nodes"
 msgstr "Kan inte ta bort {0} eftersom det har underordnade noder"
 
 #: frappe/desk/doctype/dashboard/dashboard.py:48
 msgid "Cannot edit Standard Dashboards"
-msgstr "Kan inte redigera standard översikt panel"
+msgstr "Kan inte redigera standard översikt"
 
 #: frappe/email/doctype/notification/notification.py:232
 msgid "Cannot edit Standard Notification. To edit, please disable this and duplicate it"
@@ -5079,7 +5069,7 @@ msgstr "Duk"
 msgid "Capitalization doesn't help very much."
 msgstr "Versaler hjälper inte mycket."
 
-#: frappe/public/js/frappe/ui/capture.js:295
+#: frappe/public/js/frappe/ui/capture.js:300
 msgid "Capture"
 msgstr "Fånga"
 
@@ -5383,7 +5373,7 @@ msgstr "Underordnad Tabell {0} för fält {1} måste vara virtuell"
 msgid "Child Tables are shown as a Grid in other DocTypes"
 msgstr "Underordnade Tabeller visas som rutnät i andra DokumentTyper"
 
-#: frappe/database/query.py:1191
+#: frappe/database/query.py:1184
 msgid "Child query fields for '{0}' must be a list or tuple."
 msgstr "Underordnade frågefält för '{0}' måste vara lista eller tupel."
 
@@ -5495,7 +5485,7 @@ msgstr "Rensa förhandsgranskning data"
 msgid "Clear the email message and add the template"
 msgstr "Rensa e-post meddelande och lägg till mall"
 
-#: frappe/website/doctype/web_page/web_page.py:215
+#: frappe/website/doctype/web_page/web_page.py:217
 msgid "Clearing end date, as it cannot be in the past for published pages."
 msgstr "Rensar slut datum, eftersom det kan inte vara före publicering datum."
 
@@ -5762,7 +5752,7 @@ msgctxt "Shrink code field."
 msgid "Collapse"
 msgstr "Fäll In"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2306
+#: frappe/public/js/frappe/views/reports/query_report.js:2293
 #: frappe/public/js/frappe/views/treeview.js:133
 msgid "Collapse All"
 msgstr "Fäll In Alla"
@@ -6103,7 +6093,7 @@ msgstr "Slutför Registrering"
 #: frappe/public/js/frappe/ui/slides.js:379
 msgctxt "Finish the setup wizard"
 msgid "Complete Setup"
-msgstr "Slutför Konfiguration"
+msgstr "Slutför Inställningar"
 
 #. Option for the 'Status' (Select) field in DocType 'Auto Repeat'
 #. Option for the 'Status' (Select) field in DocType 'Prepared Report'
@@ -6208,13 +6198,13 @@ msgstr "Villkor"
 #. Settings'
 #: frappe/integrations/doctype/oauth_settings/oauth_settings.json
 msgid "Config"
-msgstr "Konfiguration"
+msgstr "Inställningar"
 
 #. Label of the configuration_section (Section Break) field in DocType 'Social
 #. Login Key'
 #: frappe/integrations/doctype/social_login_key/social_login_key.json
 msgid "Configuration"
-msgstr "Konfiguration"
+msgstr "Inställningar"
 
 #. Label of the configure (Button) field in DocType 'Global Search DocType'
 #: frappe/desk/doctype/global_search_doctype/global_search_doctype.json
@@ -6360,8 +6350,8 @@ msgstr "Ansluten App"
 msgid "Connected User"
 msgstr "Ansluten Användare"
 
-#: frappe/public/js/frappe/form/print_utils.js:166
-#: frappe/public/js/frappe/form/print_utils.js:190
+#: frappe/public/js/frappe/form/print_utils.js:155
+#: frappe/public/js/frappe/form/print_utils.js:179
 msgid "Connected to QZ Tray!"
 msgstr "Ansluten till QZ Aktivitet Fält!"
 
@@ -6659,7 +6649,7 @@ msgstr "Kunde inte läsa in sparade fält regler"
 msgid "Could not map column {0} to field {1}"
 msgstr "Kunde inte mappa kolumn {0} till fält {1}"
 
-#: frappe/database/query.py:1094
+#: frappe/database/query.py:1087
 msgid "Could not parse field: {0}"
 msgstr "Kunde inte parsa fält: {0}"
 
@@ -7132,7 +7122,7 @@ msgstr "Anpassad CSS"
 #. 'Number Card'
 #: frappe/desk/doctype/number_card/number_card.json
 msgid "Custom Configuration"
-msgstr "Anpassad Konfiguration"
+msgstr "Anpassade Inställningar"
 
 #. Label of the custom_delimiters (Check) field in DocType 'Data Import'
 #: frappe/core/doctype/data_import/data_import.json
@@ -7336,7 +7326,7 @@ msgstr "Anpassa Undertabell"
 
 #: frappe/public/js/frappe/views/dashboard/dashboard_view.js:38
 msgid "Customize Dashboard"
-msgstr "Anpassa Översikt Panel"
+msgstr "Anpassa Översikt"
 
 #. Label of a Link in the Build Workspace
 #. Name of a DocType
@@ -7503,7 +7493,7 @@ msgstr "Mörk Tema"
 #: frappe/desk/doctype/workspace_sidebar_item/workspace_sidebar_item.json
 #: frappe/public/js/frappe/utils/utils.js:1032
 msgid "Dashboard"
-msgstr "Översikt Panel"
+msgstr "Översikt"
 
 #. Label of a Link in the Build Workspace
 #. Name of a DocType
@@ -7511,48 +7501,48 @@ msgstr "Översikt Panel"
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
 #: frappe/desk/doctype/dashboard_chart_source/dashboard_chart_source.js:8
 msgid "Dashboard Chart"
-msgstr "Översikt Panel Diagram"
+msgstr "Översikt Diagram"
 
 #. Name of a DocType
 #: frappe/desk/doctype/dashboard_chart_field/dashboard_chart_field.json
 msgid "Dashboard Chart Field"
-msgstr "Översikt Panel Diagram Fält"
+msgstr "Översikt Diagram Fält"
 
 #. Name of a DocType
 #: frappe/desk/doctype/dashboard_chart_link/dashboard_chart_link.json
 msgid "Dashboard Chart Link"
-msgstr "Översikt Panel Diagram Länk"
+msgstr "Översikt Diagram Länk"
 
 #. Name of a DocType
 #: frappe/desk/doctype/dashboard_chart_source/dashboard_chart_source.json
 msgid "Dashboard Chart Source"
-msgstr "Översikt Panel Diagram Källa"
+msgstr "Översikt Diagram Källa"
 
 #. Name of a role
 #: frappe/desk/doctype/dashboard/dashboard.json
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
 #: frappe/desk/doctype/number_card/number_card.json
 msgid "Dashboard Manager"
-msgstr "Översikt Panel Ansvarig"
+msgstr "Översikt Ansvarig"
 
 #. Label of the dashboard_name (Data) field in DocType 'Dashboard'
 #: frappe/desk/doctype/dashboard/dashboard.json
 msgid "Dashboard Name"
-msgstr "Översikt Panel Namn"
+msgstr "Översikt Namn"
 
 #. Name of a DocType
 #: frappe/desk/doctype/dashboard_settings/dashboard_settings.json
 msgid "Dashboard Settings"
-msgstr "Översikt Panel Inställningar"
+msgstr "Översikt Inställningar"
 
 #: frappe/public/js/frappe/list/base_list.js:205
 msgid "Dashboard View"
-msgstr "Översikt Panel Vy"
+msgstr "Översikt Vy"
 
 #. Label of the tab_break_2 (Tab Break) field in DocType 'Workspace'
 #: frappe/desk/doctype/workspace/workspace.json
 msgid "Dashboards"
-msgstr "Översikt Paneler"
+msgstr "Översikter"
 
 #. Label of the data (Code) field in DocType 'Deleted Document'
 #. Option for the 'Type' (Select) field in DocType 'DocField'
@@ -8543,7 +8533,7 @@ msgstr "Detalj"
 #: frappe/public/js/form_builder/components/Tabs.vue:92
 #: frappe/public/js/form_builder/store.js:419
 #: frappe/public/js/form_builder/utils.js:38
-#: frappe/public/js/frappe/form/layout.js:181
+#: frappe/public/js/frappe/form/layout.js:157
 #: frappe/public/js/frappe/views/treeview.js:310
 msgid "Details"
 msgstr "Detaljer"
@@ -8579,7 +8569,7 @@ msgstr "Olika \"Tillstånd\" som detta dokument kan existera i. T.ex. \"Öppen\"
 msgid "Digits"
 msgstr "Siffror"
 
-#: frappe/utils/data.py:1571
+#: frappe/utils/data.py:1577
 msgctxt "Currency"
 msgid "Dinars"
 msgstr "Dinarer"
@@ -8765,7 +8755,7 @@ msgctxt "Discard Email"
 msgid "Discard"
 msgstr "Ångra"
 
-#: frappe/public/js/frappe/form/form.js:889
+#: frappe/public/js/frappe/form/form.js:890
 msgid "Discard {0}"
 msgstr "Ångra {0}"
 
@@ -8877,7 +8867,7 @@ msgstr "Varna mig inte igen om {0}"
 msgid "Do you still want to proceed?"
 msgstr "Vill du fortfarande fortsätta?"
 
-#: frappe/public/js/frappe/form/form.js:999
+#: frappe/public/js/frappe/form/form.js:1000
 msgid "Do you want to cancel all linked documents?"
 msgstr "Vill du annullera alla länkade dokument?"
 
@@ -9487,7 +9477,7 @@ msgstr "Dokument namn ändring från {0} till {1} är i kö"
 
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.py:400
 msgid "Document type is required to create a dashboard chart"
-msgstr "Dokument Typ erfordras för att skapa Översikt Panel Diagram"
+msgstr "Dokument Typ erfordras för att skapa Översikt Diagram"
 
 #: frappe/core/doctype/deleted_document/deleted_document.py:45
 msgid "Document {0} Already Restored"
@@ -9774,14 +9764,6 @@ msgstr "Duplicera Filter Namn"
 msgid "Duplicate Name"
 msgstr "Duplicera Namn"
 
-#: frappe/automation_engine/actions/base.py:130
-msgid "Duplicate automation action_type: {0}"
-msgstr "Duplicera automatisering action_type: {0}"
-
-#: frappe/automation_engine/relationships.py:119
-msgid "Duplicate automation relationship name on {0}"
-msgstr "Duplicera automatisering relation namn {0}"
-
 #: frappe/public/js/frappe/form/form.js:211
 msgid "Duplicate current row"
 msgstr "Duplicera Aktuell Rad"
@@ -9989,7 +9971,11 @@ msgstr "Redigera Filter"
 msgid "Edit Filters"
 msgstr "Redigera Filter"
 
-#: frappe/printing/doctype/print_format/print_format.js:36
+#: frappe/public/js/print_format_builder/PrintFormat.vue:29
+msgid "Edit Footer"
+msgstr "Redigera Sidfot"
+
+#: frappe/printing/doctype/print_format/print_format.js:28
 msgid "Edit Format"
 msgstr "Redigera Format"
 
@@ -10521,13 +10507,7 @@ msgstr "E-post skickas med nästa möjliga arbetsflöde åtgärd"
 msgid "Embed code copied"
 msgstr "Bädda in kopierad kod"
 
-#. Description of the 'From Value' (Data) field in DocType 'Automation Flow'
-#. Description of the 'To Value' (Data) field in DocType 'Automation Flow'
-#: frappe/automation/doctype/automation_flow/automation_flow.json
-msgid "Empty = any value."
-msgstr "Tomt = valfritt värde."
-
-#: frappe/database/query.py:2443
+#: frappe/database/query.py:2436
 msgid "Empty alias is not allowed"
 msgstr "Tomt alias är inte tillåtet"
 
@@ -10539,7 +10519,7 @@ msgstr "Tom arbetsyta. Dra och släpp fält för att skapa från grund."
 msgid "Empty column"
 msgstr "Tom kolumn"
 
-#: frappe/database/query.py:2384
+#: frappe/database/query.py:2377
 msgid "Empty string arguments are not allowed"
 msgstr "Tomma strängargument är inte tillåtna"
 
@@ -10790,7 +10770,7 @@ msgstr "Aktiverad"
 msgid "Enabled Scheduler"
 msgstr "Aktiverad Schemaläggare"
 
-#: frappe/email/doctype/email_account/email_account.py:1120
+#: frappe/email/doctype/email_account/email_account.py:1117
 msgid "Enabled email inbox for user {0}"
 msgstr "E-post Konto Aktiverad för {0}"
 
@@ -10865,7 +10845,7 @@ msgstr "Slut Datum"
 msgid "End Date Field"
 msgstr "Slut Datum"
 
-#: frappe/website/doctype/web_page/web_page.py:208
+#: frappe/website/doctype/web_page/web_page.py:210
 msgid "End Date cannot be before Start Date!"
 msgstr "Slut Datum kan inte vara före Start Datum!"
 
@@ -11042,12 +11022,7 @@ msgstr "Fel Logg"
 msgid "Error Message"
 msgstr "Felmeddelande"
 
-#. Label of the error_summary (Small Text) field in DocType 'Automation Run'
-#: frappe/automation/doctype/automation_run/automation_run.json
-msgid "Error Summary"
-msgstr "Fel Översikt"
-
-#: frappe/public/js/frappe/form/print_utils.js:197
+#: frappe/public/js/frappe/form/print_utils.js:186
 msgid "Error connecting to QZ Tray Application...<br><br> You need to have QZ Tray application installed and running, to use the Raw Print feature.<br><br><a target=\"_blank\" href=\"https://qz.io/download/\">Click here to Download and install QZ Tray</a>.<br> <a target=\"_blank\" href=\"https://erpnext.com/docs/user/manual/en/setting-up/print/raw-printing\">Click here to learn more about Raw Printing</a>."
 msgstr "Fel vid anslutning till QZ Aktivitet Fält... <br><br> Du måste ha QZ Aktivitet Fält App installerad och igång för att kunna använda Direkt Utskrift funktion. <br><br> <a href=\"https://qz.io/download/\" target=\"_blank\">Klicka här för att ladda ner och installera QZ App</a> . <br> <a href=\"https://erpnext.com/docs/user/manual/en/setting-up/print/raw-printing\" target=\"_blank\">Klicka här för att lära dig mer om Direkt Utskrift</a>."
 
@@ -11093,7 +11068,7 @@ msgstr "Fel i {0}.get_list: {1}"
 msgid "Error parsing nested filters: {0}. {1}"
 msgstr "Fel vid parsning av nästlade filter: {0}. {1}"
 
-#: frappe/desk/search.py:302
+#: frappe/desk/search.py:297
 msgid "Error validating \"Ignore User Permissions\""
 msgstr "Fel vid validering av \"Ignorera Användare Behörigheter\""
 
@@ -11306,7 +11281,7 @@ msgstr "Exekverar Kod"
 msgid "Executing..."
 msgstr "Exekvera..."
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2322
+#: frappe/public/js/frappe/views/reports/query_report.js:2309
 msgid "Execution Time: {0} sec"
 msgstr "Exekvering Tid: {0} sek"
 
@@ -11335,7 +11310,7 @@ msgctxt "Enlarge code field."
 msgid "Expand"
 msgstr "Expandera"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2304
+#: frappe/public/js/frappe/views/reports/query_report.js:2291
 #: frappe/public/js/frappe/views/treeview.js:143
 msgid "Expand All"
 msgstr "Expandera Alla"
@@ -11418,7 +11393,7 @@ msgstr "Förfallo Tid för QR Kod Bild Sida"
 #: frappe/core/page/permission_manager/permission_manager_help.html:66
 #: frappe/public/js/frappe/data_import/data_exporter.js:92
 #: frappe/public/js/frappe/data_import/data_exporter.js:247
-#: frappe/public/js/frappe/views/reports/query_report.js:1989
+#: frappe/public/js/frappe/views/reports/query_report.js:1978
 #: frappe/public/js/frappe/views/reports/report_view.js:1733
 #: frappe/public/js/frappe/widgets/chart_widget.js:320
 msgid "Export"
@@ -11850,7 +11825,7 @@ msgstr "Hämtar fält…"
 #: frappe/public/js/frappe/list/bulk_operations.js:348
 #: frappe/public/js/frappe/list/list_view_permission_restrictions.html:3
 #: frappe/public/js/frappe/views/reports/query_report.js:237
-#: frappe/public/js/frappe/views/reports/query_report.js:2049
+#: frappe/public/js/frappe/views/reports/query_report.js:2037
 #: frappe/website/doctype/web_form_field/web_form_field.json
 #: frappe/website/doctype/web_form_list_column/web_form_list_column.json
 msgid "Field"
@@ -11868,7 +11843,7 @@ msgstr "Fält \"benämning\" erfodras om \"Webbplats Sökfält\" är angiven."
 msgid "Field \"value\" is mandatory. Please specify value to be updated"
 msgstr "Fält 'värde' erfordras. Ange värde som ska uppdateras"
 
-#: frappe/desk/search.py:340
+#: frappe/desk/search.py:335
 msgid "Field <code>{0}</code> not found in {1}"
 msgstr "Fält <code>{0}</code> hittades inte i {1}"
 
@@ -11949,7 +11924,7 @@ msgstr "Fält {0} hänvisar till ej existerande dokumenttyp {1}."
 msgid "Field {0} must be a virtual field to support virtual doctype."
 msgstr "Fält {0} måste vara virtuellt fält för att stödja virtuell dokumenttyp."
 
-#: frappe/public/js/frappe/form/form.js:1852
+#: frappe/public/js/frappe/form/form.js:1859
 msgid "Field {0} not found."
 msgstr "Fält {0} hittades inte."
 
@@ -12063,7 +12038,7 @@ msgstr "Fält `file_name` eller `file_url` måste anges för fil"
 msgid "Fields must be a list or tuple when as_list is enabled"
 msgstr "Filter måste vara lista eller tupel när as_list är aktiverad"
 
-#: frappe/database/query.py:1140
+#: frappe/database/query.py:1133
 msgid "Fields must be a string, list, tuple, pypika Field, or pypika Function"
 msgstr "Fält måste vara sträng, lista, tupel, pypika Fält eller pypika Funktion"
 
@@ -12315,7 +12290,7 @@ msgstr "Filter & Sortering"
 #. Label of the filters_config (Code) field in DocType 'Number Card'
 #: frappe/desk/doctype/number_card/number_card.json
 msgid "Filters Configuration"
-msgstr "Filter Konfiguration"
+msgstr "Filter Inställningar"
 
 #. Label of the filters_display (HTML) field in DocType 'Auto Email Report'
 #: frappe/email/doctype/auto_email_report/auto_email_report.json
@@ -12728,7 +12703,7 @@ msgid "For comparison, use >5, <10 or =324.\n"
 msgstr "För jämförelse, använd >5, <10 eller =324.\n"
 "För intervall, använd 5:10 (för värden mellan 5 och 10)."
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2319
+#: frappe/public/js/frappe/views/reports/query_report.js:2306
 msgid "For comparison, use >5, <10 or =324. For ranges, use 5:10 (for values between 5 & 10)."
 msgstr "För jämförelse, använd >5, <10 eller = 324. För intervall, använd 5:10 (för värden mellan 5 och 10)."
 
@@ -13029,7 +13004,7 @@ msgstr "Från Datum"
 msgid "From Date Field"
 msgstr "Från Datum"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2009
+#: frappe/public/js/frappe/views/reports/query_report.js:1998
 msgid "From Document Type"
 msgstr "Från DokumentTyp"
 
@@ -13106,7 +13081,7 @@ msgstr "Funktion Baserad på"
 msgid "Function {0} is not whitelisted."
 msgstr "Funktion {0} är inte vitlistad."
 
-#: frappe/database/query.py:2288
+#: frappe/database/query.py:2281
 msgid "Function {0} requires arguments but none were provided"
 msgstr "Funktion {0} erfordrar argument men inga angavs"
 
@@ -13247,7 +13222,7 @@ msgstr "Hämta Artiklar"
 
 #: frappe/integrations/doctype/connected_app/connected_app.js:6
 msgid "Get OpenID Configuration"
-msgstr "Hämta OpenID Konfiguration"
+msgstr "Hämta OpenID Inställningar"
 
 #: frappe/www/printview.html:23
 msgid "Get PDF"
@@ -13365,11 +13340,11 @@ msgstr "Gå till Arbetsflöde"
 msgid "Go to Workspace"
 msgstr "Gå till Arbetsyta"
 
-#: frappe/public/js/frappe/form/form.js:152
+#: frappe/public/js/frappe/form/form.js:146
 msgid "Go to next record"
 msgstr "Gå till Nästa Post"
 
-#: frappe/public/js/frappe/form/form.js:162
+#: frappe/public/js/frappe/form/form.js:156
 msgid "Go to previous record"
 msgstr "Gå till Föregående Post"
 
@@ -13639,9 +13614,9 @@ msgstr "Gruppera Efter Typ"
 
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.py:411
 msgid "Group By field is required to create a dashboard chart"
-msgstr "Gruppera Efter Fält erfordras för att skapa Översikt Panel"
+msgstr "Gruppera Efter Fält erfordras för att skapa Översikt"
 
-#: frappe/database/query.py:1328
+#: frappe/database/query.py:1321
 msgid "Group By must be a string"
 msgstr "Gruppera Efter måste vara sträng"
 
@@ -14136,7 +14111,7 @@ msgstr "Dölj Helger"
 msgid "Hide descendant records of <b>For Value</b>."
 msgstr "Dölj Underordnade poster för <b>För Värde</b>."
 
-#: frappe/public/js/frappe/form/layout.js:322
+#: frappe/public/js/frappe/form/layout.js:298
 msgid "Hide details"
 msgstr "Dölj Detaljer"
 
@@ -14565,7 +14540,7 @@ msgstr "Om aktiverad kommer användarna att få meddelande varje gång de loggar
 msgid "If left empty, the default workspace will be the last visited workspace"
 msgstr "Om lämnad tom kommer standard arbetsyta att vara senast använd arbetsyta"
 
-#: frappe/public/js/frappe/form/print_utils.js:36
+#: frappe/public/js/frappe/form/print_utils.js:53
 msgid "If no Print Format is selected, the default template for this report will be used."
 msgstr "Om inget Utskrift Format väljs används standard mall för denna rapport."
 
@@ -15108,8 +15083,8 @@ msgstr "Inkludera Tema från Appar"
 msgid "Include Web View Link in Email"
 msgstr "Inkludera Länk till Webbvy i E-post"
 
-#: frappe/public/js/frappe/form/print_utils.js:74
-#: frappe/public/js/frappe/views/reports/query_report.js:1762
+#: frappe/public/js/frappe/form/print_utils.js:69
+#: frappe/public/js/frappe/views/reports/query_report.js:1759
 msgid "Include filters"
 msgstr "Inkludera Filter"
 
@@ -15178,7 +15153,7 @@ msgstr "Ofullständiga inloggning detaljer"
 
 #: frappe/email/smtp.py:110
 msgid "Incorrect Configuration"
-msgstr "Felaktig Konfiguration"
+msgstr "Felaktiga Inställningar"
 
 #: frappe/utils/csvutils.py:234
 msgid "Incorrect URL"
@@ -15298,7 +15273,6 @@ msgstr "Första Synkronisering Antal"
 msgid "InnoDB"
 msgstr "InnoDB"
 
-#. Option for the 'Import Action' (Select) field in DocType 'Data Import Log'
 #: frappe/core/doctype/data_import/data_import_list.js:35
 #: frappe/core/doctype/data_import_log/data_import_log.json
 msgid "Insert"
@@ -15310,7 +15284,7 @@ msgstr "Infoga \tOvan"
 
 #. Label of the insert_after (Select) field in DocType 'Custom Field'
 #: frappe/custom/doctype/custom_field/custom_field.json
-#: frappe/public/js/frappe/views/reports/query_report.js:2056
+#: frappe/public/js/frappe/views/reports/query_report.js:2043
 msgid "Insert After"
 msgstr "Infoga Efter"
 
@@ -15384,7 +15358,7 @@ msgstr "Instruktioner"
 msgid "Insufficient Permission Level for {0}"
 msgstr "Otillräckliga Behörigheter för ändring av {0}"
 
-#: frappe/database/query.py:1388
+#: frappe/database/query.py:1381
 msgid "Insufficient Permission for {0}"
 msgstr "Otillräckliga Behörigheter för ändring av {0}"
 
@@ -15505,9 +15479,9 @@ msgid "Invalid"
 msgstr "Ogiltig"
 
 #: frappe/public/js/form_builder/utils.js:218
-#: frappe/public/js/frappe/form/grid_row.js:850
-#: frappe/public/js/frappe/form/layout.js:876
-#: frappe/public/js/frappe/views/reports/report_view.js:815
+#: frappe/public/js/frappe/form/grid_row.js:883
+#: frappe/public/js/frappe/form/layout.js:808
+#: frappe/public/js/frappe/views/reports/report_view.js:818
 msgid "Invalid \"depends_on\" expression"
 msgstr "Ogiltig 'depends_on' uttryck"
 
@@ -15519,7 +15493,7 @@ msgstr "Ogiltig uttryck 'beroende på' i filter {0}"
 msgid "Invalid \"mandatory_depends_on\" expression"
 msgstr "Ogiltigt uttryck för \"obligatoriskt_beror_på\""
 
-#: frappe/utils/nestedset.py:178
+#: frappe/utils/nestedset.py:180
 msgid "Invalid Action"
 msgstr "Ogiltig åtgärd"
 
@@ -15543,7 +15517,7 @@ msgstr "Ogiltiga Uppgifter"
 msgid "Invalid Credentials for Email Account: {0}"
 msgstr "Ogiltiga inloggningsuppgifter för e-postkonto: {0}"
 
-#: frappe/utils/data.py:146 frappe/utils/data.py:309
+#: frappe/utils/data.py:147 frappe/utils/data.py:310
 msgid "Invalid Date"
 msgstr "Ogiltigt Datum"
 
@@ -15730,7 +15704,7 @@ msgstr "Ogiltig aggregatfunktion"
 msgid "Invalid aggregate function: {0}"
 msgstr "Ogiltig aggregering funktion: {0}"
 
-#: frappe/database/query.py:2449
+#: frappe/database/query.py:2442
 msgid "Invalid alias format: {0}. Alias must be a simple identifier."
 msgstr "Ogiltig alias format: {0}. Alias måste vara enkel identifierare."
 
@@ -15738,11 +15712,11 @@ msgstr "Ogiltig alias format: {0}. Alias måste vara enkel identifierare."
 msgid "Invalid app"
 msgstr "Ogiltig app"
 
-#: frappe/database/query.py:2409 frappe/database/query.py:2425
+#: frappe/database/query.py:2402 frappe/database/query.py:2418
 msgid "Invalid argument format: {0}. Only quoted string literals or simple field names are allowed."
 msgstr "Ogiltig argument format: {0}. Endast citerade sträng litteraler eller enkla fältnamn är tillåtna."
 
-#: frappe/database/query.py:2373
+#: frappe/database/query.py:2366
 msgid "Invalid argument type: {0}. Only strings, numbers, dicts, and None are allowed."
 msgstr "Ogiltig argument typ: {0}. Endast strängar, siffror, dikter och None är tillåtna."
 
@@ -15770,11 +15744,7 @@ msgstr "Ogiltig villkorstyp i nästlade filter: {0}"
 msgid "Invalid credentials, try again."
 msgstr "Ogiltiga inloggning uppgifter, försök igen."
 
-#: frappe/automation/doctype/automation_flow/automation_flow.py:215
-msgid "Invalid cron expression: {0}"
-msgstr "Ogiltigt cron uttryck: {0}"
-
-#: frappe/database/query.py:1372
+#: frappe/database/query.py:1365
 msgid "Invalid direction in Order By: {0}. Must be 'ASC' or 'DESC'."
 msgstr "Ogiltig riktning i Sortera Efter: {0}. Måste vara 'ASC' eller 'DESC'."
 
@@ -15794,19 +15764,19 @@ msgstr "Ogiltigt uttryck i Arbetsflöde Uppdatering Värde: {0}"
 msgid "Invalid expression set in filter {0} ({1})"
 msgstr "Ogiltig uttryck angiven i sortering {0} ({1})"
 
-#: frappe/database/query.py:2176
+#: frappe/database/query.py:2169
 msgid "Invalid field format for SELECT: {0}. Field names must be simple, backticked, table-qualified, aliased, or '*'."
 msgstr "Ogiltig fältformat för SELECT: {0}. Fältnamn måste vara enkla, bakåtkvalificerade, tabellkvalificerade, alias eller '*'."
 
-#: frappe/database/query.py:1313
+#: frappe/database/query.py:1306
 msgid "Invalid field format in {0}: {1}. Use 'field', 'link_field.field', or 'child_table.field'."
 msgstr "Ogiltig fältformat i {0}: {1}. Använd \"field\", \"link_field.field\" eller \"child_table.field\"."
 
-#: frappe/utils/data.py:2351
+#: frappe/utils/data.py:2361
 msgid "Invalid field name {0}"
 msgstr "Ogiltig Fält Namn {0}"
 
-#: frappe/database/query.py:1199
+#: frappe/database/query.py:1192
 msgid "Invalid field type: {0}"
 msgstr "Ogiltig fälttyp: {0}"
 
@@ -15838,7 +15808,7 @@ msgstr "Ogiltig Filter: {0}"
 msgid "Invalid format. Supported formats are {0}"
 msgstr "Ogiltigt format. Följande format stöds: {0}"
 
-#: frappe/database/query.py:2293
+#: frappe/database/query.py:2286
 msgid "Invalid function argument type: {0}. Only strings, numbers, lists, and None are allowed."
 msgstr "Ogiltig typ av funktionsargument: {0}. Endast strängar, siffror, listor och None är tillåtna."
 
@@ -15863,7 +15833,7 @@ msgstr "Ogiltig namngivning serie {}: punkt (.) saknas"
 msgid "Invalid naming series {}: dot (.) missing before the numeric placeholders. Kindly use a format like <b>ABCD.#####</b>."
 msgstr "Ogiltig namngivningsserie {}: punkt (.) saknas före numeriska platshållare. Använd format som <b>ABCD.#####.</b>."
 
-#: frappe/database/query.py:2365
+#: frappe/database/query.py:2358
 msgid "Invalid nested expression: dictionary must represent a function or operator"
 msgstr "Ogiltigt nästlat uttryck: dictionary måste representera funktion eller operator"
 
@@ -15879,11 +15849,11 @@ msgstr "Ogiltig eller utgången nyckel"
 msgid "Invalid redirect regex in row #{}: {}"
 msgstr "Ogiltigt omdirigering regex på rad #{}: {}"
 
-#: frappe/app.py:349
+#: frappe/app.py:382
 msgid "Invalid request arguments"
 msgstr "Ogiltiga begäran argument"
 
-#: frappe/app.py:336
+#: frappe/app.py:369
 msgid "Invalid request body"
 msgstr "Ogiltig begäran"
 
@@ -15929,7 +15899,7 @@ msgstr "Ogiltig wkhtmltopdf version"
 msgid "Invalid {0} condition"
 msgstr "Ogiltig {0} villkor"
 
-#: frappe/database/query.py:2254
+#: frappe/database/query.py:2247
 msgid "Invalid {0} dictionary format"
 msgstr "Ogiltigt {0} dictionary format"
 
@@ -16279,7 +16249,7 @@ msgstr "Artikel Titel"
 msgid "Item Type"
 msgstr "Artikel Typ"
 
-#: frappe/utils/nestedset.py:233
+#: frappe/utils/nestedset.py:235
 msgid "Item cannot be added to its own descendants"
 msgstr "Artikel kan inte läggas till egna undertyper"
 
@@ -17152,8 +17122,8 @@ msgstr "Letter"
 
 #. Name of a DocType
 #: frappe/printing/doctype/letter_head/letter_head.json
-#: frappe/printing/page/print/print.js:150
-#: frappe/public/js/frappe/form/print_utils.js:60
+#: frappe/printing/page/print/print.js:148
+#: frappe/public/js/frappe/form/print_utils.js:38
 #: frappe/public/js/frappe/form/templates/print_layout.html:16
 #: frappe/public/js/frappe/list/bulk_operations.js:52
 #: frappe/public/js/frappe/views/communication.js:197
@@ -18437,7 +18407,7 @@ msgstr "Meny"
 msgid "Merge with existing"
 msgstr "Slå samman med befintlig"
 
-#: frappe/utils/nestedset.py:324
+#: frappe/utils/nestedset.py:326
 msgid "Merging is only possible between Group-to-Group or Leaf Node-to-Leaf Node"
 msgstr "Sammanslafning är endast möjlig mellan grupp till grupp eller underordnad till underordnad"
 
@@ -19039,19 +19009,19 @@ msgstr "Flytta till Papperskorg"
 msgid "Move current and all subsequent sections to a new tab"
 msgstr "Flytta aktuellt och alla efterföljande sektioner till ny flik"
 
-#: frappe/public/js/frappe/form/form.js:186
+#: frappe/public/js/frappe/form/form.js:179
 msgid "Move cursor to above row"
 msgstr "Flytta Markören till Rad Ovan"
 
-#: frappe/public/js/frappe/form/form.js:190
+#: frappe/public/js/frappe/form/form.js:183
 msgid "Move cursor to below row"
 msgstr "Flytta Markören till Rad Nedan"
 
-#: frappe/public/js/frappe/form/form.js:194
+#: frappe/public/js/frappe/form/form.js:187
 msgid "Move cursor to next column"
 msgstr "Flytta Markören till Nästa Kolumn"
 
-#: frappe/public/js/frappe/form/form.js:198
+#: frappe/public/js/frappe/form/form.js:191
 msgid "Move cursor to previous column"
 msgstr "Flytta Markören till Föregående Kolumn"
 
@@ -19086,7 +19056,7 @@ msgstr "Fru"
 msgid "Ms"
 msgstr "Fru"
 
-#: frappe/utils/nestedset.py:348
+#: frappe/utils/nestedset.py:350
 msgid "Multiple root nodes not allowed."
 msgstr "Flera rot noder är inte tillåtna."
 
@@ -19488,7 +19458,7 @@ msgstr "Ny Snabb Lista"
 msgid "New Report name"
 msgstr "Ny Rapport Namn"
 
-#: frappe/core/doctype/role/role.js:658
+#: frappe/core/doctype/role/role.js:55
 msgid "New Role Name"
 msgstr "Ny Roll Namn"
 
@@ -19547,17 +19517,9 @@ msgstr "Ny radseparerad lista med strängar som representerar sätt att kontakta
 msgid "New password cannot be same as old password"
 msgstr "Ny lösenord kan inte vara samma som gammalt lösenord"
 
-#: frappe/core/doctype/user/user.py:981
-msgid "New password cannot be the same as your current password. Please choose a different password."
-msgstr "Det nya lösenordet får inte vara detsamma som ditt nuvarande lösenord. Välj ett annat lösenord."
-
-#: frappe/core/doctype/role/role.js:687
+#: frappe/core/doctype/role/role.js:78
 msgid "New role created successfully."
 msgstr "Ny roll skapad."
-
-#: frappe/public/js/frappe/form/doctype_settings/tabs/naming.js:132
-msgid "New series"
-msgstr "Ny Namngivning Serie"
 
 #: frappe/utils/change_log.py:405
 msgid "New updates are available"
@@ -19598,7 +19560,7 @@ msgstr "Ny {0} skapad"
 
 #: frappe/public/js/frappe/views/reports/query_report.js:385
 msgid "New {0} {1} added to Dashboard {2}"
-msgstr "Ny {0} {1} har lagts till i Översikt Panel {2}"
+msgstr "Ny {0} {1} har lagts till i Översikt {2}"
 
 #: frappe/public/js/frappe/views/reports/query_report.js:396
 msgid "New {0} {1} created"
@@ -19856,7 +19818,7 @@ msgstr "Inget HTML innehåll ännu."
 msgid "No IMAP folders were found on the server. Please verify the email account settings and ensure the mailbox contains folders."
 msgstr "Inga IMAP mappar hittades på server. Kontrollera inställningar för e-post konto och se till att postlåda innehåller mappar."
 
-#: frappe/public/js/frappe/ui/capture.js:263
+#: frappe/public/js/frappe/ui/capture.js:268
 msgid "No Images"
 msgstr "Inga Bilder"
 
@@ -20157,7 +20119,7 @@ msgstr "Inga andra dokumenttyper."
 msgid "No permission for {0}"
 msgstr "Ingen Behörighet för {0}"
 
-#: frappe/public/js/frappe/form/form.js:1182
+#: frappe/public/js/frappe/form/form.js:1184
 msgctxt "{0} = verb, {1} = object"
 msgid "No permission to '{0}' {1}"
 msgstr "Behörigheter saknas att '{0}' {1}"
@@ -20339,7 +20301,7 @@ msgstr "Ej Underordnad Av"
 msgid "Not Equals"
 msgstr "Inte Lika"
 
-#: frappe/app.py:399 frappe/www/404.html:3
+#: frappe/app.py:432 frappe/www/404.html:3
 msgid "Not Found"
 msgstr "Hittades Inte"
 
@@ -20365,7 +20327,7 @@ msgstr "Ej Länkad till någon post"
 msgid "Not Nullable"
 msgstr "Ej Nollställbar"
 
-#: frappe/__init__.py:712 frappe/app.py:392 frappe/desk/calendar.py:28
+#: frappe/__init__.py:570 frappe/app.py:425 frappe/desk/calendar.py:30
 #: frappe/public/js/frappe/web_form/webform_script.js:15
 #: frappe/website/doctype/web_form/web_form.py:1033
 #: frappe/website/page_renderers/not_permitted_page.py:22
@@ -20905,7 +20867,7 @@ msgstr "OTP platshållare ska definieras som <code>{{ otp }}</code> "
 
 #: frappe/templates/includes/login/login.js:390
 msgid "OTP setup using OTP App was not completed. Please contact Administrator."
-msgstr "OTP Konfiguration med OTP App slutfördes inte. Kontakta Administratör."
+msgstr "OTP Inställningar med OTP App slutfördes inte. Kontakta Administratör."
 
 #. Label of the occurrences (Int) field in DocType 'System Health Report
 #. Errors'
@@ -21371,11 +21333,11 @@ msgstr "Öppna {0} Arbetsyta"
 #. Label of the openid_configuration (Data) field in DocType 'Connected App'
 #: frappe/integrations/doctype/connected_app/connected_app.json
 msgid "OpenID Configuration"
-msgstr "OpenID Konfiguration"
+msgstr "OpenID Inställningar"
 
 #: frappe/integrations/doctype/connected_app/connected_app.js:15
 msgid "OpenID Configuration fetched successfully!"
-msgstr "OpenID Konfiguration hämtad!"
+msgstr "OpenID Inställningar hämtade!"
 
 #. Option for the 'Directory Server' (Select) field in DocType 'LDAP Settings'
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.json
@@ -21392,11 +21354,11 @@ msgstr "Öppnad"
 msgid "Operation"
 msgstr "Åtgärd"
 
-#: frappe/utils/data.py:2282
+#: frappe/utils/data.py:2292
 msgid "Operator must be one of {0}"
 msgstr "Operatören måste vara en av {0}"
 
-#: frappe/database/query.py:2321
+#: frappe/database/query.py:2314
 msgid "Operator {0} requires exactly 2 arguments (left and right operands)"
 msgstr "Operatorn {0} kräver exakt 2 argument (vänster och höger operand)"
 
@@ -21531,7 +21493,7 @@ msgstr "Orange"
 msgid "Order"
 msgstr "Order"
 
-#: frappe/database/query.py:1344
+#: frappe/database/query.py:1337
 msgid "Order By must be a string"
 msgstr "Sortera Efter måste vara sträng"
 
@@ -21998,7 +21960,7 @@ msgstr "Överordnad Tabell"
 
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.py:407
 msgid "Parent document type is required to create a dashboard chart"
-msgstr "Överordnad Dokument Typ erfordras för att skapa ett Översikt Panel Diagram"
+msgstr "Överordnad Dokument Typ erfordras för att skapa ett Översikt Diagram"
 
 #: frappe/core/doctype/data_export/exporter.py:254
 msgid "Parent is the name of the document to which the data will get added to."
@@ -22292,15 +22254,15 @@ msgstr "Behörighet Nivå"
 msgid "Permanent"
 msgstr "Permanent"
 
-#: frappe/public/js/frappe/form/form.js:1069
+#: frappe/public/js/frappe/form/form.js:1070
 msgid "Permanently Cancel {0}?"
 msgstr "Avbryt {0}?"
 
-#: frappe/public/js/frappe/form/form.js:1115
+#: frappe/public/js/frappe/form/form.js:1116
 msgid "Permanently Discard {0}?"
 msgstr "Annullera {0}? "
 
-#: frappe/public/js/frappe/form/form.js:902
+#: frappe/public/js/frappe/form/form.js:903
 msgid "Permanently Submit {0}?"
 msgstr "Godkänn {0}?"
 
@@ -22312,7 +22274,7 @@ msgstr "Permanent ta bort {0}?"
 msgid "Permission"
 msgstr "Behörighet"
 
-#: frappe/database/query.py:1001 frappe/database/query.py:1387
+#: frappe/database/query.py:1001 frappe/database/query.py:1380
 #: frappe/desk/doctype/workspace/workspace.py:109
 msgid "Permission Error"
 msgstr "Behörighet Fel"
@@ -22509,7 +22471,7 @@ msgstr "Telefon Nummer."
 msgid "Phone Number {0} set in field {1} is not valid."
 msgstr "Telefon Nummer {0} som anges i fält {1} är inte giltig."
 
-#: frappe/public/js/frappe/form/print_utils.js:84
+#: frappe/public/js/frappe/form/print_utils.js:79
 #: frappe/public/js/frappe/views/reports/report_view.js:1670
 #: frappe/public/js/frappe/views/reports/report_view.js:1673
 msgid "Pick Columns"
@@ -22637,7 +22599,7 @@ msgstr "Lägg till App"
 
 #: frappe/utils/dashboard.py:59
 msgid "Please check the filter values set for Dashboard Chart: {}"
-msgstr "Kontrollera filter värden angivna för Översikt Panel Diagram: {}"
+msgstr "Kontrollera filter värden angivna för Översikt Diagram: {}"
 
 #: frappe/model/base_document.py:1160
 msgid "Please check the value of \"Fetch From\" set for field {0}"
@@ -22703,8 +22665,7 @@ msgstr "Ta bort fält från {0} eller lägg till erfodrad dokumenttyp."
 msgid "Please do not change the template headings."
 msgstr "Ändra inte mall huvud rubriker."
 
-#: frappe/printing/doctype/letter_head/letter_head.js:19
-#: frappe/printing/doctype/print_format/print_format.js:25
+#: frappe/printing/doctype/print_format/print_format.js:18
 msgid "Please duplicate this to make changes"
 msgstr "Duplicera detta för att göra ändringar"
 
@@ -22756,7 +22717,7 @@ msgstr "Ange Klient hemlighet innan social inloggning är aktiverad"
 
 #: frappe/integrations/doctype/connected_app/connected_app.py:57
 msgid "Please enter OpenID Configuration URL"
-msgstr "Ange OpenID Konfiguration URL"
+msgstr "Ange OpenID Inställningar URL"
 
 #: frappe/integrations/doctype/social_login_key/social_login_key.py:85
 msgid "Please enter Redirect URL"
@@ -22831,7 +22792,7 @@ msgstr "Uppdatera för att se senaste dokument."
 msgid "Please remove the printer mapping in Printer Settings and try again."
 msgstr "Ta bort skrivare mappning i Skrivare Inställningar och försök igen."
 
-#: frappe/public/js/frappe/form/form.js:367
+#: frappe/public/js/frappe/form/form.js:360
 msgid "Please save before attaching."
 msgstr "Spara före bifoga."
 
@@ -22855,7 +22816,7 @@ msgstr "Spara Rapport"
 msgid "Please save to edit the template."
 msgstr "Spara att redigera mall."
 
-#: frappe/printing/doctype/print_format/print_format.js:38
+#: frappe/printing/doctype/print_format/print_format.js:30
 msgid "Please select DocType first"
 msgstr "Välj DokumentTyp"
 
@@ -22903,7 +22864,7 @@ msgstr "Välj transaktion."
 msgid "Please select a valid csv file with data"
 msgstr "Välj giltig CSV fil med data"
 
-#: frappe/utils/data.py:309
+#: frappe/utils/data.py:310
 msgid "Please select a valid date filter"
 msgstr "Välj giltig datum filter"
 
@@ -22955,7 +22916,7 @@ msgstr "Vänligen ange dokument namn"
 
 #: frappe/desk/doctype/dashboard/dashboard.py:134
 msgid "Please set the following documents in this Dashboard as standard first."
-msgstr "Ange följande dokument i Översikt Panel som standard."
+msgstr "Ange följande dokument i Översikt som standard."
 
 #: frappe/core/doctype/document_naming_settings/document_naming_settings.py:120
 msgid "Please set the series to be used."
@@ -23253,9 +23214,7 @@ msgstr "Tryck på Alt tangent för att visa ytterligare genvägar på Meny och S
 #: frappe/printing/doctype/print_style/print_style.json
 #: frappe/public/js/frappe/form/controls/markdown_editor.js:17
 #: frappe/public/js/frappe/form/controls/markdown_editor.js:31
-#: frappe/public/js/frappe/form/doctype_settings/tabs/naming.js:102
-#: frappe/public/js/frappe/form/doctype_settings/tabs/notification.js:76
-#: frappe/public/js/frappe/ui/capture.js:237
+#: frappe/public/js/frappe/ui/capture.js:242
 #: frappe/public/js/frappe/ui/naming_series.js:48
 #: frappe/public/js/print_format_builder/components/inspector/FieldPropertiesPanel.vue:138
 #: frappe/public/js/print_format_builder/components/inspector/LetterHeadZoneInspector.vue:237
@@ -23326,7 +23285,7 @@ msgstr "Föregående "
 msgid "Previous Document"
 msgstr "Föregående Dokument"
 
-#: frappe/public/js/frappe/form/form.js:2316
+#: frappe/public/js/frappe/form/form.js:2323
 msgid "Previous Submission"
 msgstr "Föregående Godkännande"
 
@@ -23413,8 +23372,8 @@ msgstr "Skriv ut Dokument"
 #: frappe/email/doctype/notification/notification.json
 #: frappe/printing/doctype/print_format/print_format.json
 #: frappe/printing/page/print/print.js:115
-#: frappe/printing/page/print/print.js:896
-#: frappe/public/js/frappe/form/print_utils.js:32
+#: frappe/printing/page/print/print.js:903
+#: frappe/public/js/frappe/form/print_utils.js:50
 #: frappe/public/js/frappe/list/bulk_operations.js:59
 #: frappe/website/doctype/web_form/web_form.json
 msgid "Print Format"
@@ -23499,7 +23458,7 @@ msgstr "Dölj Utskrift om Ingen Värde"
 msgid "Print Language"
 msgstr "Utskrift Språk"
 
-#: frappe/public/js/frappe/form/print_utils.js:266
+#: frappe/public/js/frappe/form/print_utils.js:255
 msgid "Print Sent to the printer!"
 msgstr "Utskrift Skickad till skrivare!"
 
@@ -23513,7 +23472,7 @@ msgstr "Skrivar Server"
 #: frappe/printing/doctype/print_settings/print_settings.json
 #: frappe/printing/doctype/print_style/print_style.js:6
 #: frappe/printing/page/print/print.js:181
-#: frappe/public/js/frappe/form/print_utils.js:138
+#: frappe/public/js/frappe/form/print_utils.js:129
 #: frappe/public/js/frappe/form/templates/print_layout.html:35
 msgid "Print Settings"
 msgstr "Utskrift Inställningar"
@@ -23552,7 +23511,7 @@ msgstr "Utskrift Bredd"
 msgid "Print Width of the field, if the field is a column in a table"
 msgstr "Utskrift Bredd för fält, om fält är kolumn i tabell"
 
-#: frappe/public/js/frappe/form/form.js:179
+#: frappe/public/js/frappe/form/form.js:172
 msgid "Print document"
 msgstr "Dokument Utskrift"
 
@@ -23911,7 +23870,7 @@ msgstr "QR Kod"
 msgid "QR Code for Login Verification"
 msgstr "QR kod för Inloggning Verifiering"
 
-#: frappe/public/js/frappe/form/print_utils.js:275
+#: frappe/public/js/frappe/form/print_utils.js:264
 msgid "QZ Tray Failed:"
 msgstr "QZ Tray Misslyckades:"
 
@@ -24300,7 +24259,7 @@ msgstr "Uppdatera"
 msgid "Rebuild Tree"
 msgstr "Uppdatera Träd Vy"
 
-#: frappe/utils/nestedset.py:177
+#: frappe/utils/nestedset.py:179
 msgid "Rebuilding of tree is not supported for {}"
 msgstr "Uppdatering av Träd Vy stöds inte för {}"
 
@@ -24483,7 +24442,7 @@ msgstr "Redis server är inte igång . Kontakta Administratör / Teknisk support
 msgid "Redo"
 msgstr "Återskapa"
 
-#: frappe/public/js/frappe/form/form.js:165
+#: frappe/public/js/frappe/form/form.js:166
 #: frappe/public/js/frappe/form/toolbar.js:582
 msgid "Redo last action"
 msgstr "Återskapa senaste åtgärd"
@@ -24495,7 +24454,7 @@ msgstr "Referens DokumentTyp"
 
 #: frappe/desk/doctype/form_tour/form_tour.js:38
 msgid "Referance Doctype and Dashboard Name both can't be used at the same time."
-msgstr "Referens Doctype och Översikt Panel kan inte användas samtidigt."
+msgstr "Referens Doctype och Översikt kan inte användas samtidigt."
 
 #. Label of the linked_with (Section Break) field in DocType 'Address'
 #. Label of the contact_details (Section Break) field in DocType 'Contact'
@@ -24723,7 +24682,7 @@ msgstr "Referens"
 
 #: frappe/printing/page/print/print.js:92 frappe/public/js/frappe/desk.js:177
 #: frappe/public/js/frappe/desk.js:564
-#: frappe/public/js/frappe/form/form.js:1251
+#: frappe/public/js/frappe/form/form.js:1252
 #: frappe/public/js/frappe/form/templates/print_layout.html:6
 #: frappe/public/js/frappe/list/base_list.js:68
 #: frappe/public/js/frappe/views/reports/query_report.js:1941
@@ -24935,6 +24894,7 @@ msgstr "Påminnelse satt till {0}"
 
 #: frappe/core/doctype/role/role.js:206 frappe/core/doctype/role/role.js:493
 #: frappe/public/js/frappe/file_uploader/FilePreview.vue:70
+#: frappe/public/js/frappe/ui/capture.js:200
 #: frappe/public/js/frappe/ui/filters/edit_filter.html:4
 #: frappe/public/js/frappe/ui/group_by/group_by.html:4
 #: frappe/public/js/frappe/ui/sidebar/workspace_picker.js:189
@@ -25122,19 +25082,15 @@ msgstr "Upprepas {0}"
 msgid "Replace template <strong>{0}</strong> with the current form values? This cannot be undone."
 msgstr "Ersätt mall <strong>{0}</strong> med de aktuella formulär värdena? Detta kan inte ångras."
 
-#: frappe/public/js/frappe/form/template_manager.js:387
-msgid "Replace with current form values"
-msgstr "Ersätt med aktuella formulär värden"
-
-#: frappe/core/doctype/role/role.js:667
+#: frappe/core/doctype/role/role.js:64
 msgid "Replicate"
 msgstr "Replikera"
 
-#: frappe/core/doctype/role/role.js:91 frappe/core/doctype/role/role.js:655
+#: frappe/core/doctype/role/role.js:40 frappe/core/doctype/role/role.js:52
 msgid "Replicate Role"
 msgstr "Replikera Roll"
 
-#: frappe/core/doctype/role/role.js:666
+#: frappe/core/doctype/role/role.js:63
 msgid "Replicating Role..."
 msgstr "Replikerar Roll..."
 
@@ -25288,7 +25244,7 @@ msgstr "Rapport Ansvarig"
 #: frappe/core/report/prepared_report_analytics/prepared_report_analytics.py:39
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
 #: frappe/desk/doctype/number_card/number_card.json
-#: frappe/public/js/frappe/views/reports/query_report.js:2143
+#: frappe/public/js/frappe/views/reports/query_report.js:2130
 msgid "Report Name"
 msgstr "Rapport Namn"
 
@@ -25322,7 +25278,7 @@ msgstr "Rapport Typ"
 msgid "Report View"
 msgstr "Rapport Vy"
 
-#: frappe/public/js/frappe/form/form.js:1290
+#: frappe/public/js/frappe/form/form.js:1291
 msgid "Report bug"
 msgstr "Rapportera Fel"
 
@@ -25360,7 +25316,7 @@ msgstr "Rapport är uppdaterad"
 msgid "Report was not saved (there were errors)"
 msgstr "Rapport är inte sparad (det fanns fel)"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2181
+#: frappe/public/js/frappe/views/reports/query_report.js:2168
 msgid "Report with more than 10 columns looks better in Landscape mode."
 msgstr "Rapport med mer än 10 kolumner ser bättre ut i Liggande Läge."
 
@@ -25569,7 +25525,7 @@ msgstr "Återställ Diagram"
 
 #: frappe/public/js/frappe/views/dashboard/dashboard_view.js:39
 msgid "Reset Dashboard Customizations"
-msgstr "Återställ Översikt Panel Anpassningar"
+msgstr "Återställ Översikt Anpassningar"
 
 #: frappe/public/js/frappe/list/list_filter/layout_field_selector.js:252
 #: frappe/public/js/frappe/list/list_settings.js:305
@@ -25951,7 +25907,7 @@ msgid "Role Permissions Activity Log"
 msgstr "Roll Behörigheter Aktivitetslogg"
 
 #. Label of a Link in the Users Workspace
-#: frappe/core/doctype/role/role.js:82
+#: frappe/core/doctype/role/role.js:21
 #: frappe/core/page/permission_manager/permission_manager.js:4
 #: frappe/core/workspace/users/users.json
 msgid "Role Permissions Manager"
@@ -25978,10 +25934,6 @@ msgstr "Roll Profil"
 #: frappe/core/doctype/role/role.json frappe/core/doctype/user/user.json
 msgid "Role Profiles"
 msgstr "Roll Profiler "
-
-#: frappe/core/doctype/role/role.js:158
-msgid "Role Profiles that include this role."
-msgstr "Roll profiler som inkluderar denna roll."
 
 #. Label of the role_and_level (Section Break) field in DocType 'Custom
 #. DocPerm'
@@ -26052,13 +26004,7 @@ msgstr "Roller HTML"
 msgid "Roles can be set for users from their User page."
 msgstr "Roller kan anges för användare från deras Användarsida."
 
-#. Description of the 'Added Roles' (Table) field in DocType 'Workspace
-#. Customization'
-#: frappe/desk/doctype/workspace_customization/workspace_customization.json
-msgid "Roles granted access on top of the app-shipped roles."
-msgstr "Roller som beviljats åtkomst utöver de app levererade roller."
-
-#: frappe/utils/nestedset.py:297
+#: frappe/utils/nestedset.py:299
 msgid "Root {0} cannot be deleted"
 msgstr "Rot {0} kan inte tas bort"
 
@@ -26432,7 +26378,7 @@ msgstr "SQL Resultat"
 msgid "SQL Queries"
 msgstr "SQL Frågor"
 
-#: frappe/database/query.py:2166
+#: frappe/database/query.py:2159
 msgid "SQL functions are not allowed as strings in SELECT: {0}. Use dict syntax like {{'COUNT': '*'}} instead."
 msgstr "SQL funktioner är inte tillåtna som strängar i SELECT: {0}. Använd dict syntax som {{'COUNT': '*'}} istället."
 
@@ -26543,7 +26489,7 @@ msgstr "Lördag"
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:45
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:189
 #: frappe/public/js/frappe/views/kanban/kanban_view.js:389
-#: frappe/public/js/frappe/views/reports/query_report.js:2135
+#: frappe/public/js/frappe/views/reports/query_report.js:2122
 #: frappe/public/js/frappe/views/reports/report_view.js:1839
 #: frappe/public/js/frappe/views/workspace/workspace.js:367
 #: frappe/public/js/frappe/widgets/base_widget.js:143
@@ -26568,7 +26514,7 @@ msgstr "Spara Som"
 msgid "Save Customizations"
 msgstr "Spara Anpassningar"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2138
+#: frappe/public/js/frappe/views/reports/query_report.js:2125
 msgid "Save Report"
 msgstr "Spara Rapport"
 
@@ -27057,7 +27003,7 @@ msgstr "Security.txt upphör snart!"
 msgid "See all Activity"
 msgstr "Visa All Aktivitet"
 
-#: frappe/public/js/frappe/form/form.js:1298
+#: frappe/public/js/frappe/form/form.js:1299
 #: frappe/website/doctype/contact_us_settings/contact_us_settings.js:4
 msgid "See on Website"
 msgstr "Visa Webbplats"
@@ -27151,7 +27097,7 @@ msgid "Select Column"
 msgstr "Välj Kolumn"
 
 #: frappe/printing/page/print_format_builder/print_format_builder_field.html:42
-#: frappe/public/js/frappe/form/print_utils.js:90
+#: frappe/public/js/frappe/form/print_utils.js:85
 msgid "Select Columns"
 msgstr "Välj Kolumner"
 
@@ -27167,7 +27113,7 @@ msgstr "Välj Valuta"
 #: frappe/desk/doctype/form_tour/form_tour.json
 #: frappe/public/js/frappe/utils/dashboard_utils.js:236
 msgid "Select Dashboard"
-msgstr "Välj Översikt Panel"
+msgstr "Välj Översikt"
 
 #. Option for the 'Timespan' (Select) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
@@ -27784,7 +27730,7 @@ msgstr "Namngivning Serie {0} används redan i {1}"
 msgid "Server Action"
 msgstr "Server Åtgärd"
 
-#: frappe/app.py:408 frappe/public/js/frappe/request.js:642
+#: frappe/app.py:441 frappe/public/js/frappe/request.js:609
 #: frappe/www/error.html:36 frappe/www/error.py:15
 msgid "Server Error"
 msgstr "Server Fel"
@@ -27868,7 +27814,7 @@ msgstr "Session Inställningar"
 msgid "Session Defaults Saved"
 msgstr "Session Inställningar Sparade"
 
-#: frappe/app.py:385
+#: frappe/app.py:418
 msgid "Session Expired"
 msgstr "Session Förföll"
 
@@ -27915,7 +27861,7 @@ msgstr "Skapa Diagram"
 #. Description of the 'Chart Options' (Code) field in DocType 'Dashboard'
 #: frappe/desk/doctype/dashboard/dashboard.json
 msgid "Set Default Options for all charts on this Dashboard (Ex: \"colors\": [\"#d1d8dd\", \"#ff5858\"])"
-msgstr "Ange Standard Alternativ för alla diagram för Översikt Panel (Ex: 'färger': ['#d1d8dd', '#ff5858'])"
+msgstr "Ange Standard Alternativ för alla diagram för Översikt (Ex: 'färger': ['#d1d8dd', '#ff5858'])"
 
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.js:467
 #: frappe/desk/doctype/number_card/number_card.js:413
@@ -27935,7 +27881,7 @@ msgstr "Ange Filter"
 msgid "Set Filters for {0}"
 msgstr "Ange Filter för {0}"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2302
+#: frappe/public/js/frappe/views/reports/query_report.js:2289
 msgid "Set Level"
 msgstr "Ange Nivå"
 
@@ -28008,8 +27954,7 @@ msgstr "Privat"
 msgid "Set all public"
 msgstr "Publik"
 
-#: frappe/printing/doctype/print_format/print_format.js:55
-#: frappe/public/js/frappe/form/doctype_settings/tabs/email_template.js:46
+#: frappe/printing/doctype/print_format/print_format.js:47
 msgid "Set as Default"
 msgstr "Ange som Standard"
 
@@ -28229,7 +28174,7 @@ msgstr "Inställningar > Användare"
 msgid "Setup > User Permissions"
 msgstr "Inställningar > Användar Behörigheter"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1995
+#: frappe/public/js/frappe/views/reports/query_report.js:1984
 #: frappe/public/js/frappe/views/reports/report_view.js:1817
 msgid "Setup Auto Email"
 msgstr "Automatisk E-post Rapport"
@@ -28363,7 +28308,7 @@ msgstr "Visa Valuta Symbol efter Belopp"
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json
 #: frappe/desk/doctype/dashboard/dashboard.js:6
 msgid "Show Dashboard"
-msgstr "Visa Översikt Panel"
+msgstr "Visa Översikt"
 
 #. Label of the show_description_on_click (Check) field in DocType 'DocField'
 #: frappe/core/doctype/docfield/docfield.json
@@ -28385,7 +28330,7 @@ msgstr "Visa Fel"
 msgid "Show External Link Warning"
 msgstr "Visa Extern Länk Varning"
 
-#: frappe/public/js/frappe/form/layout.js:667
+#: frappe/public/js/frappe/form/layout.js:599
 msgid "Show Fieldname (click to copy on clipboard)"
 msgstr "Visa Fältnamn (klicka för att kopiera till urklipp)"
 
@@ -28537,6 +28482,10 @@ msgstr "Visa Formulär Tur"
 msgid "Show Traceback"
 msgstr "Visa Spårning"
 
+#: frappe/core/doctype/role/role.js:30
+msgid "Show Users"
+msgstr "Visa Användare"
+
 #. Label of the show_values_over_chart (Check) field in DocType 'Dashboard
 #. Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json
@@ -28646,8 +28595,8 @@ msgstr "Visa lista"
 msgid "Show more"
 msgstr "Visa mer"
 
-#: frappe/public/js/frappe/form/layout.js:312
-#: frappe/public/js/frappe/form/layout.js:327
+#: frappe/public/js/frappe/form/layout.js:288
+#: frappe/public/js/frappe/form/layout.js:303
 msgid "Show more details"
 msgstr "Visa fler detaljer"
 
@@ -29888,8 +29837,7 @@ msgstr "Godkännande Kö"
 #: frappe/email/doctype/notification/notification.json
 #: frappe/public/js/frappe/form/quick_entry.js:255
 #: frappe/public/js/frappe/form/templates/set_sharing.html:4
-#: frappe/public/js/frappe/ui/capture.js:308
-#: frappe/public/js/frappe/ui/components/button.js:30
+#: frappe/public/js/frappe/ui/capture.js:313
 #: frappe/website/web_form/request_to_delete_data/request_to_delete_data.json
 msgid "Submit"
 msgstr "Godkänn"
@@ -29948,7 +29896,7 @@ msgstr "Godkänn vid Skapande"
 msgid "Submit this document to complete this step."
 msgstr "Godkänn detta dokument för att slutföra detta steg."
 
-#: frappe/public/js/frappe/form/form.js:1271
+#: frappe/public/js/frappe/form/form.js:1272
 msgid "Submit this document to confirm"
 msgstr "Tryck på Spara/Godkänn för att genomföra."
 
@@ -30171,7 +30119,7 @@ msgstr "Variabler som stöds:"
 msgid "Suspend Sending"
 msgstr "Suspendera Utskick"
 
-#: frappe/public/js/frappe/ui/capture.js:277
+#: frappe/public/js/frappe/ui/capture.js:282
 msgid "Switch Camera"
 msgstr "Ändra Kamera"
 
@@ -30182,7 +30130,7 @@ msgstr "Ändra Tema"
 
 #: frappe/templates/includes/navbar/navbar_login.html:17
 msgid "Switch To Desk"
-msgstr "Växla till Skrivbord"
+msgstr "Byt till Skrivbord"
 
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:318
 msgid "Switch between light, dark, or system theme."
@@ -30190,7 +30138,7 @@ msgstr "Växla mellan ljus, mörk eller system tema."
 
 #: frappe/public/js/frappe/desk.js:98
 msgid "Switch theme"
-msgstr "Byt tema"
+msgstr "Byt Tema"
 
 #: frappe/public/js/frappe/ui/sidebar/sidebar.js:128
 msgid "Switch to CRM"
@@ -30205,7 +30153,7 @@ msgstr "Byt till Säljstöd"
 msgid "Switch to Helpdesk"
 msgstr "Byt till Helpdesk"
 
-#: frappe/public/js/frappe/ui/capture.js:282
+#: frappe/public/js/frappe/ui/capture.js:287
 msgid "Switching Camera"
 msgstr "Ändrar Kamera"
 
@@ -30289,7 +30237,7 @@ msgstr "Synkroniserar"
 msgid "Syncing {0} of {1}"
 msgstr "Synkroniserar {0} av {1}"
 
-#: frappe/utils/data.py:2692
+#: frappe/utils/data.py:2702
 msgid "Syntax Error"
 msgstr "Syntaxfel"
 
@@ -30630,7 +30578,7 @@ msgstr "Tabell HTML"
 msgid "Table MultiSelect"
 msgstr "Tabell FlerVal"
 
-#: frappe/desk/search.py:353
+#: frappe/desk/search.py:348
 msgid "Table MultiSelect requires a table with at least one Link field, but none was found in {0}"
 msgstr "Tabell MultiSelect kräver en tabell med minst ett länkfält, men inget hittades i {0}"
 
@@ -30672,7 +30620,7 @@ msgstr "Tagg Länk"
 msgid "Tags"
 msgstr "Taggar"
 
-#: frappe/public/js/frappe/ui/capture.js:221
+#: frappe/public/js/frappe/ui/capture.js:226
 msgid "Take Photo"
 msgstr "Ta Foto"
 
@@ -31033,11 +30981,11 @@ msgstr "Vald Dokument Typ är underordnad tabell, så överordnad Dokument Typ e
 msgid "The email button is enabled for the user in the document."
 msgstr "E-post knapp är aktiverad för användare i dokument."
 
-#: frappe/desk/search.py:366
+#: frappe/desk/search.py:361
 msgid "The field {0} in {1} does not allow ignoring user permissions"
 msgstr "Fält {0} i {1} tillåter inte att användare behörigheter ignoreras"
 
-#: frappe/desk/search.py:381
+#: frappe/desk/search.py:376
 msgid "The field {0} in {1} links to {2} and not {3}"
 msgstr "Fält {0} i {1} länkar till {2} och inte {3}"
 
@@ -31119,10 +31067,6 @@ msgstr "Projekt Nummer erhålln från Google Cloud Console under <a href=\"https
 "\"IAM &amp; Admin\" &gt; \"Inställningar\"\n"
 "</a>"
 
-#: frappe/public/js/frappe/microtemplate.js:209
-msgid "The report may be too large to render in a single request. Narrow the filters and try again, or use Print and save as PDF from your browser."
-msgstr "Rapport kan vara för stor för att renderas i en enda begäran. Begränsa filter och försök igen, eller använd Skriv Ut och spara som PDF från din webbläsare."
-
 #: frappe/desk/utils.py:112
 msgid "The report you requested has been generated.<br><br>Click here to download:<br><a href='{0}'>{0}</a><br><br>This link will expire in {1} hours."
 msgstr "Rapport som begärdes är skapad.<br><br>Klicka här för att ladda ner:<br><a href='{0}'>{0}</a><br><br>Denna länk löper ut om {1} timmar."
@@ -31139,7 +31083,7 @@ msgstr "Länk för återställning av lösenord har upphört att gälla"
 msgid "The reset password link has either been used before or is invalid"
 msgstr "Länk för återställning av lösenord har antingen använts tidigare eller är ogiltig"
 
-#: frappe/app.py:400 frappe/public/js/frappe/request.js:163
+#: frappe/app.py:433 frappe/public/js/frappe/request.js:147
 msgid "The resource you are looking for is not available"
 msgstr "Resurs är inte tillgänglig"
 
@@ -31357,7 +31301,7 @@ msgstr "Tredje Part Appar"
 msgid "Third Party Authentication"
 msgstr "Tredje Parts Autentisering"
 
-#: frappe/geo/doctype/currency/currency.js:8
+#: frappe/geo/doctype/currency/currency.js:7
 msgid "This Currency is disabled. Enable to use in transactions"
 msgstr "Denna Valuta är inaktiverad. Aktivera det att använda i transaktioner"
 
@@ -31449,11 +31393,11 @@ msgstr "Detta dokument är redan i kö för {0}. Du kan följa framsteg på {1}.
 msgid "This document has been modified after the email was sent."
 msgstr "Dokument har ändrats efter att e-post meddelande skickades."
 
-#: frappe/public/js/frappe/form/form.js:1372
+#: frappe/public/js/frappe/form/form.js:1373
 msgid "This document has unsaved changes which might not appear in final PDF. <br> Consider saving the document before printing."
 msgstr "Detta dokument har osparade ändringar som kanske inte visas i slutlig PDF fil. <br> Spara dokument innan utskrift."
 
-#: frappe/public/js/frappe/form/form.js:1143
+#: frappe/public/js/frappe/form/form.js:1144
 msgid "This document is already amended, you cannot ammend it again"
 msgstr "Detta dokument är redan ändrad, du kan inte ändra det igen"
 
@@ -31498,15 +31442,11 @@ msgstr "Den här filen är offentlig och kan nås av vem som helst, även utan a
 msgid "This file is public. It can be accessed without authentication."
 msgstr "Denna fil är publik. Den kan nås utan autentisering."
 
-#: frappe/automation/doctype/automation_flow/automation_flow.js:131
-msgid "This flow has no steps to run."
-msgstr "Detta flöde har inga steg att exekvera."
-
 #: frappe/public/js/frappe/form/form.js:1250
 msgid "This form has been modified after you have loaded it"
 msgstr "Denna form har ändrats efter öppnande"
 
-#: frappe/public/js/frappe/form/form.js:2359
+#: frappe/public/js/frappe/form/form.js:2366
 msgid "This form is not editable due to a Workflow."
 msgstr "Detta formulär är inte redigerbart på grund av ett arbetsflöde."
 
@@ -31525,7 +31465,7 @@ msgstr "Denna geolokalisering leverantör stöds inte ännu."
 msgid "This goes above the slideshow."
 msgstr "Text ovanför Bildspel."
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2379
+#: frappe/public/js/frappe/views/reports/query_report.js:2366
 msgid "This is a background report. Please set the appropriate filters and then generate a new one."
 msgstr "Detta är bakgrund rapport. Ange lämplig filter och skapa ny rapport."
 
@@ -31791,7 +31731,7 @@ msgstr "Tid i sekunder att behålla QR Kod Bild på server. Min: <strong>240</st
 
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.py:416
 msgid "Time series based on is required to create a dashboard chart"
-msgstr "Tid Namngivning Serie baserade på erfordras för att skapa Översikt Panel"
+msgstr "Tid Namngivning Serie baserade på erfordras för att skapa Översikt"
 
 #: frappe/public/js/frappe/form/controls/time.js:111
 msgid "Time {0} must be in format: {1}"
@@ -32102,29 +32042,33 @@ msgstr "Idag"
 
 #: frappe/desk/page/desktop/desktop.js:630
 msgid "Toggle Awesomebar"
-msgstr "Växla Awesomebar"
+msgstr "Byt Awesomebar"
 
 #: frappe/public/js/frappe/views/reports/report_view.js:1672
 msgid "Toggle Chart"
-msgstr "Växla Diagram"
+msgstr "Byt Diagram"
 
 #: frappe/public/js/frappe/ui/sidebar/sidebar_header.js:248
 msgid "Toggle Full Width"
-msgstr "Växla Full Bredd"
+msgstr "Byt Full Bredd"
 
 #: frappe/public/js/frappe/views/file/file_view.js:23
 msgid "Toggle Grid View"
-msgstr "Växla Rutnät Vy"
+msgstr "Byt Rutnät Vy"
 
 #: frappe/public/js/frappe/form/toolbar.js:480
 #: frappe/public/js/frappe/ui/sidebar/sidebar.html:72
 #: frappe/public/js/frappe/ui/sidebar/sidebar_header.js:256
 msgid "Toggle Sidebar"
-msgstr "Växla Sidofält"
+msgstr "Byt Sidofält"
 
-#: frappe/public/js/frappe/ui/sidebar/sidebar.js:355
+#: frappe/public/js/frappe/ui/sidebar/sidebar_header.js:239
+msgid "Toggle Theme"
+msgstr "Byt Tema"
+
+#: frappe/public/js/frappe/ui/sidebar/sidebar.js:339
 msgid "Toggle sidebar"
-msgstr "Växla sidofält"
+msgstr "Byt Sidofält"
 
 #. Option for the 'Response Type' (Select) field in DocType 'OAuth Client'
 #: frappe/integrations/doctype/oauth_client/oauth_client.json
@@ -32265,7 +32209,7 @@ msgstr "Totalt Antal Bakgrund Processer"
 msgid "Total Errors (last 1 day)"
 msgstr "Totalt Antal Fel (Senaste dag)"
 
-#: frappe/public/js/frappe/ui/capture.js:260
+#: frappe/public/js/frappe/ui/capture.js:265
 msgid "Total Images"
 msgstr "Totalt Antal Bilder"
 
@@ -32413,7 +32357,7 @@ msgstr "Övergångar"
 msgid "Translatable"
 msgstr "Översättningbar"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2441
+#: frappe/public/js/frappe/views/reports/query_report.js:2428
 msgid "Translate Data"
 msgstr "Översätt Data"
 
@@ -32849,7 +32793,7 @@ msgstr "Slutar följa dokument {0}"
 msgid "Unable to find DocType {0}"
 msgstr "Kan inte hitta DokumentTyp {0}"
 
-#: frappe/public/js/frappe/ui/capture.js:339
+#: frappe/public/js/frappe/ui/capture.js:344
 msgid "Unable to load camera."
 msgstr "Kan inte ladda kamera."
 
@@ -32882,7 +32826,7 @@ msgstr "Kunde inte skriva fil format för {0}"
 msgid "Unassign Condition"
 msgstr "Inaktivera Villkor"
 
-#: frappe/app.py:408
+#: frappe/app.py:441
 msgid "Uncaught Exception"
 msgstr "Ofångat Undantag"
 
@@ -32939,14 +32883,6 @@ msgstr "Okänd"
 #: frappe/public/js/frappe/model/model.js:209
 msgid "Unknown Column: {0}"
 msgstr "Okänd Kolumn: {0}"
-
-#: frappe/automation_engine/actions/core.py:117
-msgid "Unknown DocType"
-msgstr "Okänd DokumentTyp"
-
-#: frappe/automation_engine/actions/core.py:249
-msgid "Unknown Email Template"
-msgstr "Okänd e-post mall"
 
 #: frappe/utils/data.py:1256
 msgid "Unknown Rounding Method: {}"
@@ -33072,15 +33008,11 @@ msgstr "Räkenskap jämförelse stöds inte: {0}"
 msgid "Unsupported file format: {0}"
 msgstr "Filformat som inte stöds: {0}"
 
-#: frappe/database/query.py:1184
+#: frappe/database/query.py:1177
 msgid "Unsupported function or operator: {0}"
 msgstr "Funktion eller operatorn stöds ej: {0}"
 
-#: frappe/automation_engine/conditions.py:115
-msgid "Unsupported related condition: {0}"
-msgstr "Relaterat villkor stöds ej: {0}"
-
-#: frappe/database/query.py:2257
+#: frappe/database/query.py:2250
 msgid "Unsupported {0}: {1}"
 msgstr "Utan stöd {0}: {1}"
 
@@ -33469,7 +33401,6 @@ msgstr "Använd OAuth"
 #. Label of the user (Link) field in DocType 'Dashboard Settings'
 #. Label of the user (Link) field in DocType 'Desktop Layout'
 #. Label of the user (Link) field in DocType 'Note Seen By'
-#. Label of the user (Link) field in DocType 'Notification Settings'
 #. Label of the user (Link) field in DocType 'Route History'
 #. Label of the user (Link) field in DocType 'Document Follow'
 #. Label of the user (Link) field in DocType 'Google Calendar'
@@ -33500,7 +33431,6 @@ msgstr "Använd OAuth"
 #: frappe/desk/doctype/dashboard_settings/dashboard_settings.json
 #: frappe/desk/doctype/desktop_layout/desktop_layout.json
 #: frappe/desk/doctype/note_seen_by/note_seen_by.json
-#: frappe/desk/doctype/notification_settings/notification_settings.json
 #: frappe/desk/doctype/route_history/route_history.json
 #: frappe/email/doctype/document_follow/document_follow.json
 #: frappe/integrations/doctype/google_calendar/google_calendar.json
@@ -33653,7 +33583,7 @@ msgstr "Användare Behörighet"
 #. Label of a Link in the Users Workspace
 #: frappe/core/page/permission_manager/permission_manager_help.html:97
 #: frappe/core/workspace/users/users.json
-#: frappe/public/js/frappe/views/reports/query_report.js:2122
+#: frappe/public/js/frappe/views/reports/query_report.js:2109
 #: frappe/public/js/frappe/views/reports/report_view.js:1865
 msgid "User Permissions"
 msgstr "Användare Behörigheter"
@@ -34040,7 +33970,11 @@ msgstr "Värde som ska anges när detta arbetsflöde tillstånd tillämpas. Anv�
 msgid "Value too big"
 msgstr "Värde för hög"
 
-#: frappe/utils/data.py:872
+#: frappe/core/doctype/data_import/importer.py:741
+msgid "Value {0} missing for {1}"
+msgstr "Värde {0} saknas för {1}"
+
+#: frappe/core/doctype/data_import/importer.py:791 frappe/utils/data.py:869
 msgid "Value {0} must be in the valid duration format: d h m s"
 msgstr "Värde {0} måste ha giltig varaktighet format: d h m s"
 
@@ -34110,7 +34044,7 @@ msgid "Video URL"
 msgstr "Video URL"
 
 #. Label of the view_name (Select) field in DocType 'Form Tour'
-#: frappe/core/doctype/role/role.js:87
+#: frappe/core/doctype/role/role.js:26 frappe/core/doctype/role/role.js:35
 #: frappe/desk/doctype/form_tour/form_tour.json
 msgid "View"
 msgstr "Visa"
@@ -34231,7 +34165,7 @@ msgstr "Visad av"
 #: frappe/core/doctype/doctype/doctype.json
 #: frappe/core/workspace/build/build.json
 msgid "Views"
-msgstr "Vyer"
+msgstr "Visningar"
 
 #. Label of the is_virtual (Check) field in DocType 'DocField'
 #: frappe/core/doctype/docfield/docfield.json
@@ -34697,7 +34631,7 @@ msgstr "Webbplats Tema bild länk"
 #. Label of a number card in the Website Workspace
 #: frappe/website/workspace/website/website.json
 msgid "Website Themes Available"
-msgstr "Publicerade Webbteman"
+msgstr "Publicerade Webbtema"
 
 #. Label of a number card in the Users Workspace
 #: frappe/core/workspace/users/users.json
@@ -35628,7 +35562,7 @@ msgstr "Du annullerade detta dokument {1}"
 
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.py:420
 msgid "You cannot create a dashboard chart from single DocTypes"
-msgstr "Du kan inte skapa Översikt Diagram från Singel DokumentTyper"
+msgstr "Du kan inte skapa Översikt Diagram från Enskilda DocTypes"
 
 #: frappe/share.py:259
 msgid "You cannot share `{0}` on {1} `{2}` as you do not have `{0}` permission on `{1}`"
@@ -35680,7 +35614,7 @@ msgstr "Du har inte tillgång till Moln Inställningar för denna webbplats."
 msgid "You do not have enough permissions to access this resource. Please contact your manager to get access."
 msgstr "Du har inte behörighet för att komma åt denna resurs. Kontakta Administratör ."
 
-#: frappe/app.py:393
+#: frappe/app.py:426
 msgid "You do not have enough permissions to complete the action"
 msgstr "Du har inte behörighet att slutföra åtgärd"
 
@@ -35712,7 +35646,7 @@ msgstr "Du har inte behörighet att skapa eller återställa dokument av typ {0}
 msgid "You do not have permission to restore this document."
 msgstr "Du har inte behörighet att återställa detta dokument."
 
-#: frappe/public/js/frappe/form/form.js:1001
+#: frappe/public/js/frappe/form/form.js:1002
 msgid "You do not have permissions to cancel all linked documents."
 msgstr "Du har inte behörighet att annullera alla länkade dokument."
 
@@ -36024,7 +35958,7 @@ msgstr "Anslutning begäran till Google Kalender godkändes"
 msgid "Your email address"
 msgstr "Din e-postadress"
 
-#: frappe/desk/utils.py:142
+#: frappe/desk/utils.py:111
 msgid "Your exported report: {0}"
 msgstr "Din exporterade rapport: {0}"
 
@@ -36074,19 +36008,11 @@ msgstr "Din fråga har mottagits. Vi kommer att svara inom kort. Om du har någo
 msgid "Your report is being generated in the background. You will receive an email on {0} with a download link once it is ready."
 msgstr "Din rapport håller på att skapas i bakgrunden. Du kommer att få e-postmeddelande {0} med nedladdningslänk när den är klar."
 
-#: frappe/app.py:386
+#: frappe/app.py:419
 msgid "Your session has expired, please login again to continue."
 msgstr "Din session har gått ut, logga in igen för att fortsätta."
 
-#: frappe/templates/emails/verification_code.html:1
-msgid "Your verification code is {0}"
-msgstr "Din verifiering kod är {0}"
-
-#: frappe/public/js/frappe/ui/sidebar/workspace_picker.js:57
-msgid "Your workspaces"
-msgstr "Dina Arbetsytor"
-
-#: frappe/utils/data.py:1565
+#: frappe/utils/data.py:1571
 msgid "Zero"
 msgstr "Noll"
 
@@ -36131,7 +36057,7 @@ msgstr "efter_infoga"
 msgid "amend"
 msgstr "ändra"
 
-#: frappe/public/js/frappe/utils/utils.js:469 frappe/utils/data.py:1578
+#: frappe/public/js/frappe/utils/utils.js:402 frappe/utils/data.py:1584
 msgid "and"
 msgstr "och"
 
@@ -36250,7 +36176,7 @@ msgstr "mörkgrå"
 
 #: frappe/core/page/dashboard_view/dashboard_view.js:65
 msgid "dashboard"
-msgstr "översikt panel"
+msgstr "översikt"
 
 #. Option for the 'Date Format' (Select) field in DocType 'Language'
 #. Option for the 'Date Format' (Select) field in DocType 'System Settings'
@@ -37043,7 +36969,7 @@ msgstr "{0} Diagram"
 #: frappe/public/js/frappe/ui/toolbar/search_utils.js:406
 #: frappe/public/js/frappe/views/dashboard/dashboard_view.js:12
 msgid "{0} Dashboard"
-msgstr "{0} Översikt Panel"
+msgstr "{0} Översikt"
 
 #: frappe/public/js/frappe/form/grid_row.js:469
 #: frappe/public/js/frappe/list/list_filter/layout_field_selector.js:248
@@ -37145,7 +37071,7 @@ msgstr "{0} redan avregistrerad"
 msgid "{0} already unsubscribed for {1} {2}"
 msgstr "{0} redan avregistrerad för {1} {2}"
 
-#: frappe/utils/data.py:1860
+#: frappe/utils/data.py:1792
 msgid "{0} and {1}"
 msgstr "{0} och {1}"
 
@@ -37298,7 +37224,7 @@ msgstr "{0} h"
 msgid "{0} has already assigned default value for {1}."
 msgstr "{0} är redan tilldelat standard värde för {1}."
 
-#: frappe/database/query.py:1288
+#: frappe/database/query.py:1281
 msgid "{0} has invalid backtick notation: {1}"
 msgstr "{0} har ogiltig retur anteckning: {1}"
 
@@ -37659,12 +37585,12 @@ msgstr "{0} av {1} ({2} rader med underordnade)"
 msgid "{0} of {1} records match (filtered on visible rows only)"
 msgstr "{0} av {1} poster stämmer (filtrerad endast på synliga rader)"
 
-#: frappe/utils/data.py:1587
+#: frappe/utils/data.py:1593
 msgctxt "Money in words"
 msgid "{0} only."
 msgstr "{0} ."
 
-#: frappe/utils/data.py:1842
+#: frappe/utils/data.py:1774
 msgid "{0} or {1}"
 msgstr "{0} eller {1}"
 
@@ -37761,7 +37687,7 @@ msgstr "{0} delade detta dokument med {1}"
 
 #: frappe/core/doctype/doctype/doctype.py:319
 msgid "{0} should be indexed because it's referred in dashboard connections"
-msgstr "{0} bör indexeras eftersom den hänvisas till i översikt panel anslutningar"
+msgstr "{0} bör indexeras eftersom den hänvisas till i översikt anslutningar"
 
 #: frappe/automation/doctype/auto_repeat/auto_repeat.py:160
 msgid "{0} should not be same as {1}"
@@ -37842,7 +37768,7 @@ msgstr "{0} {1} lagd till"
 
 #: frappe/public/js/frappe/utils/dashboard_utils.js:266
 msgid "{0} {1} added to Dashboard {2}"
-msgstr "{0} {1} är lagd till i Översikt Panel {2}"
+msgstr "{0} {1} är lagd till i Översikt {2}"
 
 #: frappe/model/base_document.py:833 frappe/model/rename_doc.py:99
 msgid "{0} {1} already exists"
@@ -37852,7 +37778,7 @@ msgstr "{0} {1} finns redan"
 msgid "{0} {1} cannot be \"{2}\". It should be one of \"{3}\""
 msgstr "{0} {1} kan inte vara \"{2}\". Det kan vara en av följande: \"{3}\""
 
-#: frappe/utils/nestedset.py:357
+#: frappe/utils/nestedset.py:359
 msgid "{0} {1} cannot be a leaf node as it has children"
 msgstr "{0} {1} kan inte vara undernod då den har undernoder"
 
@@ -37860,7 +37786,7 @@ msgstr "{0} {1} kan inte vara undernod då den har undernoder"
 msgid "{0} {1} does not exist, select a new target to merge"
 msgstr "{0} {1} finns inte, välj ett nytt mål för att slå samman"
 
-#: frappe/public/js/frappe/form/form.js:992
+#: frappe/public/js/frappe/form/form.js:993
 msgid "{0} {1} is linked with the following submitted documents: {2}"
 msgstr "{0} {1} är länkad till följande godkända dokument: {2}"
 
@@ -37884,7 +37810,11 @@ msgstr "{0} {1}: Godkänd Post kan inte tas bort. Du måste {2} Annullera {3} de
 msgid "{0}, Row {1}"
 msgstr "{0}, Rad {1}"
 
-#: frappe/utils/data.py:1586
+#: frappe/public/js/frappe/ui/awesomplete.js:22
+msgid "{0}, list item {1} of {2}"
+msgstr "{0}, lista {1} av {2}"
+
+#: frappe/utils/data.py:1592
 msgctxt "Money in words"
 msgid "{0}."
 msgstr "{0}."
@@ -38075,15 +38005,15 @@ msgstr "{count} rader valda"
 msgid "{{{0}}} is not a valid fieldname pattern. It should be {{field_name}}."
 msgstr "{{{0}}} är inte giltigt fältnamn mönster. Det borde vara {{field_name}}."
 
-#: frappe/public/js/frappe/form/form.js:532
+#: frappe/public/js/frappe/form/form.js:525
 msgid "{} Complete"
 msgstr "{} Klar"
 
-#: frappe/utils/data.py:2686
+#: frappe/utils/data.py:2696
 msgid "{} Invalid python code on line {}"
 msgstr "{} Ogiltig python kod på rad {}"
 
-#: frappe/utils/data.py:2695
+#: frappe/utils/data.py:2705
 msgid "{} Possibly invalid python code. <br>{}"
 msgstr "{} Möjligen ogiltig python kod. <br>{}"
 
@@ -38100,7 +38030,7 @@ msgstr "{} fält kan inte vara tom."
 msgid "{} has been disabled. It can only be enabled if {} is checked."
 msgstr "{} är inaktiverad. Den kan bara aktiveras om {} är markerad."
 
-#: frappe/utils/data.py:145
+#: frappe/utils/data.py:146
 msgid "{} is not a valid date string."
 msgstr "{} är inte giltig datum sträng."
 

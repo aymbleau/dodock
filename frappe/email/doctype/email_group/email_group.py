@@ -1,12 +1,11 @@
 # Copyright (c) 2021, Frappe Technologies and contributors
 # License: MIT. See LICENSE
 
-from typing import Any
-
 # @dokos
 import csv
 from collections import Counter
 from io import StringIO
+from typing import Any
 
 import frappe
 from frappe import _
@@ -973,7 +972,7 @@ def send_welcome_email(welcome_email, email, email_group):
 		return
 
 	args = dict(email=email, email_group=email_group)
-	message = frappe.render_template(welcome_email.response_, args)
+	message = frappe.render_template(welcome_email.response_, args, restrict_globals=True)
 	frappe.sendmail(email, subject=welcome_email.subject, message=message)
 
 

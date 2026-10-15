@@ -12,6 +12,7 @@ swept through ``frappe.storage.upload.expire_stale_upload_sessions``.
 import frappe
 import frappe.storage
 from frappe.model.rename_doc import get_link_fields
+from frappe.storage.upload import expire_stale_upload_sessions
 from frappe.utils import add_to_date, get_datetime, now_datetime
 
 BATCH_SIZE = 500
@@ -214,11 +215,7 @@ def is_still_orphan(blob_name: str, cutoff, *, predicate: str | None = None):
 
 
 def expire_upload_sessions(logger) -> int:
-	"""Sweep stale upload sessions. Guarded: the upload module is optional."""
-	try:
-		from frappe.storage.upload import expire_stale_upload_sessions
-	except ImportError:
-		return 0
+	"""Sweep stale upload sessions. A failed sweep is logged, not raised."""
 	try:
 		return expire_stale_upload_sessions() or 0
 	except Exception:

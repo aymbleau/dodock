@@ -13,6 +13,7 @@ class ContactUsSettings(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
+		acknowledgement_email_template: DF.Link | None
 		address_line1: DF.Data | None
 		address_line2: DF.Data | None
 		address_title: DF.Data | None
@@ -26,6 +27,7 @@ class ContactUsSettings(Document):
 		phone: DF.Data | None
 		pincode: DF.Data | None
 		query_options: DF.SmallText | None
+		send_acknowledgement_email: DF.Check
 		skype: DF.Data | None
 		state: DF.Data | None
 	# end: auto-generated types

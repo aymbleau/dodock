@@ -1501,6 +1501,12 @@ msgstr "A8"
 msgid "A9"
 msgstr "A9"
 
+#. Label of the acknowledgement_email_template (Link) field in DocType 'Contact
+#. Us Settings'
+#: frappe/website/doctype/contact_us_settings/contact_us_settings.json
+msgid "Acknowledgement Email Template"
+msgstr "Modèle d'e-mail d'accusé de réception"
+
 #. Option for the 'Email Sync Option' (Select) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json
 msgid "ALL"
@@ -14158,6 +14164,24 @@ msgstr "Générer le CSV"
 #: frappe/core/doctype/user/user.json
 msgid "Generate Keys"
 msgstr "Générer des clés"
+
+#. Description of the 'Acknowledgement Email Template' (Link) field in DocType
+#. 'Contact Us Settings'
+#: frappe/website/doctype/contact_us_settings/contact_us_settings.json
+msgid "Leave empty to use the default message. The template can use {{ sender }}, {{ subject }} and {{ message }}."
+msgstr "Laissez vide pour utiliser le message par défaut. Le modèle peut utiliser {{ sender }}, {{ subject }} et {{ message }}."
+
+#. Label of the send_acknowledgement_email (Check) field in DocType 'Contact Us
+#. Settings'
+#: frappe/website/doctype/contact_us_settings/contact_us_settings.json
+msgid "Send Acknowledgement Email"
+msgstr "Envoyer un e-mail d'accusé de réception"
+
+#. Description of the 'Send Acknowledgement Email' (Check) field in DocType
+#. 'Contact Us Settings'
+#: frappe/website/doctype/contact_us_settings/contact_us_settings.json
+msgid "Send an acknowledgement email to the email address entered in the contact form."
+msgstr "Envoyer un e-mail d'accusé de réception à l'adresse indiquée dans le formulaire de contact."
 
 #: frappe/public/js/frappe/views/reports/query_report.js:933
 msgid "Generate New Report"

@@ -414,6 +414,14 @@ Contact Us (public website form)
   always travels with the message text. No @dokos marker (new logic, not a modified
   upstream line); guarded by asserting the sender's address appears in the queued
   Email Queue message.
+- Contact Us Settings.acknowledgement_email_template (Link -> Email Template): when set,  -> HERE (TestDokosContactFormAcknowledgementTemplate)
+  send_message renders it with sender / subject / message (sender and subject
+  HTML-escaped) instead of the fixed "We've received your query!" text; empty -> default
+  text. Backported from develop (!11813) together with the upstream
+  send_acknowledgement_email toggle it depends on (#38337). The backport's -Xtheirs
+  resolution dropped #38337's patches.txt line: without it the new Check field has no
+  tabSingles row on existing sites, get_single_value() returns 0 and every site silently
+  stops sending acknowledgements after the update. The patch line is asserted here.
 
 Website navbar (dropdown_items.html)
 - templates/includes/navbar/dropdown_items.html ends with navbar_login.html (the avatar    -> HERE (TestDokosNavbarDropdownItems)
@@ -4925,6 +4933,95 @@ class TestDokosContactFormRevealsSenderEmail(FrappeTestCase):
 			"@dokos: the forwarded Contact Us email no longer names the real sender's "
 			"address in its body — it is only reachable via the Reply-To header, which "
 			"most mail clients hide and which forwarding drops entirely.",
+		)
+
+
+class TestDokosContactFormAcknowledgementTemplate(FrappeTestCase):
+	"""@dokos: the acknowledgement sent to the visitor can use a site Email Template.
+
+	Upstream ``send_message`` sends a fixed, translated "We've received your query!"
+	message, so a site cannot adapt the reply to its own tone or add useful details.
+	Dokos adds ``Contact Us Settings.acknowledgement_email_template``: when it is set,
+	the template is rendered with ``sender``, ``subject`` and ``message`` and used
+	instead of the default text. When it is empty, the default text is still sent.
+	"""
+
+	template_name = "_Test Contact Acknowledgement"
+
+	def setUp(self):
+		self.settings = frappe.get_doc("Contact Us Settings", "Contact Us Settings")
+		self._original = self.settings.as_dict()
+		if not frappe.db.exists("Email Template", self.template_name):
+			frappe.get_doc(
+				doctype="Email Template",
+				name=self.template_name,
+				subject="Re: {{ subject }}",
+				response="Hello {{ sender }}, we read your message: {{ message }}",
+			).insert()
+		self.settings.is_disabled = 0
+		self.settings.forward_to_email = None
+		self.settings.send_acknowledgement_email = 1
+		self.settings.save()
+		frappe.db.delete("Email Queue")
+		frappe.db.delete("Email Queue Recipient")
+
+	def tearDown(self):
+		doc = frappe.get_doc("Contact Us Settings", "Contact Us Settings")
+		doc.is_disabled = self._original.is_disabled
+		doc.forward_to_email = self._original.forward_to_email
+		doc.send_acknowledgement_email = self._original.send_acknowledgement_email
+		doc.acknowledgement_email_template = self._original.acknowledgement_email_template
+		doc.save()
+
+	def _last_queued_email(self):
+		"""Return the decoded subject and body of the last queued email."""
+		from email import message_from_string
+		from email.policy import default
+
+		queued = frappe.get_all("Email Queue", fields=["message"], order_by="creation desc", limit=1)
+		self.assertTrue(queued, "@dokos: send_message did not queue the acknowledgement email.")
+		mail = message_from_string(queued[0].message, policy=default)
+		body = "".join(part.get_content() for part in mail.walk() if part.get_content_type() == "text/html")
+		return mail["Subject"], body
+
+	def test_acknowledgement_uses_email_template(self):
+		from frappe.www.contact import send_message
+
+		self.settings.acknowledgement_email_template = self.template_name
+		self.settings.save()
+
+		visitor_email = "camille.durand@example.com"
+		send_message(sender=visitor_email, message="Is the room free on Monday?", subject="Room booking")
+
+		subject, body = self._last_queued_email()
+		self.assertIn(
+			f"Hello {visitor_email}, we read your message: Is the room free on Monday?",
+			body,
+			"@dokos: the acknowledgement no longer uses the Email Template set in Contact Us Settings.",
+		)
+		self.assertEqual(subject, "Re: Room booking")
+
+	def test_acknowledgement_falls_back_to_default_text(self):
+		from frappe.www.contact import send_message
+
+		self.settings.acknowledgement_email_template = None
+		self.settings.save()
+
+		send_message(sender="camille.durand@example.com", message="Hello")
+
+		self.assertIn(
+			"Thank you for reaching out to us",
+			self._last_queued_email()[1],
+			"@dokos: without an Email Template, the default acknowledgement text must still be sent.",
+		)
+
+	def test_existing_sites_keep_sending_acknowledgements(self):
+		patches = Path(frappe.get_app_path("frappe", "patches.txt")).read_text()
+		self.assertIn(
+			'execute:frappe.db.set_single_value("Contact Us Settings", "send_acknowledgement_email", 1)',
+			patches,
+			"@dokos: the send_acknowledgement_email backfill patch is missing — on existing sites the "
+			"new Check field has no tabSingles row, reads as 0, and acknowledgements stop being sent.",
 		)
 
 

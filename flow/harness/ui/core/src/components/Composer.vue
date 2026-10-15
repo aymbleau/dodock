@@ -164,7 +164,7 @@
 							class="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full border border-outline-gray-2 bg-surface-base/90 text-ink-gray-6 shadow-sm opacity-90 backdrop-blur-sm transition hover:bg-surface-gray-2 hover:text-ink-gray-9 group-hover/attachment:opacity-100"
 							title="Remove attachment"
 							:aria-label="`Remove ${item.name}`"
-							:disabled="submitting"
+							:disabled="locked"
 							@click="removeAttachment(i)"
 						>
 							<FeatherIcon name="x" class="h-3 w-3" />
@@ -198,7 +198,7 @@
 						<button
 							:class="chipRemoveClass"
 							title="Remove reference"
-							:disabled="submitting"
+							:disabled="locked"
 							@click="flow.removeCodeRef(i)"
 						>
 							<FeatherIcon name="x" class="h-3 w-3" />
@@ -219,7 +219,7 @@
 						<button
 							:class="chipRemoveClass"
 							title="Remove quote"
-							:disabled="submitting"
+							:disabled="locked"
 							@click="flow.removeQuote(i)"
 						>
 							<FeatherIcon name="x" class="h-3 w-3" />
@@ -259,7 +259,7 @@
 							:class="chipRemoveClass"
 							title="Remove attachment"
 							:aria-label="`Remove ${item.name}`"
-							:disabled="submitting"
+							:disabled="locked"
 							@click="removeAttachment(i)"
 						>
 							<FeatherIcon name="x" class="h-3 w-3" />
@@ -274,7 +274,7 @@
 					Could not prepare {{ item.name }}: {{ item.error }}
 					<button
 						class="underline"
-						:disabled="submitting"
+						:disabled="locked"
 						:aria-label="`Retry ${item.name}`"
 						@click="prepareAttachment(item)"
 					>
@@ -301,7 +301,7 @@
 						ref="box"
 						v-model="text"
 						rows="1"
-						:disabled="submitting"
+						:disabled="locked"
 						:placeholder="placeholder"
 						style="caret-color: var(--ink-gray-9)"
 						class="relative max-h-40 min-h-[62px] w-full resize-none border-0 bg-transparent px-1.5 pt-1 text-base leading-relaxed outline-none placeholder:text-ink-gray-4 focus:ring-0 max-sm:text-[16px]"
@@ -332,7 +332,7 @@
 					<button
 						class="grid h-7 w-7 flex-none place-items-center rounded-5 text-ink-gray-6 hover:bg-surface-gray-2 hover:text-ink-gray-9"
 						:title="imagesOnly ? 'Attach images' : 'Attach files'"
-						:disabled="submitting"
+						:disabled="locked"
 						@click="openFilePicker"
 					>
 						<FeatherIcon name="plus" class="h-4 w-4" />
@@ -475,29 +475,26 @@ const props = defineProps({
 const flow = inject("flow");
 const skillsEnabled = computed(() => flow.options.skillsEnabled !== false);
 
-const text = ref("");
-const box = ref(null);
-const fileInput = ref(null);
-const attachments = ref([]);
-const viewer = ref(null);
-const submitting = ref(false);
-const textScrollTop = ref(0);
-const caretPos = ref(0);
-const mentionDismissed = ref(false);
-let attachmentKey = 0;
-let previewGeneration = 0;
-const preparations = new Map();
-let preparationQueue = Promise.resolve();
+const flow = inject("flow")
+const skillsEnabled = computed(() => flow.options.skillsEnabled !== false)
 
-const SUPPORTED_IMAGE_TYPES = new Set([
-	"image/png",
-	"image/jpeg",
-	"image/gif",
-	"image/webp",
-	"image/bmp",
-]);
-const IMAGE_ACCEPT =
-	".png,.jpg,.jpeg,.gif,.webp,.bmp,image/png,image/jpeg,image/gif,image/webp,image/bmp";
+const text = ref("")
+const box = ref(null)
+const fileInput = ref(null)
+const attachments = ref([])
+const viewer = ref(null)
+const submitting = ref(false)
+const locked = ref(false) // the box still holds the message going out
+const textScrollTop = ref(0)
+const caretPos = ref(0)
+const mentionDismissed = ref(false)
+let attachmentKey = 0
+let previewGeneration = 0
+const preparations = new Map()
+let preparationQueue = Promise.resolve()
+
+const SUPPORTED_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp"])
+const IMAGE_ACCEPT = ".png,.jpg,.jpeg,.gif,.webp,.bmp,image/png,image/jpeg,image/gif,image/webp,image/bmp"
 
 // the store owns the cap; blocking here just makes it visible before send time
 function atAttachmentLimit() {
@@ -733,16 +730,17 @@ onMounted(() => {
 	window.addEventListener("keydown", onWindowKey);
 });
 onBeforeUnmount(() => {
-	window.removeEventListener("keydown", onWindowKey);
-	clearAttachments(!submitting.value);
-});
+	window.removeEventListener("keydown", onWindowKey)
+	clearAttachments(!locked.value)
+})
 watch(
 	() => flow.state.sessionId,
 	() => {
-		if (!submitting.value) {
-			clearAttachments();
-			flow.clearCodeRefs();
-			flow.clearQuotes();
+		// a chat just created by a send opens with that message still on its way: not a switch
+		if (!flow.state.conversation.sending.length) {
+			clearAttachments()
+			flow.clearCodeRefs()
+			flow.clearQuotes()
 		}
 		nextTick(() => box.value?.focus());
 	}
@@ -1137,10 +1135,11 @@ async function submit() {
 		selectedCodeRefs.map(refToken).join("\n"),
 	]
 		.filter(Boolean)
-		.join("\n\n");
-	const selectedAttachments = [...attachments.value];
-	const sendingSessionId = flow.state.sessionId;
-	submitting.value = true;
+		.join("\n\n")
+	const selectedAttachments = [...attachments.value]
+	const sendingSessionId = flow.state.sessionId
+	submitting.value = true
+	locked.value = true
 	try {
 		const pending = selectedAttachments.map((item) => preparations.get(item.key)).filter(Boolean)
 		if (pending.length) await Promise.all(pending)
@@ -1153,19 +1152,26 @@ async function submit() {
 		attachments.value = attachments.value.filter((item) => !selectedAttachments.includes(item))
 		flow.clearCodeRefs(selectedCodeRefs)
 		flow.clearQuotes(selectedQuotes)
+		unlock() // the next message can be typed while this one goes out
 		if (await flow.send(outgoing, selectedAttachments)) {
 			for (const item of selectedAttachments) revokePreview(item)
 		} else {
-			text.value = draftText
+			text.value = text.value ? `${draftText}\n\n${text.value}` : draftText // ahead of anything typed meanwhile
 			attachments.value = [...selectedAttachments, ...attachments.value]
 			for (const ref of selectedCodeRefs) flow.addCodeRef(ref.path, ref.start, ref.end)
 			for (const quote of selectedQuotes) flow.addQuote(quote)
 		}
 	} finally {
-		submitting.value = false;
-		// re-enabling the disabled textarea does not restore focus on its own
-		nextTick(() => box.value?.focus());
+		submitting.value = false
+		unlock()
 	}
+}
+
+function unlock() {
+	if (!locked.value) return
+	locked.value = false
+	// re-enabling the disabled textarea does not restore focus on its own
+	nextTick(() => box.value?.focus())
 }
 
 // rewinds prefill via the store's draft channel (also fed by per-bubble rewind)

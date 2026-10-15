@@ -355,6 +355,18 @@ Currency control (precision fallback chain) — JS, guarded by a Playwright spec
   skipped, so desk amounts were rounded differently from printed ones. The chain is
   restored and still resolved on every call, never cached.
 
+Dialog primary actions (values passed to the callback, upstream #44530) — JS, no runtime test
+- QuickEntryForm.register_primary_action() runs the optional script_manager `validate`    -> inline // @dokos in
+  script before saving and re-reads the dialog afterwards; in skip_insert mode it runs        public/js/frappe/form/quick_entry.js
+  frappe.route_hooks.after_save and the `after_save` script before handle_after_callbacks();
+  the insert path does NOT consume route_hooks.after_save (the hook belongs to the form that
+  set it, e.g. the Contact form opened by the email group dialog). The port of #44530
+  (-Xtheirs) dropped the validate trigger and both skip_insert hooks, and added upstream's
+  module-onboarding route_hooks call to the insert path. Restored with the passed values.
+- AssignToDialog and BulkOperations "Add Tags" primary actions `return frappe.call(...)`  -> inline // @dokos in
+  so the primary button shows its busy state. The same port replaced the return with          public/js/frappe/form/sidebar/assign_to.js
+  untranslated set_message("Assigning..." / "Adding Tags...") calls.                         + public/js/frappe/list/bulk_operations.js
+
 Query builder (postgres support)
 - The date-part query functions Month/Quarter/Year (frappe/query_builder/custom.py)        -> HERE (TestDokosPostgresDatePartFunctions)
   emit dialect-specific SQL: on MariaDB the native YEAR()/MONTH()/QUARTER(), on

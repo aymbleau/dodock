@@ -470,9 +470,9 @@ export default class BulkOperations {
 			primary_action_label: __("Add"),
 			primary_action: (args) => {
 				if (args.tags) {
-					dialog.set_message("Adding Tags...");
-
-					frappe.call({
+					// @dokos: return the call so the primary button shows its busy state
+					// (replaces upstream's untranslated "Adding Tags..." message)
+					return frappe.call({
 						method: "frappe.desk.doctype.tag.tag.add_tags",
 						args: {
 							tags: args.tags,

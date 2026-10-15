@@ -117,9 +117,9 @@ frappe.ui.form.AssignToDialog = class AssignToDialog {
 			primary_action_label: __("Add"),
 			primary_action: function (args) {
 				if (args.assign_to) {
-					me.dialog.set_message("Assigning...");
-
-					frappe.call({
+					// @dokos: return the call so the primary button shows its busy state
+					// (replaces upstream's untranslated "Assigning..." message)
+					return frappe.call({
 						method: me.method,
 						args: $.extend(args, {
 							doctype: me.doctype,

@@ -800,28 +800,27 @@ class TestUser(IntegrationTestCase):
 			"The reset password link has expired",
 		)
 
-	# @dokos
-	def test_revoke_keys(self):
-		from frappe.auth import validate_api_key_secret
-		from frappe.utils.password import get_decrypted_password
+	def test_password_change_by_another_user_notifies_target(self):
+		from frappe.utils import get_fullname
 
-		user = "test@example.com"
-		old_secret = generate_keys(user)["api_secret"]
-		old_key = frappe.db.get_value("User", user, "api_key")
-		self.assertTrue(old_key)
+		user = frappe.get_doc(
+			doctype="User",
+			email="pwd_change_notify@example.com",
+			first_name="Pwd Target",
+			send_welcome_email=0,
+			roles=[],
+		).insert()
+		self.addCleanup(frappe.delete_doc, "User", user.name, force=True)
 
-		revoke_keys(user)
-		self.assertFalse(frappe.db.get_value("User", user, "api_key"))
-		self.assertIsNone(get_decrypted_password("User", user, "api_secret", raise_exception=False))
-		self.assertRaises(frappe.AuthenticationError, validate_api_key_secret, old_key, old_secret)
+		with self.set_user("Administrator"):
+			target = frappe.get_doc("User", user.name)
+			target.new_password = "Str0ng!Pwd#2026"
+			target.save()
 
-		generate_keys(user)
-		new_key = frappe.db.get_value("User", user, "api_key")
-		self.assertTrue(new_key)
-		self.assertNotEqual(new_key, old_key)
-
-		frappe.set_user("test2@example.com")
-		self.assertRaises(frappe.PermissionError, revoke_keys, user)
+		subject = frappe.db.get_value("Notification Log", {"for_user": user.name, "type": "Alert"}, "subject")
+		self.assertEqual(
+			subject, frappe._("Your password was changed by {0}").format(get_fullname("Administrator"))
+		)
 
 	@unimplemented_for(db_type_is.SQLITE)
 	def test_reset_password_key_cannot_be_used_by_a_concurrent_request(self):

@@ -115,11 +115,11 @@ frappe.ui.form.AssignToDialog = class AssignToDialog {
 			title: __("Add to ToDo"),
 			fields: me.get_fields(),
 			primary_action_label: __("Add"),
-			primary_action: function () {
-				let args = me.dialog.get_values();
+			primary_action: function (args) {
+				if (args.assign_to) {
+					me.dialog.set_message("Assigning...");
 
-				if (args && args.assign_to) {
-					return frappe.call({
+					frappe.call({
 						method: me.method,
 						args: $.extend(args, {
 							doctype: me.doctype,

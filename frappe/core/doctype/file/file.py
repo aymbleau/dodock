@@ -172,6 +172,8 @@ class File(Document):
 		self.set_file_type()
 		self.validate_file_extension()
 		self.validate_private_file_access()
+		# before ingestion, which may read the linked blob's bytes
+		self.validate_blob_reference()
 
 		if self.is_folder:
 			if self.file_url:
@@ -301,6 +303,39 @@ class File(Document):
 			_("You do not have permission to access this file"),
 			frappe.PermissionError,
 		)
+
+	def before_save(self):
+		# here, not in validate(): a File subclass may skip super().validate()
+		if not self.is_new():
+			self.validate_blob_reference()
+
+	def validate_blob_reference(self):
+		"""Reject a ``blob`` link this row cannot hold.
+
+		Runs before anything reads the linked blob's bytes: ingestion on
+		insert, and the privacy flip in ``before_save``."""
+		if not self.get("blob"):
+			return
+		if self.file_url and self.file_url.startswith(URL_PREFIXES):
+			frappe.throw(_("A remote file cannot link a stored blob"))
+		if self.is_new() or self.has_value_changed("blob"):
+			self.validate_blob_access()
+
+	def validate_blob_access(self):
+		"""Reject repointing ``blob`` at a private blob the user cannot already download.
+
+		The ``/private/files/<blob>/`` route grants a blob to anyone who can
+		read any File row linked to it, so the link is checked like
+		``file_url`` is. A blob the controller just wrote is trusted."""
+		if not self.blob or self.blob == self.flags.stored_blob or self.flags.ignore_permissions:
+			return
+
+		from frappe.storage.serve import has_file_permission
+
+		if cint(frappe.db.get_value("File Blob", self.blob, "is_private")) and not has_file_permission(
+			self.blob
+		):
+			frappe.throw(_("You do not have permission to access this file"), frappe.PermissionError)
 
 	def after_rename(self, *args, **kwargs):
 		for successor in self.get_successors():
@@ -795,6 +830,7 @@ class File(Document):
 			raise TypeError("Folders cannot be optimized")
 
 		self.validate_file_url_matches_record()
+		self.validate_blob_access()
 
 		content_type = mimetypes.guess_type(self.file_name)[0]
 		is_local_image = content_type.startswith("image/") and self.file_size > 0

@@ -260,6 +260,9 @@ Build / dependency manifest (package.json)
   The datatable 1.21.2 bump #43238 clobbered it a third time and also re-added
   upstream's @sentry/browser, which the fork does not ship (browser Sentry is disabled
   in boot.py) — now guarded too.
+  The datatable 1.21.3 bump #44482 clobbered it a fourth time and also downgraded
+  highlight.js ^11 -> ^10 and unpinned vue / vue-router / pinia / sass. Guarded
+  generically: every package.json spec must have a yarn.lock entry.
 
 UI tests (Cypress -> Playwright, upstream #44053)
 - The fork's UI tests stay in playwright/tests and run there. The Playwright port took      -> dokos_specificities/desk_ui.py
@@ -1556,6 +1559,34 @@ class TestDokosPackageJson(FrappeTestCase):
 			[],
 			f"@dokos: {sentry} re-added to package.json — the fork does not ship browser "
 			"Sentry; this means upstream's manifest was pasted over the fork's.",
+		)
+
+	def test_every_dependency_spec_is_locked(self):
+		# The datatable 1.21.3 bump #44482 clobbered the manifest a fourth time, and
+		# also reverted versions no presence check sees: highlight.js ^11.11.1 -> ^10.4.1,
+		# the exact vue / vue-router / pinia / sass pins -> upstream's caret ranges.
+		# The port only touches yarn.lock for the bumped package, so every reverted spec
+		# has no yarn.lock entry. Assert that each spec resolves in the lockfile.
+		pkg = self._load_package_json()
+		lock = (Path(frappe.get_app_path("frappe")).parent / "yarn.lock").read_text(encoding="utf-8")
+		locked = {
+			key.strip().strip('"')
+			for line in lock.splitlines()
+			if line.endswith(":") and not line.startswith((" ", "#"))
+			for key in line[:-1].split(",")
+		}
+		unlocked = [
+			f"{name}@{spec}"
+			for section in ("dependencies", "devDependencies", "optionalDependencies")
+			for name, spec in pkg.get(section, {}).items()
+			if f"{name}@{spec}" not in locked
+		]
+		self.assertEqual(
+			unlocked,
+			[],
+			f"@dokos: {unlocked} in package.json have no yarn.lock entry — the fork's "
+			"version specs were replaced by upstream's (a manifest clobber), or a bump "
+			"forgot to update yarn.lock.",
 		)
 
 

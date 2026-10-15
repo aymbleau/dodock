@@ -1700,6 +1700,9 @@ Translation (frappe.utils.translations._())
   It lets ERPNext ship `msgctxt "Mode of Payment"` "Check" -> "Chèque" (the US cheque
   Mode of Payment) without forcing "Chèque" on every other "Check". _() and __() fall back
   to the context-free entry, so names without a contextual translation are unaffected.
+  Both search_widget paths (standard and custom `query`) must pass the context to the
+  filter and the sort: port #44448 (`if txt:` sort guard) took upstream's context-free
+  calls at both call sites; the helper-level tests alone did not see it.
 
 Connected App / OAuth (token refresh resilience + Google offline access)
 - ConnectedApp.get_active_token() degrades gracefully when an expired Token Cache has   -> test_connected_app.py

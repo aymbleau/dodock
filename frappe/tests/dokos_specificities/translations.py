@@ -11,7 +11,7 @@ from typing import ClassVar
 from unittest.mock import patch
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests.utils import FrappeTestCase, whitelist_for_tests
 
 
 class TestDokosTranslationContextKey(FrappeTestCase):
@@ -292,6 +292,32 @@ class TestDokosTranslatedDoctypeNameContext(FrappeTestCase):
 			results = [row[0] for row in search_widget(doctype="DocType", txt="contrée", page_length=20)]
 		self.assertIn("Country", results)
 
+	SEARCH_TRANSLATIONS: ClassVar[dict[str, str]] = {
+		"Company": "Qxq société",
+		"Company:::DocType": "Société",
+		"Country": "Pays qxq",
+		"Country:::DocType": "Qxq contrée",
+		"Currency": "Qxq devise",
+		"Currency:::DocType": "Devise qxq",
+	}
+
+	def _search_doctypes(self, **kwargs):
+		from frappe.desk.search import search_widget
+
+		with patch("frappe.translate.get_all_translations", return_value=self.SEARCH_TRANSLATIONS):
+			return [row[0] for row in search_widget(doctype="DocType", txt="qxq", page_length=20, **kwargs)]
+
+	def test_search_widget_filters_and_sorts_on_the_contextual_name(self):
+		self.assertEqual(self._search_doctypes(), ["Country", "Currency"])
+
+	def test_custom_query_search_filters_and_sorts_on_the_contextual_name(self):
+		self.assertEqual(
+			self._search_doctypes(
+				query="frappe.tests.dokos_specificities.translations.company_country_currency"
+			),
+			["Country", "Currency"],
+		)
+
 	def test_report_export_translates_links_with_the_target_doctype_context(self):
 		from frappe.desk.reportview import get_field_info
 
@@ -312,3 +338,11 @@ class TestDokosTranslatedDoctypeNameContext(FrappeTestCase):
 			if call not in (js_root / path).read_text(encoding="utf-8")
 		]
 		self.assertFalse(missing, f"@dokos: these files translate DocType names without context: {missing}")
+
+
+@whitelist_for_tests()
+@frappe.validate_and_sanitize_search_inputs
+def company_country_currency(
+	doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict | list | None
+):
+	return [("Company",), ("Country",), ("Currency",)]

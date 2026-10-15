@@ -201,9 +201,12 @@ def search_widget(
 
 		if not for_link_validation:
 			if meta.translated_doctype:
-				values = filter_translated(values, txt, as_dict)
+				values = filter_translated(values, txt, as_dict, doctype)  # @dokos
 				if txt:
-					values = sorted(values, key=lambda x: relevance_sorter(x, txt, as_dict))
+					values = sorted(
+						values,
+						key=lambda x: relevance_sorter(x, txt, as_dict, doctype),  # @dokos
+					)
 				values = values[start : start + page_length]
 
 		return values
@@ -317,7 +320,9 @@ def search_widget(
 		# This will first bring elements on top in which query is a prefix of element
 		# Then it will bring the rest of the elements and sort them in lexicographical order
 		if txt:
-			values = sorted(values, key=lambda x: relevance_sorter(x, txt, as_dict))
+			# @dokos: translated DocType names are translated in the context of their DocType
+			context = doctype if meta.translated_doctype else None
+			values = sorted(values, key=lambda x: relevance_sorter(x, txt, as_dict, context))
 
 		if meta.translated_doctype:
 			values = values[start : start + page_length]

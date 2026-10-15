@@ -14171,21 +14171,19 @@ msgstr "Générer des clés"
 msgid "Leave empty to use the default message. The template can use {{ sender }}, {{ subject }} and {{ message }}."
 msgstr "Laissez vide pour utiliser le message par défaut. Le modèle peut utiliser {{ sender }}, {{ subject }} et {{ message }}."
 
-#. Label of the revoke_keys (Button) field in DocType 'User'
-#: frappe/core/doctype/user/user.json
-msgid "Revoke Keys"
-msgstr "Révoquer les clés"
+#. Label of the send_acknowledgement_email (Check) field in DocType 'Contact Us
+#. Settings'
+#: frappe/website/doctype/contact_us_settings/contact_us_settings.json
+msgid "Send Acknowledgement Email"
+msgstr "Envoyer un e-mail d'accusé de réception"
 
-#: frappe/core/doctype/user/user.js
-#: frappe/core/doctype/user/user.py
-msgid "API keys revoked"
-msgstr "Clés d'API révoquées"
+#. Description of the 'Send Acknowledgement Email' (Check) field in DocType
+#. 'Contact Us Settings'
+#: frappe/website/doctype/contact_us_settings/contact_us_settings.json
+msgid "Send an acknowledgement email to the email address entered in the contact form."
+msgstr "Envoyer un e-mail d'accusé de réception à l'adresse indiquée dans le formulaire de contact."
 
-#: frappe/core/doctype/user/user.js
-msgid "Revoke the API keys of this user? Integrations using them will stop working."
-msgstr "Révoquer les clés d'API de cet utilisateur ? Les intégrations qui les utilisent cesseront de fonctionner."
-
-#: frappe/public/js/frappe/views/reports/query_report.js:1007
+#: frappe/public/js/frappe/views/reports/query_report.js:933
 msgid "Generate New Report"
 msgstr "Générer un nouveau rapport"
 

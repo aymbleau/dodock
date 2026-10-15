@@ -2212,6 +2212,17 @@ class TestDokosDocumentationLinksPointAtDokos(FrappeTestCase):
 			"generated against upstream re-add the frappe.io URLs in bulk.",
 		)
 
+	def test_help_links_stay_empty(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/utils/help_links.js"
+		source = path.read_text(encoding="utf-8")
+		self.assertNotIn(
+			"frappe.help.help_links[",
+			source,
+			"@dokos: help_links.js registers help links again. Upstream's entries point at "
+			"docs.erpnext.com / docs.frappe.io and the fork removed them all (63a04073bf3); "
+			"a port resolved with -Xtheirs on this file re-adds the whole upstream list.",
+		)
+
 
 class TestDokosSidebarAlwaysResolvesAShell(FrappeTestCase):
 	"""@dokos: a route never finishes with no sidebar at all (origin 95d92d79ac).

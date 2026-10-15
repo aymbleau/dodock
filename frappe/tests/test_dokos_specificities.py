@@ -107,6 +107,11 @@ Desk UI
 - Email sidebar keeps the `Mailing List` link to the `Email Group` DocType, and the       -> dokos_specificities/desk_ui.py
   form sidebar explains that a linked Contact can be added to a mailing list, naming the      (TestDokosEmailSidebarMailingList)
   current DocType in its tooltip. JSON cannot carry an inline `@dokos` marker.
+- DocType / Report documentation links resolve to doc.dokos.io, or are absent, and       -> dokos_specificities/desk_ui.py
+  help_links.js registers no help link: upstream's entries point at docs.erpnext.com /         (TestDokosDocumentation-
+  frappeframework.com and the fork removed them all (63a04073bf3). ft-pr-44476 (-Xtheirs)      LinksPointAtDokos)
+  re-added the whole list because upstream relabelled one entry. Before this, the class was
+  never imported here, so it never ran.
 
 Color control swatches (palette + Recent Colors + Custom Colors sections)
 - ControlColor.get_swatches() feeds the Picker the Dodock palette plus titled            -> dokos_specificities/desk_ui.py
@@ -930,7 +935,10 @@ from frappe.email.doctype.email_group.email_group_resolver import (
 	preview_candidates,
 )
 from frappe.email.doctype.email_group.test_utils import make_email_group
-from frappe.tests.dokos_specificities.desk_ui import TestDokosEmailSidebarMailingList
+from frappe.tests.dokos_specificities.desk_ui import (
+	TestDokosDocumentationLinksPointAtDokos,
+	TestDokosEmailSidebarMailingList,
+)
 from frappe.tests.utils import FrappeTestCase
 from frappe.translate import print_language
 from frappe.utils.formatters import format_value

@@ -57,20 +57,7 @@ from frappe.model.utils.link_count import notify_link_count
 from frappe.modules import load_doctype_module
 from frappe.types import DF
 from frappe.types.filter import FilterSignature
-from frappe.utils import (
-	cast_fieldtype,
-	cint,
-	compare,
-	cstr,
-	date_diff,
-	file_lock,
-	flt,
-	get_table_name,
-	is_a_property,
-	now,
-	sanitize_html,
-	strip_html,
-)
+from frappe.utils import cint, compare, date_diff, file_lock, flt, get_table_name, now
 from frappe.utils.data import get_absolute_url, get_datetime, get_timedelta, getdate
 from frappe.utils.defaults import get_not_null_defaults
 from frappe.utils.html_utils import has_html_tags, unescape_html
@@ -1588,6 +1575,8 @@ class Document(_DocumentBase):
 
 				if field.fieldtype in table_fields:
 					fail = not self.is_child_table_same(field.fieldname)
+				elif field.fieldtype == "Datetime" and value and original_value:
+					fail = get_datetime(value) != get_datetime(original_value)
 				elif field.fieldtype in ("Date", "Datetime", "Time"):
 					fail = str(value) != str(original_value)
 				else:
@@ -1783,7 +1772,7 @@ class Document(_DocumentBase):
 			self.check_docstatus_transition(0)
 			return
 
-		if cstr(previous.modified) != cstr(self._original_modified):
+		if get_datetime(previous.modified) != get_datetime(self._original_modified):
 			frappe.msgprint(
 				_("Error: {1} {0} has been modified after you have opened it").format(
 					self.name, _(self.doctype)

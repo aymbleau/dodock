@@ -548,7 +548,9 @@ def get_context(context):
 			subject = self.subject
 			if "{" in subject:
 				subject = frappe.render_template(self.subject, context, restrict_globals=True)
-			message = frappe.render_template(self.message, context, restrict_globals=True)
+			# @dokos: go through render() so the Message keeps its restrict_globals sandbox
+			# (upstream PR #39999 intent) and its Block Editor branch
+			message = self.render(context)
 
 		attachments = self.get_attachment(doc)
 		recipients, cc, bcc = self.get_list_of_recipients(doc, context)
@@ -603,13 +605,22 @@ def get_context(context):
 			communication=communication,
 		)
 
-	def send_a_slack_msg(self, doc, context):
-		send_slack_message(
-			webhook_url=self.slack_webhook_url,
-			message=frappe.render_template(self.message, context, restrict_globals=True),
-			reference_doctype=get_reference_doctype(doc),
-			reference_name=get_reference_name(doc),
-		)
+	def send_an_external_collaboration_tool_msg(self, doc, context):  # @dokos
+		# @dokos: dokos generalizes Slack into the "Incoming Webhook URL" doctype
+		# (Slack / Teams / Discord / ...) selected via the `incoming_webhook_url`
+		# field and dispatched on channel "External Collaboration Tool". Upstream
+		# PR #39999 rewrote this into a Slack-only send_a_slack_msg() referencing
+		# send_slack_message()/self.slack_webhook_url, neither of which exists in
+		# the fork, while send_notification_by_channel() still calls this method by
+		# name. render() is reused so Block Editor messages render correctly.
+		try:
+			frappe.get_doc("Incoming Webhook URL", self.incoming_webhook_url).send(
+				message=self.render(context),
+				reference_doctype=get_reference_doctype(doc),
+				reference_name=get_reference_name(doc),
+			)
+		except Exception:
+			self.log_error("Failed to send Notification")
 
 	def send_sms(self, doc, context):
 		send_via_sms_gateway(

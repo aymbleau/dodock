@@ -34,6 +34,12 @@ otherwise the existing test file that exercises it, or "inline // @dokos in <pat
 JS/Vue/HTML behaviour that has no runtime Python test.
 
 Desk UI
+- The awesome bar records each pick in frappe.search.memory and re-pins it after the        -> desk_ui.py (TestDokosAwesomeBarSearchMemory)
+  awesomebar_search hook results. The mobile-shell port (frappe#44070, !11869) moved both
+  paths into open_option / merge_hook_results and dropped the two calls; the phone search
+  page now records and pins through the same methods.
+- Form Builder: the options property editor clears max_height (2b137bd23ac, untagged).     -> desk_ui.py (TestDokosFormBuilderOptionsMaxHeight)
+  The !11869 rewrite of that block dropped it.
 - The About dialog (frappe.ui.misc.about, toolbar/about.js) carries Dokos/Dodock         -> HERE (TestDokosAboutDialogBranding)
   branding, not Frappe's: the dodock-logo.svg wordmark, the dokos tagline, the dokos
   community links (dokos.io / gitlab.com/dokos / community.dokos.io), the "Dodock
@@ -368,6 +374,8 @@ Desk UI / Setup Wizard
   (origin 372bfd3549) -> both restored, guarded by test_update_global_settings_forwards_email_and_language.
 
 Telemetry
+- telemetry.bundle.js stays commented out of hooks.app_include_js (`# @dokos`). The        -> document_runtime.py (TestDokosDeskTelemetryBundleExcluded)
+  mobile-shell port (frappe#44070, !11869) resolved hooks.py to upstream and re-added it.
 - Desk save/discard emit no telemetry: savedocs()/cancel()/discard() in                   -> HERE (TestDokosDeskSaveEmitsNoTelemetry)
   frappe/desk/form/save.py carry no capture_doc() call (Dodock removed telemetry,
   c40199a13f / a38e7af111). Untagged absence, so a save.py re-sync restores it silently;
@@ -1915,7 +1923,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosListColumnWidthSpecFocusWait,
                           TestDokosDesktopIconArgumentShape, TestDokosChartWidgetForkMethods,
                           TestDokosOnboardingStepLanguage,
-                          TestDokosLinkPreviewFollowsTheElement
+                          TestDokosLinkPreviewFollowsTheElement,
+                          TestDokosAwesomeBarSearchMemory, TestDokosFormBuilderOptionsMaxHeight
   auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink,
                           TestDokosRevokeApiKeys
   automation.py        -> TestDokosAutoRepeatReferenceTitle,
@@ -1925,6 +1934,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
                           TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled,
                           TestDokosDeskSaveEmitsNoTelemetry,
+                          TestDokosDeskTelemetryBundleExcluded,
                           TestDokosOnboardingEmitsNoTelemetry,
                           TestDokosAppScreenPermissionCallback,
                           TestDokosAppDataRowIntegrity,
@@ -2064,6 +2074,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosAboutDialogBranding,
 	TestDokosActionIconAriaLabel,
 	TestDokosAttachmentsFolderUpload,
+	TestDokosAwesomeBarSearchMemory,
 	TestDokosChartWidgetForkMethods,
 	TestDokosDeskBundleJs,
 	TestDokosDeskTheme,
@@ -2072,6 +2083,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosDocTypeIconsResolve,
 	TestDokosDocumentationLinksPointAtDokos,
 	TestDokosEmailSidebarMailingList,
+	TestDokosFormBuilderOptionsMaxHeight,
 	TestDokosFormTourCustomButton,
 	TestDokosGetFormLinkEmptyGuard,
 	TestDokosGridPaginationButtons,
@@ -2107,6 +2119,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosBootFCFeaturesDisabled,
 	TestDokosDashboardClearsSidebarBase,
 	TestDokosDeskSaveEmitsNoTelemetry,
+	TestDokosDeskTelemetryBundleExcluded,
 	TestDokosDesktopPageDefaultsToApps,
 	TestDokosDocumentFollowThrowFeedback,
 	TestDokosDocumentGetTags,
@@ -2245,6 +2258,7 @@ __all__ = [
 	"TestDokosAutoRepeatRuntimeBindings",
 	"TestDokosAutoRepeatSubmitAfterCreation",
 	"TestDokosAutoRepeatTestModuleImports",
+	"TestDokosAwesomeBarSearchMemory",
 	"TestDokosBlockEditorFieldtype",
 	"TestDokosBlockableModulesFromWorkspaces",
 	"TestDokosBootFCFeaturesDisabled",
@@ -2267,6 +2281,7 @@ __all__ = [
 	"TestDokosCurrencyPrecisionFloatFallback",
 	"TestDokosDashboardClearsSidebarBase",
 	"TestDokosDeskSaveEmitsNoTelemetry",
+	"TestDokosDeskTelemetryBundleExcluded",
 	"TestDokosDeskTheme",
 	"TestDokosDesktopIconArgumentShape",
 	"TestDokosDesktopOpenCount",
@@ -2294,6 +2309,7 @@ __all__ = [
 	"TestDokosExternalLinkDuplicateChildTablePath",
 	"TestDokosExternalLinkMissingFieldnameGuard",
 	"TestDokosExternalLinkSummaryFields",
+	"TestDokosFormBuilderOptionsMaxHeight",
 	"TestDokosFormTourCustomButton",
 	"TestDokosFormatValueResilience",
 	"TestDokosGetEventsFieldMap",

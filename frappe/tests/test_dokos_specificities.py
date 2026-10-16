@@ -1342,6 +1342,8 @@ Email Group (distribution lists)
 - An opposition needs write on every Email Group its scope covers (List: the group; Type:   -> email_groups.py (TestDokosEmailGroupOppositionTargetPermission)
   every group of the type; All: every group), checked in the controller so Desk/REST
   inserts are covered. The "Type" check tested the empty email_group instead.
+- communication.email.make checks an Email Group send (BCC only, eligible members) before  -> email_groups.py (TestDokosEmailGroupComposerRecipientsCheck)
+  _make builds the print and attachments. The frappe#44537 port (!11872) dropped it.
 
 Mailing lists (Email Group service, resolver, oppositions)
 - The resolver reads a client-supplied generic_email_field only if it is an Email field   -> mailing_lists.py (TestDokosResolverGenericEmailField)
@@ -2128,6 +2130,7 @@ from frappe.tests.dokos_specificities.email_account import (
 	TestDokosOutgoingAccountErrorMessage,
 )
 from frappe.tests.dokos_specificities.email_groups import (
+	TestDokosEmailGroupComposerRecipientsCheck,
 	TestDokosEmailGroupDialogLinks,
 	TestDokosEmailGroupImportSource,
 	TestDokosEmailGroupOppositionTargetPermission,
@@ -2277,6 +2280,7 @@ __all__ = [
 	"TestDokosDocumentationLinksPointAtDokos",
 	"TestDokosDraftNameClientRename",
 	"TestDokosDropdownItemsNavbarLogin",
+	"TestDokosEmailGroupComposerRecipientsCheck",
 	"TestDokosEmailGroupDialogLinks",
 	"TestDokosEmailGroupImportFailsLoudly",
 	"TestDokosEmailGroupImportSource",

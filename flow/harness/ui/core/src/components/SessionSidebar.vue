@@ -226,10 +226,6 @@ const query = ref("");
 const debouncedQuery = useDebouncedValue(query, 150);
 watch(debouncedQuery, (q) => flow.searchSessions(q));
 
-const query = ref("");
-const debouncedQuery = useDebouncedValue(query, 150);
-watch(debouncedQuery, (q) => flow.searchSessions(q));
-
 // the row under the last session: scrolling it into view asks for the next page, and a
 // click asks again after a page that failed
 const sentinel = ref(null);
@@ -345,32 +341,6 @@ watch(projects, (available) => {
 		selectedProject.value = null;
 	}
 });
-
-const DEFAULT_WIDTH = 288;
-const clampWidth = (w) => Math.min(420, Math.max(224, w));
-const width = ref(clampWidth(flow.state.prefs.sidebarWidth ?? DEFAULT_WIDTH));
-
-function resetWidth() {
-	width.value = DEFAULT_WIDTH;
-	flow.setSidebarWidth(DEFAULT_WIDTH);
-}
-
-function startResize(event) {
-	event.preventDefault();
-	const handle = event.currentTarget;
-	handle.setPointerCapture(event.pointerId);
-	const startX = event.clientX;
-	const startWidth = width.value;
-	const move = (e) => (width.value = clampWidth(startWidth + e.clientX - startX));
-	const up = (e) => {
-		handle.releasePointerCapture(e.pointerId);
-		handle.removeEventListener("pointermove", move);
-		handle.removeEventListener("pointerup", up);
-		flow.setSidebarWidth(width.value);
-	};
-	handle.addEventListener("pointermove", move);
-	handle.addEventListener("pointerup", up);
-}
 
 const DEFAULT_WIDTH = 288;
 const clampWidth = (w) => Math.min(420, Math.max(224, w));

@@ -87,6 +87,7 @@ let docfield_df = computed(() => {
 		if (df.fieldname === "options") {
 			df.fieldtype = "Small Text";
 			df.options = "";
+			df.max_height = ""; // @dokos: the Small Text editor keeps its full height (2b137bd23ac)
 
 			if (
 				["Table MultiSelect", "Table", "Link"].includes(

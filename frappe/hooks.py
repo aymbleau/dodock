@@ -31,7 +31,7 @@ app_include_js = [
 	"form.bundle.js",
 	"controls.bundle.js",
 	"report.bundle.js",
-	"telemetry.bundle.js",
+	# "telemetry.bundle.js", @dokos
 ]
 
 app_include_css = [

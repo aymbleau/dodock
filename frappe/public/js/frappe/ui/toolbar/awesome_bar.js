@@ -212,6 +212,8 @@ frappe.search.AwesomeBar = class AwesomeBar {
 
 		$input.on("awesomplete-select", function (e) {
 			var o = e.originalEvent;
+			// @dokos: remember the pick, before the input holding the query is cleared below.
+			frappe.search.memory.record($input.val(), o.text.value);
 			me.open_option(awesomplete.get_item(o.text.value), o.originalEvent);
 			$input.val("");
 			$input.trigger("blur");
@@ -385,14 +387,17 @@ frappe.search.AwesomeBar = class AwesomeBar {
 			.then((r) => r.message || []);
 	}
 
-	merge_hook_results(options, results) {
-		return this.deduplicate(options.concat(results)).sort((a, b) => b.index - a.index);
+	merge_hook_results(options, results, txt) {
+		const merged = this.deduplicate(options.concat(results));
+		// @dokos: hook results arrive after the pin was placed and may score above it.
+		frappe.search.memory.pin(merged, txt);
+		return merged.sort((a, b) => b.index - a.index);
 	}
 
 	fetch_hook_results(txt, seq) {
 		this.get_hook_results(txt).then((results) => {
 			if (seq !== this._hook_search_seq || !results.length) return;
-			this.options = this.merge_hook_results(this.options, results);
+			this.options = this.merge_hook_results(this.options, results, txt);
 			$(this.awesomplete.ul).toggleClass("p-0 m-0", cint(this.options?.length) == 0);
 			this.search_modal
 				.find(".cool-awesomebar-modal-footer")

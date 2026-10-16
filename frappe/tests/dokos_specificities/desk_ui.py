@@ -1621,22 +1621,27 @@ class TestDokosSidebarUserMenuSettingsDropdownSpread(FrappeTestCase):
 		)
 
 	def _user_menu_sections(self) -> list[str]:
-		"""The section objects of `create_user_menu()`'s dropdown, in visual order.
+		"""The section objects of the user dropdown, in visual order.
 
 		Sliced out of the source rather than parsed: the rows carry closures, so nothing here
-		can be evaluated. The slice is anchored on the `frappe.ui.Dropdown` call and its
-		top-level `options: [`, then split on the section objects one indent in, so a row's own
-		nested `options: [` never registers as a section of its own.
+		can be evaluated. Upstream #44070 moved the sections out of `create_user_menu()`'s
+		`frappe.ui.Dropdown` call into `user_menu_options()`, which the phone Profile page
+		lists too, so the slice is anchored on that method's returned array and split on the
+		section objects one indent in. A row's own nested `options: [` never registers as a
+		section of its own.
 		"""
-		call = re.search(
-			r"\n\t\tnew frappe\.ui\.Dropdown\(\{\n(.*?)\n\t\t\}\);\n",
+		self.assertIn(
+			"options: this.user_menu_options(),",
+			self.sidebar_source,
+			"create_user_menu() no longer builds its dropdown from user_menu_options().",
+		)
+		body = re.search(
+			r"\n\tuser_menu_options\(\) \{\n.*?\n\t\treturn \[\n(.*?)\n\t\t\];\n\t\}\n",
 			self.sidebar_source,
 			re.DOTALL,
 		)
-		self.assertIsNotNone(call, "create_user_menu()'s frappe.ui.Dropdown call not found in sidebar.js.")
-		options = re.search(r"\n\t\t\toptions: \[\n(.*?)\n\t\t\t\],\n", f"\n{call.group(1)}\n", re.DOTALL)
-		self.assertIsNotNone(options, "create_user_menu()'s dropdown options array not found in sidebar.js.")
-		return re.split(r"\n\t\t\t\t\{\n", f"\n{options.group(1)}")[1:]
+		self.assertIsNotNone(body, "user_menu_options()'s returned array not found in sidebar.js.")
+		return re.split(r"\n\t\t\t\{\n", f"\n{body.group(1)}")[1:]
 
 	def test_user_menu_has_a_single_rule_before_logout(self):
 		sections = self._user_menu_sections()
@@ -2558,4 +2563,84 @@ class TestDokosLinkPreviewFollowsTheElement(FrappeTestCase):
 			[["500", "500"], ["10"]],
 			"@dokos: the link preview's hover delays went back to upstream's 100 / 1000 / 1000 ms "
 			"(the fork uses 500 / 500 / 10 since 50996606ded).",
+		)
+
+
+class TestDokosAwesomeBarSearchMemory(FrappeTestCase):
+	"""@dokos: the awesome bar remembers each pick and keeps it pinned above hook results.
+
+	``frappe.search.memory`` (search_utils.js) learns which result a user picks for a query
+	and pins it on the next search. Two calls feed it outside ``build_options``: ``record``
+	when an option is picked, and a second ``pin`` once the ``awesomebar_search`` hook
+	results arrive, since they come late and may score above the pin. The mobile-shell port
+	(frappe#44070, !11869) moved both paths into ``open_option`` / ``merge_hook_results``
+	and dropped the two calls. The phone search page reuses those methods, so it records
+	and pins too.
+	"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		root = Path(frappe.get_app_path("frappe"))
+		cls.awesome_bar = (root / "public/js/frappe/ui/toolbar/awesome_bar.js").read_text(encoding="utf-8")
+		cls.search_page = (root / "desk/page/search/search.vue").read_text(encoding="utf-8")
+
+	def _method(self, name: str) -> str:
+		body = re.search(rf"\n\t{name}\(.*?\) \{{\n(.*?)\n\t\}}\n", self.awesome_bar, re.S)
+		self.assertIsNotNone(body, f"{name}() is gone from awesome_bar.js")
+		return body.group(1)
+
+	def test_modal_pick_is_recorded(self):
+		select = re.search(
+			r'"awesomplete-select", function \(e\) \{\n(.*?)\n\t\t\}\);', self.awesome_bar, re.S
+		)
+		self.assertIsNotNone(select, "the awesomplete-select handler is gone from awesome_bar.js")
+		self.assertIn(
+			"frappe.search.memory.record($input.val(), o.text.value);",
+			select.group(1),
+			"@dokos: picking an awesome bar result no longer records it in frappe.search.memory, "
+			"so the bar never learns which result a query leads to.",
+		)
+		self.assertLess(
+			select.group(1).index("memory.record"),
+			select.group(1).index('$input.val("")'),
+			"@dokos: the pick must be recorded before the input holding the query is cleared.",
+		)
+
+	def test_hook_results_keep_the_pin(self):
+		merge = self._method("merge_hook_results")
+		self.assertIn(
+			"frappe.search.memory.pin(merged, txt);",
+			merge,
+			"@dokos: merge_hook_results no longer re-pins the remembered pick, so a late "
+			"awesomebar_search hook result can outrank it.",
+		)
+		self.assertLess(merge.index("memory.pin"), merge.index(".sort("))
+		self.assertIn(
+			"this.merge_hook_results(this.options, results, txt)", self._method("fetch_hook_results")
+		)
+
+	def test_phone_search_page_records_and_pins(self):
+		self.assertIn("window.frappe.search.memory.record(text.value, item.value);", self.search_page)
+		self.assertIn('@click="(event) => open(item, event)"', self.search_page)
+		self.assertIn("awesome_bar.merge_hook_results(results.value, from_hook, txt)", self.search_page)
+
+
+class TestDokosFormBuilderOptionsMaxHeight(FrappeTestCase):
+	"""@dokos: the Form Builder's ``options`` property clears ``max_height``.
+
+	The panel turns the ``options`` docfield into a Small Text editor and resets its
+	``max_height`` so the editor keeps its full height (2b137bd23ac). The line had no
+	marker; the mobile-shell port (frappe#44070, !11869) rewrote the block and dropped it.
+	"""
+
+	def test_options_field_clears_max_height(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/form_builder/components/FieldProperties.vue"
+		source = path.read_text(encoding="utf-8")
+		block = source[source.index('if (df.fieldname === "options") {') :]
+		block = block[: block.index("const FIELD_DESCRIPTIONS")]
+		self.assertIn(
+			'df.max_height = "";',
+			block,
+			"@dokos: FieldProperties.vue no longer clears max_height on the options editor.",
 		)

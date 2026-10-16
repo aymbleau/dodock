@@ -43,9 +43,15 @@ function search() {
 		awesome_bar.get_hook_results(txt).then((hook_results) => {
 			if (at !== seq || !hook_results.length) return;
 			const from_hook = hook_results.map((option) => ({ ...option, from_hook: true }));
-			results.value = awesome_bar.merge_hook_results(results.value, from_hook);
+			results.value = awesome_bar.merge_hook_results(results.value, from_hook, txt);
 		});
 	}
+}
+
+// @dokos: a pick here is remembered for its query, as in the modal (frappe.search.memory)
+function open(item, event) {
+	window.frappe.search.memory.record(text.value, item.value);
+	awesome_bar.open_option(item, event);
 }
 
 // the modal's own debounce
@@ -123,10 +129,7 @@ function content(option, text) {
 		>
 			<List :row-height="52">
 				<ListRows :items="options" :row-key="(_, index) => index" v-slot="{ item, value }">
-					<ListRow
-						:value="value"
-						@click="(event) => awesome_bar.open_option(item, event)"
-					>
+					<ListRow :value="value" @click="(event) => open(item, event)">
 						<ListCell>
 							<span
 								:class="icon(item)"

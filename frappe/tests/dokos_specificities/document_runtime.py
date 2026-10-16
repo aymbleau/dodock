@@ -1027,6 +1027,25 @@ class TestDokosOnboardingEmitsNoTelemetry(FrappeTestCase):
 		self._assert_silent("completing an onboarding")
 
 
+class TestDokosDeskTelemetryBundleExcluded(FrappeTestCase):
+	"""@dokos: desk pages do not load ``telemetry.bundle.js``.
+
+	Dodock removed telemetry system-wide (c40199a13f, a38e7af111) and keeps the bundle
+	commented out of ``app_include_js``, tagged ``# @dokos``. The mobile-shell port
+	(frappe#44070, !11869) resolved its ``hooks.py`` conflict to the upstream side and put
+	the bundle back on every desk page.
+	"""
+
+	def test_telemetry_bundle_not_in_app_include_js(self):
+		import frappe.hooks
+
+		self.assertNotIn(
+			"telemetry.bundle.js",
+			frappe.hooks.app_include_js,
+			"@dokos: telemetry.bundle.js is back in app_include_js — Dodock does not load it.",
+		)
+
+
 class TestDokosDeskSaveEmitsNoTelemetry(FrappeTestCase):
 	"""@dokos: saving or discarding a document from the desk must not emit telemetry.
 

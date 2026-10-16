@@ -339,6 +339,7 @@ class User(Document):
 		frappe.clear_cache(user=self.name)
 		now = frappe.in_test or frappe.flags.in_install
 		self.send_password_notification(self.__new_password)
+		self.__new_password = None
 		# @dokos: allow synchronous Contact creation + ignore_links (not in upstream).
 		# create_contact_immediately is used by the User rename flow so the linked Contact
 		# exists before the rename runs (avoids the rename/contact-creation race & deadlock,

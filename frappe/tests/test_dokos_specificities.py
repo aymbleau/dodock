@@ -792,6 +792,11 @@ Build / dependency manifest (pyproject.toml)
   Google Settings geolocation path runs) and downgraded Faker, exactly as the two
   prior bumps did (restored by fixes 500337439d and e84c866e20).
 
+Repository README
+- README.md stays the Dokos README: "Installation and use" / "How to contribute"        -> HERE (TestDokosReadmeIdentity)
+  sections, no upstream feature list. The MCP server port #44431 took upstream's side
+  of the README conflict (-Xtheirs) and replaced the Dokos heading with upstream bullets.
+
 Sign up (separate first/last name)
 - sign_up(email, first_name, last_name, redirect_to) takes first_name and last_name,    -> HERE (TestDokosSignUpNameContract)
   not a single full_name (the User is created with both fields). The login redesign
@@ -2006,6 +2011,7 @@ from frappe.tests.dokos_specificities.build_manifests import (
 	TestDokosPackageJson,
 	TestDokosPatchesTxt,
 	TestDokosPyprojectToml,
+	TestDokosReadmeIdentity,
 	TestDokosTaggedSchedulerEvents,
 	TestDokosThemeGeneratorSilentLogger,
 	TestDokosUiPackageJson,

@@ -378,6 +378,42 @@ class TestDokosHooksIdentity(FrappeTestCase):
 		self.assertEqual(tile["route"], "/app")
 
 
+class TestDokosReadmeIdentity(FrappeTestCase):
+	"""@dokos: README.md is the Dokos README, not upstream frappe's.
+
+	The two files share no section, so any upstream README edit conflicts, and
+	forktool resolves the conflict to the upstream side (``-Xtheirs``). The MCP server port
+	#44431 (MR !11868) only added one bullet to upstream's feature list. It replaced the
+	Dokos "Installation and use" heading with that bullet and the next upstream bullet
+	("Customizable Forms and Views"). The file carries no marker, and nothing fails.
+	"""
+
+	def _read_readme(self):
+		return (Path(frappe.get_app_path("frappe")).parent / "README.md").read_text(encoding="utf-8")
+
+	def test_dokos_sections_kept(self):
+		readme = self._read_readme()
+		for line in (
+			"#### Installation and use :construction:",
+			"#### How to contribute :rocket:",
+			"https://community.dokos.io/",
+		):
+			self.assertIn(
+				line,
+				readme,
+				f"@dokos: README.md lost {line!r}. A port took upstream's side of a README "
+				"conflict (see #44431).",
+			)
+
+	def test_no_upstream_feature_list(self):
+		self.assertNotIn(
+			"- **Customizable Forms and Views**",
+			self._read_readme(),
+			"@dokos: README.md carries upstream frappe's feature list. The Dokos README has "
+			"none; drop the upstream lines a port brought in (see #44431).",
+		)
+
+
 class TestDokosPyprojectToml(FrappeTestCase):
 	"""@dokos: pyproject.toml keeps the fork-specific Python dependencies.
 

@@ -486,6 +486,9 @@ Email Group (distribution lists)
 - An opposition needs write on every Email Group its scope covers (List: the group; Type:   -> email_groups.py (TestDokosEmailGroupOppositionTargetPermission)
   every group of the type; All: every group), checked in the controller so Desk/REST
   inserts are covered. The "Type" check tested the empty email_group instead.
+- communication.email.make runs validate_email_group_recipients for an Email Group     -> email_groups.py (TestDokosEmailGroupComposerRecipients)
+  before _make (list addresses in BCC only, still eligible). The #44558 port (!11878)
+  replaced the block with upstream's `else:` Communication create fallback.
 
 Contact Us (public website form)
 - frappe.www.contact.send_message forwards a submission to Contact Us               -> HERE (TestDokosContactFormRevealsSenderEmail)

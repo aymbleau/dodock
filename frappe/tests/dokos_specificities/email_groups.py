@@ -8,12 +8,13 @@ See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 import json
 import re
 from pathlib import Path
+from unittest.mock import patch
 
 import frappe
+from frappe import scrub
 from frappe.email.doctype.email_group.test_utils import make_email_group
 from frappe.modules.utils import get_doc_path
 from frappe.tests.utils import FrappeTestCase
-from frappe.utils import scrub
 
 
 class TestDokosEmailGroupImportSource(FrappeTestCase):
@@ -164,3 +165,37 @@ class TestDokosEmailGroupOppositionTargetPermission(FrappeTestCase):
 				{"doctype": "User", "email": email, "first_name": "Guard", "send_welcome_email": 0}
 			).insert(ignore_permissions=True)
 		frappe.get_doc("User", email).add_roles("Newsletter Manager")
+
+
+class TestDokosEmailGroupComposerRecipients(FrappeTestCase):
+	"""@dokos: ``communication.email.make`` checks mailing-list recipients before sending.
+
+	A mail sent from an Email Group must put the list addresses in BCC, and only addresses
+	still eligible. ``make`` runs ``validate_email_group_recipients`` before ``_make``, so
+	nothing is created or queued for a bad recipient set. The port of upstream #44558
+	(MR !11878) replaced this block with upstream's ``else:`` permission fallback.
+	"""
+
+	def test_make_rejects_mailing_list_addresses_outside_bcc(self):
+		from frappe.core.doctype.communication.email import make
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		group = make_email_group(f"_Test Guard Composer {frappe.generate_hash(length=8)}")
+		email = f"_test_guard_composer_{frappe.generate_hash(length=8)}@example.com"
+		add_members(group.name, [email], origin={"origin_type": "Manual", "active": 1})
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"_test_guard_composer_manager_{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "Guard",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager", "Desk User")
+
+		frappe.set_user(manager.name)
+		self.addCleanup(frappe.set_user, "Administrator")
+		with patch("frappe.core.doctype.communication.email._make") as _make:
+			with self.assertRaises(frappe.ValidationError):
+				make(doctype="Email Group", name=group.name, send_email=1, recipients=email)
+			_make.assert_not_called()

@@ -8,6 +8,7 @@ See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 import json
 import re
 from pathlib import Path
+from unittest.mock import patch
 
 import frappe
 from frappe.email.doctype.email_group.test_utils import make_email_group
@@ -164,3 +165,31 @@ class TestDokosEmailGroupOppositionTargetPermission(FrappeTestCase):
 				{"doctype": "User", "email": email, "first_name": "Guard", "send_welcome_email": 0}
 			).insert(ignore_permissions=True)
 		frappe.get_doc("User", email).add_roles("Newsletter Manager")
+
+
+class TestDokosEmailGroupComposerRecipientsCheck(FrappeTestCase):
+	"""@dokos: ``communication.email.make`` checks mailing-list recipients before it builds anything.
+
+	Sending from an Email Group (ca2175c93c1) must put its addresses in BCC and only to
+	eligible members. ``make`` calls ``validate_email_group_recipients`` right after the
+	email permission check, before ``_make`` renders the print, the attachments and the
+	Communication. The port of frappe#44537 (fallback create permission, !11872) resolved
+	its conflict to the upstream side and dropped the block.
+	"""
+
+	def test_make_rejects_mailing_list_addresses_outside_bcc_before_building(self):
+		from frappe.core.doctype.communication import email
+
+		group = make_email_group(f"_Test Guard Composer {frappe.generate_hash(length=8)}")
+		with (
+			patch.object(email, "_make", side_effect=AssertionError("_make reached")),
+			self.assertRaises(frappe.ValidationError),
+		):
+			email.make(
+				doctype="Email Group",
+				name=group.name,
+				recipients="member@example.com",
+				content="test",
+				subject="test",
+				send_email=1,
+			)

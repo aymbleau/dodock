@@ -95,11 +95,8 @@ def make(
 
 	if doctype and name:
 		frappe.has_permission(doctype, doc=name, ptype="email", throw=True)
-		# @dokos
-		if doctype == "Email Group" and cint(send_email):
-			from frappe.email.doctype.email_group.email_group import validate_email_group_recipients
-
-			validate_email_group_recipients(name, recipients or "", cc or "", bcc or "")
+	else:
+		frappe.has_permission("Communication", ptype="create", throw=True)
 
 	if letterhead:
 		frappe.has_permission("Letter Head", doc=letterhead, ptype="read", throw=True)

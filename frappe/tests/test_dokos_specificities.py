@@ -938,6 +938,11 @@ Telemetry (no telemetry in the fork)
   pasted upstream's own capture_doc into __init__.py: dropping the backward-compat alias to
   "fix" the F811 would route document events to the pulse provider.
 - desk/form/save.py never calls capture_doc (removed in c40199a13f8 / a38e7af111a).      -> HERE (TestDokosNoDocumentTelemetry)
+
+Notifications dropdown
+- Clicking an unread item in the navbar notifications dropdown marks it read             -> inline // @dokos in
+  (NotificationsView.get_dropdown_item_html). Upstream version-16 has no such handler, so      frappe/public/js/frappe/ui/notifications/notifications.js
+  the #44595 port (dokos/dodock!11906) dropped the line while removing the cached GET.
 """
 
 import inspect

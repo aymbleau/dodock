@@ -364,6 +364,7 @@ class NotificationsView extends BaseNotificationsView {
 			</a>`);
 
 		item_html.on("click", () => {
+			// @dokos: clicking an unread item marks it read (not in upstream version-16).
 			!notification_log.read && this.mark_as_read(notification_log, item_html);
 			this.notifications_icon.trigger("click");
 		});
@@ -404,7 +405,6 @@ class NotificationsView extends BaseNotificationsView {
 			method: "frappe.desk.doctype.notification_log.notification_log.get_notification_logs",
 			args: { limit: limit },
 			type: "GET",
-			cache: true,
 		});
 	}
 

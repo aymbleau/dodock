@@ -154,7 +154,11 @@ def extract_messages_from_docfield(doctype: str, field: dict, text: str):
 	if (default := field.get("default")) and field.get(
 		"default"
 	) not in NOT_TRANSLATED_DEFAULT_VALUES:  # @dokos
-		yield default, f"Default value of the {fieldname} ({fieldtype}) field in DocType '{doctype}'"
+		yield (
+			get_line_number(text, "default", default),
+			default,
+			f"Default value of the {fieldname} ({fieldtype}) field in DocType '{doctype}'",
+		)
 
 
 def extract_messages_from_links(doctype: str, links: list[dict], text: str):
@@ -162,3 +166,10 @@ def extract_messages_from_links(doctype: str, links: list[dict], text: str):
 	for link in links:
 		if group := link.get("group"):
 			yield get_line_number(text, "group", group), group, f"Group in {doctype}'s connections"
+
+
+def extract_messages_from_actions(doctype: str, actions: list[dict], text: str):  # @dokos
+	"""Extract translatable strings from a list of action definitions."""
+	for action in actions:
+		if label := action.get("label"):
+			yield get_line_number(text, "label", label), label, f"Label in {doctype}'s actions"

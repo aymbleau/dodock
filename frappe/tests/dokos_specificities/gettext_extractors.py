@@ -61,21 +61,31 @@ class TestDokosGettextExtractors(FrappeTestCase):
 		)
 		extract_messages_from_docfield = extractor_utils.extract_messages_from_docfield
 
-		extracted = dict(
-			extract_messages_from_docfield(
-				"Sales Order", {"fieldname": "status", "fieldtype": "Select", "default": "Draft"}
-			)
-		)
+		def extract(field: dict) -> dict[str, int | None]:
+			text = json.dumps({"fields": [field]}, indent=1)
+			return {
+				message: lineno
+				for lineno, message, _comment in extract_messages_from_docfield("Sales Order", field, text)
+			}
+
+		extracted = extract({"fieldname": "status", "fieldtype": "Select", "default": "Draft"})
 		self.assertIn("Draft", extracted)
+		self.assertIsNotNone(extracted["Draft"])
 
 		for sentinel in sentinels:
 			with self.subTest(default=sentinel):
-				extracted = dict(
-					extract_messages_from_docfield(
-						"Sales Order", {"fieldname": "docstatus", "fieldtype": "Int", "default": sentinel}
-					)
-				)
+				extracted = extract({"fieldname": "docstatus", "fieldtype": "Int", "default": sentinel})
 				self.assertNotIn(sentinel, extracted)
+
+		# the DocType extractor unpacks every docfield message as (lineno, message, comment)
+		messages = _messages(
+			extract_doctype,
+			{
+				"name": "Sales Order",
+				"fields": [{"fieldname": "status", "fieldtype": "Data", "default": "Draft"}],
+			},
+		)
+		self.assertIn("Draft", messages)
 
 	def test_workspace_extractor_reads_title_not_label(self):
 		"""@dokos: dodock Workspaces are named by ``title``; upstream reads ``label``."""

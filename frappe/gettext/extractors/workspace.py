@@ -24,7 +24,12 @@ def extract(fileobj, *args, **kwargs):
 
 	workspace_name = data.get("title")  # @dokos
 
-	yield get_line_number(text, "label", workspace_name), "_", workspace_name, ["Name of a Workspace"]
+	yield (
+		get_line_number(text, "title", workspace_name),
+		"_",
+		workspace_name,
+		["Name of a Workspace"],
+	)  # @dokos
 	yield from (
 		(
 			get_line_number(text, "label", chart.get("label")),

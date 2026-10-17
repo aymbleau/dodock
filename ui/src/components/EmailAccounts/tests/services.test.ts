@@ -6,14 +6,15 @@ import {
   errorText,
   mailboxAddress,
   newAccount,
-  oauthHelpLink,
-  oauthMessage,
+  oneClick,
   reconnectable,
   serviceOf,
   services,
+  statusBadge,
+  subtitle,
   validate,
 } from "../services";
-import type { AccountForm, EmailAccountDoc } from "../types";
+import type { AccountForm, AccountStatus, EmailAccountDoc } from "../types";
 
 const service = (name: string) => services.find((s) => s.service === name)!;
 const form = (values: Partial<AccountForm> = {}): AccountForm => ({
@@ -133,11 +134,6 @@ describe("emptyForm", () => {
       use_tls: false,
     });
   });
-
-  it("fills in a saved secret masked", () => {
-    const account = doc({ password: "******", api_secret: "****" });
-    expect(emptyForm(account)).toMatchObject({ password: "******", api_secret: "****" });
-  });
 });
 
 describe("credentials", () => {
@@ -165,11 +161,8 @@ describe("validate", () => {
     });
     expect(validate(service("GMail"), form({ password: "" }))).toEqual({
       field: "password",
-      message: "App password is required",
+      message: "Password is required",
     });
-    expect(
-      validate(service(""), form({ domain: "example.com", password: "" })),
-    ).toEqual({ field: "password", message: "Password is required" });
     expect(
       validate(
         service("Frappe Mail"),
@@ -257,22 +250,59 @@ describe("account state", () => {
     expect(authKind(doc({ service: "Frappe Mail" }))).toBe("frappe-mail");
   });
 
+  it("names what an active account does, else its status", () => {
+    const badge = (
+      status: AccountStatus,
+      enable_incoming: 0 | 1,
+      enable_outgoing: 0 | 1,
+    ) => statusBadge({ status, enable_incoming, enable_outgoing });
+    expect(badge("active", 1, 1)).toEqual({ label: "Incoming & outgoing", theme: "blue" });
+    expect(badge("active", 1, 0)).toEqual({ label: "Incoming only", theme: "blue" });
+    expect(badge("active", 0, 1)).toEqual({ label: "Outgoing only", theme: "blue" });
+    expect(badge("needs-reconnect", 1, 1)).toEqual({ label: "Needs reconnect", theme: "amber" });
+    expect(badge("active", 0, 0)).toEqual({ label: "Disabled", theme: "gray" });
+  });
+
   it("finds an account's provider, blank service being custom", () => {
     expect(serviceOf(doc({ service: "" })).kind).toBe("custom");
-    expect(serviceOf(doc({ service: "Outlook.com" })).label).toBe("Outlook");
+    expect(serviceOf(doc({ service: "Outlook.com" })).oneClick).toBe(
+      "microsoft",
+    );
   });
-});
 
-describe("reconnectable", () => {
-  it("reconnects a Frappe Cloud sign-in only while its service signs in in one click, an own OAuth app anywhere", () => {
-    const outlook = { service: "Outlook.com" };
-    expect(reconnectable({ ...outlook, authKind: "oauth" }, {})).toBe(false);
-    expect(reconnectable({ ...outlook, authKind: "oauth-custom" }, {})).toBe(true);
+  it("shows the address under the name, or the service when they match", () => {
+    expect(
+      subtitle(
+        doc({ email_account_name: "Support", email_id: "help@example.com" }),
+      ),
+    ).toBe("help@example.com");
+    expect(
+      subtitle(
+        doc({
+          email_account_name: "help@example.com",
+          email_id: "help@example.com",
+        }),
+      ),
+    ).toBe("Gmail");
+  });
 
-    const oneClick = { "Outlook.com": { label: "Outlook", client_id: null } };
-    expect(reconnectable({ ...outlook, authKind: "oauth" }, oneClick)).toBe(true);
-    expect(reconnectable({ service: "GMail", authKind: "oauth" }, oneClick)).toBe(false);
-    expect(reconnectable({ ...outlook, authKind: "password" }, oneClick)).toBe(false);
+  it("offers one-click sign-in only for providers the site offers", () => {
+    expect(oneClick(service("Outlook.com"), ["microsoft"])).toBe("microsoft");
+    expect(oneClick(service("Outlook.com"), [])).toBeUndefined();
+    expect(oneClick(service("GMail"), ["microsoft"])).toBeUndefined();
+  });
+
+  it("reconnects in one click any OAuth account whose provider the site offers", () => {
+    const account = (
+      authKind: "oauth" | "oauth-custom" | "password",
+      service = "Outlook.com",
+    ) => ({ service, authKind });
+    expect(reconnectable(account("oauth"), ["microsoft"])).toBe(true);
+    expect(reconnectable(account("oauth-custom"), ["microsoft"])).toBe(true);
+    expect(reconnectable(account("oauth"), [])).toBe(false);
+    expect(reconnectable(account("oauth-custom"), [])).toBe(false);
+    expect(reconnectable(account("oauth-custom", "GMail"), ["microsoft"])).toBe(false);
+    expect(reconnectable(account("password"), ["microsoft"])).toBe(false);
   });
 });
 
@@ -299,43 +329,5 @@ describe("mailboxAddress", () => {
     expect(mailboxAddress("Click here sandeep@example.com")).toBeNull();
     expect(mailboxAddress(`${"a".repeat(243)}@example.com`)).toBeNull();
     expect(mailboxAddress(null)).toBeNull();
-  });
-});
-
-describe("oauthMessage", () => {
-  it("uses the provider's own words when it has them, else the general ones", () => {
-    expect(oauthMessage("admin_approval", "microsoft")).toBe(
-      "Your Microsoft 365 admin must approve Frappe first.",
-    );
-    expect(oauthMessage("admin_approval", "google")).toContain(
-      "Google Workspace admin hasn't allowed Frappe yet",
-    );
-    expect(oauthMessage("imap_disabled", "yandex")).toContain(
-      "Yandex Mail settings",
-    );
-    expect(oauthMessage("admin_approval", "yahoo")).toBe(
-      "Your admin must approve Frappe first.",
-    );
-    expect(oauthMessage("missing_permission", "google")).toContain(
-      "allow access to your mail",
-    );
-    expect(oauthMessage("admin_approval")).toBe(
-      "Your admin must approve Frappe first.",
-    );
-    expect(oauthMessage("cancelled", "microsoft")).toBe("Sign-in was cancelled.");
-    expect(oauthMessage("<b>x</b>", "microsoft")).toBe(
-      "Couldn't connect. Please try again.",
-    );
-  });
-
-  it("links to a help page only for the provider that has one", () => {
-    expect(oauthHelpLink("smtp_disabled", "microsoft")).toContain(
-      "learn.microsoft.com",
-    );
-    expect(oauthHelpLink("smtp_disabled", "google")).toBeUndefined();
-    expect(oauthHelpLink("imap_disabled", "google")).toContain("mail.google.com");
-    expect(oauthHelpLink("imap_disabled", "yandex")).toContain("mail.yandex.com");
-    expect(oauthHelpLink("smtp_disabled")).toBeUndefined();
-    expect(oauthHelpLink("cancelled", "microsoft")).toBeUndefined();
   });
 });

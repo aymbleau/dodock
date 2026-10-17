@@ -1,4 +1,4 @@
-# Copyright (c) 2019, Frappe Technologies and Contributors
+# Copyright (c) 2021, Frappe Technologies and Contributors
 # License: MIT. See LICENSE
 import frappe
 from frappe.core.doctype.user.user import get_system_users
@@ -13,12 +13,21 @@ from frappe.tests import IntegrationTestCase
 
 
 class TestNotificationLog(IntegrationTestCase):
+	def setUp(self) -> None:
+		super().setUp()
+		frappe.db.delete("Notification")  # @dokos
+
 	def test_assignment(self):
 		todo = get_todo()
 		user = get_user()
 
 		assign_task(
-			{"assign_to": [user], "doctype": "ToDo", "name": todo.name, "description": todo.description}
+			{
+				"assign_to": [user],
+				"doctype": "ToDo",
+				"name": todo.name,
+				"description": todo.description,
+			}
 		)
 		log_type = frappe.db.get_value(
 			"Notification Log", {"document_type": "ToDo", "document_name": todo.name}, "type"

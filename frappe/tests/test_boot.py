@@ -6,6 +6,10 @@ from frappe.tests import IntegrationTestCase
 
 
 class TestBootData(IntegrationTestCase):
+	def tearDown(self) -> None:
+		# @dokos: Revert to initial user
+		frappe.set_user("Administrator")
+
 	def test_get_unseen_notes(self):
 		frappe.db.delete("Note")
 		frappe.db.delete("Note Seen By")
@@ -194,6 +198,15 @@ class TestPermissionQueries(IntegrationTestCase):
 	def setUpClass(cls) -> None:
 		cls.enterClassContext(cls.enable_safe_exec())
 		return super().setUpClass()
+
+	def tearDown(self) -> None:
+		# @dokos: the Server Script insert clears the redis-backed server_script_map cache
+		# as a side effect; that clear survives this test's transaction rollback, so a stale
+		# entry pointing at the (rolled-back) script name would leak into later tests and
+		# make any query against Report's permission conditions raise DoesNotExistError.
+		frappe.set_user("Administrator")
+		if frappe.db.exists("Server Script", "test_report_permission_query"):
+			frappe.delete_doc("Server Script", "test_report_permission_query", force=True)
 
 	def test_get_user_pages_or_reports_with_permission_query(self):
 		# Create a ToDo custom report with admin user

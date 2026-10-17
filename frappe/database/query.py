@@ -411,6 +411,7 @@ class Engine:
 					has_name_field = True
 
 				if isinstance(field, Star) or is_source_name:
+					# an unbound name is the main table's: with a join, SQL rejects it as ambiguous
 					selects_own_name = selects_own_name or getattr(field, "table", None) in (None, self.table)
 
 		if not has_select_field:

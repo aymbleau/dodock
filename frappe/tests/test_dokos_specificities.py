@@ -298,6 +298,8 @@ Shared UI package manifest (ui/package.json)
   second way that stays valid JSON: 12 subpaths (FileUpload … vite, "./*") were
   replaced by a `peerDependencies` object nested *inside* "exports", and upstream's
   one real edit (the `@vueuse/core` peer) never reached the actual peerDependencies.
+  The group by backport (PR #44548, dokos/dodock!11901) re-indented the whole manifest
+  to two spaces to add `./GroupBy` and left a stray ` }` after the closing brace.
   Every entry of the fork's subpath set is now pinned, and "exports" may only hold
   "./…" keys.
 
@@ -1670,6 +1672,7 @@ class TestDokosUiPackageJson(FrappeTestCase):
 		"./ConditionBuilder",
 		"./QuickFilter",
 		"./ColumnSettings",
+		"./GroupBy",
 		"./fields",
 		"./utils",
 		"./vite",

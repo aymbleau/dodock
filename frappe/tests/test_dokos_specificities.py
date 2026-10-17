@@ -934,6 +934,10 @@ Form dashboard external-link counts (per-doctype field sums)
   assignment line only, while the body still referenced `base_filters`/`summary_fields`
   -> NameError on every external-link probe + TypeError at the 4-arg call sites, and the new
   has_external_link_field branch dropped summary_fields. Reconciled + re-tagged inline.
+  The per-link-field count port #44480 swapped the `summary_fields` argument for `fieldname`
+  and replaced the result dicts with upstream's (no docname, no sums, dashboard.js stopped
+  passing them): `fieldname` is now an extra last argument and has_external_link_field()
+  checks the field being counted. dashboard.js matches cards by fieldname -> inline // @dokos.
 - The duplicate-child-link external-link path (upstream PR #42377) keeps the fork's card         -> HERE (TestDokosExternalLinkDuplicateChildTablePath)
   contract: get_external_links() threads `summary_fields` into get_external_links_in_child_tables(),
   which returns `docname` for a single match and the configured total_sum/open_sum, and

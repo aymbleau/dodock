@@ -301,6 +301,7 @@ def _get_linked_document_counts(doctype: str, name: str, items=None):
 	}
 
 	for d in unique(items):
+		summary_fields = summary_fields_map.get(d)  # @dokos
 		internal_link_for_doctype = links.get("internal_links", {}).get(d) or links.get(
 			"internal_and_external_links", {}
 		).get(d)
@@ -313,12 +314,16 @@ def _get_linked_document_counts(doctype: str, name: str, items=None):
 				# from a Delivery Note (internal) vs one a Delivery Note was made
 				# from (external), so probe the other direction too
 				for fieldname in get_external_link_fieldnames(d, links):
-					out["external_links_found"].append(get_external_links(d, name, links, fieldname))
+					out["external_links_found"].append(
+						get_external_links(d, name, links, summary_fields, fieldname)  # @dokos
+					)
 			else:
 				out["external_links_found"].append({"doctype": d, "open_count": 0, "count": 0})
 		else:
 			for fieldname in get_external_link_fieldnames(d, links):
-				out["external_links_found"].append(get_external_links(d, name, links, fieldname))
+				out["external_links_found"].append(
+					get_external_links(d, name, links, summary_fields, fieldname)  # @dokos
+				)
 
 	out = {
 		"count": out,
@@ -376,9 +381,9 @@ def get_external_link_fieldnames(doctype, links):
 	) or [default_fieldname]
 
 
-def has_external_link_field(doctype, links):
+def has_external_link_field(doctype, links, fieldname=None):
 	"""Whether `doctype` (or one of its child tables) has the field that links it back."""
-	fieldname = get_external_link_fieldname(doctype, links)
+	fieldname = fieldname or get_external_link_fieldname(doctype, links)
 	if not fieldname:
 		return False
 	return frappe.get_meta(doctype).has_field(fieldname) or bool(
@@ -406,7 +411,7 @@ def get_child_doctypes_with_field(doctype, fieldname):
 	return child_doctypes
 
 
-def get_external_links(doctype, name, links, fieldname=None):
+def get_external_links(doctype, name, links, summary_fields=None, fieldname=None):  # @dokos
 	fieldname = fieldname or get_external_link_fieldname(doctype, links)
 
 	# @dokos: the dashboard-wide default fieldname (Meta.add_doctype_links) gets applied to every
@@ -414,7 +419,7 @@ def get_external_links(doctype, name, links, fieldname=None):
 	# hooks, items pushed from the client via dashboard.js `add_transactions()`, or a mistyped
 	# DocType Link row. Probing for a column the target doctype doesn't have raises
 	# "Unknown column ... in 'WHERE'" and 500s the entire Connections tab, not just this item.
-	if not has_external_link_field(doctype, links):
+	if not has_external_link_field(doctype, links, fieldname):
 		return {"doctype": doctype, "count": 0, "open_count": 0}
 
 	# updating filters based on dynamic_links
@@ -443,6 +448,7 @@ def get_external_links(doctype, name, links, fieldname=None):
 
 	result = {
 		"doctype": doctype,
+		"fieldname": fieldname,
 		"count": total_count,
 		"open_count": open_count,
 		"docname": first_doc_name,  # @dokos: Directly go to link if only link
@@ -481,7 +487,7 @@ def add_summary_fields(result, doctype, base_filters, open_filters, summary_fiel
 		result["open_sum_label"] = summary_fields.get("open_label") or open_field
 		result["open_sum_fieldtype"] = summary_fields.get("fieldtype", "Float")
 
-	return {"doctype": doctype, "fieldname": fieldname, "count": total_count, "open_count": open_count}
+	return result
 
 
 def get_external_links_in_child_tables(
@@ -518,6 +524,7 @@ def get_external_links_in_child_tables(
 
 	result = {
 		"doctype": doctype,
+		"fieldname": fieldname,
 		"count": len(names),
 		"open_count": open_count,
 		"names": names,
@@ -529,13 +536,7 @@ def get_external_links_in_child_tables(
 		# @dokos: compute field sums when summary_fields is configured
 		add_summary_fields(result, doctype, base_filters, open_filters, summary_fields)
 
-	return {
-		"doctype": doctype,
-		"fieldname": fieldname,
-		"count": len(names),
-		"open_count": open_count,
-		"names": names,
-	}
+	return result
 
 
 def get_doc_count(

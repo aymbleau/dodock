@@ -819,6 +819,11 @@ API keys (revoke)
   actions) replaced the `# @dokos` test_revoke_keys in user/test_user.py with upstream's
   tests, leaving the feature untested. Restored there and guarded here.
 
+Password changed notification
+- User.set_new_password() sends an Alert "Your password was changed by {0}" when someone   -> HERE (TestDokosPasswordChangedNotification)
+  else sets the password (upstream #44525). The port of #44396 resolved its conflict with
+  -Xtheirs and deleted the block, leaving no test to fail. Restored and guarded here.
+
 Website Settings (custom signup form)
 - Website Settings keeps `custom_signup` (a Link to Web Form, `# @dokos`-free but only         -> HERE (TestDokosWebsiteSettings
   consumed by fork code): `validate_custom_signup()`, `www/login.py` and                            CustomSignup)
@@ -1926,7 +1931,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosLinkPreviewFollowsTheElement,
                           TestDokosAwesomeBarSearchMemory, TestDokosFormBuilderOptionsMaxHeight
   auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink,
-                          TestDokosRevokeApiKeys
+                          TestDokosRevokeApiKeys,
+                          TestDokosPasswordChangedNotification
   automation.py        -> TestDokosAutoRepeatReferenceTitle,
                           TestDokosAutoRepeatSubmitAfterCreation, TestDokosAutoRepeatLog,
                           TestDokosAutoRepeatRuntimeBindings
@@ -2007,6 +2013,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
 # are consumed by the unittest loader, not by code — hence the explicit __all__ below.
 from frappe.tests.dokos_specificities.auth import (
+	TestDokosPasswordChangedNotification,
 	TestDokosRevokeApiKeys,
 	TestDokosSignUpNameContract,
 	TestDokosUpdatePasswordExpiredLink,
@@ -2351,6 +2358,7 @@ __all__ = [
 	"TestDokosOutOfRangeIntSerialization",
 	"TestDokosPIIFieldManifest",
 	"TestDokosPackageJson",
+	"TestDokosPasswordChangedNotification",
 	"TestDokosPatchesTxt",
 	"TestDokosPostgresDatePartFunctions",
 	"TestDokosPostgresQueryEngineCasts",

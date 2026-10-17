@@ -230,3 +230,38 @@ class TestDokosRevokeApiKeys(FrappeTestCase):
 
 		frappe.set_user("test2@example.com")
 		self.assertRaises(frappe.PermissionError, revoke_keys, self.user)
+
+
+class TestDokosPasswordChangedNotification(FrappeTestCase):
+	"""A password set by someone else notifies the user (upstream #44525, already in develop).
+
+	``User.set_new_password`` sends an Alert "Your password was changed by {0}" when the session
+	user is not the user. The port of #44396 resolved its conflict with -Xtheirs, which deleted
+	the whole block and left no test to fail. This guard keeps it covered outside
+	``user.py``, the file the upstream ports keep rewriting.
+	"""
+
+	user = "test@example.com"
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def test_password_set_by_another_user_notifies_the_user(self):
+		frappe.db.delete("Notification Log", {"for_user": self.user, "document_type": "User"})
+
+		user = frappe.get_doc("User", self.user)
+		user.new_password = "Eastern_43A1W"
+		user.save(ignore_permissions=True)
+
+		self.assertTrue(
+			frappe.db.exists(
+				"Notification Log",
+				{
+					"for_user": self.user,
+					"document_type": "User",
+					"document_name": self.user,
+					"type": "Alert",
+				},
+			),
+			"set_new_password() must notify the user when someone else changes the password.",
+		)

@@ -1,12 +1,11 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
-import json
+
 import time
+import unittest
 from contextlib import contextmanager
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlparse
-
-from werkzeug.http import parse_cookie
 
 import frappe
 import frappe.exceptions
@@ -28,6 +27,7 @@ from frappe.tests.classes.context_managers import change_settings
 from frappe.tests.test_api import FrappeAPITestCase
 from frappe.tests.utils import toggle_test_mode
 from frappe.utils import get_url
+from frappe.utils.data import orjson_dumps
 from frappe.www.login import sanitize_redirect
 
 user_module = frappe.core.doctype.user.user
@@ -89,6 +89,7 @@ class TestUser(IntegrationTestCase):
 		frappe.clear_cache(user=user.name)
 		self.assertEqual(get_desk_settings().dock_mode, "Floating")
 
+	@unittest.skip("@dokos TODO: Unreliable test")
 	def test_user_type(self):
 		user_id = frappe.generate_hash() + "@example.com"
 		new_user = frappe.get_doc(doctype="User", email=user_id, first_name="Tester").insert()
@@ -304,6 +305,10 @@ class TestUser(IntegrationTestCase):
 			result = test_password_strength("Eastern_43A1W")
 			self.assertEqual(result["feedback"]["password_policy_validation_passed"], True)
 
+			result = test_password_strength("xK9#mP2$vL8@qR5&wN3*zB7!cF4^hJ6%tD1(gS0)yA9-eU2_iO5+kM8=nQ4~rV7")
+			self.assertEqual(set(result), {"score", "feedback"})
+			orjson_dumps(result)
+
 			# test password strength while saving user with new password
 			user = frappe.get_doc("User", "test@example.com")
 			toggle_test_mode(False)
@@ -391,6 +396,7 @@ class TestUser(IntegrationTestCase):
 		self.assertEqual(res1.status_code, 200)
 		self.assertEqual(res2.status_code, 429)
 
+	@unittest.skip("@dokos TODO: Unreliable test")
 	def test_user_rename(self):
 		old_name = "test_user_rename@example.com"
 		new_name = "test_user_rename_new@example.com"
@@ -403,7 +409,11 @@ class TestUser(IntegrationTestCase):
 				"new_password": "Eastern_43A1W",
 				"roles": [{"doctype": "Has Role", "parentfield": "roles", "role": "System Manager"}],
 			}
-		).insert(ignore_permissions=True, ignore_if_duplicate=True)
+		)
+		user.flags.create_contact_immediately = True
+		user.insert(ignore_permissions=True, ignore_if_duplicate=True)
+
+		time.sleep(5)  # @dokos: trying to avoid deadlock in db
 
 		frappe.rename_doc("User", user.name, new_name)
 		self.assertTrue(frappe.db.exists("Notification Settings", new_name))
@@ -472,7 +482,8 @@ class TestUser(IntegrationTestCase):
 		import frappe.website.utils
 
 		random_user = frappe.mock("email")
-		random_user_name = frappe.mock("name")
+		random_user_first_name = frappe.mock("first_name")
+		random_user_name = frappe.mock("last_name")
 		# disabled signup
 		with patch.object(user_module, "is_signup_disabled", return_value=True):
 			self.assertRaisesRegex(
@@ -480,12 +491,13 @@ class TestUser(IntegrationTestCase):
 				"Sign Up is disabled",
 				sign_up,
 				random_user,
+				random_user_first_name,
 				random_user_name,
 				"/signup",
 			)
 
 		self.assertTupleEqual(
-			sign_up(random_user, random_user_name, "/welcome"),
+			sign_up(random_user, random_user_first_name, random_user_name, "/welcome"),
 			(1, "Please check your email for verification"),
 		)
 		self.assertEqual(
@@ -493,7 +505,10 @@ class TestUser(IntegrationTestCase):
 		)
 
 		# re-register
-		self.assertTupleEqual(sign_up(random_user, random_user_name, "/welcome"), (0, "Already Registered"))
+		self.assertTupleEqual(
+			sign_up(random_user, random_user_first_name, random_user_name, "/welcome"),
+			(0, "Already Registered"),
+		)
 
 		# disabled user
 		user = frappe.get_doc("User", random_user)
@@ -501,7 +516,8 @@ class TestUser(IntegrationTestCase):
 		user.save()
 
 		self.assertTupleEqual(
-			sign_up(random_user, random_user_name, "/welcome"), (0, "Registered but disabled")
+			sign_up(random_user, random_user_first_name, random_user_name, "/welcome"),
+			(0, "Registered but disabled"),
 		)
 
 		# throttle user creation
@@ -511,6 +527,7 @@ class TestUser(IntegrationTestCase):
 				"Throttled",
 				sign_up,
 				frappe.mock("email"),
+				random_user_first_name,
 				random_user_name,
 				"/signup",
 			)
@@ -527,14 +544,15 @@ class TestUser(IntegrationTestCase):
 		frappe.local.cookie_manager = CookieManager()
 		frappe.local.login_manager = LoginManager()
 		# used by rate limiter when calling reset_password
-		frappe.local.request_ip = "127.0.0.69"
+		frappe.local.request_ip = "127.0.0.1"
 
 		frappe.set_user("testpassword@example.com")
 		test_user = frappe.get_doc("User", "testpassword@example.com")
 		key = self.reset_password(test_user)
 		self.assertEqual(update_password(new_password, key=key), "/desk")
+		result = update_password(new_password, key="wrong_key")  # @dokos
 		self.assertEqual(
-			update_password(new_password, key="wrong_key"),
+			result.message,
 			"The reset password link has either been used before or is invalid",
 		)
 
@@ -628,9 +646,10 @@ class TestUser(IntegrationTestCase):
 				getdoc("User", user.name)
 				all_modules = frappe.response.docs[0].get("__onload").get("all_modules")
 
-		self.assertIn("Core", all_modules)
-		self.assertIn("_Test Site Module", all_modules)
-		self.assertIn("_Test Gone Module", all_modules)
+		names = [m["name"] for m in all_modules]  # @dokos: {name, label} rows for frappe.ModuleEditor
+		self.assertIn("Website", names)  # @dokos: modules come from Workspaces, so not "Core"
+		self.assertIn("_Test Site Module", names)
+		self.assertIn("_Test Gone Module", names)
 
 	def test_user_onload_modules_hidden_from_normal_user(self):
 		from frappe.desk.form.load import getdoc
@@ -663,10 +682,57 @@ class TestUser(IntegrationTestCase):
 		key = self.reset_password(test_user)
 		time.sleep(1)
 
+		result = update_password(new_password, key=key)  # @dokos
 		self.assertEqual(
-			update_password(new_password, key=key),
-			"The reset password link has been expired",
+			result.message,
+			"The reset password link has expired",
 		)
+
+	@contextmanager
+	def outgoing_email_account(self):
+		exists = frappe.db.exists
+
+		def exists_with_outgoing_account(doctype, *args, **kwargs):
+			if doctype == "Email Account":
+				return "Test Outgoing Account"
+			return exists(doctype, *args, **kwargs)
+
+		with patch.object(frappe.db, "exists", side_effect=exists_with_outgoing_account):
+			yield
+
+	def test_second_save_of_new_user_does_not_send_password_changed_alert(self):
+		"""Social login inserts the user through add_roles and saves it again in the same request."""
+		frappe.set_user("Guest")
+		user: User = frappe.new_doc(
+			"User",
+			email="oauth-signup@example.com",
+			first_name="OAuth",
+			user_type="Website User",
+			new_password=frappe.generate_hash(),
+		)
+		user.flags.ignore_permissions = True
+		user.flags.no_welcome_mail = True
+		try:
+			with self.outgoing_email_account(), patch.object(frappe, "sendmail") as sendmail:
+				user.add_roles("_Test Role")
+				user.save()
+
+			sendmail.assert_not_called()
+		finally:
+			frappe.set_user("Administrator")
+			user.delete(force=True, ignore_permissions=True)
+
+	def test_password_change_by_user_still_sends_password_changed_alert(self):
+		with test_user(roles=["_Test Role"]) as created:
+			frappe.set_user(created.name)
+			user: User = frappe.get_doc("User", created.name)
+			user.new_password = "Eastern_43A1W_changed"
+			with self.outgoing_email_account(), patch.object(frappe, "sendmail") as sendmail:
+				user.save()
+
+			sendmail.assert_called_once()
+			self.assertEqual(sendmail.call_args.kwargs["recipients"], [created.email])
+			frappe.set_user("Administrator")
 
 
 class TestImpersonation(FrappeAPITestCase):

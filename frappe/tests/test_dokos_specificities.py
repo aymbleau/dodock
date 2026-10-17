@@ -573,6 +573,16 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   Port #40829's "rename framework app" commit hardcoded `"title": "Framework"` inside the        (TestDeskViewsDokosSpecificities)
   `# @dokos` block, renaming the fork's own app on the desktop. Reverted.
 
+Desk home page (setup wizard)
+
+- add_home_page() boots a set-up site to "desktop" even when the desktop:home_page default  -> HERE (TestDokosHomePageLeavesSetupWizard)
+
+  is still "setup-wizard" (# @dokos in boot.py, origin 3f9d56dde82 for the tests). The port
+
+  of #41709 deleted the two @dokos tests from tests/test_boot.py. Restored there and guarded
+
+  here.
+
 Server Scripts / safe_exec
 - exec_safe_globals() exposes frappe.redirect_to_message to server scripts           -> HERE (TestDokosSafeExecNamespace)
   (the `# @dokos` line was dropped by the render/exec separation refactor #39891
@@ -1952,7 +1962,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosDesktopPageDefaultsToApps,
                           TestDokosDraftNameClientRename, TestDokosDashboardClearsSidebarBase,
                           TestDokosDocumentGetTags, TestDokosRegionalJsHookCountry,
-                          TestDokosUploadFileTags
+                          TestDokosUploadFileTags,
+                          TestDokosHomePageLeavesSetupWizard
   build_manifests.py   -> TestDokosHooksIdentity, TestDokosPackageJson, TestDokosPyprojectToml,
                           TestDokosPatchesTxt,
                           TestDokosTaggedSchedulerEvents, TestRtlControlDirectives,
@@ -2132,6 +2143,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosDocumentGetTags,
 	TestDokosDraftNameClientRename,
 	TestDokosFormatValueResilience,
+	TestDokosHomePageLeavesSetupWizard,
 	TestDokosLinklessSidebarItemIsDenied,
 	TestDokosOnboardingEmitsNoTelemetry,
 	TestDokosOutOfRangeIntSerialization,
@@ -2327,6 +2339,7 @@ __all__ = [
 	"TestDokosGridPaginationButtons",
 	"TestDokosGridRowSpecificities",
 	"TestDokosHelpArticleSidebarTitle",
+	"TestDokosHomePageLeavesSetupWizard",
 	"TestDokosHooksIdentity",
 	"TestDokosImapCursorMigration",
 	"TestDokosInboundMailCrossFolderRelink",

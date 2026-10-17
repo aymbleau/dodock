@@ -1176,3 +1176,38 @@ class TestDokosUploadFileTags(FrappeTestCase):
 			"@dokos: upload_file() must add the desk user's upload tags to the File "
 			"(the `doc.add_tag` loop after save was dropped).",
 		)
+
+
+class TestDokosHomePageLeavesSetupWizard(FrappeTestCase):
+	"""@dokos: the desk home page leaves "setup-wizard" once setup is complete.
+
+	Setup done outside the desk wizard never clears the ``desktop:home_page`` default, and
+	booting the desk to the wizard on a set-up site loops /desk requests forever.
+	``add_home_page`` swaps it for "desktop" (``# @dokos`` in boot.py). Its tests lived only in
+	``tests/test_boot.py``, and the port of #41709 deleted them while it rewrote that file.
+	"""
+
+	def home_page(self, setup_complete):
+		from unittest.mock import patch
+
+		from frappe.boot import add_home_page
+
+		frappe.set_user("Administrator")
+		previous = frappe.db.get_default("desktop:home_page")
+		self.addCleanup(frappe.db.set_default, "desktop:home_page", previous)
+		frappe.db.set_default("desktop:home_page", "setup-wizard")
+
+		bootinfo = frappe._dict()
+		with patch.object(frappe, "is_setup_complete", return_value=setup_complete):
+			add_home_page(bootinfo, [])
+		return bootinfo["home_page"]
+
+	def test_set_up_site_boots_to_the_desktop(self):
+		self.assertEqual(
+			self.home_page(setup_complete=True),
+			"desktop",
+			"@dokos: add_home_page() must not boot a set-up site to the setup wizard.",
+		)
+
+	def test_site_not_set_up_still_boots_to_the_wizard(self):
+		self.assertEqual(self.home_page(setup_complete=False), "setup-wizard")

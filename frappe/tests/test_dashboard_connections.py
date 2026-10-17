@@ -227,6 +227,7 @@ class TestDashboardConnections(IntegrationTestCase):
 				"external_links_found": [
 					{
 						"doctype": "Test Doctype B With Child Table With Link To Doctype A",
+						"fieldname": "nonexistent_column",
 						"open_count": 0,
 						"count": 0,
 					}
@@ -262,7 +263,14 @@ class TestDashboardConnections(IntegrationTestCase):
 
 		self.assertEqual(
 			counts["count"]["external_links_found"],
-			[{"doctype": "ToDo", "open_count": 0, "count": 0}],
+			[
+				{
+					"doctype": "ToDo",
+					"fieldname": "test_doctype_a_with_test_child_table_with_link_to_doctype_b",
+					"open_count": 0,
+					"count": 0,
+				}
+			],
 		)
 
 	def test_get_doc_count_tolerates_missing_column(self):
@@ -304,7 +312,7 @@ class TestDashboardConnections(IntegrationTestCase):
 
 	def test_external_link_count_per_link_fieldname(self):
 		todo = frappe.get_doc(doctype="ToDo", description="test", allocated_to="test@example.com").insert()
-		frappe.get_doc(doctype="Test Doctype D", title="d-001", doclink=todo.name).insert()
+		linked = frappe.get_doc(doctype="Test Doctype D", title="d-001", doclink=todo.name).insert()
 
 		dashboard = frappe._dict(
 			non_standard_fieldnames={"Test Doctype D": "follow_up"},
@@ -332,8 +340,20 @@ class TestDashboardConnections(IntegrationTestCase):
 				self.assertEqual(
 					connections["external_links_found"],
 					[
-						{"doctype": "Test Doctype D", "fieldname": "doclink", "open_count": 0, "count": 1},
-						{"doctype": "Test Doctype D", "fieldname": "follow_up", "open_count": 0, "count": 0},
+						{
+							"doctype": "Test Doctype D",
+							"fieldname": "doclink",
+							"open_count": 0,
+							"count": 1,
+							"docname": linked.name,  # @dokos: direct link to a single match
+						},
+						{
+							"doctype": "Test Doctype D",
+							"fieldname": "follow_up",
+							"open_count": 0,
+							"count": 0,
+							"docname": "",
+						},
 					],
 				)
 

@@ -301,6 +301,7 @@ def _get_linked_document_counts(doctype: str, name: str, items=None):
 	}
 
 	for d in unique(items):
+		summary_fields = summary_fields_map.get(d)  # @dokos
 		internal_link_for_doctype = links.get("internal_links", {}).get(d) or links.get(
 			"internal_and_external_links", {}
 		).get(d)
@@ -313,12 +314,17 @@ def _get_linked_document_counts(doctype: str, name: str, items=None):
 				# from a Delivery Note (internal) vs one a Delivery Note was made
 				# from (external), so probe the other direction too
 				for fieldname in get_external_link_fieldnames(d, links):
-					out["external_links_found"].append(get_external_links(d, name, links, fieldname))
+					# @dokos: carry summary_fields
+					out["external_links_found"].append(
+						get_external_links(d, name, links, fieldname, summary_fields)
+					)
 			else:
 				out["external_links_found"].append({"doctype": d, "open_count": 0, "count": 0})
 		else:
 			for fieldname in get_external_link_fieldnames(d, links):
-				out["external_links_found"].append(get_external_links(d, name, links, fieldname))
+				out["external_links_found"].append(
+					get_external_links(d, name, links, fieldname, summary_fields)  # @dokos
+				)
 
 	out = {
 		"count": out,
@@ -376,9 +382,9 @@ def get_external_link_fieldnames(doctype, links):
 	) or [default_fieldname]
 
 
-def has_external_link_field(doctype, links):
+def has_external_link_field(doctype, links, fieldname=None):
 	"""Whether `doctype` (or one of its child tables) has the field that links it back."""
-	fieldname = get_external_link_fieldname(doctype, links)
+	fieldname = fieldname or get_external_link_fieldname(doctype, links)
 	if not fieldname:
 		return False
 	return frappe.get_meta(doctype).has_field(fieldname) or bool(
@@ -406,7 +412,7 @@ def get_child_doctypes_with_field(doctype, fieldname):
 	return child_doctypes
 
 
-def get_external_links(doctype, name, links, fieldname=None):
+def get_external_links(doctype, name, links, fieldname=None, summary_fields=None):  # @dokos
 	fieldname = fieldname or get_external_link_fieldname(doctype, links)
 
 	# @dokos: the dashboard-wide default fieldname (Meta.add_doctype_links) gets applied to every
@@ -414,8 +420,9 @@ def get_external_links(doctype, name, links, fieldname=None):
 	# hooks, items pushed from the client via dashboard.js `add_transactions()`, or a mistyped
 	# DocType Link row. Probing for a column the target doctype doesn't have raises
 	# "Unknown column ... in 'WHERE'" and 500s the entire Connections tab, not just this item.
-	if not has_external_link_field(doctype, links):
-		return {"doctype": doctype, "count": 0, "open_count": 0}
+	# @dokos: check the field this connection group links through, not the dashboard default
+	if not has_external_link_field(doctype, links, fieldname):
+		return {"doctype": doctype, "fieldname": fieldname, "count": 0, "open_count": 0}
 
 	# updating filters based on dynamic_links
 	base_filters = get_dynamic_link_filters(doctype, links, fieldname) or {}  # @dokos: avoid mutation
@@ -443,6 +450,7 @@ def get_external_links(doctype, name, links, fieldname=None):
 
 	result = {
 		"doctype": doctype,
+		"fieldname": fieldname,
 		"count": total_count,
 		"open_count": open_count,
 		"docname": first_doc_name,  # @dokos: Directly go to link if only link
@@ -451,7 +459,7 @@ def get_external_links(doctype, name, links, fieldname=None):
 	# @dokos: compute field sums when summary_fields is configured
 	add_summary_fields(result, doctype, base_filters, open_filters, summary_fields)
 
-	return {"doctype": doctype, "fieldname": fieldname, "count": total_count, "open_count": open_count}
+	return result
 
 
 def add_summary_fields(result, doctype, base_filters, open_filters, summary_fields):  # @dokos
@@ -494,21 +502,21 @@ def get_external_links_in_child_tables(
 ):
 	"""A filter on a fieldname that several child tables share resolves to whichever of them
 	is scanned first, so match the link in any of them and let the client route by name."""
-	try:
-		names = frappe.get_list(
-			doctype,
-			filters=filters,
-			or_filters=[[child_doctype, fieldname, "=", name] for child_doctype in child_doctypes],
-			limit=100,
-			distinct=True,
-			ignore_ifnull=True,
-			order_by=None,
-			pluck="name",
-		)
-	except Exception as e:
-		if frappe.db.is_statement_timeout(e):
-			return {"doctype": doctype, "fieldname": fieldname, "count": "?", "open_count": 0}
-		raise
+	names = get_list_unless_timed_out(
+		frappe.get_list,
+		doctype,
+		filters=filters,
+		or_filters=[[child_doctype, fieldname, "=", name] for child_doctype in child_doctypes],
+		limit=100,
+		distinct=True,
+		ignore_ifnull=True,
+		order_by=None,
+		pluck="name",
+	)
+	if names is None:
+		return {"doctype": doctype, "fieldname": fieldname, "count": "?", "open_count": 0}
+
+	base_filters = {"name": ("in", names)}  # @dokos: reused for the field sums below
 
 	open_filters = None
 	open_count = 0
@@ -518,6 +526,7 @@ def get_external_links_in_child_tables(
 
 	result = {
 		"doctype": doctype,
+		"fieldname": fieldname,
 		"count": len(names),
 		"open_count": open_count,
 		"names": names,
@@ -530,14 +539,6 @@ def get_external_links_in_child_tables(
 		add_summary_fields(result, doctype, base_filters, open_filters, summary_fields)
 
 	return result
-
-	return {
-		"doctype": doctype,
-		"fieldname": fieldname,
-		"count": len(names),
-		"open_count": open_count,
-		"names": names,
-	}
 
 
 def get_doc_count(

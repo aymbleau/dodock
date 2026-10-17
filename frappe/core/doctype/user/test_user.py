@@ -16,6 +16,7 @@ from frappe.core.doctype.user.user import (
 	bulk_add_roles,
 	bulk_remove_roles,
 	change_password,
+	generate_keys,
 	handle_password_test_fail,
 	reset_password,
 	revoke_keys,
@@ -35,7 +36,7 @@ from frappe.tests.test_api import FrappeAPITestCase
 from frappe.tests.test_query_builder import db_type_is, unimplemented_for
 from frappe.tests.utils import toggle_test_mode
 from frappe.tests.utils.test_capabilities import TestService, requires_test_service
-from frappe.utils import add_days, add_to_date, get_url, getdate, now_datetime, today
+from frappe.utils import add_days, add_to_date, get_url, getdate, now_datetime, sha256_hash, today
 from frappe.utils.data import orjson_dumps
 from frappe.www.login import sanitize_redirect
 

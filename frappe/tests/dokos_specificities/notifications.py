@@ -303,6 +303,26 @@ class TestDokosExternalLinkSummaryFields(FrappeTestCase):
 			"must not silently drop it.",
 		)
 
+	def test_per_fieldname_probe_keeps_summary_fields(self):
+		from frappe.desk.notifications import get_external_links
+
+		# Upstream PR #44480 counts a doctype once per link field. Its snapshot port replaced
+		# the summary_fields argument with the fieldname one, and the missing-field guard must
+		# check the field being counted, not the dashboard-wide default.
+		result = get_external_links(
+			"ToDo",
+			"dokos-nonexistent-ref",
+			frappe._dict(fieldname="dokos_nonexistent_column"),
+			{"field": "reference_name", "label": "Ref"},
+			"reference_name",
+		)
+		self.assertEqual(result.get("fieldname"), "reference_name")
+		self.assertIn(
+			"total_sum",
+			result,
+			"@dokos: a per-fieldname external-link count must still compute the summary_fields sums.",
+		)
+
 
 class TestDokosExternalLinkMissingFieldnameGuard(FrappeTestCase):
 	"""@dokos: a misconfigured link reports 0 instead of 500-ing the whole Connections tab.

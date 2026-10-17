@@ -620,6 +620,14 @@ DocType export (deferred file writes)
   files inside the request again. warn_on_module_change() must stay *outside* the deferred
   closure: msgprint() only reaches the client while the response is still being built.
 
+Translation extraction (gettext extractors)
+- DocType JSON extraction keeps the @dokos action labels (extract_messages_from_actions)   -> HERE (TestDokosGettextDocTypeExtraction)
+  and the @dokos default-value strings (minus NOT_TRANSLATED_DEFAULT_VALUES), and both
+  yield the same `(lineno, message, comment)` shape as the other docfield messages.
+  Origin: the line-number port (PR #44609, dokos/dodock!11916) dropped the actions
+  helper and left the default-value yield as a 2-tuple, which crashed the unpacking
+  for every DocType with a translatable default.
+
 Translations in background jobs
 - A deliberate language override owns frappe.local.lang for as long as it is in force:      -> HERE (TestDokosJobLanguageResolution)
   print_language(...) (the Email Queue worker renders attachments through it, so an invoice
@@ -5864,3 +5872,35 @@ class TestDokosNoDocumentTelemetry(FrappeTestCase):
 			"@dokos: the fork ships no telemetry — desk/form/save.py must not call capture_doc "
 			"(removed in c40199a13f8 / a38e7af111a).",
 		)
+
+
+class TestDokosGettextDocTypeExtraction(FrappeTestCase):
+	"""DocType extraction keeps action labels and default values, with line numbers."""
+
+	def test_actions_and_defaults_are_extracted(self):
+		from io import BytesIO
+
+		from frappe.gettext.extractors.doctype import extract
+
+		doctype_json = frappe.as_json(
+			{
+				"doctype": "DocType",
+				"name": "Test Ticket",
+				"fields": [
+					{"fieldname": "status", "fieldtype": "Data", "label": "Status", "default": "Draft"},
+					{"fieldname": "count", "fieldtype": "Int", "label": "Count", "default": "0"},
+				],
+				"actions": [{"label": "Escalate", "action_type": "Server Action"}],
+			}
+		)
+		lines = doctype_json.splitlines()
+		messages = {
+			message: lineno
+			for lineno, _funcname, message, _comments in extract(BytesIO(doctype_json.encode()))
+		}
+
+		self.assertIn("Draft", messages)
+		self.assertNotIn("0", messages)
+		self.assertIn("Escalate", messages)
+		self.assertIn('"label": "Escalate"', lines[messages["Escalate"] - 1])
+		self.assertIn('"default": "Draft"', lines[messages["Draft"] - 1])

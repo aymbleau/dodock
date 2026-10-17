@@ -1,6 +1,9 @@
+/** Providers the panel signs a mailbox in with through Frappe Cloud. */
+export type OneClickProvider = "microsoft" | "google";
+
 export type AuthKind = "password" | "frappe-mail" | "oauth" | "oauth-custom";
 
-/** An account's state, shown on its card in the list. */
+/** An account's state, shown in the list's status badge. */
 export type AccountStatus = "active" | "needs-reconnect";
 
 export interface EmailAccountDoc {
@@ -29,9 +32,6 @@ export interface EmailAccountDoc {
   use_ssl_for_outgoing?: 0 | 1;
   frappe_mail_site?: string;
   api_key?: string;
-  /** The saved secret masked as asterisks, one per character. */
-  password?: string;
-  api_secret?: string;
 }
 
 export interface EmailAccount extends EmailAccountDoc {
@@ -45,6 +45,8 @@ export interface EmailService {
   label: string;
   logo?: string;
   kind: "password" | "frappe-mail" | "custom";
+  /** Signs in through Frappe Cloud when the site offers this provider. */
+  oneClick?: OneClickProvider;
   /** Sends only, so incoming mail can't be turned on. */
   outgoingOnly?: boolean;
   help?: string;
@@ -77,39 +79,13 @@ export interface FieldError {
   message: string;
 }
 
-/** A service `get_one_click_services` says this site signs in in one click now. */
-export interface OneClickService {
-  label: string;
-  /** Google's, for a Google Workspace admin to allow the app; null for the others. */
-  client_id: string | null;
-}
-
-/** A one-click sign-in this page landed back from, read from its URL. */
-export interface SignInReturn {
-  /** `email_oauth`: `connected`, `reconnected`, or the code of why it failed. */
-  result: string;
-  /** `email_oauth_mailbox`, when it is an email address. */
-  mailbox: string | null;
-  /** `email_oauth_provider`, the provider that picks the wording of a failure. */
-  provider: string | null;
-  /** The new mailbox's account, once the list holds it after a `connected` sign-in. */
-  account?: EmailAccount;
-  /** Why making that account the default failed. */
-  error?: unknown;
-  /** Whether this tab left to add a new mailbox, rather than to reconnect one. */
-  started?: boolean;
-}
-
 export interface EmailAccountsController {
   accounts: EmailAccount[];
-  /**
-   * The sign-in this page landed back from, or null. Reading it takes the result out of the URL;
-   * a new mailbox becomes the default incoming and outgoing account where none is.
-   */
-  signIn: SignInReturn | null;
   loading: boolean;
   /** Why the last `load()` failed, until one succeeds. */
   error: unknown;
+  /** Providers this site offers one-click sign-in for, as the last `load()` read them. */
+  oneClickProviders: OneClickProvider[];
   load(): Promise<void>;
   create(service: EmailService, form: AccountForm): Promise<void>;
   /** Saves `changes` on `account`, then renames it when `newName` differs. */
@@ -120,16 +96,7 @@ export interface EmailAccountsController {
   ): Promise<void>;
   /** Makes `name` the default incoming/outgoing account, or clears it with `null`. */
   setDefault(kind: "incoming" | "outgoing", name: string | null): Promise<void>;
-  /**
-   * Leaves the page for a new `service` mailbox's one-click sign-in; false, staying on the page,
-   * when Frappe Cloud can't sign it in right now, so the form is the way to add it. With `email`,
-   * the provider is asked to sign in with that address, and another one is not added.
-   */
-  connect(service: string, email?: string): Promise<boolean>;
-  /**
-   * Signs `account` in again and leaves the page: one-click sign-in for a Frappe Cloud one, its
-   * own Connected App's flow, as `connected_user`, for any other OAuth account.
-   */
-  reconnect(account: EmailAccount): Promise<void>;
+  /** Starts sign-in and leaves the page; with `emailAccount`, reconnects it. */
+  connect(provider: OneClickProvider, emailAccount?: string): Promise<void>;
   pull(name: string): Promise<void>;
 }

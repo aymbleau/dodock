@@ -1,21 +1,12 @@
-import { reactive, watch } from "vue";
-import { call, createListResource, createResource } from "frappe-ui";
-import {
-  authKind,
-  mailboxAddress,
-  markSignInStarted,
-  missingDefaults,
-  newAccount,
-  takeSignInStarted,
-} from "./services";
+import { reactive } from "vue";
+import { call, frappeRequest } from "frappe-ui";
+import { authKind, newAccount } from "./services";
 import type {
   EmailAccount,
   EmailAccountDoc,
   EmailAccountsController,
-  SignInReturn,
+  OneClickProvider,
 } from "./types";
-
-const SIGN_IN_PARAMS = ["email_oauth", "email_oauth_mailbox", "email_oauth_provider"];
 
 const FIELDS = [
   "name",
@@ -42,78 +33,31 @@ const FIELDS = [
   "use_ssl_for_outgoing",
   "frappe_mail_site",
   "api_key",
-  "password",
-  "api_secret",
 ];
 
 /**
- * The services this site signs in in one click now, as `OneClickService`s; empty off Frappe Cloud V2.
- * Every caller shares one resource, refetched on each call.
- */
-export function useOneClick() {
-  return createResource({
-    url: "frappe.integrations.frappe_providers.email_oauth.get_one_click_services",
-    cache: "one_click_email_services",
-    auto: true,
-    initialData: {},
-  });
-}
-
-/**
- * Data behind `EmailAccounts`: reads and writes Email Account through a list resource.
- * `doctype` is what incoming mail is appended to.
+ * Data behind `EmailAccounts`: reads and writes Email Account through Frappe's own
+ * methods. `doctype` is what incoming mail is appended to.
  */
 export function useEmailAccounts(doctype: string): EmailAccountsController {
-  // the panel shows failures itself, so none reach the host's fallback error handler
-  const list = createListResource({
-    doctype: "Email Account",
-    fields: FIELDS,
-    orderBy: "creation desc",
-    onError() {},
-    insert: { onError() {} },
-    setValue: { onError() {} },
-  });
-  // `pageLength: 0` falls back to 20 when passed in; set here, it lists every account
-  list.update({ pageLength: 0 });
   let seq = 0;
-
-  function here() {
-    const url = new URL(window.location.href);
-    SIGN_IN_PARAMS.forEach((param) => url.searchParams.delete(param));
-    return url.pathname + url.search;
-  }
-
-  function takeSignIn(): SignInReturn | null {
-    const url = new URL(window.location.href);
-    const result = url.searchParams.get("email_oauth");
-    if (!result) return null;
-    const signIn = {
-      result,
-      mailbox: mailboxAddress(url.searchParams.get("email_oauth_mailbox")),
-      provider: url.searchParams.get("email_oauth_provider"),
-    };
-    SIGN_IN_PARAMS.forEach((param) => url.searchParams.delete(param));
-    window.history.replaceState(window.history.state, "", url);
-    return signIn;
-  }
-
-  function initiate(args: Record<string, string>): Promise<string | null> {
-    return call(
-      "frappe.integrations.frappe_providers.email_oauth.initiate_mailbox_connect",
-      {
-        ...args,
-        redirect_to: here(),
-        target_doctype: doctype,
-      },
-    );
-  }
 
   async function load() {
     const mine = ++seq;
     controller.loading = true;
     try {
-      await list.reload();
-      const docs: EmailAccountDoc[] = list.data ?? [];
+      const [docs, providers] = await Promise.all([
+        call<EmailAccountDoc[]>("frappe.client.get_list", {
+          doctype: "Email Account",
+          fields: FIELDS,
+          order_by: "creation desc",
+          limit_page_length: 0,
+        }),
+        frappeRequest<OneClickProvider[]>({
+          url: "frappe.integrations.frappe_providers.email_oauth.get_one_click_providers",
+          method: "GET",
+        }),
+      ]);
       const accounts = await Promise.all(
         docs.map(async (doc): Promise<EmailAccount> => {
           const hasToken =
@@ -136,9 +80,8 @@ export function useEmailAccounts(doctype: string): EmailAccountsController {
         }),
       );
       if (mine !== seq) return;
-      // newest first, with accounts that neither receive nor send at the end
-      const off = (a: EmailAccount) => Number(!a.enable_incoming && !a.enable_outgoing);
-      controller.accounts = accounts.sort((a, b) => off(a) - off(b));
+      controller.oneClickProviders = providers;
+      controller.accounts = accounts;
       controller.error = null;
     } catch (e) {
       if (mine === seq) controller.error = e;
@@ -149,21 +92,14 @@ export function useEmailAccounts(doctype: string): EmailAccountsController {
 
   const controller: EmailAccountsController = reactive({
     accounts: [] as EmailAccount[],
-    signIn: takeSignIn(),
     loading: true,
     error: null,
+    oneClickProviders: [] as OneClickProvider[],
     load,
 
     async create(service, form) {
-      const doc = newAccount(service, form, doctype);
-      await list.insert.submit({
-        ...doc,
-        ...Object.fromEntries(
-          missingDefaults(controller.accounts, doc).map((kind) => [
-            `default_${kind}`,
-            1,
-          ]),
-        ),
+      await call("frappe.client.insert", {
+        doc: newAccount(service, form, doctype),
       });
       await load();
     },
@@ -171,7 +107,11 @@ export function useEmailAccounts(doctype: string): EmailAccountsController {
     async update(account, changes, newName) {
       try {
         if (Object.keys(changes).length) {
-          await list.setValue.submit({ name: account.name, ...changes });
+          await call("frappe.client.set_value", {
+            doctype: "Email Account",
+            name: account.name,
+            fieldname: changes,
+          });
         }
         if (newName && newName !== account.name) {
           await call("frappe.client.rename_doc", {
@@ -189,38 +129,29 @@ export function useEmailAccounts(doctype: string): EmailAccountsController {
       const field = `default_${kind}` as const;
       const current = controller.accounts.find((a) => a[field])?.name ?? null;
       // making one account default un-defaults the others when it saves
-      await list.setValue.submit({
+      await call("frappe.client.set_value", {
+        doctype: "Email Account",
         name: name ?? current,
-        [field]: name ? 1 : 0,
+        fieldname: field,
+        value: name ? 1 : 0,
       });
       await load();
     },
 
-    async connect(service, email) {
-      const url = await initiate({ service, ...(email && { email }) });
-      if (!url) return false;
-      markSignInStarted();
-      window.location.assign(url);
-      return true;
-    },
-
-    async reconnect(account) {
-      if (account.authKind === "oauth") {
-        const url = await initiate({ email_account: account.name });
-        window.location.assign(url!);
-        return;
-      }
-      // run_doc_method also returns the doc, so `call` hands back the whole response
-      const { message } = await call<{ message: string }>(
-        "frappe.handler.run_doc_method",
+    async connect(provider, emailAccount) {
+      const here = new URL(window.location.href);
+      here.searchParams.delete("email_oauth");
+      here.searchParams.delete("email_oauth_mailbox");
+      const url: string = await call(
+        "frappe.integrations.frappe_providers.email_oauth.initiate_mailbox_connect",
         {
-          dt: "Connected App",
-          dn: account.connected_app,
-          method: "initiate_web_application_flow",
-          args: { success_uri: here(), user: account.connected_user },
+          provider,
+          redirect_to: here.pathname + here.search,
+          target_doctype: doctype,
+          email_account: emailAccount,
         },
       );
-      window.location.assign(message);
+      window.location.assign(url);
     },
 
     async pull(name) {
@@ -232,31 +163,6 @@ export function useEmailAccounts(doctype: string): EmailAccountsController {
       );
     },
   });
-
-  const started = Boolean(controller.signIn) && takeSignInStarted();
-  if (controller.signIn) controller.signIn.started = started;
-  if (controller.signIn?.result === "connected") {
-    const signIn = controller.signIn;
-    const stop = watch(
-      () => controller.accounts,
-      async (accounts) => {
-        const account = accounts.find(
-          (a) => a.email_id.toLowerCase() === signIn.mailbox?.toLowerCase(),
-        );
-        if (!account) return;
-        stop();
-        signIn.account = account;
-        if (!started) return;
-        try {
-          for (const kind of missingDefaults(accounts, account)) {
-            await controller.setDefault(kind, account.name);
-          }
-        } catch (e) {
-          signIn.error = e;
-        }
-      },
-    );
-  }
 
   return controller;
 }

@@ -1,4 +1,11 @@
 import { translate as __ } from "../../utils/translate";
+import LogoFrappeMail from "./logos/frappe-mail.svg";
+import LogoGmail from "./logos/gmail.png";
+import LogoOutlook from "./logos/outlook.png";
+import LogoSendgrid from "./logos/sendgrid.png";
+import LogoSparkpost from "./logos/sparkpost.webp";
+import LogoYahoo from "./logos/yahoo.png";
+import LogoYandex from "./logos/yandex.png";
 import type {
   AccountForm,
   AuthKind,
@@ -6,11 +13,9 @@ import type {
   EmailAccountDoc,
   EmailService,
   FieldError,
-  OneClickService,
+  OneClickProvider,
 } from "./types";
 
-// served by frappe, so Desk's Add Email Account dialog uses the same files
-const LOGOS = "/assets/frappe/images/email-providers/";
 const FRAPPE_CLOUD_RELAY = "frappe-cloud-relay:";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -20,14 +25,19 @@ export const services: EmailService[] = [
   {
     service: "GMail",
     label: "Gmail",
-    logo: LOGOS + "gmail.png",
+    logo: LogoGmail,
     kind: "password",
+    get help() {
+      return __("Needs two-factor authentication and an app password.");
+    },
+    helpLink: "https://support.google.com/accounts/answer/185833",
   },
   {
     service: "Outlook.com",
     label: "Outlook",
-    logo: LOGOS + "outlook.png",
+    logo: LogoOutlook,
     kind: "password",
+    oneClick: "microsoft",
     get help() {
       return __("Needs two-factor authentication and an app password.");
     },
@@ -37,7 +47,7 @@ export const services: EmailService[] = [
   {
     service: "Frappe Mail",
     label: "Frappe Mail",
-    logo: LOGOS + "frappe-mail.svg",
+    logo: LogoFrappeMail,
     kind: "frappe-mail",
     get help() {
       return __("Needs the API key and secret of your Frappe Mail account.");
@@ -47,7 +57,7 @@ export const services: EmailService[] = [
   {
     service: "Yahoo Mail",
     label: "Yahoo",
-    logo: LOGOS + "yahoo.png",
+    logo: LogoYahoo,
     kind: "password",
     get help() {
       return __("Needs two-factor authentication and an app password.");
@@ -57,7 +67,7 @@ export const services: EmailService[] = [
   {
     service: "Yandex.Mail",
     label: "Yandex",
-    logo: LOGOS + "yandex.png",
+    logo: LogoYandex,
     kind: "password",
     get help() {
       return __("Needs two-factor authentication and an app password.");
@@ -67,14 +77,14 @@ export const services: EmailService[] = [
   {
     service: "Sendgrid",
     label: "SendGrid",
-    logo: LOGOS + "sendgrid.png",
+    logo: LogoSendgrid,
     kind: "password",
     outgoingOnly: true,
   },
   {
     service: "SparkPost",
     label: "SparkPost",
-    logo: LOGOS + "sparkpost.webp",
+    logo: LogoSparkpost,
     kind: "password",
     outgoingOnly: true,
   },
@@ -94,6 +104,15 @@ export function serviceOf(
     services.find((s) => s.service === (account.service || "")) ??
     services.at(-1)!
   );
+}
+
+/** The address under an account's name, or its service when the name is the address. */
+export function subtitle(
+  account: Pick<EmailAccountDoc, "email_id" | "email_account_name" | "service">,
+): string {
+  return account.email_id === account.email_account_name
+    ? serviceOf(account).label
+    : account.email_id;
 }
 
 // Desk keeps the same table in email_account.js (frappe.email_defaults)
@@ -139,10 +158,10 @@ export function emptyForm(account?: Partial<EmailAccountDoc>): AccountForm {
   return {
     email_account_name: account?.email_account_name ?? "",
     email_id: account?.email_id ?? "",
-    password: account?.password ?? "",
+    password: "",
     frappe_mail_site: account?.frappe_mail_site ?? "",
     api_key: account?.api_key ?? "",
-    api_secret: account?.api_secret ?? "",
+    api_secret: "",
     domain: account?.domain ?? "",
     email_server: account?.email_server ?? "",
     incoming_port: account ? String(account.incoming_port || "") : "993",
@@ -221,37 +240,6 @@ export function newAccount(
   };
 }
 
-const SIGN_IN_STARTED = "email_oauth_sign_in_started";
-
-/** Marks this tab as having left for a new mailbox's sign-in, so its landing can be trusted. */
-export function markSignInStarted() {
-  try {
-    sessionStorage.setItem(SIGN_IN_STARTED, "1");
-  } catch {}
-}
-
-/** Whether this tab left for a new mailbox's sign-in; clears the mark. */
-export function takeSignInStarted() {
-  try {
-    const started = sessionStorage.getItem(SIGN_IN_STARTED) === "1";
-    sessionStorage.removeItem(SIGN_IN_STARTED);
-    return started;
-  } catch {
-    return false;
-  }
-}
-
-/** The directions `account` sends or receives that no account in `accounts` is the default for. */
-export function missingDefaults(
-  accounts: Pick<EmailAccount, "default_incoming" | "default_outgoing">[],
-  account: Record<"enable_incoming" | "enable_outgoing", number>,
-) {
-  return (["incoming", "outgoing"] as const).filter(
-    (kind) =>
-      account[`enable_${kind}`] && !accounts.some((a) => a[`default_${kind}`]),
-  );
-}
-
 /** The first problem with `form`, and the field it is on. A blank secret is fine when editing. */
 export function validate(
   service: EmailService,
@@ -301,13 +289,7 @@ export function validate(
       };
   }
   if (!form.password && !editing)
-    return {
-      field: "password",
-      message:
-        service.kind === "custom"
-          ? __("Password is required")
-          : __("App password is required"),
-    };
+    return { field: "password", message: __("Password is required") };
 }
 
 export function authKind(account: EmailAccountDoc): AuthKind {
@@ -318,51 +300,32 @@ export function authKind(account: EmailAccountDoc): AuthKind {
     : "oauth-custom";
 }
 
-/**
- * Text for a sign-in result, in the words of the provider that signed in when it has its own;
- * both come from the URL, so neither is ever shown as is.
- */
-export function oauthMessage(result: string, provider?: string | null): string {
-  const providerMessages: Record<string, Record<string, string>> = {
-    microsoft: {
-      admin_approval: __("Your Microsoft 365 admin must approve Frappe first."),
-      smtp_disabled: __(
-        "SMTP AUTH is turned off for this mailbox. Ask your Microsoft 365 admin to turn on Authenticated SMTP for it.",
-      ),
-      smtp_disabled_personal: __(
-        "Microsoft doesn't let this Outlook.com mailbox send email from other apps. Please use a Microsoft 365 work mailbox.",
-      ),
-      imap_disabled: __(
-        "IMAP is turned off for this mailbox. Turn it on in Outlook settings or ask your admin.",
-      ),
-    },
-    google: {
-      admin_approval: __("Your Google Workspace admin hasn't allowed Frappe yet."),
-      imap_disabled: __(
-        "IMAP is turned off for this mailbox. Turn it on in Gmail settings under Forwarding and POP/IMAP, or ask your Google Workspace admin.",
-      ),
-    },
-    yandex: {
-      imap_disabled: __(
-        'IMAP is turned off for this mailbox. In Yandex Mail settings, under Email clients, turn on IMAP and "App passwords and OAuth tokens".',
-      ),
-    },
-  };
+export function statusBadge(
+  account: Pick<EmailAccount, "status" | "enable_incoming" | "enable_outgoing">,
+): { label: string; theme: "amber" | "gray" | "blue" } {
+  if (account.status === "needs-reconnect")
+    return { label: __("Needs reconnect"), theme: "amber" };
+  if (!account.enable_incoming && !account.enable_outgoing)
+    return { label: __("Disabled"), theme: "gray" };
+  if (!account.enable_outgoing) return { label: __("Incoming only"), theme: "blue" };
+  if (!account.enable_incoming) return { label: __("Outgoing only"), theme: "blue" };
+  return { label: __("Incoming & outgoing"), theme: "blue" };
+}
+
+/** Text for a sign-in result; the code comes from the URL, so it is never shown as is. */
+export function oauthMessage(result: string): string {
   const messages: Record<string, string> = {
     cancelled: __("Sign-in was cancelled."),
-    admin_approval: __("Your admin must approve Frappe first."),
+    admin_approval: __("Your Microsoft 365 admin must approve Frappe first."),
     expired: __("Sign-in took too long. Please try again."),
     smtp_disabled: __(
-      "SMTP is turned off for this mailbox. Ask your admin to turn it on.",
+      "SMTP AUTH is turned off for this mailbox. Ask your Microsoft 365 admin to turn on Authenticated SMTP for it.",
     ),
     smtp_disabled_personal: __(
-      "This mailbox can't send email from other apps. Please use a work mailbox.",
+      "Microsoft doesn't let this Outlook.com mailbox send email from other apps. Please use a Microsoft 365 work mailbox.",
     ),
     imap_disabled: __(
-      "IMAP is turned off for this mailbox. Turn it on in your mail settings or ask your admin.",
-    ),
-    missing_permission: __(
-      "Frappe wasn't allowed to read and send your email. Sign in again and allow access to your mail.",
+      "IMAP is turned off for this mailbox. Turn it on in Outlook settings or ask your admin.",
     ),
     already_connected: __("This mailbox is already connected."),
     wrong_mailbox: __(
@@ -372,27 +335,7 @@ export function oauthMessage(result: string, provider?: string | null): string {
       "Only members of this site's Frappe Cloud team can connect a mailbox. Log in to Frappe Cloud in this browser, then try again.",
     ),
   };
-  return (
-    providerMessages[provider ?? ""]?.[result] ??
-    messages[result] ??
-    __("Couldn't connect. Please try again.")
-  );
-}
-
-/** The provider's help page for fixing a sign-in result, when it has one. */
-export function oauthHelpLink(
-  result: string,
-  provider?: string | null,
-): string | undefined {
-  const links: Record<string, Record<string, string>> = {
-    microsoft: {
-      smtp_disabled:
-        "https://learn.microsoft.com/en-us/exchange/clients-and-mobile-in-exchange-online/authenticated-client-smtp-submission#enable-smtp-auth-for-specific-mailboxes",
-    },
-    google: { imap_disabled: "https://mail.google.com/mail/u/0/#settings/fwdandpop" },
-    yandex: { imap_disabled: "https://mail.yandex.com/#setup/client" },
-  };
-  return links[provider ?? ""]?.[result];
+  return messages[result] ?? __("Couldn't connect. Please try again.");
 }
 
 /** `address` if it looks like an email address, else null; it comes from the URL. */
@@ -411,14 +354,22 @@ export function errorText(e: unknown): string {
   return message ?? "";
 }
 
-/** `oneClick`: the services the site signs in in one click now, from `get_one_click_services`. */
+export function oneClick(
+  service: EmailService,
+  offered: OneClickProvider[],
+): OneClickProvider | undefined {
+  return service.oneClick && offered.includes(service.oneClick)
+    ? service.oneClick
+    : undefined;
+}
+
 export function reconnectable(
   account: Pick<EmailAccount, "authKind" | "service">,
-  oneClick: Record<string, OneClickService>,
+  offered: OneClickProvider[],
 ): boolean {
   return (
-    account.authKind === "oauth-custom" ||
-    (account.authKind === "oauth" && Boolean(oneClick[account.service]))
+    (account.authKind === "oauth" || account.authKind === "oauth-custom") &&
+    Boolean(oneClick(serviceOf(account), offered))
   );
 }
 

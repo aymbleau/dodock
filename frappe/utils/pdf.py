@@ -91,34 +91,27 @@ def get_pdf(
 	options: dict | None = None,
 	output: "PdfWriter" | None = None,
 	print_format: str | None = None,
-	cover: "CoverPages.Spec" = None,  # @dokos
+	pdf_generator: str = "chrome",
 ):
-	"""Render `html` to PDF with Chromium.
-
-	:param cover: @dokos — Cover Pages to prepend (`front`) and append (`back`) to the document.
-	"""
-	from pypdf import PdfReader
-
-	from frappe.utils.chromium import ChromiumManager
-	from frappe.utils.pdf_generator.browser import Browser
+	"""Render `html` to PDF with Chromium or PlutoPrint."""
 	from frappe.utils.pdf_generator.pdf_merge import PDFTransformer
 
 	options = dict(options or {})
 	password = options.pop("password", None)
-	# @dokos: Cover pages. The wkhtmltopdf get_pdf wrapped its pages in `cover_pages.apply_to`;
-	# the Chromium rewrite (#44253) is upstream-shaped and has no notion of them.
-	cover_pages = CoverPages(cover)
-	generator, token = ChromiumManager.acquire()
-	try:
-		browser = Browser(generator, print_format, html, options)
-		transformer = PDFTransformer(browser)
-		if output:
-			with cover_pages.apply_to(output):
-				transformer.transform_pdf(output=output)
-			return output
-		pdf = transformer.transform_pdf()
-	finally:
-		generator.release(token)
+	if pdf_generator == "PlutoPrint":
+		from frappe.utils.pdf_generator.pluto import PlutoBrowser
+
+		pdf = PDFTransformer(PlutoBrowser(print_format, html, options)).transform_pdf(output=output)
+	else:
+		from frappe.utils.chromium import ChromiumManager
+		from frappe.utils.pdf_generator.browser import Browser
+
+		generator, token = ChromiumManager.acquire()
+		try:
+			browser = Browser(generator, print_format, html, options)
+			pdf = PDFTransformer(browser).transform_pdf(output=output)
+		finally:
+			generator.release(token)
 
 	pdf = cover_pages.wrap(pdf)  # @dokos
 	if len(pdf) > LARGE_PDF_SIZE and any(
@@ -145,6 +138,12 @@ def get_chrome_pdf(print_format, html, options, output, pdf_generator=None, cove
 		return
 	# @dokos: `cover` carries the Print Format's Cover Pages from get_print.
 	return get_pdf(html, options, output, print_format=print_format, cover=cover)
+
+
+def get_plutoprint_pdf(print_format, html, options, output, pdf_generator=None):
+	if pdf_generator != "PlutoPrint":
+		return
+	return get_pdf(html, options, output, print_format=print_format, pdf_generator="PlutoPrint")
 
 
 def get_print_format_styles(soup: "BeautifulSoup") -> list["cssutils.css.Property"]:

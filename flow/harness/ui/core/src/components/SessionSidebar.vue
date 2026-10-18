@@ -315,6 +315,17 @@ function closeSearch() {
 	searchOpen.value = false;
 }
 
+const searchOpen = ref(false);
+const searchInput = ref(null);
+function openSearch() {
+	searchOpen.value = true;
+	nextTick(() => searchInput.value?.focus());
+}
+function closeSearch() {
+	query.value = "";
+	searchOpen.value = false;
+}
+
 // the row under the last session: scrolling it into view asks for the next page, and a
 // click asks again after a page that failed
 const sentinel = ref(null);
@@ -624,31 +635,17 @@ function pick(session) {
 	if (sidebarIsDrawer()) emit("close");
 }
 
-// touch has no hover to reveal a row's menu button: a long press opens its menu instead
-let pressTimer = null;
-let pressed = false; // the click that ends a long press must not open the chat
-function pressStart(session, event) {
-	clearTimeout(pressTimer);
-	pressed = false;
-	if (event.pointerType !== "touch") return;
-	pressTimer = setTimeout(() => {
-		pressed = true;
-		menuFor.value = session.session_id;
-	}, 500);
-}
-function pressEnd() {
-	clearTimeout(pressTimer);
+// with no folder, the new chat starts in the open chat's
+function startNewChat(cwd = null) {
+	flow.startNewChat({ cwd });
+	if (sidebarIsDrawer()) emit("close");
 }
 onBeforeUnmount(pressEnd);
 
-// a drawer closes once a chat is picked
-function pick(session) {
-	if (pressed) {
-		pressed = false;
-		return;
-	}
-	flow.openSession(session.session_id);
-	if (sidebarIsDrawer()) emit("close");
+// a chat in a folder picked in the daemon's folder dialog
+async function newWorkspace() {
+	const cwd = await flow.pickFolder();
+	if (cwd) startNewChat(cwd);
 }
 
 // with no folder, the new chat starts in the open chat's

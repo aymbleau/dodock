@@ -1514,6 +1514,18 @@ export function createFlowStore(client, options = {}) {
 		savePrefs();
 	}
 
+	function setFolderOpen(cwd, open) {
+		const others = state.prefs.openFolders.filter((path) => path !== cwd);
+		state.prefs.openFolders = open ? [...others, cwd] : others;
+		savePrefs();
+	}
+
+	// any of sidebarGroup, sidebarOrder, chatOrder and folderOrder
+	function setSidebarView(view) {
+		Object.assign(state.prefs, view);
+		savePrefs();
+	}
+
 	function setCustomInstructions(text) {
 		state.prefs.customInstructions = text;
 		savePrefs();

@@ -13,7 +13,7 @@ from frappe.desk.doctype.notification_log.notification_log import (
 from frappe.desk.doctype.notification_settings.notification_settings import (
 	get_subscribed_documents,
 )
-from frappe.utils import get_fullname
+from frappe.utils import get_fullname, unique
 
 COUNT_SAVEPOINT = "linked_document_count"
 
@@ -300,7 +300,7 @@ def _get_linked_document_counts(doctype: str, name: str, items=None):
 		"internal_links_found": [],
 	}
 
-	for d in items:
+	for d in unique(items):
 		summary_fields = summary_fields_map.get(d)  # @dokos
 		internal_link_for_doctype = links.get("internal_links", {}).get(d) or links.get(
 			"internal_and_external_links", {}
@@ -313,14 +313,18 @@ def _get_linked_document_counts(doctype: str, name: str, items=None):
 				# pairs can be linked from either side, e.g. a Sales Invoice made
 				# from a Delivery Note (internal) vs one a Delivery Note was made
 				# from (external), so probe the other direction too
-				out["external_links_found"].append(
-					get_external_links(d, name, links, summary_fields)  # @dokos: carry summary_fields
-				)
+				for fieldname in get_external_link_fieldnames(d, links):
+					# @dokos: carry summary_fields
+					out["external_links_found"].append(
+						get_external_links(d, name, links, fieldname, summary_fields)
+					)
 			else:
 				out["external_links_found"].append({"doctype": d, "open_count": 0, "count": 0})
 		else:
-			external_links_data_for_d = get_external_links(d, name, links, summary_fields)  # @dokos
-			out["external_links_found"].append(external_links_data_for_d)
+			for fieldname in get_external_link_fieldnames(d, links):
+				out["external_links_found"].append(
+					get_external_links(d, name, links, fieldname, summary_fields)  # @dokos
+				)
 
 	out = {
 		"count": out,
@@ -367,9 +371,20 @@ def get_external_link_fieldname(doctype, links):
 	return links.get("non_standard_fieldnames", {}).get(doctype, links.get("fieldname"))
 
 
-def has_external_link_field(doctype, links):
+def get_external_link_fieldnames(doctype, links):
+	default_fieldname = get_external_link_fieldname(doctype, links)
+	return unique(
+		[
+			group.get("fieldnames", {}).get(doctype) or group.get("fieldname") or default_fieldname
+			for group in links.transactions
+			if doctype in group["items"]
+		]
+	) or [default_fieldname]
+
+
+def has_external_link_field(doctype, links, fieldname=None):
 	"""Whether `doctype` (or one of its child tables) has the field that links it back."""
-	fieldname = get_external_link_fieldname(doctype, links)
+	fieldname = fieldname or get_external_link_fieldname(doctype, links)
 	if not fieldname:
 		return False
 	return frappe.get_meta(doctype).has_field(fieldname) or bool(
@@ -397,16 +412,17 @@ def get_child_doctypes_with_field(doctype, fieldname):
 	return child_doctypes
 
 
-def get_external_links(doctype, name, links, summary_fields=None):  # @dokos
-	fieldname = get_external_link_fieldname(doctype, links)
+def get_external_links(doctype, name, links, fieldname=None, summary_fields=None):  # @dokos
+	fieldname = fieldname or get_external_link_fieldname(doctype, links)
 
 	# @dokos: the dashboard-wide default fieldname (Meta.add_doctype_links) gets applied to every
 	# item that never declared one of its own -- items appended by `override_doctype_dashboards`
 	# hooks, items pushed from the client via dashboard.js `add_transactions()`, or a mistyped
 	# DocType Link row. Probing for a column the target doctype doesn't have raises
 	# "Unknown column ... in 'WHERE'" and 500s the entire Connections tab, not just this item.
-	if not has_external_link_field(doctype, links):
-		return {"doctype": doctype, "count": 0, "open_count": 0}
+	# @dokos: check the field this connection group links through, not the dashboard default
+	if not has_external_link_field(doctype, links, fieldname):
+		return {"doctype": doctype, "fieldname": fieldname, "count": 0, "open_count": 0}
 
 	# updating filters based on dynamic_links
 	base_filters = get_dynamic_link_filters(doctype, links, fieldname) or {}  # @dokos: avoid mutation
@@ -434,6 +450,7 @@ def get_external_links(doctype, name, links, summary_fields=None):  # @dokos
 
 	result = {
 		"doctype": doctype,
+		"fieldname": fieldname,
 		"count": total_count,
 		"open_count": open_count,
 		"docname": first_doc_name,  # @dokos: Directly go to link if only link
@@ -497,7 +514,7 @@ def get_external_links_in_child_tables(
 		pluck="name",
 	)
 	if names is None:
-		return {"doctype": doctype, "count": "?", "open_count": 0}
+		return {"doctype": doctype, "fieldname": fieldname, "count": "?", "open_count": 0}
 
 	base_filters = {"name": ("in", names)}  # @dokos: reused for the field sums below
 
@@ -509,6 +526,7 @@ def get_external_links_in_child_tables(
 
 	result = {
 		"doctype": doctype,
+		"fieldname": fieldname,
 		"count": len(names),
 		"open_count": open_count,
 		"names": names,

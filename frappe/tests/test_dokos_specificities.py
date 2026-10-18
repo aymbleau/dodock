@@ -420,6 +420,13 @@ Form dashboard external-link counts (misconfigured link must not 500 the tab)
   out of the whitelisted get_open_count, 500ing the entire Connections tab instead of that one
   badge. Upstream guards only the internal-links fallback call site, leaving the plain
   external branch and direct callers unprotected; the fork guards inside get_external_links().
+- Connection cards keep their summary sums (`total_sum` / `open_sum`, from the           -> HERE (TestDokosConnectionSummaryFields)
+  transactions `summary_fields` config) and the single-match `docname` shortcut, also
+  when a doctype is linked through several fields and gets one count per field.
+  Origin: the PR #44615 backport (dokos/dodock!11917) resolved its conflict by taking
+  upstream's get_external_links(), which returns a bare dict and drops both.
+  -> also inline // @dokos in frappe/public/js/frappe/form/dashboard.js
+     (set_badge_count_for_external_link keeps docname + extra and targets .connection-card)
 
 Calendar (PlanningView drag-to-reschedule / drag-to-reassign)
 - frappe.desk.calendar.update_event() persists a dragged/resized event (w.save) and        -> HERE (TestDokosCalendarUpdateEvent)
@@ -5904,3 +5911,41 @@ class TestDokosGettextDocTypeExtraction(FrappeTestCase):
 		self.assertIn("Escalate", messages)
 		self.assertIn('"label": "Escalate"', lines[messages["Escalate"] - 1])
 		self.assertIn('"default": "Draft"', lines[messages["Draft"] - 1])
+
+
+class TestDokosConnectionSummaryFields(FrappeTestCase):
+	"""get_open_count() carries summary_fields and docname into every external-link count."""
+
+	LINKS = frappe._dict(
+		fieldname="customer",
+		transactions=[
+			{
+				"items": ["Sales Invoice"],
+				"summary_fields": {"Sales Invoice": {"field": "grand_total", "label": "Total"}},
+			},
+			{"items": ["Sales Invoice"], "fieldname": "party"},
+		],
+	)
+
+	def get_counts(self):
+		from frappe.desk import notifications
+
+		doc = frappe._dict(meta=frappe._dict(get_dashboard_data=lambda: self.LINKS, custom=1))
+		with (
+			patch.object(notifications.frappe, "get_lazy_doc", return_value=doc),
+			patch.object(notifications, "has_external_link_field", return_value=True),
+			patch.object(notifications, "get_dynamic_link_filters", return_value=None),
+			patch.object(notifications, "get_child_doctypes_with_field", return_value=[]),
+			patch.object(notifications, "get_doc_count", return_value=(1, "SINV-1")),
+			patch.object(notifications, "get_filters_for", return_value=None),
+			patch.object(notifications, "get_field_sum", return_value=42),
+		):
+			return notifications._get_linked_document_counts("Customer", "CUST-1")["count"]
+
+	def test_each_link_field_keeps_summary_and_docname(self):
+		found = self.get_counts()["external_links_found"]
+		self.assertEqual([d["fieldname"] for d in found], ["customer", "party"])
+		for d in found:
+			self.assertEqual(d["docname"], "SINV-1")
+			self.assertEqual(d["total_sum"], 42)
+			self.assertEqual(d["total_sum_label"], "Total")

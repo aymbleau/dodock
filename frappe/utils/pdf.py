@@ -93,7 +93,10 @@ def get_pdf(
 	print_format: str | None = None,
 	cover: "CoverPages.Spec" = None,  # @dokos
 ):
-	"""Render `html` to PDF with Chromium."""
+	"""Render `html` to PDF with Chromium.
+
+	:param cover: @dokos — Cover Pages to prepend (`front`) and append (`back`) to the document.
+	"""
 	from pypdf import PdfReader
 
 	from frappe.utils.chromium import ChromiumManager
@@ -117,8 +120,7 @@ def get_pdf(
 	finally:
 		generator.release(token)
 
-	if output:
-		return pdf
+	pdf = cover_pages.wrap(pdf)  # @dokos
 	if len(pdf) > LARGE_PDF_SIZE and any(
 		_has_image_xobject(page) for page in PdfReader(io.BytesIO(pdf)).pages
 	):

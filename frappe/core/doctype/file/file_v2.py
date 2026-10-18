@@ -50,6 +50,7 @@ class FileV2(File):
 		# reject active content hidden under a mismatched extension, as upload sessions do
 		validate_upload(blob, self.file_name)
 		self.blob = blob.name
+		self.flags.stored_blob = blob.name
 		self.file_size = blob.file_size
 		self.set_blob_file_url(blob)
 		return {"file_name": self.file_name, "file_url": self.file_url}
@@ -96,6 +97,7 @@ class FileV2(File):
 				filename=self.file_name,
 			)
 		self.blob = new_blob.name
+		self.flags.stored_blob = new_blob.name
 		self.set_blob_file_url(new_blob)
 		self.update_attached_to_field(old_file_url)
 
@@ -141,8 +143,10 @@ class FileV2(File):
 			return
 
 		if self.get("blob"):
-			# the path derives from the blob key; the driver rejects keys
-			# that escape the files directory
+			# the bytes come from the blob key, which the driver confines to
+			# the files directory; file_url is still served and looked up
+			if self.file_url and ".." in self.file_url.split("/"):
+				frappe.throw(_("The File URL you've entered is incorrect"), title=_("Invalid File URL"))
 			return
 
 		FileV1.validate_file_path(self)  # compat shim: unbackfilled legacy row

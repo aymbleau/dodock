@@ -25,6 +25,7 @@ from frappe.model.document import Document
 from frappe.permissions import SYSTEM_USER_ROLE, get_doctypes_with_read, get_role_permissions
 from frappe.utils import (
 	cint,
+	get_table_name,
 	get_url,
 )
 from frappe.utils.html_utils import escape_html
@@ -388,6 +389,24 @@ class File(Document):
 				self.attached_to_field,
 				self.file_url,
 			)
+
+		for table_df in parent_meta.get_table_fields():
+			child_meta = frappe.get_meta(table_df.options)
+			if not child_meta.has_field(self.attached_to_field):
+				continue
+
+			match_filters = {
+				"parent": self.attached_to_name,
+				"parentfield": table_df.fieldname,
+				self.attached_to_field: old_file_url,
+			}
+			matching_rows = frappe.get_all(table_df.options, filters=match_filters, pluck="name")
+			if not matching_rows:
+				continue
+			if len(matching_rows) > 1:
+				continue
+
+			frappe.db.set_value(table_df.options, matching_rows[0], self.attached_to_field, self.file_url)
 
 	def fetch_attached_to_field(self, old_file_url):
 		if self.attached_to_field:
@@ -878,8 +897,12 @@ class File(Document):
 			# optimization failed, don't resave it
 			return
 
+		old_file_url = self.file_url
 		self.save_file(content=optimized_content, overwrite=True)
 		self.save()
+		# storage v2 writes a new blob, so the URL changes
+		if self.file_url != old_file_url:
+			self.update_attached_to_field(old_file_url)
 
 	@property
 	def unique_url(self) -> str:

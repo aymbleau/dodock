@@ -37,7 +37,6 @@ from .utils import (
 	generate_file_name,
 	get_content_hash,
 	get_safe_file_name,
-	update_existing_file_docs,
 )
 
 
@@ -55,14 +54,16 @@ class FileV1(File):
 			return
 
 		if self.is_remote_file:
+			# a remote file has no local blob to hash
+			self.content_hash = None
 			self.validate_remote_file()
 		else:
 			self.save_file(content=self.get_content())
 			self.flags.new_file = True
 			frappe.db.after_rollback.add(self.on_rollback)
 
-		if not self.get("blob"):
-			# blob rows dedup inside put_blob; the disk-based duplicate check does not apply
+		# blob rows dedup inside put_blob; the disk-based duplicate check does not apply
+		if not self.is_remote_file and not self.get("blob"):
 			self.validate_duplicate_entry()  # Hash is generated in save_file
 
 	def on_rollback(self):
@@ -101,12 +102,13 @@ class FileV1(File):
 			pop_rollback_flags()
 
 	def before_save(self):
+		super().before_save()
 		if self.get("blob"):
 			# compat shim: re-assert the blob privacy invariant for
 			# subclasses that override validate() without calling super()
 			from .file_v2 import FileV2
 
-			FileV2.before_save(self)
+			FileV2.enforce_blob_privacy(self)
 
 	def validate_file_path(self):
 		if self.is_remote_file:
@@ -116,8 +118,12 @@ class FileV1(File):
 			# compat shim: the path derives from the blob key
 			return
 
+		if self.file_url and ".." in self.file_url.split("/"):
+			frappe.throw(_("The File URL you've entered is incorrect"), title=_("Invalid File URL"))
+
 		base_path = os.path.realpath(get_files_path(is_private=self.is_private))
-		if not os.path.realpath(self.get_full_path()).startswith(base_path):
+		file_path = os.path.realpath(self.get_full_path())
+		if os.path.commonpath((base_path, file_path)) != base_path:
 			frappe.throw(
 				_("The File URL you've entered is incorrect"),
 				title=_("Invalid File URL"),
@@ -176,18 +182,33 @@ class FileV1(File):
 				exc=FileNotFoundError,
 			)
 		if target.exists():
-			frappe.throw(
-				_("A file with same name {} already exists").format(target),
-				exc=FileExistsError,
+			target_file_name = generate_file_name(
+				name=file_name,
+				is_private=cint(self.is_private),
 			)
+			target = Path(
+				frappe.get_site_path(
+					"private" if cint(self.is_private) else "public", "files", target_file_name
+				)
+			)
+			updated_file_url = f"{url_starts_with}{target_file_name}"
 
-		# Uses os.rename which is an atomic operation
-		shutil.move(source, target)
+		other_refs_exist = self.content_hash and frappe.db.exists(
+			"File",
+			{
+				"content_hash": self.content_hash,
+				"file_url": self.file_url,
+				"name": ["!=", self.name],
+			},
+		)
+		if other_refs_exist:
+			shutil.copy2(source, target)
+		else:
+			shutil.move(source, target)
 		self.flags.original_path = {"old": source, "new": target}
 		frappe.db.after_rollback.add(self.on_rollback)
 
 		self.file_url = updated_file_url
-		update_existing_file_docs(self)
 		self.update_attached_to_field(old_file_url)
 
 	def validate_file_on_disk(self):
@@ -266,7 +287,7 @@ class FileV1(File):
 			frappe.throw(_("File {0} does not exist").format(file_path))
 
 	def _delete_file_on_disk(self):
-		"""If file not attached to any other record, delete it"""
+		"""If no other row references this specific physical file, delete it."""
 		if self.get("blob"):
 			# compat shim: garbage collection owns blob bytes and thumbnails;
 			# deleting a File row never deletes them synchronously
@@ -276,9 +297,8 @@ class FileV1(File):
 			"File",
 			filters={
 				"content_hash": self.content_hash,
+				"file_url": self.file_url,
 				"name": ["!=", self.name],
-				# NOTE: Some old Files might share file_urls while not sharing the is_private value
-				# "is_private": self.is_private,
 			},
 			limit=1,
 		)

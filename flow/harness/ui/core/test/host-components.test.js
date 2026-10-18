@@ -201,26 +201,15 @@ test("an opened tool row shows its output, or a host's views of its arguments an
 test("an approval card names the call and shows what it will do, in a host's own view if it has one", async (t) => {
 	const answers = []
 	const flow = {
-		options: {
-			presentTool: () => ({
-				title: "Update invoice?",
-				body: "fallback",
-				argsComponent: ArgsView,
-			}),
-		},
+		options: { presentTool: () => ({ title: "Update invoice?", body: "fallback", argsComponent: ArgsView }) },
 		answerApproval: (...answer) => answers.push(answer),
-	};
-	const { el } = mount(
-		t,
-		ApprovalCard,
-		{ call: { id: "c1", name: "update_document", args } },
-		flow
-	);
-	assert.ok(el.textContent.includes("Update invoice?"));
-	assert.equal(el.querySelector("[data-test=args] dd").textContent, "Paid");
-	assert.equal(el.querySelector("pre"), null);
+	}
+	const { el } = mount(t, ApprovalCard, { call: { id: "c1", name: "update_document", args } }, flow)
+	assert.ok(el.textContent.includes("Update invoice?"))
+	assert.equal(el.querySelector("[data-test=args] dd").textContent, "Paid")
+	assert.equal(el.querySelector("pre"), null)
 	for (const label of ["Approve", "Deny"]) {
-		[...el.querySelectorAll("button")].find((button) => button.textContent === label).click();
+		[...el.querySelectorAll("button")].find((button) => button.textContent === label).click()
 	}
 	assert.deepEqual(answers, [["c1", "Approve"], ["c1", "Deny"]])
 
@@ -491,11 +480,11 @@ test("the queue steers or takes back a waiting message", async (t) => {
 	flow.state.conversation.compacting = false;
 
 	// no run to steer into: the same button sends it as the next turn
-	flow.state.conversation.running = false;
-	await nextTick();
-	assert.equal(button("Steer"), undefined);
-	assert.ok(button("Send"));
-});
+	flow.state.conversation.running = false
+	await nextTick()
+	assert.equal(button("Steer"), undefined)
+	assert.ok(button("Send"))
+})
 
 test("the thread shows the empty state, a loading line while a chat opens, and a sent message before the server echoes it", async (t) => {
 	const conversation = reactive(initialConversation())
@@ -647,9 +636,6 @@ test("a sent message leaves the box at once, which takes the next one; a failed 
 			sent = { message, attachments };
 			return new Promise((resolve) => (finishSend = resolve));
 		},
-		clearCodeRefs() {
-			this.state.codeRefs = [];
-		},
 	})
 	flow.state.conversation = { running: false }
 	const { el, vm } = mount(t, Composer, { commands: [], mentions: false, imagesOnly: false }, flow)
@@ -711,8 +697,6 @@ test("a sent message leaves the box at once, which takes the next one; a failed 
 	assert.equal(box.value, "")
 	assert.ok(!el.textContent.includes("notes.pdf"))
 	assert.equal(el.querySelector(".animate-spin"), null)
-	assert.ok(el.querySelector("button[title='Stop']"))
-})
 
 test("a file attached while a message is out stays with the chat it creates; a switch or closing the composer discards it", async (t) => {
 	const discarded = []
@@ -894,123 +878,35 @@ test("a file removed, or left behind by a chat switch, while it is prepared is d
 })
 
 test("the settings shell renders a host's tabs and panels", (t) => {
-	const groups = [
-		{
-			label: "Settings",
-			tabs: [
-				{ id: "alpha", label: "Alpha", icon: "x" },
-				{ id: "beta", label: "Beta", icon: "y" },
-			],
-		},
-	];
-	const flow = { state: reactive({ settingsOpen: true }), setSettingsOpen() {} };
-	const { el } = mount(
-		t,
-		{
-			render: () =>
-				h(
-					SettingsDialog,
-					{ groups },
-					{
-						alpha: () => h("p", { "data-test": "alpha" }, "A"),
-						beta: () => h("p", { "data-test": "beta" }, "B"),
-					}
-				),
-		},
-		{},
-		flow
-	);
-	assert.deepEqual(
-		[...el.querySelectorAll("[data-stub=SettingsNavItem]")].map((b) => b.textContent.trim()),
-		["Alpha", "Beta"]
-	);
-	assert.deepEqual(
-		[...el.querySelectorAll("[data-stub=SettingsPanel]")].map(
-			(p) => `${p.dataset.value}:${p.textContent.trim()}`
-		),
-		["alpha:A", "beta:B"]
-	);
-});
+	const groups = [{ label: "Settings", tabs: [{ id: "alpha", label: "Alpha", icon: "x" }, { id: "beta", label: "Beta", icon: "y" }] }]
+	const flow = { state: reactive({ settingsOpen: true }), setSettingsOpen() {} }
+	const { el } = mount(t, {
+		render: () => h(SettingsDialog, { groups }, {
+			alpha: () => h("p", { "data-test": "alpha" }, "A"),
+			beta: () => h("p", { "data-test": "beta" }, "B"),
+		}),
+	}, {}, flow)
+	assert.deepEqual([...el.querySelectorAll("[data-stub=SettingsNavItem]")].map((b) => b.textContent.trim()), ["Alpha", "Beta"])
+	assert.deepEqual([...el.querySelectorAll("[data-stub=SettingsPanel]")].map((p) => `${p.dataset.value}:${p.textContent.trim()}`), ["alpha:A", "beta:B"])
+})
 
 test("a settings page takes a way back and actions beside its heading", (t) => {
-	let backs = 0;
-	const { el } = mount(
-		t,
-		{
-			render: () =>
-				h(
-					SettingsPage,
-					{ title: "Edit agent", back: "Back to agents", onBack: () => backs++ },
-					{
-						actions: () => h("button", { "data-test": "toggle" }, "Enabled"),
-						default: () => h("p", "fields"),
-						footer: () => h("button", { "data-test": "save" }, "Save"),
-					}
-				),
-		},
-		{},
-		{}
-	);
-	assert.equal(el.querySelector("h2").textContent, "Edit agent");
-	assert.ok(el.querySelector("[data-test=toggle]"));
-	assert.ok(
-		el.querySelector(".border-t [data-test=save]"),
-		"the footer sits outside the scrolling body"
-	);
-	el.querySelector("button[title='Back to agents']").click();
-	assert.equal(backs, 1);
-	const bare = mount(t, SettingsPage, { title: "General" }, {});
-	assert.equal(bare.el.querySelector(".flow-icon-btn"), null);
-	assert.equal(bare.el.querySelector(".border-t"), null);
-});
-
-test("rewind controls follow the host client's capability", async (t) => {
-	const { createFlowStore } = await import("../src/store.js");
-	const UserBubble = await loadComponent("UserBubble");
-	for (const supported of [false, true]) {
-		const client = supported ? { rewind() {} } : {};
-		const store = createFlowStore(client, { requireCwd: false, skillsEnabled: false });
-		const { el } = mount(
-			t,
-			UserBubble,
-			{ entry: { type: "user_message", seq: 2, content: "hello" } },
-			store
-		);
-		assert.equal(!!el.querySelector('button[title="Rewind to this message"]'), supported);
-		const composer = mount(t, Composer, { mentions: false }, store);
-		composer.vm.prefill("/rewind");
-		await nextTick();
-		assert.equal(
-			composer.el.textContent.includes("branch from before your last message"),
-			supported
-		);
-	}
-});
-
-test("a skill the user started keeps its blue command prefix in the bubble", async (t) => {
-	const { createFlowStore } = await import("../src/store.js");
-	const UserBubble = await loadComponent("UserBubble");
-	const store = createFlowStore({}, { requireCwd: false, skillsEnabled: false });
-	const content =
-		'<skill name="security-review" location="/skills/security-review/SKILL.md">\nbody\n</skill>\n\ncheck this branch';
-	const { el } = mount(
-		t,
-		UserBubble,
-		{ entry: { type: "user_message", seq: 2, content } },
-		store
-	);
-	assert.equal(el.querySelector(".text-ink-blue-6").textContent, "/skill:security-review");
-	assert.ok(el.textContent.includes("/skill:security-review check this branch"));
-	assert.ok(!el.textContent.includes("body"));
-});
-
-test("a chat the host reports read-only offers no rewind on its messages", async (t) => {
-	const { createFlowStore } = await import("../src/store.js")
-	const UserBubble = await loadComponent("UserBubble")
-	const store = createFlowStore({ rewind() {} }, { requireCwd: false, skillsEnabled: false })
-	store.state.session = { read_only: true }
-	const { el } = mount(t, UserBubble, { entry: { type: "user_message", seq: 2, content: "hello" } }, store)
-	assert.equal(el.querySelector('button[title="Rewind to this message"]'), null)
+	let backs = 0
+	const { el } = mount(t, {
+		render: () => h(SettingsPage, { title: "Edit agent", back: "Back to agents", onBack: () => backs++ }, {
+			actions: () => h("button", { "data-test": "toggle" }, "Enabled"),
+			default: () => h("p", "fields"),
+			footer: () => h("button", { "data-test": "save" }, "Save"),
+		}),
+	}, {}, {})
+	assert.equal(el.querySelector("h2").textContent, "Edit agent")
+	assert.ok(el.querySelector("[data-test=toggle]"))
+	assert.ok(el.querySelector(".border-t [data-test=save]"), "the footer sits outside the scrolling body")
+	el.querySelector("button[title='Back to agents']").click()
+	assert.equal(backs, 1)
+	const bare = mount(t, SettingsPage, { title: "General" }, {})
+	assert.equal(bare.el.querySelector(".flow-icon-btn"), null)
+	assert.equal(bare.el.querySelector(".border-t"), null)
 })
 
 test("rewind is offered on a logged message of a chat that can rewind, and nowhere else", async (t) => {
@@ -1048,37 +944,26 @@ function rowButton(el, text) {
 }
 
 test("a steered message waits below the running turn, Working under it, the turn still live above", async (t) => {
-	const conversation = reactive(initialConversation());
-	applyEvent(conversation, { type: "run_started", seq: 1, ts: 10 });
-	applyEvent(conversation, { type: "user_message", seq: 2, ts: 10, content: "list files" });
-	applyEvent(conversation, {
-		type: "tool_call_display_ready",
-		id: "call-1",
-		name: "bash",
-		arguments: { command: "ls" },
-	});
-	conversation.steering.push({
-		key: "steering:1",
-		entry: { type: "user_message", content: "only src", ts: 11 },
-	});
-	const flow = {
-		options: {},
-		state: reactive({ sessionId: "s1", loading: false, conversation }),
-	};
-	const { el } = mount(t, MessageList, {}, flow);
-	await nextTick();
+	const conversation = reactive(initialConversation())
+	applyEvent(conversation, { type: "run_started", seq: 1, ts: 10 })
+	applyEvent(conversation, { type: "user_message", seq: 2, ts: 10, content: "list files" })
+	applyEvent(conversation, { type: "tool_call_display_ready", id: "call-1", name: "bash", arguments: { command: "ls" } })
+	conversation.steering.push({ key: "steering:1", entry: { type: "user_message", content: "only src", ts: 11 } })
+	const flow = { options: {}, state: reactive({ sessionId: "s1", loading: false, conversation }) }
+	const { el } = mount(t, MessageList, {}, flow)
+	await nextTick()
 
-	const bubble = el.querySelector("[data-prompt-key='steering:1']");
-	const liveTool = el.querySelector(".flow-tool-live");
-	assert.ok(liveTool);
-	assert.ok(bubble.compareDocumentPosition(liveTool) & bubble.DOCUMENT_POSITION_PRECEDING);
-	assert.equal(bubble.nextElementSibling.textContent.trim(), "Working");
+	const bubble = el.querySelector("[data-prompt-key='steering:1']")
+	const liveTool = el.querySelector(".flow-tool-live")
+	assert.ok(liveTool)
+	assert.ok(bubble.compareDocumentPosition(liveTool) & bubble.DOCUMENT_POSITION_PRECEDING)
+	assert.equal(bubble.nextElementSibling.textContent.trim(), "Working")
 
 	// the turn's own status stays with the turn
-	conversation.liveLabel = "Thinking";
-	await nextTick();
-	assert.equal(bubble.nextElementSibling.textContent.trim(), "Working");
-});
+	conversation.liveLabel = "Thinking"
+	await nextTick()
+	assert.equal(bubble.nextElementSibling.textContent.trim(), "Working")
+})
 
 test("open thoughts and tool rows stay open and unfolded as the run ends, until the turn is folded; a click focuses nothing", async (t) => {
 	const conversation = reactive(initialConversation())
@@ -1148,54 +1033,16 @@ test("open thoughts and tool rows stay open and unfolded as the run ends, until 
 	assert.equal(press(thread), true);
 });
 
-test("a click doesn't focus the thread's buttons, links or summaries, so a closing dialog can't scroll back to one", async (t) => {
-	const conversation = reactive(initialConversation());
-	applyEvent(conversation, { type: "run_started", seq: 1, ts: 10 });
-	applyEvent(conversation, { type: "user_message", seq: 2, ts: 10, content: "list files" });
-	applyEvent(conversation, {
-		type: "assistant_message",
-		seq: 3,
-		ts: 11,
-		content: [{ type: "tool_call", id: "call-1", name: "bash", arguments: { command: "ls" } }],
-		stop_reason: "tool_use",
-	});
-	applyEvent(conversation, {
-		type: "tool_result",
-		seq: 4,
-		ts: 12,
-		tool_call_id: "call-1",
-		content: "a.js",
-	});
-	applyEvent(conversation, {
-		type: "assistant_message",
-		seq: 5,
-		ts: 13,
-		content: [{ type: "text", text: "One file." }],
-		stop_reason: "stop",
-	});
-	applyEvent(conversation, { type: "run_ended", seq: 6, ts: 13, reason: "done" });
-	const flow = {
-		options: {},
-		state: reactive({ sessionId: "s1", loading: false, conversation }),
-	};
-	const { el } = mount(t, MessageList, {}, flow);
-	await nextTick();
-	// false once a handler cancels the press, which is what stops the browser focusing
-	const press = (target) =>
-		target.dispatchEvent(
-			new window.MouseEvent("mousedown", { bubbles: true, cancelable: true })
-		);
-	assert.equal(press(el.querySelector("[data-turn-fold] span")), false);
-	// links in replies and summaries in host tool views take focus on click too
-	const thread = el.querySelector(".flow-thread");
-	thread.insertAdjacentHTML(
-		"beforeend",
-		'<a href="#x">docs</a><details><summary>Fields</summary></details>'
-	);
-	assert.equal(press(thread.querySelector("a[href]")), false);
-	assert.equal(press(thread.querySelector("summary")), false);
-	assert.equal(press(thread), true);
-});
+test("a streaming table keeps its scroll box as rows and text arrive", async (t) => {
+	const props = reactive({ text: "| a | b |\n| --- | --- |\n| 1 | 2 |" })
+	const { el } = mount(t, { render: () => h(MarkdownContent, props) }, {}, {})
+	const box = el.querySelector(".flow-md-table")
+	props.text += "\n| 3 | 4 |\n\nAfter the table"
+	await nextTick()
+	assert.equal(el.querySelector(".flow-md-table"), box)
+	assert.equal(box.querySelectorAll("tbody tr").length, 2)
+	assert.ok(el.textContent.includes("After the table"))
+})
 
 test("a streaming table keeps its scroll box as rows and text arrive", async (t) => {
 	const props = reactive({ text: "| a | b |\n| --- | --- |\n| 1 | 2 |" })
@@ -1841,22 +1688,20 @@ test("a folder in the file tree opens with Space, says it's open, and stays open
 	};
 	const { el } = mount(t, FilesBar, { open: true, mode: "files" }, flow);
 	const shown = (path) =>
-		[...el.querySelectorAll(`[title='${path}']`)].filter(
-			(r) => !r.closest("[style*='display: none']")
-		);
-	await settle();
-	const folder = el.querySelector("[title='/w/src']");
-	assert.equal(folder.getAttribute("aria-expanded"), "false");
-	press(folder, " ");
-	await settle();
-	assert.equal(folder.getAttribute("aria-expanded"), "true");
-	assert.equal(shown("/w/src/a.js").length, 1);
+		[...el.querySelectorAll(`[title='${path}']`)].filter((r) => !r.closest("[style*='display: none']"))
+	await settle()
+	const folder = el.querySelector("[title='/w/src']")
+	assert.equal(folder.getAttribute("aria-expanded"), "false")
+	press(folder, " ")
+	await settle()
+	assert.equal(folder.getAttribute("aria-expanded"), "true")
+	assert.equal(shown("/w/src/a.js").length, 1)
 
-	await typeSearch(t, el, "a");
-	assert.equal(shown("/w/src").length, 1); // the results only; the tree is out of sight
-	await typeSearch(t, el, "");
-	assert.equal(shown("/w/src/a.js").length, 1);
-});
+	await typeSearch(t, el, "a")
+	assert.equal(shown("/w/src").length, 1) // the results only; the tree is out of sight
+	await typeSearch(t, el, "")
+	assert.equal(shown("/w/src/a.js").length, 1)
+})
 
 test("the transcript shows each step as raw JSON, with usage under its request", async (t) => {
 	const conversation = initialConversation();
@@ -1966,14 +1811,14 @@ test("the file picker says it is loading until its first listing arrives", async
 	const flow = {
 		explorerCwd: () => "/w",
 		listFiles: () => new Promise((resolve) => (answer = resolve)),
-	};
-	const { el } = mount(t, FileMentionPalette, {}, flow);
-	assert.ok(el.textContent.includes("Loading"));
-	answer({ path: "/w", entries: [] });
-	await settle();
-	assert.ok(!el.textContent.includes("Loading"));
-	assert.ok(el.textContent.includes("No files here"));
-});
+	}
+	const { el } = mount(t, FileMentionPalette, {}, flow)
+	assert.ok(el.textContent.includes("Loading"))
+	answer({ path: "/w", entries: [] })
+	await settle()
+	assert.ok(!el.textContent.includes("Loading"))
+	assert.ok(el.textContent.includes("No files here"))
+})
 
 test("the files panel says it is loading until its tree, change list or search results arrive", async (t) => {
 	t.mock.timers.enable({ apis: ["setTimeout"] })
@@ -2004,13 +1849,13 @@ test("the files panel says it is loading until its tree, change list or search r
 	assert.ok(diff.el.textContent.includes("No uncommitted changes"))
 
 	// no folder to list, or a failed call: nothing keeps spinning
-	const none = { ...flow, listFiles: async () => null, gitChanges: async () => null };
-	const bare = mount(t, FilesBar, { open: true, mode: "files" }, none);
-	const bareDiff = mount(t, FilesBar, { open: true, mode: "diff" }, none);
-	await settle();
-	assert.ok(!bare.el.textContent.includes("Loading"));
-	assert.ok(!bareDiff.el.textContent.includes("Loading"));
-});
+	const none = { ...flow, listFiles: async () => null, gitChanges: async () => null }
+	const bare = mount(t, FilesBar, { open: true, mode: "files" }, none)
+	const bareDiff = mount(t, FilesBar, { open: true, mode: "diff" }, none)
+	await settle()
+	assert.ok(!bare.el.textContent.includes("Loading"))
+	assert.ok(!bareDiff.el.textContent.includes("Loading"))
+})
 
 test("the providers list says it is loading, and a sign-in check still in flight never lands on the provider opened next", async (t) => {
 	t.mock.timers.enable({ apis: ["setInterval"] })

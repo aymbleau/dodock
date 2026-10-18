@@ -3,6 +3,8 @@
 
 from unittest.mock import patch
 
+from flow.utils.conditions import evaluate_condition, validate_condition
+
 import frappe
 from frappe.tests import IntegrationTestCase
 

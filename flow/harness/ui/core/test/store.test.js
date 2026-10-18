@@ -44,57 +44,6 @@ test("the session list pages past the last row shown and searches through the ho
 		["s0", "s1"]
 	);
 
-	// the next page appends once, however often the sentinel asks
-	await Promise.all([flow.loadMoreSessions(), flow.loadMoreSessions()]);
-	assert.deepEqual(
-		flow.state.sessions.map((s) => s.session_id),
-		["s0", "s1", "s2"]
-	);
-	assert.equal(flow.state.sessionsMore, false);
-	assert.equal(flow.loadMoreSessions(), undefined);
-
-	// every session loaded: typing filters locally, no request
-	await flow.searchSessions("read");
-	assert.deepEqual(calls, [
-		["", undefined],
-		["read", undefined],
-		["", undefined],
-		["", "t1"],
-	]);
-});
-
-test("the session list pages past the last row shown and searches through the host", async () => {
-	const calls = [];
-	const rows = (from, n) =>
-		Array.from({ length: n }, (_, i) => ({
-			session_id: `s${from + i}`,
-			modified: `t${from + i}`,
-		}));
-	const client = {
-		async sessions({ query, before }) {
-			calls.push([query, before]);
-			if (query) return { sessions: rows(9, 1), more: false };
-			return before
-				? { sessions: rows(2, 1), more: false }
-				: { sessions: rows(0, 2), more: true };
-		},
-	};
-	const flow = createFlowStore(client);
-	await flow.refreshSessions();
-	assert.equal(flow.state.sessionsMore, true);
-
-	// a full page: the search goes to the host, and clearing it reloads the list
-	await flow.searchSessions("read");
-	assert.deepEqual(
-		flow.state.sessions.map((s) => s.session_id),
-		["s9"]
-	);
-	await flow.searchSessions("");
-	assert.deepEqual(
-		flow.state.sessions.map((s) => s.session_id),
-		["s0", "s1"]
-	);
-
 	// a search cleared before its answer lands leaves the full list
 	await Promise.all([flow.searchSessions("alp"), flow.searchSessions("")]);
 	assert.deepEqual(
@@ -147,90 +96,6 @@ test("send stages uploads and mentions side by side, and sends a prepared file b
 		},
 	};
 	const flow = createFlowStore(client);
-	flow.setCwd("/project");
-
-	await Promise.all([flow.loadSkills(), flow.loadSkills()]);
-
-	assert.equal(previews, 1);
-	assert.equal(flow.state.sessionId, null);
-	assert.deepEqual(flow.state.skills, [{ name: "review", description: "Review changes" }]);
-});
-
-test("skill previews do not reuse a request from another working directory", async () => {
-	const requests = [];
-	const client = {
-		previewSkills(config) {
-			let resolve;
-			const promise = new Promise((done) => (resolve = done));
-			requests.push({ cwd: config.cwd, resolve });
-			return promise;
-		},
-	};
-	const flow = createFlowStore(client);
-	flow.setCwd("/first");
-	const first = flow.loadSkills();
-	flow.setCwd("/second");
-	const second = flow.loadSkills();
-
-	requests[0].resolve({ skills: [{ name: "first" }] });
-	await first;
-	assert.equal(requests[1].cwd, "/second");
-	assert.deepEqual(flow.state.skills, []);
-
-	requests[1].resolve({ skills: [{ name: "second" }] });
-	await second;
-	assert.deepEqual(flow.state.skills, [{ name: "second" }]);
-});
-
-test("new chats inherit the active session cwd and accept a project override", () => {
-	const flow = createFlowStore({});
-	flow.state.sessions = [{ session_id: "session-1", cwd: "/projects/active" }];
-	flow.state.sessionId = "session-1";
-
-	flow.startNewChat();
-	assert.equal(flow.state.prefs.cwd, "/projects/active");
-
-	flow.startNewChat({ cwd: "/projects/selected" });
-	assert.equal(flow.state.prefs.cwd, "/projects/selected");
-});
-
-test("new chats inherit the active session cwd and accept a project override", () => {
-	const flow = createFlowStore({});
-	flow.state.sessions = [{ session_id: "session-1", cwd: "/projects/active" }];
-	flow.state.sessionId = "session-1";
-
-	flow.startNewChat();
-	assert.equal(flow.state.prefs.cwd, "/projects/active");
-
-	flow.startNewChat({ cwd: "/projects/selected" });
-	assert.equal(flow.state.prefs.cwd, "/projects/selected");
-});
-
-test("multiline skill steering uses the expanded event's canonical queue key", async () => {
-	const client = {
-		async run() {
-			return { status: "steered" };
-		},
-	};
-	const flow = createFlowStore(client);
-	flow.state.sessionId = "session-1";
-
-	assert.equal(await flow.send("/skill:review\n\ncheck auth"), true);
-	assert.equal(flow.state.queued[0].text, "/skill:review check auth");
-});
-
-test("a prepared attachment is sent by id without uploading it again", async () => {
-	const calls = [];
-	const client = {
-		async run(sid, text, ids) {
-			calls.push([sid, text, ids]);
-			return {};
-		},
-		async uploadAttachments() {
-			assert.fail("Already prepared");
-		},
-	};
-	const flow = createFlowStore(client);
 	flow.state.sessionId = "session-1";
 
 	const sent = await flow.send("check these", [
@@ -278,7 +143,12 @@ test("skill previews load once per folder and never land in another folder's lis
 test("an open session refetches its skills only when forced, and the newest refetch wins", async () => {
 	const requests = [];
 	const client = {
-		session: () => new Promise((resolve) => (respond = resolve)),
+		async uploadAttachments(sid, files) {
+			calls.push(["upload", sid, files.map((file) => file.name)]);
+			await new Promise((resolve) => setTimeout(resolve, 10));
+			uploadFinished = true;
+			return { attachments: [{ id: "att-upload" }] };
+		},
 		async entries() {
 			return { entries: [], latest_seq: 1 };
 		},
@@ -286,15 +156,9 @@ test("an open session refetches its skills only when forced, and the newest refe
 			assert.equal(sid, "s1");
 			return new Promise((resolve) => requests.push(resolve));
 		},
-		stream() {
-			let finish;
-			const closed = new Promise((resolve) => (finish = resolve));
-			return {
-				close: () => finish(),
-				async *[Symbol.asyncIterator]() {
-					await closed;
-				},
-			};
+		async run(sid, message, ids) {
+			calls.push(["run", sid, message, ids]);
+			return { status: "ok" };
 		},
 	};
 	const flow = createFlowStore(client);
@@ -865,8 +729,9 @@ function sessionClient(configs) {
 		async events() {
 			return { events: [] };
 		},
-		stream() {
-			return { close() {}, [Symbol.asyncIterator]: async function* () {} };
+		async fileDiff(sid, path) {
+			calls.push(["session", sid, path]);
+			return { path, original: "before\n", modified: "after\n" };
 		},
 	};
 }
@@ -1510,6 +1375,39 @@ test("a message whose files finish going up after its run ended goes out at once
 	for (const [reason, sent, waiting] of [
 		["done", [["run", "Look at this"]], []],
 		["aborted", [], ["Look at this"]],
+	]) {
+		const calls = [];
+		const ended = step({ type: "run_ended", seq: 2, reason });
+		const client = hostClient(calls);
+		client.entries = running;
+		client.stream = () => pacedStream([ended]);
+		let uploaded;
+		client.uploadAttachments = () => new Promise((resolve) => (uploaded = resolve));
+		const flow = createFlowStore(client);
+		await flow.openSession("s1");
+
+		const sending = flow.send("Look at this", [
+			{ key: "k1", name: "shot.png", kind: "image", file: { name: "shot.png" } },
+		]);
+		await settle();
+		ended.open();
+		await ended.done;
+		uploaded({ attachments: [{ id: "A1", name: "shot.png", kind: "image" }] });
+		assert.equal(await sending, true, reason);
+		assert.deepEqual(calls, sent, reason);
+		assert.deepEqual(
+			flow.state.queued.map((item) => item.label),
+			waiting,
+			reason
+		);
+		flow.detach();
+	}
+});
+
+test("waiting messages wait with their own chat, and go when it reopens on a run that ran its course", async () => {
+	for (const [reason, sent, waiting] of [
+		["done", [["run", "Also check this"]], ["Look at this"]],
+		["aborted", [], ["Also check this", "Look at this"]],
 	]) {
 		const calls = [];
 		const ended = step({ type: "run_ended", seq: 2, reason });

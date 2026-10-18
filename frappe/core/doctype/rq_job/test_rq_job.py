@@ -3,6 +3,7 @@
 # See license.txt
 
 import time
+import unittest  # @dokos: used by the CI skip below
 from unittest.mock import patch
 
 from rq import exceptions as rq_exc

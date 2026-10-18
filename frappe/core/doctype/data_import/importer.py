@@ -2030,7 +2030,88 @@ class Column:
 		return d
 
 
-@request_cache
+class _HashableTableDF(frappe._dict):
+	"""Stand-in child-table docfield; hashable because Header puts table dfs in a set."""
+
+	def __hash__(self):
+		return hash((self.get("fieldname"), self.get("options")))
+
+
+def _build_fields_dict_from_schema(parent_doctype, schema):
+	"""build_fields_dict_for_column_matching for a provider schema instead of meta.
+	A child table's DocType is taken from its fields' ``parent``."""
+	out = {}
+
+	groups = [(parent_doctype, None, schema.get("fields") or [])]
+	for ct in schema.get("child_tables") or []:
+		child_fields = ct.get("fields") or []
+		child_doctype = (child_fields[0].get("parent") if child_fields else None) or ct.get("fieldname")
+		table_df = _HashableTableDF(
+			fieldname=ct["fieldname"], label=ct.get("label") or ct["fieldname"], options=child_doctype
+		)
+		groups.append((child_doctype, table_df, child_fields))
+
+	for doctype, table_df, fields in groups:
+		is_parent = table_df is None
+		table_ref = (table_df.label or table_df.fieldname) if table_df else None
+		translated_table_label = _(table_ref) if table_ref else None
+
+		name_df = frappe._dict(
+			{"fieldtype": "Data", "fieldname": "name", "label": "ID", "reqd": 1, "parent": doctype}
+		)
+		if is_parent:
+			name_headers = ("name", "ID", _("ID"))
+		else:
+			name_headers = (
+				f"{table_df.fieldname}.name",
+				f"ID ({table_ref})",
+				"{} ({})".format(_("ID"), translated_table_label),
+			)
+			name_df.is_child_table_field = True
+			name_df.child_table_df = table_df
+		for header in name_headers:
+			out[header] = name_df
+
+		for df in fields:
+			df = frappe._dict(df)
+			if (df.fieldtype or "Data") in no_value_fields:
+				continue
+			label = (df.label or "").strip()
+			translated_label = _(label)
+			prefer_plain_label = bool(df.get("prefer_plain_label"))
+			import_labels = list(df.get("import_labels") or [])
+
+			if is_parent:
+				for header in (label, translated_label):
+					if header not in out:
+						out[header] = df
+				for header in (
+					df.fieldname,
+					f"{label} ({df.fieldname})",
+					f"{translated_label} ({df.fieldname})",
+				):
+					out[header] = df
+			else:
+				new_df = frappe._dict(df.copy())
+				new_df.is_child_table_field = True
+				new_df.child_table_df = table_df
+				if prefer_plain_label:
+					for header in (label, translated_label, df.fieldname):
+						if header:
+							out[header] = new_df
+				for alias in import_labels:
+					if alias:
+						out[alias] = new_df
+				for header in (
+					f"{table_df.fieldname}.{df.fieldname}",
+					f"{label} ({table_ref})",
+					f"{translated_label} ({translated_table_label})",
+				):
+					out[header] = new_df
+
+	return out
+
+
 def build_fields_dict_for_column_matching(parent_doctype):
 	"""
 	Build a dict with various keys to match with column headers and value as docfield
@@ -2181,11 +2262,12 @@ def build_fields_dict_for_column_matching(parent_doctype):
 
 
 def get_df_for_column_header(doctype, header):
-	return build_fields_dict_for_column_matching(doctype).get(header)
+	return _get_fields_dict(doctype, frappe.session.user).get(header)
 
 
 @request_cache
-def _get_provider_fields_dict(doctype, user):
+def _get_fields_dict(doctype, user):
+	# A provider's fields can depend on the user (e.g. their permissions)
 	return build_fields_dict_for_column_matching(doctype)
 
 

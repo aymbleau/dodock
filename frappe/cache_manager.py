@@ -77,7 +77,7 @@ user_cache_keys = (
 doctype_cache_keys = (
 	"last_modified",
 	"linked_doctypes",
-	"workflow",
+	"workflows",
 )
 
 wildcard_keys = (

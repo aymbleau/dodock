@@ -958,6 +958,13 @@ Notifications dropdown
 - Clicking an unread item in the navbar notifications dropdown marks it read             -> inline // @dokos in
   (NotificationsView.get_dropdown_item_html). Upstream version-16 has no such handler, so      frappe/public/js/frappe/ui/notifications/notifications.js
   the #44595 port (dokos/dodock!11906) dropped the line while removing the cached GET.
+
+Test skips (fork-only `@unittest.skip("@dokos: ...")` decorators)
+- Every frappe test module that references `unittest` still imports it.               -> HERE (TestDokosTestModulesImportUnittest)
+  The fork skips CI-flaky upstream tests with `@unittest.skip`. A -Xtheirs conflict
+  resolution swaps the fork's `import unittest` for upstream's import line and the module
+  raises NameError at collection. Origin: the #44631 port (dokos/dodock!11937) replaced it
+  with `from unittest.mock import patch` in core/doctype/rq_job/test_rq_job.py.
 """
 
 import inspect
@@ -5949,3 +5956,31 @@ class TestDokosConnectionSummaryFields(FrappeTestCase):
 			self.assertEqual(d["docname"], "SINV-1")
 			self.assertEqual(d["total_sum"], 42)
 			self.assertEqual(d["total_sum_label"], "Total")
+
+
+class TestDokosTestModulesImportUnittest(FrappeTestCase):
+	"""A test module that uses ``unittest.<x>`` (the fork's @dokos skips) keeps ``import unittest``."""
+
+	def test_unittest_references_are_imported(self):
+		import ast
+
+		missing = []
+		for path in Path(frappe.get_app_path("frappe")).rglob("test_*.py"):
+			tree = ast.parse(path.read_text())
+			uses = any(
+				isinstance(node, ast.Name) and node.id == "unittest" and isinstance(node.ctx, ast.Load)
+				for node in ast.walk(tree)
+			)
+			imports = any(
+				isinstance(node, ast.Import) and any((a.asname or a.name) == "unittest" for a in node.names)
+				for node in ast.walk(tree)
+			)
+			if uses and not imports:
+				missing.append(str(path.relative_to(frappe.get_app_path("frappe"))))
+
+		self.assertEqual(
+			missing,
+			[],
+			"@dokos: these test modules reference `unittest` without importing it "
+			"(an upstream import line replaced `import unittest` during a port).",
+		)

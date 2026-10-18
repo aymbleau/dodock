@@ -5881,6 +5881,38 @@ class TestDokosNoDocumentTelemetry(FrappeTestCase):
 		)
 
 
+class TestDokosGettextDocTypeExtraction(FrappeTestCase):
+	"""DocType extraction keeps action labels and default values, with line numbers."""
+
+	def test_actions_and_defaults_are_extracted(self):
+		from io import BytesIO
+
+		from frappe.gettext.extractors.doctype import extract
+
+		doctype_json = frappe.as_json(
+			{
+				"doctype": "DocType",
+				"name": "Test Ticket",
+				"fields": [
+					{"fieldname": "status", "fieldtype": "Data", "label": "Status", "default": "Draft"},
+					{"fieldname": "count", "fieldtype": "Int", "label": "Count", "default": "0"},
+				],
+				"actions": [{"label": "Escalate", "action_type": "Server Action"}],
+			}
+		)
+		lines = doctype_json.splitlines()
+		messages = {
+			message: lineno
+			for lineno, _funcname, message, _comments in extract(BytesIO(doctype_json.encode()))
+		}
+
+		self.assertIn("Draft", messages)
+		self.assertNotIn("0", messages)
+		self.assertIn("Escalate", messages)
+		self.assertIn('"label": "Escalate"', lines[messages["Escalate"] - 1])
+		self.assertIn('"default": "Draft"', lines[messages["Draft"] - 1])
+
+
 class TestDokosConnectionSummaryFields(FrappeTestCase):
 	"""get_open_count() carries summary_fields and docname into every external-link count."""
 

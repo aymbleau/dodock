@@ -60,10 +60,16 @@ function mount(t, component, props, flow) {
 const box = (left, top, right, bottom) => ({ left, top, right, bottom, width: right - left, height: bottom - top })
 function measure(t, boxes) {
 	const protos = { element: dom.window.Element.prototype, range: dom.window.Range.prototype }
-	const before = { element: protos.element.getBoundingClientRect, range: protos.range.getBoundingClientRect }
+	const before = { element: protos.element.getBoundingClientRect, range: protos.range.getBoundingClientRect, lines: protos.range.getClientRects }
 	for (const kind of ["element", "range"]) protos[kind].getBoundingClientRect = () => boxes[kind]
+	// a text piece's line boxes: what the test lists for its text, else the range's one box
+	protos.range.getClientRects = function () {
+		if (!this.toString().trim()) return [] // collapsed, or whitespace between blocks
+		return boxes.lines?.[this.startContainer.data] ?? [boxes.range]
+	}
 	t.after(() => {
 		for (const kind of ["element", "range"]) protos[kind].getBoundingClientRect = before[kind]
+		protos.range.getClientRects = before.lines
 	})
 }
 

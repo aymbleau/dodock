@@ -761,88 +761,19 @@ async function chooseFolder() {
 }
 
 const COMMANDS = [
-	{
-		name: "model",
-		label: "Model",
-		icon: "cpu",
-		hint: "choose the model",
-		stacked: true,
-		run: () => (paletteView.value = "models"),
-	},
-	{
-		name: "thinking",
-		label: "Thinking",
-		icon: "zap",
-		hint: "set the reasoning effort",
-		stacked: true,
-		run: () => (paletteView.value = "thinking"),
-	},
-	{
-		name: "providers",
-		label: "Providers",
-		icon: "key",
-		hint: "connect model providers",
-		stacked: true,
-		run: () => (paletteView.value = "providers"),
-	},
-	{
-		name: "settings",
-		label: "Settings",
-		icon: "settings",
-		hint: "custom instructions, defaults and theme",
-		run: () => flow.setSettingsOpen(true),
-	},
-	{
-		name: "transcript",
-		label: "Transcript",
-		icon: "list",
-		hint: "every step and what it cost in tokens",
-		run: () => flow.setTranscriptOpen(true),
-	},
-	{
-		name: "new",
-		label: "New chat",
-		icon: "plus",
-		hint: "start a fresh conversation",
-		run: () => flow.startNewChat(),
-	},
-	{
-		name: "rewind",
-		label: "Rewind",
-		icon: "rotate-ccw",
-		hint: "branch from before your last message",
-		run: rewind,
-	},
-	{
-		name: "compact",
-		label: "Compact",
-		icon: "minimize-2",
-		hint: "summarize and shrink context",
-		run: () => flow.compact(),
-	},
-	{
-		name: "reload",
-		label: "Reload extensions",
-		icon: "refresh-cw",
-		hint: "re-import server extensions",
-		run: () => flow.reloadExtensions(),
-	},
-	{
-		name: "abort",
-		label: "Abort",
-		icon: "square",
-		hint: "interrupt the running turn",
-		run: () => flow.abort(),
-	},
-	{
-		name: "cwd",
-		label: "Working directory",
-		icon: "folder",
-		hint: "new session in a folder: /cwd [path]",
-		run: cwdCommand,
-		takesArg: true,
-	},
-];
+	{ name: "model", label: "Model", icon: "cpu", hint: "choose the model", stacked: true, run: () => (paletteView.value = "models") },
+	{ name: "thinking", label: "Thinking", icon: "zap", hint: "set the reasoning effort", stacked: true, run: () => (paletteView.value = "thinking") },
+	{ name: "providers", label: "Providers", icon: "key", hint: "connect model providers", stacked: true, run: () => (paletteView.value = "providers") },
+	{ name: "transcript", label: "Transcript", icon: "list", hint: "every step and what it cost in tokens", run: () => flow.setTranscriptOpen(true) },
+	{ name: "new", label: "New chat", icon: "plus", hint: "start a fresh conversation", run: () => flow.startNewChat() },
+	{ name: "rewind", label: "Rewind", icon: "rotate-ccw", hint: "branch from before your last message", run: rewind },
+	{ name: "compact", label: "Compact", icon: "minimize-2", hint: "summarize and shrink context", run: () => flow.compact() },
+	{ name: "reload", label: "Reload extensions", icon: "refresh-cw", hint: "re-import server extensions", run: () => flow.reloadExtensions() },
+	{ name: "abort", label: "Abort", icon: "square", hint: "interrupt the running turn", run: () => flow.abort() },
+	{ name: "settings", label: "Settings", icon: "settings", hint: "custom instructions, defaults and theme", run: () => flow.setSettingsOpen(true) },
+	// typed only, "/cwd <path>": the way in that the folder notice names on a host with no folder dialog
+	{ name: "cwd", hidden: true, run: cwdCommand },
+]
 const enabledCommands = computed(() =>
 	(props.commands
 		? props.commands
@@ -983,10 +914,8 @@ const atStart = (index) => !text.value.slice(0, index).trim();
 // mid-message only skills are offered: they are part of the message, commands act on the app
 const slashMidMessage = computed(() => !!slash.value && !atStart(slash.value.start));
 const matches = computed(() => {
-	const q = (slash.value?.query ?? "").toLowerCase();
-	const commands = slashMidMessage.value
-		? []
-		: enabledCommands.value.filter((c) => c.name.startsWith(q));
+	const q = (slash.value?.query ?? "").toLowerCase()
+	const commands = slashMidMessage.value ? [] : enabledCommands.value.filter((c) => !c.hidden && c.name.startsWith(q))
 	// skills match with or without the "skill:" prefix, and sit in their own section
 	const skills = skillCommands.value.filter(
 		(c) => c.name.startsWith(q) || c.label.startsWith(q)
@@ -1054,11 +983,11 @@ function onWindowKey(e) {
 }
 
 function pick(command) {
-	// a skill goes into the message; a command opening it waits for its argument
-	if (command.skill || (command.takesArg && atStart(slashRange()[0]))) {
-		paletteView.value = null;
-		replaceSlash(`/${command.name} `);
-		return;
+	// a skill goes into the message
+	if (command.skill) {
+		paletteView.value = null
+		replaceSlash(`/${command.name} `)
+		return
 	}
 	if (slash.value) replaceSlash("");
 	// stacked commands swap to their sub-page (run assigns it); the rest close

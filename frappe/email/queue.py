@@ -4,7 +4,7 @@ from datetime import timedelta
 
 import frappe
 from frappe import _, msgprint
-from frappe.utils import cint, cstr, get_url, now_datetime
+from frappe.utils import cint, cstr, escape_html, get_url, now_datetime
 from frappe.utils.data import add_to_date, getdate
 from frappe.utils.verified_command import get_signed_params, verify_request
 
@@ -96,23 +96,38 @@ def unsubscribe(doctype: str, name: str, email: str):
 
 	# @dokos
 	if doctype == "Email Group":
-		if not frappe.db.exists("Email Group", {"name": name, "email_group_type": "Marketing"}):
+		group = frappe.db.get_value(
+			"Email Group", name, ["name", "email_group_type"], as_dict=True
+		)
+		if not group or group.email_group_type != "Marketing":
 			frappe.throw(_("This unsubscribe link is invalid."))
+		action = frappe.form_dict.get("action")
+		if action in ("list", "marketing"):
+			return return_mailing_list_confirmation(email, name, action)
+		if action not in ("confirm-list", "confirm-marketing"):
+			return return_mailing_list_preferences(email, name)
+
 		from frappe.email.doctype.email_group.email_group_service import (
 			normalize_email,
+			preserve_legacy_unsubscribes,
 			refresh_legacy_unsubscribed,
 		)
 
-		canonical_email = normalize_email(email).casefold()
-		active_key = "|".join([canonical_email, "List", name])
+		normalized_email = normalize_email(email)
+		canonical_email = normalized_email.casefold()
+		scope = "List" if action == "confirm-list" else "Type"
+		target = name if scope == "List" else "Marketing"
+		active_key = "|".join([canonical_email, scope, target])
 		if not frappe.db.exists("Email Group Unsubscribe", {"active_key": active_key}):
+			preserve_legacy_unsubscribes(canonical_email)
 			try:
 				frappe.get_doc(
 					{
 						"doctype": "Email Group Unsubscribe",
-						"email": email,
-						"scope": "List",
-						"email_group": name,
+						"email": normalized_email,
+						"scope": scope,
+						"email_group": name if scope == "List" else None,
+						"email_group_type": "Marketing" if scope == "Type" else None,
 						"status": "Active",
 						"source": "Self Service",
 					}
@@ -149,6 +164,50 @@ def return_unsubscribed_page(email, doctype, name):
 		_("{0} has left the conversation in {1} {2}").format(email, _(doctype), name),
 		indicator_color="green",
 	)
+
+
+# @dokos
+def return_mailing_list_preferences(email: str, email_group: str):
+	params = {"doctype": "Email Group", "name": email_group, "email": email}
+	# @dokos
+	list_url = get_url(
+		"api/method/frappe.email.queue.unsubscribe?" + get_signed_params({**params, "action": "list"})
+	)
+	marketing_url = get_url(
+		"api/method/frappe.email.queue.unsubscribe?" + get_signed_params({**params, "action": "marketing"})
+	)
+	group_title = escape_html(frappe.db.get_value("Email Group", email_group, "title") or email_group)
+	html = "<p>{0}</p><ul><li><a href=\"{1}\">{2}</a></li><li><a href=\"{3}\">{4}</a></li></ul>".format(
+		_("Choose how you want to update your email preferences for {0}.").format(group_title),
+		escape_html(list_url),
+		_("Unsubscribe from this mailing list"),
+		escape_html(marketing_url),
+		_("Opt out of all commercial communications"),
+	)
+	frappe.respond_as_web_page(_("Email Preferences"), html, indicator_color="blue")
+
+
+# @dokos
+def return_mailing_list_confirmation(email: str, email_group: str, action: str):
+	params = {"doctype": "Email Group", "name": email_group, "email": email}
+	confirmed_action = "confirm-list" if action == "list" else "confirm-marketing"
+	confirmation_url = get_url(
+		"api/method/frappe.email.queue.unsubscribe?"
+		+ get_signed_params({**params, "action": confirmed_action})
+	)
+	group_title = escape_html(frappe.db.get_value("Email Group", email_group, "title") or email_group)
+	if action == "list":
+		message = _("Confirm that you want to unsubscribe {0} from {1}.").format(
+			escape_html(email), group_title
+		)
+	else:
+		message = _("Confirm that you want to opt {0} out of all commercial communications.").format(
+			escape_html(email)
+		)
+	html = "<p>{0}</p><p><a href=\"{1}\">{2}</a></p>".format(
+		message, escape_html(confirmation_url), _("Confirm unsubscribe")
+	)
+	frappe.respond_as_web_page(_("Confirm email preferences"), html, indicator_color="orange")
 
 
 def flush():

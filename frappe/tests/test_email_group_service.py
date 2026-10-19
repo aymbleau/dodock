@@ -108,8 +108,76 @@ class TestEmailGroupService(IntegrationTestCase):
 		self.assertEqual(result["reason"], "email_group")
 
 		revoke_opposition(opposition.name, "Explicit subscription")
+		self.assertFalse(
+			frappe.db.exists(
+				"Email Group Member",
+				{"email_group": group.name, "canonical_email": "stale.preview@example.com"},
+			)
+		)
 		result = add_members(group.name, ["stale.preview@example.com"])["results"][0]
 		self.assertEqual(result["status"], "added")
+
+	# @dokos
+	def test_revoking_opposition_keeps_members_unsubscribed_until_manual_add(self):
+		group = make_email_group(f"_Test Service Revoked Opposition {frappe.generate_hash(length=8)}")
+		email = f"revoked.opposition.{frappe.generate_hash(length=8)}@example.com"
+		frappe.set_user(self.MANAGER)
+		member_name = add_members(group.name, [email])["results"][0]["member"]
+		opposition = create_opposition(email, scope="List", email_group=group.name)
+
+		revoke_opposition(opposition.name, "Withdrawal revoked")
+		self.assertEqual(frappe.db.get_value("Email Group Member", member_name, "unsubscribed"), 1)
+		self.assertEqual(
+			get_eligibility(group.name, email, require_active_membership=False)["reason"],
+			"legacy_unsubscribe",
+		)
+
+		sync_result = synchronize_members(
+			group.name,
+			[{"email": email, "reference_name": self.MANAGER}],
+			origin_type="Dynamic",
+			reference_doctype="User",
+		)
+		self.assertEqual(
+			(sync_result["results"][0]["status"], sync_result["results"][0]["reason"]),
+			("excluded", "legacy_unsubscribe"),
+		)
+
+		manual_result = add_members(group.name, [email])["results"][0]
+		self.assertEqual(manual_result["status"], "added")
+		self.assertTrue(manual_result["already_active"])
+		self.assertFalse(frappe.db.get_value("Email Group Member", member_name, "unsubscribed"))
+		self.assertTrue(get_eligibility(group.name, email, require_active_membership=False)["eligible"])
+
+	# @dokos
+	def test_manual_add_after_revocation_respects_other_active_blocks(self):
+		group = make_email_group(f"_Test Service Revoked Opposition Blocks {frappe.generate_hash(length=8)}")
+		frappe.set_user(self.MANAGER)
+		blocked_by_type = f"revoked.type.{frappe.generate_hash(length=8)}@example.com"
+		member_name = add_members(group.name, [blocked_by_type])["results"][0]["member"]
+		list_opposition = create_opposition(blocked_by_type, scope="List", email_group=group.name)
+		create_opposition(blocked_by_type, scope="Type", email_group_type="Marketing")
+		revoke_opposition(list_opposition.name, "Withdrawal revoked")
+		result = add_members(group.name, [blocked_by_type])["results"][0]
+		self.assertEqual((result["status"], result["reason"]), ("excluded", "email_group_type"))
+		self.assertTrue(frappe.db.get_value("Email Group Member", member_name, "unsubscribed"))
+
+		globally_blocked = f"revoked.global.{frappe.generate_hash(length=8)}@example.com"
+		global_member_name = add_members(group.name, [globally_blocked])["results"][0]["member"]
+		global_opposition = create_opposition(globally_blocked, scope="List", email_group=group.name)
+		revoke_opposition(global_opposition.name, "Withdrawal revoked")
+		frappe.set_user("Administrator")
+		frappe.get_doc(
+			{
+				"doctype": "Email Unsubscribe",
+				"email": globally_blocked,
+				"global_unsubscribe": 1,
+			}
+		).insert()
+		frappe.set_user(self.MANAGER)
+		result = add_members(group.name, [globally_blocked])["results"][0]
+		self.assertEqual((result["status"], result["reason"]), ("excluded", "global_email_unsubscribe"))
+		self.assertTrue(frappe.db.get_value("Email Group Member", global_member_name, "unsubscribed"))
 
 	# @dokos
 	def test_all_opposition_scopes_and_global_legacy_block(self):

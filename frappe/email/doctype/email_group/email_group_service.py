@@ -56,6 +56,18 @@ def add_member(group, email: str, *, origin: dict[str, Any], legal_basis: str | 
 	canonical_email = normalized_email.casefold()
 	member = get_member(group.name, canonical_email)
 	exclusion = get_exclusion(group, canonical_email, member=member, include_inactive=False)
+	if (
+		member
+		and member.unsubscribed
+		and exclusion == "legacy_unsubscribe"
+		and origin.get("origin_type") == "Manual"
+		and has_revoked_opposition(group, canonical_email)
+	):
+		member.db_set("unsubscribed", 0, update_modified=False)
+		result = add_origin_to_member(member, normalized_email, origin, legal_basis)
+		if result["status"] == "duplicate":
+			return make_result("added", normalized_email, member=member.name, already_active=True)
+		return result
 	if exclusion:
 		return make_result(
 			"excluded", normalized_email, member=member.name if member else None, reason=exclusion
@@ -348,7 +360,6 @@ def revoke_opposition(name: str, reason: str):
 	)
 	preserve_legacy_unsubscribes(doc.canonical_email)  # @dokos
 	doc.revoke(reason)
-	refresh_legacy_unsubscribed(doc.canonical_email)
 	return doc
 
 
@@ -394,6 +405,22 @@ def get_exclusion(group, canonical_email: str, *, member=None, include_inactive:
 	if member and member.unsubscribed:
 		return "legacy_unsubscribe"
 	return None
+
+
+# @dokos
+def has_revoked_opposition(group, canonical_email: str) -> bool:
+	return any(
+		(
+			opposition.scope == "All Email Groups"
+			or (opposition.scope == "Type" and opposition.email_group_type == group.email_group_type)
+			or (opposition.scope == "List" and opposition.email_group == group.name)
+		)
+		for opposition in frappe.get_all(
+			"Email Group Unsubscribe",
+			filters={"canonical_email": canonical_email, "status": "Revoked"},
+			fields=["scope", "email_group", "email_group_type"],
+		)
+	)
 
 
 # @dokos

@@ -9,6 +9,33 @@
 
 // form sidebar
 .form-sidebar {
+	// @dokos
+	.email-group-withdraw-all-wrapper {
+		margin-top: var(--margin-sm);
+		padding-top: var(--padding-sm);
+		border-top: 1px solid var(--border-color);
+		display: flex;
+		justify-content: center;
+	}
+
+	// @dokos
+	.email-group-withdraw-all {
+		width: 100%;
+		min-width: 0;
+		flex-shrink: 1;
+		justify-content: center;
+		white-space: normal;
+		text-align: center;
+		height: auto;
+		min-height: var(--es-bt-h);
+		line-height: 1.25;
+
+		.es-button__label {
+			min-width: 0;
+			overflow-wrap: anywhere;
+		}
+	}
+
 	.sidebar-section {
 		padding: var(--padding-md) var(--padding-md) 0;
 

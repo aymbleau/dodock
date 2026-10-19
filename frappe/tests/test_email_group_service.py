@@ -338,6 +338,10 @@ class TestEmailGroupService(IntegrationTestCase):
 				"unsubscribed",
 			)
 		)
+		# @dokos
+		self.assertFalse(frappe.db.get_value("Contact", contact.name, "unsubscribed"))
+		for email in (first_email, second_email):
+			self.assertFalse(frappe.db.exists("Email Unsubscribe", {"email": email, "global_unsubscribe": 1}))
 		self.assertFalse(
 			frappe.db.exists(
 				"Email Group Unsubscribe",

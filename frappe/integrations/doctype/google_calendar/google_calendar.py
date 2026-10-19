@@ -7,10 +7,7 @@ from datetime import timedelta
 from typing import TYPE_CHECKING
 from urllib.parse import quote
 
-import google.oauth2.credentials
 import requests
-from googleapiclient.discovery import build
-from googleapiclient.errors import HttpError
 
 import frappe
 from frappe import _, _lt
@@ -25,6 +22,8 @@ from frappe.utils import (
 from frappe.utils.password import set_encrypted_password
 
 if TYPE_CHECKING:
+	from googleapiclient.errors import HttpError
+
 	from frappe.desk.doctype.event.event import Event
 
 SCOPES = "https://www.googleapis.com/auth/calendar"
@@ -220,6 +219,9 @@ def enqueue_calendar_sync():
 
 def get_google_calendar_object(g_calendar):
 	"""Return an object of Google Calendar along with Google Calendar doc."""
+	import google.oauth2.credentials
+	from googleapiclient.discovery import build
+
 	google_settings = frappe.get_cached_doc("Google Settings")
 	account: GoogleCalendar = frappe.get_doc("Google Calendar", g_calendar)
 
@@ -253,6 +255,8 @@ def check_google_calendar(account: GoogleCalendar, google_calendar):
 	Checks if Google Calendar is present with the specified name.
 	If not, creates one.
 	"""
+	from googleapiclient.errors import HttpError
+
 	if account.google_calendar_id:
 		try:
 			return google_calendar.calendars().get(calendarId=account.google_calendar_id).execute()
@@ -288,6 +292,8 @@ def sync_events_from_google_calendar(g_calendar, method=None, page_length=500):
 	nextSyncToken is returned at the very last page
 	https://developers.google.com/calendar/v3/sync
 	"""
+	from googleapiclient.errors import HttpError
+
 	google_calendar, account = get_google_calendar_object(g_calendar)
 
 	if not account.pull_from_google_calendar:
@@ -415,7 +421,7 @@ GCAL_TRANSIENT_403_REASONS = {
 }
 
 
-def classify_gcal_error(err: HttpError) -> str:
+def classify_gcal_error(err: "HttpError") -> str:
 	"""
 	Classify a Google API error as ``gone`` / ``backoff`` / ``fatal``.
 

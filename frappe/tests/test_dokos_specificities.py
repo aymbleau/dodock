@@ -965,6 +965,21 @@ Test skips (fork-only `@unittest.skip("@dokos: ...")` decorators)
   resolution swaps the fork's `import unittest` for upstream's import line and the module
   raises NameError at collection. Origin: the #44631 port (dokos/dodock!11937) replaced it
   with `from unittest.mock import patch` in core/doctype/rq_job/test_rq_job.py.
+
+Lazy imports (perf port #41843 / #44696, dokos/dodock!11984)
+- get_pdf() keeps its `cover` parameter (Cover Page front/back pages, CoverPages) and      -> HERE (TestDokosPdfCoverPagesLazyImports)
+  its signature stays evaluable. The -Xtheirs resolution pasted upstream's one-line
+  signature: `cover` vanished while the body still builds CoverPages(cover), and the
+  now TYPE_CHECKING-only `PdfWriter` annotation NameErrors when the signature is read.
+  Same regression as 40b5d14899. CoverPages.read() imports PdfReader itself: the port
+  moved pypdf out of the module scope and only patched upstream's call sites.
+- transform_parameter_types(force_types=True) skips *args/**kwargs: it reads              -> HERE (TestDokosTypingValidationsLazyImports)
+  `inspect.Parameter`, so typing_validations keeps `import inspect`. Upstream's version of
+  this block does not use it, so the conflict resolution dropped the import.
+- google_calendar.py keeps the fork's controller-based sync (classify_gcal_error,         -> TestDokosGoogleCalendarSyncGuards, test_google_calendar.py
+  reconcile_deleted_events). The same port spliced upstream's event hooks into
+  classify_gcal_error and left the module a SyntaxError; only the imports may move.
+- cloud_settings.py was re-added again by the same port (see the Desk boot entry).        -> HERE (TestDokosCloudSettingsNotShipped)
 """
 
 import inspect
@@ -3602,13 +3617,36 @@ class TestDokosDuckDBSyncArrowPortIsComplete(FrappeTestCase):
 	"""
 
 	def test_module_defines_every_symbol_the_sync_body_uses(self):
+		import ast
+
 		from frappe.core.doctype.duckdb_sync import duckdb_sync
 
-		for symbol in ("pa", "time", "timedelta"):
+		for symbol in ("time", "timedelta"):
 			self.assertTrue(
 				hasattr(duckdb_sync, symbol),
 				f"duckdb_sync.py uses {symbol!r} inside sync_data_to_duckdb() but never "
 				"imports it — the arrow-streaming port is incomplete (NameError at runtime).",
+			)
+
+		# pyarrow may be imported lazily, inside the function that uses it
+		tree = ast.parse(Path(duckdb_sync.__file__).read_text(encoding="utf-8"))
+		outer_funcs = [
+			node
+			for top in tree.body
+			for node in (top.body if isinstance(top, ast.ClassDef) else [top])
+			if isinstance(node, ast.FunctionDef)
+		]
+		for func in outer_funcs:
+			uses_pa = any(isinstance(n, ast.Name) and n.id == "pa" for n in ast.walk(func))
+			if not uses_pa or hasattr(duckdb_sync, "pa"):
+				continue
+			imports_pa = any(
+				isinstance(n, ast.Import) and any(a.asname == "pa" for a in n.names) for n in ast.walk(func)
+			)
+			self.assertTrue(
+				imports_pa,
+				f"duckdb_sync.{func.name}() uses 'pa' but never imports pyarrow — the "
+				"arrow-streaming port is incomplete (NameError at runtime).",
 			)
 
 	def test_duckdb_table_exposes_get_arrow_schema(self):
@@ -3625,8 +3663,8 @@ class TestDokosDuckDBSyncArrowPortIsComplete(FrappeTestCase):
 		self.assertRegex(
 			toml.read_text(encoding="utf-8"),
 			r'"pyarrow~=[\d.]+",',
-			"duckdb_sync.py and frappe/database/duckdb/schema.py import pyarrow at module "
-			"level; it must be a declared dependency.",
+			"duckdb_sync.py and frappe/database/duckdb/schema.py import pyarrow; it must be a "
+			"declared dependency.",
 		)
 
 
@@ -5984,3 +6022,51 @@ class TestDokosTestModulesImportUnittest(FrappeTestCase):
 			"@dokos: these test modules reference `unittest` without importing it "
 			"(an upstream import line replaced `import unittest` during a port).",
 		)
+
+
+class TestDokosPdfCoverPagesLazyImports(FrappeTestCase):
+	"""@dokos: get_pdf() cover pages survive the pypdf lazy-import port (dokos/dodock!11984)."""
+
+	def test_get_pdf_keeps_cover_parameter(self):
+		from frappe.utils.pdf import get_pdf
+
+		self.assertIn(
+			"cover",
+			inspect.signature(get_pdf).parameters,
+			"@dokos: get_pdf() must keep its `cover` parameter (CoverPages). Its annotations must "
+			"also stay quoted when pypdf is only imported under TYPE_CHECKING.",
+		)
+
+	def test_cover_page_read_returns_a_reader(self):
+		from pypdf import PdfReader, PdfWriter
+
+		from frappe.utils.pdf import CoverPages
+
+		writer = PdfWriter()
+		writer.add_blank_page(width=72, height=72)
+		with tempfile.NamedTemporaryFile(suffix=".pdf") as f:
+			writer.write(f)
+			f.flush()
+			file_doc = frappe._dict(get_full_path=lambda: f.name)
+			with (
+				patch.object(frappe.db, "get_value", return_value="/files/cover.pdf"),
+				patch.object(frappe.db, "exists", return_value="cover-file"),
+				patch.object(frappe, "get_doc", return_value=file_doc),
+			):
+				reader = CoverPages("Cover").read("Cover")
+
+		self.assertIsInstance(reader, PdfReader)
+		self.assertEqual(len(reader.pages), 1)
+
+
+class TestDokosTypingValidationsLazyImports(FrappeTestCase):
+	"""@dokos: forced type checking still skips *args/**kwargs (needs ``import inspect``)."""
+
+	def test_force_types_skips_var_parameters(self):
+		from frappe.utils.typing_validations import transform_parameter_types
+
+		def method(name: str, **kwargs):
+			return name
+
+		args, _kwargs = transform_parameter_types(method, ("x",), {"extra": 1}, force_types=True)
+		self.assertEqual(args, ["x"])

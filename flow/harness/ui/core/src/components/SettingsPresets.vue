@@ -8,7 +8,7 @@
 				</button>
 				<h2 class="text-base font-semibold text-ink-gray-9">
 					{{
-						draft.default ? "Default preset" : draft.id ? "Edit preset" : "New preset"
+						draft.default ? "Standard preset" : draft.id ? "Edit preset" : "New preset"
 					}}
 				</h2>
 			</div>
@@ -221,7 +221,7 @@ const listRows = computed(() => {
 		: flow.state.prefs.activePreset;
 	const active = flow.state.presets.some((p) => p.id === wanted) ? wanted : null;
 	return [
-		{ id: null, name: "Default", summary: defaultSummary(), active: !active },
+		{ id: null, name: "Standard", summary: defaultSummary(), active: !active },
 		...flow.state.presets.map((p) => ({
 			id: p.id,
 			name: p.name,
@@ -287,6 +287,9 @@ function openDraft(value) {
 	opened = JSON.stringify(value);
 	return value;
 }
+
+// opened by the composer's "Create a preset": on a blank one
+if (flow.takeNewPreset()) draft.value = blank();
 
 function toggleTool(key, name, on) {
 	const names = draft.value[key].filter((t) => t !== name);

@@ -90,6 +90,8 @@ test("a slash offers skills, mid-message only skills, and puts the one picked wh
 			loadSkills() { loads++ },
 		}
 		const { vm, el } = mount(t, Composer, { commands: ["new"], mentions: false }, flow)
+		// a new chat's load before any "/", so its first list opens whole
+		assert.equal(loads, enabled ? 1 : 0)
 		const box = el.querySelector("textarea")
 		vm.prefill("/")
 		await nextTick()
@@ -97,7 +99,7 @@ test("a slash offers skills, mid-message only skills, and puts the one picked wh
 		// a skill row reads its name and description, not its /skill: form
 		assert.equal(el.textContent.includes("Review files"), enabled)
 		assert.ok(!el.textContent.includes("/skill:review"))
-		assert.equal(loads, enabled ? 1 : 0)
+		assert.equal(loads, enabled ? 2 : 0)
 		vm.prefill("/skill:review investigate")
 		await nextTick()
 		assert.equal(box.classList.contains("text-transparent"), enabled)
@@ -115,9 +117,12 @@ test("a slash offers skills, mid-message only skills, and puts the one picked wh
 
 		vm.prefill("fix /re that")
 		await nextTick()
+		const loaded = loads
 		box.setSelectionRange(7, 7)
 		box.dispatchEvent(new window.Event("click"))
 		await nextTick()
+		// a slash the caret reaches loads them too, as a typed "/" does once the caret passes it
+		assert.equal(loads, loaded + 1)
 		rowButton(el, "Review files").click()
 		await nextTick()
 		assert.equal(box.value, "fix /skill:review that")
@@ -293,6 +298,7 @@ test("a host fills the composer with its pickers, commands, palette pages and wo
 			prefs: { mode: "ask" }, sessionId: null, session: null, models: [], codeRefs: [], quotes: [], queued: [],
 			skills: [], conversation: {}, draft: null,
 		}),
+		setMode: (mode) => (flow.state.prefs.mode = mode),
 	}
 	const bare = mount(t, Composer, { commands: [], mentions: false }, flow)
 	assert.ok(bare.el.querySelector("button[title^='Choose Model']"))
@@ -315,26 +321,36 @@ test("a host fills the composer with its pickers, commands, palette pages and wo
 	}, {}, flow)
 	const agent = el.querySelector("[data-test=agent]")
 	const model = el.querySelector("button[title^='Choose Model']")
-	assert.ok(agent.compareDocumentPosition(model) & Node.DOCUMENT_POSITION_FOLLOWING)
+	// the approval mode by the attach button, the pickers by Send
+	const order = ["button[title='Attach images']", "button[title='Approval mode']", "[data-test=agent]", "button[title^='Choose Model']", "button[title=Send]"]
+	const placed = order.map((selector) => el.querySelector(selector))
+	placed.slice(1).forEach((node, i) => assert.ok(placed[i].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING, order[i + 1]))
 	assert.equal(el.querySelector("[data-stub=ThinkingPalette]"), null)
 	agent.click()
 	await nextTick()
 	assert.ok(el.querySelector("[data-stub=ThinkingPalette]"))
-
-	model.click()
-	await nextTick()
-	const entries = [...el.querySelectorAll("[role=menuitem]")].map((entry) => entry.textContent.trim())
-	assert.deepEqual(entries, ["ModelChoose Model", "ThinkingDefault"])
-	el.querySelector("[role=menuitem]").click()
-	await nextTick()
-	assert.equal(el.querySelector("[role=menuitem]"), null)
-	assert.ok(el.querySelector("[data-stub=ModelPalette]"))
 	// a picker opened over an empty composer searches with it, and its "/" goes when it closes
 	const box = el.querySelector("textarea")
 	assert.equal(box.value, "/")
-	el.querySelector("[data-stub=ModelPalette]").dispatchEvent(new window.Event("close"))
+	el.querySelector("[data-stub=ThinkingPalette]").dispatchEvent(new window.Event("close"))
 	await nextTick()
 	assert.equal(box.value, "")
+
+	// the model button's lists are its own, hung from it, one line a row: the composer's stay shut
+	model.click()
+	await nextTick()
+	const picker = model.parentElement
+	const entries = [...picker.querySelectorAll("[data-palette-item]")].map((row) => [...row.querySelectorAll("span")].map((span) => span.textContent))
+	assert.deepEqual(entries, [["Model", "Choose Model"], ["Thinking", "Default"]])
+	picker.querySelector("[data-palette-item]").click()
+	await nextTick()
+	assert.equal(picker.querySelector("[data-palette-item]"), null)
+	assert.ok(picker.querySelector("[data-stub=ModelPalette]"))
+	assert.equal(box.value, "")
+	picker.querySelector("[data-stub=ModelPalette]").dispatchEvent(new window.Event("close"))
+	await nextTick()
+	assert.equal(picker.querySelector("[data-stub=ModelPalette]"), null)
+	assert.equal(el.querySelector("[data-stub=ModelPalette]"), null)
 
 	// the host's own command opens its palette slot
 	vm.$refs.composer.prefill("/")
@@ -393,9 +409,7 @@ test("a host fills the composer with its pickers, commands, palette pages and wo
 	box.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }))
 	await nextTick()
 	assert.equal(el.querySelectorAll("[data-palette-item]").length, 0)
-	model.click()
-	await nextTick()
-	el.querySelector("[role=menuitem]").click()
+	agent.click()
 	await nextTick()
 	box.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Backspace", bubbles: true, cancelable: true }))
 	await nextTick()
@@ -409,8 +423,16 @@ test("a host fills the composer with its pickers, commands, palette pages and wo
 	assert.equal(mode.textContent.trim(), "Ask first")
 	mode.click()
 	await nextTick()
-	const menu = el.querySelector("[role=menu]").textContent
-	for (const text of ["Ask first", "Pauses before documents change.", "Just do it", "Never asks."]) assert.ok(menu.includes(text), text)
+	// a row a mode, what it does under its name, the one in force ticked
+	const modeRows = [...mode.parentElement.querySelectorAll("[data-palette-item]")]
+	assert.deepEqual(modeRows.map((row) => [[...row.querySelectorAll(":scope > span > span")].map((span) => span.textContent), row.getAttribute("aria-current")]), [
+		[["Ask first", "Pauses before documents change."], "true"],
+		[["Just do it", "Never asks."], null],
+	])
+	modeRows[1].click()
+	await nextTick()
+	assert.equal(mode.parentElement.querySelector("[data-palette-item]"), null)
+	assert.equal(mode.textContent.trim(), "Just do it")
 
 	// disabled, it is shown but inert, the host's pickers included
 	host.disabled = true
@@ -499,32 +521,31 @@ test("the queue steers or takes back a waiting message", async (t) => {
 	assert.ok(!child.el.textContent.includes("Run this command?"))
 })
 
-test("the queue steers or takes back a waiting message", async (t) => {
-	const calls = [];
+test("the queue steers or takes back a waiting message, and the time a reply has run shows beside Stop", async (t) => {
+	const calls = []
 	const flow = {
 		options: { requireCwd: false, maxAttachments: 10, skillsEnabled: false },
 		state: reactive({
 			prefs: { mode: "ask" }, sessionId: "s1", session: null, models: [], codeRefs: [], quotes: [],
 			queued: [{ key: "q1", label: "Also check this" }],
-			skills: [],
-			conversation: { running: true },
-			draft: null,
+			skills: [], conversation: { running: true, runStartedAt: Date.now() / 1000 - 75 }, draft: null,
 		}),
 		sendQueued: (item) => calls.push(["send", item.key]),
 		removeQueued: (item) => calls.push(["remove", item.key]),
-	};
-	const { el } = mount(t, Composer, { commands: [], mentions: false }, flow);
-	const button = (text) =>
-		[...el.querySelectorAll("button")].find((b) => b.textContent.trim() === text);
-	assert.match(el.textContent, /Queued\s*Also check this/);
-	assert.ok(button("Steer").querySelector("[data-stub=FeatherIcon][name=corner-down-left]"));
+	}
+	const { el } = mount(t, Composer, { commands: [], mentions: false }, flow)
+	const button = (text) => [...el.querySelectorAll("button")].find((b) => b.textContent.trim() === text)
+	const timer = () => el.querySelector("[title='How long this reply has run']")
+	assert.match(el.textContent, /Queued\s*Also check this/)
+	assert.ok(button("Steer").querySelector("[data-stub=FeatherIcon][name=corner-down-left]"))
+	assert.match(timer().textContent.trim(), /^1m 1[56]s$/)
 
-	const box = el.querySelector("fieldset textarea");
-	button("Steer").click();
-	assert.equal(document.activeElement, box); // back to typing
-	button("Steer").focus();
-	el.querySelector("button[title='Remove from queue']").click();
-	assert.equal(document.activeElement, box);
+	const box = el.querySelector("fieldset textarea")
+	button("Steer").click()
+	assert.equal(document.activeElement, box) // back to typing
+	button("Steer").focus()
+	el.querySelector("button[title='Remove from queue']").click()
+	assert.equal(document.activeElement, box)
 	assert.deepEqual(calls, [
 		["send", "q1"],
 		["remove", "q1"],
@@ -542,6 +563,7 @@ test("the queue steers or takes back a waiting message", async (t) => {
 	await nextTick()
 	assert.equal(button("Steer"), undefined)
 	assert.ok(button("Send"))
+	assert.equal(timer(), null)
 })
 
 test("the thread shows the empty state, a loading line while a chat opens, and a sent message before the server echoes it", async (t) => {
@@ -729,19 +751,84 @@ test("a bubble shows the message as written: its quotes, code references and ski
 	assert.deepEqual([...sending.querySelectorAll(".text-ink-blue-6")].map((span) => span.textContent), ["/skill:review"])
 })
 
-test("a sent message leaves the box at once, which takes the next one; a failed send comes back ahead of it", async (t) => {
+test("a new chat shows its folder, branch and preset over the box until its first message goes out; a sent message leaves the box at once, which takes the next one; a failed send comes back ahead of it", async (t) => {
 	let finishSend
 	let sent
+	let picks = 0
+	let creates = 0
 	const flow = composerFlow({
 		send(message, attachments) {
 			sent = { message, attachments };
 			return new Promise((resolve) => (finishSend = resolve));
 		},
+		gitBranch: async () => ({ branch: "work", worktree: true }),
+		pickFolder: async () => void picks++,
+		activePreset: () => flow.state.presets.find((p) => p.id === flow.state.prefs.activePreset) ?? null,
+		setActivePreset: (id) => (flow.state.prefs.activePreset = id),
+		createPreset: () => creates++,
 	})
-	flow.state.conversation = { running: false }
+	Object.assign(flow.state, {
+		sessionId: null,
+		prefs: { mode: "ask", cwd: "/w/expenses", activePreset: null },
+		presets: [{ id: "r1", name: "Reviewer", tools: [] }],
+		conversation: { running: false, sending: [] },
+	})
 	const { el, vm } = mount(t, Composer, { commands: [], mentions: false, imagesOnly: false }, flow)
 	const box = el.querySelector("textarea")
 	const sendButton = () => el.querySelector("button[title='Send']")
+	const folder = () => el.querySelector("button[title='Change working directory']")
+	await new Promise((resolve) => setImmediate(resolve))
+	assert.equal(folder().textContent.trim(), "expenses")
+	// the branch, marked as a linked worktree's
+	const branch = [...el.querySelector("[title='Branch']").children].map((child) => child.textContent.trim())
+	assert.deepEqual(branch.filter(Boolean), ["work", "worktree"])
+	folder().click()
+	assert.equal(picks, 1)
+
+	// the preset: Standard, or one picked from its own list, found by its search; the list leads to a new one
+	const preset = () => el.querySelector("button[title='Agent preset']")
+	const rows = () => [...preset().parentElement.querySelectorAll("[data-palette-item]")].map((row) => [row.textContent.trim(), row.getAttribute("aria-current")])
+	const row = (name) => [...preset().parentElement.querySelectorAll("[data-palette-item]")].find((r) => r.textContent.trim() === name)
+	const search = async (text) => {
+		const field = preset().parentElement.querySelector("input")
+		field.value = text
+		field.dispatchEvent(new window.Event("input"))
+		await nextTick()
+	}
+	assert.equal(preset().textContent.trim(), "Standard")
+	preset().click()
+	await nextTick()
+	await nextTick()
+	assert.equal(document.activeElement.placeholder, "Search presets…")
+	assert.deepEqual(rows(), [["Standard", "true"], ["Reviewer", null], ["Create a preset", null]])
+	await search("rev")
+	assert.deepEqual(rows(), [["Reviewer", null], ["Create a preset", null]])
+	await search("rev x")
+	assert.deepEqual(rows(), [["Create a preset", null]])
+	assert.match(preset().parentElement.textContent, /No matching presets/)
+	await search("")
+	row("Reviewer").click()
+	await nextTick()
+	assert.equal(flow.state.prefs.activePreset, "r1")
+	assert.equal(preset().textContent.trim(), "Reviewer")
+	assert.deepEqual(rows(), [])
+	preset().click()
+	await nextTick()
+	assert.equal(preset().parentElement.querySelector("input").value, "")
+	assert.deepEqual(rows(), [["Standard", null], ["Reviewer", "true"], ["Create a preset", null]])
+	row("Create a preset").click()
+	await nextTick()
+	assert.equal(creates, 1)
+	assert.deepEqual(rows(), [])
+
+	// gone once the first message is out, and from the chat it starts
+	flow.state.conversation.sending = [{ key: "sending:1" }]
+	await nextTick()
+	assert.equal(folder(), null)
+	flow.state.sessionId = "s1"
+	flow.state.conversation.sending = []
+	await nextTick()
+	assert.equal(folder(), null)
 	vm.prefill("Review this")
 	const input = el.querySelector("input[type=file]")
 	Object.defineProperty(input, "files", {
@@ -1225,7 +1312,7 @@ test("a view on the bottom stays there when a panel or the window resizes the li
 	assert.equal(list.scrollTop, 2245 - 816)
 })
 
-test("a saved preset stays open as saved: a new one becomes an edit of itself, the Default one locks the core tools, and a chat marks the one it was made with", async (t) => {
+test("a saved preset stays open as saved: a new one becomes an edit of itself, the Standard one locks the core tools, a chat marks the one it was made with, and the composer's \"Create a preset\" opens a blank one", async (t) => {
 	const { createFlowStore } = await import("../src/store.js")
 	const SettingsPresets = await loadComponent("SettingsPresets")
 	globalThis.localStorage = { getItem: () => null, setItem() {} }
@@ -1263,11 +1350,11 @@ test("a saved preset stays open as saved: a new one becomes an edit of itself, t
 	assert.match(el.textContent, /Core tools and the built-in prompt/) // no list yet: nothing to count
 	await store.refreshTools()
 	await nextTick()
-	assert.match(el.textContent, /2 of 3 tools/) // the Default row: core and extensions on, bundled off
+	assert.match(el.textContent, /2 of 3 tools/) // the Standard row: core and extensions on, bundled off
 
-	el.querySelector("button[title='Edit preset']").click() // the Default row comes first
+	el.querySelector("button[title='Edit preset']").click() // the Standard row comes first
 	await nextTick()
-	assert.equal(el.querySelector("h2").textContent, "Default preset")
+	assert.equal(el.querySelector("h2").textContent, "Standard preset")
 	assert.equal(el.querySelector("input[type=text]"), null, "no name to edit")
 	assert.equal(el.querySelector("textarea"), null, "no prompt to edit")
 	const boxes = [...el.querySelectorAll("input[type=checkbox]")]
@@ -1280,7 +1367,7 @@ test("a saved preset stays open as saved: a new one becomes an edit of itself, t
 	button("Save").click()
 	await nextTick()
 	assert.deepEqual(store.state.prefs.defaultPreset, { tools: ["grep"], extensionTools: ["hello"] })
-	assert.equal(el.querySelector("h2").textContent, "Default preset") // the form stays open
+	assert.equal(el.querySelector("h2").textContent, "Standard preset") // the form stays open
 	assert.ok(button("Save").disabled)
 	el.querySelector("button[title='Back to presets']").click()
 	await nextTick()
@@ -1288,11 +1375,17 @@ test("a saved preset stays open as saved: a new one becomes an edit of itself, t
 
 	// inside a chat, the list marks the preset the chat records
 	const marked = () => [...el.querySelectorAll(".bg-surface-gray-1 .font-medium")].map((name) => name.textContent)
-	assert.deepEqual(marked(), ["Default"])
+	assert.deepEqual(marked(), ["Standard"])
 	store.state.sessionId = "s1"
 	store.state.session = { config: { preset: store.state.presets[0].id } }
 	await nextTick()
 	assert.deepEqual(marked(), ["Reviewer"])
+
+	// settings opens on this tab, on a blank preset; the next opening is the list again
+	store.createPreset()
+	assert.deepEqual([store.state.settingsOpen, store.state.settingsTab], [true, "presets"])
+	assert.equal(mount(t, SettingsPresets, {}, store).el.querySelector("h2").textContent, "New preset")
+	assert.equal(mount(t, SettingsPresets, {}, store).el.querySelector("h2").textContent, "Agent presets")
 })
 
 function subagentConversation() {
@@ -1648,6 +1741,11 @@ test("the files bar opens for a chat restored to its Files view, and only anothe
 	await settle()
 	const barOpen = () => el.querySelector("[title='Hide files']") !== null
 	const workspace = (fields) => ({ open: false, maximized: false, tabs: [], active: null, view: null, ...fields })
+	// the bar's search takes the caret two timeouts on, after a menu's own
+	const searchFocused = async () => {
+		await new Promise((resolve) => setTimeout(() => setTimeout(resolve)))
+		return document.activeElement === el.querySelector("input[placeholder='Search files']")
+	}
 	assert.equal(barOpen(), false)
 
 	// a chat switch, as the store does it: a fresh workspace, then the next chat's restored one
@@ -1657,12 +1755,14 @@ test("the files bar opens for a chat restored to its Files view, and only anothe
 	store.state.workspace = workspace({ open: true, view: "files" })
 	await nextTick()
 	assert.equal(barOpen(), true)
+	assert.equal(await searchFocused(), false) // a restored view leaves the caret where it was
 
 	// a new chat's first send opens the chat on the workspace it was browsing
 	store.startNewChat()
 	await nextTick()
 	store.showFilesView()
 	await nextTick()
+	assert.equal(await searchFocused(), true) // opened by hand, its search has the caret
 	await store.openFile("/proj/c.txt") // picked from the bar, which stays open
 	await settle()
 	assert.equal(barOpen(), true)
@@ -1731,15 +1831,16 @@ async function typeSearch(t, el, query) {
 const press = (el, key) => el.dispatchEvent(new window.KeyboardEvent("keydown", { key }));
 
 test("a folder in the file search results folds and unfolds, and stays folded until the search is cleared", async (t) => {
-	t.mock.timers.enable({ apis: ["setTimeout"] });
+	t.mock.timers.enable({ apis: ["setTimeout"] })
 	const results = {
 		o: ["src/a/one.js", "src/two.js", "top.js"],
 		on: ["src/a/one.js", "src/one.md"],
-	};
+		a: ["src/a/", "src/a/a.js"],
+	}
 	const flow = {
 		state: reactive({ workspace: { tabs: [], active: null }, prefs: {} }),
 		explorerCwd: () => "/w",
-		listFiles: async () => ({ path: "/w", entries: [] }),
+		listFiles: async (path) => ({ path: path || "/w", entries: path ? [{ name: "a.js", type: "file" }, { name: "one.js", type: "file" }] : [] }),
 		searchFiles: async (query) => ({ path: "/w", matches: results[query], truncated: false }),
 	};
 	const { el } = mount(t, FilesBar, { open: true, mode: "files" }, flow);
@@ -1777,11 +1878,19 @@ test("a folder in the file search results folds and unfolds, and stays folded un
 	assert.deepEqual(rows(), ["src", "a", "one.js", "one.md"]); // a new search starts open
 
 	// emptied and retyped inside the debounce: the search never sees the empty box
-	await toggle("src/a");
-	await typeQuery(el, "");
-	await search("o");
-	assert.deepEqual(rows(), ["src", "a", "one.js", "two.js", "top.js"]);
-});
+	await toggle("src/a")
+	await typeQuery(el, "")
+	await search("o")
+	assert.deepEqual(rows(), ["src", "a", "one.js", "two.js", "top.js"])
+
+	// a folder found by its name starts shut, then opens onto all it holds
+	await search("a")
+	assert.deepEqual(rows(), ["src", "a"])
+	assert.equal(row("src/a").getAttribute("aria-expanded"), "false")
+	await toggle("src/a")
+	await settle()
+	assert.deepEqual(rows(), ["src", "a", "a.js", "one.js"])
+})
 
 test("a folder in the file tree opens with Space, says it's open, and stays open through a search", async (t) => {
 	t.mock.timers.enable({ apis: ["setTimeout"] });
@@ -2121,191 +2230,50 @@ test("the chat list groups chats by their folder, and says it is loading, not th
 	assert.deepEqual(flow.state.prefs.chatOrder, order)
 })
 
-	// chats without a folder list flat
-	const rows = () => [...el.querySelectorAll("[data-stub=SidebarItem]")]
-	const labels = () => rows().map((row) => row.textContent.trim())
-	const click = async (label) => {
-		rows().find((row) => row.textContent.trim() === label).querySelector("button").click()
+test("the model list says it is loading, not that no provider is connected, then names each provider's models under it", async (t) => {
+	const flow = { state: reactive({ models: [], modelsLoading: true, conversation: {}, prefs: {} }) }
+	const { el } = mount(t, ModelPalette, {}, flow)
+	assert.ok(el.textContent.includes("Loading"))
+	assert.ok(!el.textContent.includes("No models yet"))
+	flow.state.modelsLoading = false
+	await nextTick()
+	assert.ok(!el.textContent.includes("Loading"))
+	assert.ok(el.textContent.includes("No models yet"))
+
+	// a provider's own name, else the id spelled out; the current one ticked
+	flow.state.models = [
+		{ name: "codex/gpt-6-sol", provider: "codex" },
+		{ name: "openrouter/anthropic/claude-opus-4.5", provider: "openrouter", display_name: "Anthropic: Claude Opus 4.5" },
+		{ name: "openrouter/deepseek/deepseek-v4-flash", provider: "openrouter", display_name: "DeepSeek: DeepSeek V4 Flash" },
+	]
+	flow.state.prefs.lastModel = "openrouter/deepseek/deepseek-v4-flash"
+	await nextTick()
+	const lines = (root) => [...root.querySelectorAll(".flow-palette-list > *")].map((node) => node.textContent.trim())
+	assert.deepEqual(lines(el), ["codex", "GPT-6 Sol", "openrouter", "Anthropic: Claude Opus 4.5", "DeepSeek: DeepSeek V4 Flash"])
+	assert.equal(el.querySelector("[aria-current=true]").textContent.trim(), "DeepSeek: DeepSeek V4 Flash")
+
+	// hung from the model button it searches with a field of its own, by each word of a name or id
+	t.mock.timers.enable({ apis: ["setTimeout"] })
+	const dropdown = mount(t, ModelPalette, { dropdown: true }, flow)
+	const field = dropdown.el.querySelector("input")
+	assert.equal(document.activeElement, field)
+	for (const [typed, shown] of [
+		["opus 4.5", ["openrouter", "Anthropic: Claude Opus 4.5"]],
+		["gpt-6", ["codex", "GPT-6 Sol"]],
+		["zzz", ["No matching models"]],
+		["acme/x-1", ['Use "acme/x-1"']],
+	]) {
+		field.value = typed
+		field.dispatchEvent(new window.Event("input"))
+		await nextTick() // the search's watcher sets its timer
+		t.mock.timers.tick(150)
 		await nextTick()
+		assert.deepEqual(lines(dropdown.el), shown, typed)
 	}
-	button("Close search").click()
-	await nextTick()
-	t.mock.timers.tick(200) // the cleared query's debounce
-	await settle()
-	assert.deepEqual(labels(), ["New chat", "Alpha", "Settings"])
-	assert.ok(el.textContent.includes("Sessions") && !el.textContent.includes("Workspaces"))
-
-	// with one, under its workspace, most recent first, the latest five and the open chat
-	const app = Array.from({ length: 7 }, (_, i) => ({ session_id: `a${i}`, title: `App ${i}`, cwd: "/w/app" }))
-	flow.state.sessions = [app[0], { session_id: "b", title: "Api work", cwd: "/w/api" }, ...app.slice(1)]
-	flow.state.sessionId = "a6" // the chat on screen opens its workspace
-	flow.state.session = { config: { cwd: "/w/app" } }
-	await settle()
-	const workspaces = ["app", "App 0", "App 1", "App 2", "App 3", "App 4", "App 6", "Show 1 more", "api"]
-	assert.deepEqual(labels(), ["New chat", ...workspaces, "Settings"])
-	assert.ok(el.textContent.includes("Workspaces"))
-
-	// a hovered chat's card shows its whole title and its workspace
-	const card = () => el.querySelector("[data-card]")
-	const trigger = rows().find((row) => row.textContent.trim() === "App 1").querySelector("[data-stub=HoverCard]")
-	trigger.dispatchEvent(new window.PointerEvent("pointerenter"))
-	await nextTick()
-	assert.deepEqual([...card().firstElementChild.children].map((line) => line.textContent.trim()), ["App 1", "app"])
-	trigger.dispatchEvent(new window.PointerEvent("pointerleave"))
-	await nextTick()
-	assert.equal(card(), null)
-	await click("Show 1 more")
-	assert.deepEqual(labels().slice(7, 10), ["App 5", "App 6", "Show less"])
-	await click("api")
-	await click("app")
-	t.mock.timers.runAll() // the folded rows leave once their animation's frames pass
-	assert.deepEqual(labels(), ["New chat", "app", "api", "Api work", "Settings"])
-	assert.deepEqual(flow.state.prefs.openFolders, ["/w/api"])
-
-	// a search opens every workspace with a match
-	button("Search chats").click()
-	await nextTick()
-	await typeSearch(t, el, "app 5")
-	assert.deepEqual(labels(), ["New chat", "app", "App 5", "Settings"])
-	assert.equal(rows()[1].querySelector("button").getAttribute("aria-expanded"), "true")
-	assert.equal(el.querySelector("input").getAttribute("aria-label"), "Search chats") // not its close button's title
-	await click("app") // the search holds it open: a click folds nothing, now or after
-	assert.deepEqual(flow.state.prefs.openFolders, ["/w/api"])
-
-	// an empty search closes once it loses focus
-	button("Close search").click()
-	await nextTick()
-	button("Search chats").click()
-	await nextTick()
-	el.querySelector("input").dispatchEvent(new window.Event("blur"))
-	await nextTick()
-	assert.ok(button("Search chats") && !el.querySelector("input"))
-
-	// the filters menu lists the chats in one list; a drag puts a chat where it's dropped and
-	// switches to manual order, where each keeps its place and a new chat lands on top
-	t.mock.timers.tick(200) // the cleared query's debounce
-	await settle()
-	const pickView = async (label) => {
-		const item = () => [...el.querySelectorAll("[role=menuitem]")].find((option) => option.textContent === label)
-		if (!item()) button("Group and sort").click()
-		await nextTick()
-		item().click()
-		await nextTick()
-	}
-	await pickView("In one list")
-	assert.deepEqual(labels().slice(1, 4), ["App 0", "Api work", "App 1"])
-	const row = (label) => rows().find((item) => item.textContent.trim() === label)
-	const pointer = (type, target, init = {}) =>
-		target.dispatchEvent(
-			new window.PointerEvent(type, {
-				pointerType: "mouse",
-				clientY: type === "pointerdown" ? 100 : 0,
-				buttons: type === "pointerup" ? 0 : 1,
-				bubbles: true,
-				...init,
-			}),
-		)
-	t.after(() => delete document.elementFromPoint)
-	const drag = async (from, to) => {
-		document.elementFromPoint = () => row(to).querySelector("button") // jsdom has no layout: the pointer is over `to`, above its middle
-		pointer("pointerdown", row(from))
-		pointer("pointermove", window)
-		await nextTick()
-		assert.ok(row(to).classList.contains("drop-before"))
-		pointer("pointerup", window)
-		await nextTick()
-	}
-	// a press whose release never comes drops nothing: a move with no button held ends it, and
-	// a ctrl-click (a Mac's right click) never starts one
-	document.elementFromPoint = () => row("App 0").querySelector("button")
-	pointer("pointerdown", row("App 1"))
-	pointer("pointermove", window)
-	await nextTick()
-	assert.ok(row("App 0").classList.contains("drop-before"))
-	pointer("pointermove", window, { buttons: 0 })
-	await nextTick()
-	assert.ok(!row("App 0").classList.contains("drop-before"))
-	pointer("pointerdown", row("App 1"), { ctrlKey: true })
-	pointer("pointermove", window)
-	await nextTick()
-	assert.ok(!row("App 0").classList.contains("drop-before"))
-	pointer("pointerup", window)
-	assert.equal(flow.state.prefs.sidebarOrder, undefined)
-	flow.state.prefs.chatOrder = ["b"] // an older manual order gives way to the one on screen
-	await drag("App 6", "App 0")
-	assert.deepEqual(labels().slice(1, 4), ["App 6", "App 0", "Api work"])
-	assert.equal(flow.state.prefs.sidebarOrder, "manual")
-	await pickView("Workspace")
-	await drag("api", "app")
-	assert.deepEqual(labels(), ["New chat", "api", "Api work", "app", "Settings"])
-
-	// a list with pages still to load can't be reordered: a drop saves every chat's place
-	flow.state.sessionsMore = true
-	await nextTick()
-	assert.equal(row("Api work").querySelector("button").getAttribute("data-reorder"), null)
-	flow.state.sessionsMore = false
-	await nextTick()
-
-	// a row's own buttons act alone and start no drag: the new-chat button leaves its workspace
-	// folded, and a chat's ••• doesn't open the chat
-	for (const [label, title] of [["app", "New chat in app"], ["Api work", "Session options"]]) {
-		const own = row(label).querySelector(`button[title='${title}']`)
-		pointer("pointerdown", own)
-		pointer("pointermove", window)
-		await nextTick()
-		assert.ok(!el.querySelector("aside").classList.contains("flow-reordering"))
-		pointer("pointerup", window)
-		own.click()
-		await nextTick()
-	}
-	assert.deepEqual(opened, ["new chat in /w/app"])
-	assert.deepEqual(labels(), ["New chat", "api", "Api work", "app", "Settings"])
-	flow.state.sessions = [{ session_id: "n", title: "New one", cwd: "/w/api" }, ...flow.state.sessions]
-	await settle()
-	assert.deepEqual(labels(), ["New chat", "api", "New one", "Api work", "app", "Settings"])
-	assert.equal(flow.state.prefs.chatOrder[0], "n")
-
-	// a new chat on screen opens its folded workspace
-	flow.state.sessions = [{ session_id: "a7", title: "App 7", cwd: "/w/app" }, ...flow.state.sessions]
-	flow.state.sessionId = "a7"
-	await settle()
-	const appChats = () => labels().slice(labels().indexOf("app") + 1, -1)
-	assert.deepEqual(appChats(), ["App 7", "App 6", "App 0", "App 1", "App 2", "App 3", "App 4", "App 5", "Show less"])
-
-	// a chat dropped beside the open chat shown past the first five stays in view
-	await click("Show less")
-	flow.state.sessionId = "a5"
-	await settle()
-	assert.deepEqual(appChats(), ["App 7", "App 6", "App 0", "App 1", "App 2", "App 5", "Show 2 more"])
-	await drag("App 7", "App 5")
-	assert.deepEqual(appChats(), ["App 6", "App 0", "App 1", "App 2", "App 3", "App 4", "App 7", "App 5", "Show less"])
-
-	// a drag in flight when the sidebar goes ends there, dropping nothing
-	const order = [...flow.state.prefs.chatOrder]
-	document.elementFromPoint = () => row("App 6").querySelector("button")
-	pointer("pointerdown", row("App 0"))
-	pointer("pointermove", window)
-	await nextTick()
-	unmount()
-	pointer("pointerup", window)
-	assert.deepEqual(flow.state.prefs.chatOrder, order)
 })
 
-test("the model list says it is loading, not that no provider is connected", async (t) => {
-	const flow = {
-		state: reactive({ models: [], modelsLoading: true, conversation: {}, prefs: {} }),
-	};
-	const { el } = mount(t, ModelPalette, {}, flow);
-	assert.ok(el.textContent.includes("Loading"));
-	assert.ok(!el.textContent.includes("No models yet"));
-	flow.state.modelsLoading = false;
-	await nextTick();
-	assert.ok(!el.textContent.includes("Loading"));
-	assert.ok(el.textContent.includes("No models yet"));
-});
-
-test("the file picker says it is loading until its first listing arrives", async (t) => {
-	let answer;
+test("the file picker says it is loading until its first listing arrives, and opens a folder its search finds", async (t) => {
+	let answer
 	const flow = {
 		explorerCwd: () => "/w",
 		listFiles: () => new Promise((resolve) => (answer = resolve)),
@@ -2316,6 +2284,36 @@ test("the file picker says it is loading until its first listing arrives", async
 	await settle()
 	assert.ok(!el.textContent.includes("Loading"))
 	assert.ok(el.textContent.includes("No files here"))
+
+	// the composer drops the "@"'s query when the list opens a folder
+	t.mock.timers.enable({ apis: ["setTimeout"] })
+	const draft = reactive({ query: "chat" })
+	const listed = []
+	const finder = {
+		explorerCwd: () => "/w",
+		searchFiles: async () => ({ path: "/w", matches: ["src/chat/", "src/chat/chat.js"], truncated: false }),
+		listFiles: async (path) => {
+			listed.push(path)
+			return { path: `/w/${path}`, entries: [{ name: "send.js", type: "file" }] }
+		},
+	}
+	const host = { render: () => h(FileMentionPalette, { query: draft.query, onBrowse: () => (draft.query = "") }) }
+	const picker = mount(t, host, {}, finder)
+	await settle()
+	const rows = () =>
+		[...picker.el.querySelectorAll("[data-palette-item]")].map((row) => [
+			row.querySelector("[data-stub=FeatherIcon]").getAttribute("name"),
+			row.textContent.trim(),
+		])
+	assert.deepEqual(rows(), [["folder", "src/chat"], ["file-text", "src/chat/chat.js"]])
+	picker.el.querySelector("[data-palette-item]").click()
+	await nextTick()
+	assert.equal(draft.query, "")
+	t.mock.timers.tick(150)
+	await settle()
+	assert.deepEqual(listed, ["src/chat"])
+	assert.deepEqual(rows(), [["corner-left-up", ".."], ["file-text", "send.js"]])
+	assert.ok(picker.el.textContent.includes("src/chat")) // its title
 })
 
 test("the files panel says it is loading until its tree, change list or search results arrive", async (t) => {
@@ -2441,7 +2439,7 @@ test("the skills settings say they are loading until the folders are read, and a
 	assert.deepEqual(writes, ["/g/fresh/SKILL.md"])
 })
 
-test("the header says nothing while a chat loads, and its menu renames or deletes the open chat, under the host's own items", async (t) => {
+test("the header says nothing in a new chat until its first message goes out, nor while a chat loads, and its menu renames or deletes the open chat, under the host's own items", async (t) => {
 	const asked = []
 	dialog.prompt = dialog.confirm = (options) => asked.push(options)
 	t.after(() => {
@@ -2457,14 +2455,30 @@ test("the header says nothing while a chat loads, and its menu renames or delete
 		deleteSession: (sid) => done.push(["delete", sid]),
 	}
 	const { el } = mount(t, ChatHeader, {}, flow)
-	assert.ok(el.textContent.includes("New chat"))
+	const line = () => !el.querySelector("header").classList.contains("border-transparent")
+	assert.ok(!el.textContent.includes("New chat"))
+	assert.equal(line(), false)
 	assert.equal(el.querySelector("button[title='Chat options']"), null, "a new chat has nothing to act on")
+	// its first message names it and draws the line
+	flow.state.conversation.sending = [{ key: "sending:1", entry: { type: "user_message", content: [{ type: "text", text: "count the todos" }], ts: 10 } }]
+	await nextTick()
+	assert.ok(el.textContent.includes("count the todos"))
+	assert.equal(line(), true)
+	// its folder before the title, or the host's own crumb in its place
+	flow.state.prefs.cwd = "/w/expenses"
+	await nextTick()
+	assert.equal(el.querySelector("header div[title]").title, "/w/expenses / count the todos")
+	const named = mount(t, ChatHeader, { crumb: { icon: "bot", label: "Reviewer" } }, flow).el
+	assert.equal(named.querySelector("header div[title]").title, "Reviewer / count the todos")
+	assert.ok(!named.textContent.includes("expenses"))
+	flow.state.conversation.sending = []
 
 	// a chat opened from its link: no title to seed until it arrives
 	flow.state.sessionId = "s1"
 	flow.state.loading = true
 	await nextTick()
 	assert.ok(!el.textContent.includes("New chat"))
+	assert.equal(line(), true)
 	flow.state.session = { title: "Quarterly report" }
 	flow.state.loading = false
 	await nextTick()
@@ -2494,18 +2508,22 @@ test("the header says nothing while a chat loads, and its menu renames or delete
 	assert.equal(menu(), null)
 })
 
-test("the model button shows the chat's own model and thinking level, never the last one picked while a chat loads", async (t) => {
+test("the model button names the chat's own model and thinking level, never the last one picked while a chat loads", async (t) => {
 	const conversation = reactive(initialConversation())
 	const flow = {
-		state: reactive({ loading: true, sessionId: "s1", conversation, prefs: { lastModel: "openai/gpt-old", lastEffort: "high" } }),
+		state: reactive({ loading: true, sessionId: "s1", conversation, models: [], prefs: { lastModel: "openai/gpt-old", lastEffort: "high" } }),
 	}
 	const { el } = mount(t, ModelButton, {}, flow)
-	assert.ok(!el.textContent.includes("gpt-old"))
+	assert.ok(!el.textContent.includes("Old"))
 	assert.ok(!el.textContent.includes("Choose Model"))
 	conversation.model = "openai/gpt-6" // the chat's own, from the list or the loaded session
 	flow.state.loading = false
 	await nextTick()
-	assert.ok(el.textContent.includes("gpt-6"))
+	// its id spelled out, until the list gives its provider's own name
+	assert.equal(el.querySelector("button").textContent.trim(), "GPT-6")
+	flow.state.models = [{ name: "openai/gpt-6", provider: "openai", display_name: "OpenAI: GPT-6" }]
+	await nextTick()
+	assert.equal(el.querySelector("button").textContent.trim(), "OpenAI: GPT-6")
 	// an open chat runs at its own thinking level (none: the provider's default); a new chat at the last one picked
 	assert.ok(!el.textContent.includes("High"))
 	flow.state.sessionId = null

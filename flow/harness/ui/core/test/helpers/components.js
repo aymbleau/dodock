@@ -153,7 +153,6 @@ const components = new Set([
 	"ApprovalCard.vue",
 	"MessageList.vue",
 	"ModelButton.vue",
-	"PopMenu.vue",
 	"SettingsDialog.vue",
 	"SettingsPage.vue",
 	"UserBubble.vue",
@@ -169,6 +168,7 @@ const components = new Set([
 	"AddToChat.vue",
 	"EditorView.vue",
 	"ChatMenu.vue",
+	"PresetButton.vue",
 ]);
 const compiled = new Map();
 

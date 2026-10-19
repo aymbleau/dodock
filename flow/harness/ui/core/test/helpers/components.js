@@ -75,6 +75,12 @@ const hoverCard = moduleURL(`
 `);
 // monaco can't run under jsdom: the editor's lazy import gets the test's fake instead
 const monaco = moduleURL("export const monaco = globalThis.monaco");
+// frappe-ui's color scheme as a plain ref: Node won't strip the types of its TypeScript in node_modules
+const colorScheme = moduleURL(`
+	import { ref } from ${JSON.stringify(vue)}
+	const colorScheme = ref("system")
+	export const useColorScheme = () => ({ colorScheme, setColorScheme: (scheme) => (colorScheme.value = scheme) })
+`);
 // the web app's one import of the core package, minus the .vue files Node can't load
 const uiCore = moduleURL(`
 	export { DaemonClient } from ${JSON.stringify(
@@ -190,6 +196,8 @@ async function componentURL(url) {
 				: stubURL(name.slice(0, -4));
 		} else if (specifier === "frappe-ui/src/utils/dialog") {
 			resolved = dialogs;
+		} else if (specifier === "frappe-ui/src/composables/useColorScheme") {
+			resolved = colorScheme;
 		} else if (specifier === "frappe-ui/src/components/SettingsDialog") {
 			resolved = settingsPieces;
 		} else if (specifier.startsWith("frappe-ui/src/components/")) {

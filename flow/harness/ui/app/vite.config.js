@@ -29,6 +29,7 @@ const proxy = Object.fromEntries(
 		"/skills",
 		"/tools",
 		"/extensions",
+		"/settings",
 	].map((path) => [path, { target: daemon, changeOrigin: true }])
 );
 

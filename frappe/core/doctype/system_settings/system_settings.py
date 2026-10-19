@@ -116,6 +116,7 @@ class SystemSettings(Document):
 		time_zone: DF.Literal[None]
 		two_factor_method: DF.Literal["OTP App", "SMS", "Email"]
 		update_document_timestamp_on_send: DF.Check
+		use_classic_charts: DF.Check
 		use_number_format_from_currency: DF.Check
 		welcome_email_template: DF.Link | None
 	# end: auto-generated types

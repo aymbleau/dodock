@@ -2644,3 +2644,37 @@ class TestDokosFormBuilderOptionsMaxHeight(FrappeTestCase):
 			block,
 			"@dokos: FieldProperties.vue no longer clears max_height on the options editor.",
 		)
+
+
+class TestDokosChartsPortSpecificities(FrappeTestCase):
+	"""@dokos: what the frappe-ui charts port (frappe#44593) dropped from dokos.
+
+	- ``system_settings.py`` lost the ``update_document_timestamp_on_send`` type annotation when the
+	  generated block was rewritten for ``use_classic_charts``; the field is still in the JSON.
+	- The French number-card captions are keyed by msgid; the port renamed them to
+	  "since yesterday" / "since last ..." and left them untranslated.
+	"""
+
+	def test_system_settings_keeps_update_document_timestamp_annotation(self):
+		source = (
+			Path(frappe.get_app_path("frappe")) / "core/doctype/system_settings/system_settings.py"
+		).read_text(encoding="utf-8")
+		self.assertIn(
+			"\t\tupdate_document_timestamp_on_send: DF.Check\n",
+			source,
+			"@dokos: system_settings.py dropped the update_document_timestamp_on_send annotation.",
+		)
+
+	def test_number_card_captions_are_translated_in_french(self):
+		po = (Path(frappe.get_app_path("frappe")) / "locale/fr.po").read_text(encoding="utf-8")
+		for msgid in ("since yesterday", "since last week", "since last month", "since last year"):
+			match = re.search(rf'msgid "{msgid}"\nmsgstr "(.+)"', po)
+			self.assertTrue(match, f"@dokos: fr.po has no translation for the number card caption {msgid!r}.")
+
+	def test_report_view_chart_title_is_tagged(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/views/reports/report_view.js"
+		source = path.read_text(encoding="utf-8")
+		block = source[source.index("setup_charts_area() {") :]
+		block = block[: block.index("charts-inner-wrapper")]
+		self.assertIn("// @dokos", block)
+		self.assertIn('__("{0} Chart", [__(this.doctype)])', block)

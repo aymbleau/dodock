@@ -5,9 +5,6 @@
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
-import re
-from pathlib import Path
-
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
@@ -112,32 +109,4 @@ class TestDokosCustomExportFileName(FrappeTestCase):
 			frappe._("ToDo"),
 			"@dokos: without form_params.file_name the export falls back to the *translated* "
 			"report name, matching what upstream passes to provide_binary_file.",
-		)
-
-
-class TestDokosQueryReportTabulatorImport(FrappeTestCase):
-	"""query_report.js must import ``TabulatorDataTable`` while it instantiates it.
-
-	The fork can render a query report grid with Tabulator instead of frappe-datatable
-	("Use tabulator" on the Report, origin 8b015554a29): ``render_datatable()`` calls
-	``new TabulatorDataTable(...)``, a fork-only class from ``views/reports/tabulator.js``.
-	Upstream #43534 ("show prepared report errors in the report view") added a
-	``const ONE_MINUTE`` on the line of the ``// @dokos`` import, and the port's conflict
-	resolution replaced the import with it. The call site stayed, so every Tabulator report
-	threw ``ReferenceError: TabulatorDataTable is not defined`` at render.
-	"""
-
-	def _source(self):
-		js = Path(frappe.get_app_path("frappe")) / "public/js/frappe/views/reports/query_report.js"
-		return js.read_text(encoding="utf-8")
-
-	def test_tabulator_import_present_while_used(self):
-		source = self._source()
-		if "new TabulatorDataTable(" not in source:
-			return
-
-		self.assertTrue(
-			re.search(r'^import TabulatorDataTable from "\S+/tabulator"; // @dokos$', source, re.MULTILINE),
-			"@dokos: query_report.js instantiates TabulatorDataTable but no longer imports it "
-			"(or the import lost its @dokos marker); Tabulator reports throw a ReferenceError.",
 		)

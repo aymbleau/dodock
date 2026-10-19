@@ -25,7 +25,6 @@ class TestDokosPackageJson(FrappeTestCase):
 	dependencies that the fork's bundles still import:
 	  - the ``@editorjs/*`` plugin suite -> ``block_editor.bundle.js``
 	  - ``@fullcalendar/resource*`` / ``@fullcalendar/adaptive`` -> ``calendar.bundle.js``
-	  - ``tabulator-tables`` -> ``report.bundle.js`` / query report grid
 	  - the ``**/sass`` resolution (pinned sass across the dep tree)
 	A wholesale upstream-manifest port compiles fine but breaks ``yarn build``. This
 	guard fails if any of those fork specificities are dropped again.
@@ -121,7 +120,6 @@ class TestDokosPackageJson(FrappeTestCase):
 		("@fullcalendar/adaptive", "calendar.bundle.js"),
 		("@editorjs/table", "block_editor.bundle.js"),
 		("@editorjs/header", "block_editor.bundle.js"),
-		("tabulator-tables", "report.bundle.js"),
 	)
 
 	# Upstream-only dependencies the fork deliberately removed, with the PR that dropped

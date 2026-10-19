@@ -755,10 +755,10 @@ Build / dependency manifest (package.json)
 - package.json keeps the Dodock identity ("dodock") and the fork-specific frontend       -> HERE (TestDokosPackageJson)
   dependencies that upstream frappe does not ship: the full @editorjs/* plugin
   suite (block editor), @fullcalendar/resource*/adaptive (calendar resource views),
-  tabulator-tables (query report grid), and the "**/sass" resolution. The datatable
+  and the "**/sass" resolution. The datatable
   bump #39963 replaced the whole file with upstream's package.json, dropping every
-  one of these (the deps are still imported by calendar.bundle.js,
-  block_editor.bundle.js and report.bundle.js -> broken build).
+  one of these (the deps are still imported by calendar.bundle.js and
+  block_editor.bundle.js -> broken build).
 - package.json keeps the fork's *exact* version pins (sass, vue, vue-router, pinia,     -> HERE (TestDokosPackageJson)
   plyr), keeps "sass" equal to the "**/sass" resolution, and keeps highlight.js on
   11.x. Upstream ships caret ranges and highlight.js ^10.4.1, so every clobbered
@@ -1188,10 +1188,6 @@ Query report
   the value (`for c in custom_columns: c["fieldname"]`), so an unparsed string is walked
   char-by-char -> TypeError on every run with custom columns. The DuckDB-sync work (commit
   87f2d3bbdb) dropped both `# @dokos` lines; restored + re-tagged inline with a why-comment.
-- query_report.js imports `TabulatorDataTable` (`// @dokos`) while render_datatable()     -> HERE (TestDokosQueryReportTabulatorImport)
-  instantiates it (origin 8b015554a29, "Use tabulator" per report). The prepared-report error
-  port #43534 (ft-pr-43534) replaced the import with upstream's `const ONE_MINUTE` and kept
-  the call site -> ReferenceError on every Tabulator report. Restored + re-tagged.
 - frappe.desk.query_report._export_query() names the exported file from                         -> HERE (TestDokosCustomExportFileName)
   `form_params.file_name` when the caller supplies one, falling back to `_(report_name)`
   (origins a6a5f040d2d, 95a6267f151). The override reaches both exits: the direct download
@@ -1989,8 +1985,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   query_builder.py     -> TestDokosPostgresDatePartFunctions,
                           TestDokosPostgresQueryEngineCasts
   log_storage.py       -> TestDokosLogReadersUseTheLogDatabase, TestDokosWebsiteAnalyticsLabels
-  query_report.py      -> TestDokosRunCustomColumnsParsing, TestDokosCustomExportFileName,
-                          TestDokosQueryReportTabulatorImport
+  query_report.py      -> TestDokosRunCustomColumnsParsing, TestDokosCustomExportFileName
   permissions.py       -> TestDokosMaskRightSurvivesPermlevelCollapse,
                           TestDokosDisabledAppQueryConditions,
                           TestDokosAdministrationSurfaceRoles,
@@ -2248,7 +2243,6 @@ from frappe.tests.dokos_specificities.query_builder import (
 )
 from frappe.tests.dokos_specificities.query_report import (
 	TestDokosCustomExportFileName,
-	TestDokosQueryReportTabulatorImport,
 	TestDokosRunCustomColumnsParsing,
 )
 from frappe.tests.dokos_specificities.reportview import (
@@ -2392,7 +2386,6 @@ __all__ = [
 	"TestDokosPostgresQueryEngineCasts",
 	"TestDokosPrintCertificationHook",
 	"TestDokosPyprojectToml",
-	"TestDokosQueryReportTabulatorImport",
 	"TestDokosRQJobWorkerPoolStaysSkipped",
 	"TestDokosRegionalJsHookCountry",
 	"TestDokosReportDomainFilter",

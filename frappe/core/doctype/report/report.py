@@ -65,7 +65,6 @@ class Report(Document):
 		roles: DF.Table[HasRole]
 		snapshot_report: DF.Check
 		timeout: DF.Int
-		use_tabulator: DF.Check
 	# end: auto-generated types
 
 	def validate(self):

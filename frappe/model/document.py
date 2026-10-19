@@ -4,12 +4,37 @@ import datetime
 import functools
 import json
 import re
+import time
+import warnings
 import weakref
+from collections.abc import Callable, Generator, Iterable
+from contextlib import contextmanager
+from functools import cached_property, wraps
 from types import MappingProxyType
-from typing import TYPE_CHECKING, TypeVar
+from typing import (
+	TYPE_CHECKING,
+	Any,
+	ClassVar,
+	Literal,
+	Optional,
+	Self,
+	TypeAlias,
+	TypeVar,
+	Union,
+	overload,
+	override,
+)
+
+from werkzeug.exceptions import NotFound
 
 import frappe
-from frappe import _, _dict
+from frappe import _, _dict, is_whitelisted, msgprint
+from frappe.automation_engine.dispatch import run_automations
+from frappe.core.doctype.file.utils import relink_mismatched_files
+from frappe.core.doctype.server_script.server_script_utils import run_server_script_for_doc_event
+from frappe.database.utils import commit_after_response
+from frappe.desk.form.document_follow import _follow_document
+from frappe.integrations.doctype.webhook import run_webhooks
 from frappe.model import (
 	child_table_fields,
 	datetime_fields,
@@ -17,26 +42,35 @@ from frappe.model import (
 	display_fieldtypes,
 	float_like_fields,
 	get_permitted_fields,
+	optional_fields,
 	table_fields,
 )
 from frappe.model.docstatus import DocStatus
 from frappe.model.dynamic_links import invalidate_distinct_link_doctypes
-from frappe.model.naming import set_new_name
+from frappe.model.naming import set_new_name, validate_name
+from frappe.model.utils import is_virtual_doctype, simple_singledispatch
 from frappe.model.utils.link_count import notify_link_count
+from frappe.model.workflow import set_workflow_state_on_action, validate_workflow
 from frappe.modules import load_doctype_module
+from frappe.types import DF
+from frappe.types.filter import FilterSignature
 from frappe.utils import (
-	cached_property,
 	cast_fieldtype,
 	cint,
 	compare,
 	cstr,
+	date_diff,
+	file_lock,
 	flt,
+	get_table_name,
 	is_a_property,
 	now,
 	sanitize_html,
 	strip_html,
 )
+from frappe.utils.data import get_absolute_url, get_datetime, get_timedelta, getdate
 from frappe.utils.defaults import get_not_null_defaults
+from frappe.utils.global_search import update_global_search
 from frappe.utils.html_utils import has_html_tags, unescape_html
 
 if TYPE_CHECKING:
@@ -209,6 +243,244 @@ def _update_computed_ct_props(class_, doctype):
 	# The marker has to be read off the class itself: inherited from a base controller it would
 	# skip a subclass - or an extension mixin - that brings its own computed table properties.
 	if doctype in DOCTYPES_FOR_DOCTYPE or class_.__dict__.get("_computed_ct_props_updated"):
+		return class_
+
+	meta = frappe.get_meta(doctype)
+	for df in meta.get_table_fields(include_computed=True):
+		if df.is_virtual:
+			_update_computed_ct_prop(class_, df)
+
+	class_._computed_ct_props_updated = True
+	return class_
+
+
+def _update_computed_ct_prop(class_, df):
+	fieldname = df.fieldname
+	original_prop = getattr(class_, fieldname, None)
+
+	def computed_ct_prop(self):
+		if original_prop and is_a_property(original_prop):
+			value = original_prop.__get__(self, type(self))
+
+		elif options := getattr(df, "options", None):
+			value = self._evaluate_virtual_field_options(options)
+
+		else:
+			# no property or options found
+			# to compare, default value is None for non-child table virtual fields
+			value = []
+
+		# converting to document objects + caching
+		self.set(fieldname, value)
+		return self.__dict__[fieldname]
+
+	setattr(class_, fieldname, property(computed_ct_prop))
+
+
+def _get_extended_class(base_class, doctype):
+	"""Create an extended class by mixing extension classes with the base class.
+
+	Args:
+		base_class: The base document class
+		doctype: The doctype name
+
+	Returns:
+		Extended class that combines all extension classes with the base class
+	"""
+
+	extensions = frappe.get_hooks("extend_doctype_class", {}).get(doctype)
+	if not extensions:
+		return base_class
+
+	# Get extension classes in reverse order using frappe.get_attr
+	extension_classes = []
+	for extension_path in reversed(extensions):
+		try:
+			extension_class = frappe.get_attr(extension_path)
+		except Exception as e:
+			raise ImportError(
+				"Error retrieving extension class from path:\n{0}".format(extension_path)
+			) from e
+
+		extension_classes.append(extension_class)
+
+	# Create the extended class by combining extension classes with base class
+	# Extension classes come first in MRO, then base class
+	return _create_extended_class((*extension_classes, base_class))
+
+
+# cached to avoid recreating the same class multiple times during unpickling
+# safe to cache, classes on file don't change at runtime
+@functools.cache
+def _create_extended_class(bases):
+	"""Create an extended class from base classes.
+
+	Args:
+		bases: Tuple of base classes (extension classes first, then the controller class)
+
+	Returns:
+		Extended class combining all bases with pickle support
+	"""
+	base_class = bases[-1]
+	return type(
+		f"Extended{base_class.__name__}",
+		bases,
+		{
+			"__reduce__": _reduce_extended_instance,
+			"__module__": base_class.__module__,
+		},
+	)
+
+
+D = TypeVar("D", bound="Document")
+DatetimeTypes = datetime.date | datetime.datetime | datetime.time | datetime.timedelta
+
+
+max_positive_value = {"smallint": 2**15 - 1, "int": 2**31 - 1, "bigint": 2**63 - 1}
+
+# Sentinel object for cache miss detection in bulk link validation
+# Used to distinguish between "not in cache" and "cached as None (does not exist)"
+_NOT_IN_CACHE = object()
+
+
+def _fetch_link_values(doctype: str, docname: str, fields: tuple, meta) -> dict | None:
+	"""Fetch link field values from database with fallback logic.
+
+	This helper encapsulates the repeated DB query pattern:
+	1. Try get_value with cache=True
+	2. If not found, retry without cache (handles negative caching)
+	3. For virtual doctypes, use frappe.get_doc instead
+
+	Args:
+	    doctype: Target DocType
+	    docname: Document name to fetch
+	    fields: Tuple of field names to fetch
+	    meta: Meta object for the doctype
+
+	Returns:
+	    Dict of field values or None if document doesn't exist
+	"""
+	if not meta.get("is_virtual"):
+		values = frappe.db.get_value(doctype, docname, fields, as_dict=True, cache=True, order_by=None)
+		if not values:
+			values = frappe.db.get_value(doctype, docname, fields, as_dict=True, order_by=None)
+	else:
+		try:
+			values = frappe.get_doc(doctype, docname).as_dict()
+		except frappe.DoesNotExistError:
+			values = None
+	return values
+
+
+DOCTYPE_TABLE_FIELDS = [
+	_dict(fieldname="fields", options="DocField"),
+	_dict(fieldname="permissions", options="DocPerm"),
+	_dict(fieldname="actions", options="DocType Action"),
+	_dict(fieldname="links", options="DocType Link"),
+	_dict(fieldname="states", options="DocType State"),
+]
+
+TABLE_DOCTYPES_FOR_DOCTYPE = MappingProxyType({df["fieldname"]: df["options"] for df in DOCTYPE_TABLE_FIELDS})
+
+# child tables cannot have child tables
+TABLE_DOCTYPES_FOR_CHILD_TABLES = MappingProxyType({})
+
+DOCTYPES_FOR_DOCTYPE = {"DocType", *TABLE_DOCTYPES_FOR_DOCTYPE.values()}
+
+
+def _reduce_extended_instance(doc):
+	"""Make extended class instances pickle-able.
+
+	Stores __bases__ for reconstructing the extended class during unpickling.
+	Respects the __getstate__ method for proper state handling.
+	"""
+	return (_reconstruct_extended_instance, (type(doc).__bases__,), doc.__getstate__())
+
+
+def _reconstruct_extended_instance(bases):
+	"""Reconstruct an extended class instance during unpickling."""
+	extended_class = _create_extended_class(bases)
+	return extended_class.__new__(extended_class)
+
+
+def get_controller(doctype):
+	"""Return the locally cached **class** object of the given DocType.
+
+	For `custom` type, return `frappe.model.document.Document`.
+
+	:param doctype: DocType name as string.
+	"""
+
+	site_controllers = frappe.controllers.setdefault(frappe.local.site, {})
+	if doctype not in site_controllers:
+		site_controllers[doctype] = import_controller(doctype)
+
+	return site_controllers[doctype]
+
+
+def import_controller(doctype):
+	from frappe.utils.nestedset import NestedSet
+
+	module_name = "Core"
+	if doctype not in DOCTYPES_FOR_DOCTYPE:
+		doctype_info = frappe.db.get_value("DocType", doctype, ("module", "custom", "is_tree"), as_dict=True)
+		if doctype_info:
+			if doctype_info.custom:
+				return NestedSet if doctype_info.is_tree else Document
+			module_name = doctype_info.module
+
+	module_path = None
+	class_overrides = frappe.get_hooks("override_doctype_class")
+
+	module = load_doctype_module(doctype, module_name)
+	classname = doctype.replace(" ", "").replace("-", "")
+	class_ = getattr(module, classname, None)
+
+	if class_overrides and class_overrides.get(doctype):
+		import_path = class_overrides[doctype][-1]
+		module_path, custom_classname = import_path.rsplit(".", 1)
+		custom_module = frappe.get_module(module_path)
+		custom_class_ = getattr(custom_module, custom_classname, None)
+		if not issubclass(custom_class_, class_):
+			original_class_path = frappe.bold(f"{class_.__module__}.{class_.__name__}")
+			frappe.throw(
+				f"{doctype}: {frappe.bold(import_path)} must be a subclass of {original_class_path}",
+				title=_("Invalid Override"),
+			)
+		class_ = custom_class_
+
+	if class_ is None:
+		raise ImportError(
+			doctype
+			if module_path is None
+			else f"{doctype}: {classname} does not exist in module {module_path}"
+		)
+
+	if not issubclass(class_, Document):
+		raise ImportError(f"{doctype}: {classname} is not a subclass of Document")
+
+	class_ = _resolve_controller(class_)
+	class_ = _get_extended_class(class_, doctype)
+	return _update_computed_ct_props(class_, doctype)
+
+
+def _resolve_controller(class_):
+	"""Let a controller pick its concrete class per site via `resolve_controller`.
+
+	The result is cached per site by `get_controller`."""
+	if resolve := getattr(class_, "resolve_controller", None):
+		resolved = resolve()
+		if not (isinstance(resolved, type) and issubclass(resolved, class_)):
+			raise ImportError(
+				f"{class_.__name__}.resolve_controller returned {resolved!r}, "
+				f"which is not a subclass of {class_.__name__}"
+			)
+		return resolved
+	return class_
+
+
+def _update_computed_ct_props(class_, doctype):
+	if doctype in DOCTYPES_FOR_DOCTYPE or getattr(class_, "_computed_ct_props_updated", False):
 		return class_
 
 	meta = frappe.get_meta(doctype)
@@ -2787,7 +3059,7 @@ class Document:
 
 	def update_if_missing(self, d):
 		"""Set default values for fields without existing values"""
-		if isinstance(d, BaseDocument):
+		if isinstance(d, Document):
 			d = d.get_valid_dict()
 
 		for key, value in d.items():
@@ -2887,7 +3159,7 @@ class Document:
 
 		if isinstance(parent_doc_ref, weakref.ReferenceType):
 			return parent_doc_ref()
-		elif isinstance(parent_doc_ref, BaseDocument):
+		elif isinstance(parent_doc_ref, Document):
 			return parent_doc_ref
 
 	@parent_doc.setter
@@ -2919,7 +3191,7 @@ class Document:
 				_d.idx = i + 1
 
 	def _init_child(self, value, key):
-		if isinstance(value, BaseDocument):
+		if isinstance(value, Document):
 			child = value
 		else:
 			doctype = self._table_fieldnames.get(key)
@@ -2945,7 +3217,7 @@ class Document:
 			__dict["__islocal"] = 1
 			__dict["__temporary_name"] = frappe.generate_hash(length=10)
 
-		assert isinstance(child, BaseDocument), "initialized child must be a BaseDocument"
+		assert isinstance(child, Document), "initialized child must be a Document"
 		assert __dict["parenttype"] == self.doctype, "child parenttype must reference its parent's doctype"
 		return child
 
@@ -3182,7 +3454,6 @@ class Document:
 				"_liked_by",
 				"__run_link_triggers",
 				"__unsaved",
-				"_draft_name",  # @dokos: Name after submit
 			):
 				if value := getattr(self, key, None):
 					doc[key] = value
@@ -3335,7 +3606,7 @@ class Document:
 				SET {values} WHERE `name`=%s""".format(
 					doctype=self.doctype, values=", ".join("`" + c + "`=%s" for c in columns)
 				),
-				[*list(d.values()), name],  # @dokos
+				[*list(d.values()), name],
 			)
 
 		except Exception as e:
@@ -3759,11 +4030,6 @@ class Document:
 			elif language == "PythonExpression":
 				frappe.utils.validate_python_code(code_string, fieldname=field.label)
 
-			elif language == "PythonBlock":
-				from frappe.utils.safe_block_eval import validate
-
-				validate(code_string, fieldname=field.label)
-
 	def _sync_autoname_field(self):
 		"""Keep autoname field in sync with `name`"""
 		autoname = self.meta.autoname or ""
@@ -4108,7 +4374,7 @@ def _filter(data, filters, limit=None):
 
 
 CACHED_PROPERTIES = tuple(
-	prop for prop, value in vars(BaseDocument).items() if isinstance(value, cached_property)
+	prop for prop, value in vars(Document).items() if isinstance(value, cached_property)
 )
 
 UNPICKLABLE_KEYS = frozenset(

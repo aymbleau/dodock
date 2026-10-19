@@ -282,7 +282,7 @@
 					</button>
 				</div>
 				<!-- 16px on phones: iPhone Safari zooms into smaller fields (the overlay mirrors the box) -->
-				<div class="relative">
+				<div class="flow-draft relative">
 					<div
 						v-if="skillParts"
 						aria-hidden="true"

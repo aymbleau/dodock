@@ -5,13 +5,25 @@ import CopyAddressesDialog from "./Dialog.vue";
 frappe.provide("frappe.email_group_copy_addresses");
 
 // @dokos
-frappe.email_group_copy_addresses.open = (frm) => {
+frappe.email_group_copy_addresses.open = (frm, options = {}) => {
 	const dialog = new frappe.ui.Dialog({
-		title: __("Copy Addresses"),
+		// @dokos
+		title: options.composer ? __("Edit Message Recipients") : __("Copy Addresses"),
 		size: "large",
 		fields: [{ fieldname: "copy_addresses_content", fieldtype: "HTML" }],
-		primary_action_label: __("Copy {0} addresses", [0]),
-		primary_action: () => vm?.copy_addresses(),
+		// @dokos
+		primary_action_label: options.composer
+			? __("Update Recipients")
+			: __("Copy {0} addresses", [0]),
+		primary_action: () =>
+			options.composer
+				? frappe.email_group_copy_addresses.write_to_list(
+						frm,
+						vm?.selected_addresses(),
+						dialog,
+						options.composer
+				  )
+				: vm?.copy_addresses(),
 		secondary_action_label: __("Close"),
 	});
 	dialog.$wrapper.addClass("email-group-copy-addresses-modal");
@@ -21,13 +33,21 @@ frappe.email_group_copy_addresses.open = (frm) => {
 	const app = createApp(CopyAddressesDialog, {
 		emailGroup: frm.doc.name,
 		title: frm.doc.title || frm.doc.name,
+		// @dokos
+		selectionMode: Boolean(options.composer),
+		initialSelection: options.composer?.dialog.get_value("bcc") || [],
 		hasNewsletters: Boolean(
 			frm.fields_dict.sends_dashboard?.tab && !frm.fields_dict.sends_dashboard.tab.hidden
 		),
 		onClose: () => dialog.hide(),
 		// @dokos
 		onWrite: () =>
-			frappe.email_group_copy_addresses.write_to_list(frm, vm?.selected_addresses(), dialog),
+			frappe.email_group_copy_addresses.write_to_list(
+				frm,
+				vm?.selected_addresses(),
+				dialog,
+				options.composer
+			),
 		onNewsletters: () => {
 			frm.fields_dict.sends_dashboard.tab.set_active();
 			dialog.hide();
@@ -35,7 +55,11 @@ frappe.email_group_copy_addresses.open = (frm) => {
 		onState: ({ ready, recipients }) => {
 			if (ready) dialog.enable_primary_action();
 			else dialog.disable_primary_action();
-			dialog.set_btn_label(dialog.get_primary_btn(), __("Copy {0} addresses", [recipients]));
+			// @dokos
+			dialog.set_btn_label(
+				dialog.get_primary_btn(),
+				options.composer ? __("Update Recipients") : __("Copy {0} addresses", [recipients])
+			);
 			exportButton?.prop("disabled", !ready);
 		},
 	});
@@ -51,7 +75,12 @@ frappe.email_group_copy_addresses.open = (frm) => {
 };
 
 // @dokos
-frappe.email_group_copy_addresses.write_to_list = async (frm, emails = null, dialog = null) => {
+frappe.email_group_copy_addresses.write_to_list = async (
+	frm,
+	emails = null,
+	dialog = null,
+	existing_composer = null
+) => {
 	try {
 		const response = await frappe.xcall(
 			"frappe.email.doctype.email_group.email_group.get_copy_addresses_data",
@@ -62,8 +91,24 @@ frappe.email_group_copy_addresses.write_to_list = async (frm, emails = null, dia
 			frappe.show_alert({ message: __("No eligible email addresses"), indicator: "orange" });
 			return;
 		}
+		// @dokos
+		if (existing_composer) {
+			await existing_composer.dialog.set_value("bcc", addresses);
+			dialog?.hide();
+			return existing_composer;
+		}
 		dialog?.hide();
-		return new frappe.views.CommunicationComposer({ doc: frm.doc, bcc: addresses });
+		// @dokos
+		const composer = new frappe.views.CommunicationComposer({
+			doc: frm.doc,
+			bcc: addresses,
+			// @dokos
+			recipient_group: {
+				label: frm.doc.title || frm.doc.name,
+				on_edit: () => frappe.email_group_copy_addresses.open(frm, { composer }),
+			},
+		});
+		return composer;
 	} catch (error) {
 		frappe.msgprint(error.message || __("Could not load eligible email addresses."));
 	}

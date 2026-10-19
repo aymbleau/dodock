@@ -60,6 +60,7 @@
 				<span>{{ __("{0} selected", [selected_emails.size]) }}</span>
 			</div>
 			<div class="email-group-copy-addresses__selection-tools">
+				<!-- @dokos -->
 				<button
 					type="button"
 					class="es-button"
@@ -148,7 +149,11 @@
 					:disabled="!selected_emails.size || loading"
 					@click="$emit('write')"
 				>
-					{{ __("Write to the list in Dokos") }}
+					{{
+						selectionMode
+							? __("Update Recipients")
+							: __("Write to the list in Dokos")
+					}}
 				</button>
 				<button
 					v-if="hasNewsletters"
@@ -178,6 +183,9 @@ export default {
 		emailGroup: { type: String, required: true },
 		title: { type: String, required: true },
 		hasNewsletters: { type: Boolean, default: false },
+		// @dokos
+		selectionMode: { type: Boolean, default: false },
+		initialSelection: { type: Array, default: () => [] },
 	},
 	emits: ["write", "newsletters", "close", "state"],
 	data() {
@@ -272,8 +280,13 @@ export default {
 				if (request_id === this.request_id) {
 					this.loading = false;
 					const eligible = new Set(this.emails);
+					// @dokos
 					this.selected_emails = reset_selection
-						? new Set(this.emails)
+						? new Set(
+							this.selectionMode
+								? this.initialSelection.filter((email) => eligible.has(email))
+								: this.emails
+						  )
 						: new Set(
 								[...this.selected_emails].filter((email) => eligible.has(email))
 						  );

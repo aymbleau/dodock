@@ -135,6 +135,41 @@ test("copy-address selection spans paginated rows and preserves only checked rec
 });
 
 // @dokos
+test("recipient group summary uses the list label and exact selected BCC count", async () => {
+  const { format_recipient_group_label } = await import(
+    new URL(
+      "../../email_group_copy_addresses/utils.mjs",
+      `file://${__filename}`,
+    )
+  );
+  assert.equal(
+    format_recipient_group_label("Maintenance Alerts", 500, translate),
+    "Maintenance Alerts (500)",
+  );
+});
+
+// @dokos
+test("recipient edit selection keeps only the preselected eligible addresses", async () => {
+  global.__ = translate;
+  global.frappe = {
+    get_user_settings: () => ({}),
+    xcall: async () => ({
+      emails: ["one@example.com", "two@example.com", "three@example.com"],
+      counts: { recipients: 3 },
+    }),
+  };
+  const { vm } = create_dialog({
+    selectionMode: true,
+    initialSelection: ["two@example.com", "removed@example.com"],
+  });
+
+  await vm.load_data(true);
+  assert.deepEqual(vm.selected_addresses(), ["two@example.com"]);
+  vm.toggle_email("three@example.com", true);
+  assert.deepEqual(vm.selected_addresses(), ["two@example.com", "three@example.com"]);
+});
+
+// @dokos
 test("inactive members are shown as permanently excluded", async () => {
   const source = await fs.readFile(
     path.join(__dirname, "../../email_group_copy_addresses/Dialog.vue"),

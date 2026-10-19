@@ -18,6 +18,11 @@ export function get_selected_copy_addresses(emails, selected_emails) {
 }
 
 // @dokos
+export function format_recipient_group_label(label, count, translate) {
+	return translate("{0} ({1})", [label, count]);
+}
+
+// @dokos
 export function build_copy_address_csv(emails, translate) {
 	return [[translate("Email")], ...emails.map((email) => [email])];
 }

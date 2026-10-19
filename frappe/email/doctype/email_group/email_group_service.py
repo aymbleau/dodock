@@ -310,10 +310,13 @@ def create_opposition(
 	email_group_type: str | None = None,
 	source: str = "Manual",
 	reason: str | None = None,
+	reconcile_all_groups: bool = True,
 ):
 	normalized_email = normalize_email(email)
 	check_opposition_target_permission(scope, email_group, email_group_type)
-	preserve_legacy_unsubscribes(normalized_email.casefold())  # @dokos
+	# @dokos
+	legacy_email_group = None if reconcile_all_groups else email_group
+	preserve_legacy_unsubscribes(normalized_email.casefold(), email_group=legacy_email_group)
 	active_key = "|".join([normalized_email.casefold(), scope, email_group or email_group_type or ""])
 	existing = frappe.db.get_value("Email Group Unsubscribe", {"active_key": active_key}, "name")
 	if existing:
@@ -331,7 +334,8 @@ def create_opposition(
 			"reason": reason,
 		}
 	).insert()
-	refresh_legacy_unsubscribed(normalized_email.casefold())
+	# @dokos
+	refresh_legacy_unsubscribed(normalized_email.casefold(), email_group=legacy_email_group)
 	return doc
 
 
@@ -393,7 +397,7 @@ def get_exclusion(group, canonical_email: str, *, member=None, include_inactive:
 
 
 # @dokos
-def preserve_legacy_unsubscribes(canonical_email: str):
+def preserve_legacy_unsubscribes(canonical_email: str, *, email_group: str | None = None):
 	"""Turn opt-outs recorded outside this service into List oppositions.
 
 	refresh_legacy_unsubscribed() rebuilds ``unsubscribed`` from oppositions only. A flag set
@@ -401,9 +405,13 @@ def preserve_legacy_unsubscribes(canonical_email: str):
 	opposition behind it, so the next opposition change for that address reset it to 0 and
 	re-subscribed the person. Recording it as an opposition first keeps it.
 	"""
+	# @dokos
+	filters = {"canonical_email": canonical_email, "unsubscribed": 1}
+	if email_group:
+		filters["email_group"] = email_group
 	for member in frappe.get_all(
 		"Email Group Member",
-		filters={"canonical_email": canonical_email, "unsubscribed": 1},
+		filters=filters,
 		fields=["name", "email", "email_group"],
 	):
 		group = frappe.get_doc("Email Group", member.email_group)
@@ -423,10 +431,12 @@ def preserve_legacy_unsubscribes(canonical_email: str):
 
 
 # @dokos
-def refresh_legacy_unsubscribed(canonical_email: str):
-	for member_name in frappe.get_all(
-		"Email Group Member", filters={"canonical_email": canonical_email}, pluck="name"
-	):
+def refresh_legacy_unsubscribed(canonical_email: str, *, email_group: str | None = None):
+	# @dokos
+	filters = {"canonical_email": canonical_email}
+	if email_group:
+		filters["email_group"] = email_group
+	for member_name in frappe.get_all("Email Group Member", filters=filters, pluck="name"):
 		member = frappe.get_doc("Email Group Member", member_name)
 		group = frappe.get_doc("Email Group", member.email_group)
 		blocked = bool(get_exclusion(group, canonical_email, member=None, include_inactive=False))

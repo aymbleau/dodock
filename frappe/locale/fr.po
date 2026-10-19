@@ -17777,7 +17777,6 @@ msgstr "Cacher la bordure inférieure"
 msgid "Hide Buttons"
 msgstr "Masquer les boutons"
 
-#: frappe/public/js/frappe/views/reports/tabulator.js:173
 msgid "Hide Column"
 msgstr "Masquer la colonne"
 
@@ -22143,7 +22142,6 @@ msgstr "Chargement de l'aperçu..."
 #: frappe/public/js/frappe/ui/sidebar/arrangement_editor.js:217
 #: frappe/public/js/frappe/ui/toolbar/about.js:46
 #: frappe/public/js/frappe/views/kanban/kanban_board.html:11
-#: frappe/public/js/frappe/views/reports/tabulator.js:272
 #: frappe/public/js/frappe/views/workspace/blocks/summary_card/summary_card_render.js:218
 #: frappe/public/js/frappe/views/workspace/workspace.js:682
 #: frappe/public/js/frappe/widgets/chart_widget.js:66
@@ -24761,7 +24759,6 @@ msgstr "Aucun imprimante disponible"
 msgid "No RQ Workers connected. Try restarting the bench."
 msgstr "Aucun worker RQ connectés. Essayez de redémarrer le bench."
 
-#: frappe/public/js/frappe/views/reports/tabulator.js:273
 msgid "No Result"
 msgstr "Aucun résultat"
 
@@ -41288,11 +41285,6 @@ msgstr "Utiliser STARTTLS"
 msgid "Use TLS"
 msgstr "Utiliser TLS"
 
-#. Label of the use_tabulator (Check) field in DocType 'Report'
-#: frappe/core/doctype/report/report.json
-msgid "Use Tabulator to render the table"
-msgstr "Utiliser Tabulator pour afficher le tableau"
-
 #: frappe/utils/password_strength.py:194
 msgid "Use a few uncommon words together."
 msgstr "Utilisez quelques mots peu courants ensemble."
@@ -43144,12 +43136,6 @@ msgstr "Avec image"
 #: frappe/core/page/component_explorer/component_explorer.js:1236
 msgid "With indicator"
 msgstr "Avec indicateur"
-
-#. Description of the 'Use Tabulator to render the table' (Check) field in
-#. DocType 'Report'
-#: frappe/core/doctype/report/report.json
-msgid "With this option, the report will be rendered with the Tabulator library. For more information: https://tabulator.info/"
-msgstr "Avec cette option, la rapport sera affiché grâce à la librairie Tabulator. Pour plus d'information: https://tabulator.info/"
 
 #. Label of the worker_information_section (Section Break) field in DocType 'RQ
 #. Worker'

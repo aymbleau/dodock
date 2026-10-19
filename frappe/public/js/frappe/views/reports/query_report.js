@@ -5,10 +5,6 @@ import DataTable from "frappe-datatable";
 // Expose DataTable globally to allow customizations.
 window.DataTable = DataTable;
 
-// @dokos: the report grid can render with Tabulator ("Use tabulator" on the Report, origin
-// 8b015554a29); render_datatable() instantiates it, so this import must stay.
-import TabulatorDataTable from "frappe/public/js/frappe/views/reports/tabulator"; // @dokos
-
 const ONE_MINUTE = 60000;
 
 frappe.provide("frappe.widget.utils");
@@ -1233,11 +1229,7 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 				datatable_options = this.report_settings.get_datatable_options(datatable_options);
 			}
 
-			if (this.report_doc.use_tabulator) {
-				this.datatable = new TabulatorDataTable(this.$report[0], datatable_options); // @dokos
-			} else {
-				this.datatable = new window.DataTable(this.$report[0], datatable_options);
-			}
+			this.datatable = new window.DataTable(this.$report[0], datatable_options);
 		}
 
 		if (typeof this.report_settings.initial_depth == "number") {

@@ -6,7 +6,14 @@ import re
 import shutil
 from urllib.parse import quote
 
-from studio.export import can_export, delete_file, delete_folder, remove_null_fields, write_document_file
+from studio.export import (
+	can_export,
+	delete_file,
+	delete_folder,
+	remove_null_fields,
+	validate_standard_app_change,
+	write_document_file,
+)
 from studio.realtime import publish_doc_change
 from studio.studio.doctype.studio_app.pages_types import write_pages_types
 from studio.utils import walk_blocks
@@ -187,6 +194,9 @@ class StudioApp(WebsiteGenerator):
 				self.autoname()
 			self.route = self.name
 
+	def validate(self):
+		validate_standard_app_change(self)
+
 	def on_update(self):
 		self.export_app()
 		if not self.flags.in_insert and self.has_value_changed("is_standard") and not self.is_standard:
@@ -194,6 +204,7 @@ class StudioApp(WebsiteGenerator):
 		publish_doc_change("Studio App", self.name, self.name)
 
 	def on_trash(self):
+		validate_standard_app_change(self)
 		for page in self.pages:
 			frappe.delete_doc("Studio Page", page, force=True)
 

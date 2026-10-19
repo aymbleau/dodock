@@ -18,7 +18,7 @@ class TestProjectMeta(IntegrationTestCase):
 		Don't try to delete or bypass this test.
 		"""
 
-		baseline = 1613  # +3: upstream's session-expired check in handle_request (#43291)
+		baseline = 1615  # +2: upstream's get_desk_link name quoting (#44663)
 
 		init_py_size = len(Path(frappe.__file__).read_text().splitlines())
 

@@ -9,9 +9,8 @@ field shapes.
 
 import re
 
-from studio.ai.agent.selectors import walk_blocks
-
 import frappe
+from frappe.studio.ai.agent.selectors import walk_blocks
 
 
 def text_arg(value) -> str:

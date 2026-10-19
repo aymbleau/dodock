@@ -26,11 +26,10 @@ reload (DB path) or enqueues a build (file path).
 import os
 import re
 
-from studio.ai.agent.registry import Tool
-from studio.ai.agent.tools.page import load_page, save_page
-from studio.export import can_export, write_code_file
-
 import frappe
+from frappe.studio.ai.agent.registry import Tool
+from frappe.studio.ai.agent.tools.page import load_page, save_page
+from frappe.studio.export import can_export, write_code_file
 
 
 def run_get_page_script(ctx, args: dict) -> str:

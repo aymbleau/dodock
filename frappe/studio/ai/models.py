@@ -1,6 +1,5 @@
-from studio.utils import has_page_write_perm
-
 import frappe
+from frappe.studio.utils import has_page_write_perm
 
 
 class ModelRegistry:

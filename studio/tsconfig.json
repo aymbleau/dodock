@@ -27,10 +27,10 @@
     "src/*"
    ],
    "@framework/ui": [
-    "../../frappe/ui/src/index.ts"
+    "../ui/src/index.ts"
    ],
    "@framework/ui/*": [
-    "../../frappe/ui/src/*"
+    "../ui/src/*"
    ]
   },
   "lib": [

@@ -12,9 +12,9 @@ import threading
 import traceback
 
 from filelock import FileLock, Timeout
-from studio.sync_json import get_studio_folders, sync_file
 
 import frappe
+from frappe.studio.sync_json import get_studio_folders, sync_file
 from frappe.utils.synchronization import LOCKS_DIR
 
 try:

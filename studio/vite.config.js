@@ -116,7 +116,7 @@ export default defineConfig(async () => {
 					renderer: path.resolve(__dirname, "renderer.html"),
 				},
 			},
-			outDir: `../studio/public/frontend`,
+			outDir: "../frappe/public/studio",
 			emptyOutDir: true,
 			target: "es2015",
 			sourcemap: true,

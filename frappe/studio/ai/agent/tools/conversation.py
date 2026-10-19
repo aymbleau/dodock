@@ -4,10 +4,9 @@ Both are *terminal*: calling one ends the turn and hands control back to the use
 Approval of a proposed plan is just the user's next ordinary message.
 """
 
-from studio.ai.agent.registry import Tool
-from studio.ai.session import AISession
-
 import frappe
+from frappe.studio.ai.agent.registry import Tool
+from frappe.studio.ai.session import AISession
 
 
 def _ask_clarification(ctx, args: dict) -> None:

@@ -3,14 +3,13 @@
 
 import os
 
-from studio.export import delete_file, parse_json, remove_empty_values, validate_standard_app_change
-from studio.realtime import publish_doc_change
-from studio.sync_json import get_studio_folders
-from studio.utils import walk_blocks
-
 import frappe
 from frappe.model.document import Document
 from frappe.model.naming import append_number_if_name_exists
+from frappe.studio.export import delete_file, parse_json, remove_empty_values, validate_standard_app_change
+from frappe.studio.realtime import publish_doc_change
+from frappe.studio.sync_json import get_studio_folders
+from frappe.studio.utils import walk_blocks
 
 
 class StudioComponent(Document):
@@ -20,8 +19,7 @@ class StudioComponent(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from studio.studio.doctype.studio_component_input.studio_component_input import StudioComponentInput
-
+		from frappe.studio.doctype.studio_component_input.studio_component_input import StudioComponentInput
 		from frappe.types import DF
 
 		block: DF.LongText | None

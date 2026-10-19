@@ -3,7 +3,22 @@
 import os
 import re
 
-from studio.export import (
+import frappe
+from frappe import _
+from frappe.exceptions import TimestampMismatchError
+from frappe.model.document import Document
+from frappe.model.naming import append_number_if_name_exists
+from frappe.studio.doctype.studio_component.studio_component import (
+	get_components_for_blocks,
+	mark_components_standard,
+)
+from frappe.studio.doctype.studio_page.copy_paste_handler import (
+	PAGE_RESOURCE_FIELDS,
+	PAGE_VARIABLE_FIELDS,
+	parse_list,
+	pick,
+)
+from frappe.studio.export import (
 	can_export,
 	delete_file,
 	delete_folder,
@@ -12,24 +27,8 @@ from studio.export import (
 	write_code_file,
 	write_document_file,
 )
-from studio.realtime import publish_doc_change
-from studio.studio.doctype.studio_component.studio_component import (
-	get_components_for_blocks,
-	mark_components_standard,
-)
-from studio.studio.doctype.studio_page.copy_paste_handler import (
-	PAGE_RESOURCE_FIELDS,
-	PAGE_VARIABLE_FIELDS,
-	parse_list,
-	pick,
-)
-from studio.utils import camel_case_to_kebab_case
-
-import frappe
-from frappe import _
-from frappe.exceptions import TimestampMismatchError
-from frappe.model.document import Document
-from frappe.model.naming import append_number_if_name_exists
+from frappe.studio.realtime import publish_doc_change
+from frappe.studio.utils import camel_case_to_kebab_case
 from frappe.utils import get_datetime
 
 # A variable is referenced as {{ name }} and spread into the page's JS eval context, so its
@@ -44,9 +43,8 @@ class StudioPage(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from studio.studio.doctype.studio_page_resource.studio_page_resource import StudioPageResource
-		from studio.studio.doctype.studio_page_variable.studio_page_variable import StudioPageVariable
-
+		from frappe.studio.doctype.studio_page_resource.studio_page_resource import StudioPageResource
+		from frappe.studio.doctype.studio_page_variable.studio_page_variable import StudioPageVariable
 		from frappe.types import DF
 
 		allow_guest: DF.Check

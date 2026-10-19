@@ -3617,13 +3617,36 @@ class TestDokosDuckDBSyncArrowPortIsComplete(FrappeTestCase):
 	"""
 
 	def test_module_defines_every_symbol_the_sync_body_uses(self):
+		import ast
+
 		from frappe.core.doctype.duckdb_sync import duckdb_sync
 
-		for symbol in ("pa", "time", "timedelta"):
+		for symbol in ("time", "timedelta"):
 			self.assertTrue(
 				hasattr(duckdb_sync, symbol),
 				f"duckdb_sync.py uses {symbol!r} inside sync_data_to_duckdb() but never "
 				"imports it — the arrow-streaming port is incomplete (NameError at runtime).",
+			)
+
+		# pyarrow may be imported lazily, inside the function that uses it
+		tree = ast.parse(Path(duckdb_sync.__file__).read_text(encoding="utf-8"))
+		outer_funcs = [
+			node
+			for top in tree.body
+			for node in (top.body if isinstance(top, ast.ClassDef) else [top])
+			if isinstance(node, ast.FunctionDef)
+		]
+		for func in outer_funcs:
+			uses_pa = any(isinstance(n, ast.Name) and n.id == "pa" for n in ast.walk(func))
+			if not uses_pa or hasattr(duckdb_sync, "pa"):
+				continue
+			imports_pa = any(
+				isinstance(n, ast.Import) and any(a.asname == "pa" for a in n.names) for n in ast.walk(func)
+			)
+			self.assertTrue(
+				imports_pa,
+				f"duckdb_sync.{func.name}() uses 'pa' but never imports pyarrow — the "
+				"arrow-streaming port is incomplete (NameError at runtime).",
 			)
 
 	def test_duckdb_table_exposes_get_arrow_schema(self):
@@ -3640,8 +3663,8 @@ class TestDokosDuckDBSyncArrowPortIsComplete(FrappeTestCase):
 		self.assertRegex(
 			toml.read_text(encoding="utf-8"),
 			r'"pyarrow~=[\d.]+",',
-			"duckdb_sync.py and frappe/database/duckdb/schema.py import pyarrow at module "
-			"level; it must be a declared dependency.",
+			"duckdb_sync.py and frappe/database/duckdb/schema.py import pyarrow; it must be a "
+			"declared dependency.",
 		)
 
 
@@ -6045,6 +6068,5 @@ class TestDokosTypingValidationsLazyImports(FrappeTestCase):
 		def method(name: str, **kwargs):
 			return name
 
-		args, kwargs = transform_parameter_types(method, ("x",), {"extra": 1}, force_types=True)
+		args, _kwargs = transform_parameter_types(method, ("x",), {"extra": 1}, force_types=True)
 		self.assertEqual(args, ["x"])
-

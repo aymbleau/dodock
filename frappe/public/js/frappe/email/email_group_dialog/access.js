@@ -7,6 +7,9 @@ const CHECK_METHOD =
 	"frappe.email.doctype.email_group.email_group_resolver.check_doctype_eligibility";
 const LISTS_METHOD =
 	"frappe.email.doctype.email_group.email_group_resolver.get_document_memberships";
+// @dokos
+const CONTACT_WITHDRAW_METHOD =
+	"frappe.contacts.doctype.contact.contact.unsubscribe_from_commercial_email_groups";
 
 // @dokos
 function first_email_field(doctype) {
@@ -35,7 +38,9 @@ function render_card(frm, data) {
 					<span class="form-sidebar-label">
 						${frappe.utils.icon("mail", "sm")}
 						<span class="ellipsis" title="${frappe.utils.escape_html(
-							__("You can add the Contact linked to {0} to a Mailing List", [frm.doctype]),
+							__("You can add the Contact linked to {0} to a Mailing List", [
+								frm.doctype,
+							])
 						)}">${__("Mailing lists")}</span>
 					</span>
 				</span>
@@ -56,25 +61,45 @@ function render_card(frm, data) {
 		rows.append(`<div class="text-muted small">${__("No subscriptions")}</div>`);
 	}
 	for (const list of lists) {
-		const row = $(`<div class="ml-3 py-1"></div>`);
+		const row = $(
+			`<div class="ml-3 py-1 d-flex align-items-center justify-content-between"></div>`
+		);
 		row.append(
 			`<div class="text-truncate font-weight-normal">${frappe.utils.escape_html(
-				list.email_group,
-			)}</div>`,
+				list.email_group
+			)}</div>`
 		);
-		const badges = $(`<div></div>`);
+		const badges = $(`<div class="d-flex align-items-center flex-shrink-0"></div>`);
 		if (frm.doctype === "Contact") {
 			for (const entry of list.entries) {
 				const active = entry.status === "Active" && !entry.unsubscribed;
 				badges.append(
 					` <span class="es-badge" data-theme="${active ? "green" : "amber"}">${
 						active ? __("Subscribed") : __("Unsubscribed")
-					}</span>`,
+					}</span>`
 				);
 			}
 			badges.append(
-				` <span class="es-badge">${frappe.utils.escape_html(list.type || "")}</span>`,
+				` <span class="es-badge">${frappe.utils.escape_html(list.type || "")}</span>`
 			);
+			// @dokos
+			if (list.type === "Marketing" && list.entries.length) {
+				const withdraw = $(
+					frappe.ui.button.html({
+						icon: "minus",
+						variant: "ghost",
+						size: "sm",
+						title: __("Unsubscribe"),
+						css_class: "email-group-withdraw",
+					})
+				);
+				withdraw.on("click", (event) => {
+					event.preventDefault();
+					event.stopPropagation();
+					withdraw_from_list(frm, list);
+				});
+				badges.append(withdraw);
+			}
 		} else {
 			badges.append(` <span class="es-badge">${list.active_count}</span>`);
 		}
@@ -98,13 +123,44 @@ function render_card(frm, data) {
 }
 
 // @dokos
+function withdraw_from_list(frm, list) {
+	frappe.confirm(
+		__("Remove all Contact email addresses from {0}?", [list.email_group]),
+		async () => {
+			try {
+				const result = await frappe.xcall(CONTACT_WITHDRAW_METHOD, {
+					contact: frm.docname,
+					email_group: list.email_group,
+				});
+				frappe.msgprint({
+					title: __("Commercial mailing lists"),
+					message: __("{0} new opposition(s) created; {1} already existed.", [
+						result.created,
+						result.existing,
+					]),
+					indicator: "green",
+				});
+				setup_form_access(frm);
+			} catch (error) {
+				frappe.msgprint(
+					error.message ||
+						__(
+							"Could not remove Contact email addresses from this commercial mailing list."
+						)
+				);
+			}
+		}
+	);
+}
+
+// @dokos
 function open_dialog(frm) {
 	return Promise.resolve(
 		frappe.email_group_dialog.show({
 			doctype: frm.doctype,
 			docname: frm.docname,
 			on_added: () => setup_form_access(frm),
-		}),
+		})
 	).catch(() => {});
 }
 
@@ -121,18 +177,17 @@ function setup_form_access(frm) {
 				frm.sidebar.sidebar.find(".email-group-lists").remove();
 				return;
 			}
-			frm.add_custom_button(
-				__("Add to a mailing list"),
-				() => open_dialog(frm),
-				__("Actions"),
-			);
 			frappe
 				.xcall(LISTS_METHOD, {
 					doctype,
 					name: docname,
 					generic_email_field: first_email_field(doctype),
 				})
-				.then((data) => render_card(frm, data || { emails: [], lists: [] }))
+				// @dokos
+				.then((data) => {
+					const memberships = data || { emails: [], lists: [] };
+					render_card(frm, memberships);
+				})
 				.catch((error) => {
 					// Membership card is progressive enhancement; a failed lookup
 					// must not block the form, so just remove the stale card.

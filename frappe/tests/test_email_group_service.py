@@ -7,6 +7,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 import frappe
+
+# @dokos
+from frappe.contacts.doctype.contact.contact import unsubscribe_from_commercial_email_groups
 from frappe.email.doctype.email_group import email_group_service
 from frappe.email.doctype.email_group.email_group_service import (
 	add_members,
@@ -30,7 +33,8 @@ class TestEmailGroupService(IntegrationTestCase):
 		super().setUp()
 		frappe.set_user("Administrator")
 		self.addCleanup(frappe.set_user, "Administrator")
-		self.make_user(self.MANAGER, roles=["Newsletter Manager"])
+		manager = self.make_contact_manager()
+		self.MANAGER = manager.name
 		self.make_user(self.UNAUTHORIZED_USER, user_type="Website User")
 
 	# @dokos
@@ -188,7 +192,9 @@ class TestEmailGroupService(IntegrationTestCase):
 		)
 		self.assertEqual(legacy_only.membership_status, "Inactive")
 		self.assertEqual(manual_member_doc.membership_status, "Active")
-		self.assertFalse(any(source.origin_type == "Legacy" and source.active for source in manual_member_doc.sources))
+		self.assertFalse(
+			any(source.origin_type == "Legacy" and source.active for source in manual_member_doc.sources)
+		)
 
 		# @dokos
 		failed = synchronize_members(
@@ -244,3 +250,177 @@ class TestEmailGroupService(IntegrationTestCase):
 				"roles": [{"role": role} for role in roles or []],
 			}
 		).insert()
+
+	# @dokos
+	def make_contact(self, title, emails):
+		contact = frappe.get_doc(
+			{
+				"doctype": "Contact",
+				"first_name": title,
+				"status": "Open",
+				"salutation": "Mr",
+			}
+		).insert(ignore_permissions=True)
+		for index, email in enumerate(emails):
+			contact.append("email_ids", {"email_id": email, "is_primary": index == 0})
+		contact.save(ignore_permissions=True)
+		return contact
+
+	# @dokos
+	def add_contact_member(self, group, email, *, inactive=False):
+		member_name = add_members(group.name, [email])["results"][0]["member"]
+		if inactive:
+			frappe.db.set_value("Email Group Member", member_name, "membership_status", "Inactive")
+		return member_name
+
+	# @dokos
+	def make_contact_manager(self):
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"contact.manager.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "Contact Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+		return manager
+
+	# @dokos
+	def grant_contact_write(self, contact, manager):
+		frappe.share.add_docshare(
+			contact.doctype,
+			contact.name,
+			manager.name,
+			write=1,
+			share=0,
+			notify=0,
+		)
+
+	# @dokos
+	def test_contact_withdrawal_covers_all_commercial_memberships_and_blocks_sync(self):
+		suffix = frappe.generate_hash(length=8)
+		first_email = f"contact.first.{suffix}@example.com"
+		second_email = f"contact.second.{suffix}@example.com"
+		contact = self.make_contact(f"Contact Withdrawal {suffix}", [first_email, second_email])
+		first_group = make_email_group(f"Contact Withdrawal First {suffix}")
+		second_group = make_email_group(f"Contact Withdrawal Second {suffix}")
+		service_group = make_email_group(f"Contact Withdrawal Service {suffix}")
+		service_group.email_group_type = "Service"
+		service_group.save()
+		self.add_contact_member(first_group, first_email)
+		self.add_contact_member(first_group, second_email, inactive=True)
+		self.add_contact_member(second_group, first_email)
+		self.add_contact_member(service_group, first_email)
+		manager = self.make_contact_manager()
+		self.grant_contact_write(contact, manager)
+
+		with self.set_user(manager.name):
+			result = unsubscribe_from_commercial_email_groups(contact.name)
+			self.assertEqual(result, {"created": 3, "existing": 0, "memberships": 3})
+			self.assertEqual(
+				unsubscribe_from_commercial_email_groups(contact.name),
+				{"created": 0, "existing": 3, "memberships": 3},
+			)
+			sync_result = synchronize_members(
+				first_group.name,
+				[{"email": first_email, "reference_name": contact.name}],
+				origin_type="Dynamic",
+				reference_doctype="Contact",
+			)
+
+		self.assertEqual(sync_result["results"][0]["status"], "excluded")
+		self.assertTrue(
+			frappe.db.get_value(
+				"Email Group Member",
+				{"email_group": first_group.name, "canonical_email": first_email},
+				"unsubscribed",
+			)
+		)
+		self.assertFalse(
+			frappe.db.exists(
+				"Email Group Unsubscribe",
+				{"canonical_email": first_email, "email_group": service_group.name},
+			)
+		)
+
+	# @dokos
+	def test_contact_withdrawal_targets_only_the_selected_marketing_list(self):
+		suffix = frappe.generate_hash(length=8)
+		first_email = f"contact.target.first.{suffix}@example.com"
+		second_email = f"contact.target.second.{suffix}@example.com"
+		contact = self.make_contact(f"Contact Target {suffix}", [first_email, second_email])
+		target_group = make_email_group(f"Contact Target {suffix}")
+		other_group = make_email_group(f"Contact Other {suffix}")
+		service_group = make_email_group(f"Contact Target Service {suffix}")
+		service_group.email_group_type = "Service"
+		service_group.save()
+		self.add_contact_member(target_group, first_email)
+		self.add_contact_member(target_group, second_email, inactive=True)
+		self.add_contact_member(other_group, first_email)
+		self.add_contact_member(service_group, first_email)
+		manager = self.make_contact_manager()
+		self.grant_contact_write(contact, manager)
+
+		with self.set_user(manager.name):
+			result = unsubscribe_from_commercial_email_groups(contact.name, target_group.name)
+			self.assertEqual(result, {"created": 2, "existing": 0, "memberships": 2})
+			self.assertEqual(
+				unsubscribe_from_commercial_email_groups(contact.name, target_group.name),
+				{"created": 0, "existing": 2, "memberships": 2},
+			)
+
+		self.assertEqual(
+			frappe.db.count(
+				"Email Group Unsubscribe",
+				{"email_group": target_group.name, "scope": "List", "status": "Active"},
+			),
+			2,
+		)
+		for group in (other_group, service_group):
+			self.assertFalse(
+				frappe.db.exists(
+					"Email Group Unsubscribe",
+					{"email_group": group.name, "scope": "List", "status": "Active"},
+				)
+			)
+
+	# @dokos
+	def test_contact_withdrawal_checks_all_group_permissions_before_writing(self):
+		suffix = frappe.generate_hash(length=8)
+		email = f"contact.permission.{suffix}@example.com"
+		contact = self.make_contact(f"Contact Permission {suffix}", [email])
+		first_group = make_email_group(f"Contact Permission First {suffix}")
+		second_group = make_email_group(f"Contact Permission Second {suffix}")
+		self.add_contact_member(first_group, email)
+		self.add_contact_member(second_group, email)
+		manager = self.make_contact_manager()
+		self.grant_contact_write(contact, manager)
+		frappe.permissions.clear_user_permissions_for_doctype("Email Group", manager.name)
+		frappe.permissions.add_user_permission("Email Group", first_group.name, manager.name)
+
+		with self.set_user(manager.name), self.assertRaises(frappe.PermissionError):
+			unsubscribe_from_commercial_email_groups(contact.name)
+		self.assertEqual(
+			frappe.db.count(
+				"Email Group Unsubscribe",
+				{"canonical_email": email, "scope": "List", "status": "Active"},
+			),
+			0,
+		)
+
+	# @dokos
+	def test_contact_withdrawal_without_marketing_memberships_returns_zero_counts(self):
+		suffix = frappe.generate_hash(length=8)
+		contact = self.make_contact(
+			f"Contact Without Membership {suffix}", [f"contact.none.{suffix}@example.com"]
+		)
+		manager = self.make_contact_manager()
+		self.grant_contact_write(contact, manager)
+
+		with self.set_user(manager.name):
+			self.assertEqual(
+				unsubscribe_from_commercial_email_groups(contact.name),
+				{"created": 0, "existing": 0, "memberships": 0},
+			)

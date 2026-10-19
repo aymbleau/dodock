@@ -27,9 +27,11 @@ from frappe.email.inbox import get_email_accounts
 from frappe.integrations.frappe_providers.cloud_settings import (
 	get_boot_context as get_cloud_settings_boot_context,
 )
-
-# from frappe.integrations.frappe_providers.frappecloud_billing import current_site_info, is_fc_site @dokos
-from frappe.model.document import get_controller
+from frappe.integrations.frappe_providers.cloud_settings import (
+	is_v2_site,
+)
+from frappe.integrations.frappe_providers.frappecloud_billing import current_site_info, is_fc_site
+from frappe.model.base_document import get_controller
 from frappe.utils import add_user_info, get_system_timezone
 from frappe.utils.caching import redis_cache
 from frappe.utils.change_log import get_versions
@@ -162,9 +164,7 @@ def get_bootinfo():
 	# bootinfo.subscription_conf = add_subscription_conf() # @dokos
 	# bootinfo.is_fc_site = is_fc_site() # @dokos
 	bootinfo.cloud_settings = get_cloud_settings_boot_context()
-	bootinfo.is_google_maps_enabled = frappe.db.get_single_value(
-		"Google Settings", "enable"
-	) and frappe.db.get_single_value("Google Settings", "api_key")  # @dokos
+	bootinfo.is_v2_site = is_v2_site()
 	bootinfo.enable_address_autocompletion = frappe.db.get_single_value(
 		"Geolocation Settings", "enable_address_autocompletion"
 	)

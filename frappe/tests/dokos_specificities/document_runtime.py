@@ -12,6 +12,7 @@ from pathlib import Path
 
 import frappe
 from frappe.desk.form.document_follow import follow_document
+from frappe.tests import IntegrationTestCase
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils.formatters import format_value
 
@@ -1211,3 +1212,145 @@ class TestDokosHomePageLeavesSetupWizard(FrappeTestCase):
 
 	def test_site_not_set_up_still_boots_to_the_wizard(self):
 		self.assertEqual(self.home_page(setup_complete=False), "setup-wizard")
+
+
+class DokosComputedTableExtension:
+	"""Extension class computing a virtual child table, the way an app does it.
+
+	`active_sessions` is the only virtual table field shipped by frappe itself.
+	"""
+
+	@property
+	def active_sessions(self):
+		return [{"id": "session-1"}, {"id": "session-2"}]
+
+
+class TestDokosDocumentMergeSpecificities(IntegrationTestCase):
+	"""@dokos: fork behaviour of ``frappe.model.document`` once BaseDocument merged into it.
+
+	The upstream merge of ``BaseDocument`` into ``Document`` (frappe#44686, !11971) was ported
+	by taking upstream's rewritten ``document.py`` wholesale: every fork hunk of the former
+	``base_document.py`` *and* ``document.py`` was dropped at once (Mode A for the tagged ones,
+	Mode B for the untagged ones). The ones not already guarded elsewhere are pinned here.
+	"""
+
+	def test_computed_child_table_is_converted_after_unpickling(self):
+		"""Rows of a computed child table must stay child documents through a pickle roundtrip
+		(origin 5979744085e): the doctype is part of the reduced state so the rebuilt extended
+		class gets its computed table properties rewrapped."""
+		import pickle
+
+		from frappe.core.doctype.user.user import User
+		from frappe.model.document import Document, _create_extended_class, _get_extended_class
+
+		extensions = [f"{__name__}.DokosComputedTableExtension"]
+		with self.patch_hooks({"extend_doctype_class": {"User": extensions}}):
+			extended_class = _get_extended_class(User, "User")
+			pickled_data = pickle.dumps(extended_class({"doctype": "User", "name": "Administrator"}))
+
+		# Rebuild the class from scratch, as a worker that never loaded a User would
+		_create_extended_class.cache_clear()
+		self.addCleanup(_create_extended_class.cache_clear)
+		unpickled_instance = pickle.loads(pickled_data)
+
+		rows = unpickled_instance.active_sessions
+		self.assertEqual(len(rows), 2)
+		for row in rows:
+			self.assertIsInstance(
+				row, Document, "@dokos: computed child table rows came back as plain dicts after unpickling"
+			)
+			self.assertEqual(row.doctype, "User Session Display")
+
+		self.assertEqual(len(unpickled_instance.as_dict()["active_sessions"]), 2)
+
+	def test_computed_ct_props_are_updated_for_extended_class(self):
+		"""An already processed base controller must not stop its extension from being
+		processed: the marker is read off the class ``__dict__``, not inherited."""
+		from frappe.core.doctype.user.user import User
+		from frappe.model.document import (
+			Document,
+			_create_extended_class,
+			_get_extended_class,
+			_update_computed_ct_props,
+			get_controller,
+		)
+
+		# Marks the base controller as processed, as loading any User does
+		get_controller("User")
+
+		extensions = [f"{__name__}.DokosComputedTableExtension"]
+		with self.patch_hooks({"extend_doctype_class": {"User": extensions}}):
+			extended_class = _get_extended_class(User, "User")
+
+		self.addCleanup(_create_extended_class.cache_clear)
+		_update_computed_ct_props(extended_class, "User")
+
+		instance = extended_class({"doctype": "User", "name": "Administrator"})
+		self.assertIsInstance(instance.active_sessions[0], Document)
+
+	def test_doc_event_handler_with_unresolvable_annotation_is_inspectable(self):
+		"""On Python 3.14+ ``inspect.signature`` evaluates annotations; a doc_event handler
+		annotated with a TYPE_CHECKING-only type must not raise NameError."""
+		from frappe.model.document import _accepts_method_argument
+
+		namespace = {}
+		exec("def handler(doc: OnlyImportedUnderTypeChecking, method=None):\n\tpass", namespace)
+		self.assertTrue(_accepts_method_argument(namespace["handler"]))
+
+	def test_notification_is_re_evaluated_until_it_actually_sends(self):
+		"""Document.run_notifications must not mark a notification as executed itself: the
+		fork appends to ``notifications_executed`` in notification.py only once an email was
+		sent (dc615e3f4b5), so a notification whose condition failed fires on the next save."""
+		from unittest.mock import patch
+
+		doc = frappe.new_doc("ToDo")
+		doc.name = "dokos-notification-guard"
+		alert = frappe._dict(name="Dokos Guard Notification", event="Save", method=None)
+
+		with (
+			patch.object(frappe.client_cache, "get_value", return_value=[alert]),
+			patch("frappe.email.doctype.notification.notification.evaluate_alert") as evaluate_alert,
+		):
+			doc.run_notifications("on_update")
+			doc.run_notifications("on_update")
+
+		self.assertEqual(evaluate_alert.call_count, 2)
+		self.assertNotIn(alert.name, doc.flags.notifications_executed)
+
+	def test_notify_update_can_target_all_users(self):
+		"""``notify_update(all_users=True)`` publishes the list_update without a user."""
+		from unittest.mock import patch
+
+		doc = frappe.new_doc("ToDo")
+		doc.name = "dokos-notify-guard"
+
+		with patch("frappe.publish_realtime") as publish_realtime:
+			doc.notify_update(all_users=True)
+			doc.notify_update()
+
+		list_updates = [c.args[1] for c in publish_realtime.call_args_list if c.args[0] == "list_update"]
+		self.assertEqual([data["user"] for data in list_updates], [None, frappe.session.user])
+
+	def test_python_block_code_fields_are_validated(self):
+		"""Code fields with ``PythonBlock`` options (safe_block_eval, origin 1b6620ddb13) are
+		validated on save, like Python/PythonExpression ones."""
+		from unittest.mock import patch
+
+		doc = frappe.new_doc("Notification")
+		doc.condition = "result = doc.name"
+
+		with patch("frappe.utils.safe_block_eval.validate") as validate:
+			doc._validate_code_fields()
+
+		validate.assert_called_once()
+		self.assertEqual(validate.call_args.args[0], "result = doc.name")
+
+	def test_draft_name_lifecycle_hooks_survive(self):
+		"""``name_after_submit``: Document starts with ``_draft_name`` and ``set_new_name``
+		takes the ``draft_name`` switch its insert/submit call sites pass."""
+		import inspect
+
+		from frappe.model.document import Document
+
+		self.assertIsNone(frappe.new_doc("ToDo")._draft_name)
+		self.assertIn("draft_name", inspect.signature(Document.set_new_name).parameters)

@@ -53,7 +53,7 @@ class VirtualDoctypeTest(Document):
 	def load_from_db(self):
 		data = self.get_current_data()
 		d = data.get(self.name)
-		super(Document, self).__init__(d)
+		self.init_from_dict(d)
 
 	def db_update(self, *args, **kwargs):
 		# For this example insert and update are same operation,
@@ -113,9 +113,9 @@ class TestVirtualDoctypes(IntegrationTestCase):
 		# client cache's listener thread may only handle it once the patch is active, popping the
 		# test controller back out; the re-import must then still resolve to it, not to the
 		# generated boilerplate whose load_from_db raises NotImplementedError.
-		import_controller = frappe.model.base_document.import_controller
+		import_controller = frappe.model.document.import_controller
 		patch_import = patch(
-			"frappe.model.base_document.import_controller",
+			"frappe.model.document.import_controller",
 			side_effect=lambda doctype: VirtualDoctypeTest
 			if doctype == TEST_DOCTYPE_NAME
 			else import_controller(doctype),

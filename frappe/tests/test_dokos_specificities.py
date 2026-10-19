@@ -627,6 +627,16 @@ Document lifecycle (data integrity / NF203 sealing)
   `_draft_name` block occupied and took the hunk wholesale (Mode A) -> submitting such a
   doctype left the desk holding the document under its stale draft key. Restored +
   re-tagged in model/sync.js; guarded as a pair, producer + its only consumer.
+- The BaseDocument -> Document merge (frappe#44686, !11971) was ported by taking         -> HERE (TestDokosDocumentMergeSpecificities)
+  upstream's rewritten `document.py` wholesale, dropping every fork hunk of both former
+  files at once (all 8 markers gone, plus untagged drift). Restored: unpickled extended
+  classes rewrap computed child tables (doctype in the reduced state, `__dict__`-only
+  `_computed_ct_props_updated`, origin 5979744085e — its tests had been lost earlier and
+  are back here); `_accepts_method_argument` reads signatures with FORWARDREF (py3.14);
+  run_notifications leaves `notifications_executed` to notification.py (dc615e3f4b5);
+  `notify_update(all_users=)`; PythonBlock code-field validation (1b6620ddb13);
+  `set_new_name(draft_name=)` / `_draft_name` (name_after_submit). Also the translated
+  check_if_latest message (no runtime guard — cosmetic).
 - `Document.get_tags()` returns every tag: `[tag for tag in tags.split(",") if tag]`,   -> HERE (TestDokosDocumentGetTags)
   not upstream's `.split(",")[1:]`. `_user_tags` lost its leading comma in b1aeb299e9
   ("fix: count correction when a tag is deleted") but upstream never updated the reader,
@@ -2145,6 +2155,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosDesktopPageDefaultsToApps,
 	TestDokosDocumentFollowThrowFeedback,
 	TestDokosDocumentGetTags,
+	TestDokosDocumentMergeSpecificities,
 	TestDokosDraftNameClientRename,
 	TestDokosFormatValueResilience,
 	TestDokosHomePageLeavesSetupWizard,

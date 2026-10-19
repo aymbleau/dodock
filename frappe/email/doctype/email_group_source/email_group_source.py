@@ -327,7 +327,6 @@ def preview_sources(email_group: str, start: int = 0, page_length: int = 50) -> 
 		},
 	}
 
-
 # @dokos
 def synchronize_sources(email_group: str) -> list[dict]:
 	from frappe.email.doctype.email_group.email_group_service import deactivate_source_origins

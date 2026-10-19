@@ -2,6 +2,8 @@
 // MIT License. See license.txt
 
 import localforage from "localforage";
+// @dokos
+import { format_recipient_group_label } from "../email/email_group_copy_addresses/utils.mjs";
 
 frappe.last_edited_communication = {};
 const separator_element = "<div>---</div>";
@@ -196,6 +198,18 @@ frappe.views.CommunicationComposer = class {
 				this.$composer.find(`[data-slot="${fieldname}"]`).append($control);
 			}
 		});
+
+		// @dokos
+		if (this.recipient_group) {
+			this.$composer.find(".email-composer-bcc-row").append(
+				frappe.ui.button({
+					label: __("Edit recipients"),
+					variant: "ghost",
+					css_class: "email-composer-recipient-group-edit",
+					onclick: () => this.recipient_group.on_edit(),
+				})
+			);
+		}
 
 		this.dialog.fields_dict.subject.$input?.attr("placeholder", __("Subject"));
 
@@ -840,6 +854,20 @@ frappe.views.CommunicationComposer = class {
 			};
 
 			control.get_pill_html = function (value) {
+				// @dokos
+				if (fieldname === "bcc" && me.recipient_group) {
+					return frappe.ui.badge.html({
+						label: format_recipient_group_label(
+							me.recipient_group.label,
+							this.rows.length,
+							__
+						),
+						size: "lg",
+						css_class:
+							"email-composer-recipient-tag email-composer-recipient-group-tag tb-selected-value",
+						attrs: { "aria-label": __("{0} recipients", [this.rows.length]) },
+					});
+				}
 				const $tag = frappe.ui.badge({
 					label: this.get_label(value) || value,
 					size: "lg",
@@ -865,6 +893,17 @@ frappe.views.CommunicationComposer = class {
 				});
 				return $tag[0].outerHTML;
 			};
+
+			// @dokos
+			if (fieldname === "bcc" && me.recipient_group) {
+				control.set_pill_html = function (values) {
+					const html = values.length ? this.get_pill_html(values[0]) : "";
+					this.$multiselect_wrapper.find(".tb-selected-value").remove();
+					this.$multiselect_wrapper.prepend(html);
+				};
+				control.$multiselect_wrapper.addClass("email-composer-recipient-group");
+				control.$input.prop("disabled", true).attr("aria-hidden", "true");
+			}
 
 			control.$multiselect_wrapper.on("mousedown", ".es-badge__affix", (e) => {
 				e.preventDefault();

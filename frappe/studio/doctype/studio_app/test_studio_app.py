@@ -9,12 +9,9 @@ import tempfile
 from contextlib import contextmanager
 from unittest.mock import patch
 
-from studio.build import StudioAppBuilder, get_published_custom_apps, get_router_file
-from studio.studio.doctype.studio_app.studio_app import StudioApp
-
 import frappe
 from frappe.studio.build import StudioAppBuilder, get_published_custom_apps, get_router_file
-from frappe.studio.doctype.studio_app.studio_app import StudioApp
+from frappe.studio.doctype.studio_app.studio_app import StudioApp, studio_apps_txt_path
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import get_files_path
 
@@ -85,7 +82,7 @@ class TestStudioApp(FrappeTestCase):
 			app, page = make_exported_app_with_files("moving-app")
 			old_folder = app.get_folder_path()
 
-			app.enable_app_export("frappe")
+			app.enable_app_export("other_app")
 
 			page.reload()
 			self.assertFalse(os.path.exists(old_folder))
@@ -106,7 +103,7 @@ class TestStudioApp(FrappeTestCase):
 
 			app = frappe.get_doc("Studio App", "dashed_app")
 			self.assertTrue(os.path.exists(os.path.join(app.get_folder_path(), "dashed_app.json")))
-			StudioApp.remove_from_studio_apps_txt.assert_not_called()
+			self.assertEqual(frappe.get_file_items(studio_apps_txt_path()), ["dashed_app"])
 
 	def test_exported_apps_cannot_be_changed_outside_developer_mode(self):
 		app = make_studio_app(app_title="Deployed App", app_name="deployed-app")
@@ -553,7 +550,7 @@ class TestStudioAppBuilder(FrappeTestCase):
 		builder = StudioAppBuilder(app_name, is_standard=True, frappe_app="frappe")
 
 		self.assertIn("public/app_builds", builder.out_dir)
-		self.assertEqual(builder.base, f"/assets/studio/app_builds/{app_name}/")
+		self.assertEqual(builder.base, f"/assets/frappe/app_builds/{app_name}/")
 
 	def test_build_paths_for_custom_app(self):
 		app_name = "custom-app"
@@ -564,11 +561,9 @@ class TestStudioAppBuilder(FrappeTestCase):
 		self.assertEqual(builder.base, f"/files/app_builds/{app_name}/")
 
 	def test_build_resolves_framework_ui(self):
-		"""A bench never installs frappe/ui/node_modules, so @framework/ui's own dependencies
+		"""A bench never installs ui/node_modules, so @framework/ui's own dependencies
 		(marked, leaflet, …) must resolve from Studio's node_modules in app builds."""
 		framework_ui_package = os.path.join(frappe.get_app_source_path("frappe"), "ui", "package.json")
-		if not os.path.exists(framework_ui_package):
-			self.skipTest("@framework/ui is not available on this frappe version")
 
 		app = make_studio_app(app_title="Framework UI App", app_name="framework-ui-app")
 		blocks = json.dumps([{"componentName": "FormLayout", "children": []}])
@@ -594,6 +589,7 @@ ROUTER_SCRIPT = """{
 
 @contextmanager
 def exports_in_tempdir():
+	"""Exports of every app, frappe's `studio_apps.txt` included, land in a temp dir."""
 	with (
 		tempfile.TemporaryDirectory() as tmpdir,
 		# scrubbed like the real one, so `routed-app` resolves to `routed_app` everywhere
@@ -602,9 +598,9 @@ def exports_in_tempdir():
 			side_effect=lambda app, *path: os.path.join(tmpdir, app, *map(frappe.scrub, path)),
 		),
 		patch.dict(frappe.conf, {"developer_mode": 1}),
-		patch.object(StudioApp, "add_to_studio_apps_txt"),
-		patch.object(StudioApp, "remove_from_studio_apps_txt"),
 	):
+		os.makedirs(os.path.join(tmpdir, "frappe", "studio"))
+		open(os.path.join(tmpdir, "frappe", "studio", "studio_apps.txt"), "w").close()
 		yield
 
 

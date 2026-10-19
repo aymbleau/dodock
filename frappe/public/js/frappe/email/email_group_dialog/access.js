@@ -40,7 +40,7 @@ function render_card(frm, data) {
 						<span class="ellipsis" title="${frappe.utils.escape_html(
 							__("You can add the Contact linked to {0} to a Mailing List", [
 								frm.doctype,
-							])
+							]),
 						)}">${__("Mailing lists")}</span>
 					</span>
 				</span>
@@ -62,12 +62,12 @@ function render_card(frm, data) {
 	}
 	for (const list of lists) {
 		const row = $(
-			`<div class="ml-3 py-1 d-flex align-items-center justify-content-between"></div>`
+			`<div class="ml-3 py-1 d-flex align-items-center justify-content-between"></div>`,
 		);
 		row.append(
 			`<div class="text-truncate font-weight-normal">${frappe.utils.escape_html(
-				list.email_group
-			)}</div>`
+				list.email_group,
+			)}</div>`,
 		);
 		const badges = $(`<div class="d-flex align-items-center flex-shrink-0"></div>`);
 		if (frm.doctype === "Contact") {
@@ -76,11 +76,11 @@ function render_card(frm, data) {
 				badges.append(
 					` <span class="es-badge" data-theme="${active ? "green" : "amber"}">${
 						active ? __("Subscribed") : __("Unsubscribed")
-					}</span>`
+					}</span>`,
 				);
 			}
 			badges.append(
-				` <span class="es-badge">${frappe.utils.escape_html(list.type || "")}</span>`
+				` <span class="es-badge">${frappe.utils.escape_html(list.type || "")}</span>`,
 			);
 			// @dokos
 			if (list.type === "Marketing" && list.entries.length) {
@@ -91,7 +91,7 @@ function render_card(frm, data) {
 						size: "sm",
 						title: __("Unsubscribe"),
 						css_class: "email-group-withdraw",
-					})
+					}),
 				);
 				withdraw.on("click", (event) => {
 					event.preventDefault();
@@ -113,6 +113,24 @@ function render_card(frm, data) {
 		frappe.set_route("List", "Email Group Member", { canonical_email: ["in", data.emails] });
 	});
 	card.append(see_all);
+	if (
+		frm.doctype === "Contact" &&
+		lists.some((list) => list.type === "Marketing" && list.entries.length)
+	) {
+		const withdraw = $(
+			frappe.ui.button.html({
+				label: __("Remove from all marketing lists"),
+				variant: "subtil",
+				theme: "red",
+				css_class: "email-group-withdraw-all",
+			}),
+		);
+		withdraw.on("click", () => unsubscribe_contact_from_commercial_lists(frm));
+		// @dokos
+		const withdraw_wrapper = $('<div class="email-group-withdraw-all-wrapper"></div>');
+		withdraw_wrapper.append(withdraw);
+		card.append(withdraw_wrapper);
+	}
 
 	const anchor = sidebar.find(".form-shared");
 	if (anchor.length) {
@@ -120,6 +138,36 @@ function render_card(frm, data) {
 	} else {
 		sidebar.append(card);
 	}
+}
+
+// @dokos
+function unsubscribe_contact_from_commercial_lists(frm) {
+	frappe.confirm(
+		__("Remove all Contact email addresses from their commercial mailing lists?"),
+		async () => {
+			try {
+				const result = await frappe.xcall(CONTACT_WITHDRAW_METHOD, {
+					contact: frm.docname,
+				});
+				frappe.msgprint({
+					title: __("Commercial mailing lists"),
+					message: __("{0} new opposition(s) created; {1} already existed.", [
+						result.created,
+						result.existing,
+					]),
+					indicator: "green",
+				});
+				setup_form_access(frm);
+			} catch (error) {
+				frappe.msgprint(
+					error.message ||
+						__(
+							"Could not remove Contact email addresses from commercial mailing lists.",
+						),
+				);
+			}
+		},
+	);
 }
 
 // @dokos
@@ -145,11 +193,11 @@ function withdraw_from_list(frm, list) {
 				frappe.msgprint(
 					error.message ||
 						__(
-							"Could not remove Contact email addresses from this commercial mailing list."
-						)
+							"Could not remove Contact email addresses from this commercial mailing list.",
+						),
 				);
 			}
-		}
+		},
 	);
 }
 
@@ -160,7 +208,7 @@ function open_dialog(frm) {
 			doctype: frm.doctype,
 			docname: frm.docname,
 			on_added: () => setup_form_access(frm),
-		})
+		}),
 	).catch(() => {});
 }
 

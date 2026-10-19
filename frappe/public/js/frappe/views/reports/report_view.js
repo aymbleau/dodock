@@ -98,6 +98,7 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 	}
 
 	setup_charts_area() {
+		// @dokos: the chart keeps its translated "<DocType> Chart" title
 		this.$charts_wrapper = $(`<div class="charts-wrapper hidden">
 			<div class="charts-head">
 				<div class="charts-title">${__("{0} Chart", [__(this.doctype)])}</div>

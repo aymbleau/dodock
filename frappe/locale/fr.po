@@ -45411,6 +45411,18 @@ msgstr "court"
 msgid "shortcut"
 msgstr "raccourci"
 
+#: frappe/public/js/frappe/widgets/number_card_widget.js:394
+msgid "since last month"
+msgstr "vs mois d'avant"
+
+#: frappe/public/js/frappe/widgets/number_card_widget.js:393
+msgid "since last week"
+msgstr "vs semaine d'avant"
+
+#: frappe/public/js/frappe/widgets/number_card_widget.js:395
+msgid "since last year"
+msgstr "vs année d'avant"
+
 #: frappe/public/js/frappe/widgets/number_card_widget.js:318
 #: frappe/utils/block_editor/templates/numberCard.py:129
 msgid "since previous day"
@@ -45430,6 +45442,10 @@ msgstr "vs semaine d'avant"
 #: frappe/utils/block_editor/templates/numberCard.py:132
 msgid "since previous year"
 msgstr "vs année d'avant"
+
+#: frappe/public/js/frappe/widgets/number_card_widget.js:392
+msgid "since yesterday"
+msgstr "vs jour d'avant"
 
 #. Option for the 'Status' (Select) field in DocType 'RQ Job'
 #: frappe/core/doctype/rq_job/rq_job.json

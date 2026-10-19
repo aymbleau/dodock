@@ -1,3 +1,4 @@
+import inspect
 import sys
 from collections.abc import Callable
 from functools import lru_cache, wraps

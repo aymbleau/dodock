@@ -107,7 +107,13 @@ def pdf_footer_html(soup, head, content, styles, html_id, css, path=None):
 	)
 
 
-def get_pdf(html, options=None, output: PdfWriter | None = None, smart_shrinking: bool = False):
+def get_pdf(
+	html,
+	options=None,
+	output: "PdfWriter | None" = None,
+	cover: "CoverPages.Spec" = None,  # @dokos: cover pages, see CoverPages
+	smart_shrinking: bool = False,
+):
 	"""Render `html` to PDF.
 
 	:param smart_shrinking: scale content that is wider than the page down to fit it, instead of
@@ -524,13 +530,15 @@ class CoverPages:  # @dokos
 			self.front.extend(cover.get("front", []))
 			self.back.extend(cover.get("back", []))
 
-	def append_all(self, output: PdfWriter, names: list[str]):
+	def append_all(self, output: "PdfWriter", names: list[str]):
 		for cover_page_name in names:
 			if cover_page := self.read(cover_page_name):
 				output.append_pages_from_reader(cover_page)
 
 	def read(self, cover_page_name: str):
 		from contextlib import suppress
+
+		from pypdf import PdfReader
 
 		if not cover_page_name or not isinstance(cover_page_name, str):
 			return
@@ -546,7 +554,7 @@ class CoverPages:  # @dokos
 				return PdfReader(io.BytesIO(f.read()))
 
 	@contextmanager
-	def apply_to(self, output: PdfWriter):
+	def apply_to(self, output: "PdfWriter"):
 		self.append_all(output, self.front)
 		yield  # yield to allow caller to append pages in between the cover pages
 		self.append_all(output, self.back)

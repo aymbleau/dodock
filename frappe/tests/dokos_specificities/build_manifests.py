@@ -415,15 +415,14 @@ class TestDokosReadmeIdentity(FrappeTestCase):
 class TestDokosPyprojectToml(FrappeTestCase):
 	"""@dokos: pyproject.toml keeps the fork-specific Python dependencies.
 
-	Upstream frappe does not ship ``googlemaps`` and pins ``Faker`` at ``18.10.1``. The
-	fork adds ``googlemaps~=4.10.0`` (``# @dokos``, imported by ``Address.get_coordinates()``)
-	and bumps ``Faker`` to ``40.23.0`` (``# @dokos``). Every gunicorn bump is written
-	against upstream's manifest and re-clobbers both: #39978 removed googlemaps outright
-	(``ImportError`` once the Google Settings geolocation path runs) and downgraded Faker —
-	the same regression already fixed twice before (500337439d, e84c866e20). Deps bump
-	#40072 kept the Faker version but stripped its ``# @dokos`` marker, so this guard now
-	asserts the marker too. It fails if either specificity (dep, version, or marker) is
-	dropped again.
+	Upstream frappe does not ship ``googlemaps``. The fork adds ``googlemaps~=4.10.0``
+	(``# @dokos``, imported by ``Address.get_coordinates()``). Gunicorn bumps are written
+	against upstream's manifest and re-clobber it: #39978 removed googlemaps outright
+	(``ImportError`` once the Google Settings geolocation path runs), the same regression
+	already fixed twice before (500337439d, e84c866e20). #39978 also downgraded ``Faker``
+	to an old 18.10.1 pin while the fork was on 40.x. Upstream moved to Faker 40.x in
+	#41257, so the Faker pin is no longer fork code and has no marker (dropped in the
+	#44741 deps bump); the guard only keeps the 40.x floor against that old downgrade.
 	"""
 
 	@classmethod
@@ -442,25 +441,14 @@ class TestDokosPyprojectToml(FrappeTestCase):
 			"it; keep the '# @dokos' marker.",
 		)
 
-	def test_faker_pinned_to_dokos_version(self):
-		# The fork pins Faker newer than upstream's 18.10.1 (origin 2a6e47d377).
-		# The '# @dokos' marker must survive too: deps bump #40072 kept the version
-		# (40.x) but stripped the marker, so the next gunicorn bump (written against
-		# upstream's manifest) would silently revert Faker to 18.10.1 with no warning.
-		pyproject = self._read_pyproject()
-		self.assertRegex(
-			pyproject,
-			r'"Faker~=[\d.]+",\s*#\s*@dokos',
-			"@dokos: the '# @dokos' marker on the 'Faker' pin was dropped — gunicorn bumps "
-			"keep clobbering it back to upstream's 18.10.1; keep the marker as the warning.",
-		)
-		match = re.search(r'"Faker~=(\d+)', pyproject)
+	def test_faker_not_downgraded(self):
+		match = re.search(r'"Faker~=(\d+)', self._read_pyproject())
 		self.assertIsNotNone(match, "@dokos: 'Faker' dependency missing from pyproject.toml.")
 		self.assertGreaterEqual(
 			int(match.group(1)),
 			40,
-			"@dokos: 'Faker' was downgraded below the fork's pinned 40.x — a gunicorn bump "
-			"clobbered it back to upstream's 18.10.1.",
+			"@dokos: 'Faker' was downgraded below 40.x — a port written against an old "
+			"upstream manifest clobbered it back to 18.10.1.",
 		)
 
 

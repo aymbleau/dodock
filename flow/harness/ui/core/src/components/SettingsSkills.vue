@@ -175,6 +175,9 @@ import LoadingState from "./LoadingState.vue";
 import { layout } from "../layout.js";
 import { useSettingsBack } from "../settingsBack.js";
 
+import { layout } from "../layout.js";
+import { useSettingsBack } from "../settingsBack.js";
+
 const flow = inject("flow");
 
 const SCOPE_LABELS = { global: "Global", project: "Project" };

@@ -36,6 +36,9 @@ import FeatherIcon from "./FeatherIcon.vue";
 import { layout } from "../layout.js";
 import { useSettingsBack } from "../settingsBack.js";
 
+import { layout } from "../layout.js";
+import { useSettingsBack } from "../settingsBack.js";
+
 // A settings panel: a heading and its body in one scrolling column, at the dialog's type scale.
 // `back` (the button's title) puts a way back before the heading (in a narrow frame's header),
 // for a page that replaced another, like a record's form; `actions` sits at the heading's right

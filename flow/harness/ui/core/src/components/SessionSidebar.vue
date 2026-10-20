@@ -396,17 +396,6 @@ function closeSearch() {
 	searchOpen.value = false;
 }
 
-const searchOpen = ref(false);
-const searchInput = ref(null);
-function openSearch() {
-	searchOpen.value = true;
-	nextTick(() => searchInput.value?.focus());
-}
-function closeSearch() {
-	query.value = "";
-	searchOpen.value = false;
-}
-
 // the row under the last session: scrolling it into view asks for the next page, and a
 // click asks again after a page that failed
 const sentinel = ref(null);
@@ -769,6 +758,33 @@ function startResize(event) {
 // doesn't animate on page load
 const ready = ref(false);
 onMounted(() => requestAnimationFrame(() => (ready.value = true)));
+
+// a phone's drawer opens with a swipe in from the screen's left edge and closes with a swipe
+// back, as its other chat apps' do; a dialog or the settings page keeps its own touches
+let swipe = null;
+function swipeStart(event) {
+	const { clientX: x, clientY: y } = event.touches[0];
+	const free =
+		layout.phone && event.touches.length === 1 && !event.target.closest?.("[role=dialog]");
+	swipe = free && (props.open || x < 24) ? { x, y } : null;
+}
+function swipeEnd(event) {
+	if (!swipe) return;
+	const dx = event.changedTouches[0].clientX - swipe.x;
+	const dy = event.changedTouches[0].clientY - swipe.y;
+	swipe = null;
+	if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+	if (dx > 0 && !props.open) flow.setSidebarOpen(true);
+	else if (dx < 0 && props.open) emit("close");
+}
+onMounted(() => {
+	window.addEventListener("touchstart", swipeStart, { passive: true });
+	window.addEventListener("touchend", swipeEnd, { passive: true });
+});
+onBeforeUnmount(() => {
+	window.removeEventListener("touchstart", swipeStart);
+	window.removeEventListener("touchend", swipeEnd);
+});
 
 // a phone's drawer opens with a swipe in from the screen's left edge and closes with a swipe
 // back, as its other chat apps' do; a dialog or the settings page keeps its own touches

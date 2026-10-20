@@ -146,9 +146,6 @@ export function createFlowStore(client, options = {}) {
 	if (typeof prefs.customInstructions !== "string") prefs.customInstructions = "";
 
 	// the docked sidebar follows the saved preference; a drawer starts closed and is never saved
-	const sidebarFromPrefs = () => !sidebarIsDrawer() && prefs.sidebarOpen !== false;
-
-	// the docked sidebar follows the saved preference; a drawer starts closed and is never saved
 	const sidebarFromPrefs = () => !layout.narrow && prefs.sidebarOpen !== false;
 
 	const state = reactive({
@@ -184,6 +181,11 @@ export function createFlowStore(client, options = {}) {
 		presets: [].concat(readJSON(keys.presets, [])).filter(isPreset),
 		titles: readJSON(keys.titles, {}),
 	});
+
+	watch(
+		() => layout.narrow,
+		() => (state.sidebarOpen = sidebarFromPrefs())
+	);
 
 	watch(
 		() => layout.narrow,

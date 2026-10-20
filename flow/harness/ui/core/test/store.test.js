@@ -650,6 +650,19 @@ test("workspace tabs persist per session, restore after a refresh (a narrow fram
 			layout.narrow = false;
 		}
 
+		// a narrow frame's panel would cover the chat: it opens on the chat, the tabs kept
+		layout.narrow = true;
+		try {
+			const phone = createFlowStore(client);
+			await phone.openSession("s1");
+			assert.deepEqual(
+				[phone.state.workspace.open, phone.state.workspace.tabs.length],
+				[false, 2]
+			);
+		} finally {
+			layout.narrow = false;
+		}
+
 		// closing it loads the restored tab that comes forward
 		restored.closeFile("/proj/a.py");
 		await settle();

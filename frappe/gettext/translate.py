@@ -313,51 +313,43 @@ def migrate(app: str | None = None, locale: str | None = None):
 	apps = [app] if app else frappe.get_all_apps(True)
 
 	for app in apps:
-		if locale:
-			csv_to_po(app, locale)
-		else:
-			app_path = Path(frappe.get_app_path(app))
-			for filename in (app_path / "translations").iterdir():
-				if filename.suffix != ".csv":
-					continue
-				csv_to_po(app, filename.stem)
+		app_path = Path(frappe.get_app_path(app))
+		for filename in sorted((app_path / "translations").glob("*.csv")):
+			if locale and filename.stem.replace("-", "_").lower() != locale.replace("-", "_").lower():
+				continue
+			csv_to_po(app, filename)
 
 
-def csv_to_po(app: str, locale: str):
-	csv_file = Path(frappe.get_app_path(app)) / "translations" / f"{locale.replace('_', '-')}.csv"
-	locale = locale.replace("-", "_")
-	if not csv_file.exists():
-		return
+def csv_to_po(app: str, csv_file: Path):
+	language, _, region = csv_file.stem.replace("-", "_").partition("_")
+	locale = f"{language}_{region.upper()}" if region else language
 
-	catalog: Catalog = get_catalog(app)
+	catalog: Catalog = get_catalog(app, locale)
+	catalog.update(get_catalog(app), no_fuzzy_matching=True)
 	msgid_context_map = defaultdict(list)
 	for message in catalog:
 		msgid_context_map[message.id].append(message.context)
-
-	# @dokos: Improved CSV migration
-	catalog2 = new_catalog(app, locale)
 
 	with open(csv_file) as f:
 		for row in csv.reader(f):
 			if len(row) < 2:
 				continue
 
-			msgid = escape_percent(row[0])
-			msgstr = escape_percent(row[1])
+			msgid = row[0]
+			msgstr = row[1]
 			msgctxt = row[2] if len(row) >= 3 else None
 
-			if msgctxt:
-				if message := catalog.get(msgid, msgctxt):
-					catalog2[msgid] = message.clone()
-				else:
-					catalog2.add(msgid, locations=[], string=msgstr, context=msgctxt)
-			else:
-				if message := catalog.get(msgid):
-					catalog2[msgid] = message.clone()
-				else:
-					catalog2.add(msgid, locations=[], string=msgstr)
+			if not msgctxt:
+				# if old context is not defined, add msgstr to all contexts
+				for context in msgid_context_map.get(msgid, []):
+					if message := catalog.get(msgid, context):
+						if not message.string:
+							message.string = msgstr
+			elif message := catalog.get(msgid, msgctxt):
+				if not message.string:
+					message.string = msgstr
 
-	po_path = write_catalog(app, catalog2, locale)
+	po_path = write_catalog(app, catalog, locale)
 	print(f"PO file created at {po_path}")
 
 
@@ -393,7 +385,3 @@ def get_translations_from_mo(lang, app):
 			else:
 				translations[m.id] = m.string
 	return translations
-
-
-def escape_percent(s: str):
-	return s.replace("%", "&#37;")

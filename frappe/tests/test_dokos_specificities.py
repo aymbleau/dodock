@@ -1720,6 +1720,12 @@ Translation (frappe.utils.translations._())
   it back to a per-line heuristic: `_("msg", lang="de")` and `_("msg", context="ctx")` look
   identical to babel, and the fork's frappe.translate.extract_messages_from_python_code
   relies on the pgettext funcname this wrapper emits.
+- NOT a specificity (do not restore): gettext/translate.py csv_to_po() carried a `# @dokos:    (superseded, guarded by
+  Improved CSV migration` block (40c2524d4ba) writing a fresh `catalog2` of CSV rows only.     gettext/test_translate.py
+  It cloned POT entries, so any CSV string already in the POT lost its translation.            test_migrate_csv_to_po*)
+  Upstream #44726 (ft-pr-44726) fixes the same migration properly: load the existing PO,
+  merge the POT, fill empty strings from the CSV, write that catalog. The -Xtheirs port
+  left the `catalog2` line behind and wrote the empty catalog; it was removed.
 - NOT a specificity (do not restore): _() used to carry a `# @dokos: Fix language detection
   for request` branch resolving the language via get_user_lang() when `frappe.local.lang`
   was unset. It was unreachable — init() always sets both local.lang (`conf.lang or "en"`)

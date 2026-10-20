@@ -330,9 +330,6 @@ def csv_to_po(app: str, csv_file: Path):
 	for message in catalog:
 		msgid_context_map[message.id].append(message.context)
 
-	# @dokos: Improved CSV migration
-	catalog2 = new_catalog(app, locale)
-
 	with open(csv_file) as f:
 		for row in csv.reader(f):
 			if len(row) < 2:
@@ -352,7 +349,7 @@ def csv_to_po(app: str, csv_file: Path):
 				if not message.string:
 					message.string = msgstr
 
-	po_path = write_catalog(app, catalog2, locale)
+	po_path = write_catalog(app, catalog, locale)
 	print(f"PO file created at {po_path}")
 
 

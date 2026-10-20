@@ -369,6 +369,14 @@ Dialog primary actions (values passed to the callback, upstream #44530) — JS, 
   so the primary button shows its busy state. The same port replaced the return with          public/js/frappe/form/sidebar/assign_to.js
   untranslated set_message("Assigning..." / "Adding Tags...") calls.                         + public/js/frappe/list/bulk_operations.js
 
+Query report view (Tabulator grid + CSV prepared reports) — JS, no runtime test
+- query_report.js imports TabulatorDataTable (the fork's report grid), copies the         -> inline // @dokos in
+  prepared report attachments onto data.doc, and the "Download Report" button picks          public/js/frappe/views/reports/query_report.js
+  CSV or JSON from them. The port of upstream #43534 (prepared report errors, -Xtheirs)
+  dropped all three: `TabulatorDataTable` / `label` / `format` were undefined (eslint
+  no-undef, runtime ReferenceError on every report render). Restored next to upstream's
+  ONE_MINUTE constant, prepared_report_error and the "no download on Error" check.
+
 Query builder (postgres support)
 - The date-part query functions Month/Quarter/Year (frappe/query_builder/custom.py)        -> HERE (TestDokosPostgresDatePartFunctions)
   emit dialect-specific SQL: on MariaDB the native YEAR()/MONTH()/QUARTER(), on

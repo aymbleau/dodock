@@ -57,7 +57,20 @@ from frappe.model.utils.link_count import notify_link_count
 from frappe.modules import load_doctype_module
 from frappe.types import DF
 from frappe.types.filter import FilterSignature
-from frappe.utils import cint, compare, date_diff, file_lock, flt, get_table_name, now
+from frappe.utils import (
+	cast_fieldtype,
+	cint,
+	compare,
+	cstr,
+	date_diff,
+	file_lock,
+	flt,
+	get_table_name,
+	is_a_property,
+	now,
+	sanitize_html,
+	strip_html,
+)
 from frappe.utils.data import get_absolute_url, get_datetime, get_timedelta, getdate
 from frappe.utils.defaults import get_not_null_defaults
 from frappe.utils.html_utils import has_html_tags, unescape_html

@@ -1354,3 +1354,22 @@ class TestDokosDocumentMergeSpecificities(IntegrationTestCase):
 
 		self.assertIsNone(frappe.new_doc("ToDo")._draft_name)
 		self.assertIn("draft_name", inspect.signature(Document.set_new_name).parameters)
+
+	def test_timestamp_mismatch_message_translates_the_doctype(self):
+		"""The conflict message is a translatable template with the doctype translated, not
+		upstream's f-string inside ``_()``, which no translation can ever match."""
+		first = frappe.get_doc({"doctype": "ToDo", "description": "dokos timestamp guard"}).insert()
+		self.addCleanup(frappe.delete_doc, "ToDo", first.name, force=True)
+		second = frappe.get_doc("ToDo", first.name)
+
+		first.save()
+		frappe.clear_messages()
+		self.assertRaises(frappe.TimestampMismatchError, second.save)
+
+		expected = frappe._("Error: {1} {0} has been modified after you have opened it").format(
+			first.name, frappe._("ToDo")
+		)
+		messages = [m.get("message") for m in frappe.message_log]
+		self.assertTrue(
+			any(expected in m for m in messages), f"@dokos: conflict message lost its template: {messages}"
+		)

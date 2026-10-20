@@ -635,8 +635,9 @@ Document lifecycle (data integrity / NF203 sealing)
   are back here); `_accepts_method_argument` reads signatures with FORWARDREF (py3.14);
   run_notifications leaves `notifications_executed` to notification.py (dc615e3f4b5);
   `notify_update(all_users=)`; PythonBlock code-field validation (1b6620ddb13);
-  `set_new_name(draft_name=)` / `_draft_name` (name_after_submit). Also the translated
-  check_if_latest message (no runtime guard — cosmetic).
+  `set_new_name(draft_name=)` / `_draft_name` (name_after_submit); the translated
+  check_if_latest message (`_("Error: {1} {0} ...").format(name, _(doctype))`, which
+  the timestamp port #44486, !12011, edited right around).
 - `Document.get_tags()` returns every tag: `[tag for tag in tags.split(",") if tag]`,   -> HERE (TestDokosDocumentGetTags)
   not upstream's `.split(",")[1:]`. `_user_tags` lost its leading comma in b1aeb299e9
   ("fix: count correction when a tag is deleted") but upstream never updated the reader,

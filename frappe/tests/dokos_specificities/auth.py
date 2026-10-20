@@ -265,3 +265,54 @@ class TestDokosPasswordChangedNotification(FrappeTestCase):
 			),
 			"set_new_password() must notify the user when someone else changes the password.",
 		)
+
+
+class TestDokosOtpIssuerDefault(FrappeTestCase):
+	"""@dokos: System Settings ``otp_issuer_name`` defaults to "Dokos" (origin 1e5807b16ee).
+
+	It is the account label users see in their authenticator app. The JSON carries no
+	marker, and the port of #44725 (OTP App setup on the login screen) resolved its System
+	Settings conflict with -Xtheirs, which put back upstream's "Frappe Framework".
+	"""
+
+	def test_otp_issuer_name_defaults_to_dokos(self):
+		path = Path(frappe.get_app_path("frappe")) / "core/doctype/system_settings/system_settings.json"
+		meta = json.loads(path.read_text(encoding="utf-8"))
+		field = next(f for f in meta["fields"] if f.get("fieldname") == "otp_issuer_name")
+		self.assertEqual(field.get("default"), "Dokos")
+
+
+class TestDokosOtpQrCodeCleanupHomeFolder(FrappeTestCase):
+	"""@dokos: the OTP QR code cleanup patch finds the home folder by ``is_home_folder``.
+
+	Old QR code images contain the OTP secret. dokos does not assume the home folder is
+	named "Home" (origin 14845649d7a): it can carry a translated name. The port of #44725
+	added ``patches/v17_0/delete_otp_qr_code_images`` with a hardcoded "Home/Barcodes", which
+	leaves the images on those sites.
+	"""
+
+	def tearDown(self):
+		frappe.db.rollback()
+
+	def _insert(self, **fields):
+		doc = frappe.get_doc({"doctype": "File", **fields})
+		doc.db_insert()
+		return doc
+
+	def test_patch_deletes_qr_codes_under_a_renamed_home_folder(self):
+		from frappe.patches.v17_0 import delete_otp_qr_code_images
+
+		frappe.db.set_value("File", {"is_home_folder": 1}, "is_home_folder", 0)
+		self._insert(name="Accueil", file_name="Accueil", is_folder=1, is_home_folder=1)
+		self._insert(name="Accueil/Barcodes", file_name="Barcodes", is_folder=1, folder="Accueil")
+		qr_code = self._insert(
+			name=frappe.generate_hash(),
+			file_name=frappe.generate_hash(length=20) + ".png",
+			folder="Accueil/Barcodes",
+			attached_to_doctype="User",
+			attached_to_name="test@example.com",
+		)
+
+		delete_otp_qr_code_images.execute()
+
+		self.assertFalse(frappe.db.exists("File", qr_code.name))

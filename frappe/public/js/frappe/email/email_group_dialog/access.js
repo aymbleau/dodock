@@ -64,10 +64,11 @@ function render_card(frm, data) {
 		const row = $(
 			`<div class="ml-3 py-1 d-flex align-items-center justify-content-between"></div>`,
 		);
+		const list_url = frappe.utils.get_form_link("Email Group", list.email_group);
 		row.append(
-			`<div class="text-truncate font-weight-normal">${frappe.utils.escape_html(
-				list.email_group,
-			)}</div>`,
+			`<a class="email-group-list-link text-truncate font-weight-normal" href="${frappe.utils.escape_html(
+				list_url,
+			)}">${frappe.utils.escape_html(list.email_group)}</a>`,
 		);
 		const badges = $(`<div class="d-flex align-items-center flex-shrink-0"></div>`);
 		if (frm.doctype === "Contact") {

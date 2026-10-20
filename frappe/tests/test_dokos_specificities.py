@@ -845,6 +845,14 @@ Password changed notification
   else sets the password (upstream #44525). The port of #44396 resolved its conflict with
   -Xtheirs and deleted the block, leaving no test to fail. Restored and guarded here.
 
+Two-factor authentication
+- System Settings `otp_issuer_name` defaults to "Dokos" (origin 1e5807b16ee): the account  -> HERE (TestDokosOtpIssuerDefault)
+  label shown in authenticator apps. The port of #44725 resolved its JSON conflict with
+  -Xtheirs and put back "Frappe Framework".
+- patches/v17_0/delete_otp_qr_code_images finds the home folder by `is_home_folder`, not   -> HERE (TestDokosOtpQrCode
+  by the name "Home" (origin 14845649d7a). The #44725 port hardcoded "Home/Barcodes", which       CleanupHomeFolder)
+  left the old QR images, which contain the OTP secret, on sites with a renamed home folder.
+
 Website Settings (custom signup form)
 - Website Settings keeps `custom_signup` (a Link to Web Form, `# @dokos`-free but only         -> HERE (TestDokosWebsiteSettings
   consumed by fork code): `validate_custom_signup()`, `www/login.py` and                            CustomSignup)
@@ -1965,7 +1973,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosAwesomeBarSearchMemory, TestDokosFormBuilderOptionsMaxHeight
   auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink,
                           TestDokosRevokeApiKeys,
-                          TestDokosPasswordChangedNotification
+                          TestDokosPasswordChangedNotification,
+                          TestDokosOtpIssuerDefault, TestDokosOtpQrCodeCleanupHomeFolder
   automation.py        -> TestDokosAutoRepeatReferenceTitle,
                           TestDokosAutoRepeatSubmitAfterCreation, TestDokosAutoRepeatLog,
                           TestDokosAutoRepeatRuntimeBindings
@@ -2048,6 +2057,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
 # are consumed by the unittest loader, not by code — hence the explicit __all__ below.
 from frappe.tests.dokos_specificities.auth import (
+	TestDokosOtpIssuerDefault,
+	TestDokosOtpQrCodeCleanupHomeFolder,
 	TestDokosPasswordChangedNotification,
 	TestDokosRevokeApiKeys,
 	TestDokosSignUpNameContract,
@@ -2402,6 +2413,8 @@ __all__ = [
 	"TestDokosOnboardingStepLanguage",
 	"TestDokosOpenCountTimeoutContract",
 	"TestDokosOppositionKeepsExternalOptOut",
+	"TestDokosOtpIssuerDefault",
+	"TestDokosOtpQrCodeCleanupHomeFolder",
 	"TestDokosOutOfRangeIntSerialization",
 	"TestDokosPIIFieldManifest",
 	"TestDokosPackageJson",

@@ -146,7 +146,7 @@
 							</template>
 							<!-- no wider than the room beside the row, which a narrow window's drawer cuts short -->
 							<div
-								class="flex max-w-[min(20rem,var(--reka-hover-card-content-available-width,20rem))] flex-col gap-1.5 px-3 py-2.5"
+								class="row-card flex max-w-[min(20rem,var(--reka-hover-card-content-available-width,20rem))] flex-col gap-1.5 px-3 py-2.5"
 							>
 								<p class="break-words text-sm leading-snug text-ink-gray-8">
 									{{ group.name }}
@@ -265,7 +265,7 @@
 											</span>
 										</template>
 										<div
-											class="flex max-w-[min(20rem,var(--reka-hover-card-content-available-width,20rem))] flex-col gap-1.5 px-3 py-2.5"
+											class="row-card flex max-w-[min(20rem,var(--reka-hover-card-content-available-width,20rem))] flex-col gap-1.5 px-3 py-2.5"
 										>
 											<p
 												class="break-words text-sm leading-snug text-ink-gray-8"
@@ -840,6 +840,12 @@ const emptyMessage = computed(() => {
    this the menu paints under the z-30 sidebar */
 :global(.dropdown-content) {
 	z-index: 40;
+}
+
+/* a card's top lines up with its row's title, which left the card's own title a padding
+   lower: lift the card by that padding, so the two titles sit on one line */
+:global([data-reka-popper-content-wrapper]:has(.row-card)) {
+	translate: 0 -0.625rem;
 }
 
 /* a phone's drawer: rows and buttons a finger can take, titles a half step over the chat's text */

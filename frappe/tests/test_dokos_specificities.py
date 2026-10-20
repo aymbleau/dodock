@@ -3713,6 +3713,33 @@ class TestDokosTranslateCommands(FrappeTestCase):
 			)
 
 
+class TestDokosParallelTestSplit(FrappeTestCase):
+	"""@dokos: run-parallel-tests cuts shards so the heaviest one is as light as possible.
+
+	The upstream cut moved on only after a shard went past the average, so the
+	shards overshot in turn and the last one stayed light. The longest shard sets
+	the pipeline time.
+	"""
+
+	def test_heaviest_shard_is_minimal(self):
+		from frappe.parallel_test_runner import split_by_weight
+
+		weights = [1, 1, 1, 1, 4, 1, 1]
+		chunks = split_by_weight(list(range(len(weights))), weights, 2)
+		heaviest = max(sum(weights[task] for task in chunk) for chunk in chunks)
+		# The upstream cut gave [1, 1, 1, 1, 4] / [1, 1]: 8 against 2.
+		self.assertEqual(heaviest, 6)
+
+	def test_order_and_shard_count_are_kept(self):
+		from frappe.parallel_test_runner import split_by_weight
+
+		work = list(range(5))
+		chunks = split_by_weight(work, [10, 0, 0, 0, 0], 4)
+		self.assertEqual(len(chunks), 4)
+		self.assertEqual([task for chunk in chunks for task in chunk], work)
+		self.assertTrue(all(chunks), "every shard gets work when there is enough of it")
+
+
 class TestDokosAppCoverageConfig(FrappeTestCase):
 	"""@dokos: ``--with-coverage`` honours the tested app's own ``[tool.coverage]`` config.
 

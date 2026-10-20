@@ -71,12 +71,42 @@ class TestEmailGroupMember(IntegrationTestCase):
 		member.save()
 		self.assertEqual(len(member.events), 1)
 
-		# @dokos
-		replacement_basis = "Legitimate Interest"
+	# @dokos
+	def test_changing_default_legal_basis_preserves_existing_member_history(self):
+		email_group = make_email_group(f"_Test Legal Basis History {frappe.generate_hash(length=8)}")
+		email_group.email_group_type = "Service"
+		email_group.save()
+		member = frappe.get_doc(
+			{
+				"doctype": "Email Group Member",
+				"email_group": email_group.name,
+				"email": "basis.history@example.com",
+			}
+		).insert()
+
+		original_basis = member.legal_basis
+		original_basis_source = member.legal_basis_source
+		original_basis_recorded_on = member.legal_basis_recorded_on
+		original_sources = [
+			(source.origin_type, source.started_on, source.started_by) for source in member.sources
+		]
+		original_events = [(event.event_type, event.occurred_on, event.actor) for event in member.events]
+		replacement_basis = "Contractual Necessity"
 		email_group.default_legal_basis = replacement_basis
 		email_group.save()
 		member.reload()
-		self.assertNotEqual(member.legal_basis, replacement_basis)
+		self.assertEqual(email_group.default_legal_basis, replacement_basis)
+		self.assertEqual(member.legal_basis, original_basis)
+		self.assertEqual(member.legal_basis_source, original_basis_source)
+		self.assertEqual(member.legal_basis_recorded_on, original_basis_recorded_on)
+		self.assertEqual(
+			[(source.origin_type, source.started_on, source.started_by) for source in member.sources],
+			original_sources,
+		)
+		self.assertEqual(
+			[(event.event_type, event.occurred_on, event.actor) for event in member.events],
+			original_events,
+		)
 
 	# @dokos
 	def test_member_status_follows_active_sources(self):

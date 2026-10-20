@@ -379,11 +379,36 @@ def notify_email_group_delivery_result(queue_doc):
 	recipients = frappe.get_all(
 		"Email Queue Recipient",
 		filters={"parent": ["in", [queue.name for queue in queues]]},
-		fields=["status"],
+		fields=["name", "recipient", "status", "parent"],
 		limit=0,
 	)
 	sent = sum(recipient.status == "Sent" for recipient in recipients)
 	failed = len(recipients) - sent
+	# @dokos
+	from frappe.email.doctype.email_group_member.email_group_member import record_member_event
+
+	for recipient in recipients:
+		if recipient.status == "Sent":
+			continue
+		member_name = frappe.db.get_value(
+			"Email Group Member",
+			{
+				"email_group": communication.reference_name,
+				"canonical_email": recipient.recipient.strip().casefold(),
+			},
+			"name",
+		)
+		if not member_name:
+			continue
+		member = frappe.get_doc("Email Group Member", member_name)
+		record_member_event(
+			member,
+			"Delivery Error",
+			reason=_("Email delivery failed."),
+			reference_doctype="Email Queue Recipient",
+			reference_name=recipient.name,
+			persist=True,
+		)
 	owner = communication.owner
 	if not owner:
 		return

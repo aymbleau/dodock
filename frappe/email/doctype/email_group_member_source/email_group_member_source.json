@@ -13,12 +13,13 @@
   "user",
   "active",
   "started_on",
+  "started_by",
   "ended_on",
   "origin_key"
  ],
  "fields": [
   {
-   "description": "Dynamic: Added from a configured mailing list source and maintained by synchronization.\n\nGeneric: Added as a generic or role-based email address for the mailing list.\n\nImport: Added through a file import, such as a CSV upload.\n\nManual: Added directly by a user.\n\nSynchronized:  Added from another document or mailing list and maintained through synchronization.\n\nLegacy: Retained from the mailing list\u2019s previous membership system. ",
+   "description": "Dynamic: Added from a configured mailing list source and maintained by synchronization.\n\nGeneric: Added as a generic or role-based email address for the mailing list.\n\nImport: Added through a file import, such as a CSV upload.\n\nManual: Added directly by a user.\n\nSynchronized:  Added from another document or mailing list and maintained through synchronization.\n\nLegacy: Retained from the mailing list’s previous membership system. ",
    "fieldname": "origin_type",
    "fieldtype": "Select",
    "in_list_view": 1,
@@ -73,6 +74,13 @@
    "fieldname": "started_on",
    "fieldtype": "Datetime",
    "label": "Started On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "started_by",
+   "fieldtype": "Link",
+   "label": "Started By",
+   "options": "User",
    "read_only": 1
   },
   {

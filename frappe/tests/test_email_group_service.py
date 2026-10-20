@@ -150,6 +150,31 @@ class TestEmailGroupService(IntegrationTestCase):
 		self.assertTrue(get_eligibility(group.name, email, require_active_membership=False)["eligible"])
 
 	# @dokos
+	def test_opposition_events_are_distinct_and_idempotent(self):
+		group = make_email_group(f"_Test Service Opposition Events {frappe.generate_hash(length=8)}")
+		email = f"opposition.events.{frappe.generate_hash(length=8)}@example.com"
+		frappe.set_user(self.MANAGER)
+		member_name = add_members(group.name, [email])["results"][0]["member"]
+
+		opposition = create_opposition(email, scope="List", email_group=group.name, reason="Requested")
+		member = frappe.get_doc("Email Group Member", member_name)
+		self.assertEqual(
+			[event.event_type for event in member.events], ["Subscribed", "Commercial Opposition"]
+		)
+		self.assertEqual(member.events[-1].reference_name, opposition.name)
+
+		create_opposition(email, scope="List", email_group=group.name, reason="Repeated")
+		member.reload()
+		self.assertEqual(len(member.events), 2)
+
+		revoke_opposition(opposition.name, "Consent received")
+		member.reload()
+		self.assertEqual(
+			[event.event_type for event in member.events],
+			["Subscribed", "Commercial Opposition", "Opposition Revoked"],
+		)
+
+	# @dokos
 	def test_manual_add_after_revocation_respects_other_active_blocks(self):
 		group = make_email_group(f"_Test Service Revoked Opposition Blocks {frappe.generate_hash(length=8)}")
 		frappe.set_user(self.MANAGER)

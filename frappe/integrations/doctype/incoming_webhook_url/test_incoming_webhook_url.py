@@ -1,6 +1,8 @@
 # Copyright (c) 2021, Frappe Technologies and Contributors
 # License: MIT. See LICENSE
 
+from unittest.mock import MagicMock, patch
+
 import frappe
 from frappe.integrations.doctype.incoming_webhook_url.incoming_webhook_url import (
 	DiscordParameters,
@@ -81,4 +83,16 @@ class UnitTestIncomingWebhookUrl(UnitTestCase):
 
 
 class TestIncomingWebhookURL(IntegrationTestCase):
-	pass
+	def test_send_logs_unmapped_http_error(self):
+		webhook = frappe.new_doc("Incoming Webhook URL")
+		webhook.update({"service": "Slack", "webhook_url": "https://example.com/hook"})
+		response = MagicMock(ok=False, status_code=502, text="Bad Gateway")
+
+		with (
+			patch("requests.post", return_value=response),
+			patch("frappe.log_error") as log_error,
+		):
+			result = webhook.send("Test", "User", "Administrator")
+
+		self.assertEqual(result, "error")
+		log_error.assert_called_once_with(title="Slack Webhook Error", message="502: Bad Gateway")

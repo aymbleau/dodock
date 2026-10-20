@@ -146,12 +146,12 @@ class IncomingWebhookURL(Document):
 			err_message = ""
 
 			if callable(getattr(service, "get_error_messages", None)):
-				err_message = service.get_error_messages().get(r.status_code, r.status_code)
+				err_message = service.get_error_messages().get(r.status_code)
 
 			if not err_message:
 				err_message = f"{r.status_code}: {r.text}"
 
-			frappe.log_error(err_message, _("{0} Webhook Error").format(self.service))
+			frappe.log_error(title=_("{0} Webhook Error").format(self.service), message=err_message)
 			return "error"
 
 		return "success"

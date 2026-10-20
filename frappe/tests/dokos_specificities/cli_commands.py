@@ -230,12 +230,14 @@ class TestDokosCommandsDatabaseTestsStaySkipped(FrappeTestCase):
 	cannot do, so each carries ``@unittest.skip("@dokos: Database access not working in CI")``.
 	PR #43885's set-config port inserted two tests just above ``test_different_db_username``
 	and the conflict resolution dropped that test's skip line, resurrecting it. The list is
-	a manifest: a port that drops the skip from any of them fails here.
+	a manifest: a port that drops the skip from any of them fails here. PR #44764 folded
+	``test_bench_drop_site_should_archive_site`` into ``test_different_db_username`` and its
+	-Xtheirs resolution dropped the skip from ``test_force_install_app`` and
+	``test_existing_db_username``.
 	"""
 
 	SKIPPED_TESTS = (
 		"test_restore",
-		"test_bench_drop_site_should_archive_site",
 		"test_force_install_app",
 		"test_different_db_username",
 		"test_existing_db_username",

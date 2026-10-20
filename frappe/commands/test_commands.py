@@ -506,6 +506,7 @@ class TestCommands(BaseTestCommands):
 		self.assertEqual(self.returncode, 0)
 		self.assertEqual(check_password("Administrator", original_password), "Administrator")
 
+	@unittest.skip("@dokos: Database access not working in CI")
 	@skipIf(
 		not (frappe.conf.root_password and frappe.conf.admin_password and frappe.conf.db_type != "sqlite"),
 		"DB Root password and Admin password not set in config",
@@ -619,6 +620,7 @@ class TestCommands(BaseTestCommands):
 		self.assertFalse(os.path.exists(os.path.join(bench_path, f"sites/{site}")))
 		self.assertTrue(os.path.exists(os.path.join(bench_path, f"archived/sites/{site}")))
 
+	@unittest.skip("@dokos: Database access not working in CI")
 	@skipIf(
 		frappe.conf.db_type == "sqlite",
 		"Not for SQLite for now",

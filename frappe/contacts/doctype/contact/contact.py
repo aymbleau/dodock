@@ -655,3 +655,83 @@ def remove_from_email_group(member_name: str, contact: str):
 	if not match_contact_email(contact, member.email):
 		frappe.throw(_("This member does not belong to this contact"))
 	member.delete()
+
+
+# @dokos
+@frappe.whitelist(methods=["POST"])
+def unsubscribe_from_commercial_email_groups(contact: str, email_group: str | None = None) -> dict[str, int]:
+	contact_doc = frappe.get_doc("Contact", contact)
+	contact_doc.check_permission("write")
+	from frappe.email.doctype.email_group.email_group_service import (
+		check_opposition_target_permission,
+		create_opposition,
+		normalize_email,
+	)
+
+	emails = {}
+	for email in get_contact_email_ids(contact):
+		normalized = normalize_email(email)
+		emails.setdefault(normalized.casefold(), normalized)
+	if not emails:
+		return {"created": 0, "existing": 0, "memberships": 0}
+
+	filters = {"canonical_email": ["in", list(emails)]}
+	# @dokos
+	if email_group:
+		filters["email_group"] = email_group
+	members = frappe.get_all(
+		"Email Group Member",
+		filters=filters,
+		fields=["email_group", "canonical_email"],
+	)
+	groups = {
+		group
+		for group in {member.email_group for member in members}
+		if frappe.db.get_value("Email Group", group, "email_group_type") == "Marketing"
+	}
+	# @dokos
+	if email_group and email_group not in groups:
+		frappe.throw(_("The Contact does not belong to this commercial mailing list."))
+	if not groups:
+		return {"created": 0, "existing": 0, "memberships": 0}
+
+	frappe.has_permission("Email Group Unsubscribe", "create", throw=True)
+	for group in sorted(groups):
+		check_opposition_target_permission("List", group, None)
+
+	created = 0
+	existing = 0
+	# @dokos
+	processed = set()
+	for member in members:
+		if member.email_group not in groups:
+			continue
+		key = (member.canonical_email, member.email_group)
+		if key in processed:
+			continue
+		processed.add(key)
+		active_key = f"{member.canonical_email}|List|{member.email_group}"
+		was_opposed = bool(frappe.db.exists("Email Group Unsubscribe", {"active_key": active_key}))
+		# @dokos
+		legacy_unsubscribed = frappe.db.exists(
+			"Email Group Member",
+			{
+				"canonical_email": member.canonical_email,
+				"email_group": member.email_group,
+				"unsubscribed": 1,
+			},
+		)
+		create_opposition(
+			emails[member.canonical_email],
+			scope="List",
+			email_group=member.email_group,
+			reason=_("Removed from Contact."),
+			reconcile_all_groups=False,
+		)
+		if was_opposed or legacy_unsubscribed:
+			existing += 1
+		else:
+			created += 1
+	# @dokos
+	membership_count = len(processed)
+	return {"created": created, "existing": existing, "memberships": membership_count}

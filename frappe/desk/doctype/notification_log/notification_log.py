@@ -166,6 +166,7 @@ def enqueue_create_notification(users: list[str] | str, doc: dict, dedupe_on: li
 def make_notification_logs(doc, users):
 	dedupe_on = doc.pop("dedupe_on", None) if isinstance(doc, dict) else None
 	self_notify_types = get_self_notify_types()
+	_drop_unknown_from_user(doc)
 
 	for user in _get_user_ids(users):
 		if dedupe_on and _notification_exists(doc, user, dedupe_on):
@@ -176,6 +177,18 @@ def make_notification_logs(doc, users):
 		notification.for_user = user
 		if notification.for_user != notification.from_user or doc.type in self_notify_types:
 			notification.insert(ignore_permissions=True)
+
+
+def _drop_unknown_from_user(doc) -> None:
+	"""Clear `from_user` when it is not a User.
+
+	Producers fill `from_user` from the reference document's owner, which can be the
+	email address of an external sender (e.g. a document created from an inbound
+	email). Such a value fails the Link validation and no recipient gets the log.
+	"""
+	from_user = doc.get("from_user")
+	if from_user and not frappe.db.exists("User", from_user):
+		doc["from_user"] = None
 
 
 def _notification_exists(doc, user, dedupe_on) -> bool:

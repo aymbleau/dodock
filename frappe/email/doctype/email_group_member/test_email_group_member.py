@@ -114,3 +114,19 @@ class TestEmailGroupMember(IntegrationTestCase):
 		self.assertEqual(
 			[event.event_type for event in member.events], ["Subscribed", "Unsubscribed", "Subscribed"]
 		)
+
+	# @dokos
+	def test_member_history_requires_member_read_permission(self):
+		from frappe.client import get as get_document
+
+		email_group = make_email_group(f"_Test History Permissions {frappe.generate_hash(length=8)}")
+		member = frappe.get_doc(
+			{
+				"doctype": "Email Group Member",
+				"email_group": email_group.name,
+				"email": "history.permissions@example.com",
+			}
+		).insert()
+
+		with self.set_user("Guest"), self.assertRaises(frappe.PermissionError):
+			get_document("Email Group Member", name=member.name)

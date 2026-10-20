@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any  # @dokos
 
 import frappe
 from frappe.deferred_insert import deferred_insert as _deferred_insert
+from frappe.query_builder.functions import Count, Date  # @dokos
 from frappe.utils import cstr
 from frappe.utils.logging import get_log_db, log_cutoff, log_table
 from frappe.utils.sqlite_document import SQLiteLogDocument

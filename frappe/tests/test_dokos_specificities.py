@@ -1920,6 +1920,12 @@ Log storage (SQLite log database, #43000)
 - Website Analytics formats chart labels with global_date_format and translates dataset     -> HERE (TestDokosWebsite
   and summary names with _(). The #43000 port took upstream's import block and dropped       AnalyticsLabels)
   both imports while the code still used them (Mode A — NameError). Restored + tagged.
+- Route History frecency (score_visits, visit_key draft folding, _is_permitted_link,     -> route_history.py
+  frequently_visited_links) had its tests in test_route_history.py. The #44774 port          (TestDokosFrecency*,
+  (ft-pr-44774, `-Xtheirs`) replaced that file with upstream's deferred_insert tests and     TestDokosFrequently
+  dropped the `Count, Date` import daily_visits() uses (Mode A — NameError at boot).          VisitedLinks)
+  Import restored + tagged; the frecency tests moved here so the next port of that file
+  cannot delete them.
 
 Cypress test tooling
 - file_uploader.js open_upload_dialog() keeps `cy.wait(1000)`. Upstream reduced that     -> inline // @dokos in
@@ -1991,6 +1997,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   query_builder.py     -> TestDokosPostgresDatePartFunctions,
                           TestDokosPostgresQueryEngineCasts
   log_storage.py       -> TestDokosLogReadersUseTheLogDatabase, TestDokosWebsiteAnalyticsLabels
+  route_history.py     -> TestDokosFrecencyScoreVisits, TestDokosFrecencyVisitKey,
+                          TestDokosFrecencyIsPermittedLink, TestDokosFrequentlyVisitedLinks
   query_report.py      -> TestDokosRunCustomColumnsParsing, TestDokosCustomExportFileName
   permissions.py       -> TestDokosMaskRightSurvivesPermlevelCollapse,
                           TestDokosDisabledAppQueryConditions,
@@ -2257,6 +2265,12 @@ from frappe.tests.dokos_specificities.reportview import (
 	TestDokosListDashboardData,
 	TestDokosStandardReportColumns,
 )
+from frappe.tests.dokos_specificities.route_history import (
+	TestDokosFrecencyIsPermittedLink,
+	TestDokosFrecencyScoreVisits,
+	TestDokosFrecencyVisitKey,
+	TestDokosFrequentlyVisitedLinks,
+)
 from frappe.tests.dokos_specificities.translations import (
 	TestDokosJsExtendTranslations,
 	TestDokosStdFieldLabelsLazyTranslated,
@@ -2346,6 +2360,10 @@ __all__ = [
 	"TestDokosFormBuilderOptionsMaxHeight",
 	"TestDokosFormTourCustomButton",
 	"TestDokosFormatValueResilience",
+	"TestDokosFrecencyIsPermittedLink",
+	"TestDokosFrecencyScoreVisits",
+	"TestDokosFrecencyVisitKey",
+	"TestDokosFrequentlyVisitedLinks",
 	"TestDokosGetEventsFieldMap",
 	"TestDokosGetPrintSpecificities",
 	"TestDokosGettextExtractors",

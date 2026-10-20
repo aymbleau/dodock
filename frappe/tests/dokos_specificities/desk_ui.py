@@ -2182,7 +2182,7 @@ class TestDokosEmailSidebarMailingList(FrappeTestCase):
 		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/email/email_group_dialog/access.js"
 		source = re.sub(r"\s+", " ", path.read_text(encoding="utf-8"))
 		self.assertIn(
-			'__("You can add the Contact linked to {0} to a Mailing List", [frm.doctype])',
+			'__("You can add the Contact linked to {0} to a Mailing List", [frm.doctype,])',
 			source,
 			"@dokos: the Mailing Lists form-sidebar entry must explain that the linked Contact "
 			"can be added to a mailing list, with the current DocType named in the tooltip.",

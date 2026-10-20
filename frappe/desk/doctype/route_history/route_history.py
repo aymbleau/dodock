@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any  # @dokos
 
 import frappe
 from frappe.deferred_insert import deferred_insert as _deferred_insert
-from frappe.query_builder.functions import Count, Date  # @dokos
+from frappe.utils import cstr
 from frappe.utils.logging import get_log_db, log_cutoff, log_table
 from frappe.utils.sqlite_document import SQLiteLogDocument
 
@@ -47,15 +47,19 @@ class RouteHistory(SQLiteLogDocument):
 		db.commit()
 
 
+MAX_ROUTES_PER_REQUEST = 100
+MAX_ROUTE_LENGTH = 512
+
+
 @frappe.whitelist()
 def deferred_insert(routes: str | list[dict[str, Any]]):
 	routes = [
 		{
 			"user": frappe.session.user,
-			"route": route.get("route"),
+			"route": cstr(route.get("route"))[:MAX_ROUTE_LENGTH] or None,
 			"creation": route.get("creation"),
 		}
-		for route in frappe.parse_json(routes)
+		for route in frappe.parse_json(routes)[-MAX_ROUTES_PER_REQUEST:]
 	]
 
 	_deferred_insert("Route History", routes)

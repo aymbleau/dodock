@@ -61,7 +61,15 @@ class TestEmailGroupMember(IntegrationTestCase):
 		self.assertTrue(member.legal_basis_recorded_on)
 		self.assertEqual(member.legal_basis_source, "List Default")
 		self.assertEqual(member.sources[0].origin_type, "Manual")
+		self.assertEqual(member.sources[0].started_by, frappe.session.user)
+		self.assertEqual(len(member.events), 1)
+		self.assertEqual(member.events[0].event_type, "Subscribed")
+		self.assertEqual(member.events[0].actor, frappe.session.user)
+		self.assertTrue(member.events[0].occurred_on)
 		self.assertIsNone(member.contact)
+
+		member.save()
+		self.assertEqual(len(member.events), 1)
 
 		# @dokos
 		replacement_basis = "Legitimate Interest"
@@ -84,3 +92,25 @@ class TestEmailGroupMember(IntegrationTestCase):
 		member.save()
 
 		self.assertEqual(member.membership_status, "Inactive")
+
+	# @dokos
+	def test_member_subscription_events_record_status_transitions_once(self):
+		email_group = make_email_group(f"_Test Events {frappe.generate_hash(length=8)}")
+		member = frappe.get_doc(
+			{
+				"doctype": "Email Group Member",
+				"email_group": email_group.name,
+				"email": "events@example.com",
+			}
+		).insert()
+
+		member.unsubscribed = 1
+		member.save()
+		member.save()
+		self.assertEqual([event.event_type for event in member.events], ["Subscribed", "Unsubscribed"])
+
+		member.unsubscribed = 0
+		member.save()
+		self.assertEqual(
+			[event.event_type for event in member.events], ["Subscribed", "Unsubscribed", "Subscribed"]
+		)

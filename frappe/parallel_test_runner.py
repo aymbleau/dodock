@@ -207,27 +207,52 @@ def get_test_durations(app) -> dict[str, float]:
 
 
 def split_by_weight(work, weights, chunk_count):
-	"""Roughly split work by respective weight while keep ordering."""
-	expected_weight = sum(weights) // chunk_count
+	"""Split work into `chunk_count` ordered chunks whose heaviest chunk is as light as possible.
 
+	@dokos: the upstream cut moved to the next chunk only after a chunk went past the
+	average, so every chunk overshot and the last one stayed light. The longest shard
+	sets the pipeline time: search the smallest chunk limit that still fits the work.
+	"""
 	chunks = [[] for _ in range(chunk_count)]
+	if not work:
+		return chunks
 
-	chunk_no = 0
-	chunk_weight = 0
-
-	for task, weight in zip(work, weights, strict=False):
-		if chunk_weight > expected_weight:
-			chunk_weight = 0
+	limit = smallest_chunk_limit(weights, chunk_count)
+	chunk_no = chunk_weight = 0
+	for position, (task, weight) in enumerate(zip(work, weights, strict=True)):
+		tasks_left = len(work) - position
+		chunks_left = chunk_count - chunk_no - 1
+		if chunks[chunk_no] and (chunk_weight + weight > limit or tasks_left <= chunks_left):
 			chunk_no += 1
-			assert chunk_no < chunk_count
+			chunk_weight = 0
 
 		chunks[chunk_no].append(task)
 		chunk_weight += weight
 
 	assert len(work) == sum(len(chunk) for chunk in chunks)
-	assert len(chunks) == chunk_count
-
 	return chunks
+
+
+# @dokos
+def smallest_chunk_limit(weights, chunk_count):
+	"""Smallest chunk weight that fits `weights`, in order, into `chunk_count` chunks."""
+
+	def chunks_needed(limit):
+		count, current = 1, 0
+		for weight in weights:
+			if current + weight > limit:
+				count, current = count + 1, 0
+			current += weight
+		return count
+
+	low, high = max(weights), sum(weights)
+	while high - low > 1e-6 * max(high, 1):
+		middle = (low + high) / 2
+		if chunks_needed(middle) <= chunk_count:
+			high = middle
+		else:
+			low = middle
+	return high
 
 
 def get_all_tests(app):

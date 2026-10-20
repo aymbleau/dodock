@@ -1994,7 +1994,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   cli_commands.py      -> TestDokosTranslateCommands, TestDokosAppCoverageConfig,
                           TestDokosAutoRepeatTestModuleImports, TestDokosRQJobWorkerPoolStaysSkipped,
                           TestDokosNoFrappeCloudMigrateCommand,
-                          TestDokosCommandsDatabaseTestsStaySkipped
+                          TestDokosCommandsDatabaseTestsStaySkipped, TestDokosParallelTestSplit
   query_builder.py     -> TestDokosPostgresDatePartFunctions,
                           TestDokosPostgresQueryEngineCasts
   log_storage.py       -> TestDokosLogReadersUseTheLogDatabase, TestDokosWebsiteAnalyticsLabels
@@ -2089,6 +2089,7 @@ from frappe.tests.dokos_specificities.cli_commands import (
 	TestDokosCommandsDatabaseTestsStaySkipped,
 	TestDokosFrappeClientTestModuleImports,
 	TestDokosNoFrappeCloudMigrateCommand,
+	TestDokosParallelTestSplit,
 	TestDokosRQJobWorkerPoolStaysSkipped,
 	TestDokosTranslateCommands,
 )
@@ -2405,6 +2406,7 @@ __all__ = [
 	"TestDokosOutOfRangeIntSerialization",
 	"TestDokosPIIFieldManifest",
 	"TestDokosPackageJson",
+	"TestDokosParallelTestSplit",
 	"TestDokosPasswordChangedNotification",
 	"TestDokosPatchesTxt",
 	"TestDokosPostgresDatePartFunctions",

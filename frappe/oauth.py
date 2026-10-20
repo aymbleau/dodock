@@ -94,21 +94,22 @@ class OAuthWebRequestValidator(RequestValidator):
 	def authenticate_client(self, request: Request, *args, **kwargs) -> bool | None:
 		"""
 		Loads the client based on request parameters and sets in oauth request.
-		Returns True on success, None on error.
+		Returns True on success, False when the request names no known client.
 		"""
 		# Get ClientID in URL
 		if request.client_id:
 			client_name = request.client_id
 		else:
 			# Extract token, instantiate OAuth Bearer Token and use clientid from there.
-			if "refresh_token" in frappe.form_dict:
-				token_filters = {"refresh_token": frappe.form_dict["refresh_token"]}
-			elif "token" in frappe.form_dict:
-				token_filters = {"name": frappe.form_dict["token"]}
-			else:
-				token_filters = {"name": frappe.get_request_header("Authorization").split(" ")[1]}
-
+			token_filters = self._get_token_filters(request)
+			if not token_filters:
+				return False
 			client_name = frappe.db.get_value("OAuth Bearer Token", filters=token_filters, fieldname="client")
+
+		# @dokos: a token request without credentials must get a clean "invalid_client",
+		# not a 500 and an Error Log on every call.
+		if not client_name or not frappe.db.exists("OAuth Client", client_name):
+			return False
 
 		oc: OAuthClient = frappe.get_doc("OAuth Client", client_name)
 		try:
@@ -117,6 +118,17 @@ class OAuthWebRequestValidator(RequestValidator):
 			return generate_json_error_response(e)
 
 		return True
+
+	def _get_token_filters(self, request: Request) -> dict | None:
+		if "refresh_token" in frappe.form_dict:
+			return {"refresh_token": frappe.form_dict["refresh_token"]}
+		if "token" in frappe.form_dict:
+			return {"name": frappe.form_dict["token"]}
+
+		# @dokos: the header may be missing or carry no token ("Bearer" alone).
+		_scheme, _, token = (frappe.get_request_header("Authorization") or "").partition(" ")
+		token = token.strip()
+		return {"name": token} if token else None
 
 	def authenticate_client_id(self, client_id, request, *args, **kwargs):
 		cli_id = frappe.db.get_value("OAuth Client", client_id, "name")

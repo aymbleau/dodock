@@ -232,6 +232,14 @@ export function createFlowStore(client, options = {}) {
 	let settingsTimer = null;
 	let settingsSaving = Promise.resolve();
 
+	// The daemon's settings: the page starts from this browser's copy, then takes the daemon's,
+	// except for a setting changed here since the two last agreed, which goes to the daemon
+	// instead. A change is saved here at once and there a moment later.
+	let agreed = readJSON(keys.synced, null); // what the daemon was last known to hold
+	let settingsLoaded = false;
+	let settingsTimer = null;
+	let settingsSaving = Promise.resolve();
+
 	function savePrefs() {
 		localStorage.setItem(keys.prefs, JSON.stringify(changedPrefs()));
 		queueSettings();
@@ -736,27 +744,6 @@ export function createFlowStore(client, options = {}) {
 		const config = {
 			auto_approve: state.prefs.mode === "auto",
 		};
-		if (preset?.tools) config.tools = preset.tools;
-		if (preset?.extensionTools) config.extension_tools = preset.extensionTools;
-		const prompt = preset?.prompt?.trim() ?? "";
-		if (prompt && preset.promptMode === "replace") config.system_preamble = prompt;
-		const suffix = [
-			preset?.promptMode === "append" ? prompt : "",
-			state.prefs.customInstructions.trim(),
-		]
-			.filter(Boolean)
-			.join("\n\n");
-		if (suffix) config.system_suffix = suffix;
-		const useCwd = cwd ?? state.prefs.cwd;
-		if (useCwd) config.cwd = useCwd;
-		const useModel = model ?? state.prefs.lastModel;
-		if (useModel) config.model = useModel;
-		const data = await guard(() => client.createSession(config), { rethrow: false });
-		if (!data) return null;
-		if (preset) {
-			state.sessionPresets[data.session_id] = preset.id;
-			localStorage.setItem(SESSION_PRESETS_KEY, JSON.stringify(state.sessionPresets));
-		}
 		if (picked?.tools) config.tools = picked.tools;
 		if (picked?.extensionTools) config.extension_tools = picked.extensionTools;
 		if (preset) config.preset = preset.id; // the chat keeps it, for the settings tab
@@ -1484,6 +1471,17 @@ export function createFlowStore(client, options = {}) {
 		}
 	}
 
+	// a new chat's branch line, which a failure leaves out as quietly
+	async function gitBranch() {
+		const cwd = explorerCwd();
+		if (!cwd || typeof client.gitBranch !== "function") return null;
+		try {
+			return await client.gitBranch(cwd);
+		} catch {
+			return null;
+		}
+	}
+
 	// the "+ → Files" view: panel open with no active tab, explorer as the focus
 	function showFilesView() {
 		state.workspace.open = true;
@@ -1667,6 +1665,13 @@ export function createFlowStore(client, options = {}) {
 		savePrefs();
 	}
 
+	// to the hundredth: stepping 15.01 by 1 would otherwise land on 16.009999999999998
+	function setChatFontSize(px) {
+		const size = Math.min(CHAT_FONT_SIZE.max, Math.max(CHAT_FONT_SIZE.min, px));
+		state.prefs.chatFontSize = Math.round(size * 100) / 100;
+		savePrefs();
+	}
+
 	function setChatFontWeight(weight) {
 		state.prefs.chatFontWeight = weight;
 		savePrefs();
@@ -1687,10 +1692,6 @@ export function createFlowStore(client, options = {}) {
 		const asked = newPresetAsked;
 		newPresetAsked = false;
 		return asked;
-	}
-
-	function setTranscriptOpen(open) {
-		state.transcriptOpen = open;
 	}
 
 	function setTranscriptOpen(open) {
@@ -1827,6 +1828,11 @@ export function createFlowStore(client, options = {}) {
 
 	function detach() {
 		closeStream();
+	}
+
+	if (typeof client.settings === "function") {
+		if (options.colorScheme) watch(options.colorScheme.colorScheme, queueSettings);
+		void loadSettings();
 	}
 
 	if (typeof client.settings === "function") {

@@ -1284,17 +1284,6 @@ function dropQueued(item) {
 	box.value?.focus();
 }
 
-// the queue's buttons hand the cursor back to the box
-function steerQueued(item) {
-	flow.sendQueued(item);
-	box.value?.focus();
-}
-
-function dropQueued(item) {
-	flow.removeQueued(item);
-	box.value?.focus();
-}
-
 // the menu gives the keyboard back to its button, as the model button's does
 function closeModeMenu() {
 	modeMenu.value = false

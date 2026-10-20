@@ -101,6 +101,20 @@ class TestNotificationLog(IntegrationTestCase):
 			)
 		)
 
+	def test_unknown_from_user_does_not_block_notification(self):
+		install_notification_types()
+		recipient = make_recipient("notify_external_sender@example.com")
+		enqueue_create_notification(
+			[recipient, "not_a_user@example.com"],
+			{"type": "Alert", "subject": "From outside", "from_user": "external_sender@example.com"},
+		)
+		logs = frappe.get_all(
+			"Notification Log", filters={"subject": "From outside"}, fields=["for_user", "from_user"]
+		)
+		self.assertEqual(len(logs), 1)
+		self.assertEqual(logs[0].for_user, recipient)
+		self.assertIsNone(logs[0].from_user)
+
 	def test_dedupe_on_prevents_duplicate_rows(self):
 		install_notification_types()
 		recipient = make_recipient("notify_dedupe@example.com")

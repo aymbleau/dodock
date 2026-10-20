@@ -813,12 +813,12 @@ Asset build (rtlcss control directives)
 
 Build / dependency manifest (pyproject.toml)
 - pyproject.toml keeps the fork-specific Python dependencies that upstream frappe          -> HERE (TestDokosPyprojectToml)
-  does not ship or pins differently: "googlemaps~=4.10.0" (# @dokos, imported by
-  Address.get_coordinates()) and "Faker~=40.23.0" (# @dokos, upstream ships 18.10.1).
+  does not ship: "googlemaps~=4.10.0" (# @dokos, imported by Address.get_coordinates()).
   Every gunicorn bump is written against upstream's pyproject.toml and re-clobbers
-  both — gunicorn bump #39978 dropped googlemaps entirely (ImportError when the
-  Google Settings geolocation path runs) and downgraded Faker, exactly as the two
-  prior bumps did (restored by fixes 500337439d and e84c866e20).
+  it — gunicorn bump #39978 dropped googlemaps entirely (ImportError when the
+  Google Settings geolocation path runs), exactly as the two prior bumps did
+  (restored by fixes 500337439d and e84c866e20). Faker is no longer fork code
+  (upstream is on 40.x since #41257); only its 40.x floor stays guarded.
 
 Repository README
 - README.md stays the Dokos README: "Installation and use" / "How to contribute"        -> HERE (TestDokosReadmeIdentity)

@@ -36,6 +36,13 @@
 		}
 	}
 
+	// @dokos
+	.email-group-list-link,
+	.email-group-list-link:focus,
+	.email-group-list-link:focus-visible {
+		text-decoration: none;
+	}
+
 	.sidebar-section {
 		padding: var(--padding-md) var(--padding-md) 0;
 
@@ -127,7 +134,9 @@
 				align-items: center;
 				opacity: 0;
 				transform: translateX(-2px);
-				transition: opacity 120ms ease, transform 120ms ease;
+				transition:
+					opacity 120ms ease,
+					transform 120ms ease;
 			}
 
 			&[target="_blank"]:hover .user-action-external-icon,

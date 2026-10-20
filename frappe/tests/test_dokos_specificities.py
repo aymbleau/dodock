@@ -783,6 +783,13 @@ OAuth grant types (fork-only machine-to-machine client_credentials grant)
   without the stub, oauthlib's base RequestValidator raises NotImplementedError (500)
   instead of a clean 400 invalid_grant. The client_credentials grant is unaffected:
   oauthlib's ClientCredentialsGrant never calls validate_user.
+- authenticate_client() returns False when the request names no client: no client_id,    -> HERE
+  no token in the form and no usable Authorization header (missing, or "Bearer" alone),      (TestDokosOAuthClientCredentialsGrant)
+  or a client that does not exist. Upstream (version-16) still reads
+  `get_request_header("Authorization").split(" ")[1]` unguarded, so a credential-less
+  client_credentials request from a misconfigured bank connector raised a 500 and wrote
+  an Error Log every night on the Bridge proxy. Upstream develop fixed it only inside the
+  #41546 rewrite, which is not backported.
 """
 
 import inspect
@@ -5258,6 +5265,39 @@ class TestDokosOAuthClientCredentialsGrant(FrappeTestCase):
 			"oauthlib's ClientCredentialsGrant now calls validate_user() — the @dokos "
 			"machine-to-machine grant would be rejected by the ROPC stub.",
 		)
+
+	def test_a_request_without_client_credentials_names_no_client(self):
+		from oauthlib.common import Request
+
+		for label, header in (
+			("no Authorization header", None),
+			("scheme without a token", "Bearer"),
+			("blank token", "Bearer   "),
+		):
+			with (
+				self.subTest(label),
+				patch("frappe.get_request_header", return_value=header),
+				patch.object(frappe.local, "form_dict", frappe._dict()),
+			):
+				request = Request("http://localhost/api/method/frappe.integrations.oauth2.get_token")
+				self.assertFalse(
+					self._validator().authenticate_client(request),
+					f"authenticate_client() must reject a request with {label}, not raise.",
+				)
+
+	def test_an_unknown_client_is_rejected(self):
+		from oauthlib.common import Request
+
+		request = Request("http://localhost/api/method/frappe.integrations.oauth2.get_token")
+		request.client_id = "_Test Unknown OAuth Client"
+		self.assertFalse(self._validator().authenticate_client(request))
+
+		request = Request("http://localhost/api/method/frappe.integrations.oauth2.get_token")
+		with (
+			patch("frappe.get_request_header", return_value="Bearer _test_unknown_token"),
+			patch.object(frappe.local, "form_dict", frappe._dict()),
+		):
+			self.assertFalse(self._validator().authenticate_client(request))
 
 	def test_the_dokos_marker_is_kept(self):
 		from frappe import oauth

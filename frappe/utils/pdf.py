@@ -91,35 +91,45 @@ def get_pdf(
 	options: dict | None = None,
 	output: "PdfWriter" | None = None,
 	print_format: str | None = None,
+	pdf_generator: str = "chrome",
 	cover: "CoverPages.Spec" = None,  # @dokos
 ):
-	"""Render `html` to PDF with Chromium.
+	"""Render `html` to PDF with Chromium or PlutoPrint.
 
 	:param cover: @dokos — Cover Pages to prepend (`front`) and append (`back`) to the document.
 	"""
 	from pypdf import PdfReader
 
-	from frappe.utils.chromium import ChromiumManager
-	from frappe.utils.pdf_generator.browser import Browser
 	from frappe.utils.pdf_generator.pdf_merge import PDFTransformer
+	from frappe.utils.pdf_generator.pluto import PlutoBrowser, plutoprint_can_render
 
 	options = dict(options or {})
 	password = options.pop("password", None)
 	# @dokos: Cover pages. The wkhtmltopdf get_pdf wrapped its pages in `cover_pages.apply_to`;
 	# the Chromium rewrite (#44253) is upstream-shaped and has no notion of them.
 	cover_pages = CoverPages(cover)
-	generator, token = ChromiumManager.acquire()
-	try:
-		browser = Browser(generator, print_format, html, options)
-		transformer = PDFTransformer(browser)
-		if output:
-			with cover_pages.apply_to(output):
-				transformer.transform_pdf(output=output)
-			return output
-		pdf = transformer.transform_pdf()
-	finally:
-		generator.release(token)
 
+	def transform(browser):
+		transformer = PDFTransformer(browser)
+		if not output:
+			return transformer.transform_pdf()
+		with cover_pages.apply_to(output):
+			return transformer.transform_pdf(output=output)
+
+	if pdf_generator == "PlutoPrint" and not options.get("page-ranges") and plutoprint_can_render(html):
+		pdf = transform(PlutoBrowser(print_format, html, options))
+	else:
+		from frappe.utils.chromium import ChromiumManager
+		from frappe.utils.pdf_generator.browser import Browser
+
+		generator, token = ChromiumManager.acquire()
+		try:
+			pdf = transform(Browser(generator, print_format, html, options))
+		finally:
+			generator.release(token)
+
+	if output:
+		return pdf
 	pdf = cover_pages.wrap(pdf)  # @dokos
 	if len(pdf) > LARGE_PDF_SIZE and any(
 		_has_image_xobject(page) for page in PdfReader(io.BytesIO(pdf)).pages
@@ -145,6 +155,14 @@ def get_chrome_pdf(print_format, html, options, output, pdf_generator=None, cove
 		return
 	# @dokos: `cover` carries the Print Format's Cover Pages from get_print.
 	return get_pdf(html, options, output, print_format=print_format, cover=cover)
+
+
+def get_plutoprint_pdf(print_format, html, options, output, pdf_generator=None, cover=None):
+	if pdf_generator != "PlutoPrint":
+		return
+	# @dokos: `cover` carries the Print Format's Cover Pages from get_print. frappe.call drops
+	# kwargs a hook does not declare, so without it PlutoPrint PDFs silently lose their covers.
+	return get_pdf(html, options, output, print_format=print_format, pdf_generator="PlutoPrint", cover=cover)
 
 
 def get_print_format_styles(soup: "BeautifulSoup") -> list["cssutils.css.Property"]:

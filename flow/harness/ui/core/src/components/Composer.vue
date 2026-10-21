@@ -381,6 +381,9 @@
 				<div v-if="modelWarning" class="px-1 text-2xs text-ink-gray-5">
 					{{ modelWarning }}
 				</div>
+				<div v-if="modelWarning" class="px-1 text-2xs text-ink-gray-5">
+					{{ modelWarning }}
+				</div>
 				<div class="flex min-w-0 items-center gap-1">
 					<!-- attach files -->
 					<button

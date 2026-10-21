@@ -135,17 +135,16 @@
 		margin: var(--spacing-4, 16px) 0;
 	}
 
-	&__search-tools {
+	// @dokos
+	&__search-tools,
+	&__member-actions {
 		display: flex;
 		align-items: center;
 		gap: var(--spacing-2, 8px);
 	}
 
-	// @dokos
-	&__member-actions {
-		display: flex;
-		align-items: center;
-		gap: var(--spacing-2, 8px);
+	&__search-tools {
+		margin-left: auto;
 	}
 
 	&__search-tools [data-search] {

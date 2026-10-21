@@ -48,21 +48,39 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 	function renderMembers(members, append = false) {
 		const rows = members.map((member) => {
 			const linked = member.sources.find((source) => source.reference_name);
+			const linkedLabel =
+				linked?.reference_doctype === "Contact"
+					? member.contact_label
+					: linked?.reference_doctype === "User"
+						? member.user_label
+						: linked?.reference_name;
 			const linkedText = linked
-				? `<a href="/app/${escape(frappe.router.slug(linked.reference_doctype))}/${encodeURIComponent(linked.reference_name)}">${escape(linked.reference_name)}</a><small>${escape(__(linked.reference_doctype))}</small>`
+				? `<a href="/app/${escape(frappe.router.slug(linked.reference_doctype))}/${encodeURIComponent(linked.reference_name)}">${escape(linkedLabel || linked.reference_name)}</a><small>${escape(__(linked.reference_doctype))}</small>`
 				: member.contact_label || member.user_label
 					? `<span>${escape(member.contact_label || member.user_label)}</span><small>${member.contact_label ? __("Contact") : __("User")}</small>`
 					: escape("—");
-			const origin = member.sources[0];
 			// @dokos
-			const originTheme = {
+			const sourceTheme = {
 				Dynamic: "violet",
 				Generic: "gray",
 				Import: "cyan",
 				Manual: "blue",
 				Legacy: "amber",
 				Synchronized: "violet",
-			}[origin?.origin_type];
+			};
+			const sources = member.sources
+				.map((source) => {
+					const theme = sourceTheme[source.origin_type];
+					const sourceLink = source.source
+						? `<a href="/app/${escape(frappe.router.slug("Email Group Source"))}/${encodeURIComponent(source.source)}">${escape(source.source)}</a>`
+						: "";
+					const details = [formatDateTime(source.started_on), source.started_by]
+						.filter(Boolean)
+						.map(escape)
+						.join(" · ");
+					return `<div class="email-group-dashboard__source"><span class="es-badge" data-size="sm"${theme ? ` data-theme="${theme}"` : ""}><span class="es-badge__label">${escape(__(source.origin_type))}</span></span>${sourceLink ? `<span>${sourceLink}</span>` : ""}<small>${details || "—"}</small></div>`;
+				})
+				.join("");
 			const memberLabel =
 				member.contact_label ||
 				member.user_label ||
@@ -82,7 +100,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 					? `<span class="es-badge" data-size="sm" data-theme="green"><span class="es-badge__label">${__("Active")}</span></span>`
 					: `<span class="es-badge" data-size="sm"><span class="es-badge__label">${__("Inactive")}</span></span>`;
 			// @dokos
-			return `<tr><td><input type="checkbox" data-select-member="${escape(member.name)}" aria-label="${__("Select {0}", [escape(member.email)])}" ${selectedMembers.has(member.name) ? "checked" : ""}></td><td><div class="email-group-dashboard__member">${avatar}<div><a class="email-group-dashboard__member-link" href="/app/email-group-member/${encodeURIComponent(member.name)}">${memberLabel ? `<div class="email-group-dashboard__member-name">${escape(memberLabel)}</div>` : ""}<div class="email-group-dashboard__email">${escape(member.email)}</div></a></div></div>${member.generic ? `<span class="es-badge" data-size="sm" data-theme="violet"><span class="es-badge__label">${__("Generic")}</span></span>` : ""}</td><td>${linkedText}</td><td>${origin ? `<span class="es-badge" data-size="sm"${originTheme ? ` data-theme="${originTheme}"` : ""}><span class="es-badge__label">${escape(__(origin.origin_type))}</span></span><small>${origin.started_on ? escape(formatDateTime(origin.started_on)) : "—"}</small>` : "—"}</td><td>${status}</td></tr>`;
+			return `<tr><td><input type="checkbox" data-select-member="${escape(member.name)}" aria-label="${__("Select {0}", [escape(member.email)])}" ${selectedMembers.has(member.name) ? "checked" : ""}></td><td><div class="email-group-dashboard__member">${avatar}<div><a class="email-group-dashboard__member-link" href="/app/email-group-member/${encodeURIComponent(member.name)}" title="${__("View member details and history")}">${memberLabel ? `<div class="email-group-dashboard__member-name">${escape(memberLabel)}</div>` : ""}<div class="email-group-dashboard__email">${escape(member.email)}</div></a></div></div>${member.generic ? `<span class="es-badge" data-size="sm" data-theme="violet"><span class="es-badge__label">${__("Generic")}</span></span>` : ""}</td><td>${linkedText}</td><td><span>${escape(member.legal_basis || "—")}</span><small>${escape(member.legal_basis_source ? __(member.legal_basis_source) : "—")} · ${escape(formatDateTime(member.legal_basis_recorded_on))}</small></td><td>${sources || "—"}</td><td>${status}</td></tr>`;
 		});
 		const tbody = root.find("[data-members]");
 		if (append) tbody.append(rows.join(""));
@@ -90,7 +108,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 			tbody.html(
 				rows.length
 					? rows.join("")
-					: `<tr><td colspan="5" class="text-muted text-center">${__("No members found")}</td></tr>`,
+					: `<tr><td colspan="6" class="text-muted text-center">${__("No members found")}</td></tr>`,
 			);
 		tbody.find("img").on("error.emailGroupDashboard", function () {
 			$(this).remove();
@@ -161,8 +179,10 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 			})
 			.then((rows) => {
 				syncState.runs = rows;
+				const wasActive = syncState.active;
 				syncState.active = rows.some((row) => ["Queued", "Running"].includes(row.status));
 				syncState.loading = false;
+				if (wasActive && !syncState.active) loadMembers(false);
 				if (syncState.active && document.body.contains(syncField.$wrapper[0])) {
 					clearTimeout(frm._email_group_sync_timer);
 					frm._email_group_sync_timer = setTimeout(refreshSyncHistory, 5000);
@@ -268,7 +288,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 		} catch (error) {
 			if (currentRequest !== requestId) return;
 			root.find("[data-members]").html(
-				`<tr><td colspan="5" class="text-danger text-center">${__("Could not load mailing list data")}</td></tr>`,
+				`<tr><td colspan="6" class="text-danger text-center">${__("Could not load mailing list data")}</td></tr>`,
 			);
 			root.find("[data-load-more]").prop("hidden", true);
 			frappe.show_alert({

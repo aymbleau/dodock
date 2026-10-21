@@ -113,8 +113,8 @@ class TestEmailQueue(IntegrationTestCase):
 				"status": "Sent",
 				"priority": 1,
 				"recipients": [
-					{"recipient": "sent.one@example.com", "status": "Sent"},
-					{"recipient": "sent.two@example.com", "status": "Sent"},
+					{"recipient": bcc_addresses[0], "status": "Sent"},
+					{"recipient": bcc_addresses[1], "status": "Sent"},
 				],
 			}
 		).insert(ignore_permissions=True)
@@ -128,7 +128,7 @@ class TestEmailQueue(IntegrationTestCase):
 				"message": "Message",
 				"status": "Partially Sent",
 				"priority": 1,
-				"recipients": [{"recipient": "failed@example.com", "status": "Not Sent"}],
+				"recipients": [{"recipient": bcc_addresses[2], "status": "Not Sent"}],
 			}
 		).insert(ignore_permissions=True)
 
@@ -151,6 +151,18 @@ class TestEmailQueue(IntegrationTestCase):
 		self.assertEqual(frappe.db.count("Notification Log", filters), 1)
 		notify_email_group_delivery_result(second_queue)
 		self.assertEqual(frappe.db.count("Notification Log", filters), 1)
+		failed_member = frappe.db.get_value(
+			"Email Group Member",
+			{"email_group": email_group.name, "canonical_email": bcc_addresses[2]},
+			"name",
+		)
+		failed_events = frappe.get_all(
+			"Email Group Member Event",
+			filters={"parent": failed_member, "event_type": "Delivery Error"},
+			fields=["reference_doctype", "reference_name"],
+		)
+		self.assertEqual(len(failed_events), 1)
+		self.assertEqual(failed_events[0].reference_doctype, "Email Queue Recipient")
 
 		for label, email, status, sent, failed in (
 			("success", bcc_addresses[0], "Sent", 1, 0),

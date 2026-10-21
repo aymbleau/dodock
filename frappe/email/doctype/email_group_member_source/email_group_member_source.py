@@ -30,9 +30,14 @@ class EmailGroupMemberSource(Document):
 		source: DF.Link | None
 		started_on: DF.Datetime | None
 		user: DF.Link | None
+		started_by: DF.Link | None
 	# end: auto-generated types
 
 	def validate(self):
+		# @dokos
+		if self.is_new():
+			self.started_on = self.started_on or now_datetime()
+			self.started_by = self.started_by or frappe.session.user
 		# @dokos
 		if self.origin_type == "Legacy" and self.is_new():
 			frappe.throw(_("Legacy origins are reserved for existing records."))

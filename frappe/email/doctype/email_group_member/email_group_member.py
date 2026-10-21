@@ -17,13 +17,19 @@ class EmailGroupMember(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from frappe.email.doctype.email_group_member_source.email_group_member_source import EmailGroupMemberSource
+		from frappe.email.doctype.email_group_member_event.email_group_member_event import (
+			EmailGroupMemberEvent,
+		)
+		from frappe.email.doctype.email_group_member_source.email_group_member_source import (
+			EmailGroupMemberSource,
+		)
 		from frappe.types import DF
 
 		canonical_email: DF.Data | None
 		contact: DF.Link | None
 		email: DF.Data
 		email_group: DF.Link
+		events: DF.Table[EmailGroupMemberEvent]
 		legal_basis: DF.Data | None
 		legal_basis_recorded_on: DF.Datetime | None
 		legal_basis_source: DF.Literal["List Default", "Explicit", "Historical"]
@@ -39,13 +45,27 @@ class EmailGroupMember(Document):
 		if self.is_new():
 			self._set_legal_basis()
 			self._add_manual_source()
+			self._record_initial_subscription()
 
 	# @dokos
 	def validate(self):
 		# @dokos
 		for source in self.sources:
 			source.validate()
+		self._record_subscription_transition()
 		self.membership_status = "Active" if any(source.active for source in self.sources) else "Inactive"
+		self._validate_event_history()
+
+	# @dokos
+	def _record_subscription_transition(self):
+		previous = self.get_doc_before_save()
+		if not previous:
+			return
+
+		if previous.unsubscribed and not self.unsubscribed:
+			record_member_event(self, "Subscribed")
+		elif not previous.unsubscribed and self.unsubscribed:
+			record_member_event(self, "Unsubscribed")
 
 	def before_save(self):
 		self._resolve_contact_and_user()
@@ -71,6 +91,25 @@ class EmailGroupMember(Document):
 		if not self.sources:
 			self.append("sources", {"origin_type": "Manual", "active": 1})
 
+	# @dokos
+	def _record_initial_subscription(self):
+		record_member_event(self, "Subscribed")
+
+	# @dokos
+	def _validate_event_history(self):
+		previous = self.get_doc_before_save()
+		if not previous:
+			return
+
+		fields = ("event_type", "occurred_on", "actor", "reason", "reference_doctype", "reference_name")
+		old_events = {event.name: event for event in previous.events}
+		current_events = {event.name: event for event in self.events}
+		if not old_events.keys() <= current_events.keys() or any(
+			any(old.get(field) != current_events[name].get(field) for field in fields)
+			for name, old in old_events.items()
+		):
+			frappe.throw(_("Mailing list member history cannot be changed."))
+
 	def _resolve_contact_and_user(self):
 		from frappe.contacts.doctype.contact.contact import get_contact_name
 
@@ -85,6 +124,44 @@ class EmailGroupMember(Document):
 	def after_insert(self):
 		email_group = frappe.get_doc("Email Group", self.email_group)
 		email_group.update_total_subscribers()
+
+
+# @dokos
+def record_member_event(
+	member: EmailGroupMember,
+	event_type: str,
+	*,
+	reason: str | None = None,
+	reference_doctype: str | None = None,
+	reference_name: str | None = None,
+	persist: bool = False,
+) -> None:
+	if (
+		reference_doctype
+		and reference_name
+		and any(
+			event.event_type == event_type
+			and event.reference_doctype == reference_doctype
+			and event.reference_name == reference_name
+			for event in member.events
+		)
+	):
+		return
+
+	event = member.append(
+		"events",
+		{
+			"event_type": event_type,
+			"occurred_on": now_datetime(),
+			"actor": frappe.session.user,
+			"reason": reason,
+			"reference_doctype": reference_doctype,
+			"reference_name": reference_name,
+		},
+	)
+	event.flags.allow_event_creation = True
+	if persist:
+		event.db_insert()
 
 
 # @dokos

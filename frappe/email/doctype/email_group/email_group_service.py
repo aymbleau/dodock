@@ -525,6 +525,38 @@ def get_opposition_groups(scope, email_group, email_group_type) -> list[str]:
 
 
 # @dokos
+def record_opposition_events(opposition, transition: str) -> None:
+	from frappe.email.doctype.email_group_member.email_group_member import record_member_event
+
+	groups = get_opposition_groups(opposition.scope, opposition.email_group, opposition.email_group_type)
+	for email_group in groups:
+		member_name = frappe.db.get_value(
+			"Email Group Member",
+			{"email_group": email_group, "canonical_email": opposition.canonical_email},
+			"name",
+		)
+		if not member_name:
+			continue
+
+		member = frappe.get_doc("Email Group Member", member_name)
+		if transition == "revoked":
+			event_type = "Opposition Revoked"
+			reason = opposition.revocation_reason
+		else:
+			group_type = frappe.db.get_value("Email Group", email_group, "email_group_type")
+			event_type = "Commercial Opposition" if group_type == "Marketing" else "Unsubscribed"
+			reason = opposition.reason
+		record_member_event(
+			member,
+			event_type,
+			reason=reason,
+			reference_doctype=opposition.doctype,
+			reference_name=opposition.name,
+			persist=True,
+		)
+
+
+# @dokos
 def get_member(email_group: str, canonical_email: str):
 	name = frappe.db.get_value(
 		"Email Group Member",

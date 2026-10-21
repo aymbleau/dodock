@@ -12,14 +12,17 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 	static trigger_change_on_input_event = false;
 	make_input() {
 		var me = this;
+		// @dokos: the clear button must be a focusable <button>. Pressing the mouse on it
+		// blurs the input, and the dodock CSS hides the clear button unless the input or
+		// the button itself has focus. A plain <a> loses the click.
 		$(`<div class="link-field ui-front" style="position: relative;">
 			<input type="text" class="input-with-feedback form-control">
 			<span class="link-btn">
-				<a class="btn-clear" style="display: inline-flex;" title="${__("Clear Link")}">
-					${frappe.utils.icon("x", "xs")}
-				</a>
-				<a class="btn-open" style="display: inline-flex;" title="${__("Open Link")}">
-					${frappe.utils.icon("arrow-right", "xs")}
+				<button type="button" tabIndex='-1' class="btn-clear btn-reset" title="${__("Clear Link")}">
+					${frappe.utils.icon("x", "sm")}
+				</button>
+				<a class="btn-open no-decoration" tabIndex='-1' title="${__("Open Link")}">
+					${frappe.utils.icon("arrow-up-right", "sm")}
 				</a>
 			</span>
 		</div>`).prependTo(this.input_area);

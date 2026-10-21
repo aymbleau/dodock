@@ -27,10 +27,10 @@
     "src/*"
    ],
    "@framework/ui": [
-    "../ui/src/index.ts"
+    "../../ui/src/index.ts"
    ],
    "@framework/ui/*": [
-    "../ui/src/*"
+    "../../ui/src/*"
    ]
   },
   "lib": [

@@ -88,3 +88,17 @@ class EmailGroupUnsubscribe(Document):
 		self.status = "Revoked"
 		self.revocation_reason = reason.strip()
 		self.save()
+
+	# @dokos
+	def after_insert(self):
+		from frappe.email.doctype.email_group.email_group_service import record_opposition_events
+
+		record_opposition_events(self, "created")
+
+	# @dokos
+	def on_update(self):
+		previous = self.get_doc_before_save()
+		if previous and previous.status == "Active" and self.status == "Revoked":
+			from frappe.email.doctype.email_group.email_group_service import record_opposition_events
+
+			record_opposition_events(self, "revoked")

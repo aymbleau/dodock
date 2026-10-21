@@ -455,6 +455,7 @@ def get_dashboard_data(
 			"membership_status",
 			"unsubscribed",
 			"legal_basis",
+			"legal_basis_recorded_on",
 			"legal_basis_source",
 		],
 		limit=0,
@@ -465,6 +466,7 @@ def get_dashboard_data(
 	user_names = {member.user for member in members if member.user}
 	contact_details = get_linked_member_details("Contact", contact_names, "full_name")
 	user_details = get_linked_member_details("User", user_names, "full_name")
+	user_readable = frappe.has_permission("User", "read")
 	member_sources = []
 	if member_names:
 		member_sources = frappe.get_all(
@@ -478,6 +480,7 @@ def get_dashboard_data(
 				"reference_name",
 				"active",
 				"started_on",
+				"started_by",
 			],
 			limit=0,
 		)
@@ -506,6 +509,7 @@ def get_dashboard_data(
 			"unsubscribed": is_unsubscribed,
 			"generic": is_generic,
 			"legal_basis": member.legal_basis,
+			"legal_basis_recorded_on": member.legal_basis_recorded_on,
 			"legal_basis_source": member.legal_basis_source,
 			"relationship": "Contact" if member.contact else "User" if member.user else "Unlinked",
 			"canonical_email": member.canonical_email,
@@ -514,7 +518,9 @@ def get_dashboard_data(
 					"origin_type": get_dashboard_origin_type(group, source),
 					"reference_doctype": source.reference_doctype,
 					"reference_name": source.reference_name,
+					"source": source.source,
 					"started_on": source.started_on,
+					"started_by": source.started_by if user_readable else None,
 				}
 				for source in member_sources
 			],

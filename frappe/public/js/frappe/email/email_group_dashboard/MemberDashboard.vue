@@ -83,7 +83,7 @@
 		</div>
 		<!-- Paginated member table -->
 		<div class="email-group-dashboard__table-wrap">
-			<table class="table email-group-dashboard__table">
+			<table class="table email-group-dashboard__table email-group-dashboard__member-table">
 				<thead>
 					<tr>
 						<th>
@@ -91,13 +91,14 @@
 						</th>
 						<th>{{ __("Member") }}</th>
 						<th>{{ __("Linked To") }}</th>
-						<th>{{ __("Origin") }}</th>
+						<th>{{ __("Legal Basis") }}</th>
+						<th>{{ __("Sources") }}</th>
 						<th>{{ __("Status") }}</th>
 					</tr>
 				</thead>
 				<tbody data-members>
 					<tr>
-						<td colspan="5" class="text-muted text-center">{{ __("Loading…") }}</td>
+						<td colspan="6" class="text-muted text-center">{{ __("Loading…") }}</td>
 					</tr>
 				</tbody>
 			</table>

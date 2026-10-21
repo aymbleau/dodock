@@ -64,10 +64,11 @@ function render_card(frm, data) {
 		const row = $(
 			`<div class="ml-3 py-1 d-flex align-items-center justify-content-between"></div>`,
 		);
+		const list_url = frappe.utils.get_form_link("Email Group", list.email_group);
 		row.append(
-			`<div class="text-truncate font-weight-normal">${frappe.utils.escape_html(
-				list.email_group,
-			)}</div>`,
+			`<a class="email-group-list-link text-truncate font-weight-normal" href="${frappe.utils.escape_html(
+				list_url,
+			)}">${frappe.utils.escape_html(list.email_group)}</a>`,
 		);
 		const badges = $(`<div class="d-flex align-items-center flex-shrink-0"></div>`);
 		if (frm.doctype === "Contact") {
@@ -101,7 +102,12 @@ function render_card(frm, data) {
 				badges.append(withdraw);
 			}
 		} else {
-			badges.append(` <span class="es-badge">${list.active_count}</span>`);
+			badges.append(
+				` <span class="es-badge" title="${__("Mailing list type")}" data-theme="blue">${frappe.utils.escape_html(list.type || "")}</span>`,
+			);
+			badges.append(
+				` <span class="es-badge" title="${__("E-mail address count")}">${list.active_count}</span>`,
+			);
 		}
 		row.append(badges);
 		rows.append(row);
@@ -113,24 +119,20 @@ function render_card(frm, data) {
 		frappe.set_route("List", "Email Group Member", { canonical_email: ["in", data.emails] });
 	});
 	card.append(see_all);
-	if (
-		frm.doctype === "Contact" &&
-		lists.some((list) => list.type === "Marketing" && list.entries.length)
-	) {
-		const withdraw = $(
-			frappe.ui.button.html({
-				label: __("Remove from all marketing lists"),
-				variant: "subtil",
-				theme: "red",
-				css_class: "email-group-withdraw-all",
-			}),
-		);
-		withdraw.on("click", () => unsubscribe_contact_from_commercial_lists(frm));
-		// @dokos
-		const withdraw_wrapper = $('<div class="email-group-withdraw-all-wrapper"></div>');
-		withdraw_wrapper.append(withdraw);
-		card.append(withdraw_wrapper);
-	}
+
+	const withdraw = $(
+		frappe.ui.button.html({
+			label: __("Remove from all marketing lists"),
+			variant: "subtil",
+			theme: "red",
+			css_class: "email-group-withdraw-all",
+		}),
+	);
+	withdraw.on("click", () => unsubscribe_contact_from_commercial_lists(frm));
+	// @dokos
+	const withdraw_wrapper = $('<div class="email-group-withdraw-all-wrapper"></div>');
+	withdraw_wrapper.append(withdraw);
+	card.append(withdraw_wrapper);
 
 	const anchor = sidebar.find(".form-shared");
 	if (anchor.length) {

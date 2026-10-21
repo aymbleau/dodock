@@ -933,6 +933,7 @@ class TestEmailGroup(IntegrationTestCase):
 
 	# @dokos
 	def test_dashboard_data_uses_visible_member_counts_and_source_failures(self):
+		from frappe.client import get as get_document
 		from frappe.email.doctype.email_group.email_group import get_dashboard_data, get_dashboard_emails
 		from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition
 
@@ -990,6 +991,8 @@ class TestEmailGroup(IntegrationTestCase):
 			unlinked_data = get_dashboard_data(email_group.name, relationship="Unlinked")
 			search_data = get_dashboard_data(email_group.name, search=active_email)
 			page_data = get_dashboard_data(email_group.name, start=1, page_length=1)
+			active_row = next(member for member in data["members"] if member["email"] == active_email)
+			member_details = get_document("Email Group Member", name=active_row["name"])
 
 		self.assertEqual(data["counts"]["all"], 2)
 		self.assertEqual(data["counts"]["active"], 1)
@@ -1006,6 +1009,13 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertEqual([member["email"] for member in search_data["members"]], [active_email])
 		self.assertEqual(len(page_data["members"]), 1)
 		self.assertEqual(page_data["start"], 1)
+		self.assertEqual(active_row["legal_basis"], email_group.default_legal_basis)
+		self.assertEqual(active_row["legal_basis_source"], "List Default")
+		self.assertTrue(active_row["legal_basis_recorded_on"])
+		self.assertEqual(active_row["sources"][0]["origin_type"], "Manual")
+		self.assertTrue(active_row["sources"][0]["started_on"])
+		self.assertEqual(active_row["sources"][0]["started_by"], "Administrator")
+		self.assertEqual(member_details["events"][0]["event_type"], "Subscribed")
 
 	# @dokos
 	def test_dashboard_marks_common_role_addresses_as_generic(self):

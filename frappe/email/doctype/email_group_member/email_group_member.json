@@ -19,6 +19,8 @@
   "legal_basis_source",
   "sources_section",
   "sources",
+  "events_section",
+  "events",
   "unsubscribed"
  ],
  "fields": [
@@ -103,6 +105,18 @@
    "fieldtype": "Table",
    "label": "Sources",
    "options": "Email Group Member Source",
+   "read_only": 1
+  },
+  {
+   "fieldname": "events_section",
+   "fieldtype": "Section Break",
+   "label": "History"
+  },
+  {
+   "fieldname": "events",
+   "fieldtype": "Table",
+   "label": "History",
+   "options": "Email Group Member Event",
    "read_only": 1
   },
   {

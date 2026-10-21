@@ -2,14 +2,13 @@
 // License: MIT. See LICENSE
 
 import "./index";
-
+// @dokos
 const CHECK_METHOD =
 	"frappe.email.doctype.email_group.email_group_resolver.check_doctype_eligibility";
 const LISTS_METHOD =
 	"frappe.email.doctype.email_group.email_group_resolver.get_document_memberships";
-// @dokos
-const CONTACT_WITHDRAW_METHOD =
-	"frappe.contacts.doctype.contact.contact.unsubscribe_from_commercial_email_groups";
+const EMAIL_WITHDRAW_METHOD =
+	"frappe.email.doctype.email_group.email_group_service.unsubscribe_email_from_commercial_groups";
 
 // @dokos
 function first_email_field(doctype) {
@@ -64,11 +63,12 @@ function render_card(frm, data) {
 		const row = $(
 			`<div class="ml-3 py-1 d-flex align-items-center justify-content-between"></div>`,
 		);
-		const list_url = frappe.utils.get_form_link("Email Group", list.email_group);
+		const list_url = frappe.utils.escape_html(
+			frappe.utils.get_form_link("Email Group", list.email_group),
+		);
+		const list_name = frappe.utils.escape_html(list.email_group);
 		row.append(
-			`<a class="email-group-list-link text-truncate font-weight-normal" href="${frappe.utils.escape_html(
-				list_url,
-			)}">${frappe.utils.escape_html(list.email_group)}</a>`,
+			`<a class="email-group-list-link text-truncate font-weight-normal" href="${list_url}">${list_name}</a>`,
 		);
 		const badges = $(`<div class="d-flex align-items-center flex-shrink-0"></div>`);
 		if (frm.doctype === "Contact") {
@@ -128,7 +128,7 @@ function render_card(frm, data) {
 			css_class: "email-group-withdraw-all",
 		}),
 	);
-	withdraw.on("click", () => unsubscribe_contact_from_commercial_lists(frm));
+	withdraw.on("click", () => unsubscribe_from_commercial_lists(frm, data.emails || []));
 	// @dokos
 	const withdraw_wrapper = $('<div class="email-group-withdraw-all-wrapper"></div>');
 	withdraw_wrapper.append(withdraw);
@@ -143,14 +143,12 @@ function render_card(frm, data) {
 }
 
 // @dokos
-function unsubscribe_contact_from_commercial_lists(frm) {
+function unsubscribe_from_commercial_lists(frm, emails) {
 	frappe.confirm(
-		__("Remove all Contact email addresses from their commercial mailing lists?"),
+		__("Block all marketing mailing lists, past and future, for these email addresses?"),
 		async () => {
 			try {
-				const result = await frappe.xcall(CONTACT_WITHDRAW_METHOD, {
-					contact: frm.docname,
-				});
+				const result = await withdraw_emails(emails);
 				frappe.msgprint({
 					title: __("Commercial mailing lists"),
 					message: __("{0} new opposition(s) created; {1} already existed.", [
@@ -163,9 +161,7 @@ function unsubscribe_contact_from_commercial_lists(frm) {
 			} catch (error) {
 				frappe.msgprint(
 					error.message ||
-						__(
-							"Could not remove Contact email addresses from commercial mailing lists.",
-						),
+						__("Could not remove email addresses from marketing mailing lists."),
 				);
 			}
 		},
@@ -173,34 +169,47 @@ function unsubscribe_contact_from_commercial_lists(frm) {
 }
 
 // @dokos
+async function withdraw_emails(emails, email_group = null) {
+	const unique_emails = [...new Set(emails.map((email) => email.trim().toLowerCase()))];
+	const result = { created: 0, existing: 0 };
+	for (const email of unique_emails) {
+		const args = { email };
+		if (email_group) {
+			args.email_group = email_group;
+		}
+		const item = await frappe.xcall(EMAIL_WITHDRAW_METHOD, args);
+		result.created += item.created;
+		result.existing += item.existing;
+	}
+	return result;
+}
+
+// @dokos
 function withdraw_from_list(frm, list) {
-	frappe.confirm(
-		__("Remove all Contact email addresses from {0}?", [list.email_group]),
-		async () => {
-			try {
-				const result = await frappe.xcall(CONTACT_WITHDRAW_METHOD, {
-					contact: frm.docname,
-					email_group: list.email_group,
-				});
-				frappe.msgprint({
-					title: __("Commercial mailing lists"),
-					message: __("{0} new opposition(s) created; {1} already existed.", [
-						result.created,
-						result.existing,
-					]),
-					indicator: "green",
-				});
-				setup_form_access(frm);
-			} catch (error) {
-				frappe.msgprint(
-					error.message ||
-						__(
-							"Could not remove Contact email addresses from this commercial mailing list.",
-						),
-				);
-			}
-		},
-	);
+	frappe.confirm(__("Remove all email addresses from {0}?", [list.email_group]), async () => {
+		try {
+			const result = await withdraw_emails(
+				list.entries.map((entry) => entry.email),
+				list.email_group,
+			);
+			frappe.msgprint({
+				title: __("Commercial mailing lists"),
+				message: __("{0} new opposition(s) created; {1} already existed.", [
+					result.created,
+					result.existing,
+				]),
+				indicator: "green",
+			});
+			setup_form_access(frm);
+		} catch (error) {
+			frappe.msgprint(
+				error.message ||
+					__(
+						"Could not remove Contact email addresses from this commercial mailing list.",
+					),
+			);
+		}
+	});
 }
 
 // @dokos

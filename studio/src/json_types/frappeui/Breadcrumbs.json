@@ -10,38 +10,25 @@
      "items": {
       "type": "object",
       "properties": {
-       "items": {
-        "type": "array",
-        "items": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "label": {
-                "type": "string"
-              },
-              "route": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "object"
-                  }
-                ]
-              },
-              "href": {
-                "type": "string"
-              },
-              "onClick": {
-                "type": "object"
-              }
-            },
-            "required": [
-              "label"
-            ]
-          }
-        }
+       "label": {
+        "type": "string"
+       },
+       "route": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "object"
+         }
+        ]
+       },
+       "href": {
+        "type": "string"
+       },
+       "onClick": {
+        "type": "object"
+       }
       },
       "required": [
        "label"

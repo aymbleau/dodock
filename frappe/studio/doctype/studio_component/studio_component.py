@@ -9,7 +9,6 @@ from studio.sync_json import get_studio_folders
 from studio.utils import walk_blocks
 
 import frappe
-from frappe import _
 from frappe.model.document import Document
 from frappe.model.naming import append_number_if_name_exists
 

@@ -2,7 +2,6 @@ import os
 
 from studio.build import build_custom_apps
 from studio.studio.doctype.studio_component.studio_component import mark_components_standard
-from studio.sync_json import own_component
 
 import frappe
 from frappe.modules.import_file import import_file_by_path

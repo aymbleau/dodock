@@ -9,7 +9,7 @@ import tempfile
 from contextlib import contextmanager
 from unittest.mock import patch
 
-from studio.build import StudioAppBuilder, get_app_router_file, get_published_custom_apps, get_router_file
+from studio.build import StudioAppBuilder, get_published_custom_apps, get_router_file
 from studio.studio.doctype.studio_app.studio_app import StudioApp
 
 import frappe

@@ -9,7 +9,6 @@ import tempfile
 import traceback
 
 import click
-from studio.constants import DEFAULT_COMPONENTS, NON_VUE_COMPONENTS
 from studio.utils import walk_blocks
 
 import frappe

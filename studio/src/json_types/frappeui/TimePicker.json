@@ -5,7 +5,61 @@
   "TimePickerProps": {
    "type": "object",
    "properties": {
-    "value": {
+    "label": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string"
+    },
+    "error": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "messages": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          }
+         ]
+        },
+        "name": {
+         "type": "string"
+        },
+        "message": {
+         "type": "string"
+        },
+        "stack": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "message",
+        "name"
+       ]
+      }
+     ]
+    },
+    "required": {
+     "type": "boolean"
+    },
+    "id": {
      "type": "string"
     },
     "modelValue": {
@@ -19,202 +73,10 @@
      "items": {
       "type": "object",
       "properties": {
-        "label": {
-          "type": "string"
-        },
-        "description": {
-          "type": "string"
-        },
-        "error": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "messages": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    }
-                  ]
-                },
-                "name": {
-                  "type": "string"
-                },
-                "message": {
-                  "type": "string"
-                },
-                "stack": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "message",
-                "name"
-              ]
-            }
-          ]
-        },
-        "required": {
-          "type": "boolean"
-        },
-        "id": {
-          "type": "string"
-        },
-        "modelValue": {
-          "type": "string"
-        },
-        "interval": {
-          "type": "number"
-        },
-        "options": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "value": {
-                "type": "string"
-              },
-              "label": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "value"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "side": {
-          "type": "string",
-          "enum": [
-            "top",
-            "right",
-            "bottom",
-            "left"
-          ]
-        },
-        "align": {
-          "type": "string",
-          "enum": [
-            "start",
-            "center",
-            "end"
-          ]
-        },
-        "offset": {
-          "type": "number"
-        },
-        "placeholder": {
-          "type": "string"
-        },
-        "variant": {
-          "type": "string",
-          "enum": [
-            "subtle",
-            "outline",
-            "ghost"
-          ]
-        },
-        "size": {
-          "type": "string",
-          "enum": [
-            "xs",
-            "sm",
-            "md",
-            "lg"
-          ]
-        },
-        "typeable": {
-          "type": "boolean"
-        },
-        "keepOpen": {
-          "type": "boolean"
-        },
-        "format": {
-          "type": "string"
-        },
-        "disabled": {
-          "type": "boolean"
-        },
-        "open": {
-          "type": "boolean"
-        },
-        "openOnFocus": {
-          "type": "boolean"
-        },
-        "openOnClick": {
-          "type": "boolean"
-        },
-        "min": {
-          "type": "string"
-        },
-        "max": {
-          "type": "string"
-        }
-       },
-       "placement": {
-        "type": "string",
-        "enum": [
-         "bottom-start",
-         "top-start",
-         "top-end",
-         "bottom-end",
-         "right-start",
-         "right-end",
-         "left-start",
-         "left-end"
-        ]
-       },
-       "placeholder": {
+       "value": {
         "type": "string"
        },
-       "variant": {
-        "type": "string",
-        "enum": [
-         "outline",
-         "subtle"
-        ]
-       },
-       "allowCustom": {
-        "type": "boolean"
-       },
-       "autoClose": {
-        "type": "boolean"
-       },
-       "use12Hour": {
-        "type": "boolean"
-       },
-       "disabled": {
-        "type": "boolean"
-       },
-       "scrollMode": {
-        "type": "string",
-        "enum": [
-         "center",
-         "start",
-         "nearest"
-        ]
-       },
-       "minTime": {
-        "type": "string"
-       },
-       "maxTime": {
+       "label": {
         "type": "string"
        }
       },
@@ -224,18 +86,25 @@
       "additionalProperties": false
      }
     },
-    "placement": {
+    "side": {
      "type": "string",
      "enum": [
-      "bottom-start",
-      "top-start",
-      "top-end",
-      "bottom-end",
-      "right-start",
-      "right-end",
-      "left-start",
-      "left-end"
+      "top",
+      "right",
+      "bottom",
+      "left"
      ]
+    },
+    "align": {
+     "type": "string",
+     "enum": [
+      "start",
+      "center",
+      "end"
+     ]
+    },
+    "offset": {
+     "type": "number"
     },
     "placeholder": {
      "type": "string"
@@ -243,34 +112,45 @@
     "variant": {
      "type": "string",
      "enum": [
+      "subtle",
       "outline",
-      "subtle"
+      "ghost"
      ]
     },
-    "allowCustom": {
+    "size": {
+     "type": "string",
+     "enum": [
+      "xs",
+      "sm",
+      "md",
+      "lg"
+     ]
+    },
+    "typeable": {
      "type": "boolean"
     },
-    "autoClose": {
+    "keepOpen": {
      "type": "boolean"
     },
-    "use12Hour": {
-     "type": "boolean"
+    "format": {
+     "type": "string"
     },
     "disabled": {
      "type": "boolean"
     },
-    "scrollMode": {
-     "type": "string",
-     "enum": [
-      "center",
-      "start",
-      "nearest"
-     ]
+    "open": {
+     "type": "boolean"
     },
-    "minTime": {
+    "openOnFocus": {
+     "type": "boolean"
+    },
+    "openOnClick": {
+     "type": "boolean"
+    },
+    "min": {
      "type": "string"
     },
-    "maxTime": {
+    "max": {
      "type": "string"
     }
    },

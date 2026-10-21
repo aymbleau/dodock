@@ -5,72 +5,17 @@
   "SidebarProps": {
    "type": "object",
    "properties": {
-    "header": {
-     "type": "object",
-     "properties": {
-      "title": {
-       "type": "string"
-      },
-      "subtitle": {
-       "type": "string"
-      },
-      "logo": {},
-      "menuItems": {
-       "type": "array",
-       "items": {
-        "type": "object",
-        "properties": {
-         "label": {
-          "type": "string"
-         },
-         "icon": {},
-         "onClick": {
-          "$comment": "() => void"
-         }
-        },
-        "required": [
-         "label",
-         "icon"
-        ],
-        "additionalProperties": false
-       }
-      }
-     },
-     "required": [
-      "title"
-     ],
-     "additionalProperties": false
-    },
-    "sections": {
-     "type": "array",
-     "items": {
-      "type": "object",
-      "properties": {
-        "collapsible": {
-          "type": "boolean"
-        },
-        "width": {
-          "type": "string"
-        },
-        "collapsedWidth": {
-          "type": "string"
-        },
-        "ariaLabel": {
-          "type": "string"
-        }
-       },
-       "collapsible": {
-        "type": "boolean"
-       }
-      },
-      "required": [
-       "items"
-      ],
-      "additionalProperties": false
-     }
-    },
-    "disableCollapse": {
+    "collapsible": {
      "type": "boolean"
+    },
+    "width": {
+     "type": "string"
+    },
+    "collapsedWidth": {
+     "type": "string"
+    },
+    "ariaLabel": {
+     "type": "string"
     }
    },
    "additionalProperties": false

@@ -46,6 +46,9 @@ class FlowAgent(Document):
 		from flow.flow.doctype.flow_agent_sub_agent.flow_agent_sub_agent import FlowAgentSubAgent
 		from flow.flow.doctype.flow_agent_tool.flow_agent_tool import FlowAgentTool
 
+		from frappe.core.doctype.has_role.has_role import HasRole
+		from frappe.types import DF
+
 		description: DF.SmallText | None
 		enabled: DF.Check
 		instructions: DF.LongText
@@ -53,6 +56,7 @@ class FlowAgent(Document):
 		knowledge_bases: DF.TableMultiSelect[FlowAgentKnowledgeBase]
 		max_iterations: DF.Int
 		model: DF.Link
+		roles: DF.TableMultiSelect[HasRole]
 		skills: DF.TableMultiSelect[FlowAgentSkill]
 		sub_agents: DF.TableMultiSelect[FlowAgentSubAgent]
 		title: DF.Data

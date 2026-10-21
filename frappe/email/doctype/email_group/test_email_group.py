@@ -802,7 +802,15 @@ class TestEmailGroup(IntegrationTestCase):
 		from frappe.email.queue import unsubscribe
 
 		unsubscribe_email = f"unsubscribe.{frappe.generate_hash(length=8)}@example.com"
-		unsubscribe("Email Group", marketing_group.name, unsubscribe_email)
+		previous_form_dict = frappe.local.form_dict
+		previous_request = getattr(frappe.local, "request", None)
+		frappe.local.form_dict = frappe._dict(action="confirm-list")
+		frappe.local.request = frappe._dict(method="POST")
+		self.addCleanup(setattr, frappe.local, "form_dict", previous_form_dict)
+		self.addCleanup(setattr, frappe.local, "request", previous_request)
+		with self.set_user("Guest"):
+			frappe.form_dict.action = "confirm-list"
+			unsubscribe("Email Group", marketing_group.name, unsubscribe_email)
 		self.assertTrue(
 			frappe.db.exists(
 				"Email Group Unsubscribe",
@@ -821,6 +829,107 @@ class TestEmailGroup(IntegrationTestCase):
 				{"canonical_email": unsubscribe_email, "email_group": service_group.name},
 			)
 		)
+
+	# @dokos
+	def test_mailing_list_preferences_require_final_confirmation(self):
+		from frappe.email.queue import unsubscribe
+
+		marketing_group = make_email_group(f"Preferences {frappe.generate_hash(length=8)}")
+		service_group = make_email_group(f"Service preferences {frappe.generate_hash(length=8)}")
+		service_group.email_group_type = "Service"
+		service_group.save()
+		email = f"preferences.{frappe.generate_hash(length=8)}@example.com"
+		previous_form_dict = frappe.local.form_dict
+		previous_request = getattr(frappe.local, "request", None)
+		responses = []
+		frappe.local.form_dict = frappe._dict()
+		frappe.local.request = frappe._dict(method="GET")
+		self.addCleanup(setattr, frappe.local, "form_dict", previous_form_dict)
+		self.addCleanup(setattr, frappe.local, "request", previous_request)
+
+		with (
+			self.set_user("Guest"),
+			patch("frappe.respond_as_web_page", side_effect=lambda *args, **kwargs: responses.append(args)),
+			patch("frappe.email.queue.get_url", side_effect=lambda url: url),
+		):
+			unsubscribe("Email Group", marketing_group.name, email)
+			self.assertFalse(
+				frappe.db.exists("Email Group Unsubscribe", {"canonical_email": email.casefold()})
+			)
+
+			frappe.form_dict.action = "list"
+			unsubscribe("Email Group", marketing_group.name, email)
+			self.assertIn('<form method="post"', responses[-1][1])
+			self.assertIn('name="csrf_token"', responses[-1][1])
+			self.assertFalse(
+				frappe.db.exists("Email Group Unsubscribe", {"canonical_email": email.casefold()})
+			)
+
+			frappe.form_dict.action = "confirm-list"
+			unsubscribe("Email Group", marketing_group.name, email)
+			self.assertFalse(
+				frappe.db.exists("Email Group Unsubscribe", {"canonical_email": email.casefold()})
+			)
+
+			frappe.local.request.method = "POST"
+			unsubscribe("Email Group", marketing_group.name, email)
+			unsubscribe("Email Group", marketing_group.name, email)
+
+			frappe.local.request.method = "GET"
+			frappe.form_dict.action = "marketing"
+			unsubscribe("Email Group", marketing_group.name, email)
+			frappe.form_dict.action = "confirm-marketing"
+			frappe.local.request.method = "POST"
+			unsubscribe("Email Group", marketing_group.name, email)
+
+		self.assertTrue(
+			frappe.db.exists(
+				"Email Group Unsubscribe",
+				{
+					"canonical_email": email.casefold(),
+					"scope": "List",
+					"email_group": marketing_group.name,
+				},
+			)
+		)
+		self.assertFalse(
+			frappe.db.exists(
+				"Email Group Unsubscribe",
+				{"canonical_email": email.casefold(), "email_group": service_group.name},
+			)
+		)
+		self.assertTrue(
+			frappe.db.exists(
+				"Email Group Unsubscribe",
+				{
+					"canonical_email": email.casefold(),
+					"scope": "Type",
+					"email_group_type": "Marketing",
+				},
+			)
+		)
+		self.assertEqual(frappe.db.count("Email Group Unsubscribe", {"canonical_email": email.casefold()}), 2)
+		self.assertEqual(len(responses), 7)
+
+	# @dokos
+	def test_mailing_list_confirmation_post_requires_valid_signed_link(self):
+		from frappe.email.queue import verify_mailing_list_confirmation
+		from frappe.utils.verified_command import get_signed_params
+
+		params = {
+			"doctype": "Email Group",
+			"name": f"List {frappe.generate_hash(length=8)}",
+			"email": f"signed.{frappe.generate_hash(length=8)}@example.com",
+			"action": "confirm-list",
+		}
+		query_string = get_signed_params(params)
+		previous_request = getattr(frappe.local, "request", None)
+		frappe.local.request = frappe._dict(query_string=query_string.encode(), args=frappe._dict(params))
+		self.addCleanup(setattr, frappe.local, "request", previous_request)
+		self.assertTrue(verify_mailing_list_confirmation(params["doctype"], params["name"], params["email"]))
+
+		frappe.local.request.query_string = query_string.replace("confirm-list", "confirm-marketing").encode()
+		self.assertFalse(verify_mailing_list_confirmation(params["doctype"], params["name"], params["email"]))
 
 	# @dokos
 	def test_dashboard_data_uses_visible_member_counts_and_source_failures(self):

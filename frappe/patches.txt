@@ -361,3 +361,4 @@ frappe.patches.dokos.v5_0.remove_forced_open_event_filter
 # @dokos
 
 [post_fixture_sync]
+frappe.patches.v17_0.add_core_pdf_generators_to_option_overrides

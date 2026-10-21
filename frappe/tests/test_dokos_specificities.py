@@ -1250,6 +1250,9 @@ Printing (NF525 fiscal print certification, cover pages)
   `# @dokos: Cover pages` block). The classic-builder removal #40805 (commit d43f96619e)
   regenerated the Print Format type stub from an upstream-shaped JSON and dropped both
   cover_page fields from the stub; restored so the stub matches the (retained) doctype.
+  #44644 (PlutoPrint) rewrote get_pdf again without `cover` (NameError on every PDF) and
+  added a `get_plutoprint_pdf` hook with no `cover` param, which frappe.call silently drops:
+  both engines now wrap the document, and the PlutoPrint hook forwards `cover`.
 - get_print keeps its `# @dokos` print tracking (`_printed` stamped on track_print          -> HERE (TestDokosGetPrintSpecificities)
   doctypes) and passes `cover=dict(front=..., back=...)` to get_pdf. #43337 (commit
   73cdba628f) moved the PDF pipeline inside get_print's try/finally, rewrote the tail

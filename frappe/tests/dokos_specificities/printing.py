@@ -209,6 +209,77 @@ class TestDokosCoverPages(FrappeTestCase):
 		)
 		self.assertEqual([int(page.mediabox.width) for page in writer.pages], [10, 20, 30])
 
+	def test_plutoprint_get_pdf_applies_cover_pages(self):
+		"""#44644 (PlutoPrint) rewrote get_pdf upstream-shaped and dropped `cover` and
+		`CoverPages(cover)`, so every PDF raised NameError. The PlutoPrint branch must put
+		the covers around the document on both return paths, like the Chromium one."""
+		import io
+		from unittest.mock import patch
+
+		from pypdf import PdfReader, PdfWriter
+
+		from frappe.utils import pdf as pdfgen
+
+		def pdf_of(width):
+			buffer = io.BytesIO()
+			writer = PdfWriter()
+			writer.add_blank_page(width=width, height=72)
+			writer.write(buffer)
+			return buffer.getvalue()
+
+		class Transformer:
+			def __init__(self, browser):
+				pass
+
+			def transform_pdf(self, output=None):
+				if not output:
+					return pdf_of(20)
+				output.append_pages_from_reader(PdfReader(io.BytesIO(pdf_of(20))))
+				return output
+
+		covers = {"front": PdfReader(io.BytesIO(pdf_of(10))), "back": PdfReader(io.BytesIO(pdf_of(30)))}
+		cover = dict(front=["front"], back=["back"])
+
+		with (
+			patch("frappe.utils.pdf_generator.pluto.PlutoBrowser"),
+			patch("frappe.utils.pdf_generator.pluto.plutoprint_can_render", return_value=True),
+			patch("frappe.utils.pdf_generator.pdf_merge.PDFTransformer", Transformer),
+			patch.object(pdfgen.CoverPages, "read", side_effect=covers.get),
+		):
+			content = pdfgen.get_pdf("<p>@dokos</p>", pdf_generator="PlutoPrint", cover=cover)
+			writer = pdfgen.get_pdf(
+				"<p>@dokos</p>", output=PdfWriter(), pdf_generator="PlutoPrint", cover=cover
+			)
+
+		self.assertEqual(
+			[int(page.mediabox.width) for page in PdfReader(io.BytesIO(content)).pages], [10, 20, 30]
+		)
+		self.assertEqual([int(page.mediabox.width) for page in writer.pages], [10, 20, 30])
+
+	def test_plutoprint_hook_forwards_cover_pages(self):
+		"""get_print hands `cover` to every `pdf_generator` hook through frappe.call, which
+		drops kwargs the hook does not declare. #44644 added `get_plutoprint_pdf` without
+		`cover`, so PlutoPrint PDFs (the new default) silently lost their cover pages."""
+		from unittest.mock import patch
+
+		cover = dict(front=["front"], back=["back"])
+		with patch("frappe.utils.pdf.get_pdf", return_value=b"%PDF") as get_pdf:
+			frappe.call(
+				"frappe.utils.pdf.get_plutoprint_pdf",
+				print_format=None,
+				html="<p>@dokos</p>",
+				options={},
+				output=None,
+				pdf_generator="PlutoPrint",
+				cover=cover,
+			)
+
+		self.assertEqual(
+			get_pdf.call_args.kwargs.get("cover"),
+			cover,
+			"@dokos: get_plutoprint_pdf must accept and forward `cover` to get_pdf.",
+		)
+
 
 class TestDokosGetPrintSpecificities(FrappeTestCase):
 	"""frappe.utils.print_utils.get_print must keep its two `# @dokos` blocks:

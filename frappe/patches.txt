@@ -357,6 +357,7 @@ frappe.patches.dokos.v5_0.remove_orphan_navigation_records
 frappe.patches.dokos.v5_0.migrate_legacy_email_groups
 execute:frappe.db.set_value("Email Group Member", {"legal_basis_source": "Legacy"}, "legal_basis_source", "Historical", update_modified=False)
 frappe.patches.dokos.v5_0.delete_communication_versions
+frappe.patches.dokos.v5_0.remove_forced_open_event_filter
 # @dokos
 
 [post_fixture_sync]

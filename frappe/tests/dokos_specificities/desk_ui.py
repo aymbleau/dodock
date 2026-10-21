@@ -525,6 +525,35 @@ class TestDokosGetFormLinkEmptyGuard(FrappeTestCase):
 			)
 
 
+class TestDokosLinkClearButtonFocusable(FrappeTestCase):
+	"""@dokos: the Link field clear button stays a focusable ``<button tabIndex='-1'>``.
+
+	The dodock CSS hides the clear button (``pointer-events: none``) unless the input or
+	the button itself has focus. A mouse press on the button blurs the input, so only a
+	focusable button keeps the click (origin 6d478402899). The upstream #40571 port
+	("make icons consistent") put back upstream's ``<a class="btn-clear">``. After that,
+	clicking the x did nothing.
+	"""
+
+	def _source(self, relative_path):
+		return (Path(frappe.get_app_path("frappe")) / relative_path).read_text(encoding="utf-8")
+
+	def test_clear_button_is_a_focusable_button(self):
+		# assertTrue, not assertIn: a failure would otherwise dump the whole file
+		self.assertTrue(
+			'<button type="button" tabIndex=\'-1\' class="btn-clear'
+			in self._source("public/js/frappe/form/controls/link.js"),
+			"@dokos: the Link clear button is no longer a <button tabIndex='-1'>. The click is "
+			"lost on mouse release (the #40571 port reverted it to an <a>).",
+		)
+
+	def test_css_keeps_focused_clear_button_clickable(self):
+		self.assertTrue(
+			".btn-clear:not(:focus)" in self._source("public/scss/dodock/controls.scss"),
+			"@dokos: the dodock CSS that keeps a focused clear button clickable is gone.",
+		)
+
+
 class TestDokosViewSwitcherShortLabels(FrappeTestCase):
 	"""@dokos: the view switcher shows the SHORT view name ("List", not "List View").
 

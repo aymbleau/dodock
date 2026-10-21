@@ -610,3 +610,52 @@ class TestSetStatusOfEvents(UnitTestCase):
 		ev = self._make_event(rrule="FREQ=WEEKLY", repeat_this_event=1, repeat_till="2020-06-01")
 		set_status_of_events()
 		self.assertEqual(frappe.db.get_value("Event", ev.name, "status"), "Closed")
+
+
+class TestRemoveForcedOpenEventFilter(UnitTestCase):
+	"""The list view used to force and save "Status = Open" for every user. @dokos"""
+
+	user = "test1@example.com"
+
+	def _seed(self, settings):
+		frappe.db.delete("__UserSettings", {"user": self.user, "doctype": "Event"})
+		frappe.db.sql(
+			"insert into `__UserSettings` (`user`, `doctype`, `data`) values (%s, %s, %s)",
+			(self.user, "Event", json.dumps(settings)),
+		)
+
+	def _saved(self):
+		data = frappe.db.sql(
+			"select `data` from `__UserSettings` where `user`=%s and `doctype`=%s",
+			(self.user, "Event"),
+		)
+		return json.loads(data[0][0])
+
+	def test_removes_only_the_forced_filter(self):
+		from frappe.patches.dokos.v5_0.remove_forced_open_event_filter import execute
+
+		self._seed(
+			{
+				"last_view": "Calendar",
+				"Calendar": {"filters": [["Event", "status", "=", "Open"]], "last_calendar": "default"},
+				"List": {
+					"filters": [
+						["Event", "status", "=", "Open", False],
+						["Event", "event_type", "=", "Public", False],
+					]
+				},
+			}
+		)
+		execute()
+
+		saved = self._saved()
+		self.assertEqual(saved["Calendar"]["filters"], [])
+		self.assertEqual(saved["Calendar"]["last_calendar"], "default")
+		self.assertEqual(saved["List"]["filters"], [["Event", "event_type", "=", "Public", False]])
+
+	def test_keeps_other_status_filters(self):
+		from frappe.patches.dokos.v5_0.remove_forced_open_event_filter import remove_open_status_filter
+
+		raw = json.dumps({"List": {"filters": [["Event", "status", "=", "Closed"]]}})
+		self.assertIsNone(remove_open_status_filter(raw))
+		self.assertIsNone(remove_open_status_filter("not json"))

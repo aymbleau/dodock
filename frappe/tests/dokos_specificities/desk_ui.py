@@ -2002,7 +2002,7 @@ class TestDokosEmailSidebarMailingList(FrappeTestCase):
 		source = path.read_text(encoding="utf-8")
 		self.assertRegex(
 			source,
-			r'__\(\s*"You can add the Contact linked to \{0\} to a Mailing List",\s*\[\s*frm\.doctype\s*,?\s*\]\s*\)',
+			r'(__\(\s*"You can add the Contact linked to \{0\} to a Mailing List",)(\s*\[)(\s*frm\.doctype\s*,?)(\s*\]\s*\))',
 			"@dokos: the Mailing Lists form-sidebar entry must explain that the linked Contact "
 			"can be added to a mailing list, with the current DocType named in the tooltip.",
 		)

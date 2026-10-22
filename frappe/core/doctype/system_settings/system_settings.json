@@ -882,7 +882,7 @@
    "label": "MCP Settings"
   },
   {
-   "default": "1",
+   "default": "0",
    "fieldname": "enable_mcp",
    "fieldtype": "Check",
    "label": "Enable MCP"

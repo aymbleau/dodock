@@ -336,7 +336,6 @@ frappe.patches.v16_0.set_weasyprint_generator_for_beta_formats
 frappe.patches.v16_0.wrap_string_zones_in_beta_layouts
 frappe.patches.v16_0.set_print_format_for_doctype
 execute:frappe.db.set_single_value("Contact Us Settings", "send_acknowledgement_email", 1)
-execute:frappe.db.set_single_value("System Settings", "enable_mcp", 1)
 
 # @dokos
 frappe.patches.dokos.v5_0.migrate_legacy_email_groups

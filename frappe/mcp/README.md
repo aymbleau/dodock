@@ -1,7 +1,7 @@
 # Built-in MCP server
 
 Frappe exposes 14 tools at `/api/v2/mcp` for agents to inspect schemas, read and change documents, and call existing methods.
-The endpoint is enabled by default and uses the authenticated site user's permissions.
+The endpoint is disabled by default. Once enabled, it uses the authenticated site user's permissions.
 It supports Streamable HTTP with JSON responses and protocol versions `2025-11-25` and `2026-07-28`.
 
 ## Connect to a site
@@ -93,7 +93,7 @@ Whitelisted RPC methods remain responsible for their own permission checks.
 Open **System Settings > AI Agents** as a System Manager to set the server name for this site.
 When it is empty, the name is the site's host name in lowercase, with each run of other characters changed to `_`.
 For example, `erp.example.com` becomes `erp_example_com`.
-**Enable MCP** is checked by default. Uncheck it to disable the endpoint for this site.
+**Enable MCP** is unchecked by default. Check it to enable the endpoint for this site.
 Clients receive instructions during initialization or server discovery.
 They give the site URL, the authenticated user, a note that tool arguments follow REST API v2, and the installed apps.
 Use **Agent Instructions** for site-specific guidance. Frappe appends it to these instructions.
@@ -106,7 +106,7 @@ Restart backend processes after installing Python changes. An asset build is not
 | Response | Check |
 | --- | --- |
 | `405` | Send MCP requests through POST. Opening the URL in a browser sends GET. |
-| `404` | Check the site URL, installed code, and `disable_mcp_server`. |
+| `404` | Check the site URL, installed code, **Enable MCP**, and `disable_mcp_server`. |
 | `401` | Check the credentials and Authorization header. |
 | `403` | Check that the user is a System User, then check permissions and the site's Origin policy. |
 | `406` / `415` | Allow `application/json` in Accept and send `Content-Type: application/json`. |

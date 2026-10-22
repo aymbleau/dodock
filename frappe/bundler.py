@@ -134,16 +134,23 @@ def watch(apps=None):
 	check_node_executable()
 	frappe_app_path = frappe.get_app_source_path("frappe")
 
-	# A second watcher, on its own tooling, beside esbuild rather than inside it.
-	# It lives exactly as long as the esbuild watcher below, which blocks.
-	page_islands = watch_page_islands()
-	studio_editor = watch_studio_editor()
+	# The island watchers, on their own tooling, beside esbuild rather than inside
+	# it. They live exactly as long as the esbuild watcher below, which blocks.
+	# Each would install the toolchain it lacks, so it is installed once, before both.
+	islands = []
+	if frappe.commands.popen(
+		island_build_command("install-toolchain.js"), cwd=frappe_app_path, env=get_node_env()
+	):
+		click.secho("The island toolchain did not install, so islands are not watched.", fg="yellow")
+	else:
+		islands = [watch_islands(script) for script in ("build-framework.js", "build-pages.js")]
+	watchers = [*islands, watch_studio_editor()]
 	try:
 		frappe.commands.popen(command, cwd=frappe_app_path, env=get_node_env())
 	finally:
-		for watcher in (page_islands, studio_editor):
-			if watcher:
-				watcher.terminate()
+		for process in watchers:
+			if process:
+				process.terminate()
 
 
 def island_build_command(script: str, production: bool = False, watch: bool = False) -> str:
@@ -200,7 +207,7 @@ def build_page_islands(built_apps: list[str] | None = None):
 def watch_studio_editor():
 	"""Start the studio editor's vite dev server, or `None` if it cannot start.
 
-	Runs beside the esbuild watcher like the page-island watcher below, but only in
+	Runs beside the esbuild watcher like the island watchers below, but only in
 	developer mode: that is the only mode in which exported apps can be edited and
 	the preview renderer loads from this server. The editor itself is then served by
 	vite on its own port; `/studio` keeps serving the last build.
@@ -226,8 +233,8 @@ def watch_studio_editor():
 		return None
 
 
-def watch_page_islands():
-	"""Start the page-island watcher, or `None` if it cannot start.
+def watch_islands(script: str):
+	"""Start the watcher of an island build, or `None` if it cannot start.
 
 	`frappe.commands.popen` waits, and this one has to run beside the esbuild
 	watcher, so it starts its own process. The environment is merged the same

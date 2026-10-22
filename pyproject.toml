@@ -85,7 +85,7 @@ dependencies = [
     "tzdata~=2026.5",
     "xlrd~=2.0.2",
     "zxcvbn~=4.5.0",
-    "markdownify~=1.2.2",
+    "markdownify~=1.2.3",
     # studio
     "litellm==1.95.1",
     "json_repair~=0.59",

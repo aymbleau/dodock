@@ -66,6 +66,7 @@ website_route_rules = [
 	{"from_route": "/kb/<category>", "to_route": "Help Article"},
 	{"from_route": "/profile", "to_route": "me"},
 	{"from_route": "/desk/<path:app_path>", "to_route": "desk"},
+	{"from_route": "/events", "to_route": "Event"},  # @dokos
 	{"from_route": "/studio/<path:app_path>", "to_route": "studio"},
 ]
 

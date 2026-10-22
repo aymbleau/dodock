@@ -1003,6 +1003,9 @@ Portal (Events portal menu)
   consumes it via frappe.get_hooks. The unified-notification port #39930 removed the whole hook
   block inside an unrelated notification commit (no @dokos marker, added 2020) -> the Events
   portal page disappeared from Portal Settings. Restored + re-tagged with a # @dokos why-comment.
+- hooks.py `website_route_rules` keeps `/events` -> Event (origin 999a54f5166). Event has no      -> HERE (TestDokosEventsPortalMenu)
+  DocType route, so this rule alone serves the page. The Studio merge port #44825 replaced it
+  with its `/studio` rule -> the menu item above linked to a 404. Restored + tagged # @dokos.
 
 Website (knowledge base)
 - help_article.get_sidebar_items() selects the bare `category_name` as the sidebar         -> HERE (TestDokosHelpArticleSidebarTitle)

@@ -456,7 +456,7 @@ Calendar (PlanningView drag-to-reschedule / drag-to-reassign)
   raise FrappeTypeError.
 
 Printing (NF525 fiscal print certification)
-- frappe.utils.print_utils wraps get_print with the @sas certification hook                 -> HERE (TestDokosPrintCertificationHook)
+- frappe.utils.print_utils wraps get_print and attach_print with the @sas hook               -> HERE (TestDokosPrintCertificationHook)
   (sas_hook_get_print, resolved from the optional `certification_caisse` app inside a
   try/except ImportError with a no-op fallback). The Chromium extraction #40089
   (commit b833181456) replaced that try/except wrapper with a comment but left the
@@ -2589,6 +2589,40 @@ class TestDokosPrintCertificationHook(FrappeTestCase):
 			"@sas: the certification hook must be resolved from certification_caisse inside a "
 			"try/except ImportError; #40089 dropped this wrapper and broke module import.",
 		)
+
+	def test_get_print_and_attach_print_are_both_hooked(self):
+		"""Each printing entry point must carry the decorator, not only the module.
+
+		The certification hook treats attach_print on its own: it forces the certified PDF
+		and records one emission per send, even when the e-mail queue rebuilds the
+		attachment for every recipient. The print format builder backport (2a2f5b5e75a)
+		dropped the decorator from attach_print while get_print kept it, so the source
+		check above still passed. Builder and weasyprint attachments then skipped the
+		hook, and a mail to three recipients recorded one original and two duplicatas.
+		"""
+		import ast
+		import inspect
+
+		from frappe.utils import print_utils
+
+		tree = ast.parse(inspect.getsource(print_utils))
+		hooked = {
+			node.name
+			for node in tree.body
+			if isinstance(node, ast.FunctionDef)
+			and any(
+				isinstance(decorator, ast.Name) and decorator.id == "sas_hook_get_print"
+				for decorator in node.decorator_list
+			)
+		}
+		for function_name in ("get_print", "attach_print"):
+			self.assertIn(
+				function_name,
+				hooked,
+				f"@sas: {function_name} must be decorated with @sas_hook_get_print. "
+				"certification_caisse hooks both functions, and attach_print is how a "
+				"document is sent by e-mail.",
+			)
 
 
 class TestDokosDeskTheme(FrappeTestCase):

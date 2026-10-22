@@ -247,6 +247,7 @@ def _render_builder_pdf(
 	return generator.render_pdf(password=password)
 
 
+@sas_hook_get_print  # @sas
 def attach_print(
 	doctype,
 	name,

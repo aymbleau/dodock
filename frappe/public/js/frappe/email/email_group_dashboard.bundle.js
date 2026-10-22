@@ -28,6 +28,7 @@ frappe.email_group_dashboard.mountSync = (container, actions) => {
 		onRun: actions.run,
 		onViewLog: actions.viewLog,
 		onRetryLog: actions.retryLog,
+		onCancelLog: actions.cancelLog,
 	});
 	app.config.globalProperties.__ = window.__;
 	app.config.globalProperties.frappe = window.frappe;

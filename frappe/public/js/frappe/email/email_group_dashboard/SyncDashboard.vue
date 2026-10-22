@@ -79,16 +79,28 @@
 							<td>{{ run.exclusions || 0 }}</td>
 							<td>{{ run.errors || 0 }}</td>
 							<td>
-								<button type="button" class="btn btn-link btn-xs" @click="emit('view-log', run.name)">
+								<button type="button" class="es-button" data-variant="ghost" data-size="sm" @click="emit('view-log', run.name)">
 									{{ __("View Log") }}
 								</button>
 								<button
-									v-if="['Failed', 'Interrupted'].includes(run.status)"
+									v-if="['Failed', 'Interrupted', 'Cancelled'].includes(run.status)" 
 									type="button"
-									class="btn btn-link btn-xs"
+									class="es-button"
+									data-variant="ghost"
+									data-size="sm"
 									@click="emit('retry-log', run.name)"
 								>
 									{{ __("Retry") }}
+								</button>
+								<button
+									v-if="run.can_cancel"
+									type="button"
+									class="es-button"
+									data-variant="ghost"
+									data-size="sm"
+									@click="emit('cancel-log', run.name)"
+								>
+									{{ __("Cancel") }}
 								</button>
 							</td>
 						</tr>
@@ -101,8 +113,8 @@
 
 <script setup>
 defineProps({ state: { type: Object, required: true } });
-const emit = defineEmits(["refresh", "run", "view-log", "retry-log"]);
-const formatDateTime = (value) => (value ? window.frappe.datetime.str_to_user(value) : window.__("—"));
+const emit = defineEmits(["refresh", "run", "view-log", "retry-log", "cancel-log"]);
+const formatDateTime = (value) => value ? window.frappe.datetime.str_to_user(value) : window.__("—");
 const runIcon = window.frappe.utils.icon("refresh-cw");
 const refreshIcon = window.frappe.utils.icon("rotate-cw");
 </script>

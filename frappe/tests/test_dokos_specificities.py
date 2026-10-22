@@ -717,6 +717,10 @@ Link helpers (utils.js — get_form_link)
   itself: upstream's `+6/-0` test hunk landed as `+3/-8`, replacing the dokos `it(...)`       (TestDokosGetFormLinkEmptyGuard)
   with the new shorten_number one. Restored; the Python guard now pins both the guard
   clause and the presence of its UI test case, from outside the upstream spec file.
+- The Link field clear button stays a focusable <button tabIndex='-1'> (6d478402899).     -> dokos_specificities/desk_ui.py
+  The dodock CSS hides it unless the input or the button has focus, so a mouse press      (TestDokosLinkClear-
+  on a plain <a> blurs the input and the click is lost. The #40571 port ("make icons        ButtonFocusable)
+  consistent") put back upstream's <a class="btn-clear">. After that, the x did nothing.
 
 Web Forms (request-key / one-time-link port #39194)
 - accept() calls web_form.webform_validate_doc(doc=doc) (# @dokos) — the fork's           -> HERE (TestDokosWebFormRequestKeyPort)
@@ -1020,6 +1024,7 @@ from frappe.email.doctype.email_group.test_utils import make_email_group
 from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosDocumentationLinksPointAtDokos,
 	TestDokosEmailSidebarMailingList,
+	TestDokosLinkClearButtonFocusable,
 )
 from frappe.tests.utils import FrappeTestCase
 from frappe.translate import print_language

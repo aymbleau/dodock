@@ -1031,6 +1031,12 @@ Lazy imports (perf port #41843 / #44696, dokos/dodock!11984)
   reconcile_deleted_events). The same port spliced upstream's event hooks into
   classify_gcal_error and left the module a SyntaxError; only the imports may move.
 - cloud_settings.py was re-added again by the same port (see the Desk boot entry).        -> HERE (TestDokosCloudSettingsNotShipped)
+Query builder (frappe/database/query.py)
+- Engine.get_query() initialises is_aggregate_query / _grouped_queries before build:       -> HERE (TestDokosQueryEngineAggregateState)
+  the Postgres order-by normalisation (backport !9146) reads both, also when the query
+  has no GROUP BY. Origin: the link-alias port (PR #44918, dokos/dodock!12109) resolved
+  its -Xtheirs conflict by swapping both lines for upstream's link_table_* init:
+  every Postgres query with an ORDER BY then raised AttributeError.
 """
 
 import inspect
@@ -6255,3 +6261,32 @@ class TestDokosContactPermissions(FrappeTestCase):
 			"@dokos: Contact must not list the ERPNext roles. Dodock does not ship them; "
 			"a re-import of upstream's contact.json pasted them back.",
 		)
+
+
+class TestDokosQueryEngineAggregateState(FrappeTestCase):
+	"""@dokos: Engine keeps the Postgres order-by state that backport !9146 added."""
+
+	def test_plain_query_initialises_aggregate_state(self):
+		from frappe.database.query import Engine
+
+		engine = Engine()
+		engine.get_query("ToDo", fields=["name"], order_by="modified desc")
+		self.assertIs(
+			getattr(engine, "is_aggregate_query", None),
+			False,
+			"@dokos: get_query() must set is_aggregate_query, the Postgres order-by path reads it.",
+		)
+		self.assertEqual(
+			getattr(engine, "_grouped_queries", None),
+			set(),
+			"@dokos: get_query() must set _grouped_queries, the Postgres order-by path reads it.",
+		)
+
+	def test_order_field_normalisation_works_without_group_by(self):
+		from frappe.database.query import Engine
+		from frappe.query_builder import functions
+
+		engine = Engine()
+		engine.get_query("ToDo", fields=["name"])
+		field = frappe.qb.DocType("ToDo").modified
+		self.assertIsInstance(engine._normalize_postgres_order_field(field), functions.Max)

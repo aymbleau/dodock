@@ -292,7 +292,7 @@ class TestNotificationWebhookURL(IntegrationTestCase):
 			self._make_webhook("Discord").send("Test", "User", REFERENCE_NAME)
 			self.assertEqual(
 				post.call_args.kwargs["json"]["avatar_url"],
-				f"{TEST_SITE}/assets/frappe/images/frappe-logo.png",
+				f"{TEST_SITE}/assets/frappe/images/dokos-logo-round.png",  # @dokos
 			)
 
 	def test_invalid_url(self):

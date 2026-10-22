@@ -127,7 +127,8 @@ class TeamsParameters(NotificationWebhookParametersBase):
 
 class DiscordParameters(NotificationWebhookParametersBase):
 	def build_data(self) -> dict:
-		app_logo = frappe.get_website_settings("app_logo") or "/assets/frappe/images/frappe-logo.png"
+		# @dokos: the fork ships dokos-logo-round.png, not frappe-logo.png (origin 1e2d95f0912).
+		app_logo = frappe.get_website_settings("app_logo") or "/assets/frappe/images/dokos-logo-round.png"
 		content = self.message
 		if len(content) > 2000:
 			frappe.log_error(

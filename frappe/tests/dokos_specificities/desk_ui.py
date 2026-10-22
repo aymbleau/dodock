@@ -2315,7 +2315,7 @@ class TestDokosLinkTargetDocTypeIcons(FrappeTestCase):
 		"Google Calendar": "calendar",
 		"Google Contacts": "contact",
 		"Help Category": "list",
-		"Incoming Webhook URL": "webhook",
+		"Notification Webhook URL": "webhook",
 		"Kanban Board": "square-kanban",
 		"Language": "languages",
 		"Letter Head": "type",

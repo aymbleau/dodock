@@ -223,6 +223,7 @@ frappe.patches.dokos.v2_0.add_submitted_field
 frappe.patches.dokos.v2_0.correct_desk_shortcuts_color
 frappe.patches.dokos.v2_0.add_masters_to_custom_workspaces
 frappe.patches.dokos.v2_2.slack_webhook_to_incoming_webhook
+frappe.patches.dokos.v5_0.rename_incoming_webhook_url
 frappe.patches.dokos.v2_3.remove_standard_event_webform
 frappe.patches.dokos.v2_4.remove_seen_internally_field
 execute:frappe.db.sql("""update `tabComment` set `seen`=1""")
@@ -240,6 +241,7 @@ frappe.patches.dokos.v4_0.migrate_from_message_editor_type_to_message_type
 
 [post_model_sync]
 frappe.patches.v16_0.migrate_slack_notifications
+frappe.patches.dokos.v5_0.migrate_external_collaboration_notifications
 execute:frappe.get_doc('Role', 'Guest').save() # remove desk access
 frappe.core.doctype.role.patches.v13_set_default_desk_properties
 frappe.patches.v14_0.update_workspace2 #2023-06-06

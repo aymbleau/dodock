@@ -10,7 +10,7 @@
   "webhook_name",
   "service",
   "webhook_url",
-  "add_document_link"
+  "show_document_link"
  ],
  "fields": [
   {
@@ -40,14 +40,14 @@
   {
    "allow_in_quick_entry": 1,
    "default": "1",
-   "fieldname": "add_document_link",
+   "fieldname": "show_document_link",
    "fieldtype": "Check",
-   "label": "Add link to document"
+   "label": "Show link to document"
   }
  ],
  "icon": "webhook",
  "links": [],
- "modified": "2026-10-08 19:09:53.821645",
+ "modified": "2026-10-22 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Integrations",
  "name": "Notification Webhook URL",

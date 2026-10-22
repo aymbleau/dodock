@@ -73,7 +73,6 @@ class Notification(Document):
 			"Value Change",
 			"Method",
 		]
-		incoming_webhook_url: DF.Link | None
 		filters: DF.Code | None
 		from_attach_field: DF.Literal[None]
 		is_standard: DF.Check
@@ -99,12 +98,15 @@ class Notification(Document):
 	@classmethod
 	def prepare_for_import(cls, docdict: dict) -> None:
 		"""Normalize Slack notifications shipped by older app fixtures and JSON exports."""
-		if docdict.get("channel") != "Slack":
+		# @dokos: dokos exports use the channel "External Collaboration Tool" and the
+		# field incoming_webhook_url (see patches/dokos/v5_0/migrate_external_collaboration_notifications).
+		if docdict.get("channel") not in ("Slack", "External Collaboration Tool"):
 			return
 		docdict["channel"] = "Webhook"
-		if not docdict.get("notification_webhook_url") and docdict.get("slack_webhook_url"):
-			docdict["notification_webhook_url"] = docdict["slack_webhook_url"]
-		docdict.pop("slack_webhook_url", None)
+		for legacy_field in ("slack_webhook_url", "incoming_webhook_url"):
+			if not docdict.get("notification_webhook_url") and docdict.get(legacy_field):
+				docdict["notification_webhook_url"] = docdict[legacy_field]
+			docdict.pop(legacy_field, None)
 
 	def onload(self):
 		"""load message"""
@@ -177,10 +179,9 @@ class Notification(Document):
 		self.remove_invalid_condition()
 
 	def validate(self):
-		if self.channel in ("Email", "Webhook", "System Notification"):
-			validate_template(self.subject)
-
-		validate_template(self.message)
+		# @dokos: keep validate_message_content() — it defaults message_type and skips
+		# Jinja validation of Block Editor messages (upstream inlines a plain check).
+		self.validate_message_content()
 		if self.channel == "Webhook" and not self.notification_webhook_url:
 			frappe.throw(
 				_("Notification Webhook URL is required for the Webhook channel"),
@@ -226,7 +227,7 @@ class Notification(Document):
 		clear_notification_cache()
 
 	def validate_message_content(self):
-		if self.channel in ("Email", "External Collaboration Tool", "System Notification"):
+		if self.channel in ("Email", "Webhook", "System Notification"):
 			validate_template(self.subject)
 
 		if not self.message_type:
@@ -642,9 +643,10 @@ def get_context(context):
 			"Notification Webhook URL",
 			self.notification_webhook_url,
 		)
-		message: str = frappe.render_template(self.message, context, restrict_globals=True)  # type: ignore[assignment]
 		webhook.send(
-			message=message,
+			# @dokos: render() handles Block Editor messages and keeps restrict_globals.
+			# A direct render_template(self.message, ...) posts raw Block Editor JSON.
+			message=self.render(context),
 			reference_doctype=get_reference_doctype(doc),
 			reference_name=get_reference_name(doc),
 		)
@@ -827,7 +829,7 @@ def get_context(context):
 			return block_editor_json_to_html(self.message_block_editor, context=context, wrap=True)
 
 		# @dokos: force restrict_globals here (upstream PR #39999 intent) so the
-		# render() path used by Email and External Collaboration Tool stays sandboxed.
+		# render() path used by Email and Webhook stays sandboxed.
 		return frappe.render_template(self.message, context, restrict_globals=True)
 
 	def get_template(self, md_as_html=False):

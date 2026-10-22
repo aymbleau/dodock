@@ -696,13 +696,12 @@ DocType fixtures rewritten wholesale by the icon / documentation-link port (#430
 - Address keeps `title_field: address_title` (fork commit 2434bfbffc "fix: Address       -> contacts.py
   title"; Address.autoname builds the name from it). Upstream sets no title_field, and   (TestDokosAddressTitleField)
   the same shape had already cost Domain its title_field one port earlier.
-- The webhook DocType fixture stays named "Incoming Webhook URL" with the                -> notifications.py
-  provider-agnostic "webhook" icon. #43092 reverted the name to "Slack Webhook URL"      (TestDokosIncomingWebhook-
-  inside the incoming_webhook_url/ folder. This is not self-healing: the rename patch     UrlDoctypeIdentity)
-  (patches/dokos/v2_2/slack_webhook_to_incoming_webhook.py) returns early when
-  "Incoming Webhook URL" exists, so the reverted name is re-imported as a second
-  DocType on the next bench migrate. The existing external-collaboration guard covers
-  the calling code, not the fixture.
+- One webhook DocType, "Notification Webhook URL" (upstream #44113 name; the fork's        -> notifications.py
+  "Incoming Webhook URL" converged on it). The #44113 port left the old                    (TestDokosNotification-
+  incoming_webhook_url/ folder with a second "Notification Webhook URL" fixture, kept the   WebhookUrlDoctypeIdentity)
+  fork's add_document_link fieldname (controller reads show_document_link), dropped the
+  fork's title_field "service", and set the Discord avatar fallback to frappe-logo.png,
+  which the fork does not ship (dokos-logo-round.png restored).
 - Every DocType icon resolves in public/icons/lucide/icons.svg (or via aliases.json /    -> desk_ui.py
   extra/). #43092 regenerated the sprite from lucide 1.47, which renamed history ->       (TestDokosDocTypeIcons-
   rotate-ccw-clock and trash-2 -> trash and retired ~30 glyphs. An unresolved icon         Resolve)
@@ -896,24 +895,23 @@ Query builder (postgres support)
   MariaDB too.
 
 Notifications (generalized external collaboration webhook + Block Editor)
-- Notification dispatches channel "External Collaboration Tool" to                          -> HERE (TestDokosNotificationExternalCollaboration)
-  send_an_external_collaboration_tool_msg(), which posts through the generalized
-  "Incoming Webhook URL" doctype (Slack / Teams / Discord, field incoming_webhook_url).
-  send_an_email() and the webhook method both go through render() so Block Editor
-  messages render to HTML; render() forces restrict_globals (PR #39999 intent). The
-  restrict_globals port #39999 rewrote this into upstream's Slack-only send_a_slack_msg()
-  referencing send_slack_message()/self.slack_webhook_url (neither exists in the fork)
-  while the dispatch still called send_an_external_collaboration_tool_msg by name
-  -> AttributeError on every "External Collaboration Tool" notification; it also
-  replaced send_an_email's self.render(context) with a direct render_template of
-  self.message, dropping Block Editor handling.
+- Notification channel "Webhook" (was the fork's "External Collaboration Tool"; converged   -> HERE (TestDokosNotificationExternalCollaboration)
+  on upstream #44113 with patches/dokos/v5_0/rename_incoming_webhook_url +
+  migrate_external_collaboration_notifications, and prepare_for_import for old exports)
+  dispatches to send_webhook_message(). send_an_email() and send_webhook_message() both
+  go through render() so Block Editor messages render to HTML; render() forces
+  restrict_globals (PR #39999 intent); validate() keeps validate_message_content() (Block
+  Editor messages skip Jinja validation). The #44113 port rendered the webhook message
+  with a direct render_template(self.message) and inlined upstream's validation instead.
+  Earlier, #39999 had rewritten the method into a Slack-only send_a_slack_msg().
 - create_system_notification() renders the System Notification subject/title/description    -> HERE (TestDokosNotificationExternalCollaboration)
   templates with restrict_globals=True, like every other render_template in the controller
   (PR #39999 intent). The unified-notification port #39930 added an inner _render() helper
   that called render_template WITHOUT restrict_globals, re-opening the SSTI surface the fork
   closes; restored + re-tagged with a # @dokos why-comment.
-- Notification.subject's depends_on / mandatory_depends_on list the fork's channel           -> HERE (TestDokosNotificationExternalCollaboration)
-  "External Collaboration Tool", not upstream's non-existent "Slack". validate_message_content()
+- Notification.subject's depends_on / mandatory_depends_on list the webhook channel           -> HERE (TestDokosNotificationExternalCollaboration)
+  ("Webhook", formerly "External Collaboration Tool"), and subject is defined once (#44113
+  added a duplicate). Formerly upstream used the non-existent "Slack". validate_message_content()
   validates subject for that channel and autoname() names the rule after it, so the field must
   stay visible AND required. The unified-notification form-layout commit rewrote both evals to
   in_list(['Email', 'Slack'], doc.channel) -> Subject silently disappears from every External
@@ -925,6 +923,8 @@ Notifications (generalized external collaboration webhook + Block Editor)
   already listed sender/sender_email/send_system_notification in its own "Sending channel"
   section -> 3 duplicate entries + an orphan section_break_9 + a lost column break.
   Meta.sort_fields() emits one DocField per entry, so each duplicate rendered the field twice.
+  The #44113 port again replaced the fork's sender/sender_email/send_system_notification/
+  notification_type/trigger_section block with upstream's and duplicated `event`.
 - frappe.patches.v16_0.backfill_system_notification_rule_fields (PR #42472, which drops         -> HERE (TestDokosSystemNotificationRuleBackfill)
   notification_title/notification_message) also backfills notification_title -> subject for
   rules that merely tick send_system_notification, not just channel == "System Notification"
@@ -2246,12 +2246,12 @@ from frappe.tests.dokos_specificities.notifications import (
 	TestDokosExternalLinkDuplicateChildTablePath,
 	TestDokosExternalLinkMissingFieldnameGuard,
 	TestDokosExternalLinkSummaryFields,
-	TestDokosIncomingWebhookUrlDoctypeIdentity,
 	TestDokosNotificationDefaultCalendar,
 	TestDokosNotificationExternalCollaboration,
 	TestDokosNotificationFormEditorSelect,
 	TestDokosNotificationPreviewUsesEmailTemplate,
 	TestDokosNotificationSkipsNoreplyRecipients,
+	TestDokosNotificationWebhookUrlDoctypeIdentity,
 	TestDokosOpenCountTimeoutContract,
 	TestDokosSystemNotificationRuleBackfill,
 )
@@ -2398,7 +2398,6 @@ __all__ = [
 	"TestDokosImapCursorMigration",
 	"TestDokosInboundMailCrossFolderRelink",
 	"TestDokosInboundMailReloadsAfterAttachments",
-	"TestDokosIncomingWebhookUrlDoctypeIdentity",
 	"TestDokosJsExtendTranslations",
 	"TestDokosKanbanIndicatorDefault",
 	"TestDokosKanbanWatcherTeardown",
@@ -2418,6 +2417,7 @@ __all__ = [
 	"TestDokosNotificationFormEditorSelect",
 	"TestDokosNotificationPreviewUsesEmailTemplate",
 	"TestDokosNotificationSkipsNoreplyRecipients",
+	"TestDokosNotificationWebhookUrlDoctypeIdentity",
 	"TestDokosOAuthConsentTranslation",
 	"TestDokosOnboardingEmitsNoTelemetry",
 	"TestDokosOnboardingStepLanguage",

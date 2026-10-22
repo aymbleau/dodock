@@ -24,9 +24,7 @@ from frappe.desk.utils import is_item_allowed
 from frappe.email.inbox import get_email_accounts
 
 # from frappe.integrations.frappe_providers.frappecloud_billing import current_site_info, is_fc_site @dokos
-from frappe.model.base_document import get_controller
-from frappe.query_builder import DocType
-from frappe.query_builder.terms import ParameterizedValueWrapper
+from frappe.model.document import get_controller
 from frappe.utils import add_user_info, get_system_timezone
 from frappe.utils.caching import redis_cache
 from frappe.utils.change_log import get_versions

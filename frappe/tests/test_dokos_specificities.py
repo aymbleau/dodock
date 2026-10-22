@@ -186,6 +186,16 @@ Document lifecycle (data integrity / NF203 sealing)
   (origin a6fe991ba7); Document.register_seal() archives sealed submittables
   (origin 03200521f9). Both are called in _save() on submit; #39891 deleted the
   method bodies while leaving the call sites -> AttributeError on every submit.
+- frappe/model/document.py holds BaseDocument's code since upstream #44765 merged it     -> HERE (TestDokosDocumentModelMerge,
+  into Document (base_document.py is a re-export shim). The port (dokos/dodock!12093)       dokos_specificities/document_model.py)
+  resolved every conflict to upstream: it dropped all fork changes of both files and
+  pasted the controller helpers twice (the upstream copy winning). Guarded: no duplicated
+  top-level def, the shim, name_after_submit (_draft_name, set_new_name(draft_name),
+  rename on submit), submitted record/seal calls, bulk link prefetch (link_value_cache),
+  get_virtual_field_value (desk/search.py), notify_update(all_users) (communication.py),
+  get_docs, PythonBlock code validation, the translatable "modified after you opened it"
+  message, extended-instance unpickling with the doctype, and the Python 3.14
+  FORWARDREF signature inspection of doc event handlers.
 
 Desk boot (Frappe Cloud / marketplace features disabled)
 - get_bootinfo() keeps the subscription_conf / marketplace_apps / is_fc_site lines        -> HERE (TestDokosBootFCFeaturesDisabled)
@@ -382,6 +392,8 @@ Query report view (Tabulator grid + CSV prepared reports) — JS, no runtime tes
   dropped all three: `TabulatorDataTable` / `label` / `format` were undefined (eslint
   no-undef, runtime ReferenceError on every report render). Restored next to upstream's
   ONE_MINUTE constant, prepared_report_error and the "no download on Error" check.
+  The #44765 port (dokos/dodock!12093) dropped them again through its merge of upstream    -> HERE (TestDokosQueryReportTabulatorAndCsv,
+  version-16-hotfix, so the definitions now have a source-level guard.                         dokos_specificities/desk_ui.py)
 
 Query builder (postgres support)
 - The date-part query functions Month/Quarter/Year (frappe/query_builder/custom.py)        -> HERE (TestDokosPostgresDatePartFunctions)
@@ -1037,7 +1049,9 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosDocumentationLinksPointAtDokos,
 	TestDokosEmailSidebarMailingList,
 	TestDokosLinkClearButtonFocusable,
+	TestDokosQueryReportTabulatorAndCsv,
 )
+from frappe.tests.dokos_specificities.document_model import TestDokosDocumentModelMerge
 from frappe.tests.utils import FrappeTestCase
 from frappe.translate import print_language
 from frappe.utils.formatters import format_value

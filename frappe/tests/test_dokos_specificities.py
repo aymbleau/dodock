@@ -642,6 +642,12 @@ Translation extraction (gettext extractors)
   Origin: the line-number port (PR #44609, dokos/dodock!11916) dropped the actions
   helper and left the default-value yield as a 2-tuple, which crashed the unpacking
   for every DocType with a translatable default.
+- NOT a specificity (do not restore): gettext/translate.py csv_to_po() carried a `# @dokos:    (superseded, guarded by
+  Improved CSV migration` block writing a fresh `catalog2` of CSV rows only.                   gettext/test_translate.py
+  It cloned POT entries, so any CSV string already in the POT lost its translation.            test_migrate_csv_to_po*)
+  Upstream #44726/#44729 fix the same migration properly: load the existing PO, merge the
+  POT, fill empty strings from the CSV, write that catalog. The -Xtheirs port left the
+  `catalog2` line behind and wrote the empty catalog; it was removed.
 
 Translations in background jobs
 - A deliberate language override owns frappe.local.lang for as long as it is in force:      -> HERE (TestDokosJobLanguageResolution)

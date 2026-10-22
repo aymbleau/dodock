@@ -766,6 +766,26 @@ class TestDokosEventsPortalMenu(FrappeTestCase):
 			"without it the dokos Events portal page disappears from Portal Settings.",
 		)
 
+	def test_events_route_resolves_to_the_event_list(self):
+		"""The menu item points at ``/events``; only the ``website_route_rules`` hook serves it.
+
+		``Event`` has a web view but no DocType route, so nothing else maps ``/events`` to the
+		Event list (origin 999a54f5166, "New list view for event portal"). The Studio merge port
+		(#44825) replaced that rule with its own ``/studio`` one, which left the menu item
+		pointing at a 404.
+		"""
+		from frappe.utils import set_request
+		from frappe.website.path_resolver import resolve_from_map
+
+		frappe.cache.delete_value("website_route_rules")
+		set_request(method="GET", path="/events")
+		self.assertEqual(
+			resolve_from_map("events"),
+			"Event",
+			"@dokos: '/events' no longer resolves to the Event list — restore the "
+			'{"from_route": "/events", "to_route": "Event"} entry in hooks.py website_route_rules.',
+		)
+
 
 class TestDokosNotificationFormEditorSelect(FrappeTestCase):
 	"""@dokos: the Notification form keeps its Editor selector and its Expedition section.

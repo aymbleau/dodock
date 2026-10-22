@@ -7,7 +7,6 @@ from flow.permissions import FLOW_USER_ROLE
 from flow.tools.builtins import sync_builtin_tools
 
 import frappe
-from flow import triggers
 from frappe.tests import IntegrationTestCase
 
 

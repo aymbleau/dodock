@@ -212,12 +212,6 @@ const resultView = computed(() =>
 		: null
 );
 
-const resultView = computed(() =>
-	meta.value.resultComponent && props.step.result && !failed.value && !decision.value
-		? meta.value.resultComponent
-		: null
-);
-
 const diffLines = computed(() =>
 	typeof details.value.diff === "string" && details.value.diff
 		? details.value.diff.split("\n")

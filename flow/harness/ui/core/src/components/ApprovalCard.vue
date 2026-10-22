@@ -83,8 +83,6 @@ import { computed, inject, nextTick, ref } from "vue";
 
 import { layout } from "../layout.js";
 
-import { layout } from "../layout.js";
-
 // One gated call, answered here. The composer shows the batch one call at a time,
 // and the call's place in it tells the user how many questions follow.
 const props = defineProps({
@@ -98,14 +96,6 @@ const flow = inject("flow");
 
 const asking = ref(false);
 const askText = ref("");
-
-// On a phone the card comes up under a finger that was going somewhere else, or takes the
-// place of the call just answered: a tap in its first moment answers nothing.
-const shownAt = Date.now();
-function answer(text) {
-	if (layout.phone && Date.now() - shownAt < 400) return;
-	flow.answerApproval(props.call.id, text);
-}
 
 // On a phone the card comes up under a finger that was going somewhere else, or takes the
 // place of the call just answered: a tap in its first moment answers nothing.
@@ -177,15 +167,6 @@ function sendAsk() {
 function cancelAsk() {
 	asking.value = false;
 	askText.value = "";
-}
-
-// an IME's Enter and Escape pick or drop a candidate (Safari marks its closing key by keyCode 229)
-function onAskKey(e) {
-	if (e.isComposing || e.keyCode === 229) return;
-	if (e.key === "Escape") return cancelAsk();
-	if (e.key !== "Enter" || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
-	e.preventDefault();
-	sendAsk();
 }
 
 // an IME's Enter and Escape pick or drop a candidate (Safari marks its closing key by keyCode 229)

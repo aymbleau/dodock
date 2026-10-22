@@ -319,9 +319,6 @@ const customModelIds = ref("");
 // a saved custom row opens the same form prefilled and saves in place
 const editingCustom = computed(() => !!selected.value?.custom);
 
-// a saved custom row opens the same form prefilled and saves in place
-const editingCustom = computed(() => !!selected.value?.custom);
-
 // ids may be newline- or comma-separated; the server dedupes and re-validates
 const customModels = computed(() =>
 	customModelIds.value

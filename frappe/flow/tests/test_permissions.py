@@ -8,6 +8,10 @@ from flow.patches.grant_flow_role import FLOW_USER_ROLE_PROFILE
 from flow.patches.grant_flow_role import execute as grant_flow_role
 from flow.permissions import FLOW_USER_ROLE, ensure_flow_role
 
+import frappe
+from flow import api
+from frappe.tests import IntegrationTestCase
+
 ROLE_DOCTYPES = ("Flow Agent", "Flow Model", "Flow Session", "Flow Run", "Flow Skill")
 
 

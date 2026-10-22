@@ -47,9 +47,6 @@ from frappe.utils.safe_exec import (
 if TYPE_CHECKING:
 	from flow.lib.tool import ToolContext
 
-if TYPE_CHECKING:
-	from flow.lib.tool import ToolContext
-
 
 def safe_exec(
 	script: str,

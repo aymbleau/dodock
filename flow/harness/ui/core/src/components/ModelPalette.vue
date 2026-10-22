@@ -78,43 +78,6 @@
 			>
 				<span class="min-w-0 truncate">Use "{{ custom }}"</span>
 			</button>
-		</div>
-
-		<div class="flow-palette-list min-h-0 flex-1 overflow-y-auto p-1">
-			<template v-for="(group, i) in groups" :key="group.provider">
-				<!-- a heading takes a row's height; the first sits in the list's top padding -->
-				<div
-					class="flex h-8 items-center px-[11px] text-2xs font-medium text-ink-gray-5"
-					:class="i ? 'mt-2' : '-mt-1'"
-				>
-					{{ group.provider }}
-				</div>
-				<button
-					v-for="m in group.models"
-					:key="m.name"
-					data-palette-item
-					:aria-current="m.name === currentModel ? 'true' : undefined"
-					class="flow-palette-row"
-					:title="m.name"
-					@click="choose(m.name)"
-				>
-					<span class="min-w-0 truncate">{{ m.title }}</span>
-					<FeatherIcon
-						v-if="m.name === currentModel"
-						name="check"
-						class="ml-auto h-4 w-4 flex-none"
-					/>
-				</button>
-			</template>
-			<!-- a typed provider/model not in the list is usable as-is: discovery is a suggestion, not a gate -->
-			<button
-				v-if="custom"
-				data-palette-item
-				class="flow-palette-row"
-				@click="choose(custom)"
-			>
-				<span class="min-w-0 truncate">Use "{{ custom }}"</span>
-			</button>
 			<LoadingState
 				v-if="!groups.length && !custom && flow.state.modelsLoading"
 				class="justify-center px-3 py-8 text-xs text-ink-gray-5"

@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import click
+from flow.daemon import lifecycle
 
 import frappe
 from frappe.tests import UnitTestCase

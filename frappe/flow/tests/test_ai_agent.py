@@ -10,6 +10,10 @@ from flow.lib.agent import sync_agents, sync_tools
 from flow.tests.test_fake_daemon import FakeDaemon
 from flow.tools.builtins import read_records, sync_builtin_tools
 
+import frappe
+from flow import Agent, ToolContext, tool
+from frappe.tests import IntegrationTestCase
+
 MODEL = "Code Agent Model"
 
 

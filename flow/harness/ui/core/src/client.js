@@ -76,12 +76,6 @@ export class DaemonClient {
 	previewSkills(config = {}) {
 		return this.request("POST", "/skills", { body: config });
 	}
-	skills(sid) {
-		return this.request("GET", `/sessions/${enc(sid)}/skills`);
-	}
-	previewSkills(config = {}) {
-		return this.request("POST", "/skills", { body: config });
-	}
 	// built-in and extension tools a session may enable under the daemon's policy
 	tools() {
 		return this.request("GET", "/tools");
@@ -92,60 +86,6 @@ export class DaemonClient {
 	}
 	updateSettings(settings) {
 		return this.request("PATCH", "/settings", { body: { settings } });
-	}
-	// skill files under the global root and, with a cwd, the project's
-	skillFiles(cwd = null) {
-		return this.request("GET", "/skills", { params: cwd ? { cwd } : {} });
-	}
-	readSkill(path, cwd = null) {
-		return this.request("GET", "/skills/file", { params: cwd ? { path, cwd } : { path } });
-	}
-	writeSkill(path, content, cwd = null) {
-		return this.request("PUT", "/skills/file", { body: { path, content, cwd } });
-	}
-	deleteSkill(path, cwd = null) {
-		return this.request("DELETE", "/skills/file", { params: cwd ? { path, cwd } : { path } });
-	}
-	// built-in and extension tools a session may enable under the daemon's policy
-	tools() {
-		return this.request("GET", "/tools");
-	}
-	// skill files under the global root and, with a cwd, the project's
-	skillFiles(cwd = null) {
-		return this.request("GET", "/skills", { params: cwd ? { cwd } : {} });
-	}
-	readSkill(path, cwd = null) {
-		return this.request("GET", "/skills/file", { params: cwd ? { path, cwd } : { path } });
-	}
-	writeSkill(path, content, cwd = null) {
-		return this.request("PUT", "/skills/file", { body: { path, content, cwd } });
-	}
-	deleteSkill(path, cwd = null) {
-		return this.request("DELETE", "/skills/file", { params: cwd ? { path, cwd } : { path } });
-	}
-	// built-in and extension tools a session may enable under the daemon's policy
-	tools() {
-		return this.request("GET", "/tools");
-	}
-	// the web UI's settings, kept by the daemon; a save merges the keys it sends
-	settings() {
-		return this.request("GET", "/settings");
-	}
-	updateSettings(settings) {
-		return this.request("PATCH", "/settings", { body: { settings } });
-	}
-	// the sidebar's workspaces, kept by the daemon: named folders it groups chats under
-	workspaces() {
-		return this.request("GET", "/workspaces");
-	}
-	addWorkspace(path) {
-		return this.request("POST", "/workspaces", { body: { path } });
-	}
-	renameWorkspace(path, name) {
-		return this.request("PATCH", "/workspaces", { body: { path, name } });
-	}
-	removeWorkspace(path) {
-		return this.request("DELETE", "/workspaces", { params: { path } });
 	}
 	// the sidebar's workspaces, kept by the daemon: named folders it groups chats under
 	workspaces() {
@@ -191,16 +131,10 @@ export class DaemonClient {
 	writeFsFile(cwd, path, content) {
 		return this.request("PUT", "/fs/file", { body: { cwd, path, content } });
 	}
-	writeFsFile(cwd, path, content) {
-		return this.request("PUT", "/fs/file", { body: { cwd, path, content } });
-	}
 	// the repository's uncommitted files, and one file's HEAD + working-tree
 	// content for the diff viewer — cwd-keyed like the other explorer calls
 	gitChanges(cwd) {
 		return this.request("GET", "/fs/git/changes", { params: { cwd } });
-	}
-	gitBranch(cwd) {
-		return this.request("GET", "/fs/git/branch", { params: { cwd } });
 	}
 	gitBranch(cwd) {
 		return this.request("GET", "/fs/git/branch", { params: { cwd } });
@@ -226,11 +160,6 @@ export class DaemonClient {
 			body: { paths },
 		});
 	}
-	attachFiles(sid, paths) {
-		return this.request("POST", `/sessions/${enc(sid)}/attachments/files`, {
-			body: { paths },
-		});
-	}
 	async uploadAttachments(sid, files) {
 		const form = new FormData();
 		for (const file of files) form.append("files", file, file.name);
@@ -245,15 +174,6 @@ export class DaemonClient {
 		});
 		if (!response.ok) await raise(response);
 		return response.json();
-	}
-	async attachmentBlob(sid, attachmentId) {
-		const url = new URL(
-			this.baseUrl + `/sessions/${enc(sid)}/attachments/${enc(attachmentId)}`,
-			window.location.origin
-		);
-		const response = await fetch(url, { headers: this.headers() });
-		if (!response.ok) await raise(response);
-		return response.blob();
 	}
 	async attachmentBlob(sid, attachmentId) {
 		const url = new URL(
@@ -304,17 +224,11 @@ export class DaemonClient {
 	reloadExtensions() {
 		return this.request("POST", "/extensions/reload");
 	}
-	reloadExtensions() {
-		return this.request("POST", "/extensions/reload");
-	}
 	providers() {
 		return this.request("GET", "/providers");
 	}
 	saveCustomProvider(config) {
 		return this.request("POST", "/providers/custom", { body: config });
-	}
-	updateCustomProvider(providerId, config) {
-		return this.request("PUT", `/providers/custom/${enc(providerId)}`, { body: config });
 	}
 	updateCustomProvider(providerId, config) {
 		return this.request("PUT", `/providers/custom/${enc(providerId)}`, { body: config });

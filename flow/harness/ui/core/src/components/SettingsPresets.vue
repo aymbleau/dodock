@@ -196,9 +196,6 @@ import FeatherIcon from "./FeatherIcon.vue";
 import { layout } from "../layout.js";
 import { useSettingsBack } from "../settingsBack.js";
 
-import { layout } from "../layout.js";
-import { useSettingsBack } from "../settingsBack.js";
-
 const flow = inject("flow");
 
 const PROMPT_MODES = [

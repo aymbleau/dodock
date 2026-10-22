@@ -32,16 +32,6 @@ function attachmentNames(content) {
 	return blocks.filter((block) => block.type === "attachment").map((block) => block.name);
 }
 
-// the same files in any order: a host's echo can list inlined files after the rest
-function sameFiles(left, right) {
-	return sameArray([...left].sort(), [...right].sort());
-}
-
-function attachmentNames(content) {
-	const blocks = Array.isArray(content) ? content : [];
-	return blocks.filter((block) => block.type === "attachment").map((block) => block.name);
-}
-
 // A run that ended on its own hands the queue its next turn; a pause, a stop, a failure
 // or a denied tool call leaves the queue waiting for the user.
 function ranItsCourse(reason) {
@@ -191,11 +181,6 @@ export function createFlowStore(client, options = {}) {
 		() => (state.sidebarOpen = sidebarFromPrefs())
 	);
 
-	watch(
-		() => layout.narrow,
-		() => (state.sidebarOpen = sidebarFromPrefs())
-	);
-
 	let stream = null;
 	let streamTask = null;
 	let opening = 0; // keys the newest openSession: an older load of the same chat gives way
@@ -227,14 +212,6 @@ export function createFlowStore(client, options = {}) {
 	let loadingSkills = null; // { key, promise }
 	let loadedSkillsFor = null; // key of the list in state.skills
 	let toolsLoading = null; // the /tools fetch in flight; a first send waits for it
-
-	// The daemon's settings: the page starts from this browser's copy, then takes the daemon's,
-	// except for a setting changed here since the two last agreed, which goes to the daemon
-	// instead. A change is saved here at once and there a moment later.
-	let agreed = readJSON(keys.synced, null); // what the daemon was last known to hold
-	let settingsLoaded = false;
-	let settingsTimer = null;
-	let settingsSaving = Promise.resolve();
 
 	// The daemon's settings: the page starts from this browser's copy, then takes the daemon's,
 	// except for a setting changed here since the two last agreed, which goes to the daemon
@@ -477,68 +454,6 @@ export function createFlowStore(client, options = {}) {
 		notify("Workspace deleted");
 	}
 
-	// silent: an older daemon, or one whose policy keeps them off, leaves chats grouped by folder
-	let foldersRequest = 0; // a change drops the lists still on their way: they may predate it
-	async function refreshFolders() {
-		if (typeof client.workspaces !== "function") return;
-		const own = ++foldersRequest;
-		let data;
-		try {
-			data = await client.workspaces();
-		} catch {
-			return;
-		}
-		if (own !== foldersRequest) return;
-		state.folders = data.workspaces;
-	}
-
-	const isFolder = (path) => !!path && !!state.folders?.some((folder) => folder.path === path);
-
-	// the workspace of the latest chat, else the one added last
-	function latestFolder() {
-		const latest = state.sessions.find((session) => isFolder(session.workspace));
-		return latest?.workspace ?? state.folders?.at(-1)?.path ?? null;
-	}
-
-	// a folder's name in the sidebar: its workspace's, else its own
-	function folderName(path) {
-		const name = state.folders?.find((folder) => folder.path === path)?.name;
-		return name ?? path.split(/[\\/]/).filter(Boolean).pop() ?? path;
-	}
-
-	// an existing folder's workspace, added at once, with no chats yet; null where the daemon keeps none
-	async function addFolder(path) {
-		if (!state.folders) return null;
-		const data = await guard(() => client.addWorkspace(path));
-		if (!data) return null;
-		foldersRequest++;
-		if (!isFolder(data.workspace.path)) state.folders = [...state.folders, data.workspace];
-		return data.workspace;
-	}
-
-	async function renameFolder(path, name) {
-		const data = await guard(() => client.renameWorkspace(path, name));
-		if (!data) return;
-		foldersRequest++;
-		state.folders = state.folders.map((folder) =>
-			folder.path === path ? data.workspace : folder
-		);
-		notify("Workspace renamed");
-	}
-
-	// it leaves the sidebar, its folder and chats stay: the chats are in no workspace now, and a new
-	// chat about to start there moves to another
-	async function removeFolder(path) {
-		const ok = await guard(() => client.removeWorkspace(path));
-		if (ok === null) return;
-		foldersRequest++;
-		state.folders = state.folders.filter((folder) => folder.path !== path);
-		for (const session of state.sessions)
-			if (session.workspace === path) session.workspace = null;
-		if (!state.sessionId && state.prefs.cwd === path) setCwd(latestFolder());
-		notify("Workspace deleted");
-	}
-
 	// Typing filters the loaded rows, which is exact only while every session is loaded;
 	// past a full page the host searches instead, and clearing the box reloads the list.
 	function searchSessions(query) {
@@ -558,29 +473,6 @@ export function createFlowStore(client, options = {}) {
 		if (data) {
 			state.models = data.models;
 			state.modelErrors = data.errors ?? [];
-		}
-	}
-
-	// silent: an older daemon has no /tools route, and the list is optional
-	async function refreshTools() {
-		try {
-			state.tools = (await client.tools()).tools;
-		} catch {
-			state.tools = [];
-		}
-	}
-
-	function refreshTools() {
-		toolsLoading = loadTools();
-		return toolsLoading;
-	}
-
-	// silent: an older daemon has no /tools route, and the list is optional
-	async function loadTools() {
-		try {
-			state.tools = (await client.tools()).tools;
-		} catch {
-			state.tools = [];
 		}
 	}
 
@@ -985,21 +877,6 @@ export function createFlowStore(client, options = {}) {
 		if (state.conversation.pendingApproval) {
 			notify("Answer the approval before sending another message.", "error");
 			return false;
-		}
-		// A run going, or about to start with a message still on its way, holds the next
-		// message in the queue until it ends, or until the user steers it in. Its files go
-		// up first, so the queue holds only ids and outlives a reload.
-		const busy = () => state.conversation.running || state.conversation.sending.length > 0;
-		if (!state.sessionId || !busy()) return sendNow(message, attachments);
-		const sid = state.sessionId;
-		const afterSeq = state.conversation.latestSeq;
-		const staged = await stageAttachments(sid, attachments);
-		if (!staged) return false;
-		if (state.sessionId !== sid) {
-			// the user moved on while the files went up: it waits with its own session
-			const held = { message, attachments: staged.attachments, afterSeq };
-			heldBySession.set(sid, [...(heldBySession.get(sid) ?? []), held]);
-			return true;
 		}
 		// A run going, or about to start with a message still on its way, holds the next
 		// message in the queue until it ends, or until the user steers it in. Its files go
@@ -1595,13 +1472,15 @@ export function createFlowStore(client, options = {}) {
 
 	// One directory level for the explorer; null on failure (toast already shown).
 	async function listFiles(path = "") {
-		if (!state.sessionId || typeof client.listFiles !== "function") return null;
-		return guard(() => client.listFiles(state.sessionId, path));
+		const cwd = explorerCwd();
+		if (!cwd || typeof client.listFiles !== "function") return null;
+		return guard(() => client.listFiles(cwd, path));
 	}
 
 	async function searchFiles(query) {
-		if (!state.sessionId || typeof client.searchFiles !== "function") return null;
-		return guard(() => client.searchFiles(state.sessionId, query));
+		const cwd = explorerCwd();
+		if (!cwd || typeof client.searchFiles !== "function") return null;
+		return guard(() => client.searchFiles(cwd, query));
 	}
 
 	// the diff bar polls this, so failures stay silent instead of toasting
@@ -1610,17 +1489,6 @@ export function createFlowStore(client, options = {}) {
 		if (!cwd || typeof client.gitChanges !== "function") return null;
 		try {
 			return await client.gitChanges(cwd);
-		} catch {
-			return null;
-		}
-	}
-
-	// a new chat's branch line, which a failure leaves out as quietly
-	async function gitBranch() {
-		const cwd = explorerCwd();
-		if (!cwd || typeof client.gitBranch !== "function") return null;
-		try {
-			return await client.gitBranch(cwd);
 		} catch {
 			return null;
 		}
@@ -1796,27 +1664,8 @@ export function createFlowStore(client, options = {}) {
 		savePrefs();
 	}
 
-	function setFolderOpen(cwd, open) {
-		const others = state.prefs.openFolders.filter((path) => path !== cwd);
-		state.prefs.openFolders = open ? [...others, cwd] : others;
-		savePrefs();
-	}
-
-	// any of sidebarGroup, sidebarOrder, chatOrder and folderOrder
-	function setSidebarView(view) {
-		Object.assign(state.prefs, view);
-		savePrefs();
-	}
-
 	function setCustomInstructions(text) {
 		state.prefs.customInstructions = text;
-		savePrefs();
-	}
-
-	// to the hundredth: stepping 15.01 by 1 would otherwise land on 16.009999999999998
-	function setChatFontSize(px) {
-		const size = Math.min(CHAT_FONT_SIZE.max, Math.max(CHAT_FONT_SIZE.min, px));
-		state.prefs.chatFontSize = Math.round(size * 100) / 100;
 		savePrefs();
 	}
 
@@ -1899,17 +1748,6 @@ export function createFlowStore(client, options = {}) {
 		};
 	}
 
-	// the Default preset: the daemon's core tools plus what settings ticked on top of them,
-	// or null when the daemon's own defaults apply (nothing ticked, or no tool list to build on)
-	function defaultPreset() {
-		const picked = state.prefs.defaultPreset;
-		if (!picked || !state.tools.length) return null;
-		return {
-			tools: [...coreNames(), ...extras(picked.tools)],
-			extensionTools: [...picked.extensionTools],
-		};
-	}
-
 	// keeps only what sits on top of the core tools, so a core tool added later is on too
 	function saveDefaultPreset({ tools, extensionTools }) {
 		state.prefs.defaultPreset = { tools: extras(tools), extensionTools };
@@ -1970,24 +1808,8 @@ export function createFlowStore(client, options = {}) {
 		}
 	}
 
-	// Object URL for a stored image attachment, null when the host keeps none or
-	// the file is gone (the badge falls back to the filename); the caller revokes it.
-	async function attachmentPreview(sid, attachmentId) {
-		if (typeof client.attachmentBlob !== "function") return null;
-		try {
-			return URL.createObjectURL(await client.attachmentBlob(sid, attachmentId));
-		} catch {
-			return null;
-		}
-	}
-
 	function detach() {
 		closeStream();
-	}
-
-	if (typeof client.settings === "function") {
-		if (options.colorScheme) watch(options.colorScheme.colorScheme, queueSettings);
-		void loadSettings();
 	}
 
 	if (typeof client.settings === "function") {

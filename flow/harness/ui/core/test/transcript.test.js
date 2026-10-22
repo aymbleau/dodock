@@ -37,47 +37,62 @@ test("a user message splits back into its text, attachments, code refs and quote
 			{ type: "text", text: "review this" },
 			{ type: "attachment", id: "a", name: "screen.png", kind: "image" },
 		],
-	}
-	assert.equal(userText(entry), "review this")
-	assert.deepEqual(userAttachments(entry).map((item) => item.name), ["screen.png"])
-	assert.equal(userText({ content: "legacy" }), "legacy")
+	};
+	assert.equal(userText(entry), "review this");
+	assert.deepEqual(
+		userAttachments(entry).map((item) => item.name),
+		["screen.png"]
+	);
+	assert.equal(userText({ content: "legacy" }), "legacy");
 
 	// code references the composer appended
-	const { body, refs } = splitCodeRefs("hi\n\n@src/flow_harness/agent/agent.py:10-15\n@/abs/config.py:17")
-	assert.equal(body, "hi")
+	const { body, refs } = splitCodeRefs(
+		"hi\n\n@src/flow_harness/agent/agent.py:10-15\n@/abs/config.py:17"
+	);
+	assert.equal(body, "hi");
 	assert.deepEqual(refs, [
 		{ path: "src/flow_harness/agent/agent.py", start: 10, end: 15 },
 		{ path: "/abs/config.py", start: 17, end: 17 },
-	])
-	assert.equal(codeRefLabel(refs[0]), "agent.py (10-15)")
-	assert.equal(codeRefLabel(refs[1]), "config.py (17)")
-	assert.deepEqual(splitCodeRefs("plain text"), { body: "plain text", refs: [] })
+	]);
+	assert.equal(codeRefLabel(refs[0]), "agent.py (10-15)");
+	assert.equal(codeRefLabel(refs[1]), "config.py (17)");
+	assert.deepEqual(splitCodeRefs("plain text"), { body: "plain text", refs: [] });
 
 	// quotes added to chat travel as blockquotes under the text
-	assert.equal(quoteBlock("a\n\nb"), "> a\n>\n> b")
-	assert.deepEqual(splitQuotes("hi\n\n> a\n>\n> b\n\n> c"), { body: "hi", quotes: ["a\n\nb", "c"] })
-	assert.deepEqual(splitQuotes("> only"), { body: "", quotes: ["only"] })
-	assert.deepEqual(splitQuotes("> top\n\nplain"), { body: "> top\n\nplain", quotes: [] })
-})
+	assert.equal(quoteBlock("a\n\nb"), "> a\n>\n> b");
+	assert.deepEqual(splitQuotes("hi\n\n> a\n>\n> b\n\n> c"), {
+		body: "hi",
+		quotes: ["a\n\nb", "c"],
+	});
+	assert.deepEqual(splitQuotes("> only"), { body: "", quotes: ["only"] });
+	assert.deepEqual(splitQuotes("> top\n\nplain"), { body: "> top\n\nplain", quotes: [] });
+});
 
 test("a skill message renders as the command the user typed, where they typed it", () => {
 	const expanded =
 		'<skill name="security-review" location="/skills/security-review/SKILL.md">\n' +
 		"References are relative to /skills/security-review.\n\n" +
-		"large model-only instructions\n</skill>\n\ncheck this branch"
-	const entry = { type: "user_message", content: expanded }
-	assert.equal(userText(entry), "/skill:security-review check this branch")
-	assert.equal(conversationTitle({ entries: [entry] }), "check this branch")
-	const typed = { type: "user_message", content: [{ type: "text", text: "/skill:review fix the tests" }] }
-	assert.equal(conversationTitle({ entries: [], sending: [{ entry: typed }] }), "fix the tests")
+		"large model-only instructions\n</skill>\n\ncheck this branch";
+	const entry = { type: "user_message", content: expanded };
+	assert.equal(userText(entry), "/skill:security-review check this branch");
+	assert.equal(conversationTitle({ entries: [entry] }), "check this branch");
+	const typed = {
+		type: "user_message",
+		content: [{ type: "text", text: "/skill:review fix the tests" }],
+	};
+	assert.equal(conversationTitle({ entries: [], sending: [{ entry: typed }] }), "fix the tests");
 
 	// commands later in a message render where they were typed
-	const block = (name) => `<skill name="${name}" location="/skills/${name}/SKILL.md">\nbody\n</skill>`
-	const later = "check /skill:review then /skill:tests"
-	const laterEntry = { type: "user_message", content: `${block("review")}\n\n${block("tests")}\n\n${later}` }
-	assert.deepEqual(invokedSkills(laterEntry), ["review", "tests"])
-	assert.equal(userText(laterEntry), later)
-	assert.equal(conversationTitle({ entries: [laterEntry] }), later)
+	const block = (name) =>
+		`<skill name="${name}" location="/skills/${name}/SKILL.md">\nbody\n</skill>`;
+	const later = "check /skill:review then /skill:tests";
+	const laterEntry = {
+		type: "user_message",
+		content: `${block("review")}\n\n${block("tests")}\n\n${later}`,
+	};
+	assert.deepEqual(invokedSkills(laterEntry), ["review", "tests"]);
+	assert.equal(userText(laterEntry), later);
+	assert.equal(conversationTitle({ entries: [laterEntry] }), later);
 	// a leading command gave way to its skill; a later one is still in the text
 	const leading = {
 		type: "user_message",
@@ -108,15 +123,18 @@ test("a skill message renders as the command the user typed, where they typed it
 	assert.deepEqual(skillSegments("/skill:review\n> /skill:review", ["review"]), [
 		{ text: "/skill:review", skill: true },
 		{ text: "\n> /skill:review", skill: false },
-	])
-	const quoted = { type: "user_message", content: `${block("review")}\n\nfix\n\n> see /skill:review` }
-	assert.equal(userText(quoted), "/skill:review fix\n\n> see /skill:review")
-})
+	]);
+	const quoted = {
+		type: "user_message",
+		content: `${block("review")}\n\nfix\n\n> see /skill:review`,
+	};
+	assert.equal(userText(quoted), "/skill:review fix\n\n> see /skill:review");
+});
 
 test("unknown tool names are humanized for future custom tools, and model ids with no name of their own too", () => {
-	assert.equal(stepLabel("send_email_now"), "Send email now")
-	assert.equal(stepLabel("create-calendar-event"), "Create calendar event")
-	assert.equal(stepLabel("fetchAccountDetails"), "Fetch account details")
+	assert.equal(stepLabel("send_email_now"), "Send email now");
+	assert.equal(stepLabel("create-calendar-event"), "Create calendar event");
+	assert.equal(stepLabel("fetchAccountDetails"), "Fetch account details");
 	for (const [id, title] of [
 		["codex/gpt-6.1-sol", "GPT-6.1 Sol"],
 		["openai/gpt-4o-mini", "GPT-4o Mini"],
@@ -126,9 +144,9 @@ test("unknown tool names are humanized for future custom tools, and model ids wi
 		["groq/llama-3.3-70b-versatile", "Llama 3.3 70B Versatile"],
 		["openrouter/anthropic/claude-fable-5:batch", "Claude Fable 5 (batch)"],
 	])
-		assert.equal(modelTitle(id), title)
-	assert.equal(modelTitle("a/b", [{ name: "a/b", display_name: "A: B" }]), "A: B")
-})
+		assert.equal(modelTitle(id), title);
+	assert.equal(modelTitle("a/b", [{ name: "a/b", display_name: "A: B" }]), "A: B");
+});
 
 test("tool row argument text compacts paths for display", () => {
 	const cwd = "/Users/dev/work/app";
@@ -137,24 +155,32 @@ test("tool row argument text compacts paths for display", () => {
 	assert.equal(compactDisplayText("cd /Users/dev/work/app && git status", cwd), "git status");
 	assert.equal(
 		compactDisplayText("grep -n x /Users/dev/work/app/src/a.py", cwd),
-		"grep -n x src/a.py",
-	)
-	assert.equal(compactDisplayText("/Users/dev/other/file.py", cwd), "~/other/file.py")
-	assert.equal(compactDisplayText("ls sites/", cwd), "ls sites/")
-	assert.equal(compactDisplayText("src/main.py", null), "src/main.py")
-})
+		"grep -n x src/a.py"
+	);
+	assert.equal(compactDisplayText("/Users/dev/other/file.py", cwd), "~/other/file.py");
+	assert.equal(compactDisplayText("ls sites/", cwd), "ls sites/");
+	assert.equal(compactDisplayText("src/main.py", null), "src/main.py");
+});
 
 test("the status line tracks the run: Working, Retrying, Compacting, then clear", () => {
-	const conversation = initialConversation()
+	const conversation = initialConversation();
 	// the server's copy of a message keeps the turn visibly working until it ends
-	applyEvent(conversation, { type: "user_message", seq: 2, content: "Review this" })
-	assert.equal(conversation.running, false)
-	assert.equal(conversation.liveLabel, "Working")
+	applyEvent(conversation, { type: "user_message", seq: 2, content: "Review this" });
+	assert.equal(conversation.running, false);
+	assert.equal(conversation.liveLabel, "Working");
 	for (const [event, label] of [
 		[{ type: "run_started", seq: 3 }, "Working"],
 		// tool names never reach the status line: the row is the tool's only UI
 		[{ type: "tool_call_started", name: "read" }, "Working"],
-		[{ type: "tool_call_display_ready", id: "call-1", name: "read", arguments: { path: "src/events.py" } }, "Working"],
+		[
+			{
+				type: "tool_call_display_ready",
+				id: "call-1",
+				name: "read",
+				arguments: { path: "src/events.py" },
+			},
+			"Working",
+		],
 		[{ type: "retry", status: "scheduled" }, "Retrying"],
 		[{ type: "retry", status: "started" }, "Working"],
 		[{ type: "compaction_started", reason: "threshold" }, "Compacting context"],
@@ -163,49 +189,53 @@ test("the status line tracks the run: Working, Retrying, Compacting, then clear"
 		[{ type: "compaction_started" }, "Compacting context"],
 		[{ type: "run_ended", seq: 4, reason: "error" }, null],
 	]) {
-		applyEvent(conversation, event)
-		assert.equal(conversation.liveLabel, label, JSON.stringify(event))
+		applyEvent(conversation, event);
+		assert.equal(conversation.liveLabel, label, JSON.stringify(event));
 	}
-	assert.equal(conversation.running, false)
-	assert.equal(conversation.compacting, false)
-})
+	assert.equal(conversation.running, false);
+	assert.equal(conversation.compacting, false);
+});
 
 test("the context reading clears on a compaction or a model change, while spend adds up", () => {
-	const conversation = initialConversation()
-	applyEvent(conversation, { type: "usage", input_tokens: 70_000, output_tokens: 1_000 })
-	applyEvent(conversation, { type: "usage", input_tokens: 80_000, output_tokens: 2_000 })
-	assert.equal(conversation.usage.input + conversation.usage.output, 153_000)
-	assert.equal(conversation.contextTokens, 82_000)
-	applyEvent(conversation, { type: "compaction", seq: 1, compact_up_to_seq: 0 })
-	assert.equal(conversation.usage.input + conversation.usage.output, 153_000)
-	assert.equal(conversation.contextTokens, 0)
+	const conversation = initialConversation();
+	applyEvent(conversation, { type: "usage", input_tokens: 70_000, output_tokens: 1_000 });
+	applyEvent(conversation, { type: "usage", input_tokens: 80_000, output_tokens: 2_000 });
+	assert.equal(conversation.usage.input + conversation.usage.output, 153_000);
+	assert.equal(conversation.contextTokens, 82_000);
+	applyEvent(conversation, { type: "compaction", seq: 1, compact_up_to_seq: 0 });
+	assert.equal(conversation.usage.input + conversation.usage.output, 153_000);
+	assert.equal(conversation.contextTokens, 0);
 
 	// the context window never carries across a model change
-	applyEvent(conversation, { type: "model_changed", model: "codex/gpt-5.6-sol" })
-	applyEvent(conversation, { type: "usage", input_tokens: 80_000, context_window: 272_000 })
-	applyEvent(conversation, { type: "model_changed", model: "deepseek/deepseek-chat" })
-	assert.equal(conversation.contextWindow, null)
-	assert.equal(conversation.contextTokens, 0)
-	applyEvent(conversation, { type: "usage", context_window: 1_000_000 })
-	assert.equal(conversation.contextWindow, 1_000_000)
+	applyEvent(conversation, { type: "model_changed", model: "codex/gpt-5.6-sol" });
+	applyEvent(conversation, { type: "usage", input_tokens: 80_000, context_window: 272_000 });
+	applyEvent(conversation, { type: "model_changed", model: "deepseek/deepseek-chat" });
+	assert.equal(conversation.contextWindow, null);
+	assert.equal(conversation.contextTokens, 0);
+	applyEvent(conversation, { type: "usage", context_window: 1_000_000 });
+	assert.equal(conversation.contextWindow, 1_000_000);
 	// changing only reasoning effort keeps the selected model's known limit
-	applyEvent(conversation, { type: "model_changed", model: "deepseek/deepseek-chat", reasoning_effort: "high" })
-	assert.equal(conversation.contextWindow, 1_000_000)
-})
+	applyEvent(conversation, {
+		type: "model_changed",
+		model: "deepseek/deepseek-chat",
+		reasoning_effort: "high",
+	});
+	assert.equal(conversation.contextWindow, 1_000_000);
+});
 
 test("a streamed tool call shows once its arguments are ready, in provider order; a retry drops it", () => {
-	const conversation = initialConversation()
-	applyEvent(conversation, { type: "run_started" })
-	applyEvent(conversation, { type: "tool_call_started", id: "call-1", name: "read" })
+	const conversation = initialConversation();
+	applyEvent(conversation, { type: "run_started" });
+	applyEvent(conversation, { type: "tool_call_started", id: "call-1", name: "read" });
 	// a repeated start renames its placeholder instead of adding a ghost step
-	applyEvent(conversation, { type: "tool_call_started", id: "call-1", name: "edit" })
-	applyEvent(conversation, { type: "tool_call_started", id: "call-2", name: "bash" })
+	applyEvent(conversation, { type: "tool_call_started", id: "call-1", name: "edit" });
+	applyEvent(conversation, { type: "tool_call_started", id: "call-2", name: "bash" });
 	assert.deepEqual(conversation.partial, [
 		{ type: "tool_call", id: "call-1", name: "edit", arguments: null },
 		{ type: "tool_call", id: "call-2", name: "bash", arguments: null },
-	])
-	assert.deepEqual(toolGroups(conversation), [])
-	assert.equal(conversation.liveLabel, "Working")
+	]);
+	assert.deepEqual(toolGroups(conversation), []);
+	assert.equal(conversation.liveLabel, "Working");
 
 	const ready = (path) => ({
 		type: "tool_call_display_ready",
@@ -213,79 +243,89 @@ test("a streamed tool call shows once its arguments are ready, in provider order
 		name: "edit",
 		arguments: { path },
 		display: [{ text: "Editing file " }, { text: path, arg: "path" }],
-	})
-	applyEvent(conversation, { type: "tool_call_display_ready", id: "call-2", name: "bash", arguments: { command: "pwd" } })
-	applyEvent(conversation, ready("ui/App.vue"))
+	});
+	applyEvent(conversation, {
+		type: "tool_call_display_ready",
+		id: "call-2",
+		name: "bash",
+		arguments: { command: "pwd" },
+	});
+	applyEvent(conversation, ready("ui/App.vue"));
 	// metadata sent again replaces its step
-	applyEvent(conversation, ready("ui/Renamed.vue"))
-	assert.equal(conversation.partial.length, 2)
-	const groups = toolGroups(conversation)
-	assert.equal(groups.length, 1)
+	applyEvent(conversation, ready("ui/Renamed.vue"));
+	assert.equal(conversation.partial.length, 2);
+	const groups = toolGroups(conversation);
+	assert.equal(groups.length, 1);
 	assert.deepEqual(
 		groups[0].steps.map((step) => [step.call.id, step.call.arguments]),
 		[
 			["call-1", { path: "ui/Renamed.vue" }],
 			["call-2", { command: "pwd" }],
-		],
-	)
+		]
+	);
 
 	// a failed attempt leaves no ghost steps
-	applyEvent(conversation, { type: "retry", status: "started" })
-	assert.deepEqual(conversation.partial, [])
-	assert.deepEqual(toolGroups(conversation), [])
-})
+	applyEvent(conversation, { type: "retry", status: "started" });
+	assert.deepEqual(conversation.partial, []);
+	assert.deepEqual(toolGroups(conversation), []);
+});
 
 test("a preview replay replaces an existing provisional preview", () => {
-	const conversation = initialConversation()
-	applyEvent(conversation, { type: "run_started" })
-	applyEvent(conversation, { type: "text_delta", text: "prefix" })
-	conversation.compacting = true
-	conversation.liveLabel = "Compacting context"
+	const conversation = initialConversation();
+	applyEvent(conversation, { type: "run_started" });
+	applyEvent(conversation, { type: "text_delta", text: "prefix" });
+	conversation.compacting = true;
+	conversation.liveLabel = "Compacting context";
 
-	applyEvent(conversation, { type: "preview_replay_started" })
-	assert.equal(conversation.compacting, true)
-	assert.equal(conversation.liveLabel, "Compacting context")
-	applyEvent(conversation, { type: "text_delta", text: "prefix" })
-	applyEvent(conversation, { type: "text_delta", text: " suffix" })
+	applyEvent(conversation, { type: "preview_replay_started" });
+	assert.equal(conversation.compacting, true);
+	assert.equal(conversation.liveLabel, "Compacting context");
+	applyEvent(conversation, { type: "text_delta", text: "prefix" });
+	applyEvent(conversation, { type: "text_delta", text: " suffix" });
 
-	assert.deepEqual(conversation.partial, [{ type: "text", text: "prefix suffix" }])
-})
+	assert.deepEqual(conversation.partial, [{ type: "text", text: "prefix suffix" }]);
+});
 
 test("a streamed thought and call hand over to the durable message, keeping their ids", () => {
-	const conversation = initialConversation()
-	applyEvent(conversation, { type: "run_started" })
-	applyEvent(conversation, { type: "user_message", seq: 1, content: "hi" })
-	applyEvent(conversation, { type: "thinking_delta", thinking: "let me see" })
-	const thinking = () => buildItems(conversation).find((item) => item.kind === "thinking")
-	assert.equal(thinking().key, "turn:1:th:0")
-	assert.equal(thinking().block.thinking, "let me see")
-	assert.equal(thinking().live, true)
+	const conversation = initialConversation();
+	applyEvent(conversation, { type: "run_started" });
+	applyEvent(conversation, { type: "user_message", seq: 1, content: "hi" });
+	applyEvent(conversation, { type: "thinking_delta", thinking: "let me see" });
+	const thinking = () => buildItems(conversation).find((item) => item.kind === "thinking");
+	assert.equal(thinking().key, "turn:1:th:0");
+	assert.equal(thinking().block.thinking, "let me see");
+	assert.equal(thinking().live, true);
 
 	// a call's identity alone ends the thought, but neither hides it nor shows a row
-	applyEvent(conversation, { type: "tool_call_started", id: "call-1", name: "read" })
-	assert.equal(thinking().block.thinking, "let me see")
-	assert.equal(thinking().live, false)
-	assert.equal(conversation.liveLabel, "Working")
-	assert.deepEqual(toolGroups(conversation), [])
+	applyEvent(conversation, { type: "tool_call_started", id: "call-1", name: "read" });
+	assert.equal(thinking().block.thinking, "let me see");
+	assert.equal(thinking().live, false);
+	assert.equal(conversation.liveLabel, "Working");
+	assert.deepEqual(toolGroups(conversation), []);
 
 	// its arguments move the thought, id and all, into the call's group
-	const display = [{ text: "Reading file " }, { text: "src/app.js", arg: "path" }]
+	const display = [{ text: "Reading file " }, { text: "src/app.js", arg: "path" }];
 	applyEvent(conversation, {
-		type: "tool_result",
-		seq: 3,
-		tool_call_id: "call-1",
+		type: "tool_call_display_ready",
+		id: "call-1",
 		name: "read",
 		arguments: { path: "src/app.js" },
 		display,
-	})
-	const ids = () => toolGroups(conversation)[0].steps.map((step) => step.call?.id ?? step.id)
-	assert.equal(thinking(), undefined)
-	assert.deepEqual(ids(), ["turn:1:th:0", "call-1"])
-	assert.deepEqual(toolGroups(conversation)[0].steps[1].call.display, display)
+	});
+	const ids = () => toolGroups(conversation)[0].steps.map((step) => step.call?.id ?? step.id);
+	assert.equal(thinking(), undefined);
+	assert.deepEqual(ids(), ["turn:1:th:0", "call-1"]);
+	assert.deepEqual(toolGroups(conversation)[0].steps[1].call.display, display);
 
 	// the durable message replaces the preview; a text-less (redacted) thought that never
 	// streamed takes no ordinal, and whitespace-only text renders nothing
-	const call = { type: "tool_call", id: "call-1", name: "read", arguments: { path: "src/app.js" }, display }
+	const call = {
+		type: "tool_call",
+		id: "call-1",
+		name: "read",
+		arguments: { path: "src/app.js" },
+		display,
+	};
 	applyEvent(conversation, {
 		type: "assistant_message",
 		seq: 2,
@@ -296,35 +336,47 @@ test("a streamed thought and call hand over to the durable message, keeping thei
 			call,
 		],
 		stop_reason: "tool_use",
-	})
-	assert.deepEqual(conversation.partial, [])
-	applyEvent(conversation, { type: "tool_result", seq: 3, tool_call_id: "call-1", name: "read", content: "contents" })
-	assert.deepEqual(buildItems(conversation).map((item) => item.kind), ["user", "group"])
-	assert.deepEqual(ids(), ["th:2:0", "turn:1:th:0", "call-1"])
-	const [group] = toolGroups(conversation)
-	assert.equal(group.key, "g:call-1")
-	assert.deepEqual(group.steps[1].thought, { type: "thinking", thinking: "let me see" })
-	assert.strictEqual(group.steps[2].call, call)
-	assert.equal(group.steps[2].result.content, "contents")
+	});
+	assert.deepEqual(conversation.partial, []);
+	applyEvent(conversation, {
+		type: "tool_result",
+		seq: 3,
+		tool_call_id: "call-1",
+		name: "read",
+		content: "contents",
+	});
+	assert.deepEqual(
+		buildItems(conversation).map((item) => item.kind),
+		["user", "group"]
+	);
+	assert.deepEqual(ids(), ["th:2:0", "turn:1:th:0", "call-1"]);
+	const [group] = toolGroups(conversation);
+	assert.equal(group.key, "g:call-1");
+	assert.deepEqual(group.steps[1].thought, { type: "thinking", thinking: "let me see" });
+	assert.strictEqual(group.steps[2].call, call);
+	assert.equal(group.steps[2].result.content, "contents");
 
 	// the next thought streams into the group's dropdown, and settles once the next call starts
-	applyEvent(conversation, { type: "thinking_delta", thinking: "now write" })
-	assert.equal(conversation.liveLabel, "Thinking")
-	assert.equal(thinking(), undefined)
-	assert.deepEqual(ids(), ["th:2:0", "turn:1:th:0", "call-1", "turn:1:th:1"])
-	const last = () => toolGroups(conversation)[0].steps[3]
-	assert.deepEqual(last().thought, { type: "thinking", thinking: "now write" })
-	assert.equal(last().live, true)
-	applyEvent(conversation, { type: "tool_call_started", id: "call-2", name: "write" })
-	assert.equal(last().live, false)
-	assert.equal(conversation.liveLabel, "Working")
-})
+	applyEvent(conversation, { type: "thinking_delta", thinking: "now write" });
+	assert.equal(conversation.liveLabel, "Thinking");
+	assert.equal(thinking(), undefined);
+	assert.deepEqual(ids(), ["th:2:0", "turn:1:th:0", "call-1", "turn:1:th:1"]);
+	const last = () => toolGroups(conversation)[0].steps[3];
+	assert.deepEqual(last().thought, { type: "thinking", thinking: "now write" });
+	assert.equal(last().live, true);
+	applyEvent(conversation, { type: "tool_call_started", id: "call-2", name: "write" });
+	assert.equal(last().live, false);
+	assert.equal(conversation.liveLabel, "Working");
+});
 
 test("streamed thought, text, and tool call keep their order and keys until the durable message", () => {
-	const conversation = initialConversation()
-	applyEvent(conversation, { type: "run_started" })
-	applyEvent(conversation, { type: "user_message", seq: 1, content: "understand the project" })
-	applyEvent(conversation, { type: "thinking_delta", thinking: "I should inspect the repository." })
+	const conversation = initialConversation();
+	applyEvent(conversation, { type: "run_started" });
+	applyEvent(conversation, { type: "user_message", seq: 1, content: "understand the project" });
+	applyEvent(conversation, {
+		type: "thinking_delta",
+		thinking: "I should inspect the repository.",
+	});
 	applyEvent(conversation, {
 		type: "text_delta",
 		text: "I'll explore the project structure to understand it thoroughly.",
@@ -385,20 +437,27 @@ test("streamed thought, text, and tool call keep their order and keys until the 
 	);
 	assert.equal(durableItems[3].key, "g:call-1");
 
-	assert.deepEqual(conversation.partial, [])
-	const durableItems = buildItems(conversation)
-	assert.deepEqual(durableItems.map((item) => item.kind), ["user", "thinking", "text", "group"])
-	assert.equal(durableItems[3].key, "g:call-1")
-
 	// a later text keeps its own key from the streamed preview to the durable message
-	applyEvent(conversation, { type: "tool_result", seq: 3, tool_call_id: "call-1", content: "a.js" })
-	applyEvent(conversation, { type: "text_delta", text: "| a |" })
-	const textKeys = () => buildItems(conversation).filter((item) => item.kind === "text").map((item) => item.key)
-	const live = textKeys()
-	applyEvent(conversation, { type: "assistant_message", seq: 4, content: [{ type: "text", text: "| a |" }] })
-	assert.deepEqual(textKeys(), live)
-	assert.equal(new Set(live).size, 2)
-})
+	applyEvent(conversation, {
+		type: "tool_result",
+		seq: 3,
+		tool_call_id: "call-1",
+		content: "a.js",
+	});
+	applyEvent(conversation, { type: "text_delta", text: "| a |" });
+	const textKeys = () =>
+		buildItems(conversation)
+			.filter((item) => item.kind === "text")
+			.map((item) => item.key);
+	const live = textKeys();
+	applyEvent(conversation, {
+		type: "assistant_message",
+		seq: 4,
+		content: [{ type: "text", text: "| a |" }],
+	});
+	assert.deepEqual(textKeys(), live);
+	assert.equal(new Set(live).size, 2);
+});
 
 test("duration formatting matches compact t3code-style buckets", () => {
 	assert.equal(formatDuration(350), "350ms");
@@ -460,7 +519,7 @@ test("settled turns collapse intermediate work and preserve the final response",
 });
 
 test("a settled turn stays folded while the next runs, with messages on their way below", () => {
-	const conversation = initialConversation()
+	const conversation = initialConversation();
 	// no timestamps: a plain Worked label
 	for (const entry of [
 		{ type: "user_message", seq: 1, content: "First" },
@@ -474,37 +533,49 @@ test("a settled turn stays folded while the next runs, with messages on their wa
 			stop_reason: "stop",
 		},
 		{ type: "run_ended", seq: 3, reason: "done" },
-	]) applyEvent(conversation, entry)
-	const settled = buildItems(conversation).map((item) => item.kind)
-	assert.deepEqual(settled, ["user", "turn-fold", "text", "turn-copy"])
-	assert.equal(buildItems(conversation)[1].label, "Worked")
+	])
+		applyEvent(conversation, entry);
+	const settled = buildItems(conversation).map((item) => item.kind);
+	assert.deepEqual(settled, ["user", "turn-fold", "text", "turn-copy"]);
+	assert.equal(buildItems(conversation)[1].label, "Worked");
 
 	conversation.sending.push({
 		key: "sending:1",
 		entry: { type: "user_message", content: "Second", ts: 20 },
-	})
+	});
 	// the run starts before the server's copy of the message that started it
-	applyEvent(conversation, { type: "run_started", seq: 4, ts: 20 })
-	assert.deepEqual(buildItems(conversation).map((item) => item.kind), [...settled, "user"])
-	// a message steered into that run waits below the one still on its way
-	conversation.steering.push({ key: "steering:2", entry: { type: "user_message", content: "And this", ts: 21 } })
+	applyEvent(conversation, { type: "run_started", seq: 4, ts: 20 });
 	assert.deepEqual(
-		buildItems(conversation).slice(-2).map((item) => item.key),
-		["sending:1", "steering:2"],
-	)
+		buildItems(conversation).map((item) => item.kind),
+		[...settled, "user"]
+	);
+	// a message steered into that run waits below the one still on its way
+	conversation.steering.push({
+		key: "steering:2",
+		entry: { type: "user_message", content: "And this", ts: 21 },
+	});
+	assert.deepEqual(
+		buildItems(conversation)
+			.slice(-2)
+			.map((item) => item.key),
+		["sending:1", "steering:2"]
+	);
 
 	// the running turn never folds, and the steered message waits below it without settling it
-	applyEvent(conversation, { type: "user_message", seq: 5, ts: 20, content: "Second" })
-	applyEvent(conversation, { type: "thinking_delta", thinking: "Still working" })
-	const items = buildItems(conversation)
-	assert.deepEqual(items.map((item) => item.kind), [...settled, "user", "thinking", "user"])
-	assert.equal(items.at(-2).live, true)
-	assert.equal(items.at(-1).key, "steering:2")
-	assert.deepEqual(items.slice(0, -1), buildItems({ ...conversation, steering: [] }))
-})
+	applyEvent(conversation, { type: "user_message", seq: 5, ts: 20, content: "Second" });
+	applyEvent(conversation, { type: "thinking_delta", thinking: "Still working" });
+	const items = buildItems(conversation);
+	assert.deepEqual(
+		items.map((item) => item.kind),
+		[...settled, "user", "thinking", "user"]
+	);
+	assert.equal(items.at(-2).live, true);
+	assert.equal(items.at(-1).key, "steering:2");
+	assert.deepEqual(items.slice(0, -1), buildItems({ ...conversation, steering: [] }));
+});
 
 test("a turn folds only once its run ends, approval pauses and steered messages included, and a running reply counts from its run's start", () => {
-	const conversation = initialConversation()
+	const conversation = initialConversation();
 	for (const event of [
 		{ type: "run_started", seq: 1, ts: 100 },
 		{ type: "user_message", seq: 2, ts: 100, content: "Change it" },
@@ -519,12 +590,20 @@ test("a turn folds only once its run ends, approval pauses and steered messages 
 			],
 			stop_reason: "tool_use",
 		},
-		{ type: "approval_required", seq: 4, ts: 105, calls: [{ id: "call-1", name: "write", args: { path: "a.js" } }] },
+		{
+			type: "approval_required",
+			seq: 4,
+			ts: 105,
+			calls: [{ id: "call-1", name: "write", args: { path: "a.js" } }],
+		},
 		{ type: "run_ended", seq: 5, ts: 105, reason: "paused" },
 	])
-		applyEvent(conversation, event)
+		applyEvent(conversation, event);
 	// paused, nothing folds; the gated call waits in the approval card
-	assert.deepEqual(buildItems(conversation).map((item) => item.kind), ["user", "thinking", "text"])
+	assert.deepEqual(
+		buildItems(conversation).map((item) => item.kind),
+		["user", "thinking", "text"]
+	);
 
 	// a message steered into the resumed run joins its turn
 	for (const event of [
@@ -535,105 +614,114 @@ test("a turn folds only once its run ends, approval pauses and steered messages 
 			type: "assistant_message",
 			seq: 9,
 			ts: 115,
-			content: [{ type: "tool_call", id: "call-2", name: "write", arguments: { path: "b.js" } }],
+			content: [
+				{ type: "tool_call", id: "call-2", name: "write", arguments: { path: "b.js" } },
+			],
 			stop_reason: "tool_use",
 		},
 		{ type: "tool_result", seq: 10, ts: 116, tool_call_id: "call-2", content: "[wrote]" },
 	])
-		applyEvent(conversation, event)
-	assert.deepEqual(buildItems(conversation).map((item) => item.kind), ["user", "thinking", "text", "group", "user", "group"])
+		applyEvent(conversation, event);
+	assert.deepEqual(
+		buildItems(conversation).map((item) => item.kind),
+		["user", "thinking", "text", "group", "user", "group"]
+	);
 
-test("settled work without timestamps falls back to a plain Worked label", () => {
-	const conversation = initialConversation();
-	applyEvent(conversation, { type: "user_message", seq: 1, content: "Inspect" });
 	applyEvent(conversation, {
 		type: "assistant_message",
 		seq: 11,
 		ts: 130,
 		content: [{ type: "text", text: "Done." }],
 		stop_reason: "stop",
-	})
-	applyEvent(conversation, { type: "run_ended", seq: 12, ts: 130.5, reason: "done" })
+	});
+	applyEvent(conversation, { type: "run_ended", seq: 12, ts: 130.5, reason: "done" });
 
-	const collapsed = buildItems(conversation)
-	assert.deepEqual(collapsed.map((item) => item.kind), ["user", "turn-fold", "user", "text", "turn-copy"])
-	assert.equal(collapsed[1].label, "Worked for 30s")
-	assert.equal(collapsed.at(-1).text, "Done.")
-	const expanded = buildItems(conversation, new Set([collapsed[1].turnKey]))
-	assert.deepEqual(expanded.map((item) => item.kind), [
-		"user",
-		"turn-fold",
-		"thinking",
-		"text",
-		"group",
-		"user",
-		"group",
-		"text",
-		"turn-copy",
-	])
-})
+	const collapsed = buildItems(conversation);
+	assert.deepEqual(
+		collapsed.map((item) => item.kind),
+		["user", "turn-fold", "user", "text", "turn-copy"]
+	);
+	assert.equal(collapsed[1].label, "Worked for 30s");
+	assert.equal(collapsed.at(-1).text, "Done.");
+	const expanded = buildItems(conversation, new Set([collapsed[1].turnKey]));
+	assert.deepEqual(
+		expanded.map((item) => item.kind),
+		["user", "turn-fold", "thinking", "text", "group", "user", "group", "text", "turn-copy"]
+	);
+});
 
 test("a /compact after a turn leaves it folded, adds no time to it, and sits below its copy row", () => {
-	const conversation = initialConversation()
+	const conversation = initialConversation();
 	for (const event of [
-		{ type: "run_started", seq: 1, ts: 100 },
-		{ type: "user_message", seq: 2, ts: 100, content: "Change it" },
+		{ type: "run_started", seq: 1, ts: 10 },
+		{ type: "user_message", seq: 2, ts: 10, content: "Fix it" },
 		{
 			type: "assistant_message",
 			seq: 3,
-			ts: 105,
+			ts: 12,
 			content: [
-				{ type: "thinking", thinking: "This needs approval." },
-				{ type: "text", text: "Let me write a.js." },
-				{ type: "tool_call", id: "call-1", name: "write", arguments: { path: "a.js" } },
+				{ type: "tool_call", id: "call-1", name: "bash", arguments: { command: "ls" } },
 			],
 			stop_reason: "tool_use",
 		},
 		{ type: "tool_result", seq: 4, ts: 13, tool_call_id: "call-1", content: "ok" },
-		{ type: "assistant_message", seq: 5, ts: 15, content: [{ type: "text", text: "Done." }], stop_reason: "stop" },
+		{
+			type: "assistant_message",
+			seq: 5,
+			ts: 15,
+			content: [{ type: "text", text: "Done." }],
+			stop_reason: "stop",
+		},
 		{ type: "run_ended", seq: 6, ts: 15, reason: "done" },
 		{ type: "run_started", seq: 7, ts: 3600 },
 		{ type: "compaction_started", reason: "manual" },
 	])
-		applyEvent(conversation, event)
-	assert.deepEqual(buildItems(conversation).map((item) => item.kind), ["user", "turn-fold", "text", "turn-copy"])
-
-	applyEvent(conversation, { type: "compaction_ended", reason: "manual" })
-	assert.equal(conversation.liveLabel, null)
-	applyEvent(conversation, { type: "compaction", seq: 8, ts: 3700, reason: "manual", summary: "Fixed it.", compact_up_to_seq: 6 })
-	applyEvent(conversation, { type: "run_ended", seq: 9, ts: 3700, reason: "done" })
-	const collapsed = buildItems(conversation)
-	assert.equal(collapsed[1].label, "Worked for 5s")
-	const expanded = buildItems(conversation, new Set([collapsed[1].turnKey]))
-	assert.deepEqual(expanded.map((item) => item.kind), [
-		"user",
-		"turn-fold",
-		"group",
-		"text",
-		"turn-copy",
-		"compaction",
-	])
 		applyEvent(conversation, event);
-	// paused, nothing folds; the gated call waits in the approval card
 	assert.deepEqual(
 		buildItems(conversation).map((item) => item.kind),
-		["user", "thinking", "text"]
+		["user", "turn-fold", "text", "turn-copy"]
 	);
+
+	applyEvent(conversation, { type: "compaction_ended", reason: "manual" });
+	assert.equal(conversation.liveLabel, null);
+	applyEvent(conversation, {
+		type: "compaction",
+		seq: 8,
+		ts: 3700,
+		reason: "manual",
+		summary: "Fixed it.",
+		compact_up_to_seq: 6,
+	});
+	applyEvent(conversation, { type: "run_ended", seq: 9, ts: 3700, reason: "done" });
+	const collapsed = buildItems(conversation);
+	assert.equal(collapsed[1].label, "Worked for 5s");
+	const expanded = buildItems(conversation, new Set([collapsed[1].turnKey]));
+	assert.deepEqual(
+		expanded.map((item) => item.kind),
+		["user", "turn-fold", "group", "text", "turn-copy", "compaction"]
+	);
+});
 
 test("the copy row closes a turn with its last text that said something", () => {
 	const closing = (content) => [
 		{ type: "assistant_message", seq: 5, ts: 14, content, stop_reason: "stop" },
 		{ type: "run_ended", seq: 6, ts: 14, reason: "done" },
-	]
+	];
 	for (const [ending, kinds] of [
 		// an empty closing message leaves the answer before it standing
 		[closing([]), ["user", "text", "turn-fold", "turn-copy"]],
 		[closing([{ type: "text", text: "\n" }]), ["user", "text", "turn-fold", "turn-copy"]],
-		[closing([{ type: "thinking", thinking: "Done." }]), ["user", "text", "turn-fold", "turn-copy"]],
+		[
+			closing([{ type: "thinking", thinking: "Done." }]),
+			["user", "text", "turn-fold", "turn-copy"],
+		],
 		// a run cut off at its turn limit: the copy row goes below the work and the notice
-		[[{ type: "run_ended", seq: 5, ts: 14, reason: "max_turns" }], ["user", "text", "turn-fold", "notice", "turn-copy"]],
+		[
+			[{ type: "run_ended", seq: 5, ts: 14, reason: "max_turns" }],
+			["user", "text", "turn-fold", "notice", "turn-copy"],
+		],
 	]) {
-		const conversation = initialConversation()
+		const conversation = initialConversation();
 		for (const event of [
 			{ type: "run_started", seq: 1, ts: 10 },
 			{ type: "user_message", seq: 2, ts: 10, content: "Make the invoice" },
@@ -643,20 +731,29 @@ test("the copy row closes a turn with its last text that said something", () => 
 				ts: 12,
 				content: [
 					{ type: "text", text: "Created invoice INV-1." },
-					{ type: "tool_call", id: "call-1", name: "update_memory", arguments: { note: "INV-1" } },
+					{
+						type: "tool_call",
+						id: "call-1",
+						name: "update_memory",
+						arguments: { note: "INV-1" },
+					},
 				],
 				stop_reason: "tool_use",
 			},
 			{ type: "tool_result", seq: 4, ts: 13, tool_call_id: "call-1", content: "saved" },
 			...ending,
 		])
-			applyEvent(conversation, event)
+			applyEvent(conversation, event);
 
-		const items = buildItems(conversation)
-		assert.deepEqual(items.map((item) => item.kind), kinds, JSON.stringify(ending))
-		assert.equal(items.at(-1).text, "Created invoice INV-1.")
+		const items = buildItems(conversation);
+		assert.deepEqual(
+			items.map((item) => item.kind),
+			kinds,
+			JSON.stringify(ending)
+		);
+		assert.equal(items.at(-1).text, "Created invoice INV-1.");
 	}
-})
+});
 
 test("aborted response keeps its partial assistant content", () => {
 	const conversation = initialConversation();
@@ -672,10 +769,10 @@ test("aborted response keeps its partial assistant content", () => {
 
 	assert.deepEqual(
 		buildItems(conversation).map((item) => item.kind),
-		["text", "notice"],
-	)
-	assert.equal(buildItems(conversation)[0].block.text, "Partial answer")
-})
+		["text", "notice"]
+	);
+	assert.equal(buildItems(conversation)[0].block.text, "Partial answer");
+});
 
 test("a turn the user stopped or denied folds all its text with the work", () => {
 	for (const [events, label, expanded] of [
@@ -689,12 +786,23 @@ test("a turn the user stopped or denied folds all its text with the work", () =>
 					ts: 32,
 					content: [
 						{ type: "text", text: "I will run a command." },
-						{ type: "tool_call", id: "call-1", name: "bash", arguments: { command: "echo hi" } },
+						{
+							type: "tool_call",
+							id: "call-1",
+							name: "bash",
+							arguments: { command: "echo hi" },
+						},
 					],
 					stop_reason: "tool_use",
 				},
 				{ type: "tool_result", seq: 4, ts: 33, tool_call_id: "call-1", content: "hi" },
-				{ type: "assistant_message", seq: 5, ts: 36, content: [{ type: "text", text: "Partial resp" }], stop_reason: "aborted" },
+				{
+					type: "assistant_message",
+					seq: 5,
+					ts: 36,
+					content: [{ type: "text", text: "Partial resp" }],
+					stop_reason: "aborted",
+				},
 				{ type: "run_ended", seq: 6, ts: 36, reason: "aborted" },
 			],
 			"You stopped after 6s",
@@ -711,11 +819,21 @@ test("a turn the user stopped or denied folds all its text with the work", () =>
 					ts: 14,
 					content: [
 						{ type: "text", text: "Let me create it now." },
-						{ type: "tool_call", id: "call-1", name: "write", arguments: { path: "hello.html" } },
+						{
+							type: "tool_call",
+							id: "call-1",
+							name: "write",
+							arguments: { path: "hello.html" },
+						},
 					],
 					stop_reason: "tool_use",
 				},
-				{ type: "approval_required", seq: 4, ts: 14, calls: [{ id: "call-1", name: "write", args: { path: "hello.html" } }] },
+				{
+					type: "approval_required",
+					seq: 4,
+					ts: 14,
+					calls: [{ id: "call-1", name: "write", args: { path: "hello.html" } }],
+				},
 				{ type: "run_ended", seq: 5, ts: 14, reason: "paused" },
 				{ type: "run_started", seq: 6, ts: 17 },
 				{
@@ -732,19 +850,27 @@ test("a turn the user stopped or denied folds all its text with the work", () =>
 			["user", "turn-fold", "text", "group", "notice"],
 		],
 	]) {
-		const conversation = initialConversation()
-		for (const event of events) applyEvent(conversation, event)
-		const collapsed = buildItems(conversation)
-		assert.deepEqual(collapsed.map((item) => item.kind), ["user", "turn-fold", "notice"], label)
-		assert.equal(collapsed[1].label, label)
-		assert.deepEqual(buildItems(conversation, new Set([collapsed[1].turnKey])).map((item) => item.kind), expanded, label)
+		const conversation = initialConversation();
+		for (const event of events) applyEvent(conversation, event);
+		const collapsed = buildItems(conversation);
+		assert.deepEqual(
+			collapsed.map((item) => item.kind),
+			["user", "turn-fold", "notice"],
+			label
+		);
+		assert.equal(collapsed[1].label, label);
+		assert.deepEqual(
+			buildItems(conversation, new Set([collapsed[1].turnKey])).map((item) => item.kind),
+			expanded,
+			label
+		);
 	}
-})
+});
 
 test("a settled turn lists the files its successful edits and writes changed", () => {
-	const conversation = initialConversation()
-	applyEvent(conversation, { type: "run_started", seq: 1, ts: 100 })
-	applyEvent(conversation, { type: "user_message", seq: 2, ts: 101, content: "Change it" })
+	const conversation = initialConversation();
+	applyEvent(conversation, { type: "run_started", seq: 1, ts: 100 });
+	applyEvent(conversation, { type: "user_message", seq: 2, ts: 101, content: "Change it" });
 	applyEvent(conversation, {
 		type: "assistant_message",
 		seq: 3,
@@ -764,9 +890,9 @@ test("a settled turn lists the files its successful edits and writes changed", (
 		name: "edit",
 		content: "[edited]",
 		details: { path: "/proj/src/app.js", lines_added: 3, lines_removed: 1 },
-	})
+	});
 	// none while the turn runs
-	assert.ok(!buildItems(conversation).some((item) => item.kind === "turn-files"))
+	assert.ok(!buildItems(conversation).some((item) => item.kind === "turn-files"));
 	applyEvent(conversation, {
 		type: "tool_result",
 		seq: 5,
@@ -977,19 +1103,6 @@ test("a sub-agent a crash cut off stops working when its session's run ends", ()
 	assert.deepEqual([child.running, child.liveLabel, child.partial], [false, null, []]);
 });
 
-test("a sub-agent a crash cut off stops working when its session's run ends", () => {
-	const conversation = initialConversation();
-	subagentTurn(conversation);
-	applyEvent(conversation, {
-		type: "run_error",
-		seq: 6,
-		message: "The flow server stopped before this run ended.",
-	});
-	applyEvent(conversation, { type: "run_ended", seq: 7, reason: "error" });
-	const child = conversation.subagents.c1;
-	assert.deepEqual([child.running, child.liveLabel, child.partial], [false, null, []]);
-});
-
 test("a sub-agent's question is the batch to answer while the session runs", () => {
 	const conversation = initialConversation();
 	subagentTurn(conversation);
@@ -1060,27 +1173,47 @@ function repliedWith(conversation, seq, calls) {
 }
 
 test("usage goes to the response that made the call, never a message or tool result", () => {
-	const conversation = initialConversation()
-	assert.deepEqual(buildTranscriptRows(conversation), [])
-	applyEvent(conversation, { type: "user_message", seq: 2, content: "hello" })
-	repliedWith(conversation, 3, ["a", "b"])
-	applyEvent(conversation, usageEvent(4, 1000, 10))
-	applyEvent(conversation, { type: "tool_result", seq: 5, tool_call_id: "a", name: "read", content: "x".repeat(400) })
-	applyEvent(conversation, { type: "tool_result", seq: 6, tool_call_id: "b", name: "read", content: "x".repeat(1200) })
-	repliedWith(conversation, 7, [])
-	applyEvent(conversation, usageEvent(8, 1410, 20))
+	const conversation = initialConversation();
+	assert.deepEqual(buildTranscriptRows(conversation), []);
+	applyEvent(conversation, { type: "user_message", seq: 2, content: "hello" });
+	repliedWith(conversation, 3, ["a", "b"]);
+	applyEvent(conversation, usageEvent(4, 1000, 10));
+	applyEvent(conversation, {
+		type: "tool_result",
+		seq: 5,
+		tool_call_id: "a",
+		name: "read",
+		content: "x".repeat(400),
+	});
+	applyEvent(conversation, {
+		type: "tool_result",
+		seq: 6,
+		tool_call_id: "b",
+		name: "read",
+		content: "x".repeat(1200),
+	});
+	repliedWith(conversation, 7, []);
+	applyEvent(conversation, usageEvent(8, 1410, 20));
 	// an aborted response's empty usage report is not a model call
-	applyEvent(conversation, { type: "assistant_message", seq: 9, content: [{ type: "text", text: "x".repeat(400) }], stop_reason: "aborted" })
-	applyEvent(conversation, { type: "usage", seq: 10 }) // what the adapters yield on cancel
-	applyEvent(conversation, { type: "run_ended", seq: 11, reason: "aborted" })
-	applyEvent(conversation, { type: "user_message", seq: 12, content: "again" })
-	repliedWith(conversation, 13, [])
-	applyEvent(conversation, usageEvent(14, 1200, 20))
+	applyEvent(conversation, {
+		type: "assistant_message",
+		seq: 9,
+		content: [{ type: "text", text: "x".repeat(400) }],
+		stop_reason: "aborted",
+	});
+	applyEvent(conversation, { type: "usage", seq: 10 }); // what the adapters yield on cancel
+	applyEvent(conversation, { type: "run_ended", seq: 11, reason: "aborted" });
+	applyEvent(conversation, { type: "user_message", seq: 12, content: "again" });
+	repliedWith(conversation, 13, []);
+	applyEvent(conversation, usageEvent(14, 1200, 20));
 
-	assert.deepEqual(conversation.requests.map((usage) => usage.seq), [4, 8, 14])
-	const rows = buildTranscriptRows(conversation)
+	assert.deepEqual(
+		conversation.requests.map((usage) => usage.seq),
+		[4, 8, 14]
+	);
+	const rows = buildTranscriptRows(conversation);
 	// the system prompt opens the transcript as a stand-in, never its text
-	assert.equal(rows[0].body, "System prompt.")
+	assert.equal(rows[0].body, "System prompt.");
 	assert.deepEqual(
 		rows.map((row) => [row.kind, row.usage?.input_tokens]),
 		[
@@ -1093,12 +1226,12 @@ test("usage goes to the response that made the call, never a message or tool res
 			["assistant", undefined],
 			["user", undefined],
 			["assistant", 1200],
-		],
-	)
-	assert.equal(rows[2].usage.output_tokens, 10)
-	assert.equal(rows[6].usage, undefined)
-	assert.ok(rows.every((row) => row.kind === "assistant" || row.usage === undefined))
-})
+		]
+	);
+	assert.equal(rows[2].usage.output_tokens, 10);
+	assert.equal(rows[6].usage, undefined);
+	assert.ok(rows.every((row) => row.kind === "assistant" || row.usage === undefined));
+});
 
 test("rows show each entry as sent, minus Flow's own fields", () => {
 	const conversation = initialConversation();
@@ -1121,40 +1254,92 @@ test("rows show each entry as sent, minus Flow's own fields", () => {
 		api: "litellm",
 		model: "m",
 		stop_reason: "tool_use",
-	})
-	applyEvent(conversation, { ...logged(4), type: "usage", input_tokens: 10, output_tokens: 2, context_window: 1000, standalone: false })
-	applyEvent(conversation, { ...logged(5), type: "tool_result", tool_call_id: "a", name: "read", content: "ENOENT", is_error: true, details: { lines: 0 } })
+	});
+	applyEvent(conversation, {
+		...logged(4),
+		type: "usage",
+		input_tokens: 10,
+		output_tokens: 2,
+		context_window: 1000,
+		standalone: false,
+	});
+	applyEvent(conversation, {
+		...logged(5),
+		type: "tool_result",
+		tool_call_id: "a",
+		name: "read",
+		content: "ENOENT",
+		is_error: true,
+		details: { lines: 0 },
+	});
 	// a reply cut off before its first block still shows
-	applyEvent(conversation, { ...logged(6), type: "assistant_message", content: [], stop_reason: "aborted" })
+	applyEvent(conversation, {
+		...logged(6),
+		type: "assistant_message",
+		content: [],
+		stop_reason: "aborted",
+	});
 
-	const [, user, assistant, tool, cut] = buildTranscriptRows(conversation)
-	assert.deepEqual(user.entry, { type: "user_message", content: [{ type: "text", text: "hi" }] })
-	assert.deepEqual(assistant.entry, { type: "assistant_message", content: [call], model: "m", stop_reason: "tool_use" })
-	assert.deepEqual(assistant.usage, { type: "usage", input_tokens: 10, output_tokens: 2 })
-	assert.deepEqual(tool.input, call)
-	assert.deepEqual(tool.output, { type: "tool_result", tool_call_id: "a", name: "read", content: "ENOENT", is_error: true })
-	assert.deepEqual(cut.entry, { type: "assistant_message", content: [], stop_reason: "aborted" })
-})
+	const [, user, assistant, tool, cut] = buildTranscriptRows(conversation);
+	assert.deepEqual(user.entry, {
+		type: "user_message",
+		content: [{ type: "text", text: "hi" }],
+	});
+	assert.deepEqual(assistant.entry, {
+		type: "assistant_message",
+		content: [call],
+		model: "m",
+		stop_reason: "tool_use",
+	});
+	assert.deepEqual(assistant.usage, { type: "usage", input_tokens: 10, output_tokens: 2 });
+	assert.deepEqual(tool.input, call);
+	assert.deepEqual(tool.output, {
+		type: "tool_result",
+		tool_call_id: "a",
+		name: "read",
+		content: "ENOENT",
+		is_error: true,
+	});
+	assert.deepEqual(cut.entry, {
+		type: "assistant_message",
+		content: [],
+		stop_reason: "aborted",
+	});
+});
 
 test("a summarizer's call belongs to its compaction, never a response or the context reading", () => {
-	const conversation = initialConversation()
-	applyEvent(conversation, { type: "user_message", seq: 2, content: "hello" })
-	applyEvent(conversation, { type: "assistant_message", seq: 3, content: [{ type: "text", text: "hi" }] })
-	applyEvent(conversation, usageEvent(4, 1000, 10))
-	applyEvent(conversation, { type: "compaction", seq: 5, reason: "threshold", summary: "so far…", compact_up_to_seq: 3 })
-	applyEvent(conversation, { ...usageEvent(6, 880, 120), standalone: true })
+	const conversation = initialConversation();
+	applyEvent(conversation, { type: "user_message", seq: 2, content: "hello" });
+	applyEvent(conversation, {
+		type: "assistant_message",
+		seq: 3,
+		content: [{ type: "text", text: "hi" }],
+	});
+	applyEvent(conversation, usageEvent(4, 1000, 10));
+	applyEvent(conversation, {
+		type: "compaction",
+		seq: 5,
+		reason: "threshold",
+		summary: "so far…",
+		compact_up_to_seq: 3,
+	});
+	applyEvent(conversation, { ...usageEvent(6, 880, 120), standalone: true });
 	// the summarizer prompted with the transcript, not with the new context
-	assert.equal(conversation.contextTokens, 0)
+	assert.equal(conversation.contextTokens, 0);
 	// a summary that failed right after a response leaves its call to no row
-	applyEvent(conversation, { type: "assistant_message", seq: 7, content: [{ type: "text", text: "more" }] })
-	applyEvent(conversation, { ...usageEvent(8, 500, 50), standalone: true })
-	applyEvent(conversation, { type: "run_error", seq: 9, message: "summary failed" })
+	applyEvent(conversation, {
+		type: "assistant_message",
+		seq: 7,
+		content: [{ type: "text", text: "more" }],
+	});
+	applyEvent(conversation, { ...usageEvent(8, 500, 50), standalone: true });
+	applyEvent(conversation, { type: "run_error", seq: 9, message: "summary failed" });
 
-	const rows = buildTranscriptRows(conversation)
-	assert.equal(rows.find((row) => row.kind === "compaction").usage.input_tokens, 880)
-	assert.equal(rows.find((row) => row.key === "a:7").usage, undefined)
-	assert.equal(conversation.usage.output, 180) // its spend still counts
-})
+	const rows = buildTranscriptRows(conversation);
+	assert.equal(rows.find((row) => row.kind === "compaction").usage.input_tokens, 880);
+	assert.equal(rows.find((row) => row.key === "a:7").usage, undefined);
+	assert.equal(conversation.usage.output, 180); // its spend still counts
+});
 
 test("a sub-agent call shows what its own run spent", () => {
 	const conversation = initialConversation();
@@ -1163,16 +1348,28 @@ test("a sub-agent call shows what its own run spent", () => {
 			type: "assistant_message",
 			seq,
 			content: [{ type: "tool_call", id, name: "subagent", arguments: args }],
-		})
-	delegate(2, "s1", { description: "review the diff" })
-	applyEvent(conversation, { ...usageEvent(3, 4000, 200), subagent_id: "s1", cost: 0.01 })
-	applyEvent(conversation, { type: "tool_result", seq: 4, tool_call_id: "s1", name: "subagent", content: "done" })
-	delegate(5, "s2", { subagent_id: "s1", description: "now the tests" }) // continues the same child
-	applyEvent(conversation, { ...usageEvent(6, 5000, 300), subagent_id: "s1" })
+		});
+	delegate(2, "s1", { description: "review the diff" });
+	applyEvent(conversation, { ...usageEvent(3, 4000, 200), subagent_id: "s1", cost: 0.01 });
+	applyEvent(conversation, {
+		type: "tool_result",
+		seq: 4,
+		tool_call_id: "s1",
+		name: "subagent",
+		content: "done",
+	});
+	delegate(5, "s2", { subagent_id: "s1", description: "now the tests" }); // continues the same child
+	applyEvent(conversation, { ...usageEvent(6, 5000, 300), subagent_id: "s1" });
 
-	const rows = buildTranscriptRows(conversation)
-	const [first, second] = rows.filter((row) => row.kind === "tool")
-	assert.deepEqual(first.usage, { input_tokens: 4000, output_tokens: 200, cache_read_tokens: 0, cache_write_tokens: 0, cost: 0.01 })
-	assert.equal(second.usage.input_tokens, 5000) // still running: what it has spent so far
-	assert.ok(rows.every((row) => row.kind === "tool" || !row.usage)) // never the session's own rows
-})
+	const rows = buildTranscriptRows(conversation);
+	const [first, second] = rows.filter((row) => row.kind === "tool");
+	assert.deepEqual(first.usage, {
+		input_tokens: 4000,
+		output_tokens: 200,
+		cache_read_tokens: 0,
+		cache_write_tokens: 0,
+		cost: 0.01,
+	});
+	assert.equal(second.usage.input_tokens, 5000); // still running: what it has spent so far
+	assert.ok(rows.every((row) => row.kind === "tool" || !row.usage)); // never the session's own rows
+});

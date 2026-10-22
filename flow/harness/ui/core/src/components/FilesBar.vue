@@ -76,12 +76,6 @@
 						Not a git repository
 					</div>
 					<div
-						v-if="changes && !changes.root"
-						class="px-1.5 py-2 text-2xs text-ink-gray-4"
-					>
-						Not a git repository
-					</div>
-					<div
 						v-else-if="changes && !gitFiles.length"
 						class="px-1.5 py-2 text-2xs text-ink-gray-4"
 					>
@@ -346,12 +340,6 @@ const searchRows = computed(() => {
 	walk(tree, searchRoot.value.replace(/\/+$/, ""), 0);
 	return rows;
 });
-
-function activateRow(row) {
-	if (row.type === "file") return flow.openFile(row.path);
-	if (collapsedDirs.has(row.path)) collapsedDirs.delete(row.path);
-	else collapsedDirs.add(row.path);
-}
 
 function activateRow(row) {
 	if (row.type === "file") return flow.openFile(row.path);

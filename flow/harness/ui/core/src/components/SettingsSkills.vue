@@ -175,9 +175,6 @@ import LoadingState from "./LoadingState.vue";
 import { layout } from "../layout.js";
 import { useSettingsBack } from "../settingsBack.js";
 
-import { layout } from "../layout.js";
-import { useSettingsBack } from "../settingsBack.js";
-
 const flow = inject("flow");
 
 const SCOPE_LABELS = { global: "Global", project: "Project" };
@@ -346,18 +343,6 @@ async function save() {
 		if (error.status !== 400) flow.notify(error.message, "error");
 	} finally {
 		saving.value = false;
-	}
-}
-
-// the list may be cut off, or older than a skill made since, so the daemon is asked too
-async function skillExists({ scope, name, path }) {
-	if (rows.value.some((row) => row.scope === scope && row.name === name)) return true;
-	try {
-		await flow.client.readSkill(path, projectCwd.value);
-		return true;
-	} catch (error) {
-		if (error.status === 404) return false;
-		throw error;
 	}
 }
 

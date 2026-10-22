@@ -456,10 +456,6 @@ function setMenu(key, open) {
 	menuFor.value = open ? key : null;
 	cardFor.value = null;
 }
-function setMenu(key, open) {
-	menuFor.value = open ? key : null;
-	cardFor.value = null;
-}
 
 // a workspace's menu: Rename and Delete where the daemon keeps workspaces, after New chat on a
 // phone, whose rows show no buttons
@@ -589,25 +585,6 @@ const viewOptions = computed(() => {
 function arrange(items, order = [], keyOf = (item) => item) {
 	const place = new Map(order.map((key, i) => [key, i]));
 	return [...items].sort((a, b) => (place.get(keyOf(a)) ?? -1) - (place.get(keyOf(b)) ?? -1));
-}
-
-// chats by workspace, each workspace by its latest chat, after the daemon's with no chats
-// yet, newest first, unless `empty` is off; chats in none are loose
-function byWorkspace(chats, empty = true) {
-	const kept = flow.state.folders && new Set(flow.state.folders.map((folder) => folder.path));
-	const workspaces = new Map();
-	const loose = [];
-	for (const session of chats) {
-		const cwd = kept ? session.workspace : session.cwd?.trim();
-		if (!cwd || (kept && !kept.has(cwd))) loose.push(session);
-		else if (workspaces.has(cwd)) workspaces.get(cwd).chats.push(session);
-		else workspaces.set(cwd, { cwd, chats: [session] });
-	}
-	const unused = kept && empty ? [...kept].filter((cwd) => !workspaces.has(cwd)).reverse() : [];
-	return {
-		folders: [...unused.map((cwd) => ({ cwd, chats: [] })), ...workspaces.values()],
-		loose,
-	};
 }
 
 // chats by workspace, each workspace by its latest chat, after the daemon's with no chats
@@ -899,33 +876,6 @@ onBeforeUnmount(() => {
 	window.removeEventListener("touchend", swipeEnd);
 });
 
-// a phone's drawer opens with a swipe in from the screen's left edge and closes with a swipe
-// back, as its other chat apps' do; a dialog or the settings page keeps its own touches
-let swipe = null;
-function swipeStart(event) {
-	const { clientX: x, clientY: y } = event.touches[0];
-	const free =
-		layout.phone && event.touches.length === 1 && !event.target.closest?.("[role=dialog]");
-	swipe = free && (props.open || x < 24) ? { x, y } : null;
-}
-function swipeEnd(event) {
-	if (!swipe) return;
-	const dx = event.changedTouches[0].clientX - swipe.x;
-	const dy = event.changedTouches[0].clientY - swipe.y;
-	swipe = null;
-	if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy)) return;
-	if (dx > 0 && !props.open) flow.setSidebarOpen(true);
-	else if (dx < 0 && props.open) emit("close");
-}
-onMounted(() => {
-	window.addEventListener("touchstart", swipeStart, { passive: true });
-	window.addEventListener("touchend", swipeEnd, { passive: true });
-});
-onBeforeUnmount(() => {
-	window.removeEventListener("touchstart", swipeStart);
-	window.removeEventListener("touchend", swipeEnd);
-});
-
 const filtered = computed(() => {
 	const q = debouncedQuery.value.trim().toLowerCase();
 	return flow.state.sessions.filter(
@@ -1029,18 +979,6 @@ const emptyMessage = computed(() => {
 			to right,
 			#000 calc(100% - 3rem),
 			transparent calc(100% - 1.5rem)
-		);
-	}
-	.workspace-menu .folder-name {
-		-webkit-mask-image: linear-gradient(
-			to right,
-			#000 calc(100% - 5rem),
-			transparent calc(100% - 3.5rem)
-		);
-		mask-image: linear-gradient(
-			to right,
-			#000 calc(100% - 5rem),
-			transparent calc(100% - 3.5rem)
 		);
 	}
 	.workspace-menu .folder-name {

@@ -66,50 +66,6 @@ export function modelTitle(name, models = []) {
 	return variant ? `${title} (${variant})` : title;
 }
 
-// words a model id spells its own way
-const MODEL_WORDS = new Map(
-	Object.entries({
-		gpt: "GPT",
-		chatgpt: "ChatGPT",
-		deepseek: "DeepSeek",
-		glm: "GLM",
-		oss: "OSS",
-		minimax: "MiniMax",
-		ai: "AI",
-	})
-);
-
-// A model's name for people: its provider's own where the list has one ("Anthropic: Claude Opus 4.5"),
-// else its id spelled out ("codex/gpt-6-sol" → "GPT-6 Sol")
-export function modelTitle(name, models = []) {
-	const listed = models.find((model) => model.name === name)?.display_name;
-	if (listed) return listed;
-	const [id = "", variant] = (
-		String(name ?? "")
-			.split("/")
-			.filter(Boolean)
-			.pop() ?? ""
-	).split(":");
-	const words = [];
-	for (const part of id.split(/[-_\s]+/).filter(Boolean)) {
-		const last = words.length - 1;
-		if (words[last] === "GPT" && /^\d/.test(part)) words[last] += `-${part}`; // GPT-4o
-		else if (/^\d$/.test(part) && /^\d$/.test(words[last]))
-			words[last] += `.${part}`; // claude-3-5 → 3.5
-		else
-			words.push(
-				MODEL_WORDS.get(part.toLowerCase()) ??
-					(/^o\d/.test(part)
-						? part // OpenAI's o3
-						: /^[a-z]\d|^\d+(\.\d+)?b$/.test(part)
-						? part.toUpperCase() // V4.1, K2, 70B
-						: part[0].toUpperCase() + part.slice(1))
-			);
-	}
-	const title = words.join(" ") || String(name ?? "");
-	return variant ? `${title} (${variant})` : title;
-}
-
 export function initialConversation() {
 	return {
 		entries: [],
@@ -147,20 +103,6 @@ export function initialConversation() {
 		// just a marker (the store records which seqs arrived live)
 		liveErrorSeqs: [],
 	};
-}
-
-function appendPartialText(partial, text) {
-	if (!text) return;
-	const tail = partial[partial.length - 1];
-	if (tail?.type === "text") tail.text += text;
-	else partial.push({ type: "text", text });
-}
-
-function appendPartialThinking(partial, thinking) {
-	if (!thinking) return;
-	const tail = partial[partial.length - 1];
-	if (tail?.type === "thinking") tail.thinking += thinking;
-	else partial.push({ type: "thinking", thinking });
 }
 
 function appendPartialText(partial, text) {
@@ -365,14 +307,6 @@ function addUsage(s, e) {
 	s.usage.cost += e.cost ?? 0;
 }
 
-function addUsage(s, e) {
-	s.usage.input += e.input_tokens ?? 0;
-	s.usage.output += e.output_tokens ?? 0;
-	s.usage.cacheRead += e.cache_read_tokens ?? 0;
-	s.usage.cacheWrite += e.cache_write_tokens ?? 0;
-	s.usage.cost += e.cost ?? 0;
-}
-
 function recordRequest(s, e) {
 	// a cancelled turn reports an empty Usage(): no numbers to show, no call to count
 	if (!(e.input_tokens ?? 0) && !(e.output_tokens ?? 0)) return;
@@ -415,20 +349,6 @@ export function stepIcon(name) {
 	return STEP_ICONS[name] ?? "tool";
 }
 
-// Leading row icons for the built-in tools; extension tools get the generic wrench.
-const STEP_ICONS = {
-	read_file: "file-text",
-	grep: "search",
-	bash: "terminal",
-	edit: "edit-3",
-	write: "file-plus",
-	websearch: "globe",
-};
-
-export function stepIcon(name) {
-	return STEP_ICONS[name] ?? "tool";
-}
-
 export function humanizeToolName(name) {
 	const words = String(name ?? "")
 		.replace(/([a-z0-9])([A-Z])/g, "$1 $2")
@@ -447,10 +367,6 @@ export function fileName(path) {
 		.split(/[\\/]/)
 		.filter(Boolean)
 		.pop();
-}
-
-export function displayText(display) {
-	return display.map((segment) => segment.text).join("");
 }
 
 export function displayText(display) {
@@ -542,14 +458,6 @@ export function stepStat(step) {
 		if (d.end_reason !== "done") return d.end_reason.replace("_", " ");
 		return d.agent === "general" ? "" : d.agent;
 	}
-	const d = step.result?.details;
-	if (!d) return "";
-	if (d.exit_code !== undefined && d.exit_code !== null) return `exit ${d.exit_code}`;
-	// a stopped sub-agent says why; a finished one names its agent, unless it was the default
-	if (d.end_reason !== undefined) {
-		if (d.end_reason !== "done") return d.end_reason.replace("_", " ");
-		return d.agent === "general" ? "" : d.agent;
-	}
 	if (d.matches !== undefined) return `${d.matches} matches`;
 	if (d.lines_added !== undefined || d.lines_removed !== undefined)
 		return `+${d.lines_added ?? 0} -${d.lines_removed ?? 0}`;
@@ -558,35 +466,6 @@ export function stepStat(step) {
 	if (d.total_lines !== undefined) return `${d.total_lines} lines`;
 	if (d.chars !== undefined) return `${d.chars} chars`;
 	return "";
-}
-
-// Matches t3code's compact elapsed-time buckets without relying on wall-clock
-// timers for settled history.
-export function formatDuration(durationMs) {
-	if (!Number.isFinite(durationMs) || durationMs < 0) return "0ms";
-	if (durationMs < 1_000) return `${Math.max(1, Math.round(durationMs))}ms`;
-	const roundedSeconds = Math.round(durationMs / 1_000);
-	if (roundedSeconds < 60) return `${roundedSeconds}s`;
-	const minutes = Math.floor(roundedSeconds / 60);
-	const seconds = roundedSeconds % 60;
-	if (seconds === 0) return `${minutes}m`;
-	return `${minutes}m ${seconds}s`;
-}
-
-// the child a subagent call runs: the one it continues, else the one it starts, named by the call
-export function subagentId(call) {
-	return (call.arguments ?? call.args ?? {}).subagent_id || call.id;
-}
-
-// what the session called a sub-agent: the description of the call that started it
-export function subagentTitle(conversation, id) {
-	const isCall = (block) => block.type === "tool_call" && block.id === id;
-	for (const entry of conversation.entries) {
-		if (entry.type !== "assistant_message") continue;
-		const call = (entry.content ?? []).find(isCall);
-		if (call) return call.arguments?.description ?? null;
-	}
-	return conversation.partial.find(isCall)?.arguments?.description ?? null; // still streaming
 }
 
 // the child a subagent call runs: the one it continues, else the one it starts, named by the call
@@ -668,39 +547,6 @@ function deriveTurns(entries, steeredSeqs = []) {
 	}
 
 	return { turns, turnByEntry, latestTurnKey: [...turns.keys()].at(-1) ?? null };
-}
-
-function saysSomething(entry) {
-	return (entry.content ?? []).some(
-		(block) => (block.type === "text" && block.text?.trim()) || block.type === "tool_call"
-	);
-}
-
-// Files touched by a turn's settled edit/write calls, keyed by turn, aggregated
-// per path in first-touch order. Denied/failed calls don't count; a write
-// reports its full line count as additions.
-function deriveFileChanges(entries, turnByEntry) {
-	const callTurns = new Map();
-	const filesByTurn = new Map();
-	for (const entry of entries) {
-		if (entry.type === "assistant_message") {
-			for (const block of entry.content ?? []) {
-				if (block.type === "tool_call" && ["edit", "write"].includes(block.name))
-					callTurns.set(block.id, turnByEntry.get(entry));
-			}
-		} else if (entry.type === "tool_result" && callTurns.has(entry.tool_call_id)) {
-			const path = entry.details?.path;
-			if (!path || entry.is_error || stepDecision(entry)) continue;
-			const turnKey = callTurns.get(entry.tool_call_id);
-			const files = filesByTurn.get(turnKey) ?? new Map();
-			const file = files.get(path) ?? { path, added: 0, removed: 0 };
-			file.added += entry.details.lines_added ?? entry.details.lines ?? 0;
-			file.removed += entry.details.lines_removed ?? 0;
-			files.set(path, file);
-			filesByTurn.set(turnKey, files);
-		}
-	}
-	return filesByTurn;
 }
 
 function saysSomething(entry) {
@@ -1255,62 +1101,6 @@ export function splitCodeRefs(text) {
 
 export function codeRefLabel(ref) {
 	return `${fileName(ref.path)} (${ref.start}${ref.end !== ref.start ? `-${ref.end}` : ""})`;
-}
-
-const CODE_REF_LINE = /^@(.+):(\d+)(?:-(\d+))?$/;
-
-// "Add to chat" selections travel as @path:start-end lines appended to the message;
-// split them back out so a bubble can show chips instead of the raw tokens
-export function splitCodeRefs(text) {
-	const lines = String(text ?? "").split("\n");
-	const refs = [];
-	while (lines.length) {
-		const match = CODE_REF_LINE.exec(lines[lines.length - 1].trim());
-		if (!match) break;
-		lines.pop();
-		refs.unshift({
-			path: match[1],
-			start: Number(match[2]),
-			end: Number(match[3] ?? match[2]),
-		});
-	}
-	return { body: lines.join("\n").trimEnd(), refs };
-}
-
-export function codeRefLabel(ref) {
-	return `${fileName(ref.path)} (${ref.start}${ref.end !== ref.start ? `-${ref.end}` : ""})`;
-}
-
-const QUOTE_LINE = /^> ?(.*)$/;
-
-// a thread selection added to chat travels as a blockquote under the message
-export function quoteBlock(text) {
-	return text
-		.split("\n")
-		.map((line) => (line ? `> ${line}` : ">"))
-		.join("\n");
-}
-
-// split those blockquotes back out so a bubble can show them as quotes
-export function splitQuotes(text) {
-	const paragraphs = String(text ?? "").split("\n\n");
-	const quotes = [];
-	while (
-		paragraphs.length &&
-		paragraphs
-			.at(-1)
-			.split("\n")
-			.every((line) => QUOTE_LINE.test(line))
-	) {
-		quotes.unshift(
-			paragraphs
-				.pop()
-				.split("\n")
-				.map((line) => line.replace(QUOTE_LINE, "$1"))
-				.join("\n")
-		);
-	}
-	return { body: paragraphs.join("\n\n"), quotes };
 }
 
 const QUOTE_LINE = /^> ?(.*)$/;

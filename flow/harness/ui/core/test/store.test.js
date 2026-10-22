@@ -145,11 +145,8 @@ test("skill previews load once per folder and never land in another folder's lis
 test("an open session refetches its skills only when forced, and the newest refetch wins", async () => {
 	const requests = [];
 	const client = {
-		async uploadAttachments(sid, files) {
-			calls.push(["upload", sid, files.map((file) => file.name)]);
-			await new Promise((resolve) => setTimeout(resolve, 10));
-			uploadFinished = true;
-			return { attachments: [{ id: "att-upload" }] };
+		async session() {
+			return { session_id: "s1", model: "m", latest_seq: 1 };
 		},
 		async entries() {
 			return { entries: [], latest_seq: 1 };
@@ -158,9 +155,8 @@ test("an open session refetches its skills only when forced, and the newest refe
 			assert.equal(sid, "s1");
 			return new Promise((resolve) => requests.push(resolve));
 		},
-		async run(sid, message, ids) {
-			calls.push(["run", sid, message, ids]);
-			return { status: "ok" };
+		stream() {
+			return { close() {}, async *[Symbol.asyncIterator]() {} };
 		},
 	};
 	const flow = createFlowStore(client);
@@ -650,19 +646,6 @@ test("workspace tabs persist per session, restore after a refresh (a narrow fram
 			layout.narrow = false;
 		}
 
-		// a narrow frame's panel would cover the chat: it opens on the chat, the tabs kept
-		layout.narrow = true;
-		try {
-			const phone = createFlowStore(client);
-			await phone.openSession("s1");
-			assert.deepEqual(
-				[phone.state.workspace.open, phone.state.workspace.tabs.length],
-				[false, 2]
-			);
-		} finally {
-			layout.narrow = false;
-		}
-
 		// closing it loads the restored tab that comes forward
 		restored.closeFile("/proj/a.py");
 		await settle();
@@ -761,9 +744,8 @@ function sessionClient(configs) {
 		async events() {
 			return { events: [] };
 		},
-		async fileDiff(sid, path) {
-			calls.push(["session", sid, path]);
-			return { path, original: "before\n", modified: "after\n" };
+		stream() {
+			return { close() {}, [Symbol.asyncIterator]: async function* () {} };
 		},
 	};
 }
@@ -1605,39 +1587,6 @@ test("a message whose files finish going up after its run ended goes out at once
 	for (const [reason, sent, waiting] of [
 		["done", [["run", "Look at this"]], []],
 		["aborted", [], ["Look at this"]],
-	]) {
-		const calls = [];
-		const ended = step({ type: "run_ended", seq: 2, reason });
-		const client = hostClient(calls);
-		client.entries = running;
-		client.stream = () => pacedStream([ended]);
-		let uploaded;
-		client.uploadAttachments = () => new Promise((resolve) => (uploaded = resolve));
-		const flow = createFlowStore(client);
-		await flow.openSession("s1");
-
-		const sending = flow.send("Look at this", [
-			{ key: "k1", name: "shot.png", kind: "image", file: { name: "shot.png" } },
-		]);
-		await settle();
-		ended.open();
-		await ended.done;
-		uploaded({ attachments: [{ id: "A1", name: "shot.png", kind: "image" }] });
-		assert.equal(await sending, true, reason);
-		assert.deepEqual(calls, sent, reason);
-		assert.deepEqual(
-			flow.state.queued.map((item) => item.label),
-			waiting,
-			reason
-		);
-		flow.detach();
-	}
-});
-
-test("waiting messages wait with their own chat, and go when it reopens on a run that ran its course", async () => {
-	for (const [reason, sent, waiting] of [
-		["done", [["run", "Also check this"]], ["Look at this"]],
-		["aborted", [], ["Also check this", "Look at this"]],
 	]) {
 		const calls = [];
 		const ended = step({ type: "run_ended", seq: 2, reason });

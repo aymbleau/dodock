@@ -28,10 +28,6 @@ export const SHORTCUTS = [
 const QWERTY = { Comma: "," };
 const typedBy = (code) => (code.startsWith("Key") ? code.slice(3).toLowerCase() : QWERTY[code]);
 
-// the character a combo's key types on a QWERTY layout
-const QWERTY = { Comma: "," };
-const typedBy = (code) => (code.startsWith("Key") ? code.slice(3).toLowerCase() : QWERTY[code]);
-
 export function findShortcut(event, shortcuts = SHORTCUTS) {
 	const mod = event.metaKey || event.ctrlKey;
 	const typed = /^[!-~]$/.test(event.key ?? "") ? event.key.toLowerCase() : null;

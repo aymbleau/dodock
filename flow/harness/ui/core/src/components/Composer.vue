@@ -323,13 +323,14 @@
 						Retry
 					</button>
 				</div>
-				<!-- 16px on phones: iPhone Safari zooms into smaller fields (the overlay mirrors the box).
+				<!-- 16px on phones (iPhone Safari zooms into smaller fields), 15px in a narrow mouse frame.
 				     It rises over an open list's click-catcher, so clicking back into it keeps the list. -->
 				<div class="flow-draft relative" :class="listOpen ? 'z-20' : ''">
 					<div
 						v-if="skillParts"
 						aria-hidden="true"
-						class="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre-wrap break-words px-1.5 pt-1 text-base leading-relaxed text-transparent max-sm:text-[16px]"
+						class="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre-wrap break-words px-1.5 pt-1 text-base leading-relaxed text-transparent"
+						:class="draftSize"
 					>
 						<div :style="{ transform: `translateY(-${textScrollTop}px)` }">
 							<span
@@ -347,8 +348,8 @@
 						:disabled="locked"
 						:placeholder="placeholder"
 						style="caret-color: var(--ink-gray-9)"
-						class="relative max-h-40 min-h-[62px] w-full resize-none border-0 bg-transparent px-1.5 pt-1 text-base leading-relaxed outline-none placeholder:text-ink-gray-4 focus:ring-0 dark:placeholder:text-ink-gray-6 max-sm:text-[16px]"
-						:class="skillParts ? 'text-transparent' : 'text-ink-gray-9'"
+						class="relative max-h-40 min-h-[62px] w-full resize-none border-0 bg-transparent px-1.5 pt-1 text-base leading-relaxed outline-none placeholder:text-ink-gray-4 focus:ring-0 dark:placeholder:text-ink-gray-6"
+						:class="[skillParts ? 'text-transparent' : 'text-ink-gray-9', draftSize]"
 						@keydown="onKey"
 						@paste="onPaste"
 						@scroll="textScrollTop = $event.currentTarget.scrollTop"
@@ -976,15 +977,13 @@ const skillCommands = computed(() =>
 );
 // known skill commands show in blue wherever they sit
 const skillParts = computed(() => {
-	if (!skillsEnabled.value) return null;
-	const parts = skillSegments(
-		text.value,
-		(flow.state.skills ?? []).map((skill) => skill.name)
-	);
-	return parts.some((part) => part.skill) ? parts : null;
-});
-const running = computed(() => flow.state.conversation.running);
-const compacting = computed(() => flow.state.conversation.compacting);
+	if (!skillsEnabled.value) return null
+	const parts = skillSegments(text.value, (flow.state.skills ?? []).map((skill) => skill.name))
+	return parts.some((part) => part.skill) ? parts : null
+})
+const draftSize = computed(() => (layout.phone ? "max-sm:text-[16px]" : "max-sm:text-[15px]"))
+const running = computed(() => flow.state.conversation.running)
+const compacting = computed(() => flow.state.conversation.compacting)
 const approval = computed(() => {
 	const conversation = flow.state.conversation;
 	const pending = approvalToAnswer(conversation);

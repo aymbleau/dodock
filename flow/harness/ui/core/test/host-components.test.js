@@ -2164,8 +2164,8 @@ test("a sub-agent's tab says it is loading with its session, starting until it r
 	assert.ok(view.querySelector("[data-stub='AssistantText']"));
 });
 
-test("the workspace panel is inert while closed, draws a sub-agent's tab itself, takes the host's menu, view and empty state, and fills a narrow frame", async (t) => {
-	const conversation = subagentConversation();
+test("the workspace panel is inert while closed, slides only as it opens or shuts, draws a sub-agent's tab itself, takes the host's menu, view and empty state, and fills a narrow frame", async (t) => {
+	const conversation = subagentConversation()
 	const workspace = reactive({
 		open: false,
 		maximized: false,
@@ -2178,59 +2178,61 @@ test("the workspace panel is inert while closed, draws a sub-agent's tab itself,
 		state: reactive({ sessionId: "s1", loading: false, conversation, workspace, prefs: {} }),
 	};
 	const panel = {
-		render: () =>
-			h(WorkspacePanel, null, {
-				actions: () => h("button", { "data-host": "add" }, "+"),
-				view: ({ tab }) => h("div", { "data-host": "view" }, tab?.path ?? "no tab"),
-				empty: () => h("p", { "data-host": "empty" }, "Nothing open"),
-			}),
-	};
-	const { el } = mount(t, panel, {}, flow);
-	await nextTick();
+		render: () => h(WorkspacePanel, null, {
+			actions: () => h("button", { "data-host": "add" }, "+"),
+			view: ({ tab }) => h("div", { "data-host": "view" }, tab?.path ?? "no tab"),
+			empty: () => h("p", { "data-host": "empty" }, "Nothing open"),
+		}),
+	}
+	t.mock.timers.enable({ apis: ["setTimeout"] })
+	const { el } = mount(t, panel, {}, flow)
+	await nextTick()
 	// closed, its hidden buttons can't take focus
-	const aside = el.querySelector("aside");
-	assert.ok(aside.hasAttribute("inert"));
-	workspace.open = true;
-	await nextTick();
-	assert.ok(!aside.hasAttribute("inert"));
+	const aside = el.querySelector("aside")
+	assert.ok(aside.hasAttribute("inert"))
+	// it slides as it opens, and only then: a frame crossing the narrow width moves it at once
+	const sliding = () => aside.className.includes("transition-")
+	assert.ok(!sliding())
+	workspace.open = true
+	await nextTick()
+	assert.ok(!aside.hasAttribute("inert"))
+	assert.ok(sliding())
+	t.mock.timers.tick(250)
+	await nextTick()
+	assert.ok(!sliding())
 
-	assert.ok(el.querySelector("[role='tab']").textContent.includes("Sub-agent: beans"));
-	assert.ok(el.querySelector("[data-host='add']"));
-	assert.ok(el.textContent.includes("count")); // the child's task bubble: the panel draws the thread
-	assert.equal(el.querySelector("[data-host='view']"), null);
+	assert.ok(el.querySelector("[role='tab']").textContent.includes("Sub-agent: beans"))
+	assert.ok(el.querySelector("[data-host='add']"))
+	assert.ok(el.textContent.includes("count")) // the child's task bubble: the panel draws the thread
+	assert.equal(el.querySelector("[data-host='view']"), null)
 
-	workspace.tabs.push({ kind: "editor", path: "beans.txt", name: "beans.txt" });
-	workspace.active = "beans.txt";
-	await nextTick();
-	assert.equal(el.querySelector("[data-host='view']").textContent, "beans.txt");
-	assert.ok(!el.textContent.includes("count")); // the thread left with its tab
+	workspace.tabs.push({ kind: "editor", path: "beans.txt", name: "beans.txt" })
+	workspace.active = "beans.txt"
+	await nextTick()
+	assert.equal(el.querySelector("[data-host='view']").textContent, "beans.txt")
+	assert.ok(!el.textContent.includes("count")) // the thread left with its tab
 
-	workspace.tabs.splice(0);
-	workspace.active = null;
-	workspace.view = "files"; // a view with no tab yet stands in for one
-	await nextTick();
-	assert.equal(el.querySelector("[data-host='view']").textContent, "no tab");
-	assert.ok(el.querySelector("[role='tab']").textContent.includes("Files"));
+	workspace.tabs.splice(0)
+	workspace.active = null
+	workspace.view = "files" // a view with no tab yet stands in for one
+	await nextTick()
+	assert.equal(el.querySelector("[data-host='view']").textContent, "no tab")
+	assert.ok(el.querySelector("[role='tab']").textContent.includes("Files"))
 
-	workspace.view = null;
-	await nextTick();
-	assert.equal(el.querySelector("[role='tab']"), null);
-	assert.equal(el.querySelector("[data-host='add']"), null);
-	assert.ok(el.querySelector("[data-host='empty']"));
+	workspace.view = null
+	await nextTick()
+	assert.equal(el.querySelector("[role='tab']"), null)
+	assert.equal(el.querySelector("[data-host='add']"), null)
+	assert.ok(el.querySelector("[data-host='empty']"))
 
 	// a narrow frame's panel fills it already: no full screen, only the close
-	assert.ok(el.querySelector("button[title='Full screen']"));
-	layout.narrow = true;
-	t.after(() => (layout.narrow = false));
-	await nextTick();
-	assert.deepEqual(
-		[
-			el.querySelector("button[title='Full screen']"),
-			!!el.querySelector("button[title='Close panel']"),
-		],
-		[null, true]
-	);
-});
+	assert.ok(el.querySelector("button[title='Full screen']"))
+	layout.narrow = true
+	t.after(() => (layout.narrow = false))
+	await nextTick()
+	assert.deepEqual([el.querySelector("button[title='Full screen']"), !!el.querySelector("button[title='Close panel']")], [null, true])
+	assert.ok(!sliding())
+})
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
@@ -2991,11 +2993,15 @@ test("the chat list groups chats by their folder, and says it is loading, not th
 		"Show less",
 	]);
 
-	// a phone's workspace shows no new-chat button: a long press opens its menu, as a chat's does
-	layout.phone = layout.narrow = true;
-	t.after(() => (layout.phone = layout.narrow = false));
-	await nextTick();
-	assert.equal(el.querySelector("button[title='New chat in app']"), null);
+	// a phone's workspace shows no new-chat button: a long press opens its menu, as a chat's does.
+	// The open drawer's backdrop comes once the script knows the frame is narrow
+	const backdrop = () => el.querySelector("button[aria-label='Close sidebar']")
+	assert.equal(backdrop(), null)
+	layout.phone = layout.narrow = true
+	t.after(() => (layout.phone = layout.narrow = false))
+	await nextTick()
+	assert.ok(backdrop())
+	assert.equal(el.querySelector("button[title='New chat in app']"), null)
 	// a row's open menu joins its text: each row is held from before its press
 	const [workspace, chat] = [row("app"), row("App 6")];
 	const press = (target) =>

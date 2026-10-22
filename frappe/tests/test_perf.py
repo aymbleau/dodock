@@ -25,7 +25,6 @@ from unittest.mock import patch
 import psutil
 
 import frappe
-from frappe.frappeclient import FrappeClient
 from frappe.model.document import get_controller
 from frappe.query_builder.utils import db_type_is
 from frappe.tests import IntegrationTestCase

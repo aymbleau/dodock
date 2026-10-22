@@ -90,6 +90,12 @@ Contacts <-> Email Groups (fork-only distribution lists on the Contact form)
   Manual source to it. The multi-source service (dokos/dodock!11211) reports that case
   as "added", so every migrated (Legacy-sourced) or imported member re-added from the
   Contact card printed "1 subscribers added" and got the welcome email again.
+- Contact grants full create/read/write to the automatic Desk User role, and All stays    -> HERE (TestDokosContactPermissions)
+  owner-scoped (origin 8dfad0cf07). Upstream instead lists the ERPNext roles (Sales User,
+  Purchase User, ...), which Dodock does not ship. contact.json has no @dokos marker, so a
+  re-import pastes them back. Upstream tests that use those roles must be adapted: the
+  PR #44553 port (dokos/dodock!12077) made a "Sales User" test user for the Data Import
+  create-permission tests, and the insert failed with "Could not find Role: Sales User".
 
 Desk UI
 - Interaction composer "Add Attachment" rendered as a button (btn btn-default),     -> HERE (TestDokosInteractionComposer)
@@ -6129,3 +6135,36 @@ class TestDokosTypingValidationsLazyImports(FrappeTestCase):
 
 		args, _kwargs = transform_parameter_types(method, ("x",), {"extra": 1}, force_types=True)
 		self.assertEqual(args, ["x"])
+
+
+class TestDokosContactPermissions(FrappeTestCase):
+	"""@dokos: Contact is open to every desk user, not to the ERPNext role list (8dfad0cf07)."""
+
+	@staticmethod
+	def _permissions():
+		path = Path(frappe.get_app_path("frappe")) / "contacts/doctype/contact/contact.json"
+		return {perm["role"]: perm for perm in json.loads(path.read_text())["permissions"]}
+
+	def test_desk_user_has_full_access_and_all_stays_owner_scoped(self):
+		perms = self._permissions()
+		desk_user = perms.get("Desk User") or {}
+		for right in ("create", "read", "write", "delete"):
+			self.assertEqual(
+				desk_user.get(right),
+				1,
+				f"@dokos: Contact must grant {right} to Desk User, so any desk user can manage contacts.",
+			)
+		self.assertFalse(desk_user.get("if_owner"), "@dokos: the Desk User row must not be owner-scoped.")
+		self.assertEqual(
+			(perms.get("All") or {}).get("if_owner"),
+			1,
+			"@dokos: the All row must stay owner-scoped, so website users only see their own contacts.",
+		)
+
+	def test_no_erpnext_role_rows(self):
+		self.assertNotIn(
+			"Sales User",
+			self._permissions(),
+			"@dokos: Contact must not list the ERPNext roles. Dodock does not ship them; "
+			"a re-import of upstream's contact.json pasted them back.",
+		)

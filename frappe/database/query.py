@@ -271,6 +271,9 @@ class Engine:
 		self.field_aliases = set()
 		self.db_query_compat = db_query_compat
 		self.permitted_fields_cache = {}  # Cache for get_permitted_fields results
+		# @dokos: read by the Postgres order-by normalisation (backport !9146); must be set before build()
+		self.is_aggregate_query = False
+		self._grouped_queries = set()
 		self.link_table_aliases = {}
 		self.link_table_counts = {}
 

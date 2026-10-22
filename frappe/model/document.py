@@ -1,7 +1,10 @@
-# Copyright (c) 2022, Frappe Technologies Pvt. Ltd. and Contributors
+# Copyright (c) 2021, Dokos and Contributors
 # License: MIT. See LICENSE
 import datetime
 import functools
+import hashlib
+import inspect
+import itertools
 import json
 import re
 import time
@@ -21,7 +24,7 @@ from frappe.automation_engine.dispatch import run_automations
 from frappe.core.doctype.file.utils import relink_mismatched_files
 from frappe.core.doctype.server_script.server_script_utils import run_server_script_for_doc_event
 from frappe.database.utils import commit_after_response
-from frappe.desk.form.document_follow import _follow_document
+from frappe.desk.form.document_follow import follow_document
 from frappe.integrations.doctype.webhook import run_webhooks
 from frappe.model import (
 	child_table_fields,
@@ -62,7 +65,10 @@ from frappe.utils.defaults import get_not_null_defaults
 from frappe.utils.html_utils import has_html_tags, unescape_html
 
 if TYPE_CHECKING:
-	from frappe.model.document import Document
+	from typing import Self
+
+	from frappe.core.doctype.docfield.docfield import DocField
+
 
 D = TypeVar("D", bound="Document")
 DatetimeTypes = datetime.date | datetime.datetime | datetime.time | datetime.timedelta
@@ -166,197 +172,6 @@ def get_controller(doctype):
 
 
 def import_controller(doctype):
-	from frappe.model.document import Document
-	from frappe.utils.nestedset import NestedSet
-
-	module_name = "Core"
-	if doctype not in DOCTYPES_FOR_DOCTYPE:
-		doctype_info = frappe.db.get_value("DocType", doctype, ("module", "custom", "is_tree"), as_dict=True)
-		if doctype_info:
-			if doctype_info.custom:
-				return NestedSet if doctype_info.is_tree else Document
-			module_name = doctype_info.module
-
-	module_path = None
-	class_overrides = frappe.get_hooks("override_doctype_class")
-
-	module = load_doctype_module(doctype, module_name)
-	classname = doctype.replace(" ", "").replace("-", "")
-	class_ = getattr(module, classname, None)
-
-	if class_overrides and class_overrides.get(doctype):
-		import_path = class_overrides[doctype][-1]
-		module_path, custom_classname = import_path.rsplit(".", 1)
-		custom_module = frappe.get_module(module_path)
-		custom_class_ = getattr(custom_module, custom_classname, None)
-		if not issubclass(custom_class_, class_):
-			original_class_path = frappe.bold(f"{class_.__module__}.{class_.__name__}")
-			frappe.throw(
-				f"{doctype}: {frappe.bold(import_path)} must be a subclass of {original_class_path}",
-				title=_("Invalid Override"),
-			)
-		class_ = custom_class_
-
-	if class_ is None:
-		raise ImportError(
-			doctype
-			if module_path is None
-			else f"{doctype}: {classname} does not exist in module {module_path}"
-		)
-
-	if not issubclass(class_, BaseDocument):
-		raise ImportError(f"{doctype}: {classname} is not a subclass of BaseDocument")
-
-	class_ = _get_extended_class(class_, doctype)
-	return _update_computed_ct_props(class_, doctype)
-
-
-def _update_computed_ct_props(class_, doctype):
-	# The marker has to be read off the class itself: inherited from a base controller it would
-	# skip a subclass - or an extension mixin - that brings its own computed table properties.
-	if doctype in DOCTYPES_FOR_DOCTYPE or class_.__dict__.get("_computed_ct_props_updated"):
-		return class_
-
-	meta = frappe.get_meta(doctype)
-	for df in meta.get_table_fields(include_computed=True):
-		if df.is_virtual:
-			_update_computed_ct_prop(class_, df)
-
-	class_._computed_ct_props_updated = True
-	return class_
-
-
-def _update_computed_ct_prop(class_, df):
-	fieldname = df.fieldname
-	original_prop = getattr(class_, fieldname, None)
-
-	def computed_ct_prop(self):
-		if original_prop and is_a_property(original_prop):
-			value = original_prop.__get__(self, type(self))
-
-		elif options := getattr(df, "options", None):
-			value = self._evaluate_virtual_field_options(options)
-
-		else:
-			# no property or options found
-			# to compare, default value is None for non-child table virtual fields
-			value = []
-
-		# converting to document objects + caching
-		self.set(fieldname, value)
-		return self.__dict__[fieldname]
-
-	setattr(class_, fieldname, property(computed_ct_prop))
-
-
-def _get_extended_class(base_class, doctype):
-	"""Create an extended class by mixing extension classes with the base class.
-
-	Args:
-		base_class: The base document class
-		doctype: The doctype name
-
-	Returns:
-		Extended class that combines all extension classes with the base class
-	"""
-
-	extensions = frappe.get_hooks("extend_doctype_class", {}).get(doctype)
-	if not extensions:
-		return base_class
-
-	# Get extension classes in reverse order using frappe.get_attr
-	extension_classes = []
-	for extension_path in reversed(extensions):
-		try:
-			extension_class = frappe.get_attr(extension_path)
-		except Exception as e:
-			raise ImportError(
-				"Error retrieving extension class from path:\n{0}".format(extension_path)
-			) from e
-
-		extension_classes.append(extension_class)
-
-	# Create the extended class by combining extension classes with base class
-	# Extension classes come first in MRO, then base class
-	return _create_extended_class((*extension_classes, base_class))
-
-
-# cached to avoid recreating the same class multiple times during unpickling
-# safe to cache, classes on file don't change at runtime
-@functools.cache
-def _create_extended_class(bases):
-	"""Create an extended class from base classes.
-
-	Args:
-		bases: Tuple of base classes (extension classes first, then the controller class)
-
-	Returns:
-		Extended class combining all bases with pickle support
-	"""
-	base_class = bases[-1]
-	return type(
-		f"Extended{base_class.__name__}",
-		bases,
-		{
-			"__reduce__": _reduce_extended_instance,
-			"__module__": base_class.__module__,
-		},
-	)
-
-
-D = TypeVar("D", bound="Document")
-DatetimeTypes = datetime.date | datetime.datetime | datetime.time | datetime.timedelta
-
-
-max_positive_value = {"smallint": 2**15 - 1, "int": 2**31 - 1, "bigint": 2**63 - 1}
-
-DOCTYPE_TABLE_FIELDS = [
-	_dict(fieldname="fields", options="DocField"),
-	_dict(fieldname="permissions", options="DocPerm"),
-	_dict(fieldname="actions", options="DocType Action"),
-	_dict(fieldname="links", options="DocType Link"),
-	_dict(fieldname="states", options="DocType State"),
-]
-
-TABLE_DOCTYPES_FOR_DOCTYPE = MappingProxyType({df["fieldname"]: df["options"] for df in DOCTYPE_TABLE_FIELDS})
-
-# child tables cannot have child tables
-TABLE_DOCTYPES_FOR_CHILD_TABLES = MappingProxyType({})
-
-DOCTYPES_FOR_DOCTYPE = {"DocType", *TABLE_DOCTYPES_FOR_DOCTYPE.values()}
-
-
-def _reduce_extended_instance(doc):
-	"""Make extended class instances pickle-able.
-
-	Stores __bases__ for reconstructing the extended class during unpickling.
-	Respects the __getstate__ method for proper state handling.
-	"""
-	return (_reconstruct_extended_instance, (type(doc).__bases__,), doc.__getstate__())
-
-
-def _reconstruct_extended_instance(bases):
-	"""Reconstruct an extended class instance during unpickling."""
-	extended_class = _create_extended_class(bases)
-	return extended_class.__new__(extended_class)
-
-
-def get_controller(doctype):
-	"""Return the locally cached **class** object of the given DocType.
-
-	For `custom` type, return `frappe.model.document.Document`.
-
-	:param doctype: DocType name as string.
-	"""
-
-	site_controllers = frappe.controllers.setdefault(frappe.local.site, {})
-	if doctype not in site_controllers:
-		site_controllers[doctype] = import_controller(doctype)
-
-	return site_controllers[doctype]
-
-
-def import_controller(doctype):
 	from frappe.utils.nestedset import NestedSet
 
 	module_name = "Core"
@@ -402,7 +217,9 @@ def import_controller(doctype):
 
 
 def _update_computed_ct_props(class_, doctype):
-	if doctype in DOCTYPES_FOR_DOCTYPE or getattr(class_, "_computed_ct_props_updated", False):
+	# The marker has to be read off the class itself: inherited from a base controller it would
+	# skip a subclass - or an extension mixin - that brings its own computed table properties.
+	if doctype in DOCTYPES_FOR_DOCTYPE or class_.__dict__.get("_computed_ct_props_updated"):
 		return class_
 
 	meta = frappe.get_meta(doctype)
@@ -502,7 +319,17 @@ _POSITIONAL_PARAM_KINDS = frozenset(
 @functools.cache
 def _accepts_method_argument(f: Callable) -> bool:
 	"""Return True if the doc event handler expects the `method` argument."""
-	signature = inspect.signature(f)
+	# @dokos: We only inspect parameter kinds/names here, never annotation values.
+	# On Python 3.14+ inspect.signature() eagerly evaluates annotations (PEP 649),
+	# which raises NameError for handlers that reference TYPE_CHECKING-only types in
+	# their signature (e.g. `def handler(doc: SalesInvoice, method=None)`). Request
+	# non-evaluated annotations where the option exists so inspection never crashes.
+	try:
+		from annotationlib import Format
+
+		signature = inspect.signature(f, annotation_format=Format.FORWARDREF)
+	except ImportError:
+		signature = inspect.signature(f)
 	kinds = [p.kind for p in signature.parameters.values()]
 	if any(kind == inspect.Parameter.VAR_POSITIONAL for kind in kinds):
 		return True
@@ -622,6 +449,164 @@ def get_lazy_doc(
 	raise ImportError(doctype)
 
 
+def get_docs(
+	doctype: str,
+	filters: dict | None = None,
+	*,
+	chunk_size: int = 1000,
+	limit: int | None = None,
+	limit_start: int = 0,
+	order_by: str = "creation asc",
+	as_iterator: bool = False,
+	for_update: bool = False,
+	distinct: bool = False,
+) -> list["Document"] | Generator["Document"]:
+	"""Fetch fully instantiated Document objects from the database.
+
+	Returns a list of Documents by default. Pass `as_iterator=True` to get
+	a chunked generator that yields a list of Documents per chunk to reduce memory usage.
+
+	:param doctype: DocType of the records to fetch.
+	:param filters: Dict or list of filters to apply.
+	:param chunk_size: Number of records to fetch in each chunk if using `as_iterator`.
+	:param limit: Maximum total number of records to fetch.
+	:param limit_start: Start results at record #. Default 0.
+	:param order_by: Order By string, e.g. `creation desc`.
+	:param as_iterator: If True, returns a iterator yielding Documents.
+	:param for_update: If True, locks the fetched rows for update.
+	:param distinct: If True, return distinct rows.
+
+
+	Note: Chunk size controls memory usage vs # of queries tradeoff. Using chunk size larger than
+	10,000 is not advisable.
+	"""
+	if is_virtual_doctype(doctype):
+		frappe.throw(_("Virtual DocType {0} cannot be fetched in bulk.").format(doctype))
+
+	meta = frappe.get_meta(doctype)
+
+	if meta.issingle:
+		frappe.throw(_("Single DocType {0} cannot be fetched in bulk.").format(doctype))
+
+	if limit_start and limit is None:
+		frappe.throw(_("limit cannot be None when limit_start is used"))
+
+	if not order_by:
+		# Sort order is mandatory for iterator logic
+		order_by = "name asc"
+
+	child_tables = [
+		(df.fieldname, df.options) for df in meta.get_table_fields() if not is_virtual_doctype(df.options)
+	]
+	controller = get_controller(doctype)
+	for_update = for_update and frappe.db.db_type != "sqlite"
+
+	iterator = _get_docs_generator(
+		doctype,
+		controller,
+		child_tables,
+		filters=filters,
+		chunk_size=chunk_size,
+		limit_start=limit_start,
+		order_by=order_by,
+		for_update=for_update,
+		distinct=distinct,
+	)
+
+	iterator = itertools.islice(iterator, limit)
+
+	if as_iterator:
+		return iterator
+	return list(iterator)
+
+
+def _get_docs_generator(
+	doctype,
+	controller,
+	child_tables,
+	*,
+	filters,
+	chunk_size,
+	limit_start,
+	order_by,
+	for_update,
+	distinct,
+) -> Generator["Document"]:
+	offset = limit_start
+
+	while True:
+		chunk_data = _fetch_rows(
+			doctype,
+			filters=filters,
+			order_by=order_by,
+			limit=chunk_size,
+			offset=offset,
+			for_update=for_update,
+			child_tables=child_tables,
+			distinct=distinct,
+		)
+		if not chunk_data:
+			break
+		yield from _build_document_objects(controller, chunk_data, for_update)
+		offset += chunk_size
+
+
+def _fetch_rows(doctype, *, filters, order_by, limit, offset, for_update, child_tables, distinct=False):
+	kwargs = {}
+	if limit is not None:
+		kwargs["limit"] = limit
+	if offset:
+		kwargs["offset"] = offset
+
+	data = frappe.qb.get_query(
+		table=doctype,
+		filters=filters or {},
+		fields=["*"],
+		order_by=order_by,
+		for_update=for_update,
+		distinct=distinct,
+		**kwargs,
+	).run(as_dict=True)
+
+	if not data:
+		return []
+
+	for row in data:
+		row["doctype"] = doctype
+
+	fetched_docs_by_name = {row.name: row for row in data}
+	parent_names = list(fetched_docs_by_name.keys())
+
+	for fieldname, child_doctype in child_tables:
+		child_table_data = frappe.qb.get_query(
+			table=child_doctype,
+			filters={"parent": ("in", parent_names), "parenttype": doctype, "parentfield": fieldname},
+			fields=["*"],
+			order_by="idx asc",
+			for_update=for_update,
+		).run(as_dict=True)
+
+		for child in child_table_data:
+			child["doctype"] = child_doctype
+
+		for parent_doc in fetched_docs_by_name.values():
+			parent_doc[fieldname] = []
+
+		for child in child_table_data:
+			if child.parent in fetched_docs_by_name:
+				fetched_docs_by_name[child.parent][fieldname].append(child)
+
+	return list(fetched_docs_by_name.values())
+
+
+def _build_document_objects(controller, data: list, for_update: bool):
+	for row in data:
+		doc = controller(row)
+		if for_update:
+			doc.flags.for_update = True
+		yield doc
+
+
 def get_doc_permission_check(doc: "Document", check_permission: str | bool | None = None) -> "Document":
 	"""
 	Checks permissions for the given document, if specified.
@@ -674,6 +659,7 @@ class Document(_DocumentBase):
 		"""
 		self.doctype = None
 		self.name = None
+		self._draft_name = None
 		self.flags = frappe._dict()
 		if args:
 			first_arg = args[0]
@@ -949,7 +935,11 @@ class Document(_DocumentBase):
 		self.check_if_latest()
 		self._validate_links()
 		self.run_method("before_insert")
-		self.set_new_name(set_name=set_name, set_child_names=set_child_names)
+		self.set_new_name(
+			draft_name=getattr(self.meta, "name_after_submit", False) and not self._action == "submit",
+			set_name=set_name,
+			set_child_names=set_child_names,
+		)
 		self.set_parent_in_children()
 		self.validate_higher_perm_levels()
 
@@ -994,7 +984,7 @@ class Document(_DocumentBase):
 
 		if not (frappe.flags.in_migrate or frappe.local.flags.in_install or frappe.flags.in_setup_wizard):
 			if frappe.get_cached_value("User", frappe.session.user, "follow_created_documents"):
-				_follow_document(self.doctype, self.name, frappe.session.user)
+				follow_document(self.doctype, self.name, frappe.session.user)
 		return self
 
 	def check_if_locked(self):
@@ -1080,7 +1070,27 @@ class Document(_DocumentBase):
 
 		self.update_children()
 		self.reset_computed_child_tables()
+
+		if self._action == "submit" and self.meta.name_after_submit and not self.flags.name_set:  # @dokos
+			self._draft_name = self.name
+			self.set_new_name(set_child_names=False)
+			from frappe.model.rename_doc import rename_doc
+
+			rename_doc(
+				self.doctype,
+				self._draft_name,
+				self.name,
+				ignore_permissions=True,
+				force=True,
+				show_alert=False,
+			)
+
 		self.run_post_save_methods()
+
+		if self._action == "submit":
+			# Add submitted record and seal
+			self.add_submitted_record()
+			self.register_seal()
 
 		# clear unsaved flag
 		if hasattr(self, "__unsaved"):
@@ -1199,10 +1209,12 @@ class Document(_DocumentBase):
 			return
 		return previous.get(fieldname)
 
-	def set_new_name(self, force=False, set_name=None, set_child_names=True):
+	def set_new_name(self, draft_name=False, force=False, set_name=None, set_child_names=True):
 		"""Calls `frappe.naming.set_new_name` for parent and child docs."""
 
-		if self.flags.name_set and not force:
+		if draft_name and self.flags.draft_name_set and not force and not set_name:
+			return
+		elif not draft_name and self.flags.name_set and not force and not set_name:
 			return
 
 		autoname = self.meta.autoname or ""
@@ -1216,14 +1228,38 @@ class Document(_DocumentBase):
 		if set_name:
 			self.name = validate_name(self.doctype, set_name)
 		else:
-			set_new_name(self)
+			set_new_name(self, draft_name=draft_name)
+
+		if draft_name and self.meta.name_after_submit:
+			frappe.db.set_value(self.doctype, self.name, "_draft_name", self.name, update_modified=False)
 
 		if set_child_names:
 			# set name for children
 			for d in self.get_all_children():
 				set_new_name(d)
 
-		self.flags.name_set = True
+		if draft_name and not set_name:
+			self.flags.draft_name_set = True
+		else:
+			self.flags.name_set = True
+
+	def add_submitted_record(self):
+		if self.meta.is_submittable:
+			self._submitted = now()
+			self._submitted_by = frappe.session.user
+			frappe.db.set_value(self.doctype, self.name, "_submitted", self._submitted, update_modified=False)
+			frappe.db.set_value(
+				self.doctype, self.name, "_submitted_by", self._submitted_by, update_modified=False
+			)
+
+	def register_seal(self):
+		if self.meta.is_submittable and self.meta.is_sealed:
+			frappe.enqueue(
+				"frappe.core.doctype.archived_document.archived_document.create_archive",
+				doc=self,
+				queue="long",
+				enqueue_after_commit=True,
+			)
 
 	def get_title(self):
 		"""Get the document title based on title_field or `title` or `name`"""
@@ -1585,7 +1621,9 @@ class Document(_DocumentBase):
 		original_modified = get_datetime(self._original_modified) if self._original_modified else None
 		if previous_modified != original_modified:
 			frappe.msgprint(
-				_(f"Error: {self.name} ({self.doctype}) has been modified after you have opened it")
+				_("Error: {1} {0} has been modified after you have opened it").format(
+					self.name, _(self.doctype)
+				)
 				+ (f" ({previous.modified}, {self.modified}). ")
 				+ _("Please refresh to get the latest document."),
 				raise_exception=frappe.TimestampMismatchError,
@@ -1679,18 +1717,150 @@ class Document(_DocumentBase):
 
 		raise frappe.MandatoryError(
 			"[{doctype}, {name}]: {fields}".format(
-				fields=", ".join(each[0] for each in missing), doctype=self.doctype, name=self.name
+				fields=", ".join(each[0] for each in missing),
+				doctype=self.doctype,
+				name=self.name,
 			)
 		)
+
+	def _prefetch_link_values(self):
+		"""Pre-fetch all link values including fetch_from fields for bulk validation.
+
+		This optimization collects all Link/Dynamic Link values from the doc tree,
+		then bulk-fetches them by doctype to eliminate N+1 queries.
+		"""
+		if self.flags.ignore_links or self._action == "cancel":
+			return
+
+		from collections import defaultdict
+
+		def _chunk(iterable, size):
+			"""Split iterable into chunks of given size."""
+			lst = list(iterable)
+			for i in range(0, len(lst), size):
+				yield lst[i : i + size]
+
+		self._link_value_cache = {}
+		docs_to_validate = [self, *self.get_all_children()]
+
+		# Collect: {doctype: {'names': set(), 'fields': set()}}
+		prefetch_map = defaultdict(lambda: {"names": set(), "fields": {"name"}})
+
+		for doc in docs_to_validate:
+			is_submittable = self.meta.is_submittable
+			link_fields = doc.meta.get_link_fields() + doc.meta.get(
+				"fields", {"fieldtype": ("=", "Dynamic Link")}
+			)
+
+			for df in link_fields:
+				docname = doc.get(df.fieldname)
+				if not docname:
+					continue
+
+				# Skip invalid docname types - let get_invalid_links handle the assertion
+				if not isinstance(docname, str | int):
+					continue
+
+				# Resolve target doctype
+				if df.fieldtype == "Link":
+					doctype = df.options
+					if not doctype:
+						continue
+				else:  # Dynamic Link
+					doctype = doc.get(df.options)
+					if not doctype:
+						continue
+
+				prefetch_map[doctype]["names"].add(docname)
+
+				# Collect fetch_from fields - fetch ALL, let base_document handle fetch_if_empty
+				for fetch_df in doc.meta.get_fields_to_fetch(df.fieldname):
+					if fetch_df.get("fetch_from"):
+						source_field = fetch_df.fetch_from.split(".")[-1]
+						prefetch_map[doctype]["fields"].add(source_field)
+
+				# Add docstatus if needed
+				target_meta = frappe.get_meta(doctype)
+				if is_submittable and target_meta.is_submittable:
+					prefetch_map[doctype]["fields"].add("docstatus")
+
+		# Bulk fetch with chunking
+		for doctype, data in prefetch_map.items():
+			meta = frappe.get_meta(doctype)
+			names = list(data["names"])
+			fields = sorted(data["fields"])  # Sorted for deterministic cache key matching
+
+			# Skip if no names to fetch for this doctype
+			if not names:
+				continue
+
+			if meta.get("is_virtual"):
+				# Virtual doctypes: fetch individually
+				for name in names:
+					try:
+						values = frappe.get_doc(doctype, name).as_dict()
+					except frappe.DoesNotExistError:
+						values = None
+					self._link_value_cache.setdefault(doctype, {})[name] = values
+
+			elif getattr(meta, "issingle", 0):
+				# Single doctypes
+				values = frappe.db.get_singles_dict(doctype)
+				values["name"] = doctype
+				for name in names:
+					self._link_value_cache.setdefault(doctype, {})[name] = frappe._dict(values)
+
+			else:
+				# Regular doctypes: bulk fetch with chunking
+				result_dict = {}
+				field_tuple = tuple(fields)
+
+				for name_chunk in _chunk(names, 1000):
+					results = frappe.db.get_all(
+						doctype,
+						filters={"name": ("in", name_chunk)},
+						fields=fields,
+					)
+					for row in results:
+						result_dict[row.name] = row
+						# Link fields may carry "123" (text) while autoincrement doctypes return 123 (int);
+						# adding str(name) avoids false cache misses that surface as invalid-link errors.
+						result_dict[str(row.name)] = row
+						# Case-insensitive key for MariaDB compatibility (strings only)
+						if frappe.db.db_type == "mariadb" and isinstance(row.name, str):
+							result_dict[row.name.casefold()] = row
+
+				# Store results in both caches
+				for name in names:
+					if frappe.db.db_type == "mariadb" and isinstance(name, str):
+						cached_value = (
+							result_dict.get(name)
+							or result_dict.get(str(name))
+							or result_dict.get(name.casefold())
+						)
+					else:
+						cached_value = result_dict.get(name) or result_dict.get(str(name))
+
+					# Store in local document cache
+					self._link_value_cache.setdefault(doctype, {})[name] = cached_value
+
+					# Also populate global db.value_cache for cross-document caching
+					# Only for string names (matching get_values behavior at line 632)
+					if cached_value is not None and isinstance(name, str):
+						frappe.db.value_cache[doctype][name][field_tuple] = [cached_value]
 
 	def _validate_links(self):
 		if self.flags.ignore_links or self._action == "cancel":
 			return
 
-		invalid_links, cancelled_links = self.get_invalid_links()
+		# Pre-fetch all link values in bulk
+		self._prefetch_link_values()
+		link_cache = getattr(self, "_link_value_cache", None)
+
+		invalid_links, cancelled_links = self.get_invalid_links(link_value_cache=link_cache)
 
 		for d in self.get_all_children():
-			result = d.get_invalid_links(is_submittable=self.meta.is_submittable)
+			result = d.get_invalid_links(is_submittable=self.meta.is_submittable, link_value_cache=link_cache)
 			invalid_links.extend(result[0])
 			cancelled_links.extend(result[1])
 
@@ -1723,8 +1893,7 @@ class Document(_DocumentBase):
 	def run_method(self, method: str, *args, **kwargs):
 		"""run standard triggers, plus those in hooks"""
 
-		if method.startswith("_"):
-			raise Exception("Run method is for hooks, avoid usage on internal methods")
+		assert not method.startswith("__"), "Run method is for hooks, avoid usage on internal methods"
 
 		def fn(self, *args, **kwargs):
 			method_object = getattr(self, method, None)
@@ -1779,11 +1948,8 @@ class Document(_DocumentBase):
 			return
 
 		def _evaluate_alert(alert):
-			if alert.name in self.flags.notifications_executed:
-				return
-
-			evaluate_alert(self, alert.name, alert.event)
-			self.flags.notifications_executed.append(alert.name)
+			if alert.name not in self.flags.notifications_executed:
+				evaluate_alert(self, alert.name, alert.event)
 
 		event_map = {
 			"on_update": "Save",
@@ -1868,7 +2034,7 @@ class Document(_DocumentBase):
 		)
 
 	def run_before_save_methods(self):
-		"""Run standard methods before	`INSERT` or `UPDATE`. Standard Methods are:
+		"""Run standard methods before `INSERT` or `UPDATE`. Standard Methods are:
 
 		- `validate`, `before_save` for **Save**.
 		- `validate`, `before_submit` for **Submit**.
@@ -1968,10 +2134,14 @@ class Document(_DocumentBase):
 			and not self.is_new()
 		):
 			frappe.db.set_value(
-				self.doctype, self.name, "_seen", json.dumps([frappe.session.user]), update_modified=False
+				self.doctype,
+				self.name,
+				"_seen",
+				json.dumps([frappe.session.user]),
+				update_modified=False,
 			)
 
-	def notify_update(self):
+	def notify_update(self, all_users=False):
 		"""Publish realtime that the current document is modified"""
 		if (
 			frappe.flags.in_import
@@ -1990,7 +2160,11 @@ class Document(_DocumentBase):
 		)
 
 		if not self.meta.get("read_only") and not self.meta.get("issingle") and not self.meta.get("istable"):
-			data = {"doctype": self.doctype, "name": self.name, "user": frappe.session.user}
+			data = {
+				"doctype": self.doctype,
+				"name": self.name,
+				"user": None if all_users else frappe.session.user,
+			}
 			frappe.publish_realtime("list_update", data, after_commit=True)
 
 	def db_set(self, fieldname, value=None, update_modified=True, notify=False, commit=False):
@@ -2187,7 +2361,8 @@ class Document(_DocumentBase):
 		if not (isinstance(self.get(parentfield), list) and len(self.get(parentfield)) > 0):
 			label = _(self.meta.get_label(parentfield))
 			frappe.throw(
-				_("Table {0} cannot be empty").format(label), raise_exception or frappe.EmptyTableError
+				_("Table {0} cannot be empty").format(label),
+				raise_exception or frappe.EmptyTableError,
 			)
 
 	def round_floats_in(self, doc, fieldnames=None, do_not_round_fields=None):
@@ -2300,7 +2475,7 @@ class Document(_DocumentBase):
 		)
 
 	def get_signature(self):
-		"""Return signature (hash) for private URL."""
+		"""Return hash for file locks, do not use for security."""
 		return hashlib.sha224(f"{self.doctype}:{self.name}".encode(), usedforsecurity=False).hexdigest()
 
 	def get_document_share_key(self, expires_on=None, no_expiry=False):
@@ -2404,6 +2579,7 @@ class Document(_DocumentBase):
 		if self in frappe.local.locked_documents:
 			frappe.local.locked_documents.remove(self)
 
+	# validation helpers
 	def validate_from_to_dates(self, from_date_field: str, to_date_field: str) -> None:
 		"""Validate that the value of `from_date_field` is not later than the value of `to_date_field`."""
 		from_date = self.get(from_date_field)
@@ -2753,6 +2929,15 @@ class Document(_DocumentBase):
 			eval_locals={"doc": self},
 		)
 
+	def get_virtual_field_value(self, df):
+		fieldname = df.fieldname
+
+		if (prop := getattr(type(self), fieldname, None)) and is_a_property(prop):
+			return getattr(self, fieldname)
+
+		elif options := getattr(df, "options", None):
+			return self._evaluate_virtual_field_options(options)
+
 	def get_valid_dict(
 		self, sanitize=True, convert_dates_to_str=False, ignore_nulls=False, ignore_virtual=False
 	) -> _dict:
@@ -2783,12 +2968,7 @@ class Document(_DocumentBase):
 				if is_virtual_field:
 					if ignore_virtual or fieldname not in self.permitted_fieldnames:
 						continue
-
-					if (prop := getattr(type(self), fieldname, None)) and is_a_property(prop):
-						value = getattr(self, fieldname)
-
-					elif options := getattr(df, "options", None):
-						value = self._evaluate_virtual_field_options(options)
+					value = self.get_virtual_field_value(df)
 
 				fieldtype = df.fieldtype
 				if isinstance(value, list) and fieldtype not in table_fields:
@@ -2941,6 +3121,7 @@ class Document(_DocumentBase):
 				"_liked_by",
 				"__run_link_triggers",
 				"__unsaved",
+				"_draft_name",  # @dokos: Name after submit
 			):
 				if value := getattr(self, key, None):
 					doc[key] = value
@@ -3070,7 +3251,7 @@ class Document(_DocumentBase):
 				SET {values} WHERE `name`=%s""".format(
 					doctype=self.doctype, values=", ".join("`" + c + "`=%s" for c in columns)
 				),
-				[*list(d.values()), name],
+				[*list(d.values()), name],  # @dokos
 			)
 
 		except Exception as e:
@@ -3228,9 +3409,13 @@ class Document(_DocumentBase):
 
 		return missing
 
-	def get_invalid_links(self, is_submittable=False):
-		"""Return list of invalid links and also update fetch values if not set."""
+	def get_invalid_links(self, is_submittable=False, link_value_cache=None):
+		"""Return list of invalid links and also update fetch values if not set.
 
+		Args:
+			is_submittable: Whether the parent document is submittable
+			link_value_cache: Cache of prefetched link values for bulk optimization
+		"""
 		is_submittable = is_submittable or self.meta.is_submittable
 
 		def get_msg(df, docname):
@@ -3276,23 +3461,45 @@ class Document(_DocumentBase):
 				if not _df.get("fetch_if_empty")
 				or (_df.get("fetch_if_empty") and not self.get(_df.fieldname))
 			]
-			values_to_fetch = (
-				"name",
-				*(_df.fetch_from.split(".")[-1] for _df in fields_to_fetch),
-			)
-			if check_docstatus:
-				values_to_fetch += ("docstatus",)
-
-			if not meta.get("is_virtual"):
-				values = frappe.db.get_value(
-					doctype, docname, values_to_fetch, as_dict=True, cache=True, order_by=None
+			values_to_fetch = tuple(
+				sorted(
+					{
+						"name",
+						*(_df.fetch_from.split(".")[-1] for _df in fields_to_fetch),
+						*(("docstatus",) if check_docstatus else ()),
+					}
 				)
-				if not values:  # NOTE: DB Value cache does negative caching, which is hard to remove now.
-					values = frappe.db.get_value(
-						doctype, docname, values_to_fetch, as_dict=True, order_by=None
-					)
+			)
+
+			# Use cache if available (bulk optimization)
+			if link_value_cache is not None:
+				cache_for_dt = link_value_cache.get(doctype, {})
+
+				# Get cached value with sentinel for miss detection
+				if frappe.db.db_type == "mariadb" and isinstance(docname, str):
+					cached = cache_for_dt.get(docname, _NOT_IN_CACHE)
+					if cached is _NOT_IN_CACHE:
+						cached = cache_for_dt.get(docname.casefold(), _NOT_IN_CACHE)
+				else:
+					cached = cache_for_dt.get(docname, _NOT_IN_CACHE)
+
+				if cached is _NOT_IN_CACHE:
+					# Not prefetched - fall back to original DB query path
+					values = _fetch_link_values(doctype, docname, values_to_fetch, meta)
+				elif cached is None:
+					# Prefetch confirmed document doesn't exist
+					values = _dict.fromkeys(values_to_fetch, None)
+				elif all(f in cached for f in values_to_fetch):
+					# Cache has all required fields
+					values = cached
+				else:
+					# Cache missing some fields - fall back to DB
+					values = _fetch_link_values(doctype, docname, values_to_fetch, meta)
+					if values is None and not meta.get("is_virtual"):
+						values = cached  # Fall back to partial cache
 			else:
-				values = frappe.get_doc(doctype, docname).as_dict()
+				# No cache - original behavior
+				values = _fetch_link_values(doctype, docname, values_to_fetch, meta)
 
 			# fallback to dict with field_to_fetch=None if link field value is not found
 			# (for compatibility, `values` must have same data type)
@@ -3490,6 +3697,11 @@ class Document(_DocumentBase):
 			elif language == "PythonExpression":
 				frappe.utils.validate_python_code(code_string, fieldname=field.label)
 
+			elif language == "PythonBlock":
+				from frappe.utils.safe_block_eval import validate
+
+				validate(code_string, fieldname=field.label)
+
 	def _sync_autoname_field(self):
 		"""Keep autoname field in sync with `name`"""
 		autoname = self.meta.autoname or ""
@@ -3675,7 +3887,10 @@ class Document(_DocumentBase):
 		):
 			currency = frappe.db.get_value("Currency", currency_value, cache=True)
 
-		val = self.get(fieldname)
+		if fieldname and (prop := getattr(type(self), fieldname, None)) and is_a_property(prop):
+			val = getattr(self, fieldname)
+		else:
+			val = self.get(fieldname)
 
 		if translated:
 			val = _(val)
@@ -3949,21 +4164,14 @@ def unlock_document(doctype: str, name: str):
 	frappe.msgprint(frappe._("Document Unlocked"), alert=True)
 
 
-def get_lazy_controller(doctype, *, site=None, meta=None, controller=None):
-	"""Return the lazy-loading controller class for a doctype.
-
-	`site`, `meta` and `controller` default to the current context. They can be passed
-	explicitly during unpickling, where the pickled document must be reconstructed with the
-	same schema it was pickled with and no frappe.local context is available.
-	"""
-	lazy_controllers = frappe.lazy_controllers.setdefault(site or frappe.local.site, {})
+def get_lazy_controller(doctype):
+	lazy_controllers = frappe.lazy_controllers.setdefault(frappe.local.site, {})
 	if doctype not in lazy_controllers:
-		if meta is None:
-			meta = frappe.get_meta(doctype)
-		original_controller = controller or get_controller(doctype)
+		meta = frappe.get_meta(doctype)
+		original_controller = get_controller(doctype)
 		if meta.is_virtual:  # not supported
 			lazy_controllers[doctype] = original_controller
-			warnings.warn(f"Virtual doctypes don't support lazy loading: {doctype}", stacklevel=3)
+			warnings.warn("Virtual doctypes don't support lazy loading", stacklevel=2)
 			return original_controller
 
 		# Dynamically construct a class that subclasses LazyDocument and original controller.
@@ -3975,29 +4183,8 @@ def get_lazy_controller(doctype, *, site=None, meta=None, controller=None):
 	return lazy_controllers[doctype]
 
 
-def _reconstruct_lazy_doc(site: str, doctype: str, meta, original_controller):
-	"""Reconstruct a lazy document instance during unpickling.
-
-	The lazy controller class is created dynamically, so pickle can't find it by name.
-	Rebuild it from the pickled site, meta and original controller instead, without making
-	any frappe calls that require an initialized frappe.local.
-	"""
-	controller = get_lazy_controller(doctype, site=site, meta=meta, controller=original_controller)
-	return controller.__new__(controller)
-
-
 class LazyDocument:
 	"""Mixin for Document class that implments lazy loading for child tables."""
-
-	def __reduce__(self):
-		"""Make dynamically created lazy controller instances pickle-able."""
-		# Lazy controller is type("Lazy...", (LazyDocument, original_controller), {})
-		original_controller = type(self).__bases__[1]
-		return (
-			_reconstruct_lazy_doc,
-			(frappe.local.site, self.doctype, self.meta, original_controller),
-			self.__getstate__(),
-		)
 
 	@override
 	def load_children_from_db(self: Document):

@@ -22,10 +22,8 @@ from frappe.desk.doctype.route_history.route_history import frequently_visited_l
 from frappe.desk.form.load import get_meta_bundle
 from frappe.desk.utils import is_item_allowed
 from frappe.email.inbox import get_email_accounts
-from frappe.integrations.frappe_providers.cloud_settings import (
-	get_boot_context as get_cloud_settings_boot_context,
-)
-from frappe.integrations.frappe_providers.frappecloud_billing import current_site_info, is_fc_site
+
+# from frappe.integrations.frappe_providers.frappecloud_billing import current_site_info, is_fc_site @dokos
 from frappe.model.document import get_controller
 from frappe.utils import add_user_info, get_system_timezone
 from frappe.utils.caching import redis_cache

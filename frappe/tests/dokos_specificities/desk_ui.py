@@ -2584,3 +2584,30 @@ class TestDokosColorPickerSwatchSections(FrappeTestCase):
 				f"@dokos: Picker.setup_swatches() lost `{snippet}` — titled swatch sections "
 				"(or the swatch colour itself) no longer render.",
 			)
+
+
+class TestDokosQueryReportTabulatorAndCsv(FrappeTestCase):
+	"""@dokos: query_report.js keeps the Tabulator grid and the CSV prepared report download.
+
+	The fork renders reports with ``TabulatorDataTable``, copies the prepared report
+	attachments onto ``data.doc`` and lets "Download Report" pick CSV or JSON from them.
+	The #43534 port dropped all three (restored in 350717b0cd); the #44765 port
+	(dokos/dodock!12093) dropped them again through a merge of upstream version-16-hotfix.
+	Each time ``TabulatorDataTable`` / ``label`` / ``format`` stayed in use while their
+	definitions were gone: a ReferenceError on every report render.
+	"""
+
+	def _source(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/views/reports/query_report.js"
+		return path.read_text(encoding="utf-8")
+
+	def test_fork_definitions_present(self):
+		source = self._source()
+		for snippet in (
+			'import TabulatorDataTable from "frappe/public/js/frappe/views/reports/tabulator";',
+			"data.doc.attachments = data.attachments;",
+			'let label = is_csv ? __("Download Report as CSV") : __("Download Report");',
+			'let format = is_csv ? "csv" : "json";',
+		):
+			# assertTrue, not assertIn: a failure would otherwise dump the whole file
+			self.assertTrue(snippet in source, f"@dokos: query_report.js lost `{snippet}`")

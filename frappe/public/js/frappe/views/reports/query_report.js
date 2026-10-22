@@ -5,6 +5,8 @@ import DataTable from "frappe-datatable";
 // Expose DataTable globally to allow customizations.
 window.DataTable = DataTable;
 
+import TabulatorDataTable from "frappe/public/js/frappe/views/reports/tabulator"; // @dokos
+
 const ONE_MINUTE = 60000;
 
 frappe.provide("frappe.widget.utils");
@@ -901,6 +903,10 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 				if (data.prepared_report) {
 					this.prepared_report = true;
 					this.prepared_report_document = data.doc;
+					// @dokos: keep the attachments, the download button picks CSV or JSON from them
+					if (data.attachments?.length) {
+						data.doc.attachments = data.attachments;
+					}
 					this.prepared_report_error = data.error;
 					// If query_string contains prepared_report_name then set filters
 					// to match the mentioned prepared report doc and disable editing
@@ -983,6 +989,12 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 
 	add_prepared_report_buttons(doc) {
 		if (doc && doc.status !== "Error" && frappe.model.can_read("Prepared Report")) {
+			// @dokos: prepared reports can be stored as CSV, download them in their own format
+			let is_csv =
+				doc.attachments &&
+				doc.attachments.some((attachment) => attachment.file_name.endsWith(".csv"));
+			let label = is_csv ? __("Download Report as CSV") : __("Download Report");
+			let format = is_csv ? "csv" : "json";
 			this.page.add_inner_button(
 				label,
 				function () {

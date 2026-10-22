@@ -233,6 +233,50 @@ msgstr " Rechercher..."
 msgid "!="
 msgstr "!="
 
+#: frappe/integrations/doctype/notification_webhook_url/notification_webhook_url.py
+msgid "Discord message truncated from {0} to 2000 characters"
+msgstr "Message Discord tronqué de {0} à 2000 caractères"
+
+#: frappe/email/doctype/notification/notification.py
+msgid "Missing Webhook URL"
+msgstr "URL de webhook manquante"
+
+#. Name of a DocType
+#. Label of the notification_webhook_url (Link) field in DocType 'Notification'
+#: frappe/integrations/doctype/notification_webhook_url/notification_webhook_url.json
+#: frappe/email/doctype/notification/notification.json
+msgid "Notification Webhook URL"
+msgstr "URL de webhook de notification"
+
+#: frappe/integrations/doctype/notification_webhook_url/notification_webhook_url.py
+msgid "Notification Webhook URL (Discord)"
+msgstr "URL de webhook de notification (Discord)"
+
+#: frappe/email/doctype/notification/notification.py
+msgid "Notification Webhook URL is required for the Webhook channel"
+msgstr "Une URL de webhook de notification est requise pour le canal Webhook"
+
+#: frappe/integrations/doctype/notification_webhook_url/notification_webhook_url.js
+msgid "Send Test Message"
+msgstr "Envoyer un message de test"
+
+#. Label of the show_document_link (Check) field in DocType 'Notification Webhook URL'
+#: frappe/integrations/doctype/notification_webhook_url/notification_webhook_url.json
+msgid "Show link to document"
+msgstr "Afficher le lien vers le document"
+
+#: frappe/integrations/doctype/notification_webhook_url/notification_webhook_url.js
+msgid "Test message"
+msgstr "Message de test"
+
+#: frappe/integrations/doctype/notification_webhook_url/notification_webhook_url.js
+msgid "Test message sent"
+msgstr "Message de test envoyé"
+
+#: frappe/integrations/doctype/notification_webhook_url/notification_webhook_url.py
+msgid "Unable to deliver the webhook notification."
+msgstr "Impossible d'envoyer la notification par webhook."
+
 #. Description of the 'Org History Heading' (Data) field in DocType 'About Us
 #. Settings'
 #: frappe/website/doctype/about_us_settings/about_us_settings.json

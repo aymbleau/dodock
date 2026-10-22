@@ -226,6 +226,24 @@ class TestDokosBootFCFeaturesDisabled(FrappeTestCase):
 			)
 
 
+class TestDokosBootGoogleMapsEnabled(FrappeTestCase):
+	"""@dokos: get_bootinfo() must send ``is_google_maps_enabled``.
+
+	address.js, geolocation.js and map_view.js read ``frappe.boot.is_google_maps_enabled`` to
+	turn on the Google Maps integration. Upstream has no such key, and the line sits in the
+	hunk where upstream keeps adding boot keys, so ports drop it: #40472, #41293 and #44677
+	(which added ``is_v2_site`` in its place). Nothing fails when it goes; the maps just stop.
+	"""
+
+	def test_bootinfo_carries_google_maps_flag(self):
+		from frappe.boot import get_bootinfo
+
+		frappe.db.set_single_value("Google Settings", {"enable": 1, "api_key": "guard-key"})
+		self.addCleanup(frappe.db.rollback)
+
+		self.assertTrue(get_bootinfo().get("is_google_maps_enabled"))
+
+
 def app_screen_permission_with_app_info(app_info):
 	"""Guard fixture: an ``add_to_apps_screen`` callback that takes the optional app_info arg."""
 	return app_info.get("name") == "guard-app"

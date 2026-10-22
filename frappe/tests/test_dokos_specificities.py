@@ -526,6 +526,10 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   integration read by address.js / geolocation.js / map_view.js). Restored + re-tagged.
   Recurrence: #41293 deleted the is_google_maps_enabled assignment again (it sat in the
   hunk the port rewrote to add `bootinfo.cloud_settings`). Restored.
+  Recurrence: #44677 (one-click mailbox sign-in) replaced it with `bootinfo.is_v2_site`,
+  and also re-enabled the frappecloud_billing import and switched `get_controller` to
+  `frappe.model.base_document`, which Dodock does not have (ImportError on every desk
+  boot). Restored; is_google_maps_enabled now guarded HERE (TestDokosBootGoogleMapsEnabled).
 - load_desktop_data() evaluates every `add_to_apps_screen` `has_permission` callback         -> HERE (TestDokosAppScreenPermissionCallback)
   through `_has_app_screen_permission()` (`# @dokos`), which passes `app_info` only when the
   callback's signature accepts one and treats any failure as "no permission" for that app.
@@ -1780,6 +1784,9 @@ Connected App / OAuth (token refresh resilience + Google offline access)
   the actionable guidance. Restored inside the lock + re-tagged; guarded by
   test_get_active_token_without_refresh_token (asserts the specific Error Log title,
   scoped to the app's per-test name so a stale log can't pass it).
+  Recurrence: #44677 (Frappe Cloud relay refresh) dropped the block again, plus the
+  `urlparse` import that is_google_app() needs and the explicit `refresh_token=` argument.
+  Restored ahead of the relay/oauthlib branch so both paths get it.
 - The Google offline-access defaults (access_type=offline / prompt=consent injected      -> test_connected_app.py
   for Google Connected Apps, in validate() and get_authorization_query_params(); # @dokos)  (test_google_offline_*,
   survive in connected_app.py, but #40399 deleted their two regression tests. Restored.     test_authorization_*)
@@ -1992,6 +1999,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   background_jobs.py   -> TestDokosSchedulerLazyImports
   document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
                           TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled,
+                          TestDokosBootGoogleMapsEnabled,
                           TestDokosDeskSaveEmitsNoTelemetry,
                           TestDokosDeskTelemetryBundleExcluded,
                           TestDokosOnboardingEmitsNoTelemetry,
@@ -2182,6 +2190,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosAppDataRowIntegrity,
 	TestDokosAppScreenPermissionCallback,
 	TestDokosBootFCFeaturesDisabled,
+	TestDokosBootGoogleMapsEnabled,
 	TestDokosDashboardClearsSidebarBase,
 	TestDokosDeskSaveEmitsNoTelemetry,
 	TestDokosDeskTelemetryBundleExcluded,
@@ -2334,6 +2343,7 @@ __all__ = [
 	"TestDokosBlockEditorFieldtype",
 	"TestDokosBlockableModulesFromWorkspaces",
 	"TestDokosBootFCFeaturesDisabled",
+	"TestDokosBootGoogleMapsEnabled",
 	"TestDokosCalendarEventColorStyle",
 	"TestDokosCalendarPyForkSurface",
 	"TestDokosCalendarSortingPortGuards",

@@ -1,12 +1,11 @@
 # Copyright (c) 2021, Frappe Technologies and contributors
 # License: MIT. See LICENSE
 
-from typing import Any
-
 # @dokos
 import csv
 from collections import Counter
 from io import StringIO
+from typing import Any
 
 import frappe
 from frappe import _
@@ -343,9 +342,7 @@ def _build_csv_import_preview(
 				else:
 					seen.add(canonical_email)
 					member = get_member(group.name, canonical_email)
-					exclusion = get_exclusion(
-						group, canonical_email, member=member, include_inactive=False
-					)
+					exclusion = get_exclusion(group, canonical_email, member=member, include_inactive=False)
 					if exclusion:
 						result.update(
 							status="excluded",
@@ -399,7 +396,7 @@ def add_csv_import(email_group: str, csv_content: str, email_column: int | str |
 			origin={"origin_type": "Import", "active": 1},
 		)
 
-	for row, outcome in zip(candidates, result["results"]):
+	for row, outcome in zip(candidates, result["results"], strict=True):
 		row["status"] = "imported" if outcome["status"] == "added" else outcome["status"]
 		row["reason"] = outcome.get("reason")
 
@@ -556,9 +553,7 @@ def process_csv_preview_task(email_group: str, source_file_name: str, email_colu
 	task = get_current_task()
 	if task:
 		task.update_stage(_("Preparing CSV preview"))
-	preview = _build_csv_import_preview(
-		group.name, csv_content, email_column, include_all_rows=True
-	)
+	preview = _build_csv_import_preview(group.name, csv_content, email_column, include_all_rows=True)
 	if preview["needs_column_selection"]:
 		frappe.throw(_("Choose the column that contains email addresses."))
 	if task:
@@ -649,9 +644,7 @@ def process_csv_import_task(email_group: str, source_file_name: str, email_colum
 		frappe.throw(_("The CSV file is not attached to this mailing list."))
 	content = source_file.get_content()
 	csv_content = content.decode("utf-8-sig") if isinstance(content, bytes) else content.lstrip("\ufeff")
-	preview = _build_csv_import_preview(
-		group.name, csv_content, email_column, include_all_rows=True
-	)
+	preview = _build_csv_import_preview(group.name, csv_content, email_column, include_all_rows=True)
 	if preview["needs_column_selection"]:
 		frappe.throw(_("Choose the column that contains email addresses."))
 
@@ -677,12 +670,16 @@ def process_csv_import_task(email_group: str, source_file_name: str, email_colum
 	for offset in range(0, len(remaining_rows), CSV_IMPORT_BATCH_SIZE):
 		batch = remaining_rows[offset : offset + CSV_IMPORT_BATCH_SIZE]
 		candidates = [row for row in batch if row["status"] == "admissible"]
-		result = add_members(
-			group.name,
-			[row["email"] for row in candidates],
-			origin={"origin_type": "Import", "active": 1},
-		) if candidates else {"results": []}
-		for row, outcome in zip(candidates, result["results"]):
+		result = (
+			add_members(
+				group.name,
+				[row["email"] for row in candidates],
+				origin={"origin_type": "Import", "active": 1},
+			)
+			if candidates
+			else {"results": []}
+		)
+		for row, outcome in zip(candidates, result["results"], strict=True):
 			row["status"] = "imported" if outcome["status"] == "added" else outcome["status"]
 			row["reason"] = outcome.get("reason")
 		for row in batch:
@@ -1062,10 +1059,7 @@ def get_copy_addresses_data(
 		is_unsubscribed = is_unsubscribed or any(
 			opposition.scope == "All Email Groups"
 			or (opposition.scope == "List" and opposition.email_group == group.name)
-			or (
-				opposition.scope == "Type"
-				and opposition.email_group_type == group.email_group_type
-			)
+			or (opposition.scope == "Type" and opposition.email_group_type == group.email_group_type)
 			for opposition in active_oppositions.get(canonical_email, [])
 		)
 		if is_unsubscribed:
@@ -1398,7 +1392,11 @@ def queue_email_group_sync(email_group: str, trigger: str = "Manual", log_name: 
 			return {"queued": False, "log_name": active_log}
 		if log_name:
 			retry_source = frappe.get_doc("Email Group Sync Log", log_name)
-			if retry_source.email_group != group.name or retry_source.status not in ("Failed", "Interrupted"):
+			if retry_source.email_group != group.name or retry_source.status not in (
+				"Failed",
+				"Interrupted",
+				"Cancelled",
+			):
 				frappe.throw(_("This synchronization cannot be retried."))
 			scheduled_for = retry_source.scheduled_for
 		else:
@@ -1604,11 +1602,29 @@ def get_email_group_sync_logs(email_group: str) -> list[dict]:
 		order_by="creation desc",
 		limit=5,
 	)
+	for row in rows:
+		task = None
+		if row.background_task_id:
+			task = frappe.db.get_value(
+				"Background Task",
+				{"task_id": row.background_task_id},
+				["status", "ref_doctype", "ref_docname"],
+				as_dict=True,
+			)
+		row["can_cancel"] = bool(
+			frappe.has_permission("Email Group", "write", doc=email_group)
+			and row.status in ("Queued", "Running")
+			and task
+			and task.status in ("Queued", "Running")
+			and task.ref_doctype == "Email Group"
+			and task.ref_docname == email_group
+		)
 	return rows
 
 
 # @dokos
 def get_email_group_sync_status(email_group: str) -> dict:
+	mark_stale_email_group_syncs(email_group)
 	rows = frappe.get_all(
 		"Email Group Sync Log",
 		filters={"email_group": email_group},
@@ -1633,11 +1649,24 @@ def mark_stale_email_group_syncs(email_group: str):
 	rows = frappe.get_all(
 		"Email Group Sync Log",
 		filters={"email_group": email_group, "status": ["in", ["Queued", "Running"]]},
-		fields=["name", "creation", "started_at"],
+		fields=["name", "creation", "started_at", "background_task_id"],
 		limit=0,
 	)
 	now = frappe.utils.now_datetime()
 	for row in rows:
+		task_status = None
+		if row.background_task_id:
+			task_status = frappe.db.get_value(
+				"Background Task", {"task_id": row.background_task_id}, "status"
+			)
+		if task_status == "Cancelled":
+			frappe.db.set_value(
+				"Email Group Sync Log",
+				row.name,
+				{"status": "Cancelled", "ended_at": now},
+				update_modified=False,
+			)
+			continue
 		last_activity = row.started_at or row.creation
 		if frappe.utils.time_diff_in_seconds(now, last_activity) <= 86400:
 			continue
@@ -1651,6 +1680,26 @@ def mark_stale_email_group_syncs(email_group: str):
 			},
 			update_modified=False,
 		)
+
+
+# @dokos
+@frappe.whitelist()
+def cancel_email_group_sync(log_name: str) -> dict:
+	log = frappe.get_doc("Email Group Sync Log", log_name)
+	frappe.has_permission("Email Group", "write", doc=log.email_group, throw=True)
+	if log.status not in ("Queued", "Running") or not log.background_task_id:
+		frappe.throw(_("This synchronization cannot be cancelled."))
+	task_name = frappe.db.get_value("Background Task", {"task_id": log.background_task_id}, "name")
+	if not task_name:
+		frappe.throw(_("This synchronization cannot be cancelled."))
+	task = frappe.get_doc("Background Task", task_name)
+	if task.ref_doctype != "Email Group" or task.ref_docname != log.email_group:
+		frappe.throw(_("This synchronization cannot be cancelled."))
+	from frappe.core.doctype.background_task.background_task import _stop_task
+
+	_stop_task(task)
+	log.db_set({"status": "Cancelled", "ended_at": frappe.utils.now_datetime()})
+	return {"cancelled": True, "log_name": log.name}
 
 
 # @dokos

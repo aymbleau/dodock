@@ -193,8 +193,17 @@ def stop_task(task_id: str):
 	if task.status not in ("Queued", "Running"):
 		raise frappe.InvalidStatusError(frappe._("Task is not queued or running"))
 
-	if frappe.db.get_value("Background Task", task_name, "is_mapreduce"):
-		ref_docname = frappe.db.get_value("Background Task", task_name, "ref_docname")
+	# @dokos
+	_stop_task(task)
+
+
+# @dokos
+def _stop_task(task):
+	if task.status not in ("Queued", "Running"):
+		raise frappe.InvalidStatusError(frappe._("Task is not queued or running"))
+
+	if task.is_mapreduce:
+		ref_docname = frappe.db.get_value("Background Task", task.name, "ref_docname")
 		if frappe.db.get_value("MapReduce Job", ref_docname, "docstatus") == 1:
 			frappe.get_doc("MapReduce Job", ref_docname).cancel()
 	else:

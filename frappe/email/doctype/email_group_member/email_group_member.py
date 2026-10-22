@@ -170,3 +170,99 @@ def on_doctype_update():
 
 	drop_index_if_exists("tabEmail Group Member", "unique_email_group_email")
 	frappe.db.add_unique("Email Group Member", ("email_group", "canonical_email"))
+
+
+# @dokos
+@frappe.whitelist()
+def get_my_email_group_memberships() -> list[dict]:
+	if frappe.session.user == "Guest":
+		frappe.throw(_("Login required."), frappe.PermissionError)
+
+	return get_memberships_for_emails(get_current_user_membership_emails())
+
+
+# @dokos
+def get_memberships_for_emails(canonical_emails: set[str]) -> list[dict]:
+	if not canonical_emails:
+		return []
+
+	rows = frappe.get_all(
+		"Email Group Member",
+		filters={"canonical_email": ["in", sorted(canonical_emails)]},
+		fields=["name", "email", "email_group", "membership_status", "unsubscribed"],
+		limit=0,
+	)
+	groups = frappe.get_all(
+		"Email Group",
+		filters={"name": ["in", sorted({row.email_group for row in rows})]},
+		fields=["name", "title", "email_group_type"],
+		limit=0,
+	)
+	groups_by_name = {group.name: group for group in groups}
+	return [
+		{
+			"name": row.name,
+			"email": row.email,
+			"email_group": row.email_group,
+			"title": groups_by_name.get(row.email_group, {}).get("title", row.email_group),
+			"type": groups_by_name.get(row.email_group, {}).get("email_group_type"),
+			"membership_status": row.membership_status,
+			"unsubscribed": bool(row.unsubscribed),
+		}
+		for row in rows
+	]
+
+
+# @dokos
+def get_current_user_membership_emails(user: str | None = None) -> set[str]:
+	user = user or frappe.session.user
+	user_email = frappe.db.get_value("User", user, "email")
+	user_emails = {user_email.strip().casefold()} if user_email and user_email.strip() else set()
+	if user_emails and frappe.db.exists("Email Group Member", {"canonical_email": ["in", list(user_emails)]}):
+		return user_emails
+
+	contact = frappe.db.get_value("Contact", {"user": user}, ["name", "email_id"], as_dict=True)
+	if not contact:
+		return user_emails
+
+	from frappe.contacts.doctype.contact.contact import get_contact_email_ids
+
+	return {
+		email.strip().casefold()
+		for email in [contact.email_id, *get_contact_email_ids(contact.name)]
+		if email and email.strip()
+	}
+
+
+# @dokos
+def has_permission(doc, ptype="read", user=None, **kwargs):
+	if ptype != "read":
+		return True
+	user = user or frappe.session.user
+	if user == "Administrator" or "System Manager" in frappe.get_roles(user):
+		return True
+	if "Newsletter Manager" in frappe.get_roles(user):
+		return True
+	if user == "Guest":
+		return False
+
+	canonical_emails = get_current_user_membership_emails(user)
+	return bool(doc.user == user or doc.canonical_email in canonical_emails)
+
+
+# @dokos
+def get_permission_query_conditions(user=None, **kwargs):
+	user = user or frappe.session.user
+	if user == "Administrator" or "System Manager" in frappe.get_roles(user):
+		return ""
+	if "Newsletter Manager" in frappe.get_roles(user):
+		return ""
+	if user == "Guest":
+		return "`tabEmail Group Member`.`name` = ''"
+
+	conditions = [f"`tabEmail Group Member`.`user` = {frappe.db.escape(user)}"]
+	canonical_emails = get_current_user_membership_emails(user)
+	if canonical_emails:
+		quoted_emails = ", ".join(frappe.db.escape(email) for email in sorted(canonical_emails))
+		conditions.append(f"`tabEmail Group Member`.`canonical_email` in ({quoted_emails})")
+	return "(" + " or ".join(conditions) + ")"

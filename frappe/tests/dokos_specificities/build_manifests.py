@@ -837,17 +837,22 @@ class TestDokosUiPackageJson(FrappeTestCase):
 	peers and the floor. The floor moved to the ``rc`` prerelease scheme, which the floor
 	guard now parses, and CodeEditorField started importing ``frappe-ui/code-editor``
 	(first shipped in beta.74), which raised the fork's minimum with it.
+
+	The frappe-ui 1.0.2 port #44884 (ft-pr-44884): same clobber again for a one-line floor
+	bump, and the floor left the prerelease scheme for a stable release, which the floor
+	guard now parses too.
 	"""
 
 	FORK_PEER_DEPENDENCIES: ClassVar[tuple[str, ...]] = ("@tiptap/core", "reka-ui")
 	FORK_DEV_DEPENDENCIES: ClassVar[tuple[str, ...]] = ("vitest",)
 
 	# The earliest frappe-ui in which every subpath ``ui/src`` imports exists together, as
-	# (prerelease rank, number) — see ``_frappe_ui_prerelease``. "list" first appears in
+	# (major, minor, patch, prerelease rank, number) — see ``_frappe_ui_prerelease``. "list" first appears in
 	# 1.0.0-beta.20 (origin d2d1a23127); "code-editor", the late one, in 1.0.0-beta.74 —
 	# CodeEditorField moved onto it with the frappe-ui 1.0.0-rc.1 port #43181 (ft-pr-43181).
-	MINIMUM_FRAPPE_UI: ClassVar[tuple[int, int]] = (0, 74)
+	MINIMUM_FRAPPE_UI: ClassVar[tuple[int, ...]] = (1, 0, 0, 0, 74)
 	_PRERELEASE_RANK: ClassVar[dict[str, int]] = {"beta": 0, "rc": 1}
+	_STABLE_RANK: ClassVar[int] = 2
 
 	@classmethod
 	def _manifest_path(cls) -> Path:
@@ -909,7 +914,7 @@ class TestDokosUiPackageJson(FrappeTestCase):
 		self.assertIsNotNone(
 			version,
 			f"@dokos: the 'frappe-ui' peer floor reads {floor!r}, which this guard cannot "
-			"compare. The fork declares it as '>=1.0.0-<beta|rc>.<n>'; if the scheme really "
+			"compare. The fork declares it as '>=X.Y.Z' or '>=X.Y.Z-<beta|rc>.<n>'; if the scheme really "
 			"moved on, update MINIMUM_FRAPPE_UI and _frappe_ui_prerelease together.",
 		)
 		self.assertGreaterEqual(
@@ -923,12 +928,15 @@ class TestDokosUiPackageJson(FrappeTestCase):
 		)
 
 	@classmethod
-	def _frappe_ui_prerelease(cls, floor: str) -> tuple[int, int] | None:
-		"""'>=1.0.0-beta.74' -> (0, 74), '>=1.0.0-rc.1' -> (1, 1); None when unparseable."""
-		match = re.fullmatch(r">=1\.0\.0-(beta|rc)\.(\d+)", floor)
+	def _frappe_ui_prerelease(cls, floor: str) -> tuple[int, ...] | None:
+		"""'>=1.0.0-beta.74' -> (1, 0, 0, 0, 74), '>=1.0.2' -> (1, 0, 2, 2, 0); None when unparseable."""
+		match = re.fullmatch(r">=(\d+)\.(\d+)\.(\d+)(?:-(beta|rc)\.(\d+))?", floor)
 		if not match:
 			return None
-		return cls._PRERELEASE_RANK[match.group(1)], int(match.group(2))
+		major, minor, patch, tag, number = match.groups()
+		if tag is None:
+			return int(major), int(minor), int(patch), cls._STABLE_RANK, 0
+		return int(major), int(minor), int(patch), cls._PRERELEASE_RANK[tag], int(number)
 
 	def test_export_subpaths_stay_inside_exports(self):
 		pkg = json.loads(self._manifest_path().read_text(encoding="utf-8"))

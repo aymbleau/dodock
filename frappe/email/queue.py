@@ -137,7 +137,9 @@ def unsubscribe(doctype: str, name: str, email: str | None = None):
 	# @dokos
 	if doctype == "Email Group":
 		group = frappe.db.get_value("Email Group", name, ["name", "email_group_type"], as_dict=True)
-		if not group or group.email_group_type != "Marketing":
+		if (not group and not (not name and action == "confirm-marketing")) or (
+			group and group.email_group_type != "Marketing"
+		):
 			frappe.throw(_("This unsubscribe link is invalid."))
 		if action in ("confirm-list", "confirm-marketing") and request_method != "POST":
 			return return_mailing_list_confirmation(
@@ -178,6 +180,12 @@ def unsubscribe(doctype: str, name: str, email: str | None = None):
 			else:
 				refresh_legacy_unsubscribed(canonical_email)
 				frappe.db.commit()
+		if not name and action == "confirm-marketing":
+			return frappe.respond_as_web_page(
+				_("Unsubscribed"),
+				_("This email address has been opted out of all commercial communications."),
+				indicator_color="green",
+			)
 		return return_unsubscribed_page(email, doctype, name)
 
 	try:

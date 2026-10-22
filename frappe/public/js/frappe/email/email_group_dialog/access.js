@@ -9,6 +9,8 @@ const LISTS_METHOD =
 	"frappe.email.doctype.email_group.email_group_resolver.get_document_memberships";
 const EMAIL_WITHDRAW_METHOD =
 	"frappe.email.doctype.email_group.email_group_service.unsubscribe_email_from_commercial_groups";
+const SELF_WITHDRAW_URL_METHOD =
+	"frappe.email.doctype.email_group.email_group_service.get_my_email_group_unsubscribe_url";
 
 // @dokos
 function first_email_field(doctype) {
@@ -43,17 +45,23 @@ function render_card(frm, data) {
 						)}">${__("Mailing lists")}</span>
 					</span>
 				</span>
-				${frappe.ui.button.html({
-					icon: "plus",
-					variant: "ghost",
-					title: __("Add to a mailing list"),
-					css_class: "email-group-add",
-				})}
+				${
+					frappe.model.can_write("Email Group")
+						? frappe.ui.button.html({
+								icon: "plus",
+								variant: "ghost",
+								title: __("Add to a mailing list"),
+								css_class: "email-group-add",
+							})
+						: ""
+				}
 			</div>
 			<div class="email-group-lists-rows"></div>
 		</div>
 	`);
-	card.find(".email-group-add").on("click", () => open_dialog(frm));
+	if (frappe.model.can_write("Email Group")) {
+		card.find(".email-group-add").on("click", () => open_dialog(frm));
+	}
 
 	const rows = card.find(".email-group-lists-rows");
 	if (!lists.length) {
@@ -68,7 +76,9 @@ function render_card(frm, data) {
 		);
 		const list_name = frappe.utils.escape_html(list.email_group);
 		row.append(
-			`<a class="email-group-list-link text-truncate font-weight-normal" href="${list_url}">${list_name}</a>`,
+			list.can_read
+				? `<a class="email-group-list-link text-truncate font-weight-normal" href="${list_url}">${list_name}</a>`
+				: `<span class="text-truncate">${list_name}</span>`,
 		);
 		const badges = $(`<div class="d-flex align-items-center flex-shrink-0"></div>`);
 		if (frm.doctype === "Contact") {
@@ -85,21 +95,42 @@ function render_card(frm, data) {
 			);
 			// @dokos
 			if (list.type === "Marketing" && list.entries.length) {
-				const withdraw = $(
-					frappe.ui.button.html({
-						icon: "minus",
-						variant: "ghost",
-						size: "sm",
-						title: __("Unsubscribe"),
-						css_class: "email-group-withdraw",
-					}),
-				);
-				withdraw.on("click", (event) => {
-					event.preventDefault();
-					event.stopPropagation();
-					withdraw_from_list(frm, list);
-				});
-				badges.append(withdraw);
+				if (list.can_write) {
+					const withdraw = $(
+						frappe.ui.button.html({
+							icon: "minus",
+							variant: "ghost",
+							size: "sm",
+							title: __("Unsubscribe"),
+							css_class: "email-group-withdraw",
+						}),
+					);
+					withdraw.on("click", (event) => {
+						event.preventDefault();
+						event.stopPropagation();
+						withdraw_from_list(frm, list);
+					});
+					badges.append(withdraw);
+				} else if (list.self_service) {
+					for (const entry of list.entries) {
+						if (entry.status !== "Active" || entry.unsubscribed) continue;
+						const withdraw = $(
+							frappe.ui.button.html({
+								icon: "minus",
+								variant: "ghost",
+								size: "sm",
+								title: __("Unsubscribe {0}", [entry.email]),
+								css_class: "email-group-withdraw",
+							}),
+						);
+						withdraw.on("click", (event) => {
+							event.preventDefault();
+							event.stopPropagation();
+							open_self_service_unsubscribe(entry.email, list.email_group);
+						});
+						badges.append(withdraw);
+					}
+				}
 			}
 		} else {
 			badges.append(
@@ -114,31 +145,88 @@ function render_card(frm, data) {
 	}
 
 	const total = lists.reduce((sum, list) => sum + list.entries.length, 0);
-	const see_all = $(`<a class="small">${__("See all ({0})", [total])}</a>`);
-	see_all.on("click", () => {
-		frappe.set_route("List", "Email Group Member", { canonical_email: ["in", data.emails] });
-	});
-	card.append(see_all);
-
-	const withdraw = $(
-		frappe.ui.button.html({
-			label: __("Remove from all marketing lists"),
-			variant: "subtil",
-			theme: "red",
-			css_class: "email-group-withdraw-all",
-		}),
-	);
-	withdraw.on("click", () => unsubscribe_from_commercial_lists(frm, data.emails || []));
 	// @dokos
-	const withdraw_wrapper = $('<div class="email-group-withdraw-all-wrapper"></div>');
-	withdraw_wrapper.append(withdraw);
-	card.append(withdraw_wrapper);
+	if (frappe.model.can_read("Email Group Member")) {
+		const see_all = $(`<a class="small">${__("See all ({0})", [total])}</a>`);
+		see_all.on("click", () => {
+			frappe.set_route("List", "Email Group Member", {
+				canonical_email: ["in", data.emails],
+			});
+		});
+		card.append(see_all);
+	}
+
+	// @dokos
+	if (
+		data.account_email ||
+		lists.some((list) => list.type === "Marketing" && list.self_service)
+	) {
+		const marketing_emails = [
+			...new Set([
+				...(data.account_email ? [data.account_email] : []),
+				...lists
+					.filter((list) => list.type === "Marketing" && list.self_service)
+					.flatMap((list) => list.entries.map((entry) => entry.email)),
+			]),
+		];
+		for (const email of marketing_emails) {
+			const withdraw = $(
+				frappe.ui.button.html({
+					label: __("Opt out of all commercial email for {0}", [email]),
+					variant: "subtil",
+					css_class: "email-group-withdraw-all",
+				}),
+			);
+			withdraw.on("click", () => open_self_service_unsubscribe(email));
+			const withdraw_wrapper = $('<div class="email-group-withdraw-all-wrapper"></div>');
+			withdraw_wrapper.append(withdraw);
+			card.append(withdraw_wrapper);
+		}
+	} else if (
+		frappe.model.can_write("Email Group") &&
+		frappe.model.can_create("Email Group Unsubscribe")
+	) {
+		const withdraw = $(
+			frappe.ui.button.html({
+				label: __("Remove from all marketing lists"),
+				variant: "subtil",
+				theme: "red",
+				css_class: "email-group-withdraw-all",
+			}),
+		);
+		withdraw.on("click", () => unsubscribe_from_commercial_lists(frm, data.emails || []));
+		const withdraw_wrapper = $('<div class="email-group-withdraw-all-wrapper"></div>');
+		withdraw_wrapper.append(withdraw);
+		card.append(withdraw_wrapper);
+	}
 
 	const anchor = sidebar.find(".form-shared");
 	if (anchor.length) {
 		anchor.after(card);
 	} else {
 		sidebar.append(card);
+	}
+}
+
+// @dokos
+async function open_self_service_unsubscribe(email, email_group = null) {
+	const tab = window.open("about:blank", "_blank");
+	try {
+		const url = await frappe.xcall(SELF_WITHDRAW_URL_METHOD, { email, email_group });
+		if (tab) {
+			tab.location = url;
+		} else {
+			frappe.msgprint({
+				message: `<a href="${frappe.utils.escape_html(
+					url,
+				)}" target="_blank" rel="noopener">${__(
+					"Continue to confirm your email preference",
+				)}</a>`,
+			});
+		}
+	} catch (error) {
+		tab?.close();
+		frappe.msgprint(error.message || __("Could not open email preferences."));
 	}
 }
 

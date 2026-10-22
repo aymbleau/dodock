@@ -984,9 +984,18 @@ def get_document_memberships(
 
 	if not is_enabled():
 		return {"emails": [], "lists": []}
-	frappe.has_permission(doctype, "read", doc=name, throw=True)
+	if not (doctype == "Contact" and frappe.db.get_value("Contact", name, "user") == frappe.session.user):
+		frappe.has_permission(doctype, "read", doc=name, throw=True)
 	if not is_reference_doctype_enabled(doctype):
 		return {"emails": [], "lists": []}
+	if doctype == "Contact" and frappe.db.get_value("Contact", name, "user") == frappe.session.user:
+		from frappe.email.doctype.email_group_member.email_group_member import get_my_email_group_memberships
+
+		memberships = get_my_email_group_memberships()
+		result = _format_member_memberships(memberships)
+		user_email = frappe.db.get_value("User", frappe.session.user, "email")
+		result["account_email"] = user_email.strip().casefold() if user_email else None
+		return result
 	probe = _membership_probe_group()
 	if not probe:
 		return {"emails": [], "lists": []}
@@ -1028,6 +1037,8 @@ def get_document_memberships(
 					"type": frappe.db.get_value("Email Group", member.email_group, "email_group_type"),
 					"active_count": 0,
 					"entries": [],
+					"can_read": True,
+					"can_write": frappe.has_permission("Email Group", "write", doc=member.email_group),
 				},
 			)
 			if member.membership_status == "Active" and not member.unsubscribed:
@@ -1041,6 +1052,37 @@ def get_document_memberships(
 				}
 			)
 	return {"emails": emails, "lists": sorted(lists.values(), key=lambda row: row["email_group"])}
+
+
+# @dokos
+def _format_member_memberships(memberships: list[dict[str, Any]]) -> dict[str, Any]:
+	lists: dict[str, dict[str, Any]] = {}
+	emails = set()
+	for membership in memberships:
+		emails.add(membership["email"].strip().casefold())
+		entry = lists.setdefault(
+			membership["email_group"],
+			{
+				"email_group": membership["email_group"],
+				"type": membership["type"],
+				"active_count": 0,
+				"entries": [],
+				"can_read": False,
+				"can_write": False,
+				"self_service": True,
+			},
+		)
+		if membership["membership_status"] == "Active" and not membership["unsubscribed"]:
+			entry["active_count"] += 1
+		entry["entries"].append(
+			{
+				"email": membership["email"],
+				"status": membership["membership_status"],
+				"unsubscribed": membership["unsubscribed"],
+				"member": membership["name"],
+			}
+		)
+	return {"emails": sorted(emails), "lists": sorted(lists.values(), key=lambda row: row["email_group"])}
 
 
 # @dokos

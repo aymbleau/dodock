@@ -16,6 +16,7 @@ from flow.memory import store
 
 import frappe
 from frappe import _
+from frappe.flow.memory import store
 
 MEMORY_TOOL_SLUG = "update_memory"
 # Per (agent, scope, user); past it, adds are refused.

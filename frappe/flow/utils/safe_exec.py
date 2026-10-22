@@ -45,7 +45,7 @@ from frappe.utils.safe_exec import (
 )
 
 if TYPE_CHECKING:
-	from flow.lib.tool import ToolContext
+	from frappe.flow.lib.tool import ToolContext
 
 
 def safe_exec(
@@ -189,7 +189,7 @@ _SKIP_BUILTINS = frozenset(
 def _flow_builtins(tool_context: ToolContext | None = None) -> dict[str, Any]:
 	"""The permission-checked builtins, callable as plain functions inside the sandbox.
 	`execute` and the bound tools are left out."""
-	from flow.tools.builtins import BUILTIN_TOOLS
+	from frappe.flow.tools.builtins import BUILTIN_TOOLS
 
 	return {t.name: partial(t.func, ctx=tool_context) for t in BUILTIN_TOOLS if t.name not in _SKIP_BUILTINS}
 

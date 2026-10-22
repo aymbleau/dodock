@@ -6,6 +6,7 @@ from typing import Any
 from flow.lib.model import model_config
 
 import frappe
+from frappe.flow.lib.model import model_config
 from frappe.tests import IntegrationTestCase
 
 

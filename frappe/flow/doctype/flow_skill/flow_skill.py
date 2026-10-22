@@ -11,6 +11,7 @@ from flow.utils.system_generated import block_delete, block_rename, validate_imm
 
 import frappe
 from frappe import _
+from frappe.flow.utils.system_generated import block_delete, block_rename, validate_immutable
 from frappe.model.document import Document
 
 MAX_DESCRIPTION_LENGTH = 1024

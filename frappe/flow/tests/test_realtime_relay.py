@@ -6,7 +6,7 @@ import json
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from flow.realtime import handlers
+from frappe.flow.realtime import handlers
 from frappe.tests import UnitTestCase
 
 

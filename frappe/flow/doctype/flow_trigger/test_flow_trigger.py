@@ -3,10 +3,9 @@
 
 from typing import Any
 
-from flow.permissions import FLOW_USER_ROLE
-from flow.tools.builtins import sync_builtin_tools
-
 import frappe
+from frappe.flow.permissions import FLOW_USER_ROLE
+from frappe.flow.tools.builtins import sync_builtin_tools
 from frappe.tests import IntegrationTestCase
 
 

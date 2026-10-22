@@ -17,7 +17,7 @@ import frappe
 from frappe.realtime import Socket, realtime
 from frappe.realtime.config import get_config
 
-logger = logging.getLogger("flow.realtime")
+logger = logging.getLogger("frappe.flow.realtime")
 
 EVENT = "flow:event"
 RESYNC = "flow:resync"

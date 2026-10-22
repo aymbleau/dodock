@@ -10,9 +10,6 @@ from contextlib import suppress
 import frappe
 from frappe.monitor import add_data_to_monitor
 
-if TYPE_CHECKING:
-	from frappe.core.doctype.error_log.error_log import ErrorLog
-
 LDAP_BASE_EXCEPTION = "LDAPException"
 
 

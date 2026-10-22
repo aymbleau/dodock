@@ -53,6 +53,8 @@ DocType layout integrity (field_order — the other marker-less clobber)
 - Every fork patch module under frappe/patches/dokos stays listed, plus the inline      -> HERE (TestDokosPatchesTxtIsResolvable)
   Email Group Member Legacy -> Historical rename. Origin: the automation-engine port
   (PR #43590) dropped the whole `# @dokos` block of patches.txt.
+  The MCP port (PR #44449, dokos/dodock!12099, -Xtheirs) dropped it again, together
+  with the Contact Us Settings send_acknowledgement_email patch, now also required.
 
 Scheduler
 - index_docs_in_queue (every 5 min) and the @dokos retry_failed_webhooks job stay        -> HERE (TestDokosSchedulerJobsKept)
@@ -4142,13 +4144,15 @@ class TestDokosPatchesTxtIsResolvable(FrappeTestCase):
 		Resolvability (above) only catches *surplus* entries. The v16 notification-panel port
 		(PR #41513) pasted develop's tail over this branch's, which also *removed* three fork
 		patches — they simply never run on an upgrading site, silently leaving the data they
-		fix unmigrated. Nothing errors, so only this guard notices.
+		fix unmigrated. Nothing errors, so only this guard notices. The MCP port (PR #44449,
+		dokos/dodock!12099) dropped the Contact Us Settings acknowledgement-email patch the same way.
 		"""
 		entries = set(self._patch_entries())
 		required = [
 			"frappe.patches.v16_0.populate_email_group_member_contact_user",
 			"frappe.patches.v16_0.remove_empty_navbar_settings",
 			"frappe.patches.v16_0.trim_contact_email_ids",
+			'execute:frappe.db.set_single_value("Contact Us Settings", "send_acknowledgement_email", 1)',
 		]
 
 		missing = [p for p in required if p not in entries]

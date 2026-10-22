@@ -1,5 +1,6 @@
 import unittest
 from random import choice
+from typing import ClassVar
 from unittest.mock import patch
 
 import requests

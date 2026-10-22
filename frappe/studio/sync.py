@@ -1,9 +1,6 @@
 import importlib.util
 import os
 
-from studio.build import build_custom_apps
-from studio.studio.doctype.studio_component.studio_component import mark_components_standard
-
 import frappe
 from frappe.modules.import_file import import_file_by_path
 from frappe.modules.patch_handler import _patch_mode

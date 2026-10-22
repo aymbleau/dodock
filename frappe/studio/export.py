@@ -2,8 +2,6 @@ import os
 import shutil
 from pathlib import Path
 
-from studio.sync_json import cache_synced_file_hash
-
 import frappe
 from frappe import _
 from frappe.modules import scrub

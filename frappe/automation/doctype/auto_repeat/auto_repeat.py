@@ -475,8 +475,6 @@ class AutoRepeat(Document):
 		elif "{" in self.message:
 			message = frappe.render_template(self.message, {"doc": new_doc}, restrict_globals=True)
 
-		recipients = self.recipients.split("\n")
-
 		make(
 			doctype=new_doc.doctype,
 			name=new_doc.name,

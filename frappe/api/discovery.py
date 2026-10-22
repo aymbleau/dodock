@@ -9,7 +9,7 @@ from typing import Any
 import frappe
 from frappe import _
 from frappe.core.doctype.server_script.server_script_utils import get_server_script_map
-from frappe.model.document import get_controller
+from frappe.model.base_document import get_controller
 from frappe.permissions import SYSTEM_USER_ROLE
 
 CACHE_TTL = 60 * 60
@@ -69,9 +69,16 @@ def methods() -> dict[str, Any]:
 def method(method: str) -> dict[str, Any]:
 	frappe.only_for(SYSTEM_USER_ROLE)
 	method = frappe.override_whitelisted_method(method)
-	server_script = _get_api_server_scripts().get(method)
-	# A different error for hidden scripts would tell the user that the script exists.
-	if server_script and frappe.has_permission("Server Script", "read", doc=server_script):
+	server_script = {
+		path: script
+		for path, script in get_server_script_map().get("_api", {}).items()
+		if isinstance(path, str) and path
+	}.get(method)
+	if server_script:
+		if not frappe.has_permission("Server Script", "read"):
+			frappe.throw(
+				_("Method {0} is not available for discovery").format(method), frappe.PermissionError
+			)
 		return {
 			"type": "method",
 			"kind": "rpc",
@@ -221,7 +228,7 @@ def _get_required_cache_value(key: str) -> Any:
 	if value is None:
 		_trigger_cache_build()
 		frappe.throw(
-			_("API discovery cache is being generated. Please try again in 10 seconds."),
+			_("API discovery cache is being generated. Please try again in a few seconds."),
 			DiscoveryCacheUnavailable,
 		)
 	return value
@@ -329,28 +336,11 @@ def _method_source(fn: Callable) -> str | None:
 def _visible_server_scripts() -> list[tuple[str, str]]:
 	if not frappe.has_permission("Server Script", "read"):
 		return []
-
-	scripts = _get_api_server_scripts()
-	if not scripts:
-		return []
-
-	# Role permission alone is not sufficient, user permissions can restrict access to specific scripts.
-	paths = {script: path for path, script in scripts.items()}
-	permitted = frappe.get_list(
-		"Server Script",
-		filters={"name": ("in", list(paths))},
-		pluck="name",
-		limit_page_length=0,
-	)
-	return sorted((paths[script], script) for script in permitted)
-
-
-def _get_api_server_scripts() -> dict[str, str]:
-	return {
-		path: script
+	return sorted(
+		(path, script)
 		for path, script in get_server_script_map().get("_api", {}).items()
 		if isinstance(path, str) and path
-	}
+	)
 
 
 def _get_whitelisted_method(path: str, ignore_cache: bool = False) -> Callable | None:

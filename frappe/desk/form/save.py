@@ -65,9 +65,7 @@ def cancel(
 	doc = frappe.get_doc(doctype, name)
 
 	if workflow_state_fieldname and workflow_state:
-		workflow = get_workflow_name(doc.doctype)
-		if workflow and workflow_state_fieldname == get_workflow_state_field(workflow):
-			doc.set(workflow_state_fieldname, workflow_state)
+		doc.set(workflow_state_fieldname, workflow_state)
 
 	if doc.meta.queue_in_background and not is_scheduler_inactive():
 		queue_submission(doc, "Cancel")

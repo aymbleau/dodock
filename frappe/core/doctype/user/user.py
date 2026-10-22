@@ -339,21 +339,13 @@ class User(Document):
 		now = frappe.in_test or frappe.flags.in_install
 		self.send_password_notification(self.__new_password)
 		self.__new_password = None
-		# @dokos: allow synchronous Contact creation + ignore_links (not in upstream).
-		# create_contact_immediately is used by the User rename flow so the linked Contact
-		# exists before the rename runs (avoids the rename/contact-creation race & deadlock,
-		# see test_user.test_user_rename). Do not collapse back to the upstream enqueue-only form.
-		if self.flags.create_contact_immediately:
-			create_contact(user=self, ignore_mandatory=True, ignore_links=True)
-		else:
-			frappe.enqueue(
-				"frappe.core.doctype.user.user.create_contact",
-				user=self,
-				ignore_mandatory=True,
-				ignore_links=True,
-				now=now,
-				enqueue_after_commit=True,
-			)
+		frappe.enqueue(
+			"frappe.core.doctype.user.user.create_contact",
+			user=self,
+			ignore_mandatory=True,
+			now=now,
+			enqueue_after_commit=True,
+		)
 
 		# Set user selected timezone
 		if self.time_zone:

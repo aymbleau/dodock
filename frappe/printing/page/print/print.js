@@ -110,22 +110,24 @@ frappe.ui.form.PrintView = class {
 	setup_toolbar() {
 		this.page.set_primary_action(__("Print"), () => this.printit(), "printer");
 
-		this.page.add_button(__("Full Page"), () => this.render_page("/printview?"), {
-			icon: "fullscreen",
-		});
-
-		this.page.add_button(__("PDF"), () => this.render_pdf(), { icon: "file" });
-
-		this.page.add_button(__("Refresh"), () => this.refresh_print_format(), {
-			icon: "refresh-cw",
-		});
-
 		if (frappe.is_mobile()) {
+			this.page.add_button(__("PDF"), () => this.render_pdf(), {
+				icon: "download",
+				btn_class: "btn-download-pdf",
+			});
+			this.page.add_button(__("Email"), () => this.email_doc(), { icon: "mail" });
 			this.page.add_button(__("Form"), () => this.go_to_form_view(), {
 				icon: "file-spreadsheet",
 			});
 		} else {
-			this.page.add_action_icon("file", () => this.go_to_form_view(), "", __("Form"));
+			this.page.add_action_icon(
+				"download",
+				() => this.render_pdf(),
+				"btn-download-pdf",
+				__("Download PDF")
+			);
+			this.page.add_action_icon("mail", () => this.email_doc(), "", __("Email"));
+			this.page.add_action_icon("file-pen", () => this.go_to_form_view(), "", __("Form"));
 		}
 	}
 
@@ -184,8 +186,7 @@ frappe.ui.form.PrintView = class {
 				this.set_description(this.get_value() ? description : "");
 				print_view.preview();
 			},
-		});
-		this.letterhead_selector = this.letterhead_field.$input;
+		}).$input;
 		this.setup_style_picker();
 		this.setup_page_settings();
 		this.sidebar_dynamic_section = $(`<div class="dynamic-settings"></div>`).appendTo(
@@ -710,7 +711,7 @@ frappe.ui.form.PrintView = class {
 		const settings = this.get_print_settings_param();
 		const print_options = {
 			print_format: this.selected_format(),
-			letter_head: this.selected_letterhead() || "",
+			letter_head: this.letterhead_selector.val() || "",
 			print_style: this.get_print_style() || undefined,
 			print_settings: Object.keys(settings).length ? settings : undefined,
 		};
@@ -802,7 +803,7 @@ frappe.ui.form.PrintView = class {
 		this.toggle_style_picker();
 		this.toggle_raw_printing();
 		let print_format = this.get_print_format();
-		if (this.renders_via_generator(print_format)) {
+		if (!print_format.raw_printing) {
 			this.print_wrapper.find(".print-preview-wrapper").hide();
 			this.print_wrapper.find(".preview-beta-wrapper").show();
 			if (this.renders_via_generator(print_format)) {
@@ -853,11 +854,64 @@ frappe.ui.form.PrintView = class {
 		if (letterhead) {
 			params.append("letterhead", letterhead);
 		}
-		if (this.additional_settings && Object.keys(this.additional_settings).length) {
-			params.append("settings", JSON.stringify(this.additional_settings));
+		const settings = this.get_print_settings_param();
+		if (Object.keys(settings).length) {
+			params.append("settings", JSON.stringify(settings));
 		}
+		if (this.get_print_style()) {
+			params.append("style", this.get_print_style());
+		}
+		this._req?.abort();
+		iframe.off("load").on("load", () => this.on_preview_load(iframe.get(0)));
+		iframe.removeAttr("srcdoc");
 		iframe.prop("src", `/printpreview?${params.toString()}`);
-		iframe.css("height", "calc(100vh - var(--page-head-height) - var(--navbar-height))");
+		iframe.css("height", "calc(100vh - var(--page-head-height))");
+	}
+
+	preview_html() {
+		this.get_print_html((out) => {
+			const iframe = this.print_wrapper.find(".preview-beta-wrapper iframe");
+			iframe.off("load").on("load", () => {
+				const doc = iframe.get(0).contentDocument;
+				doc.querySelectorAll('[id="footer-html"]').forEach((footer) => {
+					footer.classList.add("hidden-pdf");
+					footer.classList.remove("visible-pdf");
+				});
+				this.render_barcodes(doc);
+				this.on_preview_load(iframe.get(0));
+			});
+			iframe.prop("srcdoc", this.get_preview_document(out));
+			iframe.css("height", "calc(100vh - var(--page-head-height))");
+		});
+	}
+
+	get_preview_document(out) {
+		const is_rtl = frappe.utils.is_rtl(this.lang_code);
+		const print_css = frappe.assets.bundled_asset("print.bundle.css", is_rtl);
+		return `<!DOCTYPE html>
+			<html lang="${this.lang_code}" dir="${is_rtl ? "rtl" : "ltr"}">
+			<head>
+				<meta charset="utf-8">
+				<link href="${frappe.urllib.get_base_url()}${print_css}" rel="stylesheet">
+				<style>${out.style || ""}</style>
+				<style>${out.page_style || ""}</style>
+			</head>
+			<body>
+				<div class="print-format-gutter">
+					<div class="print-format">${out.html || this.get_no_preview_html()}</div>
+				</div>
+			</body>
+			</html>`;
+	}
+
+	render_barcodes(doc) {
+		doc.querySelectorAll("svg[data-barcode-value]").forEach((el) => {
+			const get_options = frappe.ui.form.ControlBarcode.prototype.get_options.bind({
+				df: { options: el.dataset.options },
+			});
+			JsBarcode(el, el.dataset.barcodeValue, get_options(el.dataset.barcodeValue));
+			el.setAttribute("width", "100%");
+		});
 	}
 
 	setup_print_format_dom(out, $print_format) {
@@ -1024,7 +1078,6 @@ frappe.ui.form.PrintView = class {
 					letterhead: me.get_letterhead(),
 					style: me.get_print_style() || undefined,
 					settings: JSON.stringify(me.get_print_settings_param()),
-					_lang: me.lang_code,
 				},
 				callback: function () {},
 			});
@@ -1087,11 +1140,15 @@ frappe.ui.form.PrintView = class {
 				print_format: this.selected_format(),
 				letterhead: this.get_letterhead(),
 			});
-			if (this.additional_settings && Object.keys(this.additional_settings).length) {
-				params.append("settings", JSON.stringify(this.additional_settings));
+			const settings = this.get_print_settings_param();
+			if (Object.keys(settings).length) {
+				params.append("settings", JSON.stringify(settings));
 			}
 			if (this.lang_code) {
 				params.append("_lang", this.lang_code);
+			}
+			if (this.get_print_style()) {
+				params.append("style", this.get_print_style());
 			}
 			let w = window.open(
 				`/api/method/frappe.utils.print_format_generator.download_pdf?${params}`
@@ -1187,7 +1244,31 @@ frappe.ui.form.PrintView = class {
 		return pdf_generator;
 	}
 	render_page(method, printit = false, pdf_generator) {
-		let w = window.open(this.get_page_url(method, printit, pdf_generator));
+		pdf_generator = this.get_pdf_generator(pdf_generator);
+		let w = window.open(
+			frappe.urllib.get_full_url(
+				method +
+					"doctype=" +
+					encodeURIComponent(this.frm.doc.doctype) +
+					"&name=" +
+					encodeURIComponent(this.frm.doc.name) +
+					(printit ? "&trigger_print=1" : "") +
+					"&format=" +
+					encodeURIComponent(this.selected_format()) +
+					"&no_letterhead=" +
+					(this.with_letterhead() ? "0" : "1") +
+					"&letterhead=" +
+					encodeURIComponent(this.get_letterhead()) +
+					"&settings=" +
+					encodeURIComponent(JSON.stringify(this.get_print_settings_param())) +
+					(this.lang_code ? "&_lang=" + this.lang_code : "") +
+					(this.get_print_style()
+						? "&style=" + encodeURIComponent(this.get_print_style())
+						: "") +
+					"&pdf_generator=" +
+					encodeURIComponent(pdf_generator)
+			)
+		);
 		if (!w) {
 			frappe.msgprint(__("Please enable pop-ups"));
 			return;

@@ -508,7 +508,6 @@ def pdf_contains_js(file_content: bytes):
 	from io import BytesIO
 
 	from pypdf import PdfReader, errors
-	from pypdf.generic import IndirectObject
 
 	reader = PdfReader(BytesIO(file_content))
 

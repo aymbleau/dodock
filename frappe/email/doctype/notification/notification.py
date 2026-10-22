@@ -630,9 +630,7 @@ def get_context(context):
 			subject = self.subject
 			if "{" in subject:
 				subject = frappe.render_template(self.subject, context, restrict_globals=True)
-			# @dokos: go through render() so the Message keeps its restrict_globals sandbox
-			# (upstream PR #39999 intent) and its Block Editor branch
-			message = self.render(context)
+			message = frappe.render_template(self.message, context, restrict_globals=True)
 
 		attachments = self.get_attachment(doc)
 		recipients, cc, bcc = self.get_list_of_recipients(doc, context)
@@ -690,41 +688,13 @@ def get_context(context):
 			communication=communication,
 		)
 
-	# @dokos: notification emails get the outgoing account signature
-	@staticmethod
-	def add_email_signature(message, sender, reference_doctype):
-		"""Append the signature of the outgoing email account, like the email composer does.
-
-		The account is found the same way as when the email is sent, so the signature matches
-		the account that sends it. An email template can already contain the signature
-		(`{{ email_signature }}`): it is not added twice.
-		"""
-		from frappe.email.doctype.email_account.email_account import EmailAccount
-		from frappe.email.email_body import get_signature
-
-		email_account = EmailAccount.find_outgoing(match_by_email=sender, match_by_doctype=reference_doctype)
-		signature = get_signature(email_account)
-		if not signature or email_account.signature in (message or ""):
-			return message
-
-		return (message or "") + signature
-
-	def send_an_external_collaboration_tool_msg(self, doc, context):  # @dokos
-		# @dokos: dokos generalizes Slack into the "Incoming Webhook URL" doctype
-		# (Slack / Teams / Discord / ...) selected via the `incoming_webhook_url`
-		# field and dispatched on channel "External Collaboration Tool". Upstream
-		# PR #39999 rewrote this into a Slack-only send_a_slack_msg() referencing
-		# send_slack_message()/self.slack_webhook_url, neither of which exists in
-		# the fork, while send_notification_by_channel() still calls this method by
-		# name. render() is reused so Block Editor messages render correctly.
-		try:
-			frappe.get_doc("Incoming Webhook URL", self.incoming_webhook_url).send(
-				message=self.render(context),
-				reference_doctype=get_reference_doctype(doc),
-				reference_name=get_reference_name(doc),
-			)
-		except Exception:
-			self.log_error("Failed to send Notification")
+	def send_a_slack_msg(self, doc, context):
+		send_slack_message(
+			webhook_url=self.slack_webhook_url,
+			message=frappe.render_template(self.message, context, restrict_globals=True),
+			reference_doctype=get_reference_doctype(doc),
+			reference_name=get_reference_name(doc),
+		)
 
 	def send_sms(self, doc, context):
 		send_via_sms_gateway(
@@ -867,30 +837,31 @@ def get_context(context):
 		"""check print settings and return dict with print info"""
 
 		print_settings = frappe.get_doc("Print Settings", "Print Settings")
-		validate_print_for_docstatus(doc, print_settings.as_dict())
-		return {
-			"print_format_attachment": 1,
-			"doctype": doc.doctype,
-			"name": doc.name,
-			"print_format": self.print_format,
-			"print_letterhead": print_settings.with_letterhead,
-			"lang": doc.get("language")
-			or (
-				frappe.db.get_value("Print Format", self.print_format, "default_print_language")
-				if self.print_format
-				else None
-			),
-		}
-
-	def render(self, context):
-		if self.message_type == "Block Editor":
-			from frappe.utils.block_editor import block_editor_json_to_html
-
-			return block_editor_json_to_html(self.message_block_editor, context=context, wrap=True)
-
-		# @dokos: force restrict_globals here (upstream PR #39999 intent) so the
-		# render() path used by Email and External Collaboration Tool stays sandboxed.
-		return frappe.render_template(self.message, context, restrict_globals=True)
+		if (doc.docstatus == 0 and not print_settings.allow_print_for_draft) or (
+			doc.docstatus == 2 and not print_settings.allow_print_for_cancelled
+		):
+			# ignoring attachment as draft and cancelled documents are not allowed to print
+			status = "Draft" if doc.docstatus == 0 else "Cancelled"
+			frappe.throw(
+				_(
+					"""Not allowed to attach {0} document, please enable Allow Print For {0} in Print Settings"""
+				).format(status),
+				title=_("Error in Notification"),
+			)
+		else:
+			return {
+				"print_format_attachment": 1,
+				"doctype": doc.doctype,
+				"name": doc.name,
+				"print_format": self.print_format,
+				"print_letterhead": print_settings.with_letterhead,
+				"lang": doc.get("language")
+				or (
+					frappe.db.get_value("Print Format", self.print_format, "default_print_language")
+					if self.print_format
+					else "en"
+				),
+			}
 
 	def get_template(self, md_as_html=False):
 		module = get_doc_module(self.module, self.doctype, self.name)

@@ -11,25 +11,6 @@ from frappe.utils import get_test_client
 
 
 class McpTestCase(IntegrationTestCase):
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
-		cls._original_enable_mcp = frappe.get_system_settings("enable_mcp")
-		cls._set_enable_mcp(1)
-
-	@classmethod
-	def tearDownClass(cls):
-		cls._set_enable_mcp(cls._original_enable_mcp)
-		super().tearDownClass()
-
-	@staticmethod
-	def _set_enable_mcp(value):
-		frappe.set_user("Administrator")
-		doc = frappe.get_doc("System Settings")
-		doc.enable_mcp = value
-		doc.save()
-		frappe.db.commit()  # nosemgrep
-
 	def setUp(self):
 		super().setUp()
 		frappe.set_user("Administrator")

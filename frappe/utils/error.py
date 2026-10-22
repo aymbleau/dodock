@@ -3,12 +3,16 @@
 
 import functools
 import inspect
+import os
 import re
 from collections import Counter
 from contextlib import suppress
 
 import frappe
 from frappe.monitor import add_data_to_monitor
+
+if TYPE_CHECKING:
+	from frappe.core.doctype.error_log.error_log import ErrorLog
 
 LDAP_BASE_EXCEPTION = "LDAPException"
 
@@ -66,7 +70,42 @@ def log_error(title=None, message=None, reference_doctype=None, reference_name=N
 	if frappe.flags.read_only or defer_insert:
 		error_log.deferred_insert()
 	else:
-		return error_log.insert(ignore_permissions=True)
+		error_log.insert(ignore_permissions=True)
+
+	# Capture exception data if telemetry is enabled
+	if os.getenv("FRAPPE_SENTRY_DSN"):
+		from frappe.utils.sentry import capture_exception
+
+		capture_exception(message=f"{title}\n{traceback}")
+
+	return error_log
+
+
+def get_error_fingerprint(exception: BaseException | None = None) -> str | None:
+	"""Compute a stable fingerprint for an exception.
+
+	This hashes the *relevant* parts of the exception so that identical errors can be grouped and
+	counted together. For each stack frame we combine the file, line number and function, along
+	with the exception type.
+	"""
+	from frappe.utils import get_bench_path
+
+	with suppress(Exception):
+		if exception is None:
+			exception = sys.exc_info()[1]
+
+		if exception is None:
+			return None
+
+		bench_path = get_bench_path() + "/"
+
+		parts = [type(exception).__name__]
+		for frame, lineno in traceback_module.walk_tb(exception.__traceback__):
+			code = frame.f_code
+			filename = code.co_filename.replace(bench_path, "")
+			parts.append(f"{filename}:{lineno}:{code.co_name}")
+
+		return hashlib.sha1("\n".join(parts).encode(), usedforsecurity=False).hexdigest()
 
 
 def get_error_metadata() -> str:

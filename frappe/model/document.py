@@ -1,6 +1,5 @@
 # Copyright (c) 2021, Dokos and Contributors
 # License: MIT. See LICENSE
-import copy
 import datetime
 import functools
 import hashlib
@@ -77,40 +76,6 @@ DatetimeTypes = datetime.date | datetime.datetime | datetime.time | datetime.tim
 
 max_positive_value = {"smallint": 2**15 - 1, "int": 2**31 - 1, "bigint": 2**63 - 1}
 
-# Sentinel object for cache miss detection in bulk link validation
-# Used to distinguish between "not in cache" and "cached as None (does not exist)"
-_NOT_IN_CACHE = object()
-
-
-def _fetch_link_values(doctype: str, docname: str, fields: tuple, meta) -> dict | None:
-	"""Fetch link field values from database with fallback logic.
-
-	This helper encapsulates the repeated DB query pattern:
-	1. Try get_value with cache=True
-	2. If not found, retry without cache (handles negative caching)
-	3. For virtual doctypes, use frappe.get_doc instead
-
-	Args:
-	    doctype: Target DocType
-	    docname: Document name to fetch
-	    fields: Tuple of field names to fetch
-	    meta: Meta object for the doctype
-
-	Returns:
-	    Dict of field values or None if document doesn't exist
-	"""
-	if not meta.get("is_virtual"):
-		values = frappe.db.get_value(doctype, docname, fields, as_dict=True, cache=True, order_by=None)
-		if not values:
-			values = frappe.db.get_value(doctype, docname, fields, as_dict=True, order_by=None)
-	else:
-		try:
-			values = frappe.get_doc(doctype, docname).as_dict()
-		except frappe.DoesNotExistError:
-			values = None
-	return values
-
-
 DOCTYPE_TABLE_FIELDS = [
 	_dict(fieldname="fields", options="DocField"),
 	_dict(fieldname="permissions", options="DocPerm"),
@@ -130,30 +95,15 @@ DOCTYPES_FOR_DOCTYPE = {"DocType", *TABLE_DOCTYPES_FOR_DOCTYPE.values()}
 def _reduce_extended_instance(doc):
 	"""Make extended class instances pickle-able.
 
-	Stores __bases__ and the doctype for reconstructing the extended class during unpickling.
+	Stores __bases__ for reconstructing the extended class during unpickling.
 	Respects the __getstate__ method for proper state handling.
 	"""
-	return (
-		_reconstruct_extended_instance,
-		(type(doc).__bases__, getattr(doc, "doctype", None)),
-		doc.__getstate__(),
-	)
+	return (_reconstruct_extended_instance, (type(doc).__bases__,), doc.__getstate__())
 
 
-def _reconstruct_extended_instance(bases, doctype=None):
+def _reconstruct_extended_instance(bases):
 	"""Reconstruct an extended class instance during unpickling."""
 	extended_class = _create_extended_class(bases)
-
-	# Unpickling (e.g. reading a document off the cache) can be what builds this class in a
-	# given process, without import_controller ever running on it. The computed child table
-	# properties would then stay unwrapped, i.e. return whatever the app-provided property
-	# returns - typically plain dicts, which every consumer of child rows chokes on.
-	# doctype is None for instances pickled before it was part of the reduced state, and reading
-	# the meta needs a connected site, which RQ has yet to set up when it deserializes a job's
-	# arguments. import_controller still wraps the class once the doctype gets loaded.
-	if doctype and getattr(frappe.local, "db", None):
-		_update_computed_ct_props(extended_class, doctype)
-
 	return extended_class.__new__(extended_class)
 
 
@@ -184,14 +134,14 @@ def import_controller(doctype):
 			module_name = doctype_info.module
 
 	module_path = None
-	class_overrides = _get_class_overrides(doctype)
+	class_overrides = frappe.get_hooks("override_doctype_class")
 
 	module = load_doctype_module(doctype, module_name)
 	classname = doctype.replace(" ", "").replace("-", "")
 	class_ = getattr(module, classname, None)
 
-	if class_overrides:
-		import_path = class_overrides[-1]
+	if class_overrides and class_overrides.get(doctype):
+		import_path = class_overrides[doctype][-1]
 		module_path, custom_classname = import_path.rsplit(".", 1)
 		custom_module = frappe.get_module(module_path)
 		custom_class_ = getattr(custom_module, custom_classname, None)
@@ -217,27 +167,8 @@ def import_controller(doctype):
 	return _update_computed_ct_props(class_, doctype)
 
 
-def _get_class_overrides(doctype):
-	"""Return the `override_doctype_class` paths for a DocType, in app order.
-
-	Skips an override that already inherits from an extension class of the DocType. Such an override
-	is a fallback for frameworks without `extend_doctype_class`. Applied with the extension, it
-	replaces the overrides of other apps and its MRO conflicts with the extension.
-	"""
-	overrides = frappe.get_hooks("override_doctype_class", {}).get(doctype) or []
-	extensions = frappe.get_hooks("extend_doctype_class", {}).get(doctype) or []
-	if not overrides or not extensions:
-		return overrides
-
-	# @dokos: apps check `frappe.__version__ < 16` for this fallback, which is always true on Dodock
-	extension_classes = tuple(frappe.get_attr(path) for path in extensions)
-	return [path for path in overrides if not issubclass(frappe.get_attr(path), extension_classes)]
-
-
 def _update_computed_ct_props(class_, doctype):
-	# The marker has to be read off the class itself: inherited from a base controller it would
-	# skip a subclass - or an extension mixin - that brings its own computed table properties.
-	if doctype in DOCTYPES_FOR_DOCTYPE or class_.__dict__.get("_computed_ct_props_updated"):
+	if doctype in DOCTYPES_FOR_DOCTYPE or getattr(class_, "_computed_ct_props_updated", False):
 		return class_
 
 	meta = frappe.get_meta(doctype)
@@ -297,12 +228,7 @@ def _get_extended_class(base_class, doctype):
 				"Error retrieving extension class from path:\n{0}".format(extension_path)
 			) from e
 
-		# @dokos: skip an extension that the base class already inherits, else the MRO conflicts
-		if not issubclass(base_class, extension_class):
-			extension_classes.append(extension_class)
-
-	if not extension_classes:
-		return base_class
+		extension_classes.append(extension_class)
 
 	# Create the extended class by combining extension classes with base class
 	# Extension classes come first in MRO, then base class
@@ -2976,15 +2902,6 @@ class Document(_DocumentBase):
 			eval_locals={"doc": self},
 		)
 
-	def get_virtual_field_value(self, df):
-		fieldname = df.fieldname
-
-		if (prop := getattr(type(self), fieldname, None)) and is_a_property(prop):
-			return getattr(self, fieldname)
-
-		elif options := getattr(df, "options", None):
-			return self._evaluate_virtual_field_options(options)
-
 	def get_valid_dict(
 		self, sanitize=True, convert_dates_to_str=False, ignore_nulls=False, ignore_virtual=False
 	) -> _dict:
@@ -3015,7 +2932,12 @@ class Document(_DocumentBase):
 				if is_virtual_field:
 					if ignore_virtual or fieldname not in self.permitted_fieldnames:
 						continue
-					value = self.get_virtual_field_value(df)
+
+					if (prop := getattr(type(self), fieldname, None)) and is_a_property(prop):
+						value = getattr(self, fieldname)
+
+					elif options := getattr(df, "options", None):
+						value = self._evaluate_virtual_field_options(options)
 
 				fieldtype = df.fieldtype
 				if isinstance(value, list) and fieldtype not in table_fields:
@@ -3168,7 +3090,6 @@ class Document(_DocumentBase):
 				"_liked_by",
 				"__run_link_triggers",
 				"__unsaved",
-				"_draft_name",  # @dokos: Name after submit
 			):
 				if value := getattr(self, key, None):
 					doc[key] = value
@@ -3298,7 +3219,7 @@ class Document(_DocumentBase):
 				SET {values} WHERE `name`=%s""".format(
 					doctype=self.doctype, values=", ".join("`" + c + "`=%s" for c in columns)
 				),
-				[*list(d.values()), name],  # @dokos
+				[*list(d.values()), name],
 			)
 
 		except Exception as e:
@@ -3456,13 +3377,9 @@ class Document(_DocumentBase):
 
 		return missing
 
-	def get_invalid_links(self, is_submittable=False, link_value_cache=None):
-		"""Return list of invalid links and also update fetch values if not set.
+	def get_invalid_links(self, is_submittable=False):
+		"""Return list of invalid links and also update fetch values if not set."""
 
-		Args:
-			is_submittable: Whether the parent document is submittable
-			link_value_cache: Cache of prefetched link values for bulk optimization
-		"""
 		is_submittable = is_submittable or self.meta.is_submittable
 
 		def get_msg(df, docname):
@@ -3508,45 +3425,23 @@ class Document(_DocumentBase):
 				if not _df.get("fetch_if_empty")
 				or (_df.get("fetch_if_empty") and not self.get(_df.fieldname))
 			]
-			values_to_fetch = tuple(
-				sorted(
-					{
-						"name",
-						*(_df.fetch_from.split(".")[-1] for _df in fields_to_fetch),
-						*(("docstatus",) if check_docstatus else ()),
-					}
-				)
+			values_to_fetch = (
+				"name",
+				*(_df.fetch_from.split(".")[-1] for _df in fields_to_fetch),
 			)
+			if check_docstatus:
+				values_to_fetch += ("docstatus",)
 
-			# Use cache if available (bulk optimization)
-			if link_value_cache is not None:
-				cache_for_dt = link_value_cache.get(doctype, {})
-
-				# Get cached value with sentinel for miss detection
-				if frappe.db.db_type == "mariadb" and isinstance(docname, str):
-					cached = cache_for_dt.get(docname, _NOT_IN_CACHE)
-					if cached is _NOT_IN_CACHE:
-						cached = cache_for_dt.get(docname.casefold(), _NOT_IN_CACHE)
-				else:
-					cached = cache_for_dt.get(docname, _NOT_IN_CACHE)
-
-				if cached is _NOT_IN_CACHE:
-					# Not prefetched - fall back to original DB query path
-					values = _fetch_link_values(doctype, docname, values_to_fetch, meta)
-				elif cached is None:
-					# Prefetch confirmed document doesn't exist
-					values = _dict.fromkeys(values_to_fetch, None)
-				elif all(f in cached for f in values_to_fetch):
-					# Cache has all required fields
-					values = cached
-				else:
-					# Cache missing some fields - fall back to DB
-					values = _fetch_link_values(doctype, docname, values_to_fetch, meta)
-					if values is None and not meta.get("is_virtual"):
-						values = cached  # Fall back to partial cache
+			if not meta.get("is_virtual"):
+				values = frappe.db.get_value(
+					doctype, docname, values_to_fetch, as_dict=True, cache=True, order_by=None
+				)
+				if not values:  # NOTE: DB Value cache does negative caching, which is hard to remove now.
+					values = frappe.db.get_value(
+						doctype, docname, values_to_fetch, as_dict=True, order_by=None
+					)
 			else:
-				# No cache - original behavior
-				values = _fetch_link_values(doctype, docname, values_to_fetch, meta)
+				values = frappe.get_doc(doctype, docname).as_dict()
 
 			# fallback to dict with field_to_fetch=None if link field value is not found
 			# (for compatibility, `values` must have same data type)
@@ -3641,7 +3536,7 @@ class Document(_DocumentBase):
 
 		for phone_field in self.meta.get_phone_fields():
 			phone = self.get(phone_field.fieldname)
-			validate_phone_number_with_country_code(phone, phone_field.fieldname, _(phone_field.label))
+			validate_phone_number_with_country_code(phone, phone_field.fieldname)
 
 		# data_field options defined in frappe.model.data_field_options
 		for data_field in self.meta.get_data_fields():
@@ -3743,11 +3638,6 @@ class Document(_DocumentBase):
 
 			elif language == "PythonExpression":
 				frappe.utils.validate_python_code(code_string, fieldname=field.label)
-
-			elif language == "PythonBlock":
-				from frappe.utils.safe_block_eval import validate
-
-				validate(code_string, fieldname=field.label)
 
 	def _sync_autoname_field(self):
 		"""Keep autoname field in sync with `name`"""
@@ -3934,10 +3824,7 @@ class Document(_DocumentBase):
 		):
 			currency = frappe.db.get_value("Currency", currency_value, cache=True)
 
-		if fieldname and (prop := getattr(type(self), fieldname, None)) and is_a_property(prop):
-			val = getattr(self, fieldname)
-		else:
-			val = self.get(fieldname)
+		val = self.get(fieldname)
 
 		if translated:
 			val = _(val)

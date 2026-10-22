@@ -308,7 +308,7 @@ if (frappe.views.KanbanView) {
 							var board = r.message[0];
 							var columns = prepare_columns(board.columns);
 							store.update_state({
-								cards: cards,
+								cards: store.cards,
 								columns: columns,
 							});
 						},

@@ -1,11 +1,6 @@
 import json
 
-from .utils import (  # @dokos
-	extract_messages_from_actions,
-	extract_messages_from_docfield,
-	extract_messages_from_links,
-	get_line_number,
-)
+from .utils import extract_messages_from_docfield, extract_messages_from_links, get_line_number
 
 
 def extract(fileobj, *args, **kwargs):
@@ -39,8 +34,6 @@ def extract(fileobj, *args, **kwargs):
 		messages.extend(extract_messages_from_docfield(doctype, field, text))
 
 	messages.extend(extract_messages_from_links(doctype, data.get("links", []), text))
-
-	messages.extend(extract_messages_from_actions(doctype, data.get("actions", []), text))  # @dokos
 
 	yield from ((lineno, "_", message, [comment]) for lineno, message, comment in messages)
 

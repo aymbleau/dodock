@@ -1,4 +1,3 @@
-import inspect
 import sys
 from collections.abc import Callable
 from functools import lru_cache, wraps
@@ -22,6 +21,11 @@ ForwardRefOrStr = ForwardRef | str
 # ConfigDict is a TypedDict, so at runtime it's just a plain dict and TypeAdapter accepts
 # this literal. Calling ConfigDict() would drag pydantic (~6MB) into `import frappe`.
 FrappePydanticConfig: "ConfigDict" = {"arbitrary_types_allowed": True}
+
+
+def is_mock(value) -> bool:
+	mock = sys.modules.get("unittest.mock")
+	return mock is not None and isinstance(value, mock.Mock)
 
 
 def is_mock(value) -> bool:

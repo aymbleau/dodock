@@ -61,7 +61,7 @@ def make(
 	in_reply_to: str | None = None,
 	print_style: str | None = None,
 	print_settings: str | dict | None = None,
-	**kwargs: Any,
+	**kwargs,
 ) -> dict[str, str]:
 	"""Make a new communication. Checks for email permissions for specified Document.
 
@@ -95,9 +95,8 @@ def make(
 
 	if doctype and name:
 		frappe.has_permission(doctype, doc=name, ptype="email", throw=True)
-		# @dokos
-		if doctype == "Email Group" and cint(send_email):
-			from frappe.email.doctype.email_group.email_group import validate_email_group_recipients
+	else:
+		frappe.has_permission("Communication", ptype="create", throw=True)
 
 	if letterhead:
 		frappe.has_permission("Letter Head", doc=letterhead, ptype="read", throw=True)

@@ -21,8 +21,7 @@ from frappe.database.utils import (
 )
 from frappe.model import CORE_DOCTYPES as PERMITTED_CORE_DOCTYPES
 from frappe.model import OPTIONAL_FIELDS, get_permitted_fields, numeric_fieldtypes
-from frappe.model.base_document import DOCTYPES_FOR_DOCTYPE
-from frappe.model.document import Document
+from frappe.model.document import DOCTYPES_FOR_DOCTYPE, Document
 from frappe.query_builder import Criterion, Field, Order, functions
 from frappe.query_builder.custom import Month, MonthName, Quarter, Year
 from frappe.query_builder.utils import render_criterion
@@ -275,9 +274,6 @@ class Engine:
 		self.field_aliases = set()
 		self.db_query_compat = db_query_compat
 		self.permitted_fields_cache = {}  # Cache for get_permitted_fields results
-		# @dokos: read by the Postgres order-by normalisation (backport !9146); must be set before build()
-		self.is_aggregate_query = False
-		self._grouped_queries = set()
 		self.link_table_aliases = {}
 		self.link_table_counts = {}
 
@@ -1691,6 +1687,23 @@ class Engine:
 					frappe.get_attr(method), user=self.user, filters=self.child_permission_filters
 				):
 					self.query = self.query.where(RawCriterion(f"({condition})"))
+
+	def get_link_table_alias(self, doctype: str, link_fieldname: str) -> str:
+		"""A stable, unique alias for a linked table joined via a specific link field.
+
+		Keyed by (doctype, link_fieldname) so the select and filter passes of the same
+		field share one join, and counted per target doctype so two link fields to the
+		same doctype get separate joins. A counter is used instead of the field name so
+		the alias can't collide when doctype names contain underscores, and the `tab_`
+		prefix keeps it out of the real table namespace, which doctype naming rules
+		forbid from starting with an underscore.
+		"""
+		key = (doctype, link_fieldname)
+		if key not in self.link_table_aliases:
+			count = self.link_table_counts.get(doctype, 0) + 1
+			self.link_table_counts[doctype] = count
+			self.link_table_aliases[key] = f"tab_{doctype}_{count}"
+		return self.link_table_aliases[key]
 
 	def get_link_table_alias(self, doctype: str, link_fieldname: str) -> str:
 		"""A stable, unique alias for a linked table joined via a specific link field.

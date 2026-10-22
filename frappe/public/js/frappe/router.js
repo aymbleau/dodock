@@ -195,6 +195,7 @@ frappe.router = {
 		this.current_route = await this.parse();
 		this.respell_private_workspace();
 		this.write_shell_into_url();
+		this.current_sub_path = this.get_sub_path(this.path_on_screen());
 
 		this.set_history(sub_path);
 		this.render();

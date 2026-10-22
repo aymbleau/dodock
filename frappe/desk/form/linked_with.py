@@ -10,8 +10,6 @@ import frappe
 import frappe.desk.form.load
 import frappe.desk.form.meta
 from frappe import _
-from frappe.model.delete_doc import LinkedDocumentsOverflow, get_dynamic_linked_docs
-from frappe.model.delete_doc import get_linked_docs as get_statically_linked_docs
 from frappe.model.dynamic_links import get_dynamic_link_map
 from frappe.modules import load_doctype_module
 from frappe.utils.scheduler import is_scheduler_inactive

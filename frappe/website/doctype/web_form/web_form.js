@@ -381,8 +381,7 @@ frappe.ui.form.on("Web Form", {
 			let dialog = new frappe.ui.Dialog({
 				title: __("Set Dynamic Filters"),
 				fields: fields,
-				primary_action: () => {
-					let values = dialog.get_values();
+				primary_action: (values) => {
 					dialog.hide();
 					let dynamic_filters = [];
 					for (let key of Object.keys(values)) {

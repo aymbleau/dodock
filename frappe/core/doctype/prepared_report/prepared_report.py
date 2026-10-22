@@ -143,8 +143,6 @@ def generate_report(prepared_report):
 		if report.generate_csv:
 			enqueue_json_to_csv_conversion(prepared_report)
 
-		instance.status = "Completed"
-
 	except Exception:
 		# we need to ensure that error gets stored
 		_save_error(instance, error=frappe.get_traceback(with_context=True))

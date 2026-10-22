@@ -3,7 +3,6 @@
 # See license.txt
 
 import time
-import unittest
 from unittest.mock import patch
 
 from rq import exceptions as rq_exc

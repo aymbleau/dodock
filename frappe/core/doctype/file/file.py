@@ -10,8 +10,6 @@ import shutil
 import zipfile
 from urllib.parse import quote, unquote
 
-import filetype
-
 import frappe
 from frappe import _
 from frappe.database.schema import SPECIAL_CHAR_PATTERN

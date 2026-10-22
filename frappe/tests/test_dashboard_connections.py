@@ -156,6 +156,7 @@ class TestDashboardConnections(IntegrationTestCase):
 			[
 				{
 					"doctype": "Test Doctype C With Duplicate Link To Doctype A",
+					"fieldname": "test_doctype_a_with_test_child_table_with_link_to_doctype_b",
 					"open_count": 0,
 					"count": 1,
 					"names": ["Voyager"],
@@ -230,7 +231,7 @@ class TestDashboardConnections(IntegrationTestCase):
 
 	def test_external_link_count_per_link_fieldname(self):
 		todo = frappe.get_doc(doctype="ToDo", description="test", allocated_to="test@example.com").insert()
-		linked = frappe.get_doc(doctype="Test Doctype D", title="d-001", doclink=todo.name).insert()
+		frappe.get_doc(doctype="Test Doctype D", title="d-001", doclink=todo.name).insert()
 
 		dashboard = frappe._dict(
 			non_standard_fieldnames={"Test Doctype D": "follow_up"},
@@ -258,29 +259,10 @@ class TestDashboardConnections(IntegrationTestCase):
 				self.assertEqual(
 					connections["external_links_found"],
 					[
-						{
-							"doctype": "Test Doctype D",
-							"fieldname": "doclink",
-							"open_count": 0,
-							"count": 1,
-							"docname": linked.name,  # @dokos: direct link to a single match
-						},
-						{
-							"doctype": "Test Doctype D",
-							"fieldname": "follow_up",
-							"open_count": 0,
-							"count": 0,
-							"docname": "",
-						},
+						{"doctype": "Test Doctype D", "fieldname": "doclink", "open_count": 0, "count": 1},
+						{"doctype": "Test Doctype D", "fieldname": "follow_up", "open_count": 0, "count": 0},
 					],
 				)
-
-	def test_open_count_restores_the_execution_timeout(self):
-		execution_timeout = frappe.db.get_execution_timeout()
-
-		get_open_count("User", "Administrator")
-
-		self.assertEqual(frappe.db.get_execution_timeout(), execution_timeout)
 
 
 def create_test_data():

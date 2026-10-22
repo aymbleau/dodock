@@ -201,15 +201,18 @@ frappe.ui.form.QuickEntryForm = class QuickEntryForm extends frappe.ui.Dialog {
 				return;
 			}
 			me.dialog.working = true;
-			const callback = (data = values) => {
-				if (me.skip_insert) {
-					// Skip insert mode - just update the doc and trigger callbacks
-					me.update_doc(data);
+			if (me.skip_insert) {
+				// Skip insert mode - just update the doc and trigger callbacks
+				me.update_doc(values);
+				me.dialog.animation_speed = "slow";
+				me.dialog.hide();
+				me.handle_after_callbacks();
+			} else {
+				// Normal insert mode
+				me.insert(values).then(() => {
+					let messagetxt = __("{1} saved", [__(me.doctype), me.doc.name.bold()]);
 					me.dialog.animation_speed = "slow";
 					me.dialog.hide();
-
-					// @dokos: skip_insert runs the route hook and the after_save script,
-					// as a saved form would
 					if (frappe.route_hooks.after_save) {
 						let route_callback = frappe.route_hooks.after_save;
 						delete frappe.route_hooks.after_save;
@@ -217,41 +220,16 @@ frappe.ui.form.QuickEntryForm = class QuickEntryForm extends frappe.ui.Dialog {
 						route_callback(me);
 					}
 
-					// Trigger after_save event
-					// @dokos: Optional script_manager
-					if (me.script_manager?.has_handler("after_save")) {
-						me.script_manager.trigger("after_save").then(() => {
-							me.handle_after_callbacks();
-						});
-					} else {
-						me.handle_after_callbacks();
-					}
-				} else {
-					// Normal insert mode
-					// @dokos: no route_hooks.after_save here — it belongs to the form that set it
-					// (e.g. the Contact form opened by the email group dialog), not to a quick entry
-					me.insert(data).then(() => {
-						let messagetxt = __("{1} saved", [__(me.doctype), me.doc.name.bold()]);
-						me.dialog.animation_speed = "slow";
-						me.dialog.hide();
-						setTimeout(function () {
-							frappe.show_alert(
-								{
-									message: messagetxt,
-									indicator: "green",
-								},
-								3
-							);
-						}, 500);
-					});
-				}
-			};
-			if (me.script_manager) {
-				// @dokos: Optional script_manager — run the validate script before saving,
-				// then re-read the dialog so values it set are not lost
-				me.script_manager.trigger("validate").then(() => callback(me.get_values(true)));
-			} else {
-				callback();
+					setTimeout(function () {
+						frappe.show_alert(
+							{
+								message: messagetxt,
+								indicator: "green",
+							},
+							3
+						);
+					}, 500);
+				});
 			}
 		});
 	}

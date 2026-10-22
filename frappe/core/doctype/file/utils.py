@@ -361,9 +361,10 @@ def attach_files_to_document(doc: "Document", event) -> None:
 			"File",
 			{
 				"file_url": value,
-				"attached_to_name": "",
-				"attached_to_doctype": "",
-				"attached_to_field": "",
+				"attached_to_name": None,
+				"attached_to_doctype": None,
+				"attached_to_field": None,
+				"owner": frappe.session.user,
 			},
 		)
 

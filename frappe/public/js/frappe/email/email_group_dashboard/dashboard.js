@@ -253,8 +253,8 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 				syncState.active = rows.some((row) => ["Queued", "Running"].includes(row.status));
 				syncState.loading = false;
 				if (wasActive && !syncState.active) loadMembers(false);
+				clearTimeout(frm._email_group_sync_timer);
 				if (syncState.active && document.body.contains(syncField.$wrapper[0])) {
-					clearTimeout(frm._email_group_sync_timer);
 					frm._email_group_sync_timer = setTimeout(refreshSyncHistory, 5000);
 				}
 			})
@@ -322,6 +322,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 
 	// @dokos
 	async function cancelSyncLog(logName) {
+		clearTimeout(frm._email_group_sync_timer);
 		try {
 			await frappe.xcall(
 				"frappe.email.doctype.email_group.email_group.cancel_email_group_sync",

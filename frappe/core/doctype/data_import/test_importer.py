@@ -771,15 +771,23 @@ class TestImporter(IntegrationTestCase):
 
 	def _user_without_gender_create(self):
 		"""Can create Contacts but not Genders."""
-		email = "data-import-sales-user@example.com"
+		# @dokos: upstream uses the ERPNext "Sales User" role, which Dodock does not ship.
+		# Here Contact grants create to the automatic Desk User role (8dfad0cf07) and Gender
+		# only to System Manager, so a desk role of the test's own is enough.
+		role = "_Test Data Import Desk Role"
+		if not frappe.db.exists("Role", role):
+			frappe.get_doc({"doctype": "Role", "role_name": role, "desk_access": 1}).insert(
+				ignore_permissions=True
+			)
+		email = "data-import-desk-user@example.com"
 		if not frappe.db.exists("User", email):
 			frappe.get_doc(
 				{
 					"doctype": "User",
 					"email": email,
-					"first_name": "Data Import Sales User",
+					"first_name": "Data Import Desk User",
 					"send_welcome_email": 0,
-					"roles": [{"role": "Sales User"}],
+					"roles": [{"role": role}],
 				}
 			).insert(ignore_permissions=True)
 			frappe.db.commit()  # nosemgrep

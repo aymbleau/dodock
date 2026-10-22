@@ -1,6 +1,7 @@
 # Copyright (c) 2022, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
 import inspect
+import pickle
 from contextlib import contextmanager
 from copy import deepcopy
 from datetime import timedelta

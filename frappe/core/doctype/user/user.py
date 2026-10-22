@@ -42,6 +42,8 @@ from frappe.utils.password import (
 	check_password,
 	get_password_reset_limit,
 	is_password_reused,
+	# @dokos: used by revoke_keys (origin 9abec25d3d) — keep it when upstream rewrites this import
+	remove_encrypted_password,
 	verify_against_placeholder,
 )
 from frappe.utils.password import update_password as _update_password

@@ -53,6 +53,14 @@ DocType layout integrity (field_order — the other marker-less clobber)
 - Every fork patch module under frappe/patches/dokos stays listed, plus the inline      -> HERE (TestDokosPatchesTxtIsResolvable)
   Email Group Member Legacy -> Historical rename. Origin: the automation-engine port
   (PR #43590) dropped the whole `# @dokos` block of patches.txt.
+  The MCP port (PR #44449, dokos/dodock!12099, -Xtheirs) dropped it again, together
+  with the Contact Us Settings send_acknowledgement_email patch, now also required.
+
+MCP server (opt-in)
+- System Settings.enable_mcp defaults to 0 and no patch in frappe/patches.txt turns    -> HERE (TestDokosMcpIsOptIn)
+  it on: the /api/v2/mcp endpoint stays off until a System Manager enables it.
+  Upstream enables it by default and ships a patch enabling it on existing sites
+  (PR #44449, dokos/dodock!12099). JSON cannot carry an inline @dokos marker.
 
 Scheduler
 - index_docs_in_queue (every 5 min) and the @dokos retry_failed_webhooks job stay        -> HERE (TestDokosSchedulerJobsKept)
@@ -4142,13 +4150,15 @@ class TestDokosPatchesTxtIsResolvable(FrappeTestCase):
 		Resolvability (above) only catches *surplus* entries. The v16 notification-panel port
 		(PR #41513) pasted develop's tail over this branch's, which also *removed* three fork
 		patches — they simply never run on an upgrading site, silently leaving the data they
-		fix unmigrated. Nothing errors, so only this guard notices.
+		fix unmigrated. Nothing errors, so only this guard notices. The MCP port (PR #44449,
+		dokos/dodock!12099) dropped the Contact Us Settings acknowledgement-email patch the same way.
 		"""
 		entries = set(self._patch_entries())
 		required = [
 			"frappe.patches.v16_0.populate_email_group_member_contact_user",
 			"frappe.patches.v16_0.remove_empty_navbar_settings",
 			"frappe.patches.v16_0.trim_contact_email_ids",
+			'execute:frappe.db.set_single_value("Contact Us Settings", "send_acknowledgement_email", 1)',
 		]
 
 		missing = [p for p in required if p not in entries]
@@ -5668,6 +5678,35 @@ class TestDokosNavbarDropdownItems(FrappeTestCase):
 		)
 		self.assertNotIn("website-post-login", html)
 		self.assertNotIn("btn-login-area", html)
+
+
+class TestDokosMcpIsOptIn(FrappeTestCase):
+	"""@dokos: the built-in MCP server is opt-in.
+
+	Upstream (PR #44449) defaults System Settings.enable_mcp to 1 and adds a patch that sets
+	it on every existing site. Dokos keeps the endpoint off until a System Manager enables it.
+	"""
+
+	def test_enable_mcp_defaults_to_off(self):
+		path = Path(
+			frappe.get_app_path("frappe", "core", "doctype", "system_settings", "system_settings.json")
+		)
+		field = next(f for f in json.loads(path.read_text())["fields"] if f["fieldname"] == "enable_mcp")
+		self.assertEqual(
+			str(field.get("default", "0")),
+			"0",
+			"@dokos: System Settings.enable_mcp must default to 0 — MCP is opt-in on Dokos.",
+		)
+
+	def test_no_patch_enables_mcp(self):
+		from frappe.modules.patch_handler import get_patches_from_app
+
+		enabling = [p for p in get_patches_from_app("frappe") if p and "enable_mcp" in p]
+		self.assertEqual(
+			enabling,
+			[],
+			"@dokos: frappe/patches.txt must not turn MCP on for existing sites — it is opt-in.",
+		)
 
 
 class TestDokosSchedulerJobsKept(FrappeTestCase):

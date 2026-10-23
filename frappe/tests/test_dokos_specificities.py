@@ -1772,6 +1772,8 @@ Translation (frappe.utils.translations._())
   Both search_widget paths (standard and custom `query`) must pass the context to the
   filter and the sort: port #44448 (`if txt:` sort guard) took upstream's context-free
   calls at both call sites; the helper-level tests alone did not see it.
+  The combobox port #42733 moved both call sites into page_translated() and dropped the
+  context again; page_translated() now takes the DocType (`# @dokos` in search.py).
 
 Connected App / OAuth (token refresh resilience + Google offline access)
 - ConnectedApp.get_active_token() degrades gracefully when an expired Token Cache has   -> test_connected_app.py

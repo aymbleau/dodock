@@ -169,30 +169,12 @@ const widgets = moduleURL(`
 	export const Select = { ...text("select"), props: ["modelValue", "options"] }
 `);
 const components = new Set([
-	"Composer.vue",
-	"ToolStep.vue",
-	"ToolGroup.vue",
-	"ApprovalCard.vue",
-	"MessageList.vue",
-	"ModelButton.vue",
-	"SettingsDialog.vue",
-	"SettingsPage.vue",
-	"UserBubble.vue",
-	"TurnFold.vue",
-	"ThinkingBlock.vue",
-	"ThoughtStep.vue",
-	"SubagentView.vue",
-	"TranscriptDialog.vue",
-	"WorkspacePanel.vue",
-	"FilesBar.vue",
-	"FileTree.vue",
-	"LoadingState.vue",
-	"AddToChat.vue",
-	"EditorView.vue",
-	"ChatMenu.vue",
-	"PresetButton.vue",
-]);
-const compiled = new Map();
+	"Composer.vue", "ToolStep.vue", "ToolGroup.vue", "ApprovalCard.vue", "MessageList.vue", "ModelButton.vue",
+	"SettingsDialog.vue", "SettingsPage.vue", "UserBubble.vue", "TurnFold.vue", "ThinkingBlock.vue", "ThoughtStep.vue",
+	"SubagentView.vue", "TranscriptDialog.vue", "WorkspacePanel.vue", "FilesBar.vue", "FileTree.vue", "LoadingState.vue", "AddToChat.vue",
+	"EditorView.vue", "ChatMenu.vue", "PresetButton.vue", "SuggestedReplies.vue",
+])
+const compiled = new Map()
 
 // Compile the real templates for DOM tests; unrelated child widgets are shallow
 // stubs. File URLs keep normal JS imports on Node's shared module/Vue instance.

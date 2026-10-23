@@ -99,6 +99,10 @@ class TestDokosPackageJson(FrappeTestCase):
 	``@atlaskit/pragmatic-drag-and-drop`` (+ its three transitive ``yarn.lock`` entries) was
 	the PR's own change; package.json *and* yarn.lock (``@babel/parser`` 7.29.7 -> 7.23.4,
 	``@babel/types`` dropped) were otherwise clobbered.
+
+	Twelfth recurrence — the CI ui-spec impact-map port #44944 (10 failures, no new gap): a
+	``ci:`` PR, so CI changes can carry the clobber too. Only adding the ``source-map-js``
+	devDependency (imported by ``playwright/support/coverage.js``) was the PR's own change.
 	"""
 
 	# Dependencies the fork pins *exactly* (no range operator) where upstream ships a

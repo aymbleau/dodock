@@ -328,7 +328,12 @@ def create_opposition(
 	check_opposition_target_permission(scope, email_group, email_group_type)
 	# @dokos
 	legacy_email_group = None if reconcile_all_groups else email_group
-	preserve_legacy_unsubscribes(normalized_email.casefold(), email_group=legacy_email_group)
+	legacy_email_group_type = email_group_type if scope == "Type" else None
+	preserve_legacy_unsubscribes(
+		normalized_email.casefold(),
+		email_group=legacy_email_group,
+		email_group_type=legacy_email_group_type,
+	)
 	active_key = "|".join([normalized_email.casefold(), scope, email_group or email_group_type or ""])
 	existing = frappe.db.get_value("Email Group Unsubscribe", {"active_key": active_key}, "name")
 	if existing:
@@ -346,9 +351,44 @@ def create_opposition(
 			"reason": reason,
 		}
 	).insert()
-	# @dokos
-	refresh_legacy_unsubscribed(normalized_email.casefold(), email_group=legacy_email_group)
+	refresh_legacy_unsubscribed(
+		normalized_email.casefold(),
+		email_group=legacy_email_group,
+		email_group_type=legacy_email_group_type,
+	)
 	return doc
+
+
+# @dokos
+@frappe.whitelist(methods=["POST"])
+def unsubscribe_email_from_commercial_groups(email: str, email_group: str | None = None) -> dict[str, int]:
+	normalized_email = normalize_email(email)
+	canonical_email = normalized_email.casefold()
+	if email_group:
+		check_opposition_target_permission("List", email_group, None)
+		if frappe.db.get_value("Email Group", email_group, "email_group_type") != "Marketing":
+			frappe.throw(_("Only Marketing mailing lists can be targeted."))
+		scope = "List"
+		active_key = f"{canonical_email}|List|{email_group}"
+		opposition_args = {"scope": scope, "email_group": email_group}
+	else:
+		check_opposition_target_permission("Type", None, "Marketing")
+		scope = "Type"
+		active_key = f"{canonical_email}|Type|Marketing"
+		opposition_args = {"scope": scope, "email_group_type": "Marketing"}
+	was_opposed = frappe.db.exists("Email Group Unsubscribe", {"active_key": active_key})
+	reason = _(
+		"Removed from a commercial mailing list."
+		if email_group
+		else "Removed from all commercial mailing lists."
+	)
+	create_opposition(
+		normalized_email,
+		**opposition_args,
+		reason=reason,
+		reconcile_all_groups=not bool(email_group),
+	)
+	return {"created": 0 if was_opposed else 1, "existing": 1 if was_opposed else 0}
 
 
 # @dokos
@@ -424,7 +464,9 @@ def has_revoked_opposition(group, canonical_email: str) -> bool:
 
 
 # @dokos
-def preserve_legacy_unsubscribes(canonical_email: str, *, email_group: str | None = None):
+def preserve_legacy_unsubscribes(
+	canonical_email: str, *, email_group: str | None = None, email_group_type: str | None = None
+):
 	"""Turn opt-outs recorded outside this service into List oppositions.
 
 	refresh_legacy_unsubscribed() rebuilds ``unsubscribed`` from oppositions only. A flag set
@@ -436,6 +478,11 @@ def preserve_legacy_unsubscribes(canonical_email: str, *, email_group: str | Non
 	filters = {"canonical_email": canonical_email, "unsubscribed": 1}
 	if email_group:
 		filters["email_group"] = email_group
+	if email_group_type:
+		groups = frappe.get_all("Email Group", filters={"email_group_type": email_group_type}, pluck="name")
+		if not groups:
+			return
+		filters["email_group"] = ["in", groups]
 	for member in frappe.get_all(
 		"Email Group Member",
 		filters=filters,
@@ -458,11 +505,18 @@ def preserve_legacy_unsubscribes(canonical_email: str, *, email_group: str | Non
 
 
 # @dokos
-def refresh_legacy_unsubscribed(canonical_email: str, *, email_group: str | None = None):
+def refresh_legacy_unsubscribed(
+	canonical_email: str, *, email_group: str | None = None, email_group_type: str | None = None
+):
 	# @dokos
 	filters = {"canonical_email": canonical_email}
 	if email_group:
 		filters["email_group"] = email_group
+	if email_group_type:
+		groups = frappe.get_all("Email Group", filters={"email_group_type": email_group_type}, pluck="name")
+		if not groups:
+			return
+		filters["email_group"] = ["in", groups]
 	for member_name in frappe.get_all("Email Group Member", filters=filters, pluck="name"):
 		member = frappe.get_doc("Email Group Member", member_name)
 		group = frappe.get_doc("Email Group", member.email_group)

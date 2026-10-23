@@ -1,14 +1,20 @@
 # Copyright (c) 2026, Dokos SAS and contributors
 # For license information, please see license.txt
 
-from datetime import date, datetime
-from unittest.mock import patch
+from datetime import date, datetime, timedelta
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+
+from rq.job import JobStatus
 
 import frappe
 
 # @dokos
 from frappe.email.doctype.email_group.test_utils import make_email_group
 from frappe.tests import IntegrationTestCase
+
+# @dokos
+GET_JOB = "frappe.utils.background_jobs.get_job"
 
 
 class TestEmailGroupSync(IntegrationTestCase):
@@ -37,6 +43,13 @@ class TestEmailGroupSync(IntegrationTestCase):
 				"details": '{"sources": []}',
 			}
 		).insert()
+
+	# @dokos: v5 syncs are plain RQ jobs (no Background Task DocType), so tests fake the job.
+	def link_job(self, log, status):
+		log.db_set("background_task_id", f"email_group_sync::{log.name}")
+		return SimpleNamespace(
+			id=f"site||email_group_sync||{log.name}", get_status=lambda refresh=False: status, cancel=Mock()
+		)
 
 	# @dokos
 	def test_newsletter_manager_can_queue_manual_sync_once(self):
@@ -113,6 +126,165 @@ class TestEmailGroupSync(IntegrationTestCase):
 		)
 
 	# @dokos
+	def test_stopped_job_updates_sync_log_and_remains_in_history(self):
+		from frappe.email.doctype.email_group.email_group import get_email_group_sync_logs
+
+		group = make_email_group(f"Sync Cancelled History {frappe.generate_hash(length=8)}")
+		manager = self.make_manager()
+		log = self.make_log(group, status="Running")
+		job = self.link_job(log, JobStatus.STOPPED)
+
+		with self.set_user(manager.name), patch(GET_JOB, return_value=job):
+			runs = get_email_group_sync_logs(group.name)
+
+		self.assertEqual(frappe.db.get_value("Email Group Sync Log", log.name, "status"), "Cancelled")
+		self.assertEqual(runs[0].name, log.name)
+		self.assertEqual(runs[0].status, "Cancelled")
+		self.assertFalse(runs[0].can_cancel)
+		self.assertFalse(any(run.status in ("Queued", "Running") for run in runs))
+
+	# @dokos
+	def test_active_job_is_offered_for_cancellation(self):
+		from frappe.email.doctype.email_group.email_group import get_email_group_sync_logs
+
+		group = make_email_group(f"Sync Can Cancel {frappe.generate_hash(length=8)}")
+		manager = self.make_manager()
+		log = self.make_log(group, status="Running")
+		job = self.link_job(log, JobStatus.STARTED)
+
+		with self.set_user(manager.name), patch(GET_JOB, return_value=job):
+			runs = get_email_group_sync_logs(group.name)
+
+		self.assertTrue(runs[0].can_cancel)
+
+	# @dokos
+	def test_newsletter_manager_can_cancel_list_syncs_owned_by_another_user_or_scheduler(self):
+		from frappe.email.doctype.email_group.email_group import cancel_email_group_sync
+
+		group = make_email_group(f"Sync Cancel {frappe.generate_hash(length=8)}")
+		manager = self.make_manager()
+		for status, job_status in (("Queued", JobStatus.QUEUED), ("Running", JobStatus.STARTED)):
+			log = self.make_log(group, status=status)
+			log.db_set("trigger", "Scheduled")
+			job = self.link_job(log, job_status)
+			with (
+				self.set_user(manager.name),
+				patch(GET_JOB, return_value=job) as get_job,
+				patch("rq.command.send_stop_job_command") as stop_job,
+			):
+				result = cancel_email_group_sync(log.name)
+
+			self.assertTrue(result["cancelled"])
+			self.assertEqual(frappe.db.get_value("Email Group Sync Log", log.name, "status"), "Cancelled")
+			get_job.assert_called_with(f"email_group_sync::{log.name}")
+			if job_status == JobStatus.STARTED:
+				stop_job.assert_called_once()
+				self.assertEqual(stop_job.call_args.kwargs["job_id"], job.id)
+				job.cancel.assert_not_called()
+			else:
+				stop_job.assert_not_called()
+				job.cancel.assert_called_once()
+
+	# @dokos
+	def test_user_without_group_write_cannot_cancel_sync(self):
+		from frappe.email.doctype.email_group.email_group import cancel_email_group_sync
+
+		group = make_email_group(f"Sync Cancel Permission {frappe.generate_hash(length=8)}")
+		log = self.make_log(group, status="Queued")
+		job = self.link_job(log, JobStatus.QUEUED)
+		reader = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"sync.cancel.reader.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "Sync Reader",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		reader.add_roles("Desk User")
+
+		with (
+			self.set_user(reader.name),
+			patch(GET_JOB, return_value=job),
+			self.assertRaises(frappe.PermissionError),
+		):
+			cancel_email_group_sync(log.name)
+
+		job.cancel.assert_not_called()
+
+	# @dokos
+	def test_sync_cancellation_rejects_a_job_queued_for_another_log(self):
+		from frappe.email.doctype.email_group.email_group import cancel_email_group_sync
+
+		group = make_email_group(f"Sync Cancel Target {frappe.generate_hash(length=8)}")
+		other_group = make_email_group(f"Sync Cancel Other {frappe.generate_hash(length=8)}")
+		manager = self.make_manager()
+		other_log = self.make_log(other_group, status="Queued")
+		log = self.make_log(group, status="Queued")
+		log.db_set("background_task_id", f"email_group_sync::{other_log.name}")
+
+		with (
+			self.set_user(manager.name),
+			patch(GET_JOB) as get_job,
+			self.assertRaises(frappe.ValidationError),
+		):
+			cancel_email_group_sync(log.name)
+
+		get_job.assert_not_called()
+
+	# @dokos
+	def test_finished_job_cannot_be_cancelled(self):
+		from frappe.email.doctype.email_group.email_group import cancel_email_group_sync
+
+		group = make_email_group(f"Sync Cancel Finished {frappe.generate_hash(length=8)}")
+		manager = self.make_manager()
+		log = self.make_log(group, status="Running")
+		job = self.link_job(log, JobStatus.FINISHED)
+
+		with (
+			self.set_user(manager.name),
+			patch(GET_JOB, return_value=job),
+			self.assertRaises(frappe.ValidationError),
+		):
+			cancel_email_group_sync(log.name)
+
+		self.assertEqual(frappe.db.get_value("Email Group Sync Log", log.name, "status"), "Running")
+
+	# @dokos
+	def test_retry_requeues_a_cancelled_sync_log(self):
+		from frappe.email.doctype.email_group.email_group import retry_email_group_sync
+
+		group = make_email_group(f"Sync Retry Cancelled {frappe.generate_hash(length=8)}")
+		manager = self.make_manager()
+		log = self.make_log(group, status="Queued")
+		log.db_set("status", "Cancelled")
+		with patch("frappe.enqueue"), self.set_user(manager.name):
+			result = retry_email_group_sync(log.name)
+
+		self.assertTrue(result["queued"])
+		self.assertEqual(
+			frappe.db.get_value("Email Group Sync Log", result["log_name"], "retry_of"), log.name
+		)
+		self.assertEqual(frappe.db.get_value("Email Group Sync Log", log.name, "status"), "Cancelled")
+
+	# @dokos
+	def test_stale_sync_without_cancelled_task_remains_interrupted(self):
+		from frappe.email.doctype.email_group.email_group import mark_stale_email_group_syncs
+
+		group = make_email_group(f"Sync Stale {frappe.generate_hash(length=8)}")
+		log = self.make_log(group, status="Running")
+		frappe.db.set_value(
+			"Email Group Sync Log",
+			log.name,
+			"creation",
+			frappe.utils.now_datetime() - timedelta(days=2),
+			update_modified=False,
+		)
+
+		mark_stale_email_group_syncs(group.name)
+
+		self.assertEqual(frappe.db.get_value("Email Group Sync Log", log.name, "status"), "Interrupted")
+
+	# @dokos
 	def test_scheduler_uses_site_local_time_and_catches_up_after_configured_time(self):
 		from frappe.email.doctype.email_group.email_group import schedule_due_email_group_syncs
 
@@ -162,6 +334,45 @@ class TestEmailGroupSync(IntegrationTestCase):
 		self.assertIsNotNone(log.started_at)
 		self.assertIsNotNone(log.ended_at)
 		self.assertEqual((log.entries, log.exits, log.exclusions, log.errors), (0, 0, 0, 0))
+
+	# @dokos
+	def test_processing_recovers_the_lock_of_a_killed_sync(self):
+		from frappe.email.doctype.email_group.email_group import (
+			_get_email_group_sync_lock,
+			process_email_group_sync_task,
+		)
+
+		group = make_email_group(f"Sync Stale Lock {frappe.generate_hash(length=8)}")
+		# A cancelled run was killed before its `finally`: its lock is still held.
+		self.make_log(group, status="Queued").db_set("status", "Cancelled")
+		killed = _get_email_group_sync_lock(group.name)
+		self.assertTrue(killed.acquire(blocking=False))
+		retry = self.make_log(group, status="Queued")
+
+		process_email_group_sync_task(group.name, retry.name)
+
+		self.assertEqual(frappe.db.get_value("Email Group Sync Log", retry.name, "status"), "Succeeded")
+		self.assertFalse(killed.locked(), "The retry must release the lock it took over.")
+
+	# @dokos
+	def test_processing_waits_for_a_live_sync_lock(self):
+		from frappe.email.doctype.email_group.email_group import (
+			_get_email_group_sync_lock,
+			process_email_group_sync_task,
+		)
+
+		group = make_email_group(f"Sync Live Lock {frappe.generate_hash(length=8)}")
+		self.make_log(group, status="Running")
+		holder = _get_email_group_sync_lock(group.name)
+		self.assertTrue(holder.acquire(blocking=False))
+		log = self.make_log(group, status="Queued")
+		try:
+			result = process_email_group_sync_task(group.name, log.name)
+		finally:
+			holder.release()
+
+		self.assertEqual(result, {"status": "Interrupted"})
+		self.assertEqual(frappe.db.get_value("Email Group Sync Log", log.name, "status"), "Interrupted")
 
 	# @dokos
 	def test_processing_logs_entries_exclusions_and_removed_origins(self):

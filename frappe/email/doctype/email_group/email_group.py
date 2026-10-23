@@ -390,7 +390,7 @@ def add_csv_import(email_group: str, csv_content: str, email_column: int | str |
 			origin={"origin_type": "Import", "active": 1},
 		)
 
-	for row, outcome in zip(candidates, result["results"]):
+	for row, outcome in zip(candidates, result["results"], strict=True):
 		row["status"] = "imported" if outcome["status"] == "added" else outcome["status"]
 		row["reason"] = outcome.get("reason")
 
@@ -1020,7 +1020,11 @@ def queue_email_group_sync(email_group: str, trigger: str = "Manual", log_name: 
 			return {"queued": False, "log_name": active_log}
 		if log_name:
 			retry_source = frappe.get_doc("Email Group Sync Log", log_name)
-			if retry_source.email_group != group.name or retry_source.status not in ("Failed", "Interrupted"):
+			if retry_source.email_group != group.name or retry_source.status not in (
+				"Failed",
+				"Interrupted",
+				"Cancelled",
+			):
 				frappe.throw(_("This synchronization cannot be retried."))
 			scheduled_for = retry_source.scheduled_for
 		else:
@@ -1089,8 +1093,8 @@ def process_email_group_sync_task(email_group: str, log_name: str) -> dict:
 
 	group = frappe.get_doc("Email Group", email_group)
 	log = frappe.get_doc("Email Group Sync Log", log_name)
-	lock = frappe.cache.lock(f"email_group_sync:{group.name}", timeout=86400)
-	if not lock.acquire(blocking=False):
+	lock = _get_email_group_sync_lock(group.name)
+	if not _acquire_email_group_sync_lock(lock, group.name, log.name):
 		log.db_set(
 			{
 				"status": "Interrupted",
@@ -1208,11 +1212,19 @@ def get_email_group_sync_logs(email_group: str) -> list[dict]:
 		order_by="creation desc",
 		limit=5,
 	)
+	can_write = frappe.has_permission("Email Group", "write", doc=email_group)
+	for row in rows:
+		row["can_cancel"] = bool(
+			can_write
+			and row.status in ("Queued", "Running")
+			and _get_email_group_sync_job_status(row) in _CANCELLABLE_SYNC_JOB_STATUSES
+		)
 	return rows
 
 
 # @dokos
 def get_email_group_sync_status(email_group: str) -> dict:
+	mark_stale_email_group_syncs(email_group)
 	rows = frappe.get_all(
 		"Email Group Sync Log",
 		filters={"email_group": email_group},
@@ -1232,16 +1244,50 @@ def get_email_group_sync_status(email_group: str) -> dict:
 	return rows[0] if rows else {}
 
 
+# @dokos: keyed by site, so that freeing a stale lock never touches another site's sync.
+def _get_email_group_sync_lock(email_group: str):
+	return frappe.cache.lock(frappe.cache.make_key(f"email_group_sync:{email_group}"), timeout=86400)
+
+
+# @dokos: a sync killed while it runs (cancelled, stopped from its task or RQ job, worker
+# crash) never reaches its `finally`, so its lock stays held for 24 hours and every retry
+# ends as "Interrupted". The lock is stale once no other sync of the list is active.
+def _acquire_email_group_sync_lock(lock, email_group: str, log_name: str) -> bool:
+	if lock.acquire(blocking=False):
+		return True
+	mark_stale_email_group_syncs(email_group)
+	if frappe.db.exists(
+		"Email Group Sync Log",
+		{
+			"email_group": email_group,
+			"status": ["in", ["Queued", "Running"]],
+			"name": ["!=", log_name],
+		},
+	):
+		return False
+	lock.redis.delete(lock.name)
+	return lock.acquire(blocking=False)
+
+
 # @dokos
 def mark_stale_email_group_syncs(email_group: str):
 	rows = frappe.get_all(
 		"Email Group Sync Log",
 		filters={"email_group": email_group, "status": ["in", ["Queued", "Running"]]},
-		fields=["name", "creation", "started_at"],
+		fields=["name", "creation", "started_at", "background_task_id"],
 		limit=0,
 	)
 	now = frappe.utils.now_datetime()
 	for row in rows:
+		# @dokos: a job stopped outside the dashboard (e.g. from RQ Job) never writes its log.
+		if _get_email_group_sync_job_status(row) in _STOPPED_SYNC_JOB_STATUSES:
+			frappe.db.set_value(
+				"Email Group Sync Log",
+				row.name,
+				{"status": "Cancelled", "ended_at": now},
+				update_modified=False,
+			)
+			continue
 		last_activity = row.started_at or row.creation
 		if frappe.utils.time_diff_in_seconds(now, last_activity) <= 86400:
 			continue
@@ -1255,6 +1301,63 @@ def mark_stale_email_group_syncs(email_group: str):
 			},
 			update_modified=False,
 		)
+
+
+# @dokos
+@frappe.whitelist()
+def cancel_email_group_sync(log_name: str) -> dict:
+	log = frappe.get_doc("Email Group Sync Log", log_name)
+	frappe.has_permission("Email Group", "write", doc=log.email_group, throw=True)
+	job = _get_email_group_sync_job(log) if log.status in ("Queued", "Running") else None
+	if not job or not _stop_email_group_sync_job(job):
+		frappe.throw(_("This synchronization cannot be cancelled."))
+	log.db_set({"status": "Cancelled", "ended_at": frappe.utils.now_datetime()})
+	return {"cancelled": True, "log_name": log.name}
+
+
+# @dokos: v5 has no Background Task DocType (develop only). A sync is a plain RQ job
+# enqueued as f"email_group_sync::{log.name}" and its id is kept in background_task_id.
+_CANCELLABLE_SYNC_JOB_STATUSES = ("queued", "started", "deferred", "scheduled")
+_STOPPED_SYNC_JOB_STATUSES = ("stopped", "canceled")
+
+
+# @dokos
+def _get_email_group_sync_job(log):
+	# Only the job queued for this log can be stopped through it.
+	if not log.background_task_id or log.background_task_id != f"email_group_sync::{log.name}":
+		return None
+	from frappe.utils.background_jobs import get_job
+
+	return get_job(log.background_task_id)
+
+
+# @dokos
+def _get_email_group_sync_job_status(log) -> str | None:
+	job = _get_email_group_sync_job(log)
+	status = job.get_status(refresh=False) if job else None
+	return getattr(status, "value", status)
+
+
+# @dokos
+def _stop_email_group_sync_job(job) -> bool:
+	from rq.command import send_stop_job_command
+	from rq.exceptions import InvalidJobOperation, NoSuchJobError
+	from rq.job import JobStatus
+
+	from frappe.utils.background_jobs import get_redis_conn
+
+	try:
+		status = job.get_status(refresh=True)
+		if status == JobStatus.STARTED:
+			send_stop_job_command(connection=get_redis_conn(), job_id=job.id)
+		elif status in _CANCELLABLE_SYNC_JOB_STATUSES:
+			job.cancel()
+		else:
+			return False
+	except InvalidJobOperation, NoSuchJobError:
+		# The job finished or vanished in the meantime.
+		return False
+	return True
 
 
 # @dokos

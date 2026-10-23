@@ -1037,6 +1037,16 @@ Query builder (frappe/database/query.py)
   has no GROUP BY. Origin: the link-alias port (PR #44918, dokos/dodock!12109) resolved
   its -Xtheirs conflict by swapping both lines for upstream's link_table_* init:
   every Postgres query with an ORDER BY then raised AttributeError.
+Mailing list sync cancellation (v5: plain RQ jobs, no Background Task DocType)
+- Email Group sync listing / stale marking / cancellation work on the sync's RQ job       -> HERE (TestDokosEmailGroupSyncCancellationUsesRq)
+  (background_task_id = f"email_group_sync::{log}"), never on `Background Task`, which
+  only exists on develop. Origin: the develop -> v5-dev backport of dokos/dodock!12110
+  (dokos/dodock!12150, -Xtheirs) pasted develop's Background Task queries, a lone
+  background_task.py controller and the develop-only CSV import task endpoints in:
+  every mailing list dashboard poll then hit a missing table.
+- Every DocType controller ships with its DocType JSON (no orphan <name>.py).             -> HERE (TestDokosEmailGroupSyncCancellationUsesRq)
+- patches.txt only uses sections this branch's patch_handler reads. The same backport    -> HERE (TestDokosEmailGroupSyncCancellationUsesRq)
+  pasted develop's [post_fixture_sync] section, which v5 skips without a word.
 """
 
 import inspect
@@ -6290,3 +6300,85 @@ class TestDokosQueryEngineAggregateState(FrappeTestCase):
 		engine.get_query("ToDo", fields=["name"])
 		field = frappe.qb.DocType("ToDo").modified
 		self.assertIsInstance(engine._normalize_postgres_order_field(field), functions.Max)
+
+
+class TestDokosEmailGroupSyncCancellationUsesRq(FrappeTestCase):
+	"""@dokos: v5 mailing list syncs are RQ jobs; the develop-only Background Task must not leak in."""
+
+	def make_running_log(self):
+		group = make_email_group(f"Guard Sync Cancel {frappe.generate_hash(length=8)}")
+		log = frappe.get_doc(
+			{
+				"doctype": "Email Group Sync Log",
+				"email_group": group.name,
+				"trigger": "Manual",
+				"status": "Running",
+				"details": '{"sources": []}',
+			}
+		).insert()
+		log.db_set("background_task_id", f"email_group_sync::{log.name}")
+		return group, log
+
+	def fake_job(self, log, status):
+		from unittest.mock import Mock
+
+		return Mock(id=f"site||email_group_sync||{log.name}", get_status=Mock(return_value=status))
+
+	def test_sync_history_reads_the_rq_job(self):
+		from rq.job import JobStatus
+
+		from frappe.email.doctype.email_group.email_group import get_email_group_sync_logs
+
+		group, log = self.make_running_log()
+		with patch(
+			"frappe.utils.background_jobs.get_job", return_value=self.fake_job(log, JobStatus.STARTED)
+		) as get_job:
+			runs = get_email_group_sync_logs(group.name)
+
+		get_job.assert_called_with(f"email_group_sync::{log.name}")
+		self.assertTrue(
+			runs[0].can_cancel, "@dokos: a running sync must be cancellable from its RQ job status."
+		)
+
+	def test_cancel_stops_the_rq_job(self):
+		from rq.job import JobStatus
+
+		from frappe.email.doctype.email_group.email_group import cancel_email_group_sync
+
+		_group, log = self.make_running_log()
+		job = self.fake_job(log, JobStatus.STARTED)
+		with (
+			patch("frappe.utils.background_jobs.get_job", return_value=job),
+			patch("rq.command.send_stop_job_command") as stop_job,
+		):
+			cancel_email_group_sync(log.name)
+
+		self.assertEqual(stop_job.call_args.kwargs["job_id"], job.id)
+		self.assertEqual(frappe.db.get_value("Email Group Sync Log", log.name, "status"), "Cancelled")
+
+	def test_no_orphan_doctype_controller(self):
+		root = Path(frappe.get_app_path("frappe"))
+		# Pre-existing controller shim kept for an old DocType name.
+		legacy = {"integrations/doctype/social_login_keys/social_login_keys.py"}
+		orphans = [
+			str(controller.relative_to(root))
+			for controller in root.glob("*/doctype/*/*.py")
+			if controller.stem == controller.parent.name
+			and not controller.with_suffix(".json").exists()
+			and str(controller.relative_to(root)) not in legacy
+		]
+		self.assertEqual(
+			orphans, [], "@dokos: a DocType controller without its JSON was ported from another branch."
+		)
+
+	def test_patches_txt_has_only_known_sections(self):
+		from frappe.modules.patch_handler import PatchType
+
+		known = {f"[{patch_type.value}]" for patch_type in PatchType}
+		path = Path(frappe.get_app_path("frappe", "patches.txt"))
+		sections = {line.strip() for line in path.read_text().splitlines() if line.startswith("[")}
+		self.assertEqual(
+			sections - known,
+			set(),
+			"@dokos: patch_handler silently skips unknown sections, so their patches never run.",
+		)

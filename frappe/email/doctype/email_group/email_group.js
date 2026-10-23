@@ -206,7 +206,7 @@ async function setup_email_group_dashboard(frm, container) {
 	frm._email_group_member_app = frappe.email_group_dashboard.mount(container[0], {
 		hasCustomerGroup: Boolean(frm.__email_group_has_customer_group),
 		addButton: frappe.ui.button.html({
-			label: __("Add Subscribers"),
+			title: __("Add Subscribers"),
 			icon: "user-plus",
 			variant: "outline",
 			disabled: !frm.perm[0]?.write,
@@ -220,7 +220,7 @@ async function setup_email_group_dashboard(frm, container) {
 			attrs: { "data-open-member-filters": "" },
 		}),
 		removeButton: frappe.ui.button.html({
-			label: __("Remove Selected"),
+			title: __("Unsubscribe Selected"),
 			icon: "user-round-minus",
 			variant: "outline",
 			disabled: true,

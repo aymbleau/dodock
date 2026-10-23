@@ -12,6 +12,7 @@ const EMAIL_WITHDRAW_METHOD =
 const SELF_WITHDRAW_URL_METHOD =
 	"frappe.email.doctype.email_group.email_group_service.get_my_email_group_unsubscribe_url";
 
+// Sidebar card
 // @dokos
 function first_email_field(doctype) {
 	try {
@@ -32,42 +33,67 @@ function render_card(frm, data) {
 	sidebar.find(".email-group-lists").remove();
 
 	const lists = data.lists || [];
+	// Card header and toggle
 	const card = $(`
 		<div class="sidebar-section email-group-lists border-bottom">
-			<div class="d-flex justify-content-between align-items-center mb-2">
+			<div class="email-group-lists-header d-flex justify-content-between align-items-center mb-2" role="button" tabindex="0" aria-expanded="false">
 				<span class="form-sidebar-items">
 					<span class="form-sidebar-label">
 						${frappe.utils.icon("mail", "sm")}
-						<span class="ellipsis" title="${frappe.utils.escape_html(
-							__("You can add the Contact linked to {0} to a Mailing List", [
-								frm.doctype,
-							]),
-						)}">${__("Mailing lists")}</span>
+						<span class="ellipsis email-group-lists-label" title="${__("Show mailing lists")}">${__("Mailing lists")}</span>
 					</span>
 				</span>
+				<span class="email-group-lists-chevron">${frappe.utils.icon("chevron-right", "sm")}</span>
 				${
 					frappe.model.can_write("Email Group")
 						? frappe.ui.button.html({
 								icon: "plus",
 								variant: "ghost",
-								title: __("Add to a mailing list"),
-								css_class: "email-group-add",
+								title: `${frappe.utils.escape_html(__("You can add the Contact linked to {0} to a Mailing List", [frm.doctype]))}`,
+								css_class: "email-group-add hide",
 							})
 						: ""
 				}
 			</div>
-			<div class="email-group-lists-rows"></div>
+			<div class="email-group-lists-content hide">
+				<div class="email-group-lists-rows"></div>
+			</div>
 		</div>
 	`);
+	// @dokos
+	const toggle_lists = () => {
+		const content = card.find(".email-group-lists-content");
+		const expanded = content.hasClass("hide");
+		content.toggleClass("hide", !expanded);
+		card.find(".email-group-lists-header").attr("aria-expanded", expanded);
+		card.find(".email-group-lists-label").attr(
+			"title",
+			expanded ? __("Hide mailing lists") : __("Show mailing lists"),
+		);
+		card.find(".email-group-lists-chevron").toggleClass("hide", expanded);
+		card.find(".email-group-add").toggleClass("hide", !expanded);
+	};
+	card.find(".email-group-lists-header").on("click", (event) => {
+		if (!$(event.target).closest(".email-group-add").length) {
+			toggle_lists();
+		}
+	});
+	card.find(".email-group-lists-header").on("keydown", (event) => {
+		if (event.key === "Enter" || event.key === " ") {
+			event.preventDefault();
+			toggle_lists();
+		}
+	});
 	if (frappe.model.can_write("Email Group")) {
 		card.find(".email-group-add").on("click", () => open_dialog(frm));
 	}
 
+	// Membership rows
 	const rows = card.find(".email-group-lists-rows");
 	if (!lists.length) {
 		rows.append(`<div class="text-muted small">${__("No subscriptions")}</div>`);
 	}
-	for (const list of lists) {
+	for (const list of lists.slice(0, 5)) {
 		const row = $(
 			`<div class="ml-3 py-1 d-flex align-items-center justify-content-between"></div>`,
 		);
@@ -144,16 +170,18 @@ function render_card(frm, data) {
 		rows.append(row);
 	}
 
-	const total = lists.reduce((sum, list) => sum + list.entries.length, 0);
+	// Card actions
 	// @dokos
-	if (frappe.model.can_read("Email Group Member")) {
-		const see_all = $(`<a class="small">${__("See all ({0})", [total])}</a>`);
+	if (lists.length > 5 && frappe.model.can_read("Email Group Member")) {
+		const see_all = $(
+			`<a class="small">${__("See all mailing lists ({0})", [lists.length])}</a>`,
+		);
 		see_all.on("click", () => {
 			frappe.set_route("List", "Email Group Member", {
 				canonical_email: ["in", data.emails],
 			});
 		});
-		card.append(see_all);
+		card.find(".email-group-lists-content").append(see_all);
 	}
 
 	// @dokos
@@ -180,7 +208,7 @@ function render_card(frm, data) {
 			withdraw.on("click", () => open_self_service_unsubscribe(email));
 			const withdraw_wrapper = $('<div class="email-group-withdraw-all-wrapper"></div>');
 			withdraw_wrapper.append(withdraw);
-			card.append(withdraw_wrapper);
+			card.find(".email-group-lists-content").append(withdraw_wrapper);
 		}
 	} else if (
 		frappe.model.can_write("Email Group") &&
@@ -188,16 +216,16 @@ function render_card(frm, data) {
 	) {
 		const withdraw = $(
 			frappe.ui.button.html({
-				label: __("Remove from all marketing lists"),
-				variant: "subtil",
-				theme: "red",
+				label: __("Block all marketing lists"),
+				variant: "outline",
+				theme: "gray",
 				css_class: "email-group-withdraw-all",
 			}),
 		);
 		withdraw.on("click", () => unsubscribe_from_commercial_lists(frm, data.emails || []));
 		const withdraw_wrapper = $('<div class="email-group-withdraw-all-wrapper"></div>');
 		withdraw_wrapper.append(withdraw);
-		card.append(withdraw_wrapper);
+		card.find(".email-group-lists-content").append(withdraw_wrapper);
 	}
 
 	const anchor = sidebar.find(".form-shared");
@@ -208,6 +236,7 @@ function render_card(frm, data) {
 	}
 }
 
+// Mailing list actions
 // @dokos
 async function open_self_service_unsubscribe(email, email_group = null) {
 	const tab = window.open("about:blank", "_blank");
@@ -300,6 +329,7 @@ function withdraw_from_list(frm, list) {
 	});
 }
 
+// Form integration
 // @dokos
 function open_dialog(frm) {
 	return Promise.resolve(

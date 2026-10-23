@@ -330,6 +330,10 @@ doc_events = {
 	"Page": {
 		"on_update": "frappe.cache_manager.build_domain_restricted_page_cache",
 	},
+	# @dokos: reports can be restricted to a domain (9946e8e6143, "feat: Restrict reports by domain")
+	"Report": {
+		"on_update": "frappe.cache_manager.build_domain_restricted_report_cache",
+	},
 	"DocShare": {"on_trash": "frappe.flow.doctype.flow_session.flow_session.on_share_removed"},
 }
 

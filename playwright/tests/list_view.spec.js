@@ -28,12 +28,7 @@ test.describe("List View", () => {
 			frappe.route_options = { published: ["=", 0] };
 			frappe.set_route("List", "Web Page");
 		});
-		// Dodock marks the button as active and shows the applied filter count in a pill:
-		// see update_filter_button() in frappe/public/js/frappe/ui/filters/filter_list.js
-		await expect(page.locator(".filter-selector .filter-button")).toHaveClass(
-			/has-active-filters/
-		);
-		await expect(page.locator(".filter-selector .filter-button .filter-count")).toContainText(
+		await expect(page.locator(".filter-selector .filter-button .filter-label")).toHaveText(
 			"1"
 		);
 		await expect

@@ -651,48 +651,8 @@ input.list-header-checkbox {
 		margin-top: 3px;
 	}
 
-	.filter-selector .btn-group {
+	.filter-selector {
 		margin: var(--margin-xs);
-	}
-
-	// @dokos: no upstream counterpart. The ✕ is hidden rather than removed, so bootstrap
-	// still treats it as the group's last child and flattens the Filter button's right
-	// edge against nothing.
-	.filter-selector .btn-group:has(> .filter-x-button.hidden) .filter-button {
-		border-top-right-radius: var(--border-radius);
-		border-bottom-right-radius: var(--border-radius);
-	}
-
-	// @dokos: no upstream counterpart — upstream just toggles the button's bootstrap variant.
-	// Filters persist across sessions, so "some are on" has to read at a glance —
-	// a tinted button carrying a count, not just a label change.
-	.filter-selector .filter-button.has-active-filters {
-		z-index: 1;
-		background-color: var(--filter-active-bg);
-		border: 1px solid var(--filter-active-border);
-		color: var(--filter-active-fg);
-
-		&:hover,
-		&:active {
-			background-color: var(--filter-active-bg);
-			color: var(--filter-active-fg);
-		}
-
-		.filter-icon {
-			--icon-stroke: var(--filter-active-fg);
-		}
-
-		.filter-count {
-			display: inline-block;
-			min-width: 18px;
-			margin-left: 6px;
-			padding: 0 5px;
-			border-radius: 22px;
-			background-color: var(--filter-active-fg);
-			color: var(--filter-active-bg);
-			font-variant-numeric: tabular-nums;
-			@include get_textstyle("xs", "semibold");
-		}
 	}
 
 	.sort-selector {
@@ -736,7 +696,7 @@ input.list-header-checkbox {
 		justify-content: space-between;
 
 		.filter-selector {
-			margin: 0 0 0 auto;
+			margin: var(--margin-xs) 0 var(--margin-xs) auto;
 		}
 	}
 }

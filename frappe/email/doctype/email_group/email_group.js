@@ -920,11 +920,15 @@ function open_add_from_dialog(frm) {
 		if (!doctype || doctype === filter_doctype) return;
 		filter_doctype = doctype;
 		const $wrapper = dialog.fields_dict.filters.$wrapper.empty();
-		filter_group = new frappe.ui.FilterGroup({
-			parent: $wrapper,
-			doctype,
+		filter_group = null;
+		frappe.model.with_doctype(doctype, () => {
+			if (doctype !== filter_doctype) return;
+			filter_group = new frappe.ui.FilterGroup({
+				parent: $wrapper,
+				doctype,
+			});
+			filter_group.wrapper.find(".apply-filters").hide();
 		});
-		filter_group.wrapper.find(".apply-filters").hide();
 	}
 
 	dialog.show();

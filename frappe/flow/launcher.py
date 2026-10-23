@@ -41,9 +41,10 @@ def set_hidden(hidden: bool) -> None:
 
 
 def get_app_roots() -> set[str]:
-	"""The first path segment of each apps screen route; Frappe's own is the Desk."""
+	"""The first path segment of each apps screen route, and the Desk's."""
 	routes = (app.get("route") or "" for app in frappe.get_hooks("add_to_apps_screen"))
-	return {route.strip("/").split("/")[0] for route in routes} - {""}
+	# @dokos: frappe's app_home stays "/app", which only redirects to the Desk
+	return ({route.strip("/").split("/")[0] for route in routes} | {"desk"}) - {""}
 
 
 def is_hidden() -> bool:

@@ -104,9 +104,11 @@ test.describe("Web Form Table MultiSelect", () => {
 		await desk.fill_field("title", "Multiselect Empty Note");
 		await page.locator(".btn-next").click();
 
-		const msgprint = page.locator(".msgprint");
-		await expect(msgprint).toContainText("Mandatory fields required");
-		await expect(msgprint).toContainText("Roles");
+		// @dokos: the error is in the dialog title, the message only lists the fields
+		await expect(page.locator(".msgprint-dialog .modal-title")).toHaveText(
+			"Missing values for fields"
+		);
+		await expect(page.locator(".msgprint")).toContainText("Roles");
 		await expect(page.locator(".btn-next")).toBeVisible();
 	});
 });

@@ -27,7 +27,7 @@ class EmailGroupSyncLog(Document):
 		retry_of: DF.Link | None
 		scheduled_for: DF.Date | None
 		started_at: DF.Datetime | None
-		status: DF.Literal["Queued", "Running", "Succeeded", "Failed", "Interrupted"]
+		status: DF.Literal["Queued", "Running", "Succeeded", "Failed", "Interrupted", "Cancelled"]
 		trigger: DF.Literal["Manual", "Scheduled", "Retry"]
 
 	# end: auto-generated types

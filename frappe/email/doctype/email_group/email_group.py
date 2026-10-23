@@ -1093,8 +1093,8 @@ def process_email_group_sync_task(email_group: str, log_name: str) -> dict:
 
 	group = frappe.get_doc("Email Group", email_group)
 	log = frappe.get_doc("Email Group Sync Log", log_name)
-	lock = frappe.cache.lock(f"email_group_sync:{group.name}", timeout=86400)
-	if not lock.acquire(blocking=False):
+	lock = _get_email_group_sync_lock(group.name)
+	if not _acquire_email_group_sync_lock(lock, group.name, log.name):
 		log.db_set(
 			{
 				"status": "Interrupted",
@@ -1242,6 +1242,31 @@ def get_email_group_sync_status(email_group: str) -> dict:
 		limit=1,
 	)
 	return rows[0] if rows else {}
+
+
+# @dokos: keyed by site, so that freeing a stale lock never touches another site's sync.
+def _get_email_group_sync_lock(email_group: str):
+	return frappe.cache.lock(frappe.cache.make_key(f"email_group_sync:{email_group}"), timeout=86400)
+
+
+# @dokos: a sync killed while it runs (cancelled, stopped from its task or RQ job, worker
+# crash) never reaches its `finally`, so its lock stays held for 24 hours and every retry
+# ends as "Interrupted". The lock is stale once no other sync of the list is active.
+def _acquire_email_group_sync_lock(lock, email_group: str, log_name: str) -> bool:
+	if lock.acquire(blocking=False):
+		return True
+	mark_stale_email_group_syncs(email_group)
+	if frappe.db.exists(
+		"Email Group Sync Log",
+		{
+			"email_group": email_group,
+			"status": ["in", ["Queued", "Running"]],
+			"name": ["!=", log_name],
+		},
+	):
+		return False
+	lock.redis.delete(lock.name)
+	return lock.acquire(blocking=False)
 
 
 # @dokos

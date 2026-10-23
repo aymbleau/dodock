@@ -250,7 +250,7 @@ def search_widget(
 			frappe.flags.ignore_user_permissions_for_doctype = None
 
 		if not for_link_validation and meta.translated_doctype:
-			values = page_translated(values, txt, as_dict, start, page_length)
+			values = page_translated(values, txt, as_dict, start, page_length, doctype)  # @dokos
 
 		return values
 
@@ -358,7 +358,7 @@ def search_widget(
 
 	if not for_link_validation:
 		if meta.translated_doctype:
-			values = page_translated(values, txt, as_dict, start, page_length)
+			values = page_translated(values, txt, as_dict, start, page_length, doctype)  # @dokos
 		elif txt and not keep_order:
 			# Sorting the values array so that relevant results always come first
 			# This will first bring elements on top in which query is a prefix of element
@@ -376,12 +376,18 @@ def search_widget(
 	return values
 
 
-def page_translated(values: list, txt: str, as_dict: bool, start: int, page_length: int) -> list:
+def page_translated(
+	values: list, txt: str, as_dict: bool, start: int, page_length: int, doctype: str | None = None
+) -> list:
 	"""Translated doctypes are matched in Python: filter, sort by relevance when there is
-	search text, and page here. Every page slices the same order."""
-	values = filter_translated(values, txt, as_dict)
+	search text, and page here. Every page slices the same order.
+
+	@dokos: `doctype` is the translation context, so names match and sort on the same
+	translation the field displays (origin 468a7e17e97).
+	"""
+	values = filter_translated(values, txt, as_dict, doctype)  # @dokos
 	if txt:
-		values = sorted(values, key=lambda x: relevance_sorter(x, txt, as_dict))
+		values = sorted(values, key=lambda x: relevance_sorter(x, txt, as_dict, doctype))  # @dokos
 	return values[start : start + page_length]
 
 

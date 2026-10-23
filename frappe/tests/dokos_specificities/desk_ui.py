@@ -1465,6 +1465,33 @@ class TestDokosReportDomainFilter(FrappeTestCase):
 		)
 
 
+class TestDokosReportDomainCacheHook(FrappeTestCase):
+	"""@dokos: saving a Report rebuilds the domain-restricted report cache.
+
+	``doc_events["Report"]["on_update"]`` calls ``build_domain_restricted_report_cache``
+	(origin 9946e8e6143, "feat: Restrict reports by domain"), as ``Page`` and ``DocType``
+	do upstream. The Flow merge (PR #44946) wrote its ``DocShare`` doc event in the slot
+	of this fork-only block and dropped it. The hooks module is read directly: the
+	``app_hooks`` cache would hide a revert.
+	"""
+
+	def test_report_on_update_rebuilds_domain_cache(self):
+		import importlib
+
+		import frappe.hooks
+
+		hooks = importlib.reload(frappe.hooks)
+		on_update = hooks.doc_events.get("Report", {}).get("on_update") or []
+		if isinstance(on_update, str):
+			on_update = [on_update]
+		self.assertIn(
+			"frappe.cache_manager.build_domain_restricted_report_cache",
+			on_update,
+			"@dokos: hooks.py doc_events lost the Report on_update hook that rebuilds the "
+			"domain-restricted report cache (origin 9946e8e6143).",
+		)
+
+
 class TestDokosFormTourCustomButton(FrappeTestCase):
 	"""@dokos: on a *new* document the form tour is offered as a toolbar action icon.
 

@@ -56,6 +56,10 @@ Desk UI
   user dont have permission") rewrote that filter as a plain dict to add per-report
   ref_doctype permission checks and silently dropped the domain clause (Mode A).
   Restored + re-tagged in desk/desk_views.py.
+- hooks.py doc_events["Report"]["on_update"] rebuilds the domain-restricted report    -> HERE (TestDokosReportDomainCacheHook)
+  cache (origin 9946e8e6143). The Flow merge (PR #44946) put its DocShare doc event
+  in the slot of this fork-only block and dropped it (Mode B, untagged). Restored +
+  tagged `# @dokos`.
 - Interaction composer "Add Attachment" rendered as a button (btn btn-default),     -> forktool hotspots: frappe/interaction-attachment-button
   not a plain text-muted link (origin d3260d1bf0; survived the Octicons rewrite
   #39836 but the marker was stripped and re-added).
@@ -2173,6 +2177,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosListPagingAreaLayout,
 	TestDokosListViewPeriodFilter,
 	TestDokosOnboardingStepLanguage,
+	TestDokosReportDomainCacheHook,
 	TestDokosReportDomainFilter,
 	TestDokosSetupWizardSlideApi,
 	TestDokosSetupWizardTimezone,
@@ -2451,6 +2456,7 @@ __all__ = [
 	"TestDokosPyprojectToml",
 	"TestDokosRQJobWorkerPoolStaysSkipped",
 	"TestDokosRegionalJsHookCountry",
+	"TestDokosReportDomainCacheHook",
 	"TestDokosReportDomainFilter",
 	"TestDokosResolverGenericEmailField",
 	"TestDokosRevokeApiKeys",

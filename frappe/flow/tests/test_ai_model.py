@@ -1,8 +1,6 @@
 # Copyright (c) 2026, Frappe Technologies and contributors
 # License: MIT. See LICENSE
 
-from flow.lib.model import model_config
-
 import frappe
 from frappe.flow.lib.model import model_config
 from frappe.tests import IntegrationTestCase

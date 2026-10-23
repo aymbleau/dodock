@@ -6,7 +6,6 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import frappe
-from flow import ToolContext
 from frappe.flow import ToolContext
 from frappe.flow.knowledge import Knowledge, attachment_store, store
 from frappe.flow.knowledge.chunker import chunk_text

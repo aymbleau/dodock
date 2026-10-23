@@ -12,8 +12,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from flow.memory import store
-
 import frappe
 from frappe import _
 from frappe.flow.memory import store

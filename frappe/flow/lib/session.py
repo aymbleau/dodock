@@ -10,8 +10,6 @@ from collections.abc import Generator
 from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any
 
-from flow.daemon.client import DaemonClient, DaemonError
-
 import frappe
 from frappe import _
 from frappe.flow.daemon.client import DaemonClient, DaemonError

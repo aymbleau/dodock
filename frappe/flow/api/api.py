@@ -9,8 +9,6 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, Any
 
-from flow.lib.session import new_session, sync_with_retry
-
 import frappe
 from frappe import _
 from frappe.flow.lib.session import new_session, sync_with_retry

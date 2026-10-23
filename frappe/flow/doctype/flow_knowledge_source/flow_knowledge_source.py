@@ -1,8 +1,6 @@
 # Copyright (c) 2026, Frappe Technologies and contributors
 # License: MIT. See LICENSE
 
-from flow.utils.system_generated import block_delete, validate_immutable
-
 import frappe
 from frappe import _
 from frappe.flow.utils.system_generated import block_delete, validate_immutable

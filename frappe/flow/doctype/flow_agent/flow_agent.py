@@ -6,8 +6,6 @@ from __future__ import annotations
 from html import escape
 from typing import TYPE_CHECKING, Any
 
-from flow.utils.system_generated import block_delete, block_rename, validate_immutable
-
 import frappe
 from frappe import _
 from frappe.flow.utils.system_generated import block_delete, block_rename, validate_immutable

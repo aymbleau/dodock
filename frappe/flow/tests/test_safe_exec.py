@@ -3,8 +3,6 @@
 
 from unittest.mock import patch
 
-from flow.utils.safe_exec import get_flow_safe_globals, safe_exec
-
 import frappe
 from frappe.flow.utils.safe_exec import get_flow_safe_globals, safe_exec
 from frappe.tests import IntegrationTestCase

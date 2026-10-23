@@ -29,7 +29,7 @@ The Dodock framework on which Dokos is installed also allows the installation of
 
 ## :books: Use and documentation
 
-#### Installation and use :construction:
+- **MCP Server**: Gives agents tools to discover schemas, read and change documents, and call existing methods as a site user.
 
 ##### 1. Documentation to install Dodock : **Documentation available soon**
 

@@ -87,6 +87,11 @@ const subscriber = get_redis_subscriber();
 })();
 // =======================
 
+// An app handler that forgets a .catch must not crash the server for all sites.
+process.on("unhandledRejection", (reason) => {
+	console.error("realtime: unhandled promise rejection", reason);
+});
+
 let uds = conf.socketio_uds;
 let port = conf.socketio_port;
 server.listen(uds || port, () => {

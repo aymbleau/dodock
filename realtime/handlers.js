@@ -9,8 +9,11 @@ function frappe_handlers(socket) {
 		socket.join(SITE_ROOM);
 	}
 
+	// Resolves when the user may read the document. Never rejects: apps call this
+	// without a .catch (as on upstream Frappe), and an unhandled rejection kills the
+	// realtime server for every site of the bench.
 	socket.has_permission = (doctype, name) => {
-		return new Promise((resolve, reject) => {
+		return new Promise((resolve) => {
 			socket
 				.frappe_request("/api/method/frappe.realtime.has_permission", {
 					doctype,
@@ -22,14 +25,12 @@ function frappe_handlers(socket) {
 						return resolve();
 					}
 					console.warn(`realtime: permission denied for ${doctype}/${name || ""}`);
-					reject(new Error("permission denied"));
 				})
 				.catch((err) => {
 					console.error(
 						`realtime: permission check failed for ${doctype}/${name || ""}`,
 						err
 					);
-					reject(err);
 				});
 		});
 	};

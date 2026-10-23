@@ -317,6 +317,45 @@ class TestEmailGroupSync(IntegrationTestCase):
 		self.assertEqual((log.entries, log.exits, log.exclusions, log.errors), (0, 0, 0, 0))
 
 	# @dokos
+	def test_processing_recovers_the_lock_of_a_killed_sync(self):
+		from frappe.email.doctype.email_group.email_group import (
+			_get_email_group_sync_lock,
+			process_email_group_sync_task,
+		)
+
+		group = make_email_group(f"Sync Stale Lock {frappe.generate_hash(length=8)}")
+		# A cancelled run was killed before its `finally`: its lock is still held.
+		self.make_log(group, status="Queued").db_set("status", "Cancelled")
+		killed = _get_email_group_sync_lock(group.name)
+		self.assertTrue(killed.acquire(blocking=False))
+		retry = self.make_log(group, status="Queued")
+
+		process_email_group_sync_task(group.name, retry.name)
+
+		self.assertEqual(frappe.db.get_value("Email Group Sync Log", retry.name, "status"), "Succeeded")
+		self.assertFalse(killed.locked(), "The retry must release the lock it took over.")
+
+	# @dokos
+	def test_processing_waits_for_a_live_sync_lock(self):
+		from frappe.email.doctype.email_group.email_group import (
+			_get_email_group_sync_lock,
+			process_email_group_sync_task,
+		)
+
+		group = make_email_group(f"Sync Live Lock {frappe.generate_hash(length=8)}")
+		self.make_log(group, status="Running")
+		holder = _get_email_group_sync_lock(group.name)
+		self.assertTrue(holder.acquire(blocking=False))
+		log = self.make_log(group, status="Queued")
+		try:
+			result = process_email_group_sync_task(group.name, log.name)
+		finally:
+			holder.release()
+
+		self.assertEqual(result, {"status": "Interrupted"})
+		self.assertEqual(frappe.db.get_value("Email Group Sync Log", log.name, "status"), "Interrupted")
+
+	# @dokos
 	def test_processing_logs_entries_exclusions_and_removed_origins(self):
 		from frappe.email.doctype.email_group.email_group import process_email_group_sync_task
 		from frappe.email.doctype.email_group.email_group_service import create_opposition

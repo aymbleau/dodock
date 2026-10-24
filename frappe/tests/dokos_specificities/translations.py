@@ -277,10 +277,13 @@ class TestDokosTranslatedDoctypeNameContext(FrappeTestCase):
 			)
 
 	def test_search_matches_and_sorts_on_the_contextual_translation(self):
-		from frappe.desk.search import filter_translated, relevance_sorter
+		from frappe.desk.search import filter_translated, get_translated_relevance, relevance_sorter
 
 		with self._patched():
-			self.assertEqual(filter_translated([("Country",)], "contrée", False, "DocType"), [("Country",)])
+			self.assertEqual(
+				filter_translated([("Country",)], "contrée", lambda row: [row[0]], "DocType"), [("Country",)]
+			)
+			self.assertEqual(get_translated_relevance("Country", "doctype", "DocType"), 9)
 			self.assertEqual(
 				relevance_sorter(("Country",), "contrée", False, "DocType"), (False, "Contrée (doctype)")
 			)

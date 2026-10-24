@@ -1792,6 +1792,8 @@ Translation (frappe.utils.translations._())
   calls at both call sites; the helper-level tests alone did not see it.
   The combobox port #42733 moved both call sites into page_translated() and dropped the
   context again; page_translated() now takes the DocType (`# @dokos` in search.py).
+  Port #43751 replaced page_translated() with filter_translated(get_values) and
+  get_translated_relevance() without a context; both take the DocType as `context` again.
 
 Connected App / OAuth (token refresh resilience + Google offline access)
 - ConnectedApp.get_active_token() degrades gracefully when an expired Token Cache has   -> test_connected_app.py

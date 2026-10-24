@@ -423,6 +423,7 @@ class TestFilters(IntegrationTestCase):
 
 class TestMoney(IntegrationTestCase):
 	def test_money_in_words(self):
+		usd_title = frappe.db.get_value("Currency", "USD", "title") or "USD"  # @dokos
 		test_cases = {
 			"BHD": [
 				(5000, "Bahraini Dinar Five Thousand."),  # @dokos
@@ -445,6 +446,12 @@ class TestMoney(IntegrationTestCase):
 				(0.2, "One Khoums."),  # @dokos
 				(0, "Ouguiya Zero."),  # @dokos
 				("Fail", ""),
+			],
+			"USD": [
+				(0.29, "Twenty Nine Cent."),  # @dokos
+				(0.57, "Fifty Seven Cent."),  # @dokos
+				(0.58, "Fifty Eight Cent."),  # @dokos
+				(1.57, f"{usd_title} One and Fifty Seven Cent."),  # @dokos
 			],
 		}
 

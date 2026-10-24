@@ -252,7 +252,9 @@ def search_widget(
 
 		if meta.translated_doctype and not for_link_validation:
 			# like other custom queries, keep the query's order
-			values = filter_translated(values, txt, lambda row: [row.name if as_dict else row[0]])
+			values = filter_translated(
+				values, txt, lambda row: [row.name if as_dict else row[0]], doctype
+			)  # @dokos
 			values = values[start : start + page_length]
 
 		return values
@@ -360,8 +362,10 @@ def search_widget(
 	)
 
 	if meta.translated_doctype and not for_link_validation:
-		values = filter_translated(values, txt, lambda row: [row.get(field) for field in match_fields])
-		values = sorted(values, key=lambda row: get_translated_relevance(row.name, txt))
+		values = filter_translated(
+			values, txt, lambda row: [row.get(field) for field in match_fields], doctype
+		)  # @dokos
+		values = sorted(values, key=lambda row: get_translated_relevance(row.name, txt, doctype))  # @dokos
 		values = values[start : start + page_length]
 
 	if meta.translated_doctype and not as_dict:
@@ -371,7 +375,9 @@ def search_widget(
 		# Sorting the values array so that relevant results always come first
 		# This will first bring elements on top in which query is a prefix of element
 		# Then it will bring the rest of the elements and sort them in lexicographical order
-		values = sorted(values, key=lambda x: relevance_sorter(x, txt, as_dict))
+		if txt and not keep_order:
+			context = doctype if meta.translated_doctype else None  # @dokos
+			values = sorted(values, key=lambda x: relevance_sorter(x, txt, as_dict, context))  # @dokos
 
 		# remove _relevance from results
 		if add_relevance:
@@ -382,21 +388,6 @@ def search_widget(
 				values = [r[:-1] for r in values]
 
 	return values
-
-
-def page_translated(
-	values: list, txt: str, as_dict: bool, start: int, page_length: int, doctype: str | None = None
-) -> list:
-	"""Translated doctypes are matched in Python: filter, sort by relevance when there is
-	search text, and page here. Every page slices the same order.
-
-	@dokos: `doctype` is the translation context, so names match and sort on the same
-	translation the field displays (origin 468a7e17e97).
-	"""
-	values = filter_translated(values, txt, as_dict, doctype)  # @dokos
-	if txt:
-		values = sorted(values, key=lambda x: relevance_sorter(x, txt, as_dict, doctype))  # @dokos
-	return values[start : start + page_length]
 
 
 def validate_ignore_user_permissions(form_doctype: str, link_fieldname: str, link_doctype: str) -> bool:
@@ -583,13 +574,20 @@ def relevance_sorter(key, query, as_dict, context=None):
 	return (cstr(value).casefold().startswith(query.casefold()) is not True, value)
 
 
-def filter_translated(values: list, txt: str, get_values: Callable[[Any], list]) -> list:
-	"""Return rows where a translated value from `get_values(row)` contains txt as `LIKE %txt%` would match it."""
+def filter_translated(
+	values: list, txt: str, get_values: Callable[[Any], list], context: str | None = None
+) -> list:
+	"""Return rows where a translated value from `get_values(row)` contains txt as `LIKE %txt%` would match it.
+
+	@dokos: `context` is the DocType, so a name translates the same way here as where it is displayed.
+	"""
 	if not txt:
 		return values
 
 	return [
-		row for row in values if any(like_contains(_(cstr(value)) or "", txt) for value in get_values(row))
+		row
+		for row in values
+		if any(like_contains(_(cstr(value), context=context) or "", txt) for value in get_values(row))
 	]
 
 
@@ -617,9 +615,9 @@ def find_like_part(value: str, part: str, start: int) -> int:
 	return -1
 
 
-def get_translated_relevance(name: str, txt: str) -> float:
+def get_translated_relevance(name: str, txt: str, context: str | None = None) -> float:
 	"""Position of txt in the translated name, like the SQL `_relevance` (no match ranks last)."""
-	position = _(cstr(name)).casefold().find(txt.replace("%", "").casefold())
+	position = _(cstr(name), context=context).casefold().find(txt.replace("%", "").casefold())
 	return math.inf if position < 0 else position
 
 

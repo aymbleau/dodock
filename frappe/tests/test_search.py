@@ -136,6 +136,19 @@ class TestSearch(IntegrationTestCase):
 			{f"Row {i:02d}" for i in range(12)},
 		)
 
+	def test_search_link_keep_order_skips_the_relevance_sort(self):
+		doctype = new_doctype(autoname="field:some_fieldname").insert()
+		self.addCleanup(doctype.delete)
+		for name, modified in (("ax", "2026-01-01"), ("bx", "2026-01-02")):
+			frappe.get_doc({"doctype": doctype.name, "some_fieldname": name}).insert()
+			frappe.db.set_value(doctype.name, name, "modified", modified, update_modified=False)
+
+		def values(**kwargs):
+			return [r["value"] for r in search_link(doctype=doctype.name, txt="x", **kwargs)]
+
+		self.assertEqual(values(), ["ax", "bx"])
+		self.assertEqual(values(keep_order=True), ["bx", "ax"])
+
 	def test_search_link_pages_translated_doctypes(self):
 		# DocType is a translated doctype, paged in Python after an unlimited query
 		first = search_link("DocType", "", page_length=10)

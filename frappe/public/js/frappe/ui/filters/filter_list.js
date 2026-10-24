@@ -662,8 +662,6 @@ frappe.ui.FilterGroup = class {
 		this.on_change();
 	}
 
-	// @dokos: upstream just swaps the button label; the active-tint, count pill and
-	// filter-banner sync below have no upstream counterpart.
 	update_filter_button() {
 		if (!this.filter_button) return;
 
@@ -671,8 +669,9 @@ frappe.ui.FilterGroup = class {
 		const count = this.get_filters().length + standard;
 		const $label = this.filter_button.find(".filter-label");
 		$label.text(count).toggleClass("hidden", !count);
-		// a host's own button (a dashboard chart) has no count: it shows applied as develop did
-		if (!$label.length) this.filter_button.toggleClass("btn-primary-light", count > 0);
+		// @dokos: tints the button, list and dashboard chart alike — see .has-active-filters
+		// in desk/list.scss and desk/desktop.scss. Upstream shows only the count.
+		this.filter_button.toggleClass("has-active-filters", count > 0);
 		// the clear button only shows, and joins the filter button, when there is something to clear
 		if (this.filter_x_button) {
 			this.filter_button.toggleClass("rounded-se-none rounded-ee-none", count > 0);

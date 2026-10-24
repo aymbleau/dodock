@@ -40,6 +40,9 @@ Desk UI
   page now records and pins through the same methods.
 - Form Builder: the options property editor clears max_height (2b137bd23ac, untagged).     -> desk_ui.py (TestDokosFormBuilderOptionsMaxHeight)
   The !11869 rewrite of that block dropped it.
+- List filters (frappe#44063 port): the filter banner's Filter.get_filter_button_text(),    -> desk_ui.py (TestDokosFilterPanelPortSpecificities)
+  the virtual child-table field skip in FieldSelect (326277669a8) and the
+  has-active-filters tint of the Filter / dashboard chart button. The port dropped all three.
 - The About dialog (frappe.ui.misc.about, toolbar/about.js) carries Dokos/Dodock         -> HERE (TestDokosAboutDialogBranding)
   branding, not Frappe's: the dodock-logo.svg wordmark, the dokos tagline, the dokos
   community links (dokos.io / gitlab.com/dokos / community.dokos.io), the "Dodock
@@ -1994,7 +1997,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosDesktopIconArgumentShape, TestDokosChartWidgetForkMethods,
                           TestDokosOnboardingStepLanguage,
                           TestDokosLinkPreviewFollowsTheElement,
-                          TestDokosAwesomeBarSearchMemory, TestDokosFormBuilderOptionsMaxHeight
+                          TestDokosAwesomeBarSearchMemory, TestDokosFormBuilderOptionsMaxHeight,
+                          TestDokosFilterPanelPortSpecificities
   auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink,
                           TestDokosRevokeApiKeys,
                           TestDokosPasswordChangedNotification,
@@ -2161,6 +2165,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosDocTypeIconsResolve,
 	TestDokosDocumentationLinksPointAtDokos,
 	TestDokosEmailSidebarMailingList,
+	TestDokosFilterPanelPortSpecificities,
 	TestDokosFormBuilderOptionsMaxHeight,
 	TestDokosFormTourCustomButton,
 	TestDokosGetFormLinkEmptyGuard,

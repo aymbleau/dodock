@@ -591,6 +591,16 @@ frappe.ui.Filter = class {
 		return this.utils.get_selected_label(this.field);
 	}
 
+	// @dokos: feeds the list filter banner (FilterArea.get_applied_filter_labels in
+	// base_list.js). Upstream #44063 dropped it along with the filter tags it served.
+	get_filter_button_text() {
+		let value = this.utils.get_formatted_value(
+			this.field,
+			this.get_selected_label() || this.get_selected_value()
+		);
+		return `${__(this.field.df.label)} ${__(this.get_condition())} ${__(value)}`;
+	}
+
 	get_filter_group() {
 		// `this.filter_list` is the FilterGroup in standalone use (dialogs, dashboards),
 		// but the parent ListView in list views — drill through to the actual FilterGroup.

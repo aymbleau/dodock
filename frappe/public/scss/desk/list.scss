@@ -721,6 +721,17 @@ input.list-header-checkbox {
 		margin: var(--margin-xs);
 	}
 
+	// @dokos: no upstream counterpart — upstream only shows the count. Filters persist
+	// across sessions, so "some are on" has to read at a glance: the button is tinted too.
+	.filter-selector .filter-button.has-active-filters {
+		--bt-fill-bg: var(--filter-active-bg);
+		--bt-fill-bg-hover: var(--filter-active-bg);
+		--bt-fill-bg-active: var(--filter-active-bg);
+		--bt-fg: var(--filter-active-fg);
+		--icon-stroke: var(--filter-active-fg);
+		border-color: var(--filter-active-border);
+	}
+
 	.sort-selector {
 		.btn-group {
 			margin: var(--margin-xs) 0 var(--margin-xs) var(--margin-xs);

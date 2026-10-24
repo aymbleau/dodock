@@ -189,6 +189,11 @@ frappe.ui.FieldSelect = class FieldSelect {
 				}
 
 				$.each(frappe.utils.sort(child_table_fields, "label", "string"), function (i, df) {
+					// @dokos: virtual fields have no column to filter on (326277669a8)
+					if (df.is_virtual) {
+						return;
+					}
+
 					const doctype =
 						frappe.get_meta(me.doctype).istable && me.parent_doctype
 							? me.parent_doctype

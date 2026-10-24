@@ -1115,6 +1115,15 @@ List paging area (footer layout)
   verbatim -> Mode B, silent: nothing broke, the footer just flipped back to upstream's
   layout. Sides restored + tagged.
 
+Gantt view (Today button, result height)
+- The Today button reads __("Today") and carries `btn btn-default` (origin e39a5d7b90).   -> desk_ui.py (TestDokosGanttViewSpecificities)
+  frappe-gantt rebuilds it in English on every render(); #44781 added more re-renders
+  (on_view_change, scroll_to_today), so the one-shot styling after the constructor was
+  lost -> Mode B. Moved to style_today_button(), called after each re-render, tagged.
+- #44781 added a second set_result_height() under the fork's own (e39a5d7b90): the last
+  duplicate wins, so the fork's copy was dead and ESLint failed (no-dupe-class-members).
+  Upstream's version does the same job (paging bar pinned); the fork's copy was deleted.
+
 List row activity (comment-count icon/highlight)
 - ListView.get_meta_html() gives the comment-count pill a distinct icon                   -> inline // @dokos in
   ("message-circle-more" vs "message-circle") and CSS classes ("unseen"/"zero") when            public/js/frappe/list/list_view.js
@@ -1983,6 +1992,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosSetupWizardTranslateButtons,
                           TestDokosSetupWizardTimezone, TestDokosGridRowSpecificities,
                           TestDokosListLayoutActiveLabel, TestDokosListPagingAreaLayout,
+                          TestDokosGanttViewSpecificities,
                           TestDokosListViewPeriodFilter,
                           TestDokosGetFormLinkEmptyGuard,
                           TestDokosLinkClearButtonFocusable,
@@ -2168,6 +2178,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosFilterPanelPortSpecificities,
 	TestDokosFormBuilderOptionsMaxHeight,
 	TestDokosFormTourCustomButton,
+	TestDokosGanttViewSpecificities,
 	TestDokosGetFormLinkEmptyGuard,
 	TestDokosGridPaginationButtons,
 	TestDokosGridRowSpecificities,

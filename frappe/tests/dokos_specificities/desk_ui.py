@@ -2734,3 +2734,58 @@ class TestDokosChartsPortSpecificities(FrappeTestCase):
 		block = block[: block.index("charts-inner-wrapper")]
 		self.assertIn("// @dokos", block)
 		self.assertIn('__("{0} Chart", [__(this.doctype)])', block)
+
+
+class TestDokosFilterPanelPortSpecificities(FrappeTestCase):
+	"""@dokos: what the filter panel port (frappe#44063) dropped from dokos.
+
+	- ``Filter.get_filter_button_text()`` went away with upstream's filter tags, but the fork's
+	  filter banner (``FilterArea.get_applied_filter_labels``) still calls it: every list
+	  refresh with a popover filter threw ``TypeError``.
+	- The child-table loop of ``FieldSelect.build_options`` lost the ``is_virtual`` skip
+	  (326277669a8): virtual child fields came back as filters that match nothing.
+	- ``update_filter_button`` stopped setting ``has-active-filters``, so neither the list
+	  Filter button nor the dashboard chart button was tinted while filters applied.
+	"""
+
+	def _source(self, relpath):
+		return (Path(frappe.get_app_path("frappe")) / relpath).read_text(encoding="utf-8")
+
+	def _method(self, source, signature):
+		start = source.index(signature)
+		end = source.find("\n\t}\n", start)
+		return source[start:end]
+
+	def test_banner_label_method_defined_while_called(self):
+		base_list = self._source("public/js/frappe/list/base_list.js")
+		filter_js = self._source("public/js/frappe/ui/filters/filter.js")
+		if "get_filter_button_text()" in base_list:
+			self.assertTrue(
+				"get_filter_button_text() {" in filter_js,
+				"@dokos: Filter.get_filter_button_text() was dropped but the filter banner in "
+				"base_list.js still calls it — list refresh throws TypeError.",
+			)
+
+	def test_virtual_child_table_fields_are_skipped(self):
+		source = self._source("public/js/frappe/ui/filters/field_select.js")
+		block = self._method(source, "build_options() {")
+		child_loop = block[block.index('child_table_fields, "label"') :]
+		self.assertIn(
+			"if (df.is_virtual)",
+			child_loop,
+			"@dokos: FieldSelect offers virtual child-table fields as filters again (326277669a8).",
+		)
+
+	def test_filter_button_is_tinted_while_filters_apply(self):
+		source = self._source("public/js/frappe/ui/filters/filter_list.js")
+		block = self._method(source, "update_filter_button() {")
+		self.assertIn(
+			'toggleClass("has-active-filters"',
+			block,
+			"@dokos: update_filter_button() no longer sets has-active-filters — the Filter "
+			"button and the dashboard chart button lose their active tint.",
+		)
+		self.assertTrue(
+			".filter-button.has-active-filters" in self._source("public/scss/desk/list.scss"),
+			"@dokos: desk/list.scss lost the tint of the active Filter button.",
+		)

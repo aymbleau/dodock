@@ -2702,6 +2702,25 @@ class TestDokosFormBuilderOptionsMaxHeight(FrappeTestCase):
 		)
 
 
+class TestDokosFormBuilderContainerBackground(FrappeTestCase):
+	"""@dokos: the Form Builder canvas keeps no grey background.
+
+	Dokos commented out the ``.form-container`` background in 21e13503ffe. The port of
+	frappe#45027 (!12166) resolved its conflict to the upstream side and turned it back on.
+	"""
+
+	def test_form_container_has_no_background(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/form_builder/FormBuilder.vue"
+		source = path.read_text(encoding="utf-8")
+		block = source[source.index("\t.form-container {") :]
+		block = block[: block.index("}")]
+		self.assertNotIn(
+			"\n\t\tbackground-color:",
+			block,
+			"@dokos: FormBuilder.vue sets a background on .form-container again (21e13503ffe).",
+		)
+
+
 class TestDokosChartsPortSpecificities(FrappeTestCase):
 	"""@dokos: what the frappe-ui charts port (frappe#44593) dropped from dokos.
 

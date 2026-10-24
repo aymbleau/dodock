@@ -43,6 +43,8 @@ Desk UI
 - List filters (frappe#44063 port): the filter banner's Filter.get_filter_button_text(),    -> desk_ui.py (TestDokosFilterPanelPortSpecificities)
   the virtual child-table field skip in FieldSelect (326277669a8) and the
   has-active-filters tint of the Filter / dashboard chart button. The port dropped all three.
+- Form Builder: .form-container keeps no background-color (21e13503ffe).                 -> desk_ui.py (TestDokosFormBuilderContainerBackground)
+  The frappe#45027 port (!12166) turned it back on.
 - The About dialog (frappe.ui.misc.about, toolbar/about.js) carries Dokos/Dodock         -> HERE (TestDokosAboutDialogBranding)
   branding, not Frappe's: the dodock-logo.svg wordmark, the dokos tagline, the dokos
   community links (dokos.io / gitlab.com/dokos / community.dokos.io), the "Dodock
@@ -1998,7 +2000,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosOnboardingStepLanguage,
                           TestDokosLinkPreviewFollowsTheElement,
                           TestDokosAwesomeBarSearchMemory, TestDokosFormBuilderOptionsMaxHeight,
-                          TestDokosFilterPanelPortSpecificities
+                          TestDokosFilterPanelPortSpecificities,
+                          TestDokosFormBuilderContainerBackground
   auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink,
                           TestDokosRevokeApiKeys,
                           TestDokosPasswordChangedNotification,
@@ -2166,6 +2169,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosDocumentationLinksPointAtDokos,
 	TestDokosEmailSidebarMailingList,
 	TestDokosFilterPanelPortSpecificities,
+	TestDokosFormBuilderContainerBackground,
 	TestDokosFormBuilderOptionsMaxHeight,
 	TestDokosFormTourCustomButton,
 	TestDokosGetFormLinkEmptyGuard,
@@ -2403,6 +2407,7 @@ __all__ = [
 	"TestDokosExternalLinkDuplicateChildTablePath",
 	"TestDokosExternalLinkMissingFieldnameGuard",
 	"TestDokosExternalLinkSummaryFields",
+	"TestDokosFormBuilderContainerBackground",
 	"TestDokosFormBuilderOptionsMaxHeight",
 	"TestDokosFormTourCustomButton",
 	"TestDokosFormatValueResilience",

@@ -1713,16 +1713,6 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 	}
 
 	async pdf_report(print_settings) {
-		const format = await this.resolve_print_format(print_settings);
-
-		if (
-			!this.tree_report &&
-			(format.type === "jinja" ||
-				(format.type === "grid" && !this.report_settings.formatter))
-		) {
-			return this.download_pdf_from_server(print_settings, format);
-		}
-
 		this.make_access_log("Print", "PDF");
 		frappe.show_alert({ message: __("Generating PDF..."), indicator: "blue" }, 5);
 

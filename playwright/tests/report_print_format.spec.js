@@ -96,6 +96,9 @@ test.describe("Report Print Formats", () => {
 	});
 
 	test("downloads a jinja format pdf rendered on the server", async ({ page }) => {
+		await open_print_view(page, JINJA_FORMAT);
+		await expect(preview(page).locator("h1")).toHaveText("report body");
+
 		const pdf = page.waitForRequest(is_post_to(pdf_method));
 		await page.locator(`${PRINT_PAGE} button[data-label="PDF"]`).click();
 
@@ -118,8 +121,11 @@ test.describe("Report Print Formats", () => {
 				Number(row.dataset.rowIndex)
 			)
 		);
+		await open_print_view(page);
+		await expect(preview(page).locator(".print-format table")).toBeVisible();
+
 		const pdf = page.waitForRequest(is_post_to(pdf_method));
-		await download_pdf(page);
+		await page.locator(`${PRINT_PAGE} button[data-label="PDF"]`).click();
 
 		expect((await pdf).postData()).toContain(JSON.stringify(on_screen));
 	});

@@ -682,7 +682,6 @@ class PrintFormatGenerator:
 
 		import typst
 
-		from frappe.utils.pdf import encrypt_pdf
 		from frappe.utils.typst_emitter import (
 			TypstEmitter,
 			ensure_typst_fonts,
@@ -690,6 +689,7 @@ class PrintFormatGenerator:
 			typst_blockers,
 			typst_font_paths,
 		)
+		from frappe.utils.weasyprint_legacy import encrypt_pdf
 
 		blockers = typst_blockers(self.print_format, self.layout)
 		if self.letterhead:

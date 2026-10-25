@@ -514,7 +514,7 @@ def get_common_email_args(doc):
 		else None
 	)
 
-	try:  # @dokos: Handle cases where allow_print_for_draft is not checked
+	try:
 		attachments = [
 			frappe.attach_print(
 				doctype,

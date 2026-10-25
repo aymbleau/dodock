@@ -45,6 +45,8 @@ Desk UI
   has-active-filters tint of the Filter / dashboard chart button. The port dropped all three.
 - Form Builder: .form-container keeps no background-color (21e13503ffe).                 -> desk_ui.py (TestDokosFormBuilderContainerBackground)
   The frappe#45027 port (!12166) turned it back on.
+- A number card sets --card-color from its color in render_card(), island cards too    -> desk_ui.py (TestDokosNumberCardColorVariable)
+  (57fdfe6d2fd). The frappe#45074 port (!12222) dropped it.
 - The About dialog (frappe.ui.misc.about, toolbar/about.js) carries Dokos/Dodock         -> HERE (TestDokosAboutDialogBranding)
   branding, not Frappe's: the dodock-logo.svg wordmark, the dokos tagline, the dokos
   community links (dokos.io / gitlab.com/dokos / community.dokos.io), the "Dodock

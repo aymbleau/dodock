@@ -2721,6 +2721,26 @@ class TestDokosFormBuilderContainerBackground(FrappeTestCase):
 		)
 
 
+class TestDokosNumberCardColorVariable(FrappeTestCase):
+	"""@dokos: a number card exposes its number color as ``--card-color`` on its root.
+
+	``render_card()`` sets the variable from the card's ``color`` (57fdfe6d2fd). The port of
+	frappe#45074 (!12222) resolved its conflict to the upstream side and dropped it. It must
+	run before the island early return, so island cards keep the variable too.
+	"""
+
+	def test_render_card_sets_card_color_before_island(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/widgets/number_card_widget.js"
+		source = path.read_text(encoding="utf-8")
+		block = source[source.index("async render_card() {") :]
+		block = block[: block.index("if (this.island) return this.make_island();")]
+		self.assertIn(
+			'style.setProperty("--card-color", this.card_doc.color)',
+			block,
+			"@dokos: number_card_widget.js no longer sets --card-color in render_card() (57fdfe6d2fd).",
+		)
+
+
 class TestDokosChartsPortSpecificities(FrappeTestCase):
 	"""@dokos: what the frappe-ui charts port (frappe#44593) dropped from dokos.
 

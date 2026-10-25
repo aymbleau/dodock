@@ -429,6 +429,9 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   undefined in the module (latent NameError, dormant only because `bootinfo` is a
   `frappe._dict` and `.is_fc_site` reads as None). Re-commented; the guard now matches the
   FC *names* on any live line rather than the statement shape.
+  Recurrence: #45002 (one-click Gmail/Yahoo/Yandex) only dropped the one_click_email_services
+  import beside the commented billing import, but -Xtheirs made the billing import live again.
+  Re-commented.
 - A sidebar is emitted only when a real *link* survived the permission filter               -> HERE (TestDokosSidebarEntryVisibility)
   (origin b3c431c113) — a `Section Break` carries no `link_type` by design and is
   decoration, so it must not keep a sidebar alive on its own. ft-pr-41218 relaxed the gate

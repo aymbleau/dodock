@@ -30,7 +30,8 @@ from frappe.integrations.frappe_providers.cloud_settings import (
 from frappe.integrations.frappe_providers.cloud_settings import (
 	is_v2_site,
 )
-from frappe.integrations.frappe_providers.frappecloud_billing import current_site_info, is_fc_site
+
+# from frappe.integrations.frappe_providers.frappecloud_billing import current_site_info, is_fc_site @dokos
 from frappe.model.document import get_controller
 from frappe.utils import add_user_info, cint, get_system_timezone
 from frappe.utils.caching import redis_cache

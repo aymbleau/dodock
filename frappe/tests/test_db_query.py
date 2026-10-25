@@ -669,14 +669,14 @@ class TestDBQuery(IntegrationTestCase):
 				fields=["title"], with_comment_count=1, limit_page_length=1
 			)[0]
 			self.assertNotIn("_comments", row)
-			with self.assertRaises(frappe.ValidationError):
+			with self.assertRaises(frappe.PermissionError):
 				frappe.get_list("Test Blog Post", filters={"_comments": ("like", "%a%")})
 			# core doctypes permit every table column, so the cache column must not be one
 			self.assertNotIn("_comments", get_permitted_fields("Module Def"))
 			self.assertNotIn(
 				"_comments", frappe.get_list("Module Def", fields=["name", "_comments"], limit=1)[0]
 			)
-			with self.assertRaises(frappe.ValidationError):
+			with self.assertRaises(frappe.PermissionError):
 				frappe.get_list("Module Def", filters={"_comments": ("like", "%a%")})
 
 	def test_comment_count_keeps_distinct(self):

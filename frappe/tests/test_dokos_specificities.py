@@ -212,12 +212,14 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   port #40251 (which legitimately adds `bootinfo.doctype_ptype_map`) re-enabled all three
   FC assignments while their import stayed commented -> `bootinfo.is_fc_site = is_fc_site()`
   NameErrors on every desk boot. Restored + re-tagged with a why-comment in boot.py.
-- frappe/integrations/frappe_providers/cloud_settings.py stays unshipped: it is the        -> HERE (TestDokosCloudSettingsNotShipped)
-  Frappe Cloud "Cloud Settings" proxy (domains, marketplace apps, billing, plan changes and
-  a raw `pilot_request` passthrough, all whitelisted) for a backend Dodock sites don't have.
-  The file carries no @dokos marker because the fork never ships it, so a port that edits it
-  upstream lands as a DU conflict that the bot resolves by re-adding the whole module.
-  Origin: ft-pr-44187/v5-dev (dokos/dodock!11619) re-added all 455 lines.
+- frappe/integrations/frappe_providers/cloud_settings.py was kept out of v5 (!11619) but
+  ships since the one-click mailbox sign-in backport (#44677 via #45204, dokos/dodock!12261),
+  whose email_oauth.py and connected_app.py import it. Same as develop: its boot context
+  stays off unless the bench writes `pilot_endpoint`/`pilot_auth_token` into the site config.
+- get_bootinfo() sends `is_google_maps_enabled` (`# @dokos`; address.js, geolocation.js and  -> HERE (TestDokosBootGoogleMapsEnabled)
+  map_view.js read it). #45204 replaced it with `bootinfo.is_v2_site`, re-enabled the
+  subscription_conf / is_fc_site lines and made the frappecloud_billing import live again.
+  Restored. Same drop on develop with #44677.
 
 Desk views (DeskViews extraction, backported to the v5 line)
 - is_item_allowed() hides an orphan doctype instead of raising DoesNotExistError            -> HERE (TestDokosDeskViewsExtraction)
@@ -707,6 +709,11 @@ Connected App — Google offline access & missing refresh token
   None + logs instead of throwing when an expired token has no refresh_token.               test_get_active_token_without_refresh_token)
   The upstream permission port #42972 (dokos/dodock!11050) appended its new test over
   the fork's three `# @dokos` tests and deleted them all; restored alongside it.
+  Recurrence: #45204 (Frappe Cloud relay refresh, dokos/dodock!12261) dropped the
+  no-refresh-token early return, the explicit `refresh_token=` argument and the `urlparse`
+  import that is_google_app() needs (NameError on every Connected App save). Restored ahead
+  of the relay/oauthlib branch. The test passed without the guard (the bare except also
+  returns None and logs), so it now counts only this app's "no refresh token stored" log.
 
 Desk sidebar card (card.scss — "rename sidebar to card" port #40954)
 - --frappe-card-button-color must reference a token dodock's ink-blue palette defines     -> HERE (TestDokosCardButtonColorToken)
@@ -1030,7 +1037,7 @@ Lazy imports (perf port #41843 / #44696, dokos/dodock!11984)
 - google_calendar.py keeps the fork's controller-based sync (classify_gcal_error,         -> TestDokosGoogleCalendarSyncGuards, test_google_calendar.py
   reconcile_deleted_events). The same port spliced upstream's event hooks into
   classify_gcal_error and left the module a SyntaxError; only the imports may move.
-- cloud_settings.py was re-added again by the same port (see the Desk boot entry).        -> HERE (TestDokosCloudSettingsNotShipped)
+- cloud_settings.py was re-added again by the same port (see the Desk boot entry).
 Query builder (frappe/database/query.py)
 - Engine.get_query() initialises is_aggregate_query / _grouped_queries before build:       -> HERE (TestDokosQueryEngineAggregateState)
   the Postgres order-by normalisation (backport !9146) reads both, also when the query
@@ -1304,25 +1311,22 @@ class TestDokosBootFCFeaturesDisabled(FrappeTestCase):
 		)
 
 
-class TestDokosCloudSettingsNotShipped(FrappeTestCase):
-	"""@dokos: the Frappe Cloud "Cloud Settings" module must not ship in Dodock.
+class TestDokosBootGoogleMapsEnabled(FrappeTestCase):
+	"""@dokos: get_bootinfo() must send ``is_google_maps_enabled``.
 
-	``frappe.integrations.frappe_providers.cloud_settings`` proxies domains, marketplace apps,
-	billing, plan changes and a raw ``pilot_request`` call to Frappe Cloud. Dodock sites have no
-	such backend, so the fork does not ship the module (see the ``# @dokos`` note in
-	frappe/boot.py). An upstream change to it reaches the fork as a "deleted by us" conflict,
-	and the port bot resolves it by re-adding the whole file with all its whitelisted
-	endpoints (dokos/dodock!11619).
+	address.js, geolocation.js and map_view.js read ``frappe.boot.is_google_maps_enabled`` to
+	turn on the Google Maps integration. Upstream has no such key, and the line sits in the
+	hunk where upstream keeps adding boot keys, so ports drop it (#45204 put ``is_v2_site`` in
+	its place). Nothing fails when it goes; the maps just stop.
 	"""
 
-	def test_cloud_settings_module_is_absent(self):
-		import importlib.util
+	def test_bootinfo_carries_google_maps_flag(self):
+		from frappe.boot import get_bootinfo
 
-		self.assertIsNone(
-			importlib.util.find_spec("frappe.integrations.frappe_providers.cloud_settings"),
-			"@dokos: frappe/integrations/frappe_providers/cloud_settings.py is a Frappe Cloud "
-			"feature that Dodock does not ship. Drop it from the port instead of re-adding it.",
-		)
+		frappe.db.set_single_value("Google Settings", {"enable": 1, "api_key": "guard-key"})
+		self.addCleanup(frappe.db.rollback)
+
+		self.assertTrue(get_bootinfo().get("is_google_maps_enabled"))
 
 
 class TestDokosDeskViewsExtraction(FrappeTestCase):

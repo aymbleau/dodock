@@ -181,10 +181,16 @@ class TestConnectedApp(IntegrationTestCase):
 
 		self.assertTrue(token_cache.is_expired())
 
-		error_log_before = frappe.db.count("Error Log")
+		# @dokos: count only the actionable "no refresh token stored" log of this app, so a
+		# bare except that also returns None with the generic "Token Refresh Error" can't pass.
+		no_refresh_token_log = {
+			"reference_name": self.connected_app.name,
+			"method": "Token Refresh Error: no refresh token stored",
+		}
+		error_log_before = frappe.db.count("Error Log", no_refresh_token_log)
 		token = self.connected_app.get_active_token(self.user_name)
 		self.assertIsNone(token)
-		self.assertGreater(frappe.db.count("Error Log"), error_log_before)
+		self.assertGreater(frappe.db.count("Error Log", no_refresh_token_log), error_log_before)
 
 	def test_authorization_query_params_inject_google_offline_defaults(self):  # @dokos
 		"""Offline-access params must be requested at authorization time even when
@@ -242,6 +248,24 @@ class TestConnectedApp(IntegrationTestCase):
 			)
 		finally:
 			frappe.set_user("Administrator")
+
+	def test_has_token_for_another_user_needs_their_email_account(self):
+		from frappe.integrations.doctype.connected_app.connected_app import has_token
+
+		reader = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"{frappe.generate_hash()}@example.com",
+				"first_name": "Reader",
+				"send_welcome_email": 0,
+				"roles": [{"role": "Inbox User"}],
+			}
+		).insert(ignore_permissions=True)
+		self.addCleanup(lambda: frappe.delete_doc("User", reader.name, force=True, ignore_permissions=True))
+
+		with self.set_user(reader.name):
+			self.assertFalse(has_token(self.connected_app.name))
+			self.assertRaises(frappe.PermissionError, has_token, self.connected_app.name, self.user_name)
 
 	def tearDown(self):
 		time.sleep(2)  # @dokos

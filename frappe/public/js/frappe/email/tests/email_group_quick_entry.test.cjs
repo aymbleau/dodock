@@ -8,7 +8,13 @@ const vm = require("node:vm");
 function loadQuickEntryForm() {
   class QuickEntryForm {
     set_meta_and_mandatory_fields() {
-      this.docfields = this.metaFields;
+      this.docfields = this.metaFields.filter(
+        (df) =>
+          (df.reqd || df.allow_in_quick_entry) &&
+          !df.read_only &&
+          !df.is_virtual &&
+          df.fieldtype !== "Tab Break"
+      );
     }
 
     update_doc(data) {
@@ -54,12 +60,12 @@ test("dynamic quick entry exposes source filters and clears them for static list
   const EmailGroupQuickEntryForm = loadQuickEntryForm();
   const form = new EmailGroupQuickEntryForm();
   form.metaFields = [
-    { fieldname: "membership_mode", options: "Static\nDynamic" },
-    { fieldname: "import_doctype", hidden: 1 },
+    { fieldname: "membership_mode", options: "Static\nDynamic", reqd: 1 },
+    { fieldname: "import_doctype", hidden: 1, depends_on: "auto_update" },
     { fieldname: "auto_update" },
     { fieldname: "import_filters_display", depends_on: "auto_update" },
   ];
-  form.docfields = form.metaFields;
+  form.meta = { fields: form.metaFields };
   form.set_meta_and_mandatory_fields();
 
   for (const fieldname of [
@@ -68,10 +74,12 @@ test("dynamic quick entry exposes source filters and clears them for static list
     "import_filters_display",
   ]) {
     const field = form.docfields.find((df) => df.fieldname === fieldname);
+    assert.ok(field);
     assert.equal(field.hidden, fieldname !== "import_doctype");
     assert.equal(field.depends_on, null);
   }
   assert.equal(form.metaFields[1].hidden, 1);
+  assert.equal(form.metaFields[1].depends_on, "auto_update");
 
   form.fields_dict = {
     membership_mode: { get_value: () => form.mode },

@@ -2,7 +2,12 @@ frappe.ui.form.EmailGroupQuickEntryForm = class extends frappe.ui.form.QuickEntr
 	// @dokos
 	set_meta_and_mandatory_fields() {
 		super.set_meta_and_mandatory_fields();
-		this.docfields = this.docfields.map((df) => ({ ...df }));
+		const source_fieldnames = new Set(["import_doctype", "auto_update", "import_filters_display"]);
+		const quick_entry_fieldnames = new Set(this.docfields.map((df) => df.fieldname));
+		const source_fields = this.meta.fields.filter(
+			(df) => source_fieldnames.has(df.fieldname) && !quick_entry_fieldnames.has(df.fieldname)
+		);
+		this.docfields = [...this.docfields, ...source_fields].map((df) => ({ ...df }));
 
 		for (const fieldname of ["import_doctype", "auto_update", "import_filters_display"]) {
 			const field = this.docfields.find((df) => df.fieldname === fieldname);

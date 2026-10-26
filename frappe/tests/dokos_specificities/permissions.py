@@ -588,3 +588,52 @@ class TestDokosBlockableModulesFromWorkspaces(FrappeTestCase):
 		rows = user.get_onload().get("all_modules")
 		self.assertIsInstance(rows[0], dict)
 		self.assertIn("Website", [r["name"] for r in rows])
+
+
+class TestDokosDashboardChartChildTablePermission(FrappeTestCase):
+	"""@dokos: a document-type chart on a child table is readable when its parent is.
+
+	Child DocTypes carry no permission rows, so `get_doctypes_with_read()` never lists them.
+	The fork lets a chart point at a child table through `parent_document_type` (origin
+	74875fe3725, "allow child tables to be used in dashboard charts"), and both the list
+	query (get_permission_query_conditions) and has_permission() accept the parent's read
+	right. Upstream only checks `document_type`. The per-request cache port (#45218) took
+	the upstream side of has_permission() and dropped the parent check, so a non-System
+	Manager could list the chart but got a permission error when opening or rendering it.
+	"""
+
+	user = "dokos-chart-child-perm@example.com"
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		if not frappe.db.exists("User", cls.user):
+			frappe.get_doc(
+				{"doctype": "User", "email": cls.user, "first_name": "Chart", "send_welcome_email": 0}
+			).insert(ignore_permissions=True)
+		user = frappe.get_doc("User", cls.user)
+		user.add_roles("Desk User")
+
+	def _chart(self, document_type, parent_document_type):
+		return frappe._dict(
+			chart_type="Count",
+			roles=[],
+			document_type=document_type,
+			parent_document_type=parent_document_type,
+		)
+
+	def test_child_table_chart_is_readable_through_its_parent(self):
+		from frappe.desk.doctype.dashboard_chart.dashboard_chart import has_permission
+
+		self.assertNotIn("Contact Email", frappe.permissions.get_doctypes_with_read(self.user))
+		self.assertIn("Contact", frappe.permissions.get_doctypes_with_read(self.user))
+		self.assertTrue(
+			has_permission(self._chart("Contact Email", "Contact"), "read", self.user),
+			"@dokos: a chart on a child table must be readable through `parent_document_type`.",
+		)
+
+	def test_child_table_chart_stays_denied_without_parent_read(self):
+		from frappe.desk.doctype.dashboard_chart.dashboard_chart import has_permission
+
+		self.assertNotIn("Error Log", frappe.permissions.get_doctypes_with_read(self.user))
+		self.assertFalse(has_permission(self._chart("Has Role", "Error Log"), "read", self.user))

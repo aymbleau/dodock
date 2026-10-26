@@ -150,14 +150,13 @@ def get_print(
 		if password:
 			pdf_options["password"] = password
 
-		if as_pdf and generator in HTML_PDF_GENERATORS and pf_doc and uses_beta_renderer(pf_doc):
+		if as_pdf and generator in (*HTML_PDF_GENERATORS, "Typst") and pf_doc and uses_beta_renderer(pf_doc):
 			from frappe.core.doctype.access_log.access_log import make_access_log
 			from frappe.model.document import Document
 			from frappe.www.printview import validate_print
 
 			doc_obj = doc if isinstance(doc, Document) else frappe.get_doc(doctype, name)
 			validate_print(doc_obj)
-			_run_print_pdf_hooks(doctype, name, print_format)
 			pdf = _render_builder_pdf(
 				pf_doc, doc_obj, letterhead, no_letterhead, pdf_options.get("password"), style, settings
 			)

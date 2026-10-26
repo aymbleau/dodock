@@ -220,6 +220,9 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   map_view.js read it). #45204 replaced it with `bootinfo.is_v2_site`, re-enabled the
   subscription_conf / is_fc_site lines and made the frappecloud_billing import live again.
   Restored. Same drop on develop with #44677.
+  #45209 (dokos/dodock!12262) only removes the one_click_email_services boot key, but its
+  boot.py conflict made the frappecloud_billing import live again. Restored; caught by
+  TestDokosBootFCFeaturesDisabled.test_is_fc_site_not_in_boot_namespace.
 
 Desk views (DeskViews extraction, backported to the v5 line)
 - is_item_allowed() hides an orphan doctype instead of raising DoesNotExistError            -> HERE (TestDokosDeskViewsExtraction)

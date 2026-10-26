@@ -72,14 +72,11 @@
 						:title="tab.dirty ? 'Unsaved changes — close file' : 'Close file'"
 						@click.stop="requestClose(tab)"
 					>
+						<span v-if="tab.dirty" class="flow-dirty-dot h-2 w-2 rounded-full bg-ink-gray-6" />
 						<span
-							v-if="tab.dirty"
-							class="flow-dirty-dot h-2 w-2 rounded-full bg-ink-gray-6"
-						/>
-						<FeatherIcon
-							name="x"
-							class="h-3 w-3"
+							class="lucide-x size-3"
 							:class="tab.dirty ? 'flow-dirty-x hidden' : ''"
+							aria-hidden="true"
 						/>
 					</button>
 				</div>
@@ -96,7 +93,7 @@
 						title="Close"
 						@click="flow.closeFilesView()"
 					>
-						<FeatherIcon name="x" class="h-3 w-3" />
+						<span class="lucide-x size-3" aria-hidden="true" />
 					</button>
 				</div>
 				<!-- the host's additions to the strip: its "+" menu of the views it serves -->
@@ -109,9 +106,10 @@
 				:title="workspace.maximized ? 'Exit full screen' : 'Full screen'"
 				@click="flow.toggleWorkspaceMaximized()"
 			>
-				<FeatherIcon
-					:name="workspace.maximized ? 'minimize-2' : 'maximize-2'"
-					class="h-3.5 w-3.5"
+				<span
+					class="size-3.5"
+					:class="workspace.maximized ? 'lucide-minimize-2' : 'lucide-maximize-2'"
+					aria-hidden="true"
 				/>
 			</button>
 			<button
@@ -119,7 +117,7 @@
 				title="Close panel"
 				@click="flow.setWorkspaceOpen(false)"
 			>
-				<FeatherIcon name="sidebar" class="h-3.5 w-3.5 -scale-x-100" />
+				<span class="lucide-panel-left size-3.5 -scale-x-100" aria-hidden="true" />
 			</button>
 		</div>
 
@@ -143,17 +141,14 @@
 					:title="workspace.maximized ? 'Exit full screen' : 'Full screen'"
 					@click="flow.toggleWorkspaceMaximized()"
 				>
-					<FeatherIcon
-						:name="workspace.maximized ? 'minimize-2' : 'maximize-2'"
-						class="h-3.5 w-3.5"
+					<span
+						class="size-3.5"
+						:class="workspace.maximized ? 'lucide-minimize-2' : 'lucide-maximize-2'"
+						aria-hidden="true"
 					/>
 				</button>
-				<button
-					class="flow-icon-btn"
-					title="Close panel"
-					@click="flow.setWorkspaceOpen(false)"
-				>
-					<FeatherIcon name="sidebar" class="h-3.5 w-3.5 -scale-x-100" />
+				<button class="flow-icon-btn" title="Close panel" @click="flow.setWorkspaceOpen(false)">
+					<span class="lucide-panel-left size-3.5 -scale-x-100" aria-hidden="true" />
 				</button>
 			</span>
 			<slot name="empty" />
@@ -163,7 +158,6 @@
 
 <script setup>
 import { computed, inject, ref } from "vue"
-import FeatherIcon from "./FeatherIcon.vue"
 import { dialog } from "frappe-ui/src/utils/dialog"
 
 import SubagentView from "./SubagentView.vue"

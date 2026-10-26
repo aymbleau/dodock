@@ -38,7 +38,7 @@
 				title="Back"
 				@click="emit('back')"
 			>
-				<FeatherIcon name="arrow-left" class="h-3.5 w-3.5" />
+				<span class="lucide-arrow-left size-3.5" aria-hidden="true" />
 			</button>
 			<span
 				class="min-w-0 truncate text-2xs font-medium text-ink-gray-5"
@@ -54,8 +54,7 @@
 </template>
 
 <script setup>
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import FeatherIcon from "./FeatherIcon.vue";
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 
 import { nextNavigationIndex } from "../paletteNav.js";
 

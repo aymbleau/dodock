@@ -15,29 +15,28 @@
 			class="block object-contain"
 		/>
 	</span>
-	<FeatherIcon
+	<span
 		v-else
-		name="server"
+		class="lucide-server flex-none text-ink-gray-6"
 		:style="{ width: `${size}px`, height: `${size}px` }"
-		class="flex-none text-ink-gray-6"
+		aria-hidden="true"
 	/>
 </template>
 
 <script setup>
-import { computed } from "vue";
-import anthropic from "@lobehub/icons-static-svg/icons/anthropic.svg";
-import cerebras from "@lobehub/icons-static-svg/icons/cerebras-color.svg";
-import codex from "@lobehub/icons-static-svg/icons/codex.svg";
-import deepseek from "@lobehub/icons-static-svg/icons/deepseek-color.svg";
-import gemini from "@lobehub/icons-static-svg/icons/gemini-color.svg";
-import groq from "@lobehub/icons-static-svg/icons/groq.svg";
-import mistral from "@lobehub/icons-static-svg/icons/mistral-color.svg";
-import ollama from "@lobehub/icons-static-svg/icons/ollama.svg";
-import openai from "@lobehub/icons-static-svg/icons/openai.svg";
-import opencode from "@lobehub/icons-static-svg/icons/opencode.svg";
-import openrouter from "@lobehub/icons-static-svg/icons/openrouter-color.svg";
-import xai from "@lobehub/icons-static-svg/icons/xai.svg";
-import FeatherIcon from "./FeatherIcon.vue";
+import { computed } from "vue"
+import anthropic from "@lobehub/icons-static-svg/icons/anthropic.svg"
+import cerebras from "@lobehub/icons-static-svg/icons/cerebras-color.svg"
+import codex from "@lobehub/icons-static-svg/icons/codex.svg"
+import deepseek from "@lobehub/icons-static-svg/icons/deepseek-color.svg"
+import gemini from "@lobehub/icons-static-svg/icons/gemini-color.svg"
+import groq from "@lobehub/icons-static-svg/icons/groq.svg"
+import mistral from "@lobehub/icons-static-svg/icons/mistral-color.svg"
+import ollama from "@lobehub/icons-static-svg/icons/ollama.svg"
+import openai from "@lobehub/icons-static-svg/icons/openai.svg"
+import opencode from "@lobehub/icons-static-svg/icons/opencode.svg"
+import openrouter from "@lobehub/icons-static-svg/icons/openrouter-color.svg"
+import xai from "@lobehub/icons-static-svg/icons/xai.svg"
 
 const props = defineProps({
 	providerId: { type: String, required: true },

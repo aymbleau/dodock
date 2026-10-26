@@ -26,13 +26,8 @@
 								{{ title }}
 							</div>
 						</div>
-						<button
-							ref="closeEl"
-							class="flow-icon-btn flex-none"
-							title="Close"
-							@click="close"
-						>
-							<FeatherIcon name="x" class="h-3.5 w-3.5" />
+						<button ref="closeEl" class="flow-icon-btn flex-none" title="Close" @click="close">
+							<span class="lucide-x size-3.5" aria-hidden="true" />
 						</button>
 					</div>
 				</header>
@@ -97,8 +92,7 @@
 </template>
 
 <script setup>
-import { computed, inject, nextTick, onBeforeUnmount, ref, watch } from "vue";
-import FeatherIcon from "./FeatherIcon.vue";
+import { computed, inject, nextTick, onBeforeUnmount, ref, watch } from "vue"
 
 import { buildTranscriptRows, formatTokens } from "../transcript.js";
 

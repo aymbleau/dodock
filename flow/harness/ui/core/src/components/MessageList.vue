@@ -51,75 +51,31 @@
 						:expanded="item.expanded"
 						@toggle="toggleTurn(item)"
 					/>
-					<AssistantText
-						v-else-if="item.kind === 'text'"
-						:class="tightGap(i)"
-						:block="item.block"
-					/>
-					<ThinkingBlock
-						v-else-if="item.kind === 'thinking'"
-						:id="item.key"
-						:class="tightGap(i)"
-						:block="item.block"
-						:live="item.live"
-					/>
-					<ToolGroup
-						v-else-if="item.kind === 'group'"
-						:class="tightGap(i)"
-						:steps="item.steps"
-						:sealed="i < turnEnd - 1 || !conversation.running"
-						:live-label="conversation.liveLabel"
-					/>
-					<!-- the latest turn's copy button stays visible; older ones hover-reveal -->
-					<div
-						v-else-if="item.kind === 'turn-copy'"
-						class="-mt-3 flex items-center gap-2"
-						:class="i === lastTurnCopyIndex ? '' : 'flow-turn-copy'"
-					>
-						<CopyButton
-							:text="item.text"
-							title="Copy response"
-							class="grid h-6 w-6 place-items-center rounded-5 text-ink-gray-4 hover:bg-surface-gray-2 hover:text-ink-gray-8"
-						/>
-						<!-- a host's own per-turn actions (Flow's feedback thumbs) -->
-						<component
-							:is="flow.options.turnActions"
-							v-if="flow.options?.turnActions"
-							:turn-key="item.turnKey"
-							:text="item.text"
-							:ts="item.ts"
-						/>
-						<span v-if="formatTime(item.ts)" class="text-2xs text-ink-gray-4">{{
-							formatTime(item.ts)
-						}}</span>
-					</div>
-					<TurnFiles
-						v-else-if="item.kind === 'turn-files'"
-						class="flow-turn-files -mt-1"
-						:files="item.files"
-					/>
-					<div
-						v-else-if="item.kind === 'compaction'"
-						class="flex items-center gap-2.5 text-sm text-ink-gray-5"
-					>
-						<FeatherIcon name="archive" class="h-3.5 w-3.5 flex-none" />
-						<span>Context compacted ({{ item.entry.reason }})</span>
-					</div>
-					<div
-						v-else-if="item.kind === 'notice'"
-						class="flex items-center gap-3 py-1 text-2xs text-ink-gray-4"
-					>
-						<span class="h-px flex-1 bg-surface-gray-3" />
-						<span>{{ item.text }}</span>
-						<span class="h-px flex-1 bg-surface-gray-3" />
-					</div>
-					<div
-						v-else-if="item.kind === 'error'"
-						class="break-words rounded-6 border border-outline-red-1 bg-surface-red-1 px-3.5 py-2.5 text-sm text-ink-red-6"
-					>
-						{{ item.error.message }}
-					</div>
-				</template>
+					<span v-if="formatTime(item.ts)" class="text-2xs text-ink-gray-4">{{ formatTime(item.ts) }}</span>
+				</div>
+				<TurnFiles v-else-if="item.kind === 'turn-files'" class="flow-turn-files -mt-1" :files="item.files" />
+				<div
+					v-else-if="item.kind === 'compaction'"
+					class="flex items-center gap-2.5 text-sm text-ink-gray-5"
+				>
+					<span class="lucide-archive size-3.5 flex-none" aria-hidden="true" />
+					<span>Context compacted ({{ item.entry.reason }})</span>
+				</div>
+				<div
+					v-else-if="item.kind === 'notice'"
+					class="flex items-center gap-3 py-1 text-2xs text-ink-gray-4"
+				>
+					<span class="h-px flex-1 bg-surface-gray-3" />
+					<span>{{ item.text }}</span>
+					<span class="h-px flex-1 bg-surface-gray-3" />
+				</div>
+				<div
+					v-else-if="item.kind === 'error'"
+					class="break-words rounded-6 border border-outline-red-1 bg-surface-red-1 px-3.5 py-2.5 text-sm text-ink-red-6"
+				>
+					{{ item.error.message }}
+				</div>
+			</template>
 
 			<!-- the latest reply's suggested next messages, until the user says something -->
 			<SuggestedReplies
@@ -160,7 +116,7 @@
 		title="Scroll to bottom"
 		@click="toBottom"
 	>
-		<FeatherIcon name="arrow-down" class="h-4 w-4" />
+		<span class="lucide-arrow-down size-4" aria-hidden="true" />
 	</button>
 	<!-- a read-only chat has no composer to quote into -->
 	<AddToChat v-if="!flow.state.session?.read_only" :within="scroller" />
@@ -168,18 +124,7 @@
 </template>
 
 <script setup>
-import {
-	computed,
-	inject,
-	nextTick,
-	onBeforeUnmount,
-	onMounted,
-	provide,
-	reactive,
-	ref,
-	watch,
-} from "vue";
-import FeatherIcon from "./FeatherIcon.vue";
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, watch } from "vue"
 
 import { buildItems, formatTime, panelIds, suggestedReplies, userAttachments, userText } from "../transcript.js"
 import AddToChat from "./AddToChat.vue"

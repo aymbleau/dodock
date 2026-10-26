@@ -1,13 +1,8 @@
 <template>
 	<div class="min-h-0 flex-1 overflow-y-auto px-4 pb-6 pt-3 sm:px-8 md:pt-8">
 		<div class="flex items-center gap-2">
-			<button
-				v-if="back && !headerBack"
-				class="flow-icon-btn -my-1 -ml-1.5"
-				:title="back"
-				@click="emit('back')"
-			>
-				<FeatherIcon name="arrow-left" class="h-4 w-4" />
+			<button v-if="back && !headerBack" class="flow-icon-btn -my-1 -ml-1.5" :title="back" @click="emit('back')">
+				<span class="lucide-arrow-left size-4" aria-hidden="true" />
 			</button>
 			<h2 class="text-base font-semibold text-ink-gray-9">{{ title }}</h2>
 			<!-- -my-1.5: a button doesn't grow the heading's row, so the heading sits as on other tabs -->
@@ -31,7 +26,6 @@
 </template>
 
 <script setup>
-import FeatherIcon from "./FeatherIcon.vue";
 
 import { layout } from "../layout.js";
 import { useSettingsBack } from "../settingsBack.js";

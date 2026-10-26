@@ -13,13 +13,9 @@
 				:title="file.path"
 				@click="flow.openDiffFile(file.path)"
 			>
-				<FeatherIcon name="file" class="h-4 w-4 flex-none text-ink-gray-5" />
-				<span class="flex-none text-sm font-medium text-ink-gray-9">{{
-					fileName(file.path)
-				}}</span>
-				<span class="min-w-0 truncate text-xs text-ink-gray-4">{{
-					dirPath(file.path)
-				}}</span>
+				<span class="lucide-file size-4 flex-none text-ink-gray-5" aria-hidden="true" />
+				<span class="flex-none text-sm font-medium text-ink-gray-9">{{ fileName(file.path) }}</span>
+				<span class="min-w-0 truncate text-xs text-ink-gray-4">{{ dirPath(file.path) }}</span>
 				<span class="flex-1" />
 				<span class="flex-none font-mono text-xs text-ink-green-5 dark:text-ink-green-7"
 					>+{{ file.added }}</span
@@ -38,8 +34,7 @@
 </template>
 
 <script setup>
-import { computed, inject, ref } from "vue";
-import FeatherIcon from "./FeatherIcon.vue";
+import { computed, inject, ref } from "vue"
 
 import { compactDisplayText, fileName } from "../transcript.js";
 

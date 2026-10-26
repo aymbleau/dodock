@@ -315,7 +315,8 @@ class TestEmailGroup(IntegrationTestCase):
 
 		email_group = make_email_group(f"CSV Background {frappe.generate_hash(length=8)}")
 		emails = [f"background.{frappe.generate_hash(length=8)}@example.com" for _ in range(3)]
-		csv_content = "Email\n" + "\n".join(emails) + "\n"
+		# @dokos
+		csv_content = "Email\n" + "\n".join([*emails, "broken-address"]) + "\n"
 		manager = frappe.get_doc(
 			{
 				"doctype": "User",
@@ -381,7 +382,12 @@ class TestEmailGroup(IntegrationTestCase):
 
 		task.reload()
 		self.assertEqual(task.status, "Completed")
-		self.assertEqual(frappe.parse_json(task.result)["counts"]["imported"], 3)
+		# @dokos
+		result = frappe.parse_json(task.result)
+		self.assertEqual(result["counts"]["imported"], 3)
+		self.assertEqual(result["counts"]["invalid"], 1)
+		self.assertEqual(len(result["rows"]), 1)
+		self.assertEqual(result["rows"][0]["email"], "broken-address")
 		notification = frappe.get_doc(
 			"Notification Log",
 			{"for_user": manager.name, "document_type": "Background Task", "document_name": task.name},
@@ -389,8 +395,8 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertIn(f"/desk/background-task/{task.name}", notification.link)
 		report_page = get_csv_import_report(task.task_id, start=0, page_length=1)
 		self.assertTrue(report_page["is_import"])
-		self.assertEqual(report_page["total_rows"], 0)
-		self.assertEqual(report_page["rows"], [])
+		self.assertEqual(report_page["total_rows"], 1)
+		self.assertEqual(report_page["rows"][0]["email"], "broken-address")
 		self.assertEqual(
 			set(
 				frappe.get_all(

@@ -715,8 +715,12 @@ def process_csv_import_task(email_group: str, source_file_name: str, email_colum
 			"error": 0,
 		},
 	)
-	processed_rows = checkpoint.get("rows", [])
+	# @dokos
+	report_rows = [row for row in checkpoint.get("rows", []) if row.get("status") != "imported"]
 	last_row = checkpoint.get("last_row", 1)
+	processed_count = checkpoint.get("processed_count")
+	if processed_count is None:
+		processed_count = sum(1 for row in preview["rows"] if row["row"] <= last_row)
 	remaining_rows = [row for row in preview["rows"] if row["row"] > last_row]
 	total_rows = len(preview["rows"])
 
@@ -737,27 +741,30 @@ def process_csv_import_task(email_group: str, source_file_name: str, email_colum
 			row["reason"] = outcome.get("reason")
 		for row in batch:
 			counts[row["status"]] = counts.get(row["status"], 0) + 1
-		processed_rows.extend(batch)
+			if row["status"] != "imported":
+				report_rows.append(row)
+		processed_count += len(batch)
 		last_row = batch[-1]["row"]
 		if task:
 			task.store_result(
 				{
 					"email_column_label": preview["email_column_label"],
 					"counts": counts,
-					"rows": processed_rows,
+					"rows": report_rows,
+					"processed_count": processed_count,
 					"last_row": last_row,
 				}
 			)
 			task.publish_progress(
-				min(100, (len(processed_rows) / max(total_rows, 1)) * 100),
-				_("Processed {0} of {1} rows").format(len(processed_rows), total_rows),
+				min(100, (processed_count / max(total_rows, 1)) * 100),
+				_("Processed {0} of {1} rows").format(processed_count, total_rows),
 			)
 		frappe.db.commit()
 
 	result = {
 		"email_column_label": preview["email_column_label"],
 		"counts": counts,
-		"rows": processed_rows,
+		"rows": report_rows,
 	}
 	if task:
 		task.store_result(result)

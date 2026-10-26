@@ -9,6 +9,14 @@ Coverage catalog — every identified specificity and where it is guarded.
 "HERE" = a test in this module; otherwise the existing test file that exercises it,
 or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no runtime Python test.
 
+Document controllers
+- `import_controller()` skips an `override_doctype_class` path whose class already      -> HERE (TestDokosOverrideFallbackForExtension)
+  inherits an `extend_doctype_class` mixin of the DocType, and `_get_extended_class()`
+  skips a mixin the base already inherits. Apps (CRM 1.89) add that override as a
+  fallback when `frappe.__version__ < 16`, always true on Dodock: the fallback replaced
+  Helpdesk's Assignment Rule override and its MRO conflicted with the mixin, so inbound
+  emails failed to create HD Tickets.
+
 Migration manifest (patches.txt — the marker-less clobber)
 - Every entry in frappe/patches.txt must resolve on *this* branch.                  -> HERE (TestDokosPatchesTxtIsResolvable)
   patches.txt carries no @dokos marker, so it is clobbered exactly like DocType JSON:
@@ -806,12 +814,15 @@ from unittest.mock import patch
 import frappe
 from frappe.commands.translate import commands as translate_commands
 from frappe.coverage import STANDARD_EXCLUSIONS, get_app_coverage_config
+from frappe.desk.doctype.todo.todo import ToDo
 from frappe.email.doctype.email_group import email_group_service
 from frappe.email.doctype.email_group.email_group_resolver import (
 	get_document_memberships,
 	preview_candidates,
 )
 from frappe.email.doctype.email_group.test_utils import make_email_group
+from frappe.model.base_document import _get_extended_class, get_controller
+from frappe.tests.classes import IntegrationTestCase
 from frappe.tests.utils import FrappeTestCase
 from frappe.translate import print_language
 from frappe.utils.formatters import format_value
@@ -5603,3 +5614,66 @@ class TestDokosGlobalUnsubscribeMatch(FrappeTestCase):
 			}
 		).db_insert()
 		self.assertTrue(email_group_service.has_global_email_unsubscribe(f"{local}@example.com"))
+
+
+class DokosAssignmentMixin:
+	"""An app's `extend_doctype_class` mixin for ToDo."""
+
+	def dokos_mixin_marker(self):
+		return "mixin"
+
+
+class DokosOtherAppToDo(ToDo):
+	"""Another app's `override_doctype_class` for ToDo."""
+
+
+class DokosFallbackToDo(DokosAssignmentMixin, ToDo):
+	"""The same app's fallback override for Frappe < 16: the mixin baked into the controller."""
+
+
+class DokosStandaloneToDo(ToDo):
+	"""An override that does not carry the app's mixin, kept alongside the extension."""
+
+
+class TestDokosOverrideFallbackForExtension(IntegrationTestCase):
+	"""@dokos: an override that already inherits an extension class of the DocType is skipped.
+
+	Apps such as CRM declare an `extend_doctype_class` mixin and, when
+	`frappe.__version__ < 16`, an `override_doctype_class` fallback that is the mixin plus the
+	controller. Dodock reports its own major version (5, 6), so both hooks apply. The fallback then
+	replaces the overrides of other apps (Helpdesk's Assignment Rule), and the extended class
+	`(Mixin, Fallback)` has no consistent MRO: inbound emails failed to create HD Tickets.
+	"""
+
+	EXTENSION = "frappe.tests.test_dokos_specificities.DokosAssignmentMixin"
+	OTHER = "frappe.tests.test_dokos_specificities.DokosOtherAppToDo"
+	FALLBACK = "frappe.tests.test_dokos_specificities.DokosFallbackToDo"
+	STANDALONE = "frappe.tests.test_dokos_specificities.DokosStandaloneToDo"
+
+	def get_todo_controller(self, overrides):
+		hooks = {
+			"override_doctype_class": {"ToDo": overrides},
+			"extend_doctype_class": {"ToDo": [self.EXTENSION]},
+		}
+		with self.patch_hooks(hooks), patch.dict(frappe.controllers, {frappe.local.site: {}}):
+			return get_controller("ToDo")
+
+	def test_fallback_override_keeps_other_app_override(self):
+		controller = self.get_todo_controller([self.OTHER, self.FALLBACK])
+		self.assertTrue(issubclass(controller, DokosOtherAppToDo))
+		self.assertTrue(issubclass(controller, DokosAssignmentMixin))
+		self.assertFalse(issubclass(controller, DokosFallbackToDo))
+
+	def test_fallback_override_alone_does_not_break_the_mro(self):
+		controller = self.get_todo_controller([self.FALLBACK])
+		self.assertTrue(issubclass(controller, DokosAssignmentMixin))
+		self.assertEqual(controller({"doctype": "ToDo"}).dokos_mixin_marker(), "mixin")
+
+	def test_override_without_the_mixin_is_kept(self):
+		controller = self.get_todo_controller([self.STANDALONE])
+		self.assertTrue(issubclass(controller, DokosStandaloneToDo))
+		self.assertTrue(issubclass(controller, DokosAssignmentMixin))
+
+	def test_extension_already_inherited_by_the_base_is_skipped(self):
+		with self.patch_hooks({"extend_doctype_class": {"ToDo": [self.EXTENSION]}}):
+			self.assertIs(_get_extended_class(DokosFallbackToDo, "ToDo"), DokosFallbackToDo)

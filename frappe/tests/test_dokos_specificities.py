@@ -265,6 +265,14 @@ User lifecycle (Contact creation)
   Upstream has neither the flag nor ignore_links; the #39931 port collapsed the branch
   to the upstream enqueue-only form, silently dropping both.
 
+Permission hooks resolve (hooks.py)
+- Every dotted path in hooks.py `permission_query_conditions` / `has_permission`          -> HERE (TestDokosPermissionHooksResolve)
+  resolves on this branch. The mailing-list backport (!12275, from develop !12263)
+  carried develop's "Report" entries (report.get_permission_query_conditions,
+  report.has_permission, app_state.get_module_permission_query_conditions) in through the
+  hooks.py conflict; none of them exist on v5-dev, so every Report list query and
+  permission check would raise. Dropped.
+
 Fork identity (hooks.py)
 - The head of hooks.py keeps the Dodock identity block: app_title "Dodock", publisher      -> HERE (TestDokosHooksIdentity)
   "Dokos SAS", source_link on gitlab.com/dokos, app_logo_url dodock-logo.svg,
@@ -1585,6 +1593,32 @@ class TestDokosHooksIdentity(FrappeTestCase):
 		self.assertEqual(tile["logo"], "/assets/frappe/images/dodock-logo.svg")
 		self.assertEqual(tile["title"], "Administration")
 		self.assertEqual(tile["route"], "/desk")
+
+
+class TestDokosPermissionHooksResolve(FrappeTestCase):
+	"""@dokos: every permission hook path in hooks.py must point at a function on this branch.
+
+	A develop -> v5-dev backport resolves the hooks.py conflict to the develop side, which
+	can register hooks for functions that only exist on develop (!12275 brought develop's
+	"Report" hooks). hooks.py imports nothing, so the module loads fine; the broken path only
+	raises when ``frappe.get_attr`` runs it, i.e. on every list query or permission check of
+	that DocType.
+	"""
+
+	def test_permission_hook_paths_resolve(self):
+		from frappe import hooks
+
+		for hook_name in ("permission_query_conditions", "has_permission"):
+			for doctype, paths in getattr(hooks, hook_name).items():
+				for path in paths if isinstance(paths, list) else [paths]:
+					with self.subTest(hook=hook_name, doctype=doctype, path=path):
+						try:
+							frappe.get_attr(path)
+						except Exception as e:
+							self.fail(
+								f"@dokos: hooks.py {hook_name}[{doctype!r}] -> {path} does not "
+								f"resolve ({e!r}). A backport carried a develop-only hook."
+							)
 
 
 class TestDokosPackageJson(FrappeTestCase):

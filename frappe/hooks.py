@@ -134,10 +134,6 @@ permission_query_conditions = {
 	"Email Group Sync Log": "frappe.email.doctype.email_group_sync_log.email_group_sync_log.get_permission_query_conditions",
 	# @dokos
 	"Email Group Member": "frappe.email.doctype.email_group_member.email_group_member.get_permission_query_conditions",
-	"Report": [
-		"frappe.core.doctype.report.report.get_permission_query_conditions",
-		"frappe.app_state.get_module_permission_query_conditions",
-	],
 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
 	"ToDo": "frappe.desk.doctype.todo.todo.get_permission_query_conditions",
 	"User": "frappe.core.doctype.user.user.get_permission_query_conditions",
@@ -167,7 +163,6 @@ has_permission = {
 	"Email Group Sync Log": "frappe.email.doctype.email_group_sync_log.email_group_sync_log.has_permission",
 	# @dokos
 	"Email Group Member": "frappe.email.doctype.email_group_member.email_group_member.has_permission",
-	"Report": "frappe.core.doctype.report.report.has_permission",
 	"Event": "frappe.desk.doctype.event.event.has_permission",
 	"ToDo": "frappe.desk.doctype.todo.todo.has_permission",
 	"Note": "frappe.desk.doctype.note.note.has_permission",

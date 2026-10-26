@@ -819,8 +819,8 @@ function open_csv_import_dialog(frm) {
 
 	// @dokos
 	function setActionButtonsDisabled(disabled) {
-		dialog.get_primary_btn().prop("disabled", disabled);
-		dialog.get_secondary_btn().prop("disabled", disabled);
+		dialog.get_primary_btn().prop("disabled", disabled).toggleClass("disabled", disabled);
+		dialog.get_secondary_btn().prop("disabled", disabled).toggleClass("disabled", disabled);
 	}
 
 	// @dokos
@@ -843,8 +843,8 @@ function open_csv_import_dialog(frm) {
 			dialog.set_value("email_column", "");
 			dialog.set_primary_action(__("Preview"), dialog.primary_action);
 			pendingAction = null;
-			dialog.get_primary_btn().prop("disabled", false);
-			dialog.get_secondary_btn().prop("disabled", false).removeClass("hide");
+			setActionButtonsDisabled(actionInProgress);
+			dialog.get_secondary_btn().removeClass("hide");
 			if (!file) return;
 			if (!file.name.toLowerCase().endsWith(".csv")) {
 				this.value = "";

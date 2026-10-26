@@ -310,6 +310,19 @@ class TestPdf(IntegrationTestCase):
 			)
 		)
 
+	def test_pages_merged_with_header_and_footer_are_compressed(self):
+		self.addCleanup(frappe.set_user, "Administrator")
+		frappe.set_user("test@example.com")
+		pdf = pdfgen.get_chrome_pdf(
+			None,
+			'<div id="header-html"><b>TOP</b></div><p>body text</p><div id="footer-html"><b>BOTTOM</b></div>',
+			{},
+			None,
+			pdf_generator="chrome",
+		)
+		contents = PdfReader(io.BytesIO(pdf)).pages[0]["/Contents"]
+		self.assertEqual(contents.get("/Filter"), "/FlateDecode")
+
 	def test_smart_shrinking_is_opt_in(self):
 		from unittest.mock import patch
 

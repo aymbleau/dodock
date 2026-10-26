@@ -23,8 +23,8 @@ from frappe.tests import IntegrationTestCase
 
 # @dokos
 class TestEmailGroupService(IntegrationTestCase):
-	MANAGER = "ld05-manager@example.com"
-	UNAUTHORIZED_USER = "ld05-user@example.com"
+	MANAGER = "newsletter-manager@example.com"
+	UNAUTHORIZED_USER = "unauthorized-user@example.com"
 
 	# @dokos
 	def setUp(self):
@@ -574,7 +574,12 @@ class TestEmailGroupService(IntegrationTestCase):
 		self.addCleanup(setattr, frappe.local, "form_dict", previous_form_dict)
 		self.addCleanup(setattr, frappe.local, "request", previous_request)
 
-		with self.set_user(user.name), patch("frappe.utils.get_url", side_effect=lambda url: url):
+		# @dokos
+		with (
+			self.set_user(user.name),
+			patch("frappe.utils.get_url", side_effect=lambda url: url),
+			patch.object(frappe.db, "commit"),
+		):
 			url = get_my_email_group_unsubscribe_url(email)
 			parsed_url = urlparse(url)
 			params = {

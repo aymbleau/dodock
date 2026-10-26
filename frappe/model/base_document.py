@@ -156,14 +156,14 @@ def import_controller(doctype):
 			module_name = doctype_info.module
 
 	module_path = None
-	class_overrides = frappe.get_hooks("override_doctype_class")
+	class_overrides = _get_class_overrides(doctype)
 
 	module = load_doctype_module(doctype, module_name)
 	classname = doctype.replace(" ", "").replace("-", "")
 	class_ = getattr(module, classname, None)
 
-	if class_overrides and class_overrides.get(doctype):
-		import_path = class_overrides[doctype][-1]
+	if class_overrides:
+		import_path = class_overrides[-1]
 		module_path, custom_classname = import_path.rsplit(".", 1)
 		custom_module = frappe.get_module(module_path)
 		custom_class_ = getattr(custom_module, custom_classname, None)
@@ -187,6 +187,23 @@ def import_controller(doctype):
 
 	class_ = _get_extended_class(class_, doctype)
 	return _update_computed_ct_props(class_, doctype)
+
+
+def _get_class_overrides(doctype):
+	"""Return the `override_doctype_class` paths for a DocType, in app order.
+
+	Skips an override that already inherits from an extension class of the DocType. Such an override
+	is a fallback for frameworks without `extend_doctype_class`. Applied with the extension, it
+	replaces the overrides of other apps and its MRO conflicts with the extension.
+	"""
+	overrides = frappe.get_hooks("override_doctype_class", {}).get(doctype) or []
+	extensions = frappe.get_hooks("extend_doctype_class", {}).get(doctype) or []
+	if not overrides or not extensions:
+		return overrides
+
+	# @dokos: apps check `frappe.__version__ < 16` for this fallback, which is always true on Dodock
+	extension_classes = tuple(frappe.get_attr(path) for path in extensions)
+	return [path for path in overrides if not issubclass(frappe.get_attr(path), extension_classes)]
 
 
 def _update_computed_ct_props(class_, doctype):
@@ -252,7 +269,12 @@ def _get_extended_class(base_class, doctype):
 				"Error retrieving extension class from path:\n{0}".format(extension_path)
 			) from e
 
-		extension_classes.append(extension_class)
+		# @dokos: skip an extension that the base class already inherits, else the MRO conflicts
+		if not issubclass(base_class, extension_class):
+			extension_classes.append(extension_class)
+
+	if not extension_classes:
+		return base_class
 
 	# Create the extended class by combining extension classes with base class
 	# Extension classes come first in MRO, then base class

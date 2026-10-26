@@ -335,16 +335,5 @@ frappe.patches.v16_0.backfill_print_settings_bulk_export_limits
 frappe.patches.v16_0.set_weasyprint_generator_for_beta_formats
 frappe.patches.v16_0.wrap_string_zones_in_beta_layouts
 frappe.patches.v16_0.set_print_format_for_doctype
-execute:frappe.db.set_single_value("Contact Us Settings", "send_acknowledgement_email", 1)
-
-# @dokos
-frappe.patches.dokos.v5_0.migrate_legacy_email_groups
-# @dokos
-frappe.patches.dokos.v5_0.allow_own_email_group_member_read
-execute:frappe.db.set_value("Email Group Member", {"legal_basis_source": "Legacy"}, "legal_basis_source", "Historical", update_modified=False)
-frappe.patches.dokos.v5_0.delete_communication_versions
-frappe.patches.dokos.v5_0.remove_forced_open_event_filter
-frappe.patches.dokos.v5_0.disable_data_retention_policies
-# @dokos
-frappe.patches.dokos.v5_0.set_email_group_sync_log_cancelled_status
-frappe.patches.dokos.v5_0.add_email_group_import_source_field
+execute:frappe.db.set_single_value("System Settings", "enable_mcp", 1)
+frappe.patches.v16_0.add_core_pdf_generators_to_option_overrides

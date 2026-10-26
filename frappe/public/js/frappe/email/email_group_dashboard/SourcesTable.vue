@@ -1,0 +1,91 @@
+<!-- @dokos -->
+<script setup>
+import { onMounted, ref } from "vue";
+
+const props = defineProps({
+	emailGroup: { type: String, required: true },
+	canAdd: { type: Boolean, default: false },
+});
+
+const sources = ref([]);
+const loading = ref(true);
+const error = ref("");
+const __ = window.__;
+const frappe = window.frappe;
+
+// @dokos
+onMounted(async () => {
+	try {
+		sources.value = await frappe.xcall("frappe.client.get_list", {
+			doctype: "Email Group Source",
+			filters: { email_group: props.emailGroup },
+			fields: ["name", "source_doctype", "enabled", "last_sync_at"],
+			order_by: "modified desc",
+			limit_page_length: 0,
+		});
+	} catch {
+		error.value = __("Unable to load sources.");
+	} finally {
+		loading.value = false;
+	}
+});
+
+// @dokos
+function addSource() {
+	frappe.new_doc("Email Group Source", { email_group: props.emailGroup });
+}
+
+// @dokos
+function openSource(name) {
+	frappe.set_route("Form", "Email Group Source", name);
+}
+</script>
+
+<template>
+	<div>
+		<!-- Header -->
+		<div class="email-group-sources-header">
+			<strong>{{ __("Import DocType") }}</strong>
+			<button v-if="canAdd" type="button" class="btn btn-default btn-xs" @click="addSource">
+				{{ __("Add Source") }}
+			</button>
+		</div>
+		<!-- Empty state -->
+		<div v-if="loading" class="text-muted">{{ __("Loading…") }}</div>
+		<div v-else-if="error" class="text-muted">{{ error }}</div>
+		<div v-else-if="!sources.length" class="text-muted">
+			{{ __("No sources configured") }}
+		</div>
+		<div v-else class="email-group-sources-table-wrap">
+			<!-- Source table -->
+			<table class="email-group-sources-table">
+				<!-- Column headers -->
+				<thead>
+					<tr>
+						<th>{{ __("Source DocType") }}</th>
+						<th>{{ __("Enabled") }}</th>
+						<th>{{ __("Last Source Update") }}</th>
+						<th></th>
+					</tr>
+				</thead>
+				<!-- Source rows -->
+				<tbody>
+					<tr v-for="source in sources" :key="source.name">
+						<td>{{ __(source.source_doctype) }}</td>
+						<td>{{ source.enabled ? __("Enabled") : __("Disabled") }}</td>
+						<td>{{ source.last_sync_at || "—" }}</td>
+						<td>
+							<button
+								type="button"
+								class="btn btn-default btn-xs"
+								@click="openSource(source.name)"
+							>
+								{{ __("Open") }}
+							</button>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</template>

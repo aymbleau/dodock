@@ -525,26 +525,58 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 	// @dokos
 	root.on("click.emailGroupDashboard", "[data-remove-members]", () => {
 		if (!selectedMembers.size) return;
+		const unsubscribe_members = async (reason, dialog) => {
+			try {
+				const result = await frappe.xcall(
+					"frappe.email.doctype.email_group.email_group.remove_email_group_members",
+					{ email_group: frm.doc.name, member_names: [...selectedMembers], reason },
+				);
+				frappe.show_alert({
+					message: __("{0} member(s) unsubscribed from this mailing list.", [
+						result.removed,
+					]),
+					indicator: "green",
+				});
+				selectedMembers.clear();
+				loadMembers(false);
+				dialog?.hide();
+			} catch (error) {
+				frappe.msgprint(error.message || __("Could not unsubscribe selected members."));
+			}
+		};
+
+		if (frm.doc.email_group_type === "Service") {
+			const dialog = new frappe.ui.Dialog({
+				title: __("Unsubscribe members from this mailing list"),
+				fields: [
+					{
+						fieldname: "reason",
+						fieldtype: "Small Text",
+						label: __("Reason for unsubscription"),
+						reqd: 1,
+					},
+				],
+				primary_action_label: __("Unsubscribe members"),
+				primary_action: (values) => {
+					const reason = values.reason?.trim();
+					if (!reason) {
+						frappe.msgprint(
+							__("Please provide a reason for unsubscribing these members."),
+						);
+						return;
+					}
+					return unsubscribe_members(reason, dialog);
+				},
+			});
+			dialog.show();
+			return;
+		}
+
 		frappe.confirm(
-			__("Remove {0} selected member(s) from this mailing list?", [selectedMembers.size]),
-			async () => {
-				try {
-					const result = await frappe.xcall(
-						"frappe.email.doctype.email_group.email_group.remove_email_group_members",
-						{ email_group: frm.doc.name, member_names: [...selectedMembers] },
-					);
-					frappe.show_alert({
-						message: __("{0} member(s) removed from this mailing list.", [
-							result.removed,
-						]),
-						indicator: "green",
-					});
-					selectedMembers.clear();
-					loadMembers(false);
-				} catch (error) {
-					frappe.msgprint(error.message || __("Could not remove selected members."));
-				}
-			},
+			__("Unsubscribe {0} selected member(s) from this mailing list?", [
+				selectedMembers.size,
+			]),
+			() => unsubscribe_members(),
 		);
 	});
 

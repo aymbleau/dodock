@@ -619,3 +619,48 @@
 		width: 100%;
 	}
 }
+
+// @dokos
+.email-group-sources-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--spacing-3, 12px);
+	margin-bottom: var(--spacing-2, 8px);
+}
+
+// @dokos
+.email-group-sources-table-wrap {
+	border: 1px solid var(--border-color);
+	border-radius: var(--radius-5);
+	overflow: hidden;
+
+	.email-group-sources-table {
+		width: 100%;
+		margin-bottom: 0;
+		border-collapse: collapse;
+		color: var(--text-color);
+
+		th,
+		td {
+			padding: 8px 10px;
+			border-bottom: 1px solid var(--border-color);
+			text-align: left;
+		}
+
+		th {
+			background: var(--subtle-fg);
+			color: var(--text-muted);
+			font-weight: 500;
+			white-space: nowrap;
+		}
+
+		tbody tr:last-child td {
+			border-bottom: 0;
+		}
+
+		tbody tr:hover {
+			background: var(--surface-gray-1);
+		}
+	}
+}

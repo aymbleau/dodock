@@ -25,7 +25,7 @@ from frappe.utils import cast, cint, cstr, get_datetime, get_timedelta, now, now
 from frappe.utils.safe_exec import check_safe_sql_query, safe_exec
 from frappe.utils.xlsxutils import XLSXMetadata
 
-FRAMEWORK_FILTER_KEYS = ("translate_data", "prepared_report_name")
+PRINT_DEFAULTS = {"default_print_format": "Print Format", "default_letter_head": "Letter Head"}
 
 
 class Report(Document):
@@ -138,6 +138,15 @@ class Report(Document):
 
 	def before_insert(self):
 		self.set_doctype_roles()
+
+	def before_import(self):
+		site_defaults = frappe.db.get_value("Report", self.name, list(PRINT_DEFAULTS), as_dict=True)
+		if not site_defaults:
+			return
+		for fieldname, doctype in PRINT_DEFAULTS.items():
+			value = site_defaults[fieldname]
+			if value and frappe.db.get_value(doctype, value, "standard") == "No":
+				self.set(fieldname, value)
 
 	def on_update(self):
 		self.export_doc()
@@ -493,6 +502,9 @@ class Report(Document):
 			frappe.throw(_("Standard reports can only be created in developer mode."))
 
 	def validate_default_print_format(self):
+		if not self.default_print_format:
+			return
+
 		pf = frappe.db.get_value(
 			"Print Format",
 			self.default_print_format,
@@ -503,7 +515,7 @@ class Report(Document):
 		if not pf or pf.report != self.name or pf.print_format_for != "Report" or pf.disabled:
 			frappe.throw(_("Selected Print Format is invalid for this Report."))
 
-	def validate_default_letter_head(self):
+	def validate_default_letter_head(self, standard_only: bool = True):
 		if not self.default_letter_head:
 			return
 
@@ -517,7 +529,7 @@ class Report(Document):
 		if (
 			not letter_head
 			or letter_head.letter_head_for != "Report"
-			or (self.is_standard == "Yes" and letter_head.standard != "Yes")
+			or (standard_only and self.is_standard == "Yes" and letter_head.standard != "Yes")
 			or letter_head.disabled
 		):
 			frappe.throw(
@@ -552,6 +564,19 @@ class Report(Document):
 		self.set_onload(
 			"snapshot_reports_enabled",
 			cint(frappe.db.get_single_value("System Settings", "enable_snapshot_reports")),
+		)
+
+	@frappe.whitelist()
+	def set_print_defaults(self, print_format: str | None = None, letter_head: str | None = None):
+		if not self.has_permission("write"):
+			frappe.throw(_("You are not allowed to edit the report."))
+
+		self.default_print_format = print_format
+		self.default_letter_head = letter_head
+		self.validate_default_print_format()
+		self.validate_default_letter_head(standard_only=False)
+		self.db_set(
+			{"default_print_format": print_format, "default_letter_head": letter_head}, update_modified=False
 		)
 
 	@frappe.whitelist()

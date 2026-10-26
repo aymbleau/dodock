@@ -1053,7 +1053,7 @@ class TestEmailGroup(IntegrationTestCase):
 		frappe.local.request = frappe._dict(method="POST")
 		self.addCleanup(setattr, frappe.local, "form_dict", previous_form_dict)
 		self.addCleanup(setattr, frappe.local, "request", previous_request)
-		with self.set_user("Guest"):
+		with (self.set_user("Guest"), patch.object(frappe.db, "commit")):
 			frappe.form_dict.action = "confirm-list"
 			unsubscribe("Email Group", marketing_group.name, unsubscribe_email)
 		self.assertTrue(
@@ -1094,6 +1094,7 @@ class TestEmailGroup(IntegrationTestCase):
 
 		with (
 			self.set_user("Guest"),
+			patch.object(frappe.db, "commit"),
 			patch("frappe.respond_as_web_page", side_effect=lambda *args, **kwargs: responses.append(args)),
 			patch("frappe.email.queue.get_url", side_effect=lambda url: url),
 		):

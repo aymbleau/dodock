@@ -661,6 +661,12 @@ Document lifecycle (data integrity / NF203 sealing)
   Server Script environment variables port (frappe#45005, !12264) took upstream's single
   `name_set` guard and prompt fall-through with -Xtheirs (Mode B): already-named drafts
   were renamed again and prompted names became draft names renamed on submit.
+- `import_controller()` skips an `override_doctype_class` path whose class already      -> HERE (TestDokosOverrideFallbackForExtension)
+  inherits an `extend_doctype_class` mixin of the DocType, and `_get_extended_class()`
+  skips a mixin the base already inherits. Apps (CRM 1.89) add that override as a
+  fallback when `frappe.__version__ < 16`, always true on Dodock: the fallback replaced
+  Helpdesk's Assignment Rule override and its MRO conflicted with the mixin, so inbound
+  emails failed to create HD Tickets.
 - `Document.get_tags()` returns every tag: `[tag for tag in tags.split(",") if tag]`,   -> HERE (TestDokosDocumentGetTags)
   not upstream's `.split(",")[1:]`. `_user_tags` lost its leading comma in b1aeb299e9
   ("fix: count correction when a tag is deleted") but upstream never updated the reader,
@@ -2053,7 +2059,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosDraftNameClientRename, TestDokosDashboardClearsSidebarBase,
                           TestDokosDocumentGetTags, TestDokosRegionalJsHookCountry,
                           TestDokosUploadFileTags,
-                          TestDokosHomePageLeavesSetupWizard
+                          TestDokosHomePageLeavesSetupWizard,
+                          TestDokosOverrideFallbackForExtension
   build_manifests.py   -> TestDokosHooksIdentity, TestDokosPackageJson, TestDokosPyprojectToml,
                           TestDokosPatchesTxt,
                           TestDokosTaggedSchedulerEvents, TestRtlControlDirectives,
@@ -2248,6 +2255,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosLinklessSidebarItemIsDenied,
 	TestDokosOnboardingEmitsNoTelemetry,
 	TestDokosOutOfRangeIntSerialization,
+	TestDokosOverrideFallbackForExtension,
 	TestDokosRegionalJsHookCountry,
 	TestDokosSafeExecNamespace,
 	TestDokosSafeExecRecursionFlag,
@@ -2486,6 +2494,7 @@ __all__ = [
 	"TestDokosOtpIssuerDefault",
 	"TestDokosOtpQrCodeCleanupHomeFolder",
 	"TestDokosOutOfRangeIntSerialization",
+	"TestDokosOverrideFallbackForExtension",
 	"TestDokosPIIFieldManifest",
 	"TestDokosPackageJson",
 	"TestDokosPasswordChangedNotification",

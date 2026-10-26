@@ -1092,6 +1092,64 @@ class TestEmailGroup(IntegrationTestCase):
 				{"email": email, "scope": "List", "email_group": email_group.name, "status": "Active"},
 			)
 		)
+		opposition_name = frappe.db.get_value(
+			"Email Group Unsubscribe",
+			{"email": email, "scope": "List", "email_group": email_group.name},
+			"name",
+		)
+		opposition = frappe.get_doc("Email Group Unsubscribe", opposition_name)
+		self.assertEqual(opposition.reason, "Removed by a mailing list manager.")
+		member_doc = frappe.get_doc("Email Group Member", member)
+		event = next(event for event in member_doc.events if event.reference_name == opposition.name)
+		self.assertEqual(event.event_type, "Commercial Opposition")
+		self.assertEqual(event.reason, opposition.reason)
+
+	# @dokos
+	def test_service_member_removal_requires_reason_and_records_event(self):
+		from frappe.email.doctype.email_group.email_group import remove_email_group_members
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		group = make_email_group(f"Service removal {frappe.generate_hash(length=8)}")
+		group.email_group_type = "Service"
+		group.save()
+		email = f"service.removed.{frappe.generate_hash(length=8)}@example.com"
+		member_name = add_members(group.name, [email])["results"][0]["member"]
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"service.remove.manager.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "Service Remove Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+
+		with self.set_user(manager.name):
+			for reason in (None, "   "):
+				with self.assertRaises(frappe.ValidationError):
+					remove_email_group_members(group.name, [member_name], reason)
+			self.assertFalse(
+				frappe.db.exists(
+					"Email Group Unsubscribe",
+					{"email": email, "scope": "List", "email_group": group.name},
+				)
+			)
+			result = remove_email_group_members(group.name, [member_name], "Requested by the member")
+
+		self.assertEqual(result, {"removed": 1})
+		opposition_name = frappe.db.get_value(
+			"Email Group Unsubscribe",
+			{"email": email, "scope": "List", "email_group": group.name},
+			"name",
+		)
+		opposition = frappe.get_doc("Email Group Unsubscribe", opposition_name)
+		self.assertEqual(opposition.reason, "Requested by the member")
+		member_doc = frappe.get_doc("Email Group Member", member_name)
+		event = next(event for event in member_doc.events if event.reference_name == opposition.name)
+		self.assertEqual(event.event_type, "Unsubscribed")
+		self.assertEqual(event.reason, opposition.reason)
+		self.assertEqual(event.reference_doctype, "Email Group Unsubscribe")
 
 	# @dokos
 	def test_remove_email_group_members_checks_list_write_and_membership(self):

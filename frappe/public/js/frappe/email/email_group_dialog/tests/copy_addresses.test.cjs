@@ -247,6 +247,80 @@ test("clipboard denial leaves all addresses available for manual copying", async
 });
 
 // @dokos
+test("unsubscribe link is retrieved from the server and copied to the clipboard", async () => {
+  global.__ = translate;
+  global.window = { isSecureContext: true };
+  const copied = [];
+  Object.defineProperty(global, "navigator", {
+    configurable: true,
+    value: { clipboard: { writeText: async (value) => copied.push(value) } },
+  });
+  global.frappe = {
+    get_user_settings: () => ({}),
+    xcall: async (method, args) => {
+      assert.equal(
+        method,
+        "frappe.email.queue.get_mailing_list_preference_url"
+      );
+      assert.deepEqual(args, { email_group: "Mailing List" });
+      return "https://example.com/unsubscribe/signed";
+    },
+    show_alert() {},
+  };
+  const { vm } = create_dialog();
+
+  await vm.copy_unsubscribe_link();
+
+  assert.deepEqual(copied, ["https://example.com/unsubscribe/signed"]);
+  assert.equal(vm.manual_unsubscribe_link, "");
+});
+
+// @dokos
+test("unsubscribe link remains available for manual copying when clipboard is denied", async () => {
+  global.__ = translate;
+  global.window = { isSecureContext: true };
+  Object.defineProperty(global, "navigator", {
+    configurable: true,
+    value: {
+      clipboard: { writeText: async () => Promise.reject(new Error("denied")) },
+    },
+  });
+  global.document = {
+    createElement: () => ({ value: "", focus() {}, select() {}, remove() {} }),
+    body: { appendChild() {} },
+    execCommand: () => false,
+  };
+  global.frappe = {
+    get_user_settings: () => ({}),
+    xcall: async () => "https://example.com/unsubscribe/signed",
+    show_alert() {},
+  };
+  let focused = false;
+  let selected = false;
+  const { vm } = create_dialog({
+    $refs: {
+      manual_unsubscribe_input: {
+        focus() {
+          focused = true;
+        },
+        select() {
+          selected = true;
+        },
+      },
+    },
+  });
+
+  await vm.copy_unsubscribe_link();
+
+  assert.equal(
+    vm.manual_unsubscribe_link,
+    "https://example.com/unsubscribe/signed"
+  );
+  assert.equal(focused, true);
+  assert.equal(selected, true);
+});
+
+// @dokos
 test("CSV export downloads the current complete eligible address set", async () => {
   global.__ = translate;
   const downloads = [];

@@ -577,6 +577,8 @@ class TestEmailGroupActivation(IntegrationTestCase):
 		by_group = {row["email_group"]: row for row in result["lists"]}
 
 		self.assertEqual(by_group[group.name]["active_count"], 1)
+		self.assertTrue(by_group[group.name]["can_read"])
+		self.assertTrue(by_group[group.name]["can_write"])
 		active_entry = by_group[group.name]["entries"][0]
 		self.assertEqual((active_entry["status"], active_entry["unsubscribed"]), ("Active", False))
 		self.assertEqual(by_group[other_group.name]["entries"][0]["unsubscribed"], True)
@@ -684,3 +686,43 @@ class TestEmailGroupActivation(IntegrationTestCase):
 		self.assertCountEqual(
 			[row["email_group"] for row in admin_result["lists"]], [group.name, hidden_group.name]
 		)
+
+	# @dokos
+	def test_member_sees_only_own_contact_memberships_in_desk_panel(self):
+		from frappe.email.doctype.email_group.email_group_resolver import get_document_memberships
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		user_email = f"desk.member.{frappe.generate_hash(length=8)}@example.com"
+		user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": user_email,
+				"first_name": "Desk Member",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		user.add_roles("Desk User")
+		contact_email = f"desk.contact.{frappe.generate_hash(length=8)}@example.com"
+		contact = frappe.get_doc(
+			{
+				"doctype": "Contact",
+				"first_name": "Desk Member Contact",
+				"user": user.name,
+				"email_ids": [{"email_id": contact_email, "is_primary": 1}],
+			}
+		).insert(ignore_permissions=True)
+		group = make_email_group(f"_Test Desk Membership {frappe.generate_hash(length=8)}")
+		member = frappe.get_doc(
+			{"doctype": "Email Group Member", "email_group": group.name, "email": contact_email}
+		).insert()
+		add_members(group.name, [f"stranger.{frappe.generate_hash(length=8)}@example.com"])
+
+		with self.set_user(user.name):
+			result = get_document_memberships("Contact", contact.name)
+
+		self.assertEqual(result["emails"], [contact_email])
+		self.assertEqual(len(result["lists"]), 1)
+		self.assertEqual(result["lists"][0]["email_group"], group.name)
+		self.assertEqual(result["lists"][0]["entries"][0]["member"], member.name)
+		self.assertFalse(result["lists"][0]["can_read"])
+		self.assertFalse(result["lists"][0]["can_write"])

@@ -54,6 +54,26 @@
 		</div>
 		<div class="email-group-copy-addresses__preview">{{ preview }}</div>
 		<!-- @dokos -->
+		<div v-if="isMarketing" class="email-group-copy-addresses__unsubscribe">
+			<button
+				type="button"
+				class="es-button"
+				data-variant="secondary"
+				:disabled="copying_unsubscribe_link"
+				@click="copy_unsubscribe_link"
+			>
+				{{ __("Copy unsubscribe link") }}
+			</button>
+			<textarea
+				v-if="manual_unsubscribe_link"
+				ref="manual_unsubscribe_input"
+				class="form-control"
+				rows="2"
+				readonly
+				:value="manual_unsubscribe_link"
+			></textarea>
+		</div>
+		<!-- @dokos -->
 		<div class="email-group-copy-addresses__recipient-selection">
 			<div class="email-group-copy-addresses__preview-heading">
 				<span>{{ __("Recipients for message") }}</span>
@@ -184,6 +204,8 @@ export default {
 		title: { type: String, required: true },
 		hasNewsletters: { type: Boolean, default: false },
 		// @dokos
+		isMarketing: { type: Boolean, default: false },
+		// @dokos
 		selectionMode: { type: Boolean, default: false },
 		initialSelection: { type: Array, default: () => [] },
 	},
@@ -199,6 +221,9 @@ export default {
 			page_length: 20,
 			loading: false,
 			manual_copy: "",
+			// @dokos
+			manual_unsubscribe_link: "",
+			copying_unsubscribe_link: false,
 			request_id: 0,
 			separators: [
 				{
@@ -283,9 +308,9 @@ export default {
 					// @dokos
 					this.selected_emails = reset_selection
 						? new Set(
-							this.selectionMode
-								? this.initialSelection.filter((email) => eligible.has(email))
-								: this.emails
+								this.selectionMode
+									? this.initialSelection.filter((email) => eligible.has(email))
+									: this.emails
 						  )
 						: new Set(
 								[...this.selected_emails].filter((email) => eligible.has(email))
@@ -341,6 +366,39 @@ export default {
 			}
 			textarea.remove();
 			return copied;
+		},
+		// @dokos
+		async copy_unsubscribe_link() {
+			this.copying_unsubscribe_link = true;
+			this.manual_unsubscribe_link = "";
+			try {
+				const link = await frappe.xcall(
+					"frappe.email.queue.get_mailing_list_preference_url",
+					{ email_group: this.emailGroup }
+				);
+				try {
+					if (!navigator.clipboard || !window.isSecureContext)
+						throw new Error("clipboard_unavailable");
+					await navigator.clipboard.writeText(link);
+				} catch {
+					if (!this.copy_fallback(link)) {
+						this.manual_unsubscribe_link = link;
+						this.$nextTick(() => {
+							this.$refs.manual_unsubscribe_input?.focus();
+							this.$refs.manual_unsubscribe_input?.select();
+						});
+						return;
+					}
+				}
+				frappe.show_alert({ message: __("Unsubscribe link copied"), indicator: "green" });
+			} catch (error) {
+				frappe.show_alert({
+					message: error.message || __("Could not copy the unsubscribe link."),
+					indicator: "red",
+				});
+			} finally {
+				this.copying_unsubscribe_link = false;
+			}
 		},
 		async export_csv() {
 			await this.load_data();

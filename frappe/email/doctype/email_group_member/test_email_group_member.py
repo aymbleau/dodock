@@ -160,3 +160,89 @@ class TestEmailGroupMember(IntegrationTestCase):
 
 		with self.set_user("Guest"), self.assertRaises(frappe.PermissionError):
 			get_document("Email Group Member", name=member.name)
+
+	# @dokos
+	def test_member_can_read_own_memberships_by_user_email(self):
+		from frappe.email.doctype.email_group_member.email_group_member import (
+			get_my_email_group_memberships,
+		)
+
+		user_email = f"member.{frappe.generate_hash(length=8)}@example.com"
+		user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": user_email,
+				"first_name": "Mailing List Member",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		user.add_roles("Desk User")
+		group = make_email_group(f"_Test Own Membership {frappe.generate_hash(length=8)}")
+		member = frappe.get_doc(
+			{"doctype": "Email Group Member", "email_group": group.name, "email": user_email}
+		).insert()
+		other_group = make_email_group(f"_Test Other Membership {frappe.generate_hash(length=8)}")
+		other_member = frappe.get_doc(
+			{
+				"doctype": "Email Group Member",
+				"email_group": other_group.name,
+				"email": f"other.{frappe.generate_hash(length=8)}@example.com",
+			}
+		).insert()
+		frappe.permissions.add_permission("Email Group Member", "All", ptype="read")
+
+		with self.set_user(user.name):
+			memberships = get_my_email_group_memberships()
+			self.assertEqual([row["name"] for row in memberships], [member.name])
+			self.assertTrue(frappe.get_doc("Email Group Member", member.name).has_permission("read"))
+			self.assertFalse(frappe.get_doc("Email Group Member", other_member.name).has_permission("read"))
+			self.assertEqual(frappe.get_list("Email Group Member", pluck="name", limit=0), [member.name])
+
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"manager.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "Mailing List Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		with self.set_user(manager.name):
+			self.assertTrue(frappe.get_doc("Email Group Member", other_member.name).has_permission("read"))
+			self.assertGreaterEqual(len(frappe.get_list("Email Group Member", pluck="name", limit=0)), 2)
+
+	# @dokos
+	def test_member_membership_lookup_falls_back_to_linked_contact(self):
+		from frappe.email.doctype.email_group_member.email_group_member import (
+			get_my_email_group_memberships,
+		)
+
+		user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"no.membership.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "Contact Membership Member",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		user.add_roles("Desk User")
+		contact_email = f"contact.membership.{frappe.generate_hash(length=8)}@example.com"
+		contact = frappe.get_doc(
+			{
+				"doctype": "Contact",
+				"first_name": "Contact Membership",
+				"user": user.name,
+				"email_ids": [{"email_id": contact_email, "is_primary": 1}],
+			}
+		).insert(ignore_permissions=True)
+		group = make_email_group(f"_Test Contact Membership {frappe.generate_hash(length=8)}")
+		member = frappe.get_doc(
+			{"doctype": "Email Group Member", "email_group": group.name, "email": contact_email}
+		).insert()
+
+		with self.set_user(user.name):
+			memberships = get_my_email_group_memberships()
+
+		self.assertEqual([row["name"] for row in memberships], [member.name])
+		self.assertEqual(memberships[0]["email_group"], group.name)
+		self.assertEqual(contact.user, user.name)

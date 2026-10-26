@@ -7,17 +7,10 @@
    "properties": {
     "name": {
      "type": "string"
-    },
-    "options": {
-     "type": "array",
-     "items": {
-      "type": "string"
-     }
     }
    },
    "required": [
-    "name",
-    "options"
+    "name"
    ],
    "additionalProperties": false
   }

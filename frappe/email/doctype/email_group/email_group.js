@@ -21,6 +21,7 @@ frappe.ui.form.on("Email Group", {
 		if (!frm.is_new()) {
 			// @dokos
 			setup_email_group_dashboard(frm, frm.fields_dict.member_dashboard.$wrapper);
+			setup_email_group_sources(frm);
 			setup_email_group_sidebar(frm);
 			setup_email_group_title_badges(frm);
 			frm.add_custom_button(__("DocType"), () => open_add_from_dialog(frm), __("Add From"));
@@ -81,6 +82,8 @@ frappe.ui.form.on("Email Group", {
 			frm._email_group_member_app = null;
 			frm._email_group_sync_dashboard?.app.unmount();
 			frm._email_group_sync_dashboard = null;
+			frm._email_group_sources_app?.unmount();
+			frm._email_group_sources_app = null;
 		}
 
 		// @dokos
@@ -405,6 +408,31 @@ function open_add_from_menu(frm) {
 async function open_copy_addresses_dialog(frm) {
 	await frappe.require("email_group_copy_addresses.bundle.js");
 	frappe.email_group_copy_addresses.open(frm);
+}
+
+// @dokos
+async function setup_email_group_sources(frm) {
+	const $wrapper = frm.fields_dict.import_sources_display.$wrapper;
+	frm._email_group_sources_app?.unmount();
+	frm._email_group_sources_app = null;
+	const docname = frm.doc.name;
+	const mountId = frm._email_group_dashboard_mount_id;
+	try {
+		await frappe.require("email_group_dashboard.bundle.js");
+	} catch {
+		return;
+	}
+	if (
+		frm.is_new() ||
+		frm.doc.name !== docname ||
+		frm._email_group_dashboard_mount_id !== mountId ||
+		!document.body.contains($wrapper[0])
+	)
+		return;
+	frm._email_group_sources_app = frappe.email_group_dashboard.mountSources($wrapper[0], {
+		emailGroup: docname,
+		canAdd: frm.perm[0]?.write && frappe.model.can_create("Email Group Source"),
+	});
 }
 
 // @dokos
@@ -853,16 +881,14 @@ function open_add_from_dialog(frm) {
 				preselect_admissible: true,
 				on_added: async () => {
 					if (values.keep_updated) {
-						await frappe.xcall("frappe.client.set_value", {
-							doctype: "Email Group",
-							name: frm.doc.name,
-							fieldname: {
-								import_doctype: values.source_doctype,
-								import_filters: JSON.stringify(filters),
-								auto_update: 1,
-								membership_mode: "Dynamic",
-							},
-						});
+						await frappe.xcall(
+							"frappe.email.doctype.email_group.email_group.save_import_source_config",
+							{
+								name: frm.doc.name,
+								doctype: values.source_doctype,
+								filters,
+							}
+						);
 					}
 					frm.reload_doc();
 				},

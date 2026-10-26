@@ -169,9 +169,11 @@ def get_bootinfo():
 	# bootinfo.subscription_conf = add_subscription_conf() # @dokos
 	# bootinfo.is_fc_site = is_fc_site() # @dokos
 	bootinfo.cloud_settings = get_cloud_settings_boot_context()
-	bootinfo.is_google_maps_enabled = frappe.db.get_single_value(
-		"Google Settings", "enable"
-	) and frappe.db.get_single_value("Google Settings", "api_key")  # @dokos
+	# @dokos: bool() so the Google API key itself is never sent to the client
+	bootinfo.is_google_maps_enabled = bool(
+		frappe.db.get_single_value("Google Settings", "enable")
+		and frappe.db.get_single_value("Google Settings", "api_key")
+	)
 	bootinfo.is_v2_site = is_v2_site()
 	bootinfo.enable_address_autocompletion = frappe.db.get_single_value(
 		"Geolocation Settings", "enable_address_autocompletion"

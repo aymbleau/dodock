@@ -425,3 +425,54 @@ class TestEmailGroupSync(IntegrationTestCase):
 		second_log.reload()
 
 		self.assertEqual(second_log.exits, 1)
+
+	# @dokos
+	def test_saved_import_configuration_is_synchronized_as_a_source(self):
+		from frappe.email.doctype.email_group.email_group import process_email_group_sync_task
+
+		suffix = frappe.generate_hash(length=8)
+		user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"source.import.{suffix}@example.com",
+				"first_name": "Source Import",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		group = make_email_group(f"Form Import Source {suffix}")
+		group.auto_update = 1
+		group.import_doctype = "User"
+		group.import_filters = frappe.as_json([["User", "name", "=", user.name]])
+		group.save()
+
+		source_name = group.import_source
+		source = frappe.get_doc("Email Group Source", source_name)
+		self.assertEqual(source.email_group, group.name)
+		self.assertEqual(source.source_doctype, "User")
+		self.assertEqual(source.contact_discovery, "Dynamic Link")
+		self.assertEqual(source.selection_mode, "Primary Contact")
+		self.assertEqual(frappe.db.count("Email Group Source", {"email_group": group.name}), 1)
+
+		group.import_filters = frappe.as_json([["User", "name", "=", "missing-user"]])
+		group.save()
+		self.assertEqual(group.import_source, source_name)
+		self.assertEqual(frappe.db.count("Email Group Source", {"email_group": group.name}), 1)
+
+		group.import_filters = frappe.as_json([["User", "name", "=", user.name]])
+		group.save()
+		log = self.make_log(group, status="Queued")
+		process_email_group_sync_task(group.name, log.name)
+		self.assertTrue(
+			frappe.db.exists("Email Group Member", {"email_group": group.name, "email": user.email})
+		)
+		self.assertTrue(
+			frappe.db.exists(
+				"Email Group Member Source",
+				{
+					"reference_doctype": "User",
+					"reference_name": user.name,
+					"source": source_name,
+					"origin_type": "Dynamic",
+				},
+			)
+		)

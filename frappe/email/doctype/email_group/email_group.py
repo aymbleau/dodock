@@ -28,10 +28,8 @@ class EmailGroup(Document):
 		add_query_parameters: DF.Check
 		auto_update: DF.Check
 		confirmation_email_template: DF.Link | None
-		default_legal_basis: DF.Literal[
-			"Consent (Opt-In)", "Legitimate Interest", "Contractual Necessity", "Legacy - Undocumented"
-		]
 		daily_sync_time: DF.Time | None
+		default_legal_basis: DF.Literal["Consent (Opt-In)", "Legitimate Interest", "Contractual Necessity", "Legacy - Undocumented"]
 		email_group_type: DF.Literal["Service", "Marketing", "Legacy"]
 		import_doctype: DF.Link | None
 		import_filters: DF.SmallText | None
@@ -61,6 +59,61 @@ class EmailGroup(Document):
 
 		if self.email_group_type == "Marketing":
 			self.default_legal_basis = "Consent (Opt-In)"
+
+	# @dokos
+	def after_insert(self):
+		self.sync_import_source()
+
+	# @dokos
+	def on_update(self):
+		self.sync_import_source()
+
+	# @dokos
+	def sync_import_source(self):
+		if not self.import_source and not self.import_doctype:
+			return
+
+		from frappe.email.doctype.email_group.email_group_resolver import _first_email_field
+
+		source = (
+			frappe.get_doc("Email Group Source", self.import_source)
+			if self.import_source and frappe.db.exists("Email Group Source", self.import_source)
+			else frappe.new_doc("Email Group Source")
+		)
+		if not self.import_doctype:
+			if source.enabled:
+				source.enabled = 0
+				source.save()
+			self.db_set("import_source", None, update_modified=False)
+			return
+
+		frappe.has_permission(self.import_doctype, "read", throw=True)
+		is_new_source = source.is_new()
+		doctype_changed = source.source_doctype != self.import_doctype
+		values = {
+			"email_group": self.name,
+			"source_doctype": self.import_doctype,
+			"filters": self.import_filters or "[]",
+		}
+		if is_new_source or doctype_changed:
+			values.update(
+				{
+					"contact_discovery": "Dynamic Link",
+					"selection_mode": "Primary Contact",
+					"generic_email_field": _first_email_field(self.import_doctype),
+				}
+			)
+		if is_new_source:
+			values.update(
+				{
+					"enabled": 1,
+					"responsible_user": frappe.session.user,
+				}
+			)
+		if source.is_new() or any(source.get(field) != value for field, value in values.items()):
+			source.update(values)
+			source.save()
+		self.db_set("import_source", source.name, update_modified=False)
 
 	def onload(self):
 		singles = [d.name for d in frappe.get_all("DocType", "name", {"issingle": 1})]
@@ -901,6 +954,19 @@ def import_from(name: str | int, doctype: str, filters: Any = None, auto_update:
 	return nlist.import_from(doctype, filters, auto_update)
 
 
+# @dokos
+@frappe.whitelist()
+def save_import_source_config(name: str, doctype: str, filters: Any = None) -> str:
+	group = frappe.get_doc("Email Group", name)
+	group.check_permission("write")
+	group.import_doctype = doctype
+	group.import_filters = filters if isinstance(filters, str) else frappe.as_json(filters or [])
+	group.auto_update = 1
+	group.membership_mode = "Dynamic"
+	group.save()
+	return group.import_source
+
+
 @frappe.whitelist()
 def add_subscribers(name: str | int, email_list: str | list[str] | tuple[str, ...]):
 	# @dokos
@@ -938,9 +1004,17 @@ def add_subscribers(name: str | int, email_list: str | list[str] | tuple[str, ..
 
 # @dokos
 @frappe.whitelist()
-def remove_email_group_members(email_group: str, member_names: list[str] | str) -> dict:
+def remove_email_group_members(
+	email_group: str, member_names: list[str] | str, reason: str | None = None
+) -> dict:
 	group = frappe.get_doc("Email Group", email_group)
 	group.check_permission("write")
+	if group.email_group_type == "Service":
+		if not isinstance(reason, str) or not reason.strip():
+			frappe.throw(_("A reason is required to remove members from a Service mailing list."))
+		reason = reason.strip()
+	else:
+		reason = _("Removed by a mailing list manager.")
 	if isinstance(member_names, str):
 		member_names = frappe.parse_json(member_names)
 	if not isinstance(member_names, list) or not member_names:
@@ -967,7 +1041,7 @@ def remove_email_group_members(email_group: str, member_names: list[str] | str) 
 			scope="List",
 			email_group=group.name,
 			source="Manual",
-			reason=_("Removed by a mailing list manager."),
+			reason=reason,
 		)
 	return {"removed": len(members)}
 
@@ -1116,7 +1190,7 @@ def process_email_group_sync_task(email_group: str, log_name: str) -> dict:
 		)
 		legacy_result = None
 		legacy_error = None
-		if group.import_doctype:
+		if group.import_doctype and not group.import_source:
 			frappe.db.savepoint("email_group_sync_legacy_import")
 			try:
 				legacy_result = group.import_data()
@@ -1392,6 +1466,12 @@ def run_import_now(name):
 	nlist = frappe.get_doc("Email Group", name)
 	if not nlist.import_doctype:
 		frappe.throw(_("No import source configured"))
+	if nlist.import_source:
+		from frappe.email.doctype.email_group_source.email_group_source import synchronize_source
+
+		result = synchronize_source(frappe.get_doc("Email Group Source", nlist.import_source))
+		nlist.update_total_subscribers()
+		return result["counts"]["added"]
 	count = nlist.import_data()
 	nlist.update_total_subscribers()
 	return count

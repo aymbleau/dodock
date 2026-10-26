@@ -47,6 +47,7 @@ import "./rating";
 import "./duration";
 import "./icon";
 import "./phone";
+import "./vue_component";
 import "./json";
 import "./block_editor";
 

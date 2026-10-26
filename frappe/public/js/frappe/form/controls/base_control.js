@@ -35,9 +35,7 @@ frappe.ui.form.Control = class BaseControl {
 			.attr("data-fieldname", this.df.fieldname);
 		this.wrapper = this.$wrapper.get(0);
 		this.wrapper.fieldobj = this; // reference for event handlers
-		this.tooltip = $(
-			`<span class="tooltip-content">${this.df.fieldname}</span>`
-		);
+		this.tooltip = $(`<span class="tooltip-content">${this.df.fieldname}</span>`);
 		this.$wrapper.append(this.tooltip);
 
 		this.tooltip.on("click", (e) => {
@@ -147,8 +145,15 @@ frappe.ui.form.Control = class BaseControl {
 			status === "Read" &&
 			!this.only_input &&
 			is_null(value) &&
-			cint(frappe.boot.sysdefaults.hide_empty_read_only_fields) &&
-			!["HTML", "Image", "Button", "Geolocation"].includes(this.df.fieldtype)
+			frappe.defaults.is_enabled("hide_empty_read_only_fields") &&
+			![
+				"Attachment Gallery",
+				"HTML",
+				"Image",
+				"Button",
+				"Geolocation",
+				"Vue Component",
+			].includes(this.df.fieldtype)
 		) {
 			if (explain) console.log("By Hide Read-only, null fields: None");
 			status = "None";

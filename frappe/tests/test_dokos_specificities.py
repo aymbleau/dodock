@@ -1321,6 +1321,8 @@ class TestDokosBootGoogleMapsEnabled(FrappeTestCase):
 	turn on the Google Maps integration. Upstream has no such key, and the line sits in the
 	hunk where upstream keeps adding boot keys, so ports drop it (#45204 put ``is_v2_site`` in
 	its place). Nothing fails when it goes; the maps just stop.
+	It must be a bool: ``Google Settings.api_key`` is a Data field, so ``enable and api_key``
+	would send the raw key to the browser.
 	"""
 
 	def test_bootinfo_carries_google_maps_flag(self):
@@ -1329,7 +1331,8 @@ class TestDokosBootGoogleMapsEnabled(FrappeTestCase):
 		frappe.db.set_single_value("Google Settings", {"enable": 1, "api_key": "guard-key"})
 		self.addCleanup(frappe.db.rollback)
 
-		self.assertTrue(get_bootinfo().get("is_google_maps_enabled"))
+		# a bool, not the key: the boot payload goes to every desk user
+		self.assertIs(get_bootinfo().get("is_google_maps_enabled"), True)
 
 
 class TestDokosDeskViewsExtraction(FrappeTestCase):

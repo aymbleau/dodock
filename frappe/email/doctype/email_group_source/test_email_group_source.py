@@ -172,3 +172,37 @@ class TestEmailGroupSource(IntegrationTestCase):
 		self.assertEqual(result["sources"], [])
 		self.assertEqual(result["rows"], [])
 		self.assertEqual(result["total"], 0)
+
+	# @dokos
+	def test_synchronization_preserves_source_unsubscribe_flags(self):
+		from frappe.email.doctype.email_group_source.email_group_source import synchronize_source
+
+		user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"source.optout.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "Source Opt Out",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		user.db_set("unsubscribed", 1)
+		source = self.make_source(filters=frappe.as_json([["name", "=", user.name]])).insert()
+
+		synchronize_source(source)
+
+		self.assertTrue(
+			frappe.db.exists(
+				"Email Group Unsubscribe",
+				{
+					"email_group": self.email_group.name,
+					"email": user.email,
+					"scope": "List",
+					"status": "Active",
+				},
+			)
+		)
+		self.assertFalse(
+			frappe.db.exists(
+				"Email Group Member", {"email_group": self.email_group.name, "email": user.email}
+			)
+		)

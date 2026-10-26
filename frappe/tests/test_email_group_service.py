@@ -516,3 +516,88 @@ class TestEmailGroupService(IntegrationTestCase):
 				{"canonical_email": email, "scope": "List", "email_group": group.name},
 			)
 		)
+
+	# @dokos
+	def test_member_unsubscribe_link_is_limited_to_own_marketing_memberships(self):
+		from urllib.parse import parse_qs, urlparse
+
+		from frappe.email.doctype.email_group.email_group_service import (
+			get_my_email_group_unsubscribe_url,
+		)
+
+		user_email = f"self.service.{frappe.generate_hash(length=8)}@example.com"
+		user = self.make_user(user_email, roles=["Desk User"])
+		contact_email = f"self.service.contact.{frappe.generate_hash(length=8)}@example.com"
+		contact = frappe.get_doc(
+			{
+				"doctype": "Contact",
+				"first_name": "Self Service Membership",
+				"user": user.name,
+				"email_ids": [{"email_id": contact_email, "is_primary": 1}],
+			}
+		).insert(ignore_permissions=True)
+		group = make_email_group(f"Self Service {frappe.generate_hash(length=8)}")
+		member = add_members(group.name, [contact_email])["results"][0]
+		other_group = make_email_group(f"Self Service Other {frappe.generate_hash(length=8)}")
+		add_members(other_group.name, [f"other.{frappe.generate_hash(length=8)}@example.com"])
+		opposition_count = frappe.db.count("Email Group Unsubscribe")
+
+		with self.set_user(user.name), patch("frappe.utils.get_url", side_effect=lambda url: url):
+			url = get_my_email_group_unsubscribe_url(contact_email, group.name)
+			params = parse_qs(urlparse(url).query)
+			self.assertEqual(params["email"], [contact_email])
+			self.assertEqual(params["action"], ["confirm-list"])
+			marketing_url = get_my_email_group_unsubscribe_url(contact_email)
+			self.assertEqual(parse_qs(urlparse(marketing_url).query)["action"], ["confirm-marketing"])
+			with self.assertRaises(frappe.PermissionError):
+				get_my_email_group_unsubscribe_url(f"other.{frappe.generate_hash(length=8)}@example.com")
+			with self.assertRaises(frappe.PermissionError):
+				get_my_email_group_unsubscribe_url(contact_email, other_group.name)
+
+		self.assertEqual(contact.user, user.name)
+		self.assertTrue(frappe.db.exists("Email Group Member", member["member"]))
+		self.assertEqual(frappe.db.count("Email Group Unsubscribe"), opposition_count)
+
+	# @dokos
+	def test_account_email_can_opt_out_without_membership(self):
+		from urllib.parse import parse_qs, urlparse
+
+		from frappe.email.doctype.email_group.email_group_service import (
+			get_my_email_group_unsubscribe_url,
+		)
+		from frappe.email.queue import unsubscribe
+
+		email = f"self.service.no.membership.{frappe.generate_hash(length=8)}@example.com"
+		user = self.make_user(email, roles=["Desk User"])
+		previous_form_dict = frappe.local.form_dict
+		previous_request = getattr(frappe.local, "request", None)
+		self.addCleanup(setattr, frappe.local, "form_dict", previous_form_dict)
+		self.addCleanup(setattr, frappe.local, "request", previous_request)
+
+		with self.set_user(user.name), patch("frappe.utils.get_url", side_effect=lambda url: url):
+			url = get_my_email_group_unsubscribe_url(email)
+			parsed_url = urlparse(url)
+			params = {
+				key: values[0] for key, values in parse_qs(parsed_url.query, keep_blank_values=True).items()
+			}
+			self.assertEqual(params["email"], email)
+			self.assertEqual(params["action"], "confirm-marketing")
+			self.assertEqual(params["name"], "")
+			frappe.local.form_dict = frappe._dict(params)
+			frappe.local.request = frappe._dict(
+				method="POST", query_string=parsed_url.query.encode(), args=frappe._dict(params)
+			)
+			with patch("frappe.respond_as_web_page"):
+				unsubscribe("Email Group", "", email=email)
+
+		self.assertTrue(
+			frappe.db.exists(
+				"Email Group Unsubscribe",
+				{
+					"canonical_email": email,
+					"scope": "Type",
+					"email_group_type": "Marketing",
+					"status": "Active",
+				},
+			)
+		)

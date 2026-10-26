@@ -392,6 +392,57 @@ def unsubscribe_email_from_commercial_groups(email: str, email_group: str | None
 
 
 # @dokos
+@frappe.whitelist(methods=["POST"])
+def get_my_email_group_unsubscribe_url(email: str, email_group: str | None = None) -> str:
+	if frappe.session.user == "Guest":
+		frappe.throw(_("Login required."), frappe.PermissionError)
+
+	from frappe.email.doctype.email_group_member.email_group_member import get_my_email_group_memberships
+
+	canonical_email = normalize_email(email).casefold()
+	memberships = [
+		membership
+		for membership in get_my_email_group_memberships()
+		if membership["email"].strip().casefold() == canonical_email
+	]
+	user_email = frappe.db.get_value("User", frappe.session.user, "email")
+	is_account_email = bool(user_email and user_email.strip().casefold() == canonical_email)
+	if not memberships and (email_group or not is_account_email):
+		frappe.throw(
+			_("You can only change preferences for your own mailing list memberships."),
+			frappe.PermissionError,
+		)
+
+	if email_group:
+		if not any(membership["email_group"] == email_group for membership in memberships):
+			frappe.throw(
+				_("You can only change preferences for your own mailing list memberships."),
+				frappe.PermissionError,
+			)
+		if frappe.db.get_value("Email Group", email_group, "email_group_type") != "Marketing":
+			frappe.throw(_("Only Marketing mailing lists can be targeted."))
+		action = "confirm-list"
+	else:
+		marketing_groups = [
+			membership["email_group"] for membership in memberships if membership["type"] == "Marketing"
+		]
+		if not marketing_groups and not is_account_email:
+			frappe.throw(_("You have no Marketing mailing list memberships."), frappe.PermissionError)
+		email_group = marketing_groups[0] if marketing_groups else ""
+		action = "confirm-marketing"
+
+	from frappe.utils.verified_command import get_signed_params
+
+	params = {
+		"doctype": "Email Group",
+		"name": email_group,
+		"email": normalize_email(email),
+		"action": action,
+	}
+	return frappe.utils.get_url("api/method/frappe.email.queue.unsubscribe?" + get_signed_params(params))
+
+
+# @dokos
 def revoke_opposition(name: str, reason: str):
 	doc = frappe.get_doc("Email Group Unsubscribe", name)
 	doc.check_permission("write")

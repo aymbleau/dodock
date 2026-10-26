@@ -39,6 +39,7 @@ frappe.email_group_copy_addresses.open = (frm, options = {}) => {
 		hasNewsletters: Boolean(
 			frm.fields_dict.sends_dashboard?.tab && !frm.fields_dict.sends_dashboard.tab.hidden
 		),
+		isMarketing: frm.doc.email_group_type === "Marketing",
 		onClose: () => dialog.hide(),
 		// @dokos
 		onWrite: () =>

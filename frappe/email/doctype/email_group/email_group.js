@@ -710,7 +710,7 @@ function open_csv_import_dialog(frm) {
 		],
 		primary_action_label: __("Preview"),
 		primary_action: () => runSelectedAction("preview"),
-		secondary_action_label: __("Import directly"),
+		secondary_action_label: __("Start import"),
 		secondary_action: () => runSelectedAction("import"),
 	});
 
@@ -823,9 +823,10 @@ function open_csv_import_dialog(frm) {
 		dialog.get_secondary_btn().prop("disabled", disabled);
 	}
 
+	// @dokos
 	dialog.fields_dict.file_picker.$wrapper.html(`
 		<label class="control-label">${__("CSV File")}</label>
-		<input type="file" class="form-control" accept=".csv,text/csv" data-csv-file>
+		<input type="file" class="form-control email-group-input-file" accept=".csv,text/csv" data-csv-file>
 		<p class="text-muted small">${__("Use a UTF-8 CSV file with a header row. Commas and semicolons are supported.")}</p>
 	`);
 	dialog.show();

@@ -656,6 +656,11 @@ Document lifecycle (data integrity / NF203 sealing)
   `set_new_name(draft_name=)` / `_draft_name` (name_after_submit); the translated
   check_if_latest message (`_("Error: {1} {0} ...").format(name, _(doctype))`, which
   the timestamp port #44486, !12011, edited right around).
+- `set_new_name()` reads `flags.draft_name_set` for draft names and `flags.name_set`     -> HERE (TestDokosDraftNameSetNewName)
+  for final names, and a prompted name is final (`name_set`, no `_draft_name`). The
+  Server Script environment variables port (frappe#45005, !12264) took upstream's single
+  `name_set` guard and prompt fall-through with -Xtheirs (Mode B): already-named drafts
+  were renamed again and prompted names became draft names renamed on submit.
 - `Document.get_tags()` returns every tag: `[tag for tag in tags.split(",") if tag]`,   -> HERE (TestDokosDocumentGetTags)
   not upstream's `.split(",")[1:]`. `_user_tags` lost its leading comma in b1aeb299e9
   ("fix: count correction when a tag is deleted") but upstream never updated the reader,

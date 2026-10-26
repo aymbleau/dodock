@@ -1274,19 +1274,14 @@ class Document(_DocumentBase):
 		):
 			existing_row_names = [row.name for row in all_rows if row.name and not row.is_new()]
 
-			tbl = frappe.qb.DocType(df.options)
-			qry = (
-				frappe.qb.from_(tbl)
-				.where(tbl.parent == str(self.name))
-				.where(tbl.parenttype == self.doctype)
-				.where(tbl.parentfield == fieldname)
-				.delete()
-			)
+			from frappe.utils.password import delete_child_row_passwords
 
+			removed_rows = {"parent": str(self.name), "parenttype": self.doctype, "parentfield": fieldname}
 			if existing_row_names:
-				qry = qry.where(tbl.name.notin(existing_row_names))
+				removed_rows["name"] = ("not in", existing_row_names)
 
-			qry.run()
+			delete_child_row_passwords(df.options, removed_rows)
+			frappe.db.delete(df.options, removed_rows)
 
 		# update / insert
 		for d in all_rows:
@@ -1336,9 +1331,11 @@ class Document(_DocumentBase):
 	def set_new_name(self, draft_name=False, force=False, set_name=None, set_child_names=True):
 		"""Calls `frappe.naming.set_new_name` for parent and child docs."""
 
-		if draft_name and self.flags.draft_name_set and not force and not set_name:
-			return
-		elif not draft_name and self.flags.name_set and not force and not set_name:
+		# @dokos: name_after_submit docs track their draft name apart from their final name
+		name_already_set = self.flags.draft_name_set if draft_name else self.flags.name_set
+		if name_already_set and not force and not set_name:
+			if set_child_names:
+				self.set_name_in_children()
 			return
 
 		autoname = self.meta.autoname or ""
@@ -1346,10 +1343,8 @@ class Document(_DocumentBase):
 		# If autoname has set as Prompt (name)
 		if self.get("__newname") and autoname.lower() == "prompt":
 			self.name = validate_name(self.doctype, self.get("__newname"))
-			self.flags.name_set = True
-			return
-
-		if set_name:
+			draft_name = False  # @dokos: a prompted name is final, never renamed on submit
+		elif set_name:
 			self.name = validate_name(self.doctype, set_name)
 		else:
 			set_new_name(self, draft_name=draft_name)

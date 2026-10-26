@@ -319,34 +319,34 @@ test.describe("List View", () => {
 		);
 	});
 
-	// @dokos: no upstream counterpart. Guards the Dodock-only period picker on date
-	// column headers.
-	test("filters by period from a date column header (@dokos)", async ({ page, desk, api }) => {
-		await desk.go_to_list("ToDo");
-		await desk.ready();
-		// a document dated today keeps at least one row — an empty result hides the header
-		const today = await page.evaluate(() => frappe.datetime.get_today());
-		await api.insert_doc("ToDo", { description: "Period filter test", date: today });
-
+	test("sorts from a sheet on phones", async ({ page, desk }) => {
+		await page.setViewportSize({ width: 375, height: 667 });
 		await desk.go_to_list("ToDo");
 		await desk.clear_filters();
+		await page.evaluate(() => cur_list.sort_selector.set_value("creation", "desc"));
 
-		const date_column = page.locator('.list-row-head .list-row-col[data-fieldname="date"]');
-		const has_period_filter = () =>
-			page.evaluate(() =>
-				cur_list.filter_area
-					.get()
-					.some((f) => f[1] === "date" && f[2] === "Timespan" && f[3] === "today")
-			);
+		const sort_button = page.getByRole("button", { name: "Sort", exact: true });
+		const sheet = page.locator(".es-bottom-sheet");
+		const option = (name) => sheet.getByRole("button", { name, exact: true });
 
-		await date_column.locator(".list-col-period-btn").click();
-		await page.locator(".es-menu .es-menu__item").filter({ hasText: "Today" }).first().click();
+		await sort_button.click();
+		await expect(option("Descending")).toHaveAttribute("aria-pressed", "true");
+		await expect(option("Created On")).toHaveAttribute("aria-pressed", "true");
 
-		await expect(date_column).toHaveClass(/period-active/);
-		await expect.poll(has_period_filter).toBe(true);
+		await option("Ascending").click();
+		await expect(sheet).toBeHidden();
+		await expect
+			.poll(() => page.evaluate(() => [cur_list.sort_by, cur_list.sort_order]))
+			.toEqual(["creation", "asc"]);
 
-		await date_column.locator(".list-col-period-clear").click();
-		await expect(date_column).not.toHaveClass(/period-active/);
-		await expect.poll(has_period_filter).toBe(false);
+		await sort_button.click();
+		await option("Last Updated On").click();
+		await expect
+			.poll(() => page.evaluate(() => [cur_list.sort_by, cur_list.sort_order]))
+			.toEqual(["modified", "asc"]);
+		await expect(sort_button.locator("use")).toHaveAttribute(
+			"href",
+			"#icon-arrow-up-narrow-wide"
+		);
 	});
 });

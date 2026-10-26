@@ -1331,7 +1331,9 @@ class Document(_DocumentBase):
 	def set_new_name(self, draft_name=False, force=False, set_name=None, set_child_names=True):
 		"""Calls `frappe.naming.set_new_name` for parent and child docs."""
 
-		if self.flags.name_set and not force:
+		# @dokos: name_after_submit docs track their draft name apart from their final name
+		name_already_set = self.flags.draft_name_set if draft_name else self.flags.name_set
+		if name_already_set and not force and not set_name:
 			if set_child_names:
 				self.set_name_in_children()
 			return
@@ -1341,6 +1343,7 @@ class Document(_DocumentBase):
 		# If autoname has set as Prompt (name)
 		if self.get("__newname") and autoname.lower() == "prompt":
 			self.name = validate_name(self.doctype, self.get("__newname"))
+			draft_name = False  # @dokos: a prompted name is final, never renamed on submit
 		elif set_name:
 			self.name = validate_name(self.doctype, set_name)
 		else:

@@ -1391,3 +1391,44 @@ class TestDokosDocumentMergeSpecificities(IntegrationTestCase):
 		self.assertTrue(
 			any(expected in m for m in messages), f"@dokos: conflict message lost its template: {messages}"
 		)
+
+
+class TestDokosDraftNameSetNewName(IntegrationTestCase):
+	"""@dokos: ``set_new_name`` keeps ``name_after_submit`` draft names apart from final names.
+
+	A draft name sets ``flags.draft_name_set``, a final name sets ``flags.name_set``, and each
+	early return reads its own flag. A prompted name is final: it sets ``name_set`` and is never
+	recorded as ``_draft_name``, so submit does not rename it. The Server Script environment
+	variables port (frappe#45005, !12264) took upstream's ``if self.flags.name_set`` guard and
+	prompt fall-through with -Xtheirs, which renamed already-named drafts again and turned
+	prompted names into draft names.
+	"""
+
+	def _new_doc(self, autoname="hash", name_after_submit=0):
+		doc = frappe.new_doc("ToDo")
+		doc.__dict__["meta"] = frappe._dict(autoname=autoname, name_after_submit=name_after_submit)
+		doc.__dict__["_non_computed_table_fieldnames"] = {}
+		return doc
+
+	def test_assigned_draft_name_is_kept(self):
+		doc = self._new_doc()
+		doc.name = "DOKOS-DRAFT-NAME"
+		doc.flags.draft_name_set = True
+
+		doc.set_new_name(draft_name=True)
+
+		self.assertEqual(doc.name, "DOKOS-DRAFT-NAME")
+
+	def test_prompted_name_is_final(self):
+		from unittest.mock import patch
+
+		doc = self._new_doc(autoname="Prompt", name_after_submit=1)
+		doc.set("__newname", "DOKOS-PROMPTED-NAME")
+
+		with patch.object(frappe.db, "set_value") as set_value:
+			doc.set_new_name(draft_name=True)
+
+		self.assertEqual(doc.name, "DOKOS-PROMPTED-NAME")
+		self.assertTrue(doc.flags.name_set)
+		self.assertFalse(doc.flags.draft_name_set)
+		set_value.assert_not_called()

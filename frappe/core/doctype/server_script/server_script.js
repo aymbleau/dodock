@@ -159,7 +159,8 @@ response = frappe.make_get_request(
 	"https://api.example.com/orders",
 	headers={"Authorization": f"Bearer {frappe.env.API_TOKEN}"},
 )
-</code></pre>`);
+</code></pre>`)
+		);
 		frappe.utils.highlight_pre(help_field.$wrapper);
 	},
 });

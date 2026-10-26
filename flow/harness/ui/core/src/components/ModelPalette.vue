@@ -14,10 +14,10 @@
 				title="Refresh models"
 				@click="flow.refreshModels()"
 			>
-				<FeatherIcon
-					name="refresh-cw"
-					class="h-3.5 w-3.5"
+				<span
+					class="lucide-refresh-cw size-3.5"
 					:class="flow.state.modelsLoading ? 'animate-spin' : ''"
+					aria-hidden="true"
 				/>
 			</button>
 		</template>
@@ -35,10 +35,10 @@
 				title="Refresh models"
 				@click="flow.refreshModels()"
 			>
-				<FeatherIcon
-					name="refresh-cw"
-					class="h-3.5 w-3.5"
+				<span
+					class="lucide-refresh-cw size-3.5"
 					:class="flow.state.modelsLoading ? 'animate-spin' : ''"
+					aria-hidden="true"
 				/>
 			</button>
 		</div>
@@ -62,10 +62,10 @@
 					@click="choose(m.name)"
 				>
 					<span class="min-w-0 truncate">{{ m.title }}</span>
-					<FeatherIcon
+					<span
 						v-if="m.name === currentModel"
-						name="check"
-						class="ml-auto h-4 w-4 flex-none"
+						class="lucide-check ml-auto size-4 flex-none"
+						aria-hidden="true"
 					/>
 				</button>
 			</template>
@@ -90,16 +90,9 @@
 			</div>
 			<!-- none at all: a line saying so, and the way to connect a provider as a row -->
 			<template v-else-if="!groups.length && !custom">
-				<div class="flow-palette-empty">
-					{{ providers ? "No models yet" : "No models available" }}
-				</div>
-				<button
-					v-if="providers"
-					data-palette-item
-					class="flow-palette-row"
-					@click="emit('providers')"
-				>
-					<FeatherIcon name="key" class="h-4 w-4 flex-none" />
+				<div class="flow-palette-empty">{{ providers ? "No models yet" : "No models available" }}</div>
+				<button v-if="providers" data-palette-item class="flow-palette-row" @click="emit('providers')">
+					<span class="lucide-key size-4 flex-none" aria-hidden="true" />
 					Connect a provider
 				</button>
 			</template>
@@ -108,8 +101,7 @@
 </template>
 
 <script setup>
-import { computed, inject, onMounted, ref } from "vue";
-import FeatherIcon from "./FeatherIcon.vue";
+import { computed, inject, onMounted, ref } from "vue"
 
 import { useDebouncedValue } from "../debounce.js";
 import { layout } from "../layout.js";

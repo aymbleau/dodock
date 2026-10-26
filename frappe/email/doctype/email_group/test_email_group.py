@@ -83,6 +83,9 @@ class TestEmailGroup(IntegrationTestCase):
 			},
 		)
 		self.assertEqual([row["row"] for row in result["rows"]], [2, 3, 4, 5, 6])
+		invalid_row = next(row for row in result["rows"] if row["status"] == "invalid")
+		self.assertEqual(invalid_row["email"], "not-an-email")
+		self.assertTrue(invalid_row["reason"])
 		self.assertEqual(
 			frappe.db.count("Email Group Member", {"email_group": email_group.name}), member_count
 		)
@@ -384,9 +387,10 @@ class TestEmailGroup(IntegrationTestCase):
 			{"for_user": manager.name, "document_type": "Background Task", "document_name": task.name},
 		)
 		self.assertIn(f"/desk/background-task/{task.name}", notification.link)
-		report_page = get_csv_import_report(task.task_id, start=1, page_length=1)
-		self.assertEqual(report_page["total_rows"], 3)
-		self.assertEqual(report_page["rows"][0]["email"], emails[1])
+		report_page = get_csv_import_report(task.task_id, start=0, page_length=1)
+		self.assertTrue(report_page["is_import"])
+		self.assertEqual(report_page["total_rows"], 0)
+		self.assertEqual(report_page["rows"], [])
 		self.assertEqual(
 			set(
 				frappe.get_all(
@@ -440,8 +444,8 @@ class TestEmailGroup(IntegrationTestCase):
 			{
 				"doctype": "Background Task",
 				"task_id": frappe.generate_hash(length=16),
-				"task_name": "CSV preview report",
-				"method": "frappe.email.doctype.email_group.email_group.process_csv_preview_task",
+				"task_name": "CSV import report",
+				"method": "frappe.email.doctype.email_group.email_group.process_csv_import_task",
 				"user": frappe.session.user,
 				"status": "Completed",
 				"ref_doctype": "Email Group",
@@ -449,9 +453,20 @@ class TestEmailGroup(IntegrationTestCase):
 				"result": frappe.as_json(
 					{
 						"email_column_label": "Email",
-						"counts": {"admissible": 150},
+						"counts": {"imported": 148, "invalid": 1, "duplicate": 1},
 						"rows": [
-							{"row": index + 2, "email": f"page.{index}@example.com", "status": "admissible"}
+							{
+								"row": index + 2,
+								"email": "broken-address"
+								if index == 50
+								else f"page.{index}@example.com",
+								"status": "invalid"
+								if index == 50
+								else "duplicate"
+								if index == 51
+								else "imported",
+								"reason": "Invalid email address" if index == 50 else None,
+							}
 							for index in range(150)
 						],
 					}
@@ -460,11 +475,16 @@ class TestEmailGroup(IntegrationTestCase):
 		).insert(ignore_permissions=True)
 
 		with self.set_user(frappe.session.user):
-			page = get_csv_import_report(task.task_id, start=50, page_length=50)
+			page = get_csv_import_report(task.task_id, start=0, page_length=1)
 
-		self.assertEqual(page["total_rows"], 150)
-		self.assertEqual(len(page["rows"]), 50)
-		self.assertEqual(page["rows"][0]["email"], "page.50@example.com")
+		self.assertEqual(page["total_rows"], 2)
+		self.assertTrue(page["is_import"])
+		self.assertEqual(len(page["rows"]), 1)
+		self.assertEqual(page["rows"][0]["email"], "broken-address")
+		self.assertEqual(page["rows"][0]["status"], "invalid")
+		self.assertEqual(page["rows"][0]["reason"], "Invalid email address")
+		second_page = get_csv_import_report(task.task_id, start=1, page_length=1)
+		self.assertEqual(second_page["rows"][0]["status"], "duplicate")
 
 	# @dokos
 	def test_large_csv_preview_runs_in_a_background_task(self):
@@ -507,6 +527,7 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertEqual(result["counts"]["admissible"], 3)
 		self.assertEqual([row["email"] for row in result["rows"]], emails)
 		self.assertEqual(get_csv_import_report(task.task_id, start=1, page_length=1)["rows"][0]["email"], emails[1])
+		self.assertFalse(get_csv_import_report(task.task_id)["is_import"])
 		self.assertFalse(
 			frappe.db.exists("Email Group Member", {"email_group": email_group.name})
 		)

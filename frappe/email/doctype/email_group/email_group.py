@@ -825,10 +825,13 @@ def get_csv_import_report(task_id: str, start: int = 0, page_length: int = 50):
 
 	result = frappe.parse_json(task.result) if task.result else {}
 	rows = result.get("rows", [])
+	if task.method == "frappe.email.doctype.email_group.email_group.process_csv_import_task":
+		rows = [row for row in rows if row.get("status") != "imported"]
 	start = max(int(start or 0), 0)
 	page_length = min(max(int(page_length or 50), 1), 100)
 	return {
 		"status": task.status,
+		"is_import": task.method == "frappe.email.doctype.email_group.email_group.process_csv_import_task",
 		"email_column_label": result.get("email_column_label"),
 		"counts": result.get("counts", {}),
 		"rows": rows[start : start + page_length],

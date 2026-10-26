@@ -148,7 +148,7 @@ function open_email_group_csv_import_report(task_id) {
 		imported: __("Imported"),
 		duplicate: __("Already imported"),
 		excluded: __("Excluded"),
-		invalid: __("Invalid"),
+		invalid: __("Invalid email address"),
 		internal_duplicate: __("Repeated in file"),
 		already_member: __("Already in list"),
 		error: __("Error"),
@@ -184,13 +184,14 @@ function open_email_group_csv_import_report(task_id) {
 			const next = start + result.rows.length < result.total_rows;
 			wrapper.html(`
 				<p>${escape(result.status)} · ${summary}</p>
+				${result.is_import ? `<p>${__("Addresses not imported")}</p>` : ""}
 				<div class="email-group-dashboard__table-wrap">
 					<table class="table email-group-dashboard__table">
 						<thead><tr><th>${__("Row")}</th><th>${__("Email")}</th><th>${__("Result")}</th><th>${__("Details")}</th></tr></thead>
-						<tbody>${rows}</tbody>
+						<tbody>${rows || (result.is_import ? `<tr><td colspan="4">${__("All addresses were imported.")}</td></tr>` : "")}</tbody>
 					</table>
 				</div>
-				<p>${__("Showing {0}–{1} of {2} rows", [start + 1, start + result.rows.length, result.total_rows])}</p>
+				${result.total_rows ? `<p>${__("Showing {0}–{1} of {2} rows", [start + 1, start + result.rows.length, result.total_rows])}</p>` : ""}
 				<div class="btn-group">
 					<button type="button" class="btn btn-default btn-sm" data-report-page="previous" ${previous ? "" : "disabled"}>${__("Previous")}</button>
 					<button type="button" class="btn btn-default btn-sm" data-report-page="next" ${next ? "" : "disabled"}>${__("Next")}</button>

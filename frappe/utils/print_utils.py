@@ -223,8 +223,7 @@ def get_print(
 			finally:
 				restore_print_context(previous)
 
-		for hook in frappe.get_hooks("on_print_pdf"):
-			frappe.call(hook, doctype=doctype, name=name, print_format=print_format)
+		_run_print_pdf_hooks(doctype, name, print_format)
 
 		# @dokos: Cover pages — prepend/append the Print Format's cover_page(_back). The
 		# upstream-shaped #43337 rewrite called get_pdf without `cover`, silently dropping them.

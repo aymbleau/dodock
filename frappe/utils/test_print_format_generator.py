@@ -413,22 +413,18 @@ class TestPrintFormatGenerator(IntegrationTestCase):
 			for df in column.get("fields", [])
 		]
 
-	def test_typst_pdf_skips_the_html_print_view(self):
-		from unittest.mock import patch
+	def test_plutoprint_choice_is_kept_unless_the_format_needs_chrome(self):
+		from frappe.utils.print_utils import resolve_pdf_generator
 
-		from frappe.www import printview
+		pf = self._make_print_format(pdf_generator="PlutoPrint")
+		self.assertEqual(pf.pdf_generator, "PlutoPrint")
+		self.assertEqual(resolve_pdf_generator(pf), "PlutoPrint")
 
-		print_format = self._make_print_format(pdf_generator="Typst")
-		self.addCleanup(frappe.set_user, "Administrator")
-		frappe.set_user("test@example.com")
-		todo = frappe.get_doc(
-			{"doctype": "ToDo", "description": "Send the Q3 price list to Contoso"}
-		).insert()
-
-		with patch.object(printview, "get_context", wraps=printview.get_context) as get_context:
-			frappe.get_print("ToDo", todo.name, print_format.name, as_pdf=True)
-
-		get_context.assert_not_called()
+		jinja = frappe._dict(
+			custom_format=1, pdf_generator="PlutoPrint", html="<div onclick='go()'>{{ doc.name }}</div>"
+		)
+		self.assertEqual(resolve_pdf_generator(jinja), "chrome")
+		self.assertEqual(resolve_pdf_generator(None, "PlutoPrint"), "PlutoPrint")
 
 	def test_get_print_degrades_for_deleted_format(self):
 		"""A print_format name that no longer exists must not raise DoesNotExistError

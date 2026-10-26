@@ -307,12 +307,13 @@ class Browser:
 		from frappe.printing.doctype.print_format.classic_converter import uses_beta_renderer
 		from frappe.www.printview import get_page_rule_margins
 
-		print_format = _print_format_doc_or_none(self.print_format)
+		if not self.print_format or not frappe.db.exists("Print Format", self.print_format):
+			return {}
+		print_format = frappe.get_cached_doc("Print Format", self.print_format)
 		if (
-			not print_format
-			or not print_format.css
+			not print_format.css
 			or uses_beta_renderer(print_format)
-			or (print_format.pdf_generator or resolve_pdf_generator()) != "chrome"
+			or print_format.pdf_generator not in ("chrome", "PlutoPrint")
 		):
 			return {}
 		return get_page_rule_margins(print_format.css)

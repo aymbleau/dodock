@@ -3,7 +3,7 @@
 
 import os
 from datetime import datetime
-from urllib.parse import urlencode, urljoin
+from urllib.parse import urlencode, urljoin, urlparse
 
 from oauthlib.oauth2 import BackendApplicationClient, InvalidGrantError
 from requests_oauthlib import OAuth2Session
@@ -197,6 +197,21 @@ class ConnectedApp(Document):
 					if not token_cache.is_expired():
 						return token_cache
 
+					refresh_token = token_cache.get_password("refresh_token", False)
+					if not refresh_token:  # @dokos
+						# No refresh token: the access token can't be renewed. Degrade
+						# gracefully (return None) instead of throwing, so the email
+						# scheduler's connection handler can auto-disable the account and
+						# notify the System Manager rather than repeating tracebacks.
+						self.log_error(
+							title="Token Refresh Error: no refresh token stored",
+							message=_(
+								"No refresh token is stored for Connected App {0}. Re-authorize it with "
+								"offline access (access_type=offline, prompt=consent) so a refresh token is issued."
+							).format(self.name),
+						)
+						return None
+
 					if (self.token_uri or "").startswith(FRAPPE_CLOUD_RELAY):
 						token = relay_refresh(self, token_cache)
 					else:
@@ -204,6 +219,7 @@ class ConnectedApp(Document):
 						token = oauth_session.refresh_token(
 							body=f"redirect_uri={self.redirect_uri}",
 							token_url=self.token_uri,
+							refresh_token=refresh_token,  # @dokos
 						)
 					token_cache.update_data(token)
 			except Exception as e:

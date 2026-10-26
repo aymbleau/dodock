@@ -1587,6 +1587,10 @@ Permissions (the fork-only `mask` right at permlevel > 0)
   helper; guarded by running the report and checking custom types reach columns and rows.
 - User / Module Profile `all_modules` onload: `{name, label}` rows from the active      -> HERE (TestDokosBlockableModulesFromWorkspaces)
   domains' workspaces + custom modules + already-blocked modules (port #43881)
+- Dashboard Chart has_permission() also accepts read on `parent_document_type`, so a     -> HERE (TestDokosDashboardChart
+  chart on a child table is readable through its parent (origin 74875fe3725, `# @dokos`)      ChildTablePermission)
+  — matching the list query. The per-request cache port #45218 (!12260) took upstream's
+  `document_type`-only check: such charts listed but failed to open for non-System Managers.
 
 List view switcher (view dropdown + saved layouts) — JS, guarded via source-read tests
 - The header control shows the *active saved-layout name* rather than the static view/     -> HERE (TestDokosListLayoutActiveLabel)
@@ -2065,7 +2069,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosSelectGrantPortPreservesFixtures,
                           TestDokosContactPermissions,
                           TestDokosUserDoctypePermissionsReportColumns,
-                          TestDokosBlockableModulesFromWorkspaces
+                          TestDokosBlockableModulesFromWorkspaces,
+                          TestDokosDashboardChartChildTablePermission
   notifications.py     -> TestDokosNotificationExternalCollaboration, TestDokosNotificationDefaultCalendar,
                           TestDokosSystemNotificationRuleBackfill, TestDokosEventsPortalMenu,
                           TestDokosExternalLinkSummaryFields, TestDokosNotificationFormEditorSelect,
@@ -2305,6 +2310,7 @@ from frappe.tests.dokos_specificities.permissions import (
 	TestDokosAdministrationSurfaceRoles,
 	TestDokosBlockableModulesFromWorkspaces,
 	TestDokosContactPermissions,
+	TestDokosDashboardChartChildTablePermission,
 	TestDokosDisabledAppQueryConditions,
 	TestDokosMaskRightSurvivesPermlevelCollapse,
 	TestDokosSelectGrantPortPreservesFixtures,
@@ -2395,6 +2401,7 @@ __all__ = [
 	"TestDokosCoverPages",
 	"TestDokosCurrencyControlPrecision",
 	"TestDokosCurrencyPrecisionFloatFallback",
+	"TestDokosDashboardChartChildTablePermission",
 	"TestDokosDashboardClearsSidebarBase",
 	"TestDokosDeskSaveEmitsNoTelemetry",
 	"TestDokosDeskTelemetryBundleExcluded",

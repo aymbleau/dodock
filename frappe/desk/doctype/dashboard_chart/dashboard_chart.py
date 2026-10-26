@@ -84,7 +84,9 @@ def has_permission(doc, ptype, user):
 		if doc.report_name in DeskViews.get_cached_allowed_report_names(user):
 			return True
 	else:
-		if doc.document_type in get_cached_doctypes_with_read(user):
+		allowed_doctypes = get_cached_doctypes_with_read(user)
+		# @dokos: a chart on a child table is readable through its parent (origin 74875fe3725)
+		if doc.document_type in allowed_doctypes or doc.parent_document_type in allowed_doctypes:
 			return True
 
 	return False

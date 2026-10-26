@@ -579,10 +579,13 @@ function open_csv_import_dialog(frm) {
 		already_member: __("Already in list"),
 		duplicate: __("Already imported"),
 		excluded: __("Excluded"),
-		invalid: __("Invalid"),
+		invalid: __("Invalid email address"),
 		error: __("Error"),
 	};
-	const renderPreview = (result) => {
+	const renderPreview = (result, imported = false) => {
+		const rowsToShow = imported
+			? result.rows.filter((row) => row.status !== "imported")
+			: result.rows;
 		const summary = Object.entries(result.counts)
 			.filter(([, count]) => count)
 			.map(
@@ -590,7 +593,7 @@ function open_csv_import_dialog(frm) {
 					`<span><strong>${count}</strong> ${escape(statusLabels[status] || status)}</span>`,
 			)
 			.join(" · ");
-		const rows = result.rows
+		const rows = rowsToShow
 			.map((row) => {
 				const reason = row.reason ? `<small>${escape(row.reason)}</small>` : "";
 				const label = escape(statusLabels[row.status] || row.status);
@@ -601,16 +604,17 @@ function open_csv_import_dialog(frm) {
 				</tr>`;
 			})
 			.join("");
-		const totalRows = result.total_rows ?? result.rows.length;
+		const totalRows = imported ? rowsToShow.length : result.total_rows ?? rowsToShow.length;
 		dialog.fields_dict.csv_preview.$wrapper.html(`
 			<div class="email-group-csv-preview">
 				<p>${__("Email column")}: <strong>${escape(result.email_column_label)}</strong></p>
 				<p>${summary || __("No email addresses to import.")}</p>
-				<p data-csv-preview-count>${__("Showing {0} of {1} rows", [result.rows.length, totalRows])}</p>
+				${imported ? `<p>${__("Addresses not imported")}</p>` : ""}
+				<p data-csv-preview-count>${__("Showing {0} of {1} rows", [rowsToShow.length, totalRows])}</p>
 				<div class="email-group-dashboard__table-wrap">
 					<table class="table email-group-dashboard__table">
 						<thead><tr><th>${__("Row")}</th><th>${__("Email")}</th><th>${__("Result")}</th></tr></thead>
-						<tbody>${rows}</tbody>
+						<tbody>${rows || `<tr><td colspan="3">${__("All addresses were imported.")}</td></tr>`}</tbody>
 					</table>
 				</div>
 				<button type="button" class="btn btn-default btn-sm" data-load-csv-preview ${
@@ -618,7 +622,7 @@ function open_csv_import_dialog(frm) {
 				}>${__("Load More")}</button>
 			</div>
 		`);
-		previewRowsLoaded = result.rows.length;
+		previewRowsLoaded = rowsToShow.length;
 		// @dokos
 		dialog.fields_dict.csv_preview.$wrapper
 			.off("click", "[data-load-csv-preview]")

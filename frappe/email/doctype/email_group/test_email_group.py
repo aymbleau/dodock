@@ -83,6 +83,9 @@ class TestEmailGroup(IntegrationTestCase):
 			},
 		)
 		self.assertEqual([row["row"] for row in result["rows"]], [2, 3, 4, 5, 6])
+		invalid_row = next(row for row in result["rows"] if row["status"] == "invalid")
+		self.assertEqual(invalid_row["email"], "not-an-email")
+		self.assertTrue(invalid_row["reason"])
 		self.assertEqual(
 			frappe.db.count("Email Group Member", {"email_group": email_group.name}), member_count
 		)

@@ -477,7 +477,7 @@ def queue_csv_import(email_group: str, csv_content: str, email_column: int | str
 	group = get_writable_group(email_group)
 	metadata = _get_csv_import_metadata(csv_content, email_column)
 	if metadata["needs_column_selection"]:
-		frappe.throw(_("Choose the column that contains email addresses."))
+		return metadata
 
 	if metadata["total_rows"] < CSV_IMPORT_BACKGROUND_THRESHOLD:
 		return {"queued": False, "result": add_csv_import(email_group, csv_content, email_column)}

@@ -102,6 +102,36 @@ context("View", () => {
 		});
 	});
 
+	// @dokos: the Inbox Close button must not leak into the Communication list view
+	it("Switch between Communication Inbox and List views", () => {
+		cy.call("frappe.tests.ui_test_helpers.setup_inbox");
+		cy.insert_doc("Communication", {
+			communication_type: "Communication",
+			communication_medium: "Email",
+			sent_or_received: "Received",
+			status: "Open",
+			email_account: "Email Linking",
+			sender: "inbox_switch@example.com",
+			subject: "Inbox switch test",
+			content: "Inbox switch test",
+		}).then((email) => {
+			cy.visit("app/communication/view/inbox");
+			cy.window().its("cur_list.view_name").should("eq", "Inbox");
+			cy.contains(".list-row-container", "Inbox switch test")
+				.find(".btn-action")
+				.should("contain", "Close");
+
+			cy.window().then((win) => win.frappe.set_route("List", "Communication", "List"));
+			cy.window().its("cur_list.view_name").should("eq", "List");
+			cy.contains(".list-row-container", "Inbox switch test")
+				.should("be.visible")
+				.find(".btn-action")
+				.should("not.exist");
+
+			cy.remove_doc("Communication", email.name);
+		});
+	});
+
 	it("Route to File View", () => {
 		cy.intercept("POST", "/api/method/frappe.desk.reportview.get").as("list_loaded");
 		cy.visit("app/file");

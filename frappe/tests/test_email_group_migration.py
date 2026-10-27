@@ -5,7 +5,7 @@
 from unittest.mock import patch
 
 import frappe
-from frappe.email.doctype.email_group.test_utils import make_email_group
+from frappe.email.doctype.email_group.test_utils import make_contact, make_email_group
 from frappe.patches.dokos.v5_0 import migrate_legacy_email_groups as migration
 from frappe.tests import IntegrationTestCase
 from frappe.utils.logging import connection_for
@@ -13,7 +13,7 @@ from frappe.utils.logging import connection_for
 
 # @dokos
 class TestLegacyEmailGroupMigration(IntegrationTestCase):
-	NORMAL_USER = "ld04-normal-user@example.com"
+	NORMAL_USER = "normal-user@example.com"
 
 	# @dokos
 	def setUp(self):
@@ -24,7 +24,7 @@ class TestLegacyEmailGroupMigration(IntegrationTestCase):
 			{
 				"doctype": "User",
 				"email": self.NORMAL_USER,
-				"first_name": "LD04",
+				"first_name": "Normal",
 				"send_welcome_email": 0,
 				"user_type": "Website User",
 			}
@@ -33,13 +33,7 @@ class TestLegacyEmailGroupMigration(IntegrationTestCase):
 	# @dokos
 	def test_migration_is_replayable_and_preserves_legacy_state(self):
 		group = make_email_group(f"_Test Legacy Migration {frappe.generate_hash(length=8)}")
-		contact = frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "Legacy",
-				"email_ids": [{"email_id": "member@example.com", "is_primary": 1}],
-			}
-		).insert()
+		contact = make_contact("Legacy", email="member@example.com")
 
 		first = self.make_legacy_member(
 			group.name,

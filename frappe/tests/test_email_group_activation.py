@@ -4,7 +4,7 @@
 from unittest.mock import patch
 
 import frappe
-from frappe.email.doctype.email_group.test_utils import make_email_group
+from frappe.email.doctype.email_group.test_utils import make_contact, make_email_group
 from frappe.tests import IntegrationTestCase
 
 
@@ -75,7 +75,7 @@ class TestEmailGroupActivation(IntegrationTestCase):
 		)
 
 		group = make_email_group(f"_Test Activation Off {frappe.generate_hash(length=8)}")
-		contact = frappe.get_doc({"doctype": "Contact", "first_name": "Off"}).insert()
+		contact = make_contact("Off")
 		refs = [{"reference_doctype": "Contact", "reference_name": contact.name}]
 
 		self.disable_lists()
@@ -94,15 +94,12 @@ class TestEmailGroupActivation(IntegrationTestCase):
 		target = frappe.get_doc(
 			{"doctype": "Note", "title": f"Mailing {frappe.generate_hash(length=8)}"}
 		).insert()
-		contact = frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "Generic",
-				"last_name": "Mailing",
-				"email_ids": [{"email_id": "generic.mailing@example.com", "is_primary": 1}],
-				"links": [{"link_doctype": "Note", "link_name": target.name}],
-			}
-		).insert()
+		contact = make_contact(
+			"Generic",
+			last_name="Mailing",
+			email="generic.mailing@example.com",
+			links=[{"link_doctype": "Note", "link_name": target.name}],
+		)
 
 		result = resolve_candidates(
 			[{"reference_doctype": "Note", "reference_name": target.name}],
@@ -127,14 +124,7 @@ class TestEmailGroupActivation(IntegrationTestCase):
 			return real_get_hooks(hook, *args, **kwargs)
 
 		group = make_email_group(f"_Test Activation Refiner {frappe.generate_hash(length=8)}")
-		contact = frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "Refined",
-				"last_name": "Mailing",
-				"email_ids": [{"email_id": "refined.mailing@example.com", "is_primary": 1}],
-			}
-		).insert()
+		contact = make_contact("Refined", last_name="Mailing", email="refined.mailing@example.com")
 
 		with patch("frappe.get_hooks", side_effect=fake_get_hooks):
 			result = resolve_candidates(
@@ -159,14 +149,7 @@ class TestEmailGroupActivation(IntegrationTestCase):
 		target = frappe.get_doc(
 			{"doctype": "Note", "title": f"Mailing {frappe.generate_hash(length=8)}"}
 		).insert()
-		frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "HookDiscovered",
-				"last_name": "Mailing",
-				"email_ids": [{"email_id": "hooked.mailing@example.com", "is_primary": 1}],
-			}
-		).insert()
+		make_contact("HookDiscovered", last_name="Mailing", email="hooked.mailing@example.com")
 
 		with patch("frappe.get_hooks", side_effect=fake_get_hooks):
 			result = resolve_candidates(
@@ -241,15 +224,12 @@ class TestEmailGroupActivation(IntegrationTestCase):
 			{"eligible": False, "reason": "no_email_source"},
 		)
 
-		frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "Linked",
-				"last_name": "Mailing",
-				"email_ids": [{"email_id": "linked.mailing@example.com", "is_primary": 1}],
-				"links": [{"link_doctype": "Role", "link_name": target.name}],
-			}
-		).insert()
+		make_contact(
+			"Linked",
+			last_name="Mailing",
+			email="linked.mailing@example.com",
+			links=[{"link_doctype": "Role", "link_name": target.name}],
+		)
 		self.assertEqual(check_doctype_eligibility("Role", target.name), {"eligible": True, "reason": None})
 
 	# @dokos
@@ -260,14 +240,7 @@ class TestEmailGroupActivation(IntegrationTestCase):
 		)
 
 		group = make_email_group(f"_Test Activation Disable {frappe.generate_hash(length=8)}")
-		contact = frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "Disabled",
-				"last_name": "Mailing",
-				"email_ids": [{"email_id": "disabled.mailing@example.com", "is_primary": 1}],
-			}
-		).insert()
+		contact = make_contact("Disabled", last_name="Mailing", email="disabled.mailing@example.com")
 		ref = [{"reference_doctype": "Contact", "reference_name": contact.name}]
 
 		self.assertEqual(check_doctype_eligibility("Contact"), {"eligible": True, "reason": None})
@@ -303,14 +276,7 @@ class TestEmailGroupActivation(IntegrationTestCase):
 		from frappe.email.doctype.email_group.email_group_resolver import add_candidate_selection
 
 		group = make_email_group(f"_Test Single Add {frappe.generate_hash(length=8)}")
-		contact = frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "Single",
-				"last_name": "Mailing",
-				"email_ids": [{"email_id": "single.contact@example.com", "is_primary": 1}],
-			}
-		).insert()
+		contact = make_contact("Single", last_name="Mailing", email="single.contact@example.com")
 		user_email = f"single.user.{frappe.generate_hash(length=6)}@example.com"
 		frappe.get_doc(
 			{
@@ -323,15 +289,12 @@ class TestEmailGroupActivation(IntegrationTestCase):
 		target = frappe.get_doc(
 			{"doctype": "Note", "title": f"Mailing {frappe.generate_hash(length=8)}"}
 		).insert()
-		frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "SingleLinked",
-				"last_name": "Mailing",
-				"email_ids": [{"email_id": "single.linked@example.com", "is_primary": 1}],
-				"links": [{"link_doctype": "Note", "link_name": target.name}],
-			}
-		).insert()
+		make_contact(
+			"SingleLinked",
+			last_name="Mailing",
+			email="single.linked@example.com",
+			links=[{"link_doctype": "Note", "link_name": target.name}],
+		)
 
 		result = add_candidate_selection(
 			[
@@ -362,16 +325,7 @@ class TestEmailGroupActivation(IntegrationTestCase):
 		from frappe.email.doctype.email_group.email_group_service import create_opposition
 
 		group = make_email_group(f"_Test Stale Add {frappe.generate_hash(length=8)}")
-		contact = frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "Stale",
-				"last_name": "Mailing",
-				"email_ids": [
-					{"email_id": "stale.ok@example.com", "is_primary": 1},
-				],
-			}
-		).insert()
+		contact = make_contact("Stale", last_name="Mailing", email="stale.ok@example.com")
 		preview = preview_candidates(
 			[{"reference_doctype": "Contact", "reference_name": contact.name}], group.name
 		)
@@ -436,15 +390,12 @@ class TestEmailGroupActivation(IntegrationTestCase):
 		target = frappe.get_doc(
 			{"doctype": "Note", "title": f"Mailing {frappe.generate_hash(length=8)}"}
 		).insert()
-		frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "Replaced",
-				"last_name": "Mailing",
-				"email_ids": [{"email_id": "replaced.mailing@example.com", "is_primary": 1}],
-				"links": [{"link_doctype": "Note", "link_name": target.name}],
-			}
-		).insert()
+		make_contact(
+			"Replaced",
+			last_name="Mailing",
+			email="replaced.mailing@example.com",
+			links=[{"link_doctype": "Note", "link_name": target.name}],
+		)
 
 		with patch("frappe.get_hooks", side_effect=fake_get_hooks):
 			result = resolve_candidates(
@@ -460,14 +411,7 @@ class TestEmailGroupActivation(IntegrationTestCase):
 		from frappe.email.doctype.email_group.email_group_resolver import resolve_candidates
 
 		group = make_email_group(f"_Test No Hooks {frappe.generate_hash(length=8)}")
-		contact = frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "Default",
-				"last_name": "Mailing",
-				"email_ids": [{"email_id": "default.mailing@example.com", "is_primary": 1}],
-			}
-		).insert()
+		contact = make_contact("Default", last_name="Mailing", email="default.mailing@example.com")
 
 		with patch("frappe.get_hooks", return_value=[]):
 			result = resolve_candidates(
@@ -485,14 +429,7 @@ class TestEmailGroupActivation(IntegrationTestCase):
 		from frappe.email.doctype.email_group.email_group_resolver import add_candidate_selection
 
 		group = make_email_group(f"_Test Double Submit {frappe.generate_hash(length=8)}")
-		contact = frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "Double",
-				"last_name": "Mailing",
-				"email_ids": [{"email_id": "double.mailing@example.com", "is_primary": 1}],
-			}
-		).insert()
+		contact = make_contact("Double", last_name="Mailing", email="double.mailing@example.com")
 		refs = [{"reference_doctype": "Contact", "reference_name": contact.name}]
 
 		first = add_candidate_selection(refs, group.name, ["double.mailing@example.com"])
@@ -528,15 +465,12 @@ class TestEmailGroupActivation(IntegrationTestCase):
 			{"doctype": "Note", "title": f"Mailing {frappe.generate_hash(length=8)}"}
 		).insert()
 		for first_name, email in (("CardOne", "card.one@example.com"), ("CardTwo", "card.two@example.com")):
-			frappe.get_doc(
-				{
-					"doctype": "Contact",
-					"first_name": first_name,
-					"last_name": "Mailing",
-					"email_ids": [{"email_id": email, "is_primary": 1}],
-					"links": [{"link_doctype": "Note", "link_name": target.name}],
-				}
-			).insert()
+			make_contact(
+				first_name,
+				last_name="Mailing",
+				email=email,
+				links=[{"link_doctype": "Note", "link_name": target.name}],
+			)
 		add_members(first_group.name, ["card.one@example.com", "card.two@example.com"])
 		add_members(second_group.name, ["card.one@example.com"])
 
@@ -561,14 +495,7 @@ class TestEmailGroupActivation(IntegrationTestCase):
 		group = make_email_group(f"_Test Card Status {frappe.generate_hash(length=8)}")
 		other_group = make_email_group(f"_Test Card Other {frappe.generate_hash(length=8)}")
 		self.membership_reader()
-		contact = frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "CardStatus",
-				"last_name": "Mailing",
-				"email_ids": [{"email_id": "card.status@example.com", "is_primary": 1}],
-			}
-		).insert()
+		contact = make_contact("CardStatus", last_name="Mailing", email="card.status@example.com")
 		add_members(group.name, ["card.status@example.com"])
 		add_members(other_group.name, ["card.status@example.com"])
 		create_opposition("card.status@example.com", scope="List", email_group=other_group.name)
@@ -594,16 +521,13 @@ class TestEmailGroupActivation(IntegrationTestCase):
 
 		group = make_email_group(f"_Test Multiple Addresses {frappe.generate_hash(length=8)}")
 		self.membership_reader()
-		contact = frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "Multiple Addresses",
-				"email_ids": [
-					{"email_id": "primary.membership@example.com", "is_primary": 1},
-					{"email_id": "SECONDARY.membership@example.com"},
-				],
-			}
-		).insert()
+		contact = make_contact(
+			"Multiple Addresses",
+			emails=[
+				{"email_id": "primary.membership@example.com", "is_primary": 1},
+				{"email_id": "SECONDARY.membership@example.com"},
+			],
+		)
 		add_members(group.name, ["SECONDARY.membership@example.com"])
 		result = get_document_memberships("Contact", contact.name)
 		self.assertEqual(
@@ -634,14 +558,7 @@ class TestEmailGroupActivation(IntegrationTestCase):
 		group = make_email_group(f"_Test Card Perms {frappe.generate_hash(length=8)}")
 		hidden_group = make_email_group(f"_Test Hidden Card {frappe.generate_hash(length=8)}")
 		reader_email = self.membership_reader()
-		contact = frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "CardPerms",
-				"last_name": "Mailing",
-				"email_ids": [{"email_id": "card.perms@example.com", "is_primary": 1}],
-			}
-		).insert()
+		contact = make_contact("CardPerms", last_name="Mailing", email="card.perms@example.com")
 		add_members(group.name, ["card.perms@example.com"])
 		add_members(hidden_group.name, ["card.perms@example.com"])
 		frappe.set_user("Administrator")
@@ -703,14 +620,7 @@ class TestEmailGroupActivation(IntegrationTestCase):
 		).insert(ignore_permissions=True)
 		user.add_roles("Desk User")
 		contact_email = f"desk.contact.{frappe.generate_hash(length=8)}@example.com"
-		contact = frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "Desk Member Contact",
-				"user": user.name,
-				"email_ids": [{"email_id": contact_email, "is_primary": 1}],
-			}
-		).insert(ignore_permissions=True)
+		contact = make_contact("Desk Member Contact", email=contact_email, user=user.name)
 		group = make_email_group(f"_Test Desk Membership {frappe.generate_hash(length=8)}")
 		member = frappe.get_doc(
 			{"doctype": "Email Group Member", "email_group": group.name, "email": contact_email}

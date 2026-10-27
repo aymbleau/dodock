@@ -6,10 +6,11 @@ import re
 
 import frappe
 from frappe import _
+from frappe.core.doctype.data_retention_policy.data_retention_policy import DataRetentionHandler
 from frappe.core.utils import find
 from frappe.desk.doctype.notification_settings.notification_settings import is_email_notifications_enabled
 from frappe.model.document import Document
-from frappe.utils import get_datetime, get_fullname, time_diff_in_hours
+from frappe.utils import format_date, get_datetime, get_fullname, get_url, time_diff_in_hours
 from frappe.utils.user import get_system_managers
 from frappe.utils.verified_command import get_signed_params, verify_request
 
@@ -65,7 +66,8 @@ class PersonalDataDeletionRequest(Document):
 		frappe.utils.validate_email_address(self.email, throw=True)
 
 	def after_insert(self):
-		self.send_verification_mail()
+		if not self.flags.skip_verification_mail:
+			self.send_verification_mail()
 
 	def generate_url_for_confirmation(self):
 		params = {"email": self.email, "name": self.name, "host_name": frappe.local.site}
@@ -143,7 +145,9 @@ class PersonalDataDeletionRequest(Document):
 		frappe.sendmail(
 			recipients=self.email,
 			subject=_("Your account has been deleted"),
-			template="account_deletion_notification",
+			template="inactive_account_deleted"
+			if self.flags.deleted_for_inactivity
+			else "account_deletion_notification",
 			args={
 				"email": self.email,
 				"host_name": frappe.utils.get_url(),
@@ -412,3 +416,36 @@ def confirm_deletion(email: str, name: str, host_name: str):
 
 def get_pattern(full_match):
 	return re.compile(rf"(?<!\.)\b{re.escape(full_match)}\b(?!\.)")
+
+
+class UserRetentionHandler(DataRetentionHandler):
+	"""Delete an expired user account through a Personal Data Deletion Request."""
+
+	notice_template = "inactive_account_warning"
+
+	def is_excluded(self, name) -> bool:
+		return name in frappe.STANDARD_USERS
+
+	def get_notice_subject(self):
+		return _("Your account will be deleted")
+
+	def get_notice_args(self, doc, action_date):
+		return {
+			"email": doc.email,
+			"host_name": get_url(),
+			"deletion_date": format_date(action_date),
+			"login_url": get_url("/login"),
+		}
+
+	def apply(self, name):
+		request = frappe.new_doc("Personal Data Deletion Request")
+		request.email = frappe.db.get_value("User", name, "email")
+		request.status = "Pending Approval"
+		request.flags.skip_verification_mail = True
+		request.flags.deleted_for_inactivity = True
+		request.insert(ignore_permissions=True)
+		request.add_comment(
+			"Comment", _("Created by the Data Retention Policy {0}.").format(self.policy.name)
+		)
+		request.trigger_data_deletion()
+		self.policy.log_action(self.policy.action_type, request.name)

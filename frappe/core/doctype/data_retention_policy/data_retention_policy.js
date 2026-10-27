@@ -7,6 +7,15 @@ frappe.ui.form.on("Data Retention Policy", {
 		frm.trigger("render_filters_table");
 		frm.trigger("show_deletion_warning");
 		frm.trigger("set_custom_reference_date_options");
+		frm.trigger("set_notice_recipient_field_options");
+		frm.trigger("render_dashboard");
+	},
+
+	send_notice(frm) {
+		frm.trigger("render_dashboard");
+	},
+
+	notice_period(frm) {
 		frm.trigger("render_dashboard");
 	},
 
@@ -31,6 +40,7 @@ frappe.ui.form.on("Data Retention Policy", {
 		frm.set_value("exclusions", "[]");
 		frm.trigger("render_filters_table");
 		frm.trigger("set_custom_reference_date_options");
+		frm.trigger("set_notice_recipient_field_options");
 		frm.trigger("render_dashboard");
 	},
 
@@ -87,6 +97,22 @@ frappe.ui.form.on("Data Retention Policy", {
 		}
 	},
 
+	set_notice_recipient_field_options(frm) {
+		if (!frm.doc.doc_type) return;
+
+		frappe.model.with_doctype(frm.doc.doc_type, () => {
+			const fields = frappe
+				.get_meta(frm.doc.doc_type)
+				.fields.filter((df) => df.fieldtype === "Data" && df.options === "Email")
+				.map((df) => ({
+					label: `${__(df.label)} (${df.fieldname})`,
+					value: df.fieldname,
+				}));
+
+			frm.set_df_property("notice_recipient_field", "options", fields);
+		});
+	},
+
 	render_dashboard(frm) {
 		if (!frm.doc.doc_type || !frm.doc.data_retention_period) {
 			frm.get_field("dashboard_html").$wrapper.empty();
@@ -112,6 +138,14 @@ frappe.ui.form.on("Data Retention Policy", {
 			"This policy will <b>{0}</b> {1} documents <b>{2}</b> more than <b>{3} days</b> ago.",
 			[action, doctype, reference, period]
 		);
+
+		if (frm.doc.send_notice && frm.doc.notice_period) {
+			message +=
+				" " +
+				__("A notice is emailed first, and the action happens <b>{0} days</b> later.", [
+					frm.doc.notice_period,
+				]);
+		}
 
 		frm.get_field("dashboard_html").$wrapper.html(
 			`<div class="p-3 bg-light rounded text-muted mb-3" style="font-size: 1.1em;">${message}</div>`

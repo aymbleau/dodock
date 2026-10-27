@@ -1,17 +1,21 @@
 {
  "action_type": "Anonymize",
- "data_retention_period": 1825,
+ "data_retention_period": 730,
  "doc_type": "User",
  "disabled": 1,
  "docstatus": 0,
  "doctype": "Data Retention Policy",
  "is_standard": 1,
  "module": "Core",
- "modified": "2026-03-08 00:00:00.000000",
+ "modified": "2026-10-27 23:00:00.000000",
  "modified_by": "Administrator",
  "name": "RET-RULE-USER",
  "naming_series": "RET-RULE-.YYYY.-",
  "owner": "Administrator",
  "custom_reference_date": "last_active",
- "reference_date": "Other Document Date Field"
+ "reference_date": "Other Document Date Field",
+ "exclusions": "[[\"User\", \"user_type\", \"=\", \"System User\"]]",
+ "send_notice": 1,
+ "notice_period": 60,
+ "notice_recipient_field": "email"
 }

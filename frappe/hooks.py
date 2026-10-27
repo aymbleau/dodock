@@ -605,6 +605,10 @@ user_invitation = {
 
 importable_doctypes = ["Data Retention Policy"]
 
+data_retention_handlers = {
+	"User": "frappe.website.doctype.personal_data_deletion_request.personal_data_deletion_request.UserRetentionHandler",
+}
+
 
 add_to_apps_screen = [  # @dokos
 	{

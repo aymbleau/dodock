@@ -139,12 +139,6 @@ pdf_generator = [
 ]
 # permissions
 
-# Domains
-domains = {
-	# "Social": "frappe.domains.get_data",
-}
-
-
 permission_query_conditions = {
 	# @dokos
 	"Email Group Sync Log": "frappe.email.doctype.email_group_sync_log.email_group_sync_log.get_permission_query_conditions",
@@ -334,10 +328,6 @@ doc_events = {
 	"Page": {
 		"on_update": "frappe.cache_manager.build_domain_restricted_page_cache",
 	},
-	# @dokos: reports can be restricted to a domain (9946e8e6143, "feat: Restrict reports by domain")
-	"Report": {
-		"on_update": "frappe.cache_manager.build_domain_restricted_report_cache",
-	},
 	"DocShare": {"on_trash": "frappe.flow.doctype.flow_session.flow_session.on_share_removed"},
 }
 
@@ -466,7 +456,6 @@ email_group_add_from_sources = []
 
 before_migrate = ["frappe.core.doctype.patch_log.patch_log.before_migrate"]
 after_migrate = [
-	"frappe.core.doctype.domain_settings.domain_settings.update_domains",
 	"frappe.website.doctype.website_theme.website_theme.after_migrate",
 	"frappe.search.sqlite_search.build_index_in_background",
 	"frappe.desk.doctype.notification_type.notification_type.install_notification_types",

@@ -56,17 +56,6 @@ Desk UI
   discuss.frappe.io, "Frappe Framework Version", footer dropping "Dokos SAS") — Mode B,
   compiles and renders but ships Frappe branding on a dokos desk. Restored + re-tagged
   inline with // @dokos markers; guarded by a source-read test.
-- DeskViews._build_user_pages_or_reports("Report", ...) keeps boot reports filtered   -> HERE (TestDokosReportDomainFilter)
-  by the user's active domains: the get_list filter carries a
-  `restrict_to_domain in get_active_domains()` clause (`# @dokos`) so reports of an
-  inactive domain never leak into the boot payload. PR #40900 ("Dont show report that
-  user dont have permission") rewrote that filter as a plain dict to add per-report
-  ref_doctype permission checks and silently dropped the domain clause (Mode A).
-  Restored + re-tagged in desk/desk_views.py.
-- hooks.py doc_events["Report"]["on_update"] rebuilds the domain-restricted report    -> HERE (TestDokosReportDomainCacheHook)
-  cache (origin 9946e8e6143). The Flow merge (PR #44946) put its DocShare doc event
-  in the slot of this fork-only block and dropped it (Mode B, untagged). Restored +
-  tagged `# @dokos`.
 - Interaction composer "Add Attachment" rendered as a button (btn btn-default),     -> forktool hotspots: frappe/interaction-attachment-button
   not a plain text-muted link (origin d3260d1bf0; survived the Octicons rewrite
   #39836 but the marker was stripped and re-added).
@@ -1576,19 +1565,18 @@ Permissions (the fork-only `mask` right at permlevel > 0)
   all eleven fork entries with it (Mode A; also "Scheduled Job Type", which has no upstream
   entry either). Restored + `# @dokos` block comment on the group. Guarded as a pair,
   registrations + the callables they name.
-- Currency, Email Account, Dashboard Chart Source, Web Template, Domain and Help Category      -> HERE (TestDokosSelectGrantPort
+- Currency, Email Account, Dashboard Chart Source, Web Template and Help Category              -> HERE (TestDokosSelectGrantPort
   each carry a fork-specific permission/meta row with no `@dokos` marker (DocType JSON has          PreservesFixtures)
   no comment syntax): Currency and Email Account each grant a broad `{"role": "All", ...}`
   read (Email Account also `select`); Dashboard Chart Source and Web Template set
-  `translated_doctype: 1` (`# @dokos` in client.py/desk/search.py); Domain's `title_field`
-  stays "title" (the `title` field itself is fork-retained, upstream dropped it); Help
+  `translated_doctype: 1` (`# @dokos` in client.py/desk/search.py); Help
   Category keeps `make_attachments_public`, its `links` connection to Help Article, and the
   "list" icon. Upstream #42014 ("grant select on link targets to roles that need them") is a
   small incremental diff on each file (a handful of new `select`-only permission rows), but
   the port applied it as a whole-file re-export of each fixture's *current upstream* content
   instead — silently replacing every one of the rows above with upstream's narrower/absent
   version (Mode A: no marker to grep, nothing throws, `bench migrate` succeeds). Restored all
-  six fixtures to keep both the fork's pre-existing rows and the upstream PR's genuine new
+  five fixtures to keep both the fork's pre-existing rows and the upstream PR's genuine new
   `select` grants.
 - User Doctype Permissions report: get_columns() and get_data() share get_perm_types()      -> HERE (TestDokosUserDoctype
   (PERM_TYPES + custom `Permission Type` records, upstream 0630193939). The late port of         PermissionsReportColumns)
@@ -1596,8 +1584,8 @@ Permissions (the fork-only `mask` right at permlevel > 0)
   reverted get_data() to bare PERM_TYPES, leaving the get_columns() call -> NameError on
   every run (surfaced as F821 in the ft-pr-43173 / !11160 diagnostics). Restored upstream's
   helper; guarded by running the report and checking custom types reach columns and rows.
-- User / Module Profile `all_modules` onload: `{name, label}` rows from the active      -> HERE (TestDokosBlockableModulesFromWorkspaces)
-  domains' workspaces + custom modules + already-blocked modules (port #43881)
+- User / Module Profile `all_modules` onload: `{name, label}` rows from the modules     -> HERE (TestDokosBlockableModulesFromWorkspaces)
+  of the workspaces + custom modules + already-blocked modules (port #43881)
 - Dashboard Chart has_permission() also accepts read on `parent_document_type`, so a     -> HERE (TestDokosDashboardChart
   chart on a child table is readable through its parent (origin 74875fe3725, `# @dokos`)      ChildTablePermission)
   — matching the list query. The per-request cache port #45218 (!12260) took upstream's
@@ -2221,8 +2209,6 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosListPagingAreaLayout,
 	TestDokosListViewPeriodFilter,
 	TestDokosOnboardingStepLanguage,
-	TestDokosReportDomainCacheHook,
-	TestDokosReportDomainFilter,
 	TestDokosSetupWizardSlideApi,
 	TestDokosSetupWizardTimezone,
 	TestDokosSetupWizardTranslateButtons,
@@ -2505,8 +2491,6 @@ __all__ = [
 	"TestDokosPyprojectToml",
 	"TestDokosRQJobWorkerPoolStaysSkipped",
 	"TestDokosRegionalJsHookCountry",
-	"TestDokosReportDomainCacheHook",
-	"TestDokosReportDomainFilter",
 	"TestDokosResolverGenericEmailField",
 	"TestDokosRevokeApiKeys",
 	"TestDokosRunCustomColumnsParsing",

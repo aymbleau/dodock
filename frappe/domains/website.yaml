@@ -1,9 +1,0 @@
-restricted_roles:
-  - Website Manager
-
-modules:
-  - Website
-
-domain:
-  title: Website
-  description: Enable website pages and portal

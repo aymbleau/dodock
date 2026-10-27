@@ -18,6 +18,11 @@
   "custom_reference_date",
   "column_break_action",
   "action_type",
+  "section_break_notice",
+  "send_notice",
+  "notice_period",
+  "column_break_notice",
+  "notice_recipient_field",
   "section_break_summary",
   "dashboard_html",
   "section_break_lkop",
@@ -107,6 +112,39 @@
    "reqd": 1
   },
   {
+   "fieldname": "section_break_notice",
+   "fieldtype": "Section Break",
+   "label": "Notice"
+  },
+  {
+   "default": "0",
+   "description": "Email each record's contact before the action, and act only after the notice period.",
+   "fieldname": "send_notice",
+   "fieldtype": "Check",
+   "label": "Send a Notice Before the Action"
+  },
+  {
+   "depends_on": "send_notice",
+   "description": "Days between the notice and the action",
+   "fieldname": "notice_period",
+   "fieldtype": "Int",
+   "label": "Notice Period",
+   "mandatory_depends_on": "send_notice",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "column_break_notice",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "send_notice",
+   "description": "Field that holds the email address to notify",
+   "fieldname": "notice_recipient_field",
+   "fieldtype": "Select",
+   "label": "Recipient Field",
+   "mandatory_depends_on": "send_notice"
+  },
+  {
    "fieldname": "section_break_summary",
    "fieldtype": "Section Break"
   },
@@ -158,7 +196,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 0,
  "links": [],
- "modified": "2026-03-09 12:00:00.000000",
+ "modified": "2026-10-27 23:00:00.000000",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "Data Retention Policy",

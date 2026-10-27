@@ -496,6 +496,16 @@ Calendar (PlanningView drag-to-reschedule / drag-to-reassign)
   filter_area.get() as a native list; a str-only annotation makes every resource load
   raise FrappeTypeError.
 
+Gantt view (Today button, result height)
+- The Today button reads __("Today") and carries `btn btn-default` (origin e39a5d7b90).   -> desk_ui.py (TestDokosGanttViewSpecificities)
+  frappe-gantt rebuilds it in English on every render(); #44781 (port #45383,
+  dokos/dodock!12299) added more re-renders (on_view_change, scroll_to_today), so the
+  one-shot styling after the constructor was lost -> Mode B. Moved to
+  style_today_button(), called after each re-render, tagged.
+- #44781 added a second set_result_height() under the fork's own: the last duplicate
+  wins, so the fork's copy was dead and ESLint failed (no-dupe-class-members).
+  Upstream's version does the same job (paging bar pinned); the fork's copy was deleted.
+
 Printing (NF525 fiscal print certification)
 - frappe.utils.print_utils wraps get_print and attach_print with the @sas hook               -> HERE (TestDokosPrintCertificationHook)
   (sas_hook_get_print, resolved from the optional `certification_caisse` app inside a
@@ -1101,6 +1111,7 @@ from frappe.tests.classes import IntegrationTestCase
 from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosDocumentationLinksPointAtDokos,
 	TestDokosEmailSidebarMailingList,
+	TestDokosGanttViewSpecificities,
 	TestDokosLinkClearButtonFocusable,
 	TestDokosQueryReportTabulatorAndCsv,
 )

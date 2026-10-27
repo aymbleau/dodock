@@ -177,13 +177,6 @@ def delete_doc(
 				)
 			doc = frappe.get_doc(doctype, name)
 
-			if (
-				hasattr(frappe.get_meta(doctype), "is_sealed")
-				and frappe.get_meta(doctype).is_sealed
-				and doc.docstatus != 0
-			):
-				frappe.throw(_("Sealed documents cannot be deleted"))
-
 			if not for_reload:
 				update_flags(doc, flags, ignore_permissions)
 				check_permission_and_not_submitted(doc)

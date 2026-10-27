@@ -259,9 +259,6 @@ def get_doc_permissions(doc, user=None, ptype=None, debug=False):
 	if not cint(meta.allow_import):
 		permissions["import"] = 0
 
-	if cint(meta.is_sealed) and doc.docstatus > 0:
-		permissions["delete"] = 0
-
 	# Override with `if_owner` perms irrespective of user
 	if permissions.get("has_if_owner_enabled"):
 		# apply owner permissions on top of existing permissions

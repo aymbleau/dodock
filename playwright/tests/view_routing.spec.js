@@ -88,6 +88,39 @@ test.describe("View", () => {
 		await expect_list_view(page, "Inbox");
 	});
 
+	// @dokos: the Inbox Close button must not leak into the Communication list view
+	test("Switch between Communication Inbox and List views", async ({ page, desk, api }) => {
+		await api.call("frappe.tests.ui_test_helpers.setup_inbox");
+		const email = await api.insert_doc("Communication", {
+			communication_type: "Communication",
+			communication_medium: "Email",
+			sent_or_received: "Received",
+			status: "Open",
+			email_account: "Email Linking",
+			sender: "inbox_switch@example.com",
+			subject: "Inbox switch test",
+			content: "Inbox switch test",
+		});
+
+		try {
+			await page.goto("/app/communication/view/inbox");
+			await desk.ready();
+			await expect_list_view(page, "Inbox");
+			const inbox_row = page.locator(".list-row-container", {
+				hasText: "Inbox switch test",
+			});
+			await expect(inbox_row.locator(".btn-action")).toHaveText("Close");
+
+			await page.evaluate(() => frappe.set_route("List", "Communication", "List"));
+			await expect_list_view(page, "List");
+			const list_row = page.locator(".list-row-container", { hasText: "Inbox switch test" });
+			await expect(list_row).toBeVisible();
+			await expect(list_row.locator(".btn-action")).toHaveCount(0);
+		} finally {
+			await api.remove_doc("Communication", email.name, true);
+		}
+	});
+
 	test("Route to File View", async ({ page }) => {
 		let loaded = list_loaded(page);
 		await page.goto("/app/file");

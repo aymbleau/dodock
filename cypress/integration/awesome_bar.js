@@ -99,6 +99,21 @@ context("Awesome Bar", () => {
 			});
 	});
 
+	// @dokos: accent-insensitive search ranks the exact spelling first
+	it("ranks an exact match above an accented one, and counts length once", () => {
+		cy.window()
+			.its("frappe")
+			.then((frappe) => {
+				const score = (query, label) => frappe.search.utils.fuzzy_search(query, label);
+
+				expect(score("eleve", "eleve")).to.be.greaterThan(score("eleve", "élève"));
+				expect(
+					score("ecriture de", "Écriture de stock") -
+						score("ecriture de", "Écriture de journal")
+				).to.equal(2);
+			});
+	});
+
 	// @dokos: the awesome bar pins what you keep picking for a search
 	it("pins the result picked for a query, and unlearns it when contradicted", () => {
 		cy.window()

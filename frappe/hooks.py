@@ -339,6 +339,7 @@ scheduler_events = {
 		"frappe.desk.form.document_follow.send_daily_updates",
 	],
 	"daily_long": [
+		"frappe.core.doctype.data_retention_policy.data_retention_policy.execute_all_policies",
 		"frappe.integrations.doctype.google_calendar.google_calendar.reconcile_deleted_events",  # @dokos
 	],
 	"daily_maintenance": [
@@ -637,6 +638,10 @@ expose_discovery_source = True
 
 
 importable_doctypes = ["Data Retention Policy"]
+
+data_retention_handlers = {
+	"User": "frappe.website.doctype.personal_data_deletion_request.personal_data_deletion_request.UserRetentionHandler",
+}
 
 
 add_to_apps_screen = [  # @dokos

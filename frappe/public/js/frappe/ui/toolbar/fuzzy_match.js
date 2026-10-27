@@ -158,9 +158,8 @@ function fuzzy_match_recursive(
 		const unmatched = str.length - next_match;
 		out_score += UNMATCHED_LETTER_PENALTY * unmatched;
 
-		// Apply unmatched accents penalty
-		const unmatched_accents = str.length - accents_penalty;
-		out_score += UNMATCHED_LETTER_PENALTY * unmatched_accents;
+		// @dokos: apply unmatched accents penalty
+		out_score += UNMATCHED_LETTER_PENALTY * accents_penalty;
 
 		// Apply ordering bonuses
 		for (let i = 0; i < next_match; i++) {

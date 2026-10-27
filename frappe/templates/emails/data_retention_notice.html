@@ -1,0 +1,6 @@
+<p>{{ _("Dear User,") }}</p>
+{% if action_type == "Delete" %}
+<p>{{ _("Under the data retention policy of {0}, the {1} {2} that holds your personal data will be deleted on {3}.").format(host_name, doctype, title, action_date) }}</p>
+{% else %}
+<p>{{ _("Under the data retention policy of {0}, the personal data in the {1} {2} will be anonymised on {3}.").format(host_name, doctype, title, action_date) }}</p>
+{% endif %}

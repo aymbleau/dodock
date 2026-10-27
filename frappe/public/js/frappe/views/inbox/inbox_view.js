@@ -45,8 +45,12 @@ frappe.views.InboxView = class InboxView extends frappe.views.ListView {
 
 	before_render() {
 		super.before_render();
-		this.settings = Object.assign(this.settings, {
+		// @dokos: Close button on open emails, kept out of the shared Communication list settings
+		this.settings = Object.assign({}, this.settings, {
 			button: {
+				show: (doc) => doc.status === "Open",
+				get_label: () => __("Close"),
+				get_description: () => __("Close Email"),
 				action: (doc) => {
 					frappe.db.set_value("Communication", doc.name, "status", "Closed");
 				},

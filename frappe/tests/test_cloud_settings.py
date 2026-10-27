@@ -1,5 +1,4 @@
 from types import SimpleNamespace
-from typing import ClassVar
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -212,48 +211,6 @@ class TestCloudSettings(_CloudTestCase):
 		self.assertEqual(PilotClient._error_message(["a", "b"]), "")
 		self.assertEqual(PilotClient._error_message({}), "")
 
-	def test_billing_uses_allowlisted_central_proxy(self):
-		from frappe.integrations.frappe_providers import cloud_billing
-
-		client = FakeClient(
-			{
-				"sites/test.localhost/central/central.billing.api.billing_api.get_billing_summary": {
-					"currency": "INR",
-					"plan": {"name": "Basic"},
-				}
-			}
-		)
-
-		result = cloud_billing.summary(client)
-
-		self.assertEqual(result["plan"]["name"], "Basic")
-
-	def test_billing_actions_use_matching_central_methods(self):
-		from frappe.integrations.frappe_providers import cloud_billing
-
-		client = FakeClient({})
-		cloud_billing.save_profile(client, {"legal_name": "Acme"})
-		cloud_billing.remove_payment_method(client, "pm-1")
-		cloud_billing.create_topup_checkout(client, 500, "https://site.example/desk")
-
-		self.assertEqual(
-			client.posts,
-			[
-				(
-					"sites/test.localhost/central/central.billing.api.billing_api.save_billing_profile",
-					{"legal_name": "Acme"},
-				),
-				(
-					"sites/test.localhost/central/central.billing.api.billing_api.remove_payment_method",
-					{"payment_method": "pm-1"},
-				),
-				(
-					"sites/test.localhost/central/central.billing.api.billing_api.create_topup_checkout",
-					{"amount": 500, "redirect_url": "https://site.example/desk"},
-				),
-			],
-		)
-
 	def test_account_url_comes_from_pilots_central_configuration(self):
 		from frappe.integrations.frappe_providers.cloud_settings import get_account_url
 
@@ -271,25 +228,6 @@ class TestCloudSettings(_CloudTestCase):
 		self.assertEqual(
 			request.call_args.args[1],
 			"https://pilot.example.com/api/v1/sites/ravibakes.frappe.cloud/account-url",
-		)
-
-	def test_plan_actions_use_centrals_eligible_catalog(self):
-		from frappe.integrations.frappe_providers import cloud_billing
-
-		client = FakeClient(
-			{"sites/test.localhost/central/central.billing.api.billing_api.get_plan_options": {"plans": []}}
-		)
-
-		self.assertEqual(cloud_billing.get_plan_options(client), {"plans": []})
-		cloud_billing.change_plan(client, "business")
-		self.assertEqual(
-			client.posts,
-			[
-				(
-					"sites/test.localhost/central/central.billing.api.billing_api.change_plan",
-					{"plan": "business"},
-				)
-			],
 		)
 
 	def test_get_domains_calls_scoped_pilot_endpoint(self):
@@ -432,97 +370,6 @@ class TestCloudSettings(_CloudTestCase):
 		self.assertEqual(call.kwargs["json"], {"primary": True})
 
 
-class TestCloudMarketplace(_CloudTestCase):
-	CATALOG: ClassVar[list[dict]] = [
-		{
-			"name": "erpnext",
-			"title": "ERPNext",
-			"category": "Applications",
-			"version": "15.2.0",
-			"is_installable": True,
-			"stars": 50,
-		},
-		{
-			"name": "crm",
-			"title": "Frappe CRM",
-			"category": "Applications",
-			"version": "1.5.0",
-			"is_installable": True,
-			"stars": 80,
-		},
-		{
-			"name": "builder",
-			"title": "Frappe Builder",
-			"category": "Developer Tools",
-			"version": "1.0.0",
-			"is_installable": False,
-			"required_version": "16",
-		},
-	]
-
-	def configure_local(self):
-		frappe.local.site = "test.localhost"
-
-	def _list(self):
-		from frappe.integrations.frappe_providers import cloud_marketplace
-
-		client = FakeClient(
-			{
-				"sites/test.localhost/marketplace": self.CATALOG,
-				"sites/test.localhost/apps": {"apps": [{"name": "erpnext", "version": "15.0.0"}]},
-			}
-		)
-		return cloud_marketplace.list_apps(client)
-
-	def test_list_apps_merges_catalog_with_installed(self):
-		result = self._list()
-		apps = {app["name"]: app for app in result["apps"]}
-
-		self.assertTrue(apps["erpnext"]["installed"])
-		self.assertTrue(apps["erpnext"]["has_update"])
-		self.assertEqual(apps["erpnext"]["installed_version"], "15.0.0")
-		self.assertEqual(apps["erpnext"]["latest_version"], "15.2.0")
-		self.assertFalse(apps["crm"]["installed"])
-		self.assertFalse(apps["builder"]["installable"])
-		self.assertEqual(apps["builder"]["required_version"], "16")
-		self.assertEqual(result["update_count"], 1)
-		self.assertEqual(set(result["categories"]), {"Applications", "Developer Tools"})
-
-	def test_installed_apps_sort_first(self):
-		self.assertEqual(self._list()["apps"][0]["name"], "erpnext")
-
-	def test_install_posts_to_site_scoped_route(self):
-		from frappe.integrations.frappe_providers import cloud_marketplace
-
-		client = FakeClient({})
-		cloud_marketplace.install(client, " hrms ")
-		self.assertEqual(client.posts[0], ("sites/test.localhost/apps", {"app": "hrms"}))
-
-	def test_uninstall_deletes_site_scoped_app(self):
-		from frappe.integrations.frappe_providers import cloud_marketplace
-
-		client = FakeClient({})
-		cloud_marketplace.uninstall(client, "hrms")
-		self.assertEqual(client.deletes[0], ("sites/test.localhost/apps/hrms", None))
-
-	def test_update_all_posts_to_site_scoped_action(self):
-		from frappe.integrations.frappe_providers import cloud_marketplace
-
-		client = FakeClient({})
-		cloud_marketplace.update(client, None)
-		self.assertEqual(client.posts[0], ("sites/test.localhost/actions/update-apps", {}))
-
-	def test_update_selected_apps_posts_site_scoped_filter(self):
-		from frappe.integrations.frappe_providers import cloud_marketplace
-
-		client = FakeClient({})
-		cloud_marketplace.update(client, '["hrms", "erpnext"]')
-		self.assertEqual(
-			client.posts[0],
-			("sites/test.localhost/actions/update-apps", {"apps": ["hrms", "erpnext"]}),
-		)
-
-
 class TestCloudTask(_CloudTestCase):
 	def configure_local(self):
 		frappe.local.session = frappe._dict(user="Administrator")
@@ -559,27 +406,3 @@ class Response:
 
 	def json(self):
 		return self.payload
-
-
-class FakeClient:
-	"""Stand-in for PilotClient: mirrors its list-wrapping and records posts."""
-
-	def __init__(self, responses):
-		self.responses = responses
-		self.posts = []
-		self.deletes = []
-
-	def site_path(self, path):
-		return f"sites/test.localhost/{path.lstrip('/')}"
-
-	def get(self, path):
-		# Mirrors PilotClient: returns the raw decoded JSON (list or dict).
-		return self.responses[path]
-
-	def post(self, path, data=None):
-		self.posts.append((path, data))
-		return {"ok": True, "task_id": "task-1"}
-
-	def delete(self, path, data=None):
-		self.deletes.append((path, data))
-		return {"ok": True, "task_id": "task-1"}

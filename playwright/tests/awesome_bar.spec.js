@@ -159,6 +159,7 @@ test.describe("Awesome Bar", () => {
 		expect(result.weak_boosted).not.toBe(true);
 	});
 
+	// @dokos: accent-insensitive search ranks the exact spelling first
 	test("ranks an exact match above an accented one, and counts length once", async () => {
 		const scores = await shared.page.evaluate(() => {
 			const score = (query, label) => frappe.search.utils.fuzzy_search(query, label);

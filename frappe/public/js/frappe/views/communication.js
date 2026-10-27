@@ -497,8 +497,11 @@ frappe.views.CommunicationComposer = class {
 			{
 				label: __("Clear & Add Template"),
 				description: __("Clear the email message and add the template"),
-				action: () => {
-					me.set_email_content("");
+				// @dokos: keep the signature and the quoted reply, clear only what was typed
+				action: async () => {
+					const signature = await me.get_signature(me.dialog.get_value("sender") || "");
+					const earlier_reply = me.is_a_reply ? me.get_earlier_reply() : "";
+					await me.set_email_content(signature + earlier_reply);
 					add_template();
 				},
 			},

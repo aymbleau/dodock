@@ -106,8 +106,13 @@ class TestEmailGroupSource(IntegrationTestCase):
 		add_members(self.email_group.name, [shared_email, excluded_email, manual_email])
 		create_opposition(excluded_email, scope="List", email_group=self.email_group.name)
 
-		for email in (shared_email, excluded_email, new_email):
+		contacts = [
 			make_contact("Preview", last_name="Contact", email=email)
+			for email in (shared_email, excluded_email, new_email)
+		]
+		self.assertEqual(
+			frappe.db.count("Contact", {"email_id": ["in", [shared_email, excluded_email, new_email]]}), 3
+		)
 
 		manager = frappe.get_doc(
 			{
@@ -119,6 +124,8 @@ class TestEmailGroupSource(IntegrationTestCase):
 		).insert(ignore_permissions=True)
 		manager.add_roles("Newsletter Manager")
 		manager.add_roles("Desk User")
+		for contact in contacts:
+			frappe.share.add("Contact", contact.name, manager.name, read=1)
 		member_count = frappe.db.count("Email Group Member", {"email_group": self.email_group.name})
 
 		with self.set_user(manager.name):
@@ -146,7 +153,10 @@ class TestEmailGroupSource(IntegrationTestCase):
 		self.assertEqual(len(second_page["rows"]), 2)
 		rows = {row["canonical_email"]: row for row in first_page["rows"] + second_page["rows"]}
 		self.assertEqual(rows[shared_email]["status"], "active")
-		self.assertEqual(len(rows[shared_email]["sources"]), 2)
+		self.assertCountEqual(
+			[source["source_doctype"] for source in rows[shared_email]["sources"]],
+			["Contact", "Email Group Member", "Manual"],
+		)
 		self.assertEqual(rows[excluded_email]["status"], "excluded")
 		self.assertEqual(rows[new_email]["status"], "new")
 		self.assertEqual(rows[manual_email]["status"], "manual_retained")

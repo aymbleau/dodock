@@ -387,6 +387,7 @@ frappe.patches.dokos.v5_0.remove_forced_open_event_filter
 frappe.patches.dokos.v5_0.set_email_group_sync_log_cancelled_status
 frappe.patches.dokos.v5_0.remove_orphan_domain_restrictions
 frappe.patches.dokos.v5_0.remove_document_sealing
+frappe.patches.dokos.v5_0.disable_data_retention_policies
 
 [post_fixture_sync]
 frappe.patches.v17_0.add_core_pdf_generators_to_option_overrides

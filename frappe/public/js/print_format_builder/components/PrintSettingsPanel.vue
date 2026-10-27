@@ -128,17 +128,6 @@
 			</InspectorRow>
 		</InspectorSection>
 
-		<InspectorSection :label="__('Access')">
-			<DeskControl
-				:df="roles_df"
-				:model-value="print_format.roles || []"
-				@update:model-value="set_roles"
-			/>
-			<span class="pfb-insp-hint text-muted">
-				{{ __("If set, only users with one of these roles can print with this format.") }}
-			</span>
-		</InspectorSection>
-
 		<InspectorSection :label="__('Global variables')" :init-open="!!layout.global_variables">
 			<textarea
 				class="form-control form-control-sm pfb-css-input"

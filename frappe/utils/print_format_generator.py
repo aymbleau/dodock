@@ -27,10 +27,9 @@ def render_jinja_template(
 	# template is rendered inside frappe's SandboxedEnvironment (Jinja2 sandbox).
 	# The caller must hold the "print" permission on the document before reaching this line.
 	try:
-		context = {**global_variables_context(global_variables, doc), "doc": doc}
-		return frappe.render_template(  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-ssti
-			template, context
-		)
+		return frappe.render_template(
+			template, {**global_variables_context(global_variables, doc), "doc": doc}
+		)  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-ssti
 	except Exception as e:
 		# fail with 417 instead of 500 so the canvas can degrade inline
 		# rather than the client popping the error-report dialog
@@ -1133,7 +1132,7 @@ class PrintFormatGenerator:
 		self.filter_conditional_rows(df)
 
 	def set_field_renderers(self, layout):
-		eval_locals = condition_locals(self.doc, self.print_settings)
+		eval_locals = {"doc": self.doc, "print_settings": self.print_settings}
 		self.jinja_context = {
 			**global_variables_context(layout.get("global_variables"), self.doc),
 			"doc": self.doc,

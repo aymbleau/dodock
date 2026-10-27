@@ -42,15 +42,6 @@ frappe.views.GanttView = class GanttView extends frappe.views.ListView {
 
 	setup_view() {}
 
-	set_result_height() {
-		// @dokos: constrain the gantt result area so the paging bar stays pinned at the bottom
-		if (frappe.is_mobile()) return;
-		const pagingHeight = this.$paging_area.get(0).offsetHeight;
-		const resultTop = this.$result.get(0).offsetTop;
-		const height = window.innerHeight - pagingHeight - resultTop;
-		this.$result.css({ height: height + "px", overflow: "auto" });
-	}
-
 	get_fields() {
 		// Add necessary fields for Gantt
 		let fields = super.get_fields();
@@ -194,7 +185,16 @@ frappe.views.GanttView = class GanttView extends frappe.views.ListView {
 		this.fill_width(gantt);
 		gantt.render();
 		gantt.$today_button.onclick = () => this.scroll_to_today(gantt);
+		this.style_today_button(gantt); // @dokos
 		gantt.scroll_current();
+	}
+
+	style_today_button(gantt) {
+		// @dokos: frappe-gantt rebuilds an untranslated, unstyled Today button on every render
+		const todayButton = gantt.$today_button;
+		if (!todayButton) return;
+		todayButton.textContent = __("Today");
+		todayButton.classList.add("btn", "btn-default");
 	}
 
 	render_gantt() {
@@ -258,6 +258,7 @@ frappe.views.GanttView = class GanttView extends frappe.views.ListView {
 				});
 				if (me.fill_width(this)) this.render();
 				this.$today_button.onclick = () => me.scroll_to_today(this);
+				me.style_today_button(this); // @dokos
 				if (me.scroll_to_today_on_view_change) {
 					me.scroll_to_today_on_view_change = false;
 					me.scroll_to_today(this);
@@ -279,14 +280,6 @@ frappe.views.GanttView = class GanttView extends frappe.views.ListView {
 				return '<div class="details-container">' + html + "</div>";
 			},
 		});
-
-		const todayButton = this.gantt.$today_button; // @dokos
-
-		if (todayButton) {
-			todayButton.textContent = __("Today"); // @dokos
-			todayButton.classList.add("btn");
-			todayButton.classList.add("btn-default");
-		}
 		this.setup_view_mode_buttons();
 		this.set_colors();
 		this.set_result_height();

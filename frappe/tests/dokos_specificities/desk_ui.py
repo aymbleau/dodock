@@ -2611,3 +2611,70 @@ class TestDokosQueryReportTabulatorAndCsv(FrappeTestCase):
 		):
 			# assertTrue, not assertIn: a failure would otherwise dump the whole file
 			self.assertTrue(snippet in source, f"@dokos: query_report.js lost `{snippet}`")
+
+
+class TestDokosGanttViewSpecificities(FrappeTestCase):
+	"""@dokos: the gantt view keeps a translated, styled Today button and one result sizer.
+
+	Origin e39a5d7b90 ("fix: multiple UI fixes for calendar and gantt view") relabels
+	frappe-gantt's Today button with ``__("Today")`` and gives it the ``btn btn-default``
+	classes, and overrides ``set_result_height()`` to pin the paging bar at the bottom.
+
+	#44781 (fit view to screen, scroll both ways) added its own ``set_result_height()``
+	below the fork's one. A class keeps the last duplicate member, so the fork's method was
+	dead code and ESLint failed on ``no-dupe-class-members``. Upstream's version sizes the
+	result container from ``.main-section`` and does the same job, so the fork's copy goes.
+
+	The same port calls ``gantt.render()`` again (``on_view_change``, ``scroll_to_today``).
+	frappe-gantt rebuilds an English, unstyled Today button on every render, so the fork's
+	one-shot styling after the constructor was lost — Mode B, silent. The styling now runs
+	in ``style_today_button()`` after each re-render.
+	"""
+
+	def _source(self) -> str:
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/views/gantt/gantt_view.js"
+		return path.read_text(encoding="utf-8")
+
+	def _method(self, source: str, name: str) -> str:
+		start = source.index(f"\n\t{name}(")
+		end = source.find("\n\t}\n", start)
+		return source[start:end]
+
+	def test_no_duplicate_class_members(self):
+		names = re.findall(r"^\t(\w+)\([^)]*\) \{$", self._source(), flags=re.MULTILINE)
+		duplicates = sorted({n for n in names if names.count(n) > 1})
+		self.assertEqual(
+			duplicates,
+			[],
+			"@dokos: GanttView defines these methods twice; only the last one runs. "
+			"A port added its own copy next to the fork's one.",
+		)
+
+	def test_today_button_is_translated_and_styled(self):
+		source = self._source()
+		self.assertIn(
+			"\n\tstyle_today_button(gantt) {",
+			source,
+			"@dokos: GanttView.style_today_button() was dropped — the Today button shows "
+			"frappe-gantt's English label without the btn classes.",
+		)
+		body = self._method(source, "style_today_button")
+		self.assertIn("// @dokos", body)
+		self.assertIn('textContent = __("Today")', body)
+		self.assertIn('classList.add("btn", "btn-default")', body)
+
+	def test_today_button_is_restyled_after_each_render(self):
+		source = self._source()
+		on_view_change = source[source.index("on_view_change:") :]
+		on_view_change = on_view_change[: on_view_change.index("popup:")]
+		self.assertIn(
+			"me.style_today_button(this);",
+			on_view_change,
+			"@dokos: every view change re-renders the gantt and rebuilds an English, "
+			"unstyled Today button; on_view_change must restyle it.",
+		)
+		self.assertIn(
+			"this.style_today_button(gantt);",
+			self._method(source, "scroll_to_today"),
+			"@dokos: scroll_to_today() re-renders the gantt; it must restyle the Today button.",
+		)

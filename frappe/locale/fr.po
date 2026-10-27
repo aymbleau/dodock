@@ -18384,6 +18384,11 @@ msgstr "Registre"
 msgid "Left"
 msgstr "Gauche"
 
+#: frappe/contextual_translations.py:17
+msgctxt "Web Page"
+msgid "Left"
+msgstr "Gauche"
+
 #: frappe/public/js/frappe/form/controls/text_editor.html:48
 msgctxt "Text Editor"
 msgid "Left"
@@ -27204,6 +27209,11 @@ msgstr "Text riche"
 #: frappe/website/doctype/web_page/web_page.json
 msgid "Right"
 msgstr "Droit"
+
+#: frappe/contextual_translations.py:18
+msgctxt "Web Page"
+msgid "Right"
+msgstr "Droite"
 
 #: frappe/public/js/frappe/form/controls/text_editor.html:50
 msgctxt "Text Editor"

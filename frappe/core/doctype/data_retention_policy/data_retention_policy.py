@@ -110,16 +110,26 @@ class DataRetentionPolicy(Document):
 	def get_expired_records(self):
 		"""Identifie les enregistrements expirés"""
 		cutoff_date = self.calculate_cutoff_date()
-
-		period_unit = "modified" if self.reference_date == "Document Last Modification" else "creation"
-		filters = {period_unit: ["<", cutoff_date]}
-
-		records = frappe.get_all(self.doc_type, filters=filters, fields=["name"])
+		date_field = self.get_reference_date_field()
+		records = frappe.get_all(self.doc_type, filters={date_field: ["<", cutoff_date]}, fields=["name"])
+		if date_field != "creation":
+			records += frappe.get_all(
+				self.doc_type,
+				filters={date_field: ["is", "not set"], "creation": ["<", cutoff_date]},
+				fields=["name"],
+			)
 
 		if self.exclusions:
 			records = self.apply_exclusions(records)
 
 		return records
+
+	def get_reference_date_field(self):
+		if self.reference_date == "Document Last Modification":
+			return "modified"
+		if self.reference_date == "Other Document Date Field":
+			return self.custom_reference_date
+		return "creation"
 
 	def calculate_cutoff_date(self):
 		return add_days(nowdate(), self.data_retention_period * -1)
@@ -138,9 +148,7 @@ class DataRetentionPolicy(Document):
 
 	def delete_record(self, doctype, name):
 		"""Supprime un enregistrement avec audit trail"""
-		doc = frappe.get_doc(doctype, name)
-		doc.flags.ignore_permissions = True
-		doc.delete()
+		frappe.delete_doc(doctype, name, ignore_permissions=True, delete_permanently=True)
 
 		self._log_deletion(doctype, name)
 
@@ -149,13 +157,13 @@ class DataRetentionPolicy(Document):
 		frappe.get_doc(
 			{
 				"doctype": "Data Retention Log",
-				"action_type": "Deletion",
+				"action_type": "Delete",
 				"data_retention_policy": self.name,
 				"doc_type": doctype,
 				"document_name": name,
 				"user": frappe.session.user,
 			}
-		).insert(ignore_permissions=True)
+		).insert(ignore_permissions=True, ignore_links=True)
 
 
 def execute_all_policies():
@@ -207,7 +215,18 @@ class DataAnonymizer:
 				anonymized_value = self.get_anonymized_value(original_value, fieldtype)
 				frappe.db.set_value(doctype, name, field_name, anonymized_value)
 
+		self.delete_history(doc)
 		self._log_anonymization(doctype, name)
+
+	def delete_history(self, doc):
+		"""Delete the versions and the global search entry, which keep the original values."""
+		from frappe.utils.global_search import delete_for_document
+
+		version = frappe.qb.DocType("Version")
+		frappe.qb.from_(version).delete().where(version.ref_doctype == doc.doctype).where(
+			version.docname == doc.name
+		).run()
+		delete_for_document(doc)
 
 	def get_anonymized_value(self, value, fieldtype):
 		"""Détermine la valeur anonymisée appropriée selon le type de champ"""
@@ -265,7 +284,7 @@ class DataAnonymizer:
 		frappe.get_doc(
 			{
 				"doctype": "Data Retention Log",
-				"action_type": "Anonymization",
+				"action_type": "Anonymize",
 				"data_retention_policy": self.data_retention_policy,
 				"doc_type": doctype,
 				"document_name": name,

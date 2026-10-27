@@ -100,7 +100,7 @@ class TestDataRetentionPolicy(IntegrationTestCase):
 		frappe.db.delete("Data Retention Policy")
 		frappe.db.delete("Data Retention Log")
 
-	def create_policy(self, doctype, action_type="Anonymize", period=365) -> "DataRetentionPolicy":
+	def create_policy(self, doctype, action_type="Anonymize", period=365, **values) -> "DataRetentionPolicy":
 		policy: DataRetentionPolicy = frappe.get_doc(
 			{
 				"doctype": "Data Retention Policy",
@@ -108,6 +108,7 @@ class TestDataRetentionPolicy(IntegrationTestCase):
 				"action_type": action_type,
 				"data_retention_period": period,
 				"reference_date": "Document Creation",
+				**values,
 			}
 		)  # type: ignore
 		policy.insert()
@@ -216,6 +217,62 @@ class TestDataRetentionPolicy(IntegrationTestCase):
 		policy.execute_policy()
 
 		self.assertFalse(frappe.db.exists("Communication", comm.name))
+		self.assertFalse(
+			frappe.db.exists(
+				"Deleted Document", {"deleted_doctype": "Communication", "deleted_name": comm.name}
+			)
+		)
+		self.assertTrue(
+			frappe.db.exists(
+				"Data Retention Log",
+				{"action_type": "Delete", "doc_type": "Communication", "document_name": comm.name},
+			)
+		)
+
+	def test_anonymization_removes_history_and_is_logged(self):
+		user = self.make_user("test_user_history@example.com", first_name="John")
+		user.first_name = "Johnny"
+		user.save(ignore_permissions=True)
+		self.assertTrue(frappe.db.exists("Version", {"ref_doctype": "User", "docname": user.name}))
+		frappe.db.set_value("User", user.name, "creation", add_days(nowdate(), -400))
+
+		self.create_policy("User").execute_policy()
+
+		self.assertFalse(frappe.db.exists("Version", {"ref_doctype": "User", "docname": user.name}))
+		self.assertTrue(
+			frappe.db.exists(
+				"Data Retention Log",
+				{"action_type": "Anonymize", "doc_type": "User", "document_name": user.name},
+			)
+		)
+
+	def test_custom_reference_date_selects_records(self):
+		active = self.make_user("test_user_active@example.com", last_active=add_days(nowdate(), -1))
+		inactive = self.make_user("test_user_inactive@example.com", last_active=add_days(nowdate(), -400))
+		never_logged_in = self.make_user("test_user_never_logged_in@example.com")
+		for user in (active, inactive, never_logged_in):
+			frappe.db.set_value("User", user.name, "creation", add_days(nowdate(), -400))
+
+		policy = self.create_policy(
+			"User", reference_date="Other Document Date Field", custom_reference_date="last_active"
+		)
+
+		self.assertEqual(
+			{record.name for record in policy.get_expired_records()}
+			& {u.name for u in (active, inactive, never_logged_in)},
+			{inactive.name, never_logged_in.name},
+		)
+
+	def make_user(self, email, **values) -> "User":
+		if frappe.db.exists("User", email):
+			frappe.delete_doc("User", email)
+		user: User = frappe.get_doc({"doctype": "User", "email": email, "first_name": "Test"}).insert(
+			ignore_permissions=True
+		)  # type: ignore
+		if values:
+			frappe.db.set_value("User", user.name, values)
+			user.reload()
+		return user
 
 	def test_disabled_policy_not_executed(self):
 		"""A disabled policy must be skipped by execute_all_policies."""

@@ -51,6 +51,11 @@
   "allow_consecutive_login_attempts",
   "column_break_34",
   "allow_login_after_fail",
+  "inactive_website_users_section",
+  "delete_inactive_website_users",
+  "inactive_website_user_days",
+  "column_break_inactive_website_users",
+  "inactive_website_user_deletion_delay",
   "two_factor_authentication",
   "column_break_odhl",
   "enable_two_factor_auth",
@@ -343,6 +348,42 @@
    "fieldname": "allow_login_after_fail",
    "fieldtype": "Int",
    "label": "Allow Login After Fail"
+  },
+  {
+   "fieldname": "inactive_website_users_section",
+   "fieldtype": "Section Break",
+   "label": "Inactive Website Users"
+  },
+  {
+   "default": "0",
+   "description": "Warn website users who have not logged in for the inactivity period, then delete their account and anonymise their data if they still have not logged in after the deletion delay.",
+   "fieldname": "delete_inactive_website_users",
+   "fieldtype": "Check",
+   "label": "Delete Inactive Website Users"
+  },
+  {
+   "default": "730",
+   "depends_on": "delete_inactive_website_users",
+   "description": "In days",
+   "fieldname": "inactive_website_user_days",
+   "fieldtype": "Int",
+   "label": "Inactivity Period",
+   "mandatory_depends_on": "delete_inactive_website_users",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "column_break_inactive_website_users",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "60",
+   "depends_on": "delete_inactive_website_users",
+   "description": "Days between the warning email and the deletion",
+   "fieldname": "inactive_website_user_deletion_delay",
+   "fieldtype": "Int",
+   "label": "Deletion Delay",
+   "mandatory_depends_on": "delete_inactive_website_users",
+   "non_negative": 1
   },
   {
    "fieldname": "two_factor_authentication",
@@ -920,7 +961,7 @@
  "icon": "fa fa-cog",
  "issingle": 1,
  "links": [],
- "modified": "2026-10-22 12:00:00.000000",
+ "modified": "2026-10-27 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "System Settings",

@@ -45,6 +45,7 @@ class SystemSettings(Document):
 		]
 		default_app: DF.Literal[None]
 		delete_background_exported_reports_after: DF.Int
+		delete_inactive_website_users: DF.Check
 		deny_multiple_sessions: DF.Check
 		disable_change_log_notification: DF.Check
 		disable_document_sharing: DF.Check
@@ -74,6 +75,8 @@ class SystemSettings(Document):
 		frequency: DF.Literal["Hourly", "Daily"]
 		hide_empty_read_only_fields: DF.Check
 		hide_footer_in_auto_email_reports: DF.Check
+		inactive_website_user_days: DF.Int
+		inactive_website_user_deletion_delay: DF.Int
 		language: DF.Link
 		link_field_results_limit: DF.Int
 		log_api_requests: DF.Check

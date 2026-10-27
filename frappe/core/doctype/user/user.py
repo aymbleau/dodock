@@ -117,6 +117,7 @@ class User(Document):
 		full_name: DF.Data | None
 		gender: DF.Link | None
 		home_settings: DF.Code | None
+		inactivity_warning_sent_on: DF.Datetime | None
 		interest: DF.SmallText | None
 		language: DF.Link | None
 		last_active: DF.Datetime | None

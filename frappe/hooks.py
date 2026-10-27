@@ -406,6 +406,7 @@ scheduler_events = {
 		"frappe.flow.knowledge.ingest.sync_due_sources",
 	],
 	"daily_long": [
+		"frappe.website.doctype.personal_data_deletion_request.personal_data_deletion_request.process_inactive_website_users",
 		"frappe.integrations.doctype.google_calendar.google_calendar.reconcile_deleted_events",
 	],
 	"daily_maintenance": [

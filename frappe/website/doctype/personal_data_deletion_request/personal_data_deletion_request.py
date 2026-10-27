@@ -10,7 +10,16 @@ from frappe.core.doctype.user.user import rewrite_owner_fields
 from frappe.core.utils import find
 from frappe.desk.doctype.notification_settings.notification_settings import is_email_notifications_enabled
 from frappe.model.document import Document
-from frappe.utils import add_days, get_datetime, get_fullname, now_datetime, time_diff_in_hours
+from frappe.query_builder.functions import Coalesce
+from frappe.utils import (
+	add_days,
+	format_date,
+	get_datetime,
+	get_fullname,
+	get_url,
+	now_datetime,
+	time_diff_in_hours,
+)
 from frappe.utils.logging import connection_for, is_log_doctype
 from frappe.utils.user import get_system_managers
 from frappe.utils.verified_command import get_signed_params, verify_request
@@ -73,7 +82,8 @@ class PersonalDataDeletionRequest(Document):
 		frappe.utils.validate_email_address(self.email, throw=True)
 
 	def after_insert(self):
-		self.send_verification_mail()
+		if not self.flags.skip_verification_mail:
+			self.send_verification_mail()
 
 	def generate_url_for_confirmation(self):
 		params = {"email": self.email, "name": self.name, "host_name": frappe.local.site}
@@ -151,7 +161,9 @@ class PersonalDataDeletionRequest(Document):
 		frappe.sendmail(
 			recipients=self.email,
 			subject=_("Your account has been deleted"),
-			template="account_deletion_notification",
+			template="inactive_account_deleted"
+			if self.flags.deleted_for_inactivity
+			else "account_deletion_notification",
 			args={
 				"email": self.email,
 				"host_name": frappe.utils.get_url(),
@@ -429,6 +441,88 @@ def process_data_deletion_request():
 				),
 			)
 			doc.trigger_data_deletion()
+
+
+def process_inactive_website_users():
+	"""Warn the website users inactive for too long, then delete those who stay inactive.
+
+	Runs daily when "Delete Inactive Website Users" is set in System Settings. A user is warned
+	once, then deleted after the deletion delay unless they logged in after the warning.
+	"""
+	settings = frappe.get_single("System Settings")
+	if not settings.delete_inactive_website_users or settings.inactive_website_user_days < 1:
+		return
+
+	now = now_datetime()
+	clear_inactivity_warnings()
+	warn_inactive_website_users(
+		add_days(now, -settings.inactive_website_user_days), settings.inactive_website_user_deletion_delay
+	)
+	delete_inactive_website_users(add_days(now, -settings.inactive_website_user_deletion_delay))
+
+
+def _inactive_website_users_query():
+	user = frappe.qb.DocType("User")
+	return user, (
+		frappe.qb.from_(user)
+		.select(user.name)
+		.where(user.enabled == 1)
+		.where(user.user_type == "Website User")
+		.where(user.name.notin(frappe.STANDARD_USERS))
+	)
+
+
+def clear_inactivity_warnings():
+	user = frappe.qb.DocType("User")
+	(
+		frappe.qb.update(user)
+		.set(user.inactivity_warning_sent_on, None)
+		.where(user.inactivity_warning_sent_on.isnotnull())
+		.where(user.last_active > user.inactivity_warning_sent_on)
+	).run()
+
+
+def warn_inactive_website_users(inactive_before, deletion_delay: int):
+	user, query = _inactive_website_users_query()
+	users = (
+		query.where(user.inactivity_warning_sent_on.isnull())
+		.where(Coalesce(user.last_active, user.creation) < inactive_before)
+		.run(pluck=True)
+	)
+
+	now = now_datetime()
+	deletion_date = format_date(add_days(now, deletion_delay))
+	for email in users:
+		frappe.sendmail(
+			recipients=email,
+			subject=_("Your account will be deleted"),
+			template="inactive_account_warning",
+			args={
+				"email": email,
+				"host_name": get_url(),
+				"deletion_date": deletion_date,
+				"login_url": get_url("/login"),
+			},
+			header=[_("Your account will be deleted"), "orange"],
+		)
+		frappe.db.set_value("User", email, "inactivity_warning_sent_on", now, update_modified=False)
+
+
+def delete_inactive_website_users(warned_before):
+	user, query = _inactive_website_users_query()
+	users = query.where(user.inactivity_warning_sent_on <= warned_before).run(pluck=True)
+
+	for email in users:
+		request = frappe.new_doc("Personal Data Deletion Request")
+		request.email = email
+		request.status = "Pending Approval"
+		request.flags.skip_verification_mail = True
+		request.flags.deleted_for_inactivity = True
+		request.insert(ignore_permissions=True)
+		request.add_comment(
+			"Comment", _("Deleted automatically: the user did not log in after the inactivity warning.")
+		)
+		request.trigger_data_deletion()
 
 
 def remove_unverified_record():

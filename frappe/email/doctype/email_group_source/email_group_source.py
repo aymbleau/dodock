@@ -51,7 +51,11 @@ class EmailGroupSource(Document):
 
 	# @dokos
 	def on_trash(self):
-		if frappe.db.get_value("Email Group", self.email_group, "import_source") == self.name:
+		group_meta = frappe.get_meta("Email Group")
+		if (
+			group_meta.has_field("import_source")
+			and frappe.db.get_value("Email Group", self.email_group, "import_source") == self.name
+		):
 			frappe.has_permission("Email Group", "write", doc=self.email_group, throw=True)
 			frappe.db.set_value(
 				"Email Group",

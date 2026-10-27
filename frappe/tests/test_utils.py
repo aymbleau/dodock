@@ -665,6 +665,7 @@ class TestValidationUtils(IntegrationTestCase):
 		self.assertFalse(validate_email_address("alice@example.com.."))
 		self.assertFalse(validate_email_address("alice@example.com#fragment"))
 		self.assertFalse(validate_email_address("alice@example.com\x00"))
+		self.assertFalse(validate_email_address("abc.xyz@example.com>"))
 
 		# CRLF separator (Windows-style line endings)
 		self.assertEqual(

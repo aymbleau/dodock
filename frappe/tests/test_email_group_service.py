@@ -17,7 +17,7 @@ from frappe.email.doctype.email_group.email_group_service import (
 	synchronize_members,
 	unsubscribe_email_from_commercial_groups,
 )
-from frappe.email.doctype.email_group.test_utils import make_email_group
+from frappe.email.doctype.email_group.test_utils import make_contact, make_email_group
 from frappe.tests import IntegrationTestCase
 
 
@@ -528,14 +528,7 @@ class TestEmailGroupService(IntegrationTestCase):
 		user_email = f"self.service.{frappe.generate_hash(length=8)}@example.com"
 		user = self.make_user(user_email, roles=["Desk User"])
 		contact_email = f"self.service.contact.{frappe.generate_hash(length=8)}@example.com"
-		contact = frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "Self Service Membership",
-				"user": user.name,
-				"email_ids": [{"email_id": contact_email, "is_primary": 1}],
-			}
-		).insert(ignore_permissions=True)
+		contact = make_contact("Self Service Membership", user=user.name, email=contact_email)
 		group = make_email_group(f"Self Service {frappe.generate_hash(length=8)}")
 		member = add_members(group.name, [contact_email])["results"][0]
 		other_group = make_email_group(f"Self Service Other {frappe.generate_hash(length=8)}")

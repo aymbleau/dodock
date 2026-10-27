@@ -2,7 +2,7 @@
 import frappe
 
 # @dokos
-from frappe.email.doctype.email_group.test_utils import make_email_group
+from frappe.email.doctype.email_group.test_utils import make_contact, make_email_group
 from frappe.tests import IntegrationTestCase
 
 
@@ -107,14 +107,7 @@ class TestEmailGroupSource(IntegrationTestCase):
 		create_opposition(excluded_email, scope="List", email_group=self.email_group.name)
 
 		for email in (shared_email, excluded_email, new_email):
-			frappe.get_doc(
-				{
-					"doctype": "Contact",
-					"first_name": f"Preview {frappe.generate_hash(length=5)}",
-					"last_name": "Contact",
-					"email_id": email,
-				}
-			).insert(ignore_permissions=True)
+			make_contact("Preview", last_name="Contact", email=email)
 
 		manager = frappe.get_doc(
 			{
@@ -201,8 +194,8 @@ class TestEmailGroupSource(IntegrationTestCase):
 				},
 			)
 		)
-		self.assertFalse(
-			frappe.db.exists(
-				"Email Group Member", {"email_group": self.email_group.name, "email": user.email}
-			)
+		member_name = frappe.db.get_value(
+			"Email Group Member", {"email_group": self.email_group.name, "email": user.email}, "name"
 		)
+		self.assertTrue(member_name)
+		self.assertTrue(frappe.db.get_value("Email Group Member", member_name, "unsubscribed"))

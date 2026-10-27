@@ -5,7 +5,6 @@ import frappe
 from frappe.email.doctype.email_group.test_utils import make_email_group
 from frappe.tests import IntegrationTestCase
 
-
 class TestEmailGroupMemberSource(IntegrationTestCase):
 	def make_member(self):
 		email_group = make_email_group(f"_Test Member Source {frappe.generate_hash(length=8)}")

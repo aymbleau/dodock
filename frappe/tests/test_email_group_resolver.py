@@ -4,25 +4,17 @@
 from unittest.mock import patch
 
 import frappe
-from frappe.email.doctype.email_group.test_utils import make_email_group
+from frappe.email.doctype.email_group.test_utils import make_contact, make_email_group
 from frappe.tests import IntegrationTestCase
 
 
 def _make_contact(first_name, email=None, links=None):
-	contact = frappe.get_doc(
-		{
-			"doctype": "Contact",
-			"first_name": first_name,
-			"last_name": "Mailing",
-		}
-	).insert()
-	if email:
-		contact.append("email_ids", {"email_id": email, "is_primary": 1})
-	if links:
-		for link_doctype, link_name in links:
-			contact.append("links", {"link_doctype": link_doctype, "link_name": link_name})
-	contact.save()
-	return contact
+	return make_contact(
+		first_name,
+		last_name="Mailing",
+		email=email,
+		links=[{"link_doctype": doctype, "link_name": name} for doctype, name in (links or [])],
+	)
 
 
 def _make_user(email):

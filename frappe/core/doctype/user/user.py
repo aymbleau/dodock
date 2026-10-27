@@ -233,7 +233,6 @@ class User(Document):
 		self.flags.in_insert = True
 		throttle_user_creation()
 		self.add_default_roles()
-		self.hide_modules()
 
 	def after_insert(self):
 		create_notification_settings(self.name)
@@ -945,9 +944,6 @@ class User(Document):
 		"""Return list of modules blocked for that user."""
 		return [d.module for d in self.block_modules] if self.block_modules else []
 
-	def add_blocked_module(self, module):
-		self.append("block_modules", dict(module=module))
-
 	def validate_user_email_inbox(self):
 		"""check if same email account added in User Emails twice"""
 
@@ -1006,18 +1002,6 @@ class User(Document):
 		default_role = frappe.db.get_single_value("Portal Settings", "default_role")
 		if default_role:
 			self.append_roles(default_role)
-
-	def hide_modules(self):
-		# @dokos
-		active_domains = frappe.get_active_domains()
-		hidden_modules = []
-		for domain in active_domains:
-			domain_data = frappe.get_domain_data(domain)
-			hidden_modules.extend(domain_data.get("hidden_modules", []))
-
-		for module in hidden_modules:
-			if module:
-				self.add_blocked_module(module)
 
 	@classmethod
 	def find_by_credentials(cls, user_name: str, password: str, validate_password: bool = True):

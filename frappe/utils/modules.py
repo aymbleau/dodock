@@ -140,16 +140,12 @@ def get_blockable_module_names(blocked: Iterable[str] = (), for_user: str = "") 
 	editor removes any blocked row it has no checkbox for when the form is saved.
 	"""
 	names = set(blocked)
-	# @dokos: list the modules of the workspaces of the active domains, not every app module,
-	# so modules of an inactive domain (or with no workspace) are not offered (origin a47a2e732ba)
+	# @dokos: list the modules that have a workspace, not every app module (origin a47a2e732ba)
 	names.update(
 		frappe.get_all(
 			"Workspace",
 			pluck="module",
-			filters={
-				"for_user": ("in", ("", for_user)),
-				"restrict_to_domain": ("in", frappe.get_active_domains()),
-			},
+			filters={"for_user": ("in", ("", for_user))},
 			distinct=1,
 		)
 	)

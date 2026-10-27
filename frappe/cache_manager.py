@@ -293,22 +293,6 @@ def build_domain_restricted_page_cache(*args, **kwargs):
 	return pages
 
 
-def build_domain_restricted_report_cache(*args, **kwargs):  # @dokos
-	if (
-		frappe.flags.in_patch
-		or frappe.flags.in_install
-		or frappe.flags.in_migrate
-		or frappe.flags.in_import
-		or frappe.flags.in_setup_wizard
-	):
-		return []
-	active_domains = frappe.get_active_domains()
-	reports = frappe.get_all("Report", filters={"restrict_to_domain": ("IN", active_domains)}, pluck="name")
-	frappe.cache.set_value("domain_restricted_reports", reports)
-
-	return reports
-
-
 def clear_cache(user: str | None = None, doctype: str | None = None):
 	"""Clear **User**, **DocType** or global cache.
 

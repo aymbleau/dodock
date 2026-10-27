@@ -159,6 +159,22 @@ test.describe("Awesome Bar", () => {
 		expect(result.weak_boosted).not.toBe(true);
 	});
 
+	// @dokos: accent-insensitive search ranks the exact spelling first
+	test("ranks an exact match above an accented one, and counts length once", async () => {
+		const scores = await shared.page.evaluate(() => {
+			const score = (query, label) => frappe.search.utils.fuzzy_search(query, label);
+			return {
+				exact: score("eleve", "eleve"),
+				accented: score("eleve", "élève"),
+				short_label: score("ecriture de", "Écriture de stock"),
+				long_label: score("ecriture de", "Écriture de journal"),
+			};
+		});
+
+		expect(scores.exact).toBeGreaterThan(scores.accented);
+		expect(scores.short_label - scores.long_label).toBe(2);
+	});
+
 	// @dokos: the awesome bar pins what you keep picking for a search
 	test("pins the result picked for a query, and unlearns it when contradicted", async () => {
 		const result = await shared.page.evaluate(() => {

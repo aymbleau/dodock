@@ -344,5 +344,6 @@ frappe.patches.dokos.v5_0.allow_own_email_group_member_read
 execute:frappe.db.set_value("Email Group Member", {"legal_basis_source": "Legacy"}, "legal_basis_source", "Historical", update_modified=False)
 frappe.patches.dokos.v5_0.delete_communication_versions
 frappe.patches.dokos.v5_0.remove_forced_open_event_filter
+frappe.patches.dokos.v5_0.disable_data_retention_policies
 # @dokos
 frappe.patches.dokos.v5_0.set_email_group_sync_log_cancelled_status

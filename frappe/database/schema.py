@@ -101,10 +101,6 @@ class DBTable:
 				fields.append({"fieldname": "_submitted", "fieldtype": "Datetime"})
 				fields.append({"fieldname": "_submitted_by", "fieldtype": "Data"})
 
-			# @dokos: add _seal column if is_sealed
-			if self.meta.get("is_sealed"):
-				fields.append({"fieldname": "_seal", "fieldtype": "Data"})
-
 			# @dokos: add _draft_name column if name_after_submit
 			if self.meta.get("name_after_submit"):
 				fields.append({"fieldname": "_draft_name", "fieldtype": "Data"})

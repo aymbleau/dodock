@@ -1234,9 +1234,7 @@ class Document(_DocumentBase):
 		self.run_post_save_methods()
 
 		if self._action == "submit":
-			# Add submitted record and seal
 			self.add_submitted_record()
-			self.register_seal()
 
 		# clear unsaved flag
 		if hasattr(self, "__unsaved"):
@@ -1394,15 +1392,6 @@ class Document(_DocumentBase):
 			frappe.db.set_value(self.doctype, self.name, "_submitted", self._submitted, update_modified=False)
 			frappe.db.set_value(
 				self.doctype, self.name, "_submitted_by", self._submitted_by, update_modified=False
-			)
-
-	def register_seal(self):  # @dokos: NF203 document sealing/archiving (origin 03200521f9)
-		if self.meta.is_submittable and self.meta.is_sealed:
-			frappe.enqueue(
-				"frappe.core.doctype.archived_document.archived_document.create_archive",
-				doc=self,
-				queue="long",
-				enqueue_after_commit=True,
 			)
 
 	def get_title(self):

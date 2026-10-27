@@ -603,11 +603,10 @@ Server Scripts / safe_exec
   inner exit turned the flag falsy mid-execution and the outer exit drove it negative
   (AssertionError). Restored the stack-based clear; re-tagged with a why-comment.
 
-Document lifecycle (data integrity / NF203 sealing)
+Document lifecycle (data integrity)
 - Document.add_submitted_record() records _submitted/_submitted_by on submit         -> HERE (TestDokosSubmitLifecycle)
-  (origin a6fe991ba7); Document.register_seal() archives sealed submittables
-  (origin 03200521f9). Both are called in _save() on submit; #39891 deleted the
-  method bodies while leaving the call sites -> AttributeError on every submit.
+  (origin a6fe991ba7). It is called in _save() on submit; #39891 deleted the
+  method body while leaving the call site -> AttributeError on every submit.
 - The whitelisted follow_document() endpoint keeps a `throw` flag that it forwards to  -> HERE (TestDokosDocumentFollowThrowFeedback)
   _follow_document(), which is what activates the four `if throw:` (`# @dokos`) toast
   branches explaining a refused follow (untrackable doctype, track_changes off,

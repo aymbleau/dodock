@@ -191,15 +191,6 @@ def set_new_name(doc, draft_name=False):
 		if doc.name:
 			return
 
-	if (
-		getattr(doc, "amended_from", None)
-		and not meta.is_sealed
-		and not getattr(meta, "name_after_submit", False)
-	):
-		_set_amended_name(doc)
-		if doc.name:
-			return
-
 	elif getattr(doc.meta, "issingle", False):
 		doc.name = doc.doctype
 

@@ -2213,7 +2213,6 @@ class TestDokosLinkTargetDocTypeIcons(FrappeTestCase):
 
 	ICONS: ClassVar[dict[str, str]] = {
 		"Address": "map-pin-house",
-		"Archived Document": "archive",
 		"Assignment Rule": "user-check",
 		"Auto Repeat": "repeat",
 		"Auto Repeat Log": "repeat",

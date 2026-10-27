@@ -27,9 +27,10 @@ def render_jinja_template(
 	# template is rendered inside frappe's SandboxedEnvironment (Jinja2 sandbox).
 	# The caller must hold the "print" permission on the document before reaching this line.
 	try:
-		return frappe.render_template(
-			template, {**global_variables_context(global_variables, doc), "doc": doc}
-		)  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-ssti
+		context = {**global_variables_context(global_variables, doc), "doc": doc}
+		return frappe.render_template(  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-ssti
+			template, context
+		)
 	except Exception as e:
 		# fail with 417 instead of 500 so the canvas can degrade inline
 		# rather than the client popping the error-report dialog
@@ -1168,11 +1169,11 @@ class PrintFormatGenerator:
 		df["_rows"] = kept
 
 	def prepare_html(self, df):
-		if df.get("renderer") == "HTML" and not df.get("_hidden"):
+		if df.get("fieldtype") == "HTML" and not df.get("_hidden"):
 			rendered = frappe.render_template(  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-ssti
 				df.get("html") or "", self.jinja_context
 			)
-			df["_html"] = BeautifulSoup(f"<body>{rendered}</body>", "html5lib").body.decode_contents()
+			df["_html"] = rendered
 
 	def prepare_barcode(self, df):
 		"""Resolve JsBarcode options / QR data URI for Barcode layout elements."""

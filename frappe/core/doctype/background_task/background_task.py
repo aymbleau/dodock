@@ -194,9 +194,19 @@ def stop_task(task_id: str):
 	if task.status not in ("Queued", "Running"):
 		raise frappe.InvalidStatusError(frappe._("Task is not queued or running"))
 
+	# @dokos
+	_stop_task(task)
+
+
+# @dokos: kept apart from stop_task so cancel_email_group_sync can stop its task without
+# the owner/allow_user_cancellation checks (origin bfa0182e2aa).
+def _stop_task(task):
+	if task.status not in ("Queued", "Running"):
+		raise frappe.InvalidStatusError(frappe._("Task is not queued or running"))
+
 	# special handling for MapReduce Job
-	if frappe.db.get_value("Background Task", task_name, "is_mapreduce"):
-		ref_docname = frappe.db.get_value("Background Task", task_name, "ref_docname")
+	if task.is_mapreduce:
+		ref_docname = frappe.db.get_value("Background Task", task.name, "ref_docname")
 		if frappe.db.get_value("MapReduce Job", ref_docname, "docstatus") == 1:
 			frappe.get_doc("MapReduce Job", ref_docname).cancel()
 	else:

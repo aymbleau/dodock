@@ -1918,6 +1918,11 @@ Background jobs
   verbatim as pure additions, leaving a duplicate/dead import at both scopes (ruff F811)
   and silently undoing the lazy-loading - the same failure shape a third time. No `@dokos`
   marker existed on this before. Restored the lazy-only form + tagged both local imports.
+- background_task.py keeps the `_stop_task(task)` helper that `stop_task` delegates to.     -> background_jobs.py (TestDokosStopTaskHelper)
+  cancel_email_group_sync imports it to stop a mailing-list sync without the owner /
+  allow_user_cancellation checks (origin bfa0182e2aa). The port of upstream #43507
+  (ft-pr-43507, MR !12321) resolved to upstream's single stop_task and deleted the helper.
+  Restored it, with upstream's handle_internal_doctypes() call inside.
 
 Automation (Auto Repeat)
 - Auto Repeat fills its own title field: the DocType declares                            -> HERE (TestDokosAutoRepeatReferenceTitle)
@@ -2041,7 +2046,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   automation.py        -> TestDokosAutoRepeatReferenceTitle,
                           TestDokosAutoRepeatSubmitAfterCreation, TestDokosAutoRepeatLog,
                           TestDokosAutoRepeatRuntimeBindings
-  background_jobs.py   -> TestDokosSchedulerLazyImports
+  background_jobs.py   -> TestDokosSchedulerLazyImports, TestDokosStopTaskHelper
   document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
                           TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled,
                           TestDokosBootGoogleMapsEnabled,
@@ -2136,7 +2141,10 @@ from frappe.tests.dokos_specificities.automation import (
 	TestDokosAutoRepeatRuntimeBindings,
 	TestDokosAutoRepeatSubmitAfterCreation,
 )
-from frappe.tests.dokos_specificities.background_jobs import TestDokosSchedulerLazyImports
+from frappe.tests.dokos_specificities.background_jobs import (
+	TestDokosSchedulerLazyImports,
+	TestDokosStopTaskHelper,
+)
 from frappe.tests.dokos_specificities.build_manifests import (
 	TestDokosHooksIdentity,
 	TestDokosPackageJson,

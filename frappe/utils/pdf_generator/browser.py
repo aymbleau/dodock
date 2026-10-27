@@ -6,12 +6,7 @@ from bs4 import BeautifulSoup
 import frappe
 from frappe.utils.data import cint, cstr, flt
 from frappe.utils.pdf import get_host_url
-from frappe.utils.print_utils import (
-	_print_format_doc_or_none,
-	convert_uom,
-	parse_float_and_unit,
-	resolve_pdf_generator,
-)
+from frappe.utils.print_utils import _print_format_doc_or_none, convert_uom, parse_float_and_unit
 
 RECEIPT_WIDTHS = {"Receipt 80 mm": "80mm", "Receipt 58 mm": "58mm"}
 
@@ -163,6 +158,7 @@ class Browser:
 	def prepare_header_footer(self):
 		# code is structured like this to improve performance by running commands in chrome as soon as possible.
 		soup = self.soup
+		options = self.options
 		self._add_page_number(soup)
 		# open header and footer pages
 		self._open_header_footer_pages()
@@ -208,6 +204,26 @@ class Browser:
 			for tag in soup.find_all(id=html_id):
 				tag.extract()
 
+	def _add_page_number(self, soup):
+		from frappe.printing.doctype.print_format.classic_converter import uses_beta_renderer
+		from frappe.utils.print_format_generator import page_number_html
+
+		if self.is_print_designer or not self.print_format:
+			return
+		if any(el.find(class_=["page", "topage"]) for el in soup.find_all(id=["header-html", "footer-html"])):
+			return
+		if not frappe.db.exists("Print Format", self.print_format):
+			return
+		print_format = frappe.get_cached_doc("Print Format", self.print_format)
+		position = (print_format.page_number or "").lower().replace(" ", "_")
+		if uses_beta_renderer(print_format) or not position.startswith(("top_", "bottom_")):
+			return
+		html_id = "header-html" if position.startswith("top_") else "footer-html"
+		if not (target := soup.find(id=html_id)):
+			target = soup.new_tag("div", id=html_id)
+			soup.body.append(target)
+		target.append(BeautifulSoup(page_number_html(position), "html.parser"))
+
 	def _inject_page_no_script(self, soup):
 		"""Make clone_and_update available to the header and footer pages, which take
 		their <head> contents from the body document."""
@@ -252,7 +268,19 @@ class Browser:
 			and (style.name not in PAGE_MARGIN_SIDES or re.fullmatch(f"0|{PAGE_LENGTH}", style.value.strip()))
 		}
 		self.options.update(options)
+		self._set_page_size_from_print_format()
 		self._set_page_size_from_page_rule()
+
+	def _set_page_size_from_print_format(self):
+		if any(self.options.get(key) for key in ("page-size", "page-width", "page-height")):
+			return
+		if not self.print_format or not frappe.db.exists("Print Format", self.print_format):
+			return
+		paper_size = frappe.get_cached_value("Print Format", self.print_format, "paper_size")
+		if receipt_width := RECEIPT_WIDTHS.get(paper_size):
+			self.options |= {"page-width": receipt_width, "page-height": "297mm", "fit-height": True}
+		elif paper_size:
+			self.options["page-size"] = paper_size
 
 	def _set_page_size_from_page_rule(self):
 		from frappe.www.printview import get_page_rule_size
@@ -268,10 +296,13 @@ class Browser:
 		from frappe.printing.doctype.print_format.classic_converter import uses_beta_renderer
 		from frappe.www.printview import get_page_rule_margins
 
-		if not self.print_format or not frappe.db.exists("Print Format", self.print_format):
-			return {}
-		print_format = frappe.get_cached_doc("Print Format", self.print_format)
-		if not print_format.css or uses_beta_renderer(print_format) or print_format.pdf_generator != "chrome":
+		print_format = _print_format_doc_or_none(self.print_format)
+		if (
+			not print_format
+			or not print_format.css
+			or uses_beta_renderer(print_format)
+			or print_format.pdf_generator != "chrome"
+		):
 			return {}
 		return get_page_rule_margins(print_format.css)
 
@@ -365,12 +396,6 @@ class Browser:
 		self.printable_width = 96 * (
 			updated_options["paperWidth"] - updated_options["marginLeft"] - updated_options["marginRight"]
 		)
-		if self.printable_width < 0:
-			frappe.throw(
-				frappe._(
-					"Margins leave no room for content on a {0}px wide page. Reduce them or use a larger page size."
-				).format(options.get("page-width"))
-			)
 		if self.header_page:
 			self.header_page.set_device_metrics(width=int(self.printable_width))
 			self.header_height = self.header_page.get_element_height()

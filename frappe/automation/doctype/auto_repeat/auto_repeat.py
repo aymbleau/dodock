@@ -450,8 +450,8 @@ class AutoRepeat(Document):
 					print_format=print_format,
 					lang=new_doc.get("language")
 					or (
-						frappe.get_cached_value("Print Format", print_format, "default_print_language")
-						if print_format
+						frappe.get_cached_value("Print Format", self.print_format, "default_print_language")
+						if self.print_format
 						else None
 					),
 				)

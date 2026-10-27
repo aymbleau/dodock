@@ -66,14 +66,7 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 	}
 
 	setup_view() {
-		return this.load_lib().then(() => this.setup_map());
-	}
-
-	load_lib() {
-		return Promise.all([
-			frappe.require("leaflet.bundle.js"),
-			frappe.require("leaflet.bundle.css"),
-		]);
+		return Promise.resolve(this.load_lib).then(() => this.setup_map());
 	}
 
 	setup_map() {

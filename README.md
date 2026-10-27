@@ -29,7 +29,7 @@ The Dodock framework on which Dokos is installed also allows the installation of
 
 ## :books: Use and documentation
 
-- **[MCP Server](frappe/mcp/README.md)**: Gives agents tools to discover schemas, read and change documents, and call existing methods as a site user.
+- **MCP Server**: Gives agents tools to discover schemas, read and change documents, and call existing methods as a site user.
 
 - **Customizable Forms and Views**: Flexible form and view customization using server-side scripting and client-side JavaScript.
 

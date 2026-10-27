@@ -108,6 +108,7 @@ def rate_limit(
 	methods: str | list = "ALL",
 	ip_based: bool = True,
 	endpoint: str | None = None,
+	user_based: bool = False,
 ):
 	"""Decorator to rate limit an endpoint.
 	This will limit Number of requests per endpoint to `limit` within `seconds`.

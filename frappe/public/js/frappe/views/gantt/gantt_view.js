@@ -185,16 +185,7 @@ frappe.views.GanttView = class GanttView extends frappe.views.ListView {
 		this.fill_width(gantt);
 		gantt.render();
 		gantt.$today_button.onclick = () => this.scroll_to_today(gantt);
-		this.style_today_button(gantt); // @dokos
 		gantt.scroll_current();
-	}
-
-	style_today_button(gantt) {
-		// @dokos: frappe-gantt rebuilds an untranslated, unstyled Today button on every render
-		const todayButton = gantt.$today_button;
-		if (!todayButton) return;
-		todayButton.textContent = __("Today");
-		todayButton.classList.add("btn", "btn-default");
 	}
 
 	render_gantt() {
@@ -209,6 +200,7 @@ frappe.views.GanttView = class GanttView extends frappe.views.ListView {
 			bar_height: 35,
 			bar_corner_radius: 4,
 			hover_on_date: true,
+			infinite_padding: false,
 			view_mode: gantt_view_mode,
 			date_format: "YYYY-MM-DD",
 			readonly: !me.can_write,
@@ -251,7 +243,6 @@ frappe.views.GanttView = class GanttView extends frappe.views.ListView {
 				});
 				if (me.fill_width(this)) this.render();
 				this.$today_button.onclick = () => me.scroll_to_today(this);
-				me.style_today_button(this); // @dokos
 				if (me.scroll_to_today_on_view_change) {
 					me.scroll_to_today_on_view_change = false;
 					me.scroll_to_today(this);
@@ -285,19 +276,18 @@ frappe.views.GanttView = class GanttView extends frappe.views.ListView {
 		if (this.$paging_area.find(".gantt-view-mode").length > 0) return;
 
 		const view_modes = this.gantt.options.view_modes || [];
-		const active = view_modes.find((mode) => this.gantt.view_is(mode.name));
-		const view_mode_group = new frappe.ui.TabButtons({
+		this.view_mode_group = new frappe.ui.TabButtons({
 			label: __("Gantt View Mode"),
 			css_class: "gantt-view-mode ms-2 me-2",
 			options: view_modes.map((mode) => ({
 				label: __(mode.name),
 				value: mode.name,
 			})),
-			value: active && active.name,
+			value: this.gantt.config.view_mode.name,
 			// change view mode asynchronously
 			on_change: (value) => setTimeout(() => this.gantt.change_view_mode(value), 0),
 		});
-		this.$paging_area.find(".level-left").append(view_mode_group.$el);
+		this.$paging_area.find(".level-left").append(this.view_mode_group.$el);
 	}
 
 	set_colors() {

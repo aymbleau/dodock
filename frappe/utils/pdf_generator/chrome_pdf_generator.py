@@ -1,4 +1,3 @@
-import contextlib
 import os
 import platform
 import signal
@@ -205,13 +204,26 @@ class ChromePDFGenerator:
 			)
 		return self._chromium_process
 
+	def _stop_chromium_process(self):
+		self._signal_chromium()
+		try:
+			self._chromium_process.wait(timeout=5)
+		except subprocess.TimeoutExpired:
+			self._signal_chromium(kill=True)
+			self._chromium_process.wait()
+		self._chromium_process.stderr.close()
+
 	def _signal_chromium(self, kill=False):
 		process = self._chromium_process
 		if platform.system().lower() == "windows":
 			process.kill() if kill else process.terminate()
 			return
-		with contextlib.suppress(ProcessLookupError):
+		try:
 			os.killpg(process.pid, signal.SIGKILL if kill else signal.SIGTERM)
+		except ProcessLookupError:
+			pass
+		except PermissionError:
+			process.kill() if kill else process.terminate()
 
 	def _reap_orphaned_chromium(self):
 		"""Kill chromium processes leaked by dead workers.
@@ -236,7 +248,7 @@ class ChromePDFGenerator:
 			except (psutil.NoSuchProcess, psutil.AccessDenied):
 				continue
 
-	def _set_devtools_url(self):
+	def _set_devtools_url(self, retry=True):
 		"""
 		Monitor Chromium's stderr for the DevTools WebSocket URL
 		----------------
@@ -267,8 +279,13 @@ class ChromePDFGenerator:
 					break
 
 		if not self._devtools_url:
-			self._signal_chromium()
-			raise TimeoutError("Chromium took too long to start.")
+			alive = not exited and self._chromium_process.poll() is None
+			if not (retry and alive):
+				self._signal_chromium()
+				raise TimeoutError("Chromium took too long to start.")
+			self._stop_chromium_process()
+			self.start_chromium_process(debug=self.debug_mode)
+			self._set_devtools_url(retry=False)
 
 	def _close_browser(self):
 		"""
@@ -278,7 +295,7 @@ class ChromePDFGenerator:
 			frappe.log("Cannot close Chromium as there are active browser instances.")
 			return
 		if self._chromium_process:
-			self._signal_chromium()
+			self._stop_chromium_process()
 		ChromePDFGenerator._instance = None
 		self._chromium_process = None
 		self._devtools_url = None

@@ -11,6 +11,7 @@ from frappe import _, cstr, get_module_path
 from frappe.core.doctype.access_log.access_log import make_access_log
 from frappe.core.doctype.document_share_key.document_share_key import is_expired
 from frappe.printing.doctype.print_format.classic_converter import (
+	is_classic_layout,
 	uses_beta_renderer,
 	uses_legacy_weasyprint,
 )
@@ -87,6 +88,7 @@ def get_context(context) -> PrintContext:
 		"standalone": standalone,
 		"comment": frappe.session.user,
 		"title": frappe.utils.strip_html(cstr(doc.get_title() or doc.name)),
+		"print_filename": get_print_filename(doc),
 		"lang": frappe.local.lang,
 		"layout_direction": "rtl" if is_rtl() else "ltr",
 		"doctype": frappe.form_dict.doctype,
@@ -199,6 +201,12 @@ def resolve_print_format(print_format_name: "str | None", meta: "Meta") -> tuple
 	the builder renderer."""
 	print_format = get_print_format_doc(print_format_name, meta=meta)
 	return print_format, uses_beta_renderer(print_format)
+
+
+def get_print_filename(doc: "Document") -> str:
+	from frappe.core.doctype.file.utils import get_safe_file_name
+
+	return get_safe_file_name(doc.name)
 
 
 def get_rendered_template(
@@ -524,7 +532,7 @@ def validate_print_for_docstatus(doc: "Document", print_settings: dict | None = 
 		return
 
 	if print_settings is None:
-		print_settings = frappe.get_single("Print Settings").as_dict()
+		print_settings = frappe.get_cached_doc("Print Settings").as_dict()
 
 	if doc.docstatus.is_draft() and not cint(print_settings.get("allow_print_for_draft")):
 		frappe.throw(_("Not allowed to print draft documents"), frappe.PermissionError)
@@ -759,7 +767,7 @@ def get_print_style(
 	for_legacy: bool = False,
 	overrides: dict | None = None,
 ) -> str:
-	print_settings = frappe.get_doc("Print Settings")
+	print_settings = frappe.get_cached_doc("Print Settings")
 	overrides = overrides or {}
 	font = overrides.get("print_font")
 

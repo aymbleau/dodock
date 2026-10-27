@@ -1078,6 +1078,7 @@ frappe.ui.form.PrintView = class {
 					letterhead: me.get_letterhead(),
 					style: me.get_print_style() || undefined,
 					settings: JSON.stringify(me.get_print_settings_param()),
+					_lang: me.lang_code,
 				},
 				callback: function () {},
 			});
@@ -1133,36 +1134,22 @@ frappe.ui.form.PrintView = class {
 	}
 	render_pdf() {
 		let print_format = this.get_print_format();
-		if (this.renders_via_generator(print_format)) {
-			let params = new URLSearchParams({
-				doctype: this.frm.doc.doctype,
-				name: this.frm.doc.name,
-				print_format: this.selected_format(),
-				letterhead: this.get_letterhead(),
-			});
-			const settings = this.get_print_settings_param();
-			if (Object.keys(settings).length) {
-				params.append("settings", JSON.stringify(settings));
-			}
-			if (this.lang_code) {
-				params.append("_lang", this.lang_code);
-			}
-			if (this.get_print_style()) {
-				params.append("style", this.get_print_style());
-			}
-			let w = window.open(
-				`/api/method/frappe.utils.print_format_generator.download_pdf?${params}`
-			);
-			if (!w) {
-				frappe.msgprint(__("Please enable pop-ups"));
-				return;
-			}
-		} else {
-			let pdf_generator = this.get_pdf_generator(print_format?.pdf_generator);
-			if (pdf_generator === "wkhtmltopdf") {
-				this.is_wkhtmltopdf_valid();
-			}
-			this.render_page(
+		if (
+			!this.renders_via_generator(print_format) &&
+			this.get_pdf_generator(print_format?.pdf_generator) === "wkhtmltopdf"
+		) {
+			this.is_wkhtmltopdf_valid();
+		}
+		let w = window.open(this.get_pdf_url());
+		if (!w) {
+			frappe.msgprint(__("Please enable pop-ups"));
+		}
+	}
+
+	get_pdf_url() {
+		let print_format = this.get_print_format();
+		if (!this.renders_via_generator(print_format)) {
+			return this.get_page_url(
 				"/api/method/frappe.utils.print_format.download_pdf?",
 				false,
 				print_format?.pdf_generator
@@ -1244,31 +1231,7 @@ frappe.ui.form.PrintView = class {
 		return pdf_generator;
 	}
 	render_page(method, printit = false, pdf_generator) {
-		pdf_generator = this.get_pdf_generator(pdf_generator);
-		let w = window.open(
-			frappe.urllib.get_full_url(
-				method +
-					"doctype=" +
-					encodeURIComponent(this.frm.doc.doctype) +
-					"&name=" +
-					encodeURIComponent(this.frm.doc.name) +
-					(printit ? "&trigger_print=1" : "") +
-					"&format=" +
-					encodeURIComponent(this.selected_format()) +
-					"&no_letterhead=" +
-					(this.with_letterhead() ? "0" : "1") +
-					"&letterhead=" +
-					encodeURIComponent(this.get_letterhead()) +
-					"&settings=" +
-					encodeURIComponent(JSON.stringify(this.get_print_settings_param())) +
-					(this.lang_code ? "&_lang=" + this.lang_code : "") +
-					(this.get_print_style()
-						? "&style=" + encodeURIComponent(this.get_print_style())
-						: "") +
-					"&pdf_generator=" +
-					encodeURIComponent(pdf_generator)
-			)
-		);
+		let w = window.open(this.get_page_url(method, printit, pdf_generator));
 		if (!w) {
 			frappe.msgprint(__("Please enable pop-ups"));
 			return;

@@ -239,6 +239,40 @@ class TestDokosFieldtypeCheckTranslatedAsCheckbox(FrappeTestCase):
 			self.assertEqual(frappe._("Check", lang="fr", context="Customize Form Field"), "Case à cocher")
 
 
+class TestDokosWebPageTextAlignTranslatedInFrench(FrappeTestCase):
+	"""@dokos: Web Page "Text Align" reads "Gauche" / "Droite" in French, not "Parti" / "Droit" (dodock#95).
+
+	The Select control translates each option in the context of the field's parent DocType. The
+	context-free "Left" is "Parti" in the CRM and Insights French catalogs, which override Frappe's
+	when installed after it, and Frappe's own context-free "Right" is "Droit". Web Page therefore
+	needs its own entries in ``frappe/contextual_translations.py`` and ``fr.po``.
+	"""
+
+	ALIGNMENTS: ClassVar[dict[str, str]] = {"Left": "Gauche", "Right": "Droite"}
+
+	def test_text_align_options_are_extracted_in_web_page_context(self):
+		options = frappe.get_meta("Web Page").get_field("text_align").options.split("\n")
+		self.assertLessEqual(set(self.ALIGNMENTS), set(options))
+
+		source = Path(frappe.get_app_path("frappe", "contextual_translations.py")).read_text(encoding="utf-8")
+		missing = [o for o in self.ALIGNMENTS if f'_("{o}", context="Web Page")' not in source]
+		self.assertFalse(missing, f"@dokos: contextual_translations.py lost the Web Page entries {missing}.")
+
+	def test_text_align_options_are_translated_in_french(self):
+		from babel.messages.pofile import read_po
+
+		po_path = Path(frappe.get_app_path("frappe", "locale", "fr.po"))
+		with po_path.open("rb") as fileobj:
+			catalog = read_po(fileobj)
+
+		wrong = {
+			option: getattr(catalog.get(option, context="Web Page"), "string", None)
+			for option, expected in self.ALIGNMENTS.items()
+			if getattr(catalog.get(option, context="Web Page"), "string", None) != expected
+		}
+		self.assertFalse(wrong, f"@dokos: fr.po has the wrong Web Page alignment translations: {wrong}")
+
+
 class TestDokosTranslatedDoctypeNameContext(FrappeTestCase):
 	"""@dokos: names of translated DocTypes are translated with their DocType as context.
 

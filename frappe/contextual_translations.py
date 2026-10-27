@@ -11,3 +11,8 @@ _("Check", context="Report Column")
 _("Check", context="Report Filter")
 _("Check", context="Web Form Field")
 _("Check", context="Web Template Field")
+
+# @dokos: Web Page "Text Align" options; the context-free "Left" and "Right" read "Parti" and
+# "Droit" in French, which is wrong for an alignment.
+_("Left", context="Web Page")
+_("Right", context="Web Page")

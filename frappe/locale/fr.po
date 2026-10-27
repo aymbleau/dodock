@@ -233,6 +233,87 @@ msgstr " Vous vous faites passer pour un autre utilisateur."
 msgid "!="
 msgstr "!="
 
+#: frappe/core/doctype/data_retention_policy/data_retention_policy.js
+msgid "A notice is emailed first, and the action happens <b>{0} days</b> later."
+msgstr "Un préavis est d'abord envoyé par e-mail, et l'action a lieu <b>{0} jours</b> plus tard."
+
+#: frappe/website/doctype/personal_data_deletion_request/personal_data_deletion_request.py
+msgid "Created by the Data Retention Policy {0}."
+msgstr "Créée par la politique de rétention des données {0}."
+
+#. Description of the 'Notice Period' (Int) field in DocType 'Data Retention
+#. Policy'
+#: frappe/core/doctype/data_retention_policy/data_retention_policy.json
+msgid "Days between the notice and the action"
+msgstr "Nombre de jours entre le préavis et l'action"
+
+#. Description of the 'Send a Notice Before the Action' (Check) field in DocType
+#. 'Data Retention Policy'
+#: frappe/core/doctype/data_retention_policy/data_retention_policy.json
+msgid "Email each record's contact before the action, and act only after the notice period."
+msgstr "Envoyer un e-mail au contact de chaque enregistrement avant l'action, et n'agir qu'à la fin du préavis."
+
+#. Description of the 'Recipient Field' (Select) field in DocType 'Data
+#. Retention Policy'
+#: frappe/core/doctype/data_retention_policy/data_retention_policy.json
+msgid "Field that holds the email address to notify"
+msgstr "Champ contenant l'adresse e-mail à prévenir"
+
+#: frappe/templates/emails/inactive_account_warning.html
+msgid "Log in to keep your account"
+msgstr "Se connecter pour conserver votre compte"
+
+#. Label of a Section Break in DocType 'Data Retention Policy'
+#. Option for the 'Action' (Select) field in DocType 'Data Retention Log'
+#: frappe/core/doctype/data_retention_policy/data_retention_policy.json
+#: frappe/core/doctype/data_retention_log/data_retention_log.json
+msgid "Notice"
+msgstr "Préavis"
+
+#. Label of the notice_period (Int) field in DocType 'Data Retention Policy'
+#: frappe/core/doctype/data_retention_policy/data_retention_policy.json
+msgid "Notice Period"
+msgstr "Durée du préavis"
+
+#. Label of the notice_recipient_field (Select) field in DocType 'Data
+#. Retention Policy'
+#: frappe/core/doctype/data_retention_policy/data_retention_policy.json
+msgid "Recipient Field"
+msgstr "Champ du destinataire"
+
+#. Label of the send_notice (Check) field in DocType 'Data Retention Policy'
+#: frappe/core/doctype/data_retention_policy/data_retention_policy.json
+msgid "Send a Notice Before the Action"
+msgstr "Envoyer un préavis avant l'action"
+
+#: frappe/templates/emails/data_retention_notice.html
+msgid "Under the data retention policy of {0}, the personal data in the {1} {2} will be anonymised on {3}."
+msgstr "Conformément à la politique de rétention des données de {0}, les données personnelles de l'enregistrement {1} {2} seront anonymisées le {3}."
+
+#: frappe/templates/emails/data_retention_notice.html
+msgid "Under the data retention policy of {0}, the {1} {2} that holds your personal data will be deleted on {3}."
+msgstr "Conformément à la politique de rétention des données de {0}, l'enregistrement {1} {2} qui contient vos données personnelles sera supprimé le {3}."
+
+#: frappe/templates/emails/inactive_account_warning.html
+msgid "You have not logged in to {0} for a long time."
+msgstr "Vous ne vous êtes pas connecté à {0} depuis longtemps."
+
+#: frappe/templates/emails/inactive_account_warning.html
+msgid "Your account and the personal data associated with email {0} will be deleted on {1}, unless you log in before that date."
+msgstr "Votre compte et les données personnelles associées à l'adresse e-mail {0} seront supprimés le {1}, sauf si vous vous connectez avant cette date."
+
+#: frappe/templates/emails/inactive_account_deleted.html
+msgid "Your account on {0} associated with email {1} has been deleted and its personal data anonymised, because you had not logged in for a long time."
+msgstr "Votre compte sur {0} associé à l'adresse e-mail {1} a été supprimé et ses données personnelles anonymisées, car vous ne vous étiez pas connecté depuis longtemps."
+
+#: frappe/website/doctype/personal_data_deletion_request/personal_data_deletion_request.py
+msgid "Your account will be deleted"
+msgstr "Votre compte va être supprimé"
+
+#: frappe/core/doctype/data_retention_policy/data_retention_policy.py
+msgid "Your personal data will be removed"
+msgstr "Vos données personnelles vont être supprimées"
+
 #. Description of the 'Org History Heading' (Data) field in DocType 'About Us
 #. Settings'
 #: frappe/website/doctype/about_us_settings/about_us_settings.json

@@ -70,3 +70,44 @@ class TestDokosSchedulerLazyImports(FrappeTestCase):
 				f"@dokos: {func.__name__}() must import {heavy_module} locally so the module "
 				"keeps working without a module-level import.",
 			)
+
+
+class TestDokosStopTaskHelper(FrappeTestCase):
+	"""@dokos: ``background_task._stop_task(task)`` holds the stop logic, apart from ``stop_task``.
+
+	``cancel_email_group_sync`` (email_group.py) imports ``_stop_task`` and calls it on its
+	own Background Task after its own permission checks, so it must not go through the
+	owner / ``allow_user_cancellation`` checks of the whitelisted ``stop_task`` (origin
+	bfa0182e2aa). The port of upstream #43507 (ft-pr-43507, MR !12321) resolved its conflict
+	to upstream's single ``stop_task`` and deleted the helper, which left the mailing-list
+	cancel button raising ImportError.
+	"""
+
+	def test_stop_task_helper_rejects_a_finished_task(self):
+		import frappe
+		from frappe.core.doctype.background_task import background_task
+
+		with self.assertRaises(frappe.InvalidStatusError):
+			background_task._stop_task(frappe._dict(name="x", task_id="x", status="Completed"))
+
+	def test_stop_task_delegates_and_helper_stops_internal_doctypes(self):
+		from frappe.core.doctype.background_task import background_task
+
+		def called_names(func):
+			tree = ast.parse(inspect.getsource(func))
+			return {
+				node.func.id
+				for node in ast.walk(tree)
+				if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+			}
+
+		self.assertIn(
+			"_stop_task",
+			called_names(background_task.stop_task),
+			"@dokos: stop_task must delegate to _stop_task so both entry points stop a task the same way.",
+		)
+		self.assertIn(
+			"handle_internal_doctypes",
+			called_names(background_task._stop_task),
+			"_stop_task must cancel the Prepared Report behind a task (upstream #43507).",
+		)

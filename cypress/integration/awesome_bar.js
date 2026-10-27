@@ -99,6 +99,7 @@ context("Awesome Bar", () => {
 			});
 	});
 
+	// @dokos: accent-insensitive search ranks the exact spelling first
 	it("ranks an exact match above an accented one, and counts length once", () => {
 		cy.window()
 			.its("frappe")

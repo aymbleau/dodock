@@ -604,7 +604,7 @@ function open_csv_import_dialog(frm) {
 				</tr>`;
 			})
 			.join("");
-		const totalRows = imported ? rowsToShow.length : result.total_rows ?? rowsToShow.length;
+		const totalRows = imported ? rowsToShow.length : (result.total_rows ?? rowsToShow.length);
 		dialog.fields_dict.csv_preview.$wrapper.html(`
 			<div class="email-group-csv-preview">
 				<p>${__("Email column")}: <strong>${escape(result.email_column_label)}</strong></p>
@@ -629,25 +629,19 @@ function open_csv_import_dialog(frm) {
 			.on("click", "[data-load-csv-preview]", async (event) => {
 				const button = $(event.currentTarget).prop("disabled", true);
 				try {
-					const page = previewTaskId
-						? await frappe.xcall(
-								"frappe.email.doctype.email_group.email_group.get_csv_import_report",
-								{
-									task_id: previewTaskId,
-									start: previewRowsLoaded,
-									page_length: 50,
-								},
-							)
-						: await frappe.xcall(
-								"frappe.email.doctype.email_group.email_group.preview_csv_import",
-								{
-									email_group: frm.doc.name,
-									csv_content: csvContent,
-									email_column: dialog.get_value("email_column") || null,
-									start: previewRowsLoaded,
-									page_length: 50,
-								},
-							);
+					const page = await frappe.xcall(
+						"frappe.email.doctype.email_group.email_group.preview_csv_import",
+						{
+							email_group: frm.doc.name,
+							csv_content: csvContent,
+							email_column:
+								previewResult?.email_column ??
+								dialog.get_value("email_column") ??
+								null,
+							start: previewRowsLoaded,
+							page_length: 50,
+						},
+					);
 					const body = dialog.fields_dict.csv_preview.$wrapper.find("tbody");
 					body.append(
 						page.rows
@@ -779,7 +773,6 @@ function open_csv_import_dialog(frm) {
 			renderPreview(preview);
 			previewResult = preview;
 			previewed = true;
-			dialog.get_secondary_btn().prop("disabled", !preview.counts.admissible);
 		} catch (error) {
 			frappe.msgprint({
 				message:
@@ -791,9 +784,9 @@ function open_csv_import_dialog(frm) {
 			});
 		} finally {
 			actionInProgress = false;
-			dialog.get_primary_btn().prop("disabled", false);
-			if (!previewed || previewResult?.counts.admissible) {
-				dialog.get_secondary_btn().prop("disabled", false);
+			setActionButtonsDisabled(false);
+			if (previewed && !previewResult.counts.admissible) {
+				dialog.get_secondary_btn().prop("disabled", true).addClass("disabled");
 			}
 		}
 	}

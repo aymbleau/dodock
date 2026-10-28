@@ -8,6 +8,7 @@ import frappe
 from frappe.email.doctype.email_group.test_utils import make_contact, make_email_group
 from frappe.tests import IntegrationTestCase
 
+
 class TestEmailGroupMember(IntegrationTestCase):
 	# @dokos
 	def test_canonical_email_is_unique_per_group(self):

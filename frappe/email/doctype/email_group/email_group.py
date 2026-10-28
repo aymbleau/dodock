@@ -29,7 +29,9 @@ class EmailGroup(Document):
 		auto_update: DF.Check
 		confirmation_email_template: DF.Link | None
 		daily_sync_time: DF.Time | None
-		default_legal_basis: DF.Literal["Consent (Opt-In)", "Legitimate Interest", "Contractual Necessity", "Legacy - Undocumented"]
+		default_legal_basis: DF.Literal[
+			"Consent (Opt-In)", "Legitimate Interest", "Contractual Necessity", "Legacy - Undocumented"
+		]
 		email_group_type: DF.Literal["Service", "Marketing", "Legacy"]
 		import_doctype: DF.Link | None
 		import_filters: DF.SmallText | None

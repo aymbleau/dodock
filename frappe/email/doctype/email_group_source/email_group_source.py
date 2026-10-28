@@ -80,7 +80,7 @@ class EmailGroupSource(Document):
 
 		try:
 			filters = frappe.parse_json(self.filters)
-		except (TypeError, json.JSONDecodeError):
+		except TypeError, json.JSONDecodeError:
 			frappe.throw(_("Filters must be valid JSON."))
 
 		if not isinstance(filters, list | dict):

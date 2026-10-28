@@ -5,9 +5,8 @@
 import frappe
 
 # @dokos
-from frappe.email.doctype.email_group.test_utils import make_email_group
+from frappe.email.doctype.email_group.test_utils import make_contact, make_email_group
 from frappe.tests import IntegrationTestCase
-
 
 class TestEmailGroupMember(IntegrationTestCase):
 	# @dokos
@@ -227,14 +226,7 @@ class TestEmailGroupMember(IntegrationTestCase):
 		).insert(ignore_permissions=True)
 		user.add_roles("Desk User")
 		contact_email = f"contact.membership.{frappe.generate_hash(length=8)}@example.com"
-		contact = frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "Contact Membership",
-				"user": user.name,
-				"email_ids": [{"email_id": contact_email, "is_primary": 1}],
-			}
-		).insert(ignore_permissions=True)
+		contact = make_contact("Contact Membership", user=user.name, email=contact_email)
 		group = make_email_group(f"_Test Contact Membership {frappe.generate_hash(length=8)}")
 		member = frappe.get_doc(
 			{"doctype": "Email Group Member", "email_group": group.name, "email": contact_email}

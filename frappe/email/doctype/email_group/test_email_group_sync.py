@@ -406,3 +406,58 @@ class TestEmailGroupSync(IntegrationTestCase):
 		second_log.reload()
 
 		self.assertEqual(second_log.exits, 1)
+
+	# @dokos
+	def test_saved_import_configuration_is_synchronized_as_a_source(self):
+		from frappe.email.doctype.email_group.email_group import (
+			process_email_group_sync_task,
+			save_import_source_config,
+		)
+
+		suffix = frappe.generate_hash(length=8)
+		user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"source.import.{suffix}@example.com",
+				"first_name": "Source Import",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		group = make_email_group(f"Form Import Source {suffix}")
+		manager = self.make_manager()
+		filters = [["User", "name", "=", user.name]]
+		with self.set_user(manager.name):
+			source_name = save_import_source_config(group.name, "User", filters)
+
+		source = frappe.get_doc("Email Group Source", source_name)
+		self.assertEqual(source.email_group, group.name)
+		self.assertEqual(source.source_doctype, "User")
+		self.assertEqual(source.contact_discovery, "Dynamic Link")
+		self.assertEqual(source.selection_mode, "Primary Contact")
+		self.assertEqual(frappe.db.count("Email Group Source", {"email_group": group.name}), 1)
+
+		with self.set_user(manager.name):
+			updated_source_name = save_import_source_config(
+				group.name, "User", [["User", "name", "=", "missing-user"]]
+			)
+		self.assertEqual(updated_source_name, source_name)
+		self.assertEqual(frappe.db.count("Email Group Source", {"email_group": group.name}), 1)
+
+		with self.set_user(manager.name):
+			save_import_source_config(group.name, "User", filters)
+		log = self.make_log(group, status="Queued")
+		process_email_group_sync_task(group.name, log.name)
+		self.assertTrue(
+			frappe.db.exists("Email Group Member", {"email_group": group.name, "email": user.email})
+		)
+		self.assertTrue(
+			frappe.db.exists(
+				"Email Group Member Source",
+				{
+					"reference_doctype": "User",
+					"reference_name": user.name,
+					"source": source_name,
+					"origin_type": "Dynamic",
+				},
+			)
+		)

@@ -2,7 +2,7 @@
 import frappe
 
 # @dokos
-from frappe.email.doctype.email_group.test_utils import make_email_group
+from frappe.email.doctype.email_group.test_utils import make_contact, make_email_group
 from frappe.tests import IntegrationTestCase
 
 
@@ -106,15 +106,13 @@ class TestEmailGroupSource(IntegrationTestCase):
 		add_members(self.email_group.name, [shared_email, excluded_email, manual_email])
 		create_opposition(excluded_email, scope="List", email_group=self.email_group.name)
 
-		for email in (shared_email, excluded_email, new_email):
-			frappe.get_doc(
-				{
-					"doctype": "Contact",
-					"first_name": f"Preview {frappe.generate_hash(length=5)}",
-					"last_name": "Contact",
-					"email_id": email,
-				}
-			).insert(ignore_permissions=True)
+		contacts = [
+			make_contact("Preview", last_name="Contact", email=email)
+			for email in (shared_email, excluded_email, new_email)
+		]
+		self.assertEqual(
+			frappe.db.count("Contact", {"email_id": ["in", [shared_email, excluded_email, new_email]]}), 3
+		)
 
 		manager = frappe.get_doc(
 			{
@@ -126,6 +124,8 @@ class TestEmailGroupSource(IntegrationTestCase):
 		).insert(ignore_permissions=True)
 		manager.add_roles("Newsletter Manager")
 		manager.add_roles("Desk User")
+		for contact in contacts:
+			frappe.share.add("Contact", contact.name, manager.name, read=1)
 		member_count = frappe.db.count("Email Group Member", {"email_group": self.email_group.name})
 
 		with self.set_user(manager.name):
@@ -153,7 +153,10 @@ class TestEmailGroupSource(IntegrationTestCase):
 		self.assertEqual(len(second_page["rows"]), 2)
 		rows = {row["canonical_email"]: row for row in first_page["rows"] + second_page["rows"]}
 		self.assertEqual(rows[shared_email]["status"], "active")
-		self.assertEqual(len(rows[shared_email]["sources"]), 2)
+		self.assertCountEqual(
+			[source["source_doctype"] for source in rows[shared_email]["sources"]],
+			["Contact", "Email Group Member", "Manual"],
+		)
 		self.assertEqual(rows[excluded_email]["status"], "excluded")
 		self.assertEqual(rows[new_email]["status"], "new")
 		self.assertEqual(rows[manual_email]["status"], "manual_retained")
@@ -172,3 +175,37 @@ class TestEmailGroupSource(IntegrationTestCase):
 		self.assertEqual(result["sources"], [])
 		self.assertEqual(result["rows"], [])
 		self.assertEqual(result["total"], 0)
+
+	# @dokos
+	def test_synchronization_preserves_source_unsubscribe_flags(self):
+		from frappe.email.doctype.email_group_source.email_group_source import synchronize_source
+
+		user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"source.optout.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "Source Opt Out",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		user.db_set("unsubscribed", 1)
+		source = self.make_source(filters=frappe.as_json([["name", "=", user.name]])).insert()
+
+		synchronize_source(source)
+
+		self.assertTrue(
+			frappe.db.exists(
+				"Email Group Unsubscribe",
+				{
+					"email_group": self.email_group.name,
+					"email": user.email,
+					"scope": "List",
+					"status": "Active",
+				},
+			)
+		)
+		member_name = frappe.db.get_value(
+			"Email Group Member", {"email_group": self.email_group.name, "email": user.email}, "name"
+		)
+		self.assertTrue(member_name)
+		self.assertTrue(frappe.db.get_value("Email Group Member", member_name, "unsubscribed"))

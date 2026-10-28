@@ -12,7 +12,7 @@ from frappe.model.document import Document
 
 # @dokos
 STANDARD_FIELDS = {"name", "owner", "creation", "modified", "modified_by", "docstatus", "idx"}
-EMAIL_FIELD_TYPES = {"Data", "Small Text", "Text", "Code"}
+EMAIL_FIELD_TYPES = {"Data", "Small Text", "Text", "Code", "Read Only"}
 
 
 # @dokos
@@ -23,7 +23,9 @@ class EmailGroupSource(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from frappe.email.doctype.email_group_source_contact_field.email_group_source_contact_field import EmailGroupSourceContactField
+		from frappe.email.doctype.email_group_source_contact_field.email_group_source_contact_field import (
+			EmailGroupSourceContactField,
+		)
 		from frappe.types import DF
 
 		contact_discovery: DF.Literal["Contact", "Dynamic Link", "Configured Link Fields", "None"]
@@ -49,14 +51,27 @@ class EmailGroupSource(Document):
 
 	# @dokos
 	def on_trash(self):
+		group_meta = frappe.get_meta("Email Group")
+		if (
+			group_meta.has_field("import_source")
+			and frappe.db.get_value("Email Group", self.email_group, "import_source") == self.name
+		):
+			frappe.has_permission("Email Group", "write", doc=self.email_group, throw=True)
+			frappe.db.set_value(
+				"Email Group",
+				self.email_group,
+				{"import_source": None, "import_doctype": None, "import_filters": None},
+			)
 		from frappe.email.doctype.email_group.email_group_service import deactivate_source_origins
 
 		deactivate_source_origins(self.email_group, self.name, unlink=True)
 
+	# @dokos
 	def _validate_source_doctype(self):
 		meta = frappe.get_meta(self.source_doctype)
 		if meta.istable or meta.issingle:
 			frappe.throw(_("Source DocType must be a non-single document type."))
+		frappe.has_permission(self.source_doctype, "read", throw=True)
 
 	def _validate_filters(self):
 		if not self.filters:
@@ -135,8 +150,8 @@ class EmailGroupSource(Document):
 # @dokos
 @frappe.whitelist()
 def preview_sources(email_group: str, start: int = 0, page_length: int = 50) -> dict:
-	from frappe.email.doctype.email_group.email_group_service import get_eligibility, get_writable_group
 	from frappe.email.doctype.email_group.email_group_resolver import RESOLVER_STATUSES, resolve_candidates
+	from frappe.email.doctype.email_group.email_group_service import get_eligibility, get_writable_group
 	from frappe.utils import cint
 
 	group = get_writable_group(email_group)
@@ -262,17 +277,21 @@ def preview_sources(email_group: str, start: int = 0, page_length: int = 50) -> 
 		limit=0,
 	)
 	member_names = [member.name for member in members]
-	manual_sources = frappe.get_all(
-		"Email Group Member Source",
-		filters={
-			"parenttype": "Email Group Member",
-			"parent": ["in", member_names],
-			"origin_type": ["in", ["Manual", "Generic"]],
-			"active": 1,
-		},
-		fields=["parent", "origin_type"],
-		limit=0,
-	) if member_names else []
+	manual_sources = (
+		frappe.get_all(
+			"Email Group Member Source",
+			filters={
+				"parenttype": "Email Group Member",
+				"parent": ["in", member_names],
+				"origin_type": ["in", ["Manual", "Generic"]],
+				"active": 1,
+			},
+			fields=["parent", "origin_type"],
+			limit=0,
+		)
+		if member_names
+		else []
+	)
 	manual_origins = {}
 	for source in manual_sources:
 		manual_origins.setdefault(source.parent, set()).add(source.origin_type)
@@ -318,14 +337,14 @@ def preview_sources(email_group: str, start: int = 0, page_length: int = 50) -> 
 			"active": counts.get("active", 0),
 			"excluded": counts.get("excluded", 0),
 			"manual_retained": sum(
-				row.get("manual_retained", False) or row["status"] == "manual_retained"
-				for row in rows
+				row.get("manual_retained", False) or row["status"] == "manual_retained" for row in rows
 			),
 			"no_contact": resolution_counts.get("no_contact", 0),
 			"no_email": resolution_counts.get("no_email", 0),
 			"errors": resolution_counts.get("error", 0),
 		},
 	}
+
 
 # @dokos
 def synchronize_sources(email_group: str) -> list[dict]:
@@ -339,9 +358,7 @@ def synchronize_sources(email_group: str) -> list[dict]:
 	results = []
 	for source_name in sources:
 		source = frappe.get_doc("Email Group Source", source_name)
-		source.db_set(
-			{"last_sync_status": "Running", "last_sync_error": None}, update_modified=False
-		)
+		source.db_set({"last_sync_status": "Running", "last_sync_error": None}, update_modified=False)
 		if not source.enabled:
 			try:
 				deactivated = deactivate_source_origins(email_group, source.name)
@@ -356,9 +373,7 @@ def synchronize_sources(email_group: str) -> list[dict]:
 					},
 					update_modified=False,
 				)
-				results.append(
-					{"source": source.name, "status": "Succeeded", "origins_removed": deactivated}
-				)
+				results.append({"source": source.name, "status": "Succeeded", "origins_removed": deactivated})
 			except Exception:
 				results.append(mark_source_sync_failed(source, "cleanup failed"))
 			continue
@@ -407,19 +422,27 @@ def synchronize_source(source) -> dict:
 	member_names = frappe.get_all(
 		"Email Group Member", filters={"email_group": source.email_group}, pluck="name"
 	)
-	previous_origins = set(
-		frappe.get_all(
-			"Email Group Member Source",
-			filters={
-				"parent": ["in", member_names],
-				"origin_type": "Dynamic",
-				"source": source.name,
-				"active": 1,
-			},
-			pluck="origin_key",
+	previous_origins = (
+		set(
+			frappe.get_all(
+				"Email Group Member Source",
+				filters={
+					"parent": ["in", member_names],
+					"origin_type": "Dynamic",
+					"source": source.name,
+					"active": 1,
+				},
+				pluck="origin_key",
+			)
 		)
-	) if member_names else set()
+		if member_names
+		else set()
+	)
 	filters = frappe.parse_json(source.filters or "[]")
+	unsubscribed_field = (
+		"unsubscribed" if frappe.get_meta(source.source_doctype).get_field("unsubscribed") else None
+	)
+	unsubscribed_names = set()
 	page_size = 250
 	start = 0
 	references = []
@@ -427,13 +450,17 @@ def synchronize_source(source) -> dict:
 		documents = frappe.get_list(
 			source.source_doctype,
 			filters=filters,
-			fields=["name"],
+			fields=["name", unsubscribed_field] if unsubscribed_field else ["name"],
 			order_by="name asc",
 			limit_start=start,
 			limit=page_size,
 		)
 		if not documents:
 			break
+		if unsubscribed_field:
+			unsubscribed_names.update(
+				document.name for document in documents if document.get(unsubscribed_field)
+			)
 		references.extend(
 			{"reference_doctype": source.source_doctype, "reference_name": document.name}
 			for document in documents
@@ -449,16 +476,12 @@ def synchronize_source(source) -> dict:
 		contact_discovery=source.contact_discovery,
 		contact_fields=[row.fieldname for row in source.contact_fields],
 		generic_email_field=source.generic_email_field,
-		allow_generic_fallback=bool(
-			source.generic_email_field and source.selection_mode != "Direct Email"
-		),
+		allow_generic_fallback=bool(source.generic_email_field and source.selection_mode != "Direct Email"),
 	)
 	counts = resolved["counts"]
 	if counts["no_permission"] or counts["error"]:
 		frappe.throw(
-			_("The source contains {0} resolution errors.").format(
-				counts["no_permission"] + counts["error"]
-			),
+			_("The source contains {0} resolution errors.").format(counts["no_permission"] + counts["error"]),
 			title=_("Source synchronization failed"),
 		)
 	candidates = [
@@ -468,6 +491,7 @@ def synchronize_source(source) -> dict:
 			"reference_name": candidate["reference_name"],
 			"contact": candidate.get("contact"),
 			"user": candidate.get("user"),
+			"unsubscribed": candidate["reference_name"] in unsubscribed_names,
 		}
 		for candidate in resolved["results"]
 		if candidate["status"] in ("admissible", "duplicate")
@@ -487,18 +511,22 @@ def synchronize_source(source) -> dict:
 	member_names = frappe.get_all(
 		"Email Group Member", filters={"email_group": source.email_group}, pluck="name"
 	)
-	active_origins = set(
-		frappe.get_all(
-			"Email Group Member Source",
-			filters={
-				"parent": ["in", member_names],
-				"origin_type": "Dynamic",
-				"source": source.name,
-				"active": 1,
-			},
-			pluck="origin_key",
+	active_origins = (
+		set(
+			frappe.get_all(
+				"Email Group Member Source",
+				filters={
+					"parent": ["in", member_names],
+					"origin_type": "Dynamic",
+					"source": source.name,
+					"active": 1,
+				},
+				pluck="origin_key",
+			)
 		)
-	) if member_names else set()
+		if member_names
+		else set()
+	)
 	return {
 		"source": source.name,
 		"status": "Succeeded",

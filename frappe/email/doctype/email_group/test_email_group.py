@@ -83,6 +83,9 @@ class TestEmailGroup(IntegrationTestCase):
 			},
 		)
 		self.assertEqual([row["row"] for row in result["rows"]], [2, 3, 4, 5, 6])
+		invalid_row = next(row for row in result["rows"] if row["status"] == "invalid")
+		self.assertEqual(invalid_row["email"], "not-an-email")
+		self.assertTrue(invalid_row["reason"])
 		self.assertEqual(
 			frappe.db.count("Email Group Member", {"email_group": email_group.name}), member_count
 		)
@@ -312,7 +315,8 @@ class TestEmailGroup(IntegrationTestCase):
 
 		email_group = make_email_group(f"CSV Background {frappe.generate_hash(length=8)}")
 		emails = [f"background.{frappe.generate_hash(length=8)}@example.com" for _ in range(3)]
-		csv_content = "Email\n" + "\n".join(emails) + "\n"
+		# @dokos
+		csv_content = "Email\n" + "\n".join([*emails, "broken-address"]) + "\n"
 		manager = frappe.get_doc(
 			{
 				"doctype": "User",
@@ -378,15 +382,21 @@ class TestEmailGroup(IntegrationTestCase):
 
 		task.reload()
 		self.assertEqual(task.status, "Completed")
-		self.assertEqual(frappe.parse_json(task.result)["counts"]["imported"], 3)
+		# @dokos
+		result = frappe.parse_json(task.result)
+		self.assertEqual(result["counts"]["imported"], 3)
+		self.assertEqual(result["counts"]["invalid"], 1)
+		self.assertEqual(len(result["rows"]), 1)
+		self.assertEqual(result["rows"][0]["email"], "broken-address")
 		notification = frappe.get_doc(
 			"Notification Log",
 			{"for_user": manager.name, "document_type": "Background Task", "document_name": task.name},
 		)
 		self.assertIn(f"/desk/background-task/{task.name}", notification.link)
-		report_page = get_csv_import_report(task.task_id, start=1, page_length=1)
-		self.assertEqual(report_page["total_rows"], 3)
-		self.assertEqual(report_page["rows"][0]["email"], emails[1])
+		report_page = get_csv_import_report(task.task_id, start=0, page_length=1)
+		self.assertTrue(report_page["is_import"])
+		self.assertEqual(report_page["total_rows"], 1)
+		self.assertEqual(report_page["rows"][0]["email"], "broken-address")
 		self.assertEqual(
 			set(
 				frappe.get_all(
@@ -440,8 +450,8 @@ class TestEmailGroup(IntegrationTestCase):
 			{
 				"doctype": "Background Task",
 				"task_id": frappe.generate_hash(length=16),
-				"task_name": "CSV preview report",
-				"method": "frappe.email.doctype.email_group.email_group.process_csv_preview_task",
+				"task_name": "CSV import report",
+				"method": "frappe.email.doctype.email_group.email_group.process_csv_import_task",
 				"user": frappe.session.user,
 				"status": "Completed",
 				"ref_doctype": "Email Group",
@@ -449,9 +459,20 @@ class TestEmailGroup(IntegrationTestCase):
 				"result": frappe.as_json(
 					{
 						"email_column_label": "Email",
-						"counts": {"admissible": 150},
+						"counts": {"imported": 148, "invalid": 1, "duplicate": 1},
 						"rows": [
-							{"row": index + 2, "email": f"page.{index}@example.com", "status": "admissible"}
+							{
+								"row": index + 2,
+								"email": "broken-address"
+								if index == 50
+								else f"page.{index}@example.com",
+								"status": "invalid"
+								if index == 50
+								else "duplicate"
+								if index == 51
+								else "imported",
+								"reason": "Invalid email address" if index == 50 else None,
+							}
 							for index in range(150)
 						],
 					}
@@ -460,11 +481,16 @@ class TestEmailGroup(IntegrationTestCase):
 		).insert(ignore_permissions=True)
 
 		with self.set_user(frappe.session.user):
-			page = get_csv_import_report(task.task_id, start=50, page_length=50)
+			page = get_csv_import_report(task.task_id, start=0, page_length=1)
 
-		self.assertEqual(page["total_rows"], 150)
-		self.assertEqual(len(page["rows"]), 50)
-		self.assertEqual(page["rows"][0]["email"], "page.50@example.com")
+		self.assertEqual(page["total_rows"], 2)
+		self.assertTrue(page["is_import"])
+		self.assertEqual(len(page["rows"]), 1)
+		self.assertEqual(page["rows"][0]["email"], "broken-address")
+		self.assertEqual(page["rows"][0]["status"], "invalid")
+		self.assertEqual(page["rows"][0]["reason"], "Invalid email address")
+		second_page = get_csv_import_report(task.task_id, start=1, page_length=1)
+		self.assertEqual(second_page["rows"][0]["status"], "duplicate")
 
 	# @dokos
 	def test_large_csv_preview_runs_in_a_background_task(self):
@@ -507,6 +533,7 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertEqual(result["counts"]["admissible"], 3)
 		self.assertEqual([row["email"] for row in result["rows"]], emails)
 		self.assertEqual(get_csv_import_report(task.task_id, start=1, page_length=1)["rows"][0]["email"], emails[1])
+		self.assertFalse(get_csv_import_report(task.task_id)["is_import"])
 		self.assertFalse(
 			frappe.db.exists("Email Group Member", {"email_group": email_group.name})
 		)
@@ -1026,7 +1053,7 @@ class TestEmailGroup(IntegrationTestCase):
 		frappe.local.request = frappe._dict(method="POST")
 		self.addCleanup(setattr, frappe.local, "form_dict", previous_form_dict)
 		self.addCleanup(setattr, frappe.local, "request", previous_request)
-		with self.set_user("Guest"):
+		with (self.set_user("Guest"), patch.object(frappe.db, "commit")):
 			frappe.form_dict.action = "confirm-list"
 			unsubscribe("Email Group", marketing_group.name, unsubscribe_email)
 		self.assertTrue(
@@ -1067,6 +1094,7 @@ class TestEmailGroup(IntegrationTestCase):
 
 		with (
 			self.set_user("Guest"),
+			patch.object(frappe.db, "commit"),
 			patch("frappe.respond_as_web_page", side_effect=lambda *args, **kwargs: responses.append(args)),
 			patch("frappe.email.queue.get_url", side_effect=lambda url: url),
 		):
@@ -1310,6 +1338,64 @@ class TestEmailGroup(IntegrationTestCase):
 				{"email": email, "scope": "List", "email_group": email_group.name, "status": "Active"},
 			)
 		)
+		opposition_name = frappe.db.get_value(
+			"Email Group Unsubscribe",
+			{"email": email, "scope": "List", "email_group": email_group.name},
+			"name",
+		)
+		opposition = frappe.get_doc("Email Group Unsubscribe", opposition_name)
+		self.assertEqual(opposition.reason, "Removed by a mailing list manager.")
+		member_doc = frappe.get_doc("Email Group Member", member)
+		event = next(event for event in member_doc.events if event.reference_name == opposition.name)
+		self.assertEqual(event.event_type, "Commercial Opposition")
+		self.assertEqual(event.reason, opposition.reason)
+
+	# @dokos
+	def test_service_member_removal_requires_reason_and_records_event(self):
+		from frappe.email.doctype.email_group.email_group import remove_email_group_members
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		group = make_email_group(f"Service removal {frappe.generate_hash(length=8)}")
+		group.email_group_type = "Service"
+		group.save()
+		email = f"service.removed.{frappe.generate_hash(length=8)}@example.com"
+		member_name = add_members(group.name, [email])["results"][0]["member"]
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"service.remove.manager.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "Service Remove Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+
+		with self.set_user(manager.name):
+			for reason in (None, "   "):
+				with self.assertRaises(frappe.ValidationError):
+					remove_email_group_members(group.name, [member_name], reason)
+			self.assertFalse(
+				frappe.db.exists(
+					"Email Group Unsubscribe",
+					{"email": email, "scope": "List", "email_group": group.name},
+				)
+			)
+			result = remove_email_group_members(group.name, [member_name], "Requested by the member")
+
+		self.assertEqual(result, {"removed": 1})
+		opposition_name = frappe.db.get_value(
+			"Email Group Unsubscribe",
+			{"email": email, "scope": "List", "email_group": group.name},
+			"name",
+		)
+		opposition = frappe.get_doc("Email Group Unsubscribe", opposition_name)
+		self.assertEqual(opposition.reason, "Requested by the member")
+		member_doc = frappe.get_doc("Email Group Member", member_name)
+		event = next(event for event in member_doc.events if event.reference_name == opposition.name)
+		self.assertEqual(event.event_type, "Unsubscribed")
+		self.assertEqual(event.reason, opposition.reason)
+		self.assertEqual(event.reference_doctype, "Email Group Unsubscribe")
 
 	# @dokos
 	def test_remove_email_group_members_checks_list_write_and_membership(self):

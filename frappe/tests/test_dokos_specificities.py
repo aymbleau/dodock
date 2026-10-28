@@ -47,6 +47,8 @@ Desk UI
   The frappe#45027 port (!12166) turned it back on.
 - A number card sets --card-color from its color in render_card(), island cards too    -> desk_ui.py (TestDokosNumberCardColorVariable)
   (57fdfe6d2fd). The frappe#45074 port (!12222) dropped it.
+- Flow's launcher treats /desk as an app root: app_home stays "/app" (1ce1362d073).     -> desk_ui.py (TestDokosFlowLauncherDeskRoot)
+  The frappe#45525 port (!12344) dropped the "desk" root, so no launcher on Desk pages.
 - The About dialog (frappe.ui.misc.about, toolbar/about.js) carries Dokos/Dodock         -> HERE (TestDokosAboutDialogBranding)
   branding, not Frappe's: the dodock-logo.svg wordmark, the dokos tagline, the dokos
   community links (dokos.io / gitlab.com/dokos / community.dokos.io), the "Dodock

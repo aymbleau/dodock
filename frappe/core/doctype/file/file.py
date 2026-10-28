@@ -261,7 +261,7 @@ class File(Document):
 				frappe.throw(_("Only System Managers can make this file public."))
 
 	def normalize_file_url(self):
-		"""Collapse `.`, `..` and `//` segments in a local file URL.
+		"""Collapse `.`, `..` and `//` segments in a local file URL; reject a `..` that leaves the files folder.
 
 		The private-file access check matches `file_url` literally, but the path is
 		resolved on disk after normalization. Without this, `/private/files/./secret.pdf`
@@ -274,9 +274,8 @@ class File(Document):
 		for prefix in ("/private/files/", "/files/"):
 			if not self.file_url.startswith(prefix):
 				continue
-			# Anchor at root so `..` collapses instead of escaping, then drop the anchor.
-			name = posixpath.normpath("/" + self.file_url[len(prefix) :].lstrip("/")).lstrip("/")
-			if not name or name == ".":
+			name = posixpath.normpath(self.file_url[len(prefix) :].lstrip("/"))
+			if name in (".", "..") or name.startswith("../"):
 				frappe.throw(_("The File URL you've entered is incorrect"), title=_("Invalid File URL"))
 			self.file_url = prefix + name
 			return

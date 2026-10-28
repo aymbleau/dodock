@@ -83,6 +83,9 @@ class TestEmailGroup(IntegrationTestCase):
 			},
 		)
 		self.assertEqual([row["row"] for row in result["rows"]], [2, 3, 4, 5, 6])
+		invalid_row = next(row for row in result["rows"] if row["status"] == "invalid")
+		self.assertEqual(invalid_row["email"], "not-an-email")
+		self.assertTrue(invalid_row["reason"])
 		self.assertEqual(
 			frappe.db.count("Email Group Member", {"email_group": email_group.name}), member_count
 		)
@@ -155,7 +158,7 @@ class TestEmailGroup(IntegrationTestCase):
 		from frappe.email.doctype.email_group.email_group import preview_csv_import
 
 		email_group = make_email_group(f"CSV Invalid {frappe.generate_hash(length=8)}")
-		for csv_content in ("", "Email\n\"unterminated", "Email\n"):
+		for csv_content in ("", 'Email\n"unterminated', "Email\n"):
 			with self.subTest(csv_content=csv_content):
 				with self.assertRaises(frappe.ValidationError):
 					preview_csv_import(email_group.name, csv_content)
@@ -189,9 +192,7 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertEqual(result["rows"][0]["email"], selected_email)
 		self.assertEqual(result["rows"][0]["status"], "imported")
 		self.assertTrue(
-			frappe.db.exists(
-				"Email Group Member", {"email_group": email_group.name, "email": selected_email}
-			)
+			frappe.db.exists("Email Group Member", {"email_group": email_group.name, "email": selected_email})
 		)
 
 	# @dokos
@@ -289,9 +290,7 @@ class TestEmailGroup(IntegrationTestCase):
 			)
 
 		self.assertEqual(result["counts"]["imported"], 1)
-		member = frappe.get_doc(
-			"Email Group Member", {"email_group": email_group.name, "email": email}
-		)
+		member = frappe.get_doc("Email Group Member", {"email_group": email_group.name, "email": email})
 		self.assertEqual(member.membership_status, "Active")
 		self.assertEqual(
 			[(source.origin_type, source.active) for source in member.sources],
@@ -466,9 +465,7 @@ class TestEmailGroup(IntegrationTestCase):
 
 		self.assertTrue(frappe.db.exists("Email Group Member", {"email_group": healthy_group.name}))
 		self.assertEqual(
-			frappe.db.get_value(
-				"Email Group Sync Log", {"email_group": broken_group.name}, "status"
-			),
+			frappe.db.get_value("Email Group Sync Log", {"email_group": broken_group.name}, "status"),
 			"Failed",
 		)
 
@@ -633,14 +630,17 @@ class TestEmailGroup(IntegrationTestCase):
 		excluded_generic = get_copy_addresses_data(email_group.name, include_generic=False)
 
 		self.assertEqual(set(included["emails"]), {normal_email, role_email, generic_origin_email})
-		self.assertEqual(included["counts"], {
-			"active": 7,
-			"inactive": 1,
-			"unsubscribed": 3,
-			"invalid": 1,
-			"generic": 2,
-			"recipients": 3,
-		})
+		self.assertEqual(
+			included["counts"],
+			{
+				"active": 7,
+				"inactive": 1,
+				"unsubscribed": 3,
+				"invalid": 1,
+				"generic": 2,
+				"recipients": 3,
+			},
+		)
 		self.assertEqual(set(excluded_generic["emails"]), {normal_email})
 		self.assertEqual(excluded_generic["counts"]["generic"], 2)
 		self.assertEqual(get_dashboard_emails(email_group.name), included["emails"])
@@ -808,7 +808,7 @@ class TestEmailGroup(IntegrationTestCase):
 		frappe.local.request = frappe._dict(method="POST")
 		self.addCleanup(setattr, frappe.local, "form_dict", previous_form_dict)
 		self.addCleanup(setattr, frappe.local, "request", previous_request)
-		with self.set_user("Guest"):
+		with self.set_user("Guest"), patch.object(frappe.db, "commit"):
 			frappe.form_dict.action = "confirm-list"
 			unsubscribe("Email Group", marketing_group.name, unsubscribe_email)
 		self.assertTrue(
@@ -849,6 +849,7 @@ class TestEmailGroup(IntegrationTestCase):
 
 		with (
 			self.set_user("Guest"),
+			patch.object(frappe.db, "commit"),
 			patch("frappe.respond_as_web_page", side_effect=lambda *args, **kwargs: responses.append(args)),
 			patch("frappe.email.queue.get_url", side_effect=lambda url: url),
 		):
@@ -1092,6 +1093,64 @@ class TestEmailGroup(IntegrationTestCase):
 				{"email": email, "scope": "List", "email_group": email_group.name, "status": "Active"},
 			)
 		)
+		opposition_name = frappe.db.get_value(
+			"Email Group Unsubscribe",
+			{"email": email, "scope": "List", "email_group": email_group.name},
+			"name",
+		)
+		opposition = frappe.get_doc("Email Group Unsubscribe", opposition_name)
+		self.assertEqual(opposition.reason, "Removed by a mailing list manager.")
+		member_doc = frappe.get_doc("Email Group Member", member)
+		event = next(event for event in member_doc.events if event.reference_name == opposition.name)
+		self.assertEqual(event.event_type, "Commercial Opposition")
+		self.assertEqual(event.reason, opposition.reason)
+
+	# @dokos
+	def test_service_member_removal_requires_reason_and_records_event(self):
+		from frappe.email.doctype.email_group.email_group import remove_email_group_members
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		group = make_email_group(f"Service removal {frappe.generate_hash(length=8)}")
+		group.email_group_type = "Service"
+		group.save()
+		email = f"service.removed.{frappe.generate_hash(length=8)}@example.com"
+		member_name = add_members(group.name, [email])["results"][0]["member"]
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"service.remove.manager.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "Service Remove Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+
+		with self.set_user(manager.name):
+			for reason in (None, "   "):
+				with self.assertRaises(frappe.ValidationError):
+					remove_email_group_members(group.name, [member_name], reason)
+			self.assertFalse(
+				frappe.db.exists(
+					"Email Group Unsubscribe",
+					{"email": email, "scope": "List", "email_group": group.name},
+				)
+			)
+			result = remove_email_group_members(group.name, [member_name], "Requested by the member")
+
+		self.assertEqual(result, {"removed": 1})
+		opposition_name = frappe.db.get_value(
+			"Email Group Unsubscribe",
+			{"email": email, "scope": "List", "email_group": group.name},
+			"name",
+		)
+		opposition = frappe.get_doc("Email Group Unsubscribe", opposition_name)
+		self.assertEqual(opposition.reason, "Requested by the member")
+		member_doc = frappe.get_doc("Email Group Member", member_name)
+		event = next(event for event in member_doc.events if event.reference_name == opposition.name)
+		self.assertEqual(event.event_type, "Unsubscribed")
+		self.assertEqual(event.reason, opposition.reason)
+		self.assertEqual(event.reference_doctype, "Email Group Unsubscribe")
 
 	# @dokos
 	def test_remove_email_group_members_checks_list_write_and_membership(self):
@@ -1149,9 +1208,11 @@ class TestEmailGroup(IntegrationTestCase):
 		get_hooks = frappe.get_hooks
 		with patch(
 			"frappe.get_hooks",
-			side_effect=lambda hook=None, *args, **kwargs: registered_sources
-			if hook == "email_group_add_from_sources"
-			else get_hooks(hook, *args, **kwargs),
+			side_effect=lambda hook=None, *args, **kwargs: (
+				registered_sources
+				if hook == "email_group_add_from_sources"
+				else get_hooks(hook, *args, **kwargs)
+			),
 		):
 			with self.set_user(manager.name):
 				sources = get_add_from_sources(email_group.name)

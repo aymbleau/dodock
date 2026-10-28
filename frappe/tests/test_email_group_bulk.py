@@ -10,7 +10,7 @@ from frappe.email.doctype.email_group.email_group_resolver import (
 	preview_candidates,
 )
 from frappe.email.doctype.email_group.email_group_service import create_opposition
-from frappe.email.doctype.email_group.test_utils import make_email_group
+from frappe.email.doctype.email_group.test_utils import make_contact, make_email_group
 from frappe.tests import IntegrationTestCase
 
 
@@ -37,14 +37,11 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		frappe.set_user(self.reader)
 
 	def contact(self, email=None, note=None):
-		return frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": f"Bulk {frappe.generate_hash(length=8)}",
-				"email_ids": [{"email_id": email, "is_primary": 1}] if email else [],
-				"links": [{"link_doctype": "Note", "link_name": note.name}] if note else [],
-			}
-		).insert()
+		return make_contact(
+			"Bulk",
+			email=email,
+			links=[{"link_doctype": "Note", "link_name": note.name}] if note else [],
+		)
 
 	def note(self):
 		return frappe.get_doc({"doctype": "Note", "title": f"Bulk {frappe.generate_hash(length=8)}"}).insert()
@@ -282,24 +279,19 @@ class TestEmailGroupBulk(IntegrationTestCase):
 			check_doctype_eligibility("Contact", docnames='{"name": "not a list"}')
 
 	def test_preview_rows_carry_contact_display_fields(self):
-		contact = frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "Display",
-				"last_name": "Case",
-				"designation": "Responsable comptable",
-				"is_primary_contact": 1,
-				"email_ids": [{"email_id": "display.case@example.com", "is_primary": 1}],
-			}
-		).insert()
+		contact = make_contact(
+			"Display",
+			last_name="Case",
+			email="display.case@example.com",
+			designation="Responsable comptable",
+			is_primary_contact=1,
+		)
 		row = preview_candidates(self.references(contact), self.group.name)["results"][0]
 		self.assertEqual(row["status"], "admissible")
 		self.assertEqual(row["full_name"], "Display Case")
 		self.assertEqual(row["designation"], "Responsable comptable")
 		self.assertTrue(row["is_primary_contact"])
-		without_email = frappe.get_doc(
-			{"doctype": "Contact", "first_name": "NoMail", "last_name": "Person"}
-		).insert()
+		without_email = make_contact("NoMail", last_name="Person")
 		empty = preview_candidates(self.references(without_email), self.group.name)["results"][0]
 		self.assertEqual(empty["status"], "no_email")
 		self.assertEqual(empty["full_name"], "NoMail Person")

@@ -121,14 +121,13 @@ class TestDokosSafeExecRecursionFlag(FrappeTestCase):
 
 
 class TestDokosSubmitLifecycle(FrappeTestCase):
-	"""@dokos: submit must record submission metadata and seal sealed submittables.
+	"""@dokos: submit must record submission metadata.
 
 	``Document.add_submitted_record`` (origin a6fe991ba7) writes ``_submitted`` /
-	``_submitted_by`` on submit; ``Document.register_seal`` (origin 03200521f9) enqueues
-	archiving for sealed submittables. Both are invoked from ``_save`` on submit. The
-	render/exec separation branch (#39891) deleted both method bodies but left the call
-	sites, so every submit of a submittable doctype raised ``AttributeError``. This guard
-	fails if either method is dropped again.
+	``_submitted_by`` on submit. It is invoked from ``_save`` on submit. The render/exec
+	separation branch (#39891) deleted the method body but left the call site, so every
+	submit of a submittable doctype raised ``AttributeError``. This guard fails if the
+	method is dropped again.
 	"""
 
 	def test_submit_lifecycle_methods_exist(self):
@@ -139,10 +138,6 @@ class TestDokosSubmitLifecycle(FrappeTestCase):
 			"@dokos: Document.add_submitted_record() was dropped — submit will crash "
 			"(call site in _save remains).",
 		)
-		self.assertTrue(
-			hasattr(Document, "register_seal"),
-			"@dokos: Document.register_seal() was dropped — submit will crash (call site in _save remains).",
-		)
 
 	def test_add_submitted_record_is_noop_for_non_submittable(self):
 		# A non-submittable doc must pass through without raising — proving the method
@@ -150,7 +145,6 @@ class TestDokosSubmitLifecycle(FrappeTestCase):
 		doc = frappe.new_doc("ToDo")
 		doc.description = "guard"
 		doc.add_submitted_record()
-		doc.register_seal()
 
 
 class TestDokosBootFCFeaturesDisabled(FrappeTestCase):

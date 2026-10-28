@@ -47,6 +47,8 @@ Desk UI
   The frappe#45027 port (!12166) turned it back on.
 - A number card sets --card-color from its color in render_card(), island cards too    -> desk_ui.py (TestDokosNumberCardColorVariable)
   (57fdfe6d2fd). The frappe#45074 port (!12222) dropped it.
+- Flow's launcher treats /desk as an app root: app_home stays "/app" (1ce1362d073).     -> desk_ui.py (TestDokosFlowLauncherDeskRoot)
+  The frappe#45525 port (!12344) dropped the "desk" root, so no launcher on Desk pages.
 - The About dialog (frappe.ui.misc.about, toolbar/about.js) carries Dokos/Dodock         -> HERE (TestDokosAboutDialogBranding)
   branding, not Frappe's: the dodock-logo.svg wordmark, the dokos tagline, the dokos
   community links (dokos.io / gitlab.com/dokos / community.dokos.io), the "Dodock
@@ -56,17 +58,6 @@ Desk UI
   discuss.frappe.io, "Frappe Framework Version", footer dropping "Dokos SAS") — Mode B,
   compiles and renders but ships Frappe branding on a dokos desk. Restored + re-tagged
   inline with // @dokos markers; guarded by a source-read test.
-- DeskViews._build_user_pages_or_reports("Report", ...) keeps boot reports filtered   -> HERE (TestDokosReportDomainFilter)
-  by the user's active domains: the get_list filter carries a
-  `restrict_to_domain in get_active_domains()` clause (`# @dokos`) so reports of an
-  inactive domain never leak into the boot payload. PR #40900 ("Dont show report that
-  user dont have permission") rewrote that filter as a plain dict to add per-report
-  ref_doctype permission checks and silently dropped the domain clause (Mode A).
-  Restored + re-tagged in desk/desk_views.py.
-- hooks.py doc_events["Report"]["on_update"] rebuilds the domain-restricted report    -> HERE (TestDokosReportDomainCacheHook)
-  cache (origin 9946e8e6143). The Flow merge (PR #44946) put its DocShare doc event
-  in the slot of this fork-only block and dropped it (Mode B, untagged). Restored +
-  tagged `# @dokos`.
 - Interaction composer "Add Attachment" rendered as a button (btn btn-default),     -> forktool hotspots: frappe/interaction-attachment-button
   not a plain text-muted link (origin d3260d1bf0; survived the Octicons rewrite
   #39836 but the marker was stripped and re-added).
@@ -614,11 +605,10 @@ Server Scripts / safe_exec
   inner exit turned the flag falsy mid-execution and the outer exit drove it negative
   (AssertionError). Restored the stack-based clear; re-tagged with a why-comment.
 
-Document lifecycle (data integrity / NF203 sealing)
+Document lifecycle (data integrity)
 - Document.add_submitted_record() records _submitted/_submitted_by on submit         -> HERE (TestDokosSubmitLifecycle)
-  (origin a6fe991ba7); Document.register_seal() archives sealed submittables
-  (origin 03200521f9). Both are called in _save() on submit; #39891 deleted the
-  method bodies while leaving the call sites -> AttributeError on every submit.
+  (origin a6fe991ba7). It is called in _save() on submit; #39891 deleted the
+  method body while leaving the call site -> AttributeError on every submit.
 - The whitelisted follow_document() endpoint keeps a `throw` flag that it forwards to  -> HERE (TestDokosDocumentFollowThrowFeedback)
   _follow_document(), which is what activates the four `if throw:` (`# @dokos`) toast
   branches explaining a refused follow (untrackable doctype, track_changes off,
@@ -1576,19 +1566,18 @@ Permissions (the fork-only `mask` right at permlevel > 0)
   all eleven fork entries with it (Mode A; also "Scheduled Job Type", which has no upstream
   entry either). Restored + `# @dokos` block comment on the group. Guarded as a pair,
   registrations + the callables they name.
-- Currency, Email Account, Dashboard Chart Source, Web Template, Domain and Help Category      -> HERE (TestDokosSelectGrantPort
+- Currency, Email Account, Dashboard Chart Source, Web Template and Help Category              -> HERE (TestDokosSelectGrantPort
   each carry a fork-specific permission/meta row with no `@dokos` marker (DocType JSON has          PreservesFixtures)
   no comment syntax): Currency and Email Account each grant a broad `{"role": "All", ...}`
   read (Email Account also `select`); Dashboard Chart Source and Web Template set
-  `translated_doctype: 1` (`# @dokos` in client.py/desk/search.py); Domain's `title_field`
-  stays "title" (the `title` field itself is fork-retained, upstream dropped it); Help
+  `translated_doctype: 1` (`# @dokos` in client.py/desk/search.py); Help
   Category keeps `make_attachments_public`, its `links` connection to Help Article, and the
   "list" icon. Upstream #42014 ("grant select on link targets to roles that need them") is a
   small incremental diff on each file (a handful of new `select`-only permission rows), but
   the port applied it as a whole-file re-export of each fixture's *current upstream* content
   instead — silently replacing every one of the rows above with upstream's narrower/absent
   version (Mode A: no marker to grep, nothing throws, `bench migrate` succeeds). Restored all
-  six fixtures to keep both the fork's pre-existing rows and the upstream PR's genuine new
+  five fixtures to keep both the fork's pre-existing rows and the upstream PR's genuine new
   `select` grants.
 - User Doctype Permissions report: get_columns() and get_data() share get_perm_types()      -> HERE (TestDokosUserDoctype
   (PERM_TYPES + custom `Permission Type` records, upstream 0630193939). The late port of         PermissionsReportColumns)
@@ -1596,8 +1585,8 @@ Permissions (the fork-only `mask` right at permlevel > 0)
   reverted get_data() to bare PERM_TYPES, leaving the get_columns() call -> NameError on
   every run (surfaced as F821 in the ft-pr-43173 / !11160 diagnostics). Restored upstream's
   helper; guarded by running the report and checking custom types reach columns and rows.
-- User / Module Profile `all_modules` onload: `{name, label}` rows from the active      -> HERE (TestDokosBlockableModulesFromWorkspaces)
-  domains' workspaces + custom modules + already-blocked modules (port #43881)
+- User / Module Profile `all_modules` onload: `{name, label}` rows from the modules     -> HERE (TestDokosBlockableModulesFromWorkspaces)
+  of the workspaces + custom modules + already-blocked modules (port #43881)
 - Dashboard Chart has_permission() also accepts read on `parent_document_type`, so a     -> HERE (TestDokosDashboardChart
   chart on a child table is readable through its parent (origin 74875fe3725, `# @dokos`)      ChildTablePermission)
   — matching the list query. The per-request cache port #45218 (!12260) took upstream's
@@ -1918,6 +1907,11 @@ Background jobs
   verbatim as pure additions, leaving a duplicate/dead import at both scopes (ruff F811)
   and silently undoing the lazy-loading - the same failure shape a third time. No `@dokos`
   marker existed on this before. Restored the lazy-only form + tagged both local imports.
+- background_task.py keeps the `_stop_task(task)` helper that `stop_task` delegates to.     -> background_jobs.py (TestDokosStopTaskHelper)
+  cancel_email_group_sync imports it to stop a mailing-list sync without the owner /
+  allow_user_cancellation checks (origin bfa0182e2aa). The port of upstream #43507
+  (ft-pr-43507, MR !12321) resolved to upstream's single stop_task and deleted the helper.
+  Restored it, with upstream's handle_internal_doctypes() call inside.
 
 Automation (Auto Repeat)
 - Auto Repeat fills its own title field: the DocType declares                            -> HERE (TestDokosAutoRepeatReferenceTitle)
@@ -2041,7 +2035,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   automation.py        -> TestDokosAutoRepeatReferenceTitle,
                           TestDokosAutoRepeatSubmitAfterCreation, TestDokosAutoRepeatLog,
                           TestDokosAutoRepeatRuntimeBindings
-  background_jobs.py   -> TestDokosSchedulerLazyImports
+  background_jobs.py   -> TestDokosSchedulerLazyImports, TestDokosStopTaskHelper
   document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
                           TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled,
                           TestDokosBootGoogleMapsEnabled,
@@ -2136,7 +2130,10 @@ from frappe.tests.dokos_specificities.automation import (
 	TestDokosAutoRepeatRuntimeBindings,
 	TestDokosAutoRepeatSubmitAfterCreation,
 )
-from frappe.tests.dokos_specificities.background_jobs import TestDokosSchedulerLazyImports
+from frappe.tests.dokos_specificities.background_jobs import (
+	TestDokosSchedulerLazyImports,
+	TestDokosStopTaskHelper,
+)
 from frappe.tests.dokos_specificities.build_manifests import (
 	TestDokosHooksIdentity,
 	TestDokosPackageJson,
@@ -2221,8 +2218,6 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosListPagingAreaLayout,
 	TestDokosListViewPeriodFilter,
 	TestDokosOnboardingStepLanguage,
-	TestDokosReportDomainCacheHook,
-	TestDokosReportDomainFilter,
 	TestDokosSetupWizardSlideApi,
 	TestDokosSetupWizardTimezone,
 	TestDokosSetupWizardTranslateButtons,
@@ -2505,8 +2500,6 @@ __all__ = [
 	"TestDokosPyprojectToml",
 	"TestDokosRQJobWorkerPoolStaysSkipped",
 	"TestDokosRegionalJsHookCountry",
-	"TestDokosReportDomainCacheHook",
-	"TestDokosReportDomainFilter",
 	"TestDokosResolverGenericEmailField",
 	"TestDokosRevokeApiKeys",
 	"TestDokosRunCustomColumnsParsing",

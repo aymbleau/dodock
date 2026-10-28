@@ -12,7 +12,6 @@
   "reference_report",
   "is_standard",
   "module",
-  "restrict_to_domain",
   "documentation_url",
   "column_break_4",
   "report_type",
@@ -219,12 +218,6 @@
    "label": "Timeout (In Seconds)"
   },
   {
-   "fieldname": "restrict_to_domain",
-   "fieldtype": "Link",
-   "label": "Restrict To Domain",
-   "options": "Domain"
-  },
-  {
    "default": "0",
    "fieldname": "add_translate_data",
    "fieldtype": "Check",
@@ -273,7 +266,7 @@
  "idx": 1,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-07-01 13:35:14.237724",
+ "modified": "2026-10-27 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "Report",

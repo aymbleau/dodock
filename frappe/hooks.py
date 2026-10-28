@@ -139,12 +139,6 @@ pdf_generator = [
 ]
 # permissions
 
-# Domains
-domains = {
-	# "Social": "frappe.domains.get_data",
-}
-
-
 permission_query_conditions = {
 	# @dokos
 	"Email Group Sync Log": "frappe.email.doctype.email_group_sync_log.email_group_sync_log.get_permission_query_conditions",
@@ -334,10 +328,6 @@ doc_events = {
 	"Page": {
 		"on_update": "frappe.cache_manager.build_domain_restricted_page_cache",
 	},
-	# @dokos: reports can be restricted to a domain (9946e8e6143, "feat: Restrict reports by domain")
-	"Report": {
-		"on_update": "frappe.cache_manager.build_domain_restricted_report_cache",
-	},
 	"DocShare": {"on_trash": "frappe.flow.doctype.flow_session.flow_session.on_share_removed"},
 }
 
@@ -416,6 +406,7 @@ scheduler_events = {
 		"frappe.flow.knowledge.ingest.sync_due_sources",
 	],
 	"daily_long": [
+		"frappe.core.doctype.data_retention_policy.data_retention_policy.execute_all_policies",
 		"frappe.integrations.doctype.google_calendar.google_calendar.reconcile_deleted_events",
 	],
 	"daily_maintenance": [
@@ -466,7 +457,6 @@ email_group_add_from_sources = []
 
 before_migrate = ["frappe.core.doctype.patch_log.patch_log.before_migrate"]
 after_migrate = [
-	"frappe.core.doctype.domain_settings.domain_settings.update_domains",
 	"frappe.website.doctype.website_theme.website_theme.after_migrate",
 	"frappe.search.sqlite_search.build_index_in_background",
 	"frappe.desk.doctype.notification_type.notification_type.install_notification_types",
@@ -598,7 +588,6 @@ ignore_links_on_delete = [
 	"Tag Link",
 	"Notification Log",
 	"Email Queue",
-	"Archived Document",
 	"Document Share Key",
 	"Integration Request",
 	"Unhandled Email",
@@ -615,6 +604,7 @@ ignore_links_on_delete = [
 	"Sidebar",
 	"Custom Sidebar",
 	"Dock",
+	"Background Task",
 	# Flow keeps these as bookkeeping: an indexed doc, a trigger's target, a chat's model.
 	"Flow Knowledge Chunk",
 	"Flow Run",
@@ -761,6 +751,10 @@ after_app_build = [
 
 
 importable_doctypes = ["Data Retention Policy"]
+
+data_retention_handlers = {
+	"User": "frappe.website.doctype.personal_data_deletion_request.personal_data_deletion_request.UserRetentionHandler",
+}
 
 
 add_to_apps_screen = [  # @dokos

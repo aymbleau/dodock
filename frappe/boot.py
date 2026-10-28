@@ -71,10 +71,7 @@ def get_bootinfo():
 	load_desktop_data(bootinfo, desk_views)
 	bootinfo.letter_heads = get_letter_heads()
 	bootinfo.active_domains = frappe.get_active_domains()
-	bootinfo.all_domains = [  # @dokos
-		{"name": d.get("name"), "title": d.get("title")}
-		for d in frappe.get_all("Domain", fields=["name", "title"])
-	]
+	bootinfo.all_domains = frappe.get_all("Domain", pluck="name")
 
 	add_layouts(bootinfo)
 

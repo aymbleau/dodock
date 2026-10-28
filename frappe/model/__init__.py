@@ -123,7 +123,6 @@ core_doctypes_list = (
 	"Property Setter",
 	"Custom Field",
 	"Client Script",
-	"Archived Document",
 )
 CORE_DOCTYPES = frozenset(core_doctypes_list)
 
@@ -142,7 +141,6 @@ log_types = (
 	"DocShare",
 	"Document Follow",
 	"Console Log",
-	"Archived Document",
 )
 
 std_fields = [

@@ -137,7 +137,6 @@ class DocType(Document):
 		in_create: DF.Check
 		is_calendar_and_gantt: DF.Check
 		is_published_field: DF.Data | None
-		is_sealed: DF.Check
 		is_submittable: DF.Check
 		is_tree: DF.Check
 		is_virtual: DF.Check

@@ -335,9 +335,6 @@ class TestDokosSelectGrantPortPreservesFixtures(FrappeTestCase):
 	- Dashboard Chart Source and Web Template each had `"translated_doctype": 1` (`# @dokos` in
 	  frappe/client.py, frappe/desk/search.py — governs whether Link/search results are shown
 	  translated) — silently dropped, since upstream has no such flag.
-	- Domain kept its `title` field but the whole-file swap flipped `title_field` from "title" to
-	  "domain" (upstream dropped the `title` field itself in a separate, unported commit) —
-	  Domain records would display the raw domain string as their title instead of the custom one.
 	- Help Category lost `make_attachments_public`, its `links` entry to Help Article, and its
 	  icon reverted from "list" to the old bootstrap-era "icon-list" class.
 
@@ -392,18 +389,6 @@ class TestDokosSelectGrantPortPreservesFixtures(FrappeTestCase):
 			1,
 			"@dokos: Web Template lost `translated_doctype` — Link/search results for this "
 			"DocType stop rendering translated (frappe/client.py, frappe/desk/search.py).",
-		)
-
-	def test_domain_title_field_stays_on_the_title_field(self):
-		fixture = self._fixture("core/doctype/domain/domain.json")
-		fieldnames = {f["fieldname"] for f in fixture["fields"]}
-		self.assertIn("title", fieldnames, "the `title` field itself must still exist")
-		self.assertEqual(
-			fixture.get("title_field"),
-			"title",
-			'@dokos: Domain\'s `title_field` was flipped to "domain" while the `title` field '
-			"is still present — the document title in the desk would show the raw domain "
-			"string instead of the user-entered title.",
 		)
 
 	def test_help_category_keeps_cover_image_customization(self):
@@ -549,10 +534,10 @@ class TestDokosUserDoctypePermissionsReportColumns(FrappeTestCase):
 
 
 class TestDokosBlockableModulesFromWorkspaces(FrappeTestCase):
-	"""@dokos: the block-module editor lists `{name, label}` rows from the active domains' workspaces.
+	"""@dokos: the block-module editor lists `{name, label}` rows from the modules that have a workspace.
 
 	The fork builds the User / Module Profile `all_modules` onload from the modules of the
-	Workspaces of the active domains (origin a47a2e732ba, "fix: Get modules from workspaces"),
+	Workspaces (origin a47a2e732ba, "fix: Get modules from workspaces"),
 	not from every app's Module Defs, and ships each one as a `{name, label}` row with a
 	translated label — the shape `frappe.ModuleEditor` reads (origin c0848f40abf).
 

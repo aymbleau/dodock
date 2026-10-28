@@ -1,0 +1,4 @@
+<p>{{ _("Dear User,") }}</p>
+<p>{{ _("You have not logged in to {0} for a long time.").format(host_name) }}</p>
+<p>{{ _("Your account and the personal data associated with email {0} will be deleted on {1}, unless you log in before that date.").format(email, deletion_date) }}</p>
+<p><a href="{{ login_url }}">{{ _("Log in to keep your account") }}</a></p>

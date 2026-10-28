@@ -1397,101 +1397,6 @@ class TestDokosAboutDialogBranding(FrappeTestCase):
 			)
 
 
-class TestDokosReportDomainFilter(FrappeTestCase):
-	"""@dokos: boot reports stay filtered by the user's active domains.
-
-	``DeskViews._build_user_pages_or_reports("Report", ...)`` fetches the permitted
-	reports through ``frappe.get_list("Report", filters=[...])``. The fork adds a
-	``restrict_to_domain in get_active_domains()`` clause so reports belonging to an
-	*inactive* domain never leak into the boot payload.
-
-	PR #40900 ("Dont show report that user dont have permission") rewrote that filter
-	as a plain dict (``filters={"name": ("in", ...)}``) to add per-report ref_doctype
-	permission checks, and silently dropped the domain clause (Mode A). Restored +
-	re-tagged in ``desk/desk_views.py``. This guard creates a report on an inactive
-	domain and asserts it is excluded, while an unrestricted report is kept.
-	"""
-
-	def test_report_of_inactive_domain_is_excluded_from_boot(self):
-		from frappe.desk.desk_views import DeskViews
-
-		frappe.set_user("Administrator")
-
-		suffix = frappe.generate_hash(length=8)
-		inactive_domain = f"Dokos Guard Domain {suffix}"
-		# A freshly created Domain is not registered in Domain Settings, so it is never
-		# in get_active_domains() — exactly the "inactive domain" case we need.
-		frappe.get_doc({"doctype": "Domain", "domain": inactive_domain}).insert(
-			ignore_permissions=True, ignore_if_duplicate=True
-		)
-		self.assertNotIn(
-			inactive_domain,
-			frappe.get_active_domains(),
-			"test setup invalid: the guard domain must be inactive",
-		)
-
-		def _make_report(name, restrict_to_domain):
-			# No roles -> the report reaches has_role via the rows-with-no-roles branch;
-			# ref_doctype ToDo is report-permitted for Administrator, so the domain clause
-			# is the *only* thing that can exclude it.
-			return frappe.get_doc(
-				{
-					"doctype": "Report",
-					"report_name": name,
-					"report_type": "Query Report",
-					"ref_doctype": "ToDo",
-					"query": "SELECT name FROM `tabToDo`",
-					"restrict_to_domain": restrict_to_domain,
-				}
-			).insert(ignore_permissions=True)
-
-		restricted = _make_report(f"Dokos Guard Restricted {suffix}", inactive_domain)
-		control = _make_report(f"Dokos Guard Control {suffix}", None)
-
-		allowed = DeskViews._build_user_pages_or_reports("Report", "Administrator")
-
-		self.assertIn(
-			control.name,
-			allowed,
-			"a report with no domain restriction must appear in the boot report set — "
-			"if this fails the test fixture, not the fork behaviour, is broken.",
-		)
-		self.assertNotIn(
-			restricted.name,
-			allowed,
-			"@dokos: a report restricted to an inactive domain leaked into the boot "
-			"report set — the active-domains filter in desk_views.py was dropped "
-			"(regression of PR #40900).",
-		)
-
-
-class TestDokosReportDomainCacheHook(FrappeTestCase):
-	"""@dokos: saving a Report rebuilds the domain-restricted report cache.
-
-	``doc_events["Report"]["on_update"]`` calls ``build_domain_restricted_report_cache``
-	(origin 9946e8e6143, "feat: Restrict reports by domain"), as ``Page`` and ``DocType``
-	do upstream. The Flow merge (PR #44946) wrote its ``DocShare`` doc event in the slot
-	of this fork-only block and dropped it. The hooks module is read directly: the
-	``app_hooks`` cache would hide a revert.
-	"""
-
-	def test_report_on_update_rebuilds_domain_cache(self):
-		import importlib
-
-		import frappe.hooks
-
-		hooks = importlib.reload(frappe.hooks)
-		on_update = hooks.doc_events.get("Report", {}).get("on_update") or []
-		if isinstance(on_update, str):
-			on_update = [on_update]
-		self.assertIn(
-			"frappe.cache_manager.build_domain_restricted_report_cache",
-			on_update,
-			"@dokos: hooks.py doc_events lost the Report on_update hook that rebuilds the "
-			"domain-restricted report cache (origin 9946e8e6143).",
-		)
-
-
 class TestDokosFormTourCustomButton(FrappeTestCase):
 	"""@dokos: on a *new* document the form tour is offered as a toolbar action icon.
 
@@ -2308,7 +2213,6 @@ class TestDokosLinkTargetDocTypeIcons(FrappeTestCase):
 
 	ICONS: ClassVar[dict[str, str]] = {
 		"Address": "map-pin-house",
-		"Archived Document": "archive",
 		"Assignment Rule": "user-check",
 		"Auto Repeat": "repeat",
 		"Auto Repeat Log": "repeat",
@@ -2895,3 +2799,21 @@ class TestDokosGanttViewSpecificities(FrappeTestCase):
 			self._method(source, "scroll_to_today"),
 			"@dokos: scroll_to_today() re-renders the gantt; it must restyle the Today button.",
 		)
+
+
+class TestDokosFlowLauncherDeskRoot(FrappeTestCase):
+	"""@dokos: Flow's launcher joins Desk pages under /desk.
+
+	Dodock keeps ``app_home = "/app"``, which only redirects to /desk, so the apps-screen
+	routes of a site with frappe alone never name "desk" (1ce1362d073). The frappe#45525 port (!12344) took upstream's
+	``get_app_roots()`` and dropped the explicit "desk" root: no launcher on any Desk page.
+	"""
+
+	def test_desk_is_an_app_root(self):
+		from unittest.mock import patch
+
+		from frappe.flow.launcher import get_app_roots
+
+		# only frappe's own entry: erpnext/hrms routes would hide a missing root
+		with patch.object(frappe, "get_hooks", return_value=[{"route": "/app"}]):
+			self.assertIn("desk", get_app_roots())

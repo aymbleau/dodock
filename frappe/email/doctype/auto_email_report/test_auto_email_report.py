@@ -47,7 +47,7 @@ class TestAutoEmailReport(IntegrationTestCase):
 		with self.assertRaisesRegex(frappe.ValidationError, "DocType.*is mandatory"):
 			auto_email_report.save()
 
-	def test_report_url_has_filters(self):
+	def test_report_url_has_filters(self):  # @dokos
 		auto_email_report = get_auto_email_report()
 		auto_email_report.filters = json.dumps(
 			{"user": "Administrator", "doctype": "DocType", "show_roles": ["System Manager", "Guest"]}

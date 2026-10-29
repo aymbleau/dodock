@@ -4,10 +4,10 @@
 
 import calendar
 import datetime
-import json
+import json  # @dokos
 from datetime import timedelta
 from email.utils import formataddr
-from urllib.parse import urlencode
+from urllib.parse import urlencode  # @dokos
 
 import frappe
 from frappe import _
@@ -24,7 +24,7 @@ from frappe.utils import (
 	get_link_to_form,
 	get_quarter_start,
 	get_url_to_report,
-	get_url_to_report_with_filters,
+	get_url_to_report_with_filters,  # @dokos
 	get_year_start,
 	getdate,
 	global_date_format,
@@ -228,12 +228,13 @@ class AutoEmailReport(Document):
 				"date_time": date_time,
 				"columns": columns,
 				"data": data,
-				"report_url": self.get_report_url(report_doctype),
+				"report_url": self.get_report_url(report_doctype),  # @dokos
 				"report_name": self.report,
 				"edit_report_settings": get_link_to_form("Auto Email Report", self.name),
 			},
 		)
 
+	# @dokos: the report link carries the filters used for the email
 	def get_report_url(self, report_doctype=None):
 		"""Return the URL of the report, with the filters used for this email.
 

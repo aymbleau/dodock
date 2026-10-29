@@ -560,179 +560,90 @@ class TestEmailAccount(IntegrationTestCase):
 
 		self.assertEqual(email_account.build_email_sync_rule(), "UID 1:101")
 
-	def test_imap_sync_rule_is_per_folder(self):
-		# @dokos: In ALL mode the fetch range must come from each folder's own UID cursor, not
-		# an account-wide MAX(uid). Otherwise a low-UID folder (e.g. "Factures") sitting next
-		# to a high-UID INBOX gets an impossibly high floor and silently fetches nothing.
-		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
-		email_account.use_imap = 1
-		email_account.email_sync_option = "ALL"
+<<<<<<< HEAD
+=======
+	def make_imap_account(self, sync_from_uids):
+		email_account = frappe.get_doc(
+			doctype="Email Account",
+			email_account_name="Test IMAP Folders Account",
+			email_id="test_imap_folders@example.com",
+			email_server="imap.example.com",
+			enable_incoming=1,
+			use_imap=1,
+			email_sync_option="ALL",
+			create_contact=0,
+			imap_folder=[
+				{"folder_name": folder_name, "uidvalidity": "1", "sync_from_uid": sync_from_uid}
+				for folder_name, sync_from_uid in sync_from_uids.items()
+			],
+		).insert(ignore_permissions=True)
 
-		low_uid_folder = frappe._dict(last_synced_uid=3)
-		fresh_folder = frappe._dict(last_synced_uid=0)
+		def delete_account():
+			for name in frappe.get_all("Communication", {"email_account": email_account.name}, pluck="name"):
+				frappe.delete_doc("Communication", name, force=True)
+			frappe.delete_doc("Email Account", email_account.name, force=True)
 
-		self.assertEqual(email_account.build_email_sync_rule(low_uid_folder), "UID 4:*")
-		self.assertEqual(email_account.build_email_sync_rule(fresh_folder), "UID 1:*")
+		self.addCleanup(delete_account)
+		return email_account.name
 
-	def test_update_folder_sync_cursor(self):
-		# @dokos: per-folder cursor bookkeeping used by the IMAP per-folder sync feature.
-		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
-		email_account.email_sync_option = "ALL"
-
-		# advances to the highest retrieved UID
-		folder = frappe._dict(name="f1", last_synced_uid=5)
-		with patch("frappe.db.set_value") as set_value:
-			email_account.update_folder_sync_cursor(
-				folder, {"uid_list": [6, 7, 8], "latest_messages": ["a", "b", "c"]}
+	def get_sync_from_uids(self, email_account):
+		return dict(
+			frappe.get_all(
+				"IMAP Folder", {"parent": email_account}, ["folder_name", "sync_from_uid"], as_list=True
 			)
-		self.assertEqual(folder.last_synced_uid, 8)
-		set_value.assert_called_once()
-
-		# only advances over the retrieved subset, so a backlog above the fetch cap is not skipped
-		capped = frappe._dict(name="f2", last_synced_uid=0)
-		with patch("frappe.db.set_value"):
-			email_account.update_folder_sync_cursor(
-				capped, {"uid_list": [1, 2, 3, 4, 5], "latest_messages": ["a", "b"]}
-			)
-		self.assertEqual(capped.last_synced_uid, 2)
-
-		# does not move backwards in a stable UID epoch
-		stable = frappe._dict(name="f3", last_synced_uid=100)
-		with patch("frappe.db.set_value") as set_value:
-			email_account.update_folder_sync_cursor(
-				stable, {"uid_list": [6, 7], "latest_messages": ["a", "b"]}
-			)
-		self.assertEqual(stable.last_synced_uid, 100)
-		set_value.assert_not_called()
-
-		# UIDVALIDITY change resets the cursor to the new epoch even if it is lower
-		reindexed = frappe._dict(name="f4", last_synced_uid=500)
-		with patch("frappe.db.set_value"):
-			email_account.update_folder_sync_cursor(
-				reindexed,
-				{"uid_list": [1, 2, 3], "latest_messages": ["a", "b", "c"], "uid_reindexed": True},
-			)
-		self.assertEqual(reindexed.last_synced_uid, 3)
-
-		# UNSEEN accounts never use the cursor
-		unseen_account = frappe.get_doc("Email Account", "_Test Email Account 1")
-		unseen_account.email_sync_option = "UNSEEN"
-		untouched = frappe._dict(name="f5", last_synced_uid=5)
-		with patch("frappe.db.set_value") as set_value:
-			unseen_account.update_folder_sync_cursor(untouched, {"uid_list": [9], "latest_messages": ["a"]})
-		self.assertEqual(untouched.last_synced_uid, 5)
-		set_value.assert_not_called()
-
-	def base_email_account(self):
-		"""An EmailAccount of the base class.
-
-		An installed app may register an override for Email Account (helpdesk does), and
-		these tests exercise EmailAccount's own fetch contract.
-		"""
-		from frappe.email.doctype.email_account.email_account import EmailAccount
-
-		account = EmailAccount(frappe.get_doc("Email Account", "_Test Email Account 1").as_dict())
-		account.enable_incoming = 1
-		account.use_imap = 1
-		return account
-
-	def fake_server(self, messages):
-		"""An EmailServer stand-in returning `messages` for every folder."""
-		server = MagicMock()
-		server.select_imap_folder.return_value = True
-		server.settings = frappe._dict()
-		server.get_messages.return_value = messages
-		return server
-
-	def test_folder_sync_state_is_staged_not_written_during_fetch(self):
-		# @dokos: The bookkeeping must not be written while the folders are being read:
-		# receive() rolls back per mail, and a rollback there used to take the cursor with
-		# it, so the folder resumed from the same UID forever and everything past the fetch
-		# cap was never seen.
-		email_account = self.base_email_account()
-		messages = {
-			"latest_messages": [self.get_test_mail(fname="incoming-1.raw")],
-			"seen_status": {0: "UNSEEN"},
-			"uid_list": [7],
-			"folder_state": {"uidnext": 8},
-		}
-
-		with (
-			patch.object(email_account, "get_incoming_server", return_value=self.fake_server(messages)),
-			patch("frappe.db.set_value") as set_value,
-		):
-			email_account.get_inbound_mails()
-
-		written_doctypes = {call.args[0] for call in set_value.call_args_list if call.args}
-		self.assertNotIn("IMAP Folder", written_doctypes)
-		self.assertTrue(email_account._pending_folder_sync)
-
-	def test_flush_folder_sync_state_persists_cursor_and_uidvalidity(self):
-		# @dokos
-		email_account = self.base_email_account()
-		email_account.email_sync_option = "ALL"
-		folder = frappe._dict(name="imap-folder-row", last_synced_uid=0)
-		email_account._pending_folder_sync = [
-			(
-				folder,
-				{
-					"uid_list": [11, 12],
-					"latest_messages": ["a", "b"],
-					"uid_reindexed": True,
-					"folder_state": {"uidnext": 13, "uidvalidity": "42"},
-				},
-			)
-		]
-
-		with patch("frappe.db.set_value") as set_value, patch("frappe.db.commit"):
-			email_account.flush_folder_sync_state()
-
-		self.assertEqual(folder.last_synced_uid, 12)
-		written = {call.args[0]: call.args[1:] for call in set_value.call_args_list if call.args}
-		self.assertIn("IMAP Folder", written)
-		self.assertIn("Email Account", written)
-		# staging is cleared, so a second flush in the same run is a no-op
-		self.assertFalse(email_account._pending_folder_sync)
-
-	def test_folder_sync_state_is_dropped_when_the_fetch_fails(self):
-		# @dokos: The mails collected before the failure are discarded, so the cursors must
-		# not move past mails that were never processed.
-		email_account = self.base_email_account()
-		email_account._pending_folder_sync = [(frappe._dict(name="f1", last_synced_uid=0), {})]
-
-		with patch.object(email_account, "get_incoming_server", side_effect=Exception("connection refused")):
-			mails = email_account.get_inbound_mails()
-
-		self.assertEqual(mails, [])
-		self.assertFalse(email_account._pending_folder_sync)
-
-	def test_mail_already_imported_without_reference_is_linked_on_the_next_folder(self):
-		# @dokos: A mail first seen in a folder without `append_to` (INBOX) and later filed
-		# into one that has must still get its parent document — this is the whole point of
-		# filing an invoice into a mapped folder after it has already landed in the inbox.
-		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
-		email_account.use_imap = 1
-		# no account-level append_to, so the first pass cannot subject-match an existing
-		# document either: the mail lands unlinked, exactly as it does from a plain INBOX.
-		email_account.append_to = None
-		# a Message-Id of its own: the fixture's is shared with other tests, and
-		# is_exist_in_system() matches on it
-		mail_content = self.get_test_mail(fname="incoming-2.raw").replace(
-			"<54A4EFFA-AD17-456A-9851-9715574DF0C9@gmail.com>", f"<{frappe.generate_hash()}@example.com>"
 		)
 
-		from_inbox = InboundMail(mail_content, email_account, 91, 1, None)
-		communication = from_inbox.process()
-		self.assertIsNone(communication.reference_doctype)
+	def test_each_folder_syncs_from_its_own_position(self):
+		email_account = self.make_imap_account({"RFQ": 0, "INBOX": 0, "Sales": 0})
+		frappe.get_doc(
+			doctype="Communication",
+			communication_medium="Email",
+			sent_or_received="Received",
+			email_account=email_account,
+			subject="Quotation request rfq-6806",
+			sender="sender@example.com",
+			message_id="rfq-6806@example.com",
+			uid=6806,
+		).insert(ignore_permissions=True)
+		mailbox = IMAPMailbox({"RFQ": {6806: "rfq-6806"}, "INBOX": {6035: "inbox-6035"}, "Sales": {}})
+		receive_from_mailbox(mailbox, email_account)
 
-		# same message, now seen from a folder mapped to ToDo
-		from_folder = InboundMail(mail_content, email_account, 3, 1, "ToDo")
-		communication = from_folder.process()
+		mailbox.folders["RFQ"][6807] = "rfq-6807"
+		mailbox.folders["INBOX"][6036] = "quotation-42"
+		mailbox.folders["Sales"][1] = "quotation-42"
+		receive_from_mailbox(mailbox, email_account)
 
-		self.assertEqual(communication.reference_doctype, "ToDo")
-		self.assertTrue(frappe.db.exists("ToDo", communication.reference_name))
+		self.assertTrue(frappe.db.exists("Communication", {"message_id": "rfq-6807@example.com"}))
+		self.assertEqual(frappe.db.count("Communication", {"message_id": "quotation-42@example.com"}), 1)
+		self.assertEqual(self.get_sync_from_uids(email_account), {"RFQ": 6808, "INBOX": 6037, "Sales": 2})
+
+	def test_uidvalidity_change_keeps_other_folder_position(self):
+		email_account = self.make_imap_account({"RFQ": 6807, "INBOX": 6036})
+		mailbox = IMAPMailbox(
+			{"RFQ": {6806: "rfq-6806"}, "INBOX": {1: "inbox-1", 2: "inbox-2"}}, uidvalidity={"INBOX": 9}
+		)
+		receive_from_mailbox(mailbox, email_account)
+
+		self.assertEqual(self.get_sync_from_uids(email_account), {"RFQ": 6807, "INBOX": 3})
+
+	def test_failed_mail_keeps_folder_position_behind_it(self):
+		email_account = self.make_imap_account({"RFQ": 7})
+		mailbox = IMAPMailbox({"RFQ": {7: "rfq-7", 8: "rfq-8"}})
+		process = InboundMail.process
+
+		def process_or_fail(mail):
+			if mail.uid == "8":
+				raise ValueError("attachment could not be saved")
+			return process(mail)
+
+		with patch.object(InboundMail, "process", process_or_fail), self.assertRaises(Exception):
+			receive_from_mailbox(mailbox, email_account)
+
+		self.assertTrue(frappe.db.exists("Communication", {"message_id": "rfq-7@example.com"}))
+		self.assertEqual(self.get_sync_from_uids(email_account), {"RFQ": 8})
 
 	@patch("frappe.email.receive.EmailServer.connect", return_value=True)
+>>>>>>> bfa213c (fix(test): mock the imap connect in email receive test helpers)
 	@patch("frappe.email.receive.EmailServer.select_imap_folder", return_value=True)
 	@patch("frappe.email.receive.EmailServer.logout", side_effect=lambda: None)
 	def mocked_get_inbound_mails(

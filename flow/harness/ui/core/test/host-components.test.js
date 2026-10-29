@@ -211,22 +211,16 @@ test("an opened tool row shows its output, or a host's views of its arguments an
 	assert.equal(el.querySelector("pre").textContent, "/project");
 	assert.equal(el.querySelector("[data-test=args]"), null);
 
-	// a host's argument view shows before the result, and stays above the output once it lands
-	const step = reactive({ call: { id: "c1", name: "update_document", arguments: args } });
-	const host = mount(
-		t,
-		ToolGroup,
-		{ steps: [step] },
-		{ options: { presentTool: () => ({ argsComponent: ArgsView }) }, state: {} }
-	);
-	host.el.querySelector("button").click();
-	await nextTick();
-	assert.equal(host.el.querySelector("[data-test=args] dd").textContent, "Paid");
-	assert.equal(host.el.querySelector("pre"), null);
-	step.result = { content: "Document updated" };
-	await nextTick();
-	assert.equal(host.el.querySelector("[data-test=args] dd").textContent, "Paid");
-	assert.equal(host.el.querySelector("pre").textContent, "Document updated");
+	// a call opens once its result lands: a host's argument view above the output
+	const step = reactive({ call: { id: "c1", name: "update_document", arguments: args } })
+	const host = mount(t, ToolGroup, { steps: [step] }, { options: { presentTool: () => ({ argsComponent: ArgsView }) }, state: {} })
+	assert.equal(host.el.querySelector("button"), null)
+	step.result = { content: "Document updated" }
+	await nextTick()
+	host.el.querySelector("button").click()
+	await nextTick()
+	assert.equal(host.el.querySelector("[data-test=args] dd").textContent, "Paid")
+	assert.equal(host.el.querySelector("pre").textContent, "Document updated")
 
 	// a host's own result view and stat take the place of both
 	const viewed = reactive({ call: { id: "c1", name: "update_document", arguments: args } });
@@ -234,18 +228,17 @@ test("an opened tool row shows its output, or a host's views of its arguments an
 		argsComponent: ArgsView,
 		resultComponent: ResultView,
 		stat: result ? "3 updated" : "",
-	});
-	const own = mount(t, ToolGroup, { steps: [viewed] }, { options: { presentTool }, state: {} });
-	own.el.querySelector("button").click();
-	await nextTick();
-	assert.equal(own.el.querySelector("[data-test=args] dd").textContent, "Paid");
-	viewed.result = { content: "3 records" };
-	await nextTick();
-	assert.equal(own.el.querySelector("[data-test=result] td").textContent, "Paid");
-	assert.equal(own.el.querySelector("[data-test=args]"), null);
-	assert.equal(own.el.querySelector("pre"), null);
-	assert.ok(own.el.textContent.includes("3 updated"));
-});
+	})
+	const own = mount(t, ToolGroup, { steps: [viewed] }, { options: { presentTool }, state: {} })
+	viewed.result = { content: "3 records" }
+	await nextTick()
+	own.el.querySelector("button").click()
+	await nextTick()
+	assert.equal(own.el.querySelector("[data-test=result] td").textContent, "Paid")
+	assert.equal(own.el.querySelector("[data-test=args]"), null)
+	assert.equal(own.el.querySelector("pre"), null)
+	assert.ok(own.el.textContent.includes("3 updated"))
+})
 
 test("an approval card names the call and shows what it will do, in a host's own view if it has one", async (t) => {
 	const answers = [];

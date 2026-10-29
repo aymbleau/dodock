@@ -911,7 +911,7 @@ class TestNotification(IntegrationTestCase):
 		notification.delete()
 		email_template.delete()
 
-	def test_email_signature_added_to_email(self):
+	def test_email_signature_added_to_email(self):  # @dokos
 		"""The signature of the outgoing email account is added to the notification email."""
 		from unittest.mock import patch
 

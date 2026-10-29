@@ -36,7 +36,8 @@ def create_dashboard_settings(user: str):
 	doc.check_permission("write")
 
 	if not frappe.db.exists("Dashboard Settings", user):
-		doc.insert(ignore_permissions=True)
+		# @dokos: a concurrent first load may insert it between the exists check and here (cf7369f71ac)
+		doc.insert(ignore_permissions=True, ignore_if_duplicate=True)
 		frappe.db.commit()
 		return doc
 

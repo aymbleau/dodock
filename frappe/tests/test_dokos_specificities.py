@@ -1591,6 +1591,9 @@ Permissions (the fork-only `mask` right at permlevel > 0)
   chart on a child table is readable through its parent (origin 74875fe3725, `# @dokos`)      ChildTablePermission)
   — matching the list query. The per-request cache port #45218 (!12260) took upstream's
   `document_type`-only check: such charts listed but failed to open for non-System Managers.
+- create_dashboard_settings() inserts with `ignore_if_duplicate=True` (origin cf7369f71ac),  -> HERE (TestDokosDashboardSettings
+  so two pages loading at once do not raise DuplicateEntryError. The permission-hook port        ConcurrentCreate)
+  #45732 (!12387) took upstream's insert and dropped the flag.
 
 List view switcher (view dropdown + saved layouts) — JS, guarded via source-read tests
 - The header control shows the *active saved-layout name* rather than the static view/     -> HERE (TestDokosListLayoutActiveLabel)
@@ -2076,7 +2079,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosContactPermissions,
                           TestDokosUserDoctypePermissionsReportColumns,
                           TestDokosBlockableModulesFromWorkspaces,
-                          TestDokosDashboardChartChildTablePermission
+                          TestDokosDashboardChartChildTablePermission,
+                          TestDokosDashboardSettingsConcurrentCreate
   notifications.py     -> TestDokosNotificationExternalCollaboration, TestDokosNotificationDefaultCalendar,
                           TestDokosSystemNotificationRuleBackfill, TestDokosEventsPortalMenu,
                           TestDokosExternalLinkSummaryFields, TestDokosNotificationFormEditorSelect,
@@ -2319,6 +2323,7 @@ from frappe.tests.dokos_specificities.permissions import (
 	TestDokosBlockableModulesFromWorkspaces,
 	TestDokosContactPermissions,
 	TestDokosDashboardChartChildTablePermission,
+	TestDokosDashboardSettingsConcurrentCreate,
 	TestDokosDisabledAppQueryConditions,
 	TestDokosMaskRightSurvivesPermlevelCollapse,
 	TestDokosSelectGrantPortPreservesFixtures,
@@ -2411,6 +2416,7 @@ __all__ = [
 	"TestDokosCurrencyPrecisionFloatFallback",
 	"TestDokosDashboardChartChildTablePermission",
 	"TestDokosDashboardClearsSidebarBase",
+	"TestDokosDashboardSettingsConcurrentCreate",
 	"TestDokosDeskSaveEmitsNoTelemetry",
 	"TestDokosDeskTelemetryBundleExcluded",
 	"TestDokosDeskTheme",

@@ -5,6 +5,7 @@ from unittest.mock import patch
 import frappe
 from frappe.core.doctype.user.test_user import test_user
 from frappe.desk.doctype.number_card.number_card import create_number_card, get_cards_for_user
+from frappe.permissions import update_permission_property
 from frappe.tests import IntegrationTestCase
 
 
@@ -148,6 +149,12 @@ class TestNumberCard(IntegrationTestCase):
 			"is_public": 1,
 			"is_standard": 1,
 		}
+
+		# @dokos: Desk User may create Number Cards in the fork (e775b8ababa); take that away here
+		frappe.db.savepoint("number_card_create_perm")
+		self.addCleanup(frappe.clear_cache, doctype="Number Card")
+		self.addCleanup(frappe.db.rollback, save_point="number_card_create_perm")
+		update_permission_property("Number Card", "Desk User", 0, "create", 0, validate=False)
 
 		with (
 			test_user(roles=["Desk User"]) as user,

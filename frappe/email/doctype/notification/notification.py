@@ -589,6 +589,7 @@ def get_context(context):
 		if self.sender and self.sender_email:
 			sender = formataddr((self.sender, self.sender_email))
 
+		# @dokos: add the email account signature, as the email composer does
 		message = self.add_email_signature(message, sender, get_reference_doctype(doc))
 
 		communication = None
@@ -635,6 +636,7 @@ def get_context(context):
 			communication=communication,
 		)
 
+	# @dokos: notification emails get the outgoing account signature
 	@staticmethod
 	def add_email_signature(message, sender, reference_doctype):
 		"""Append the signature of the outgoing email account, like the email composer does.

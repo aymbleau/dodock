@@ -14,7 +14,7 @@ frappe.ui.form.ControlDateRange = class ControlDateRange extends frappe.ui.form.
 		var me = this;
 
 		this.datepicker_options = {
-			language: frappe.ui.form.ControlDate.get_datepicker_language(),
+			language: frappe.ui.form.ControlDate.get_datepicker_language(), // @dokos
 			range: true,
 			autoClose: true,
 			toggleSelected: false,

@@ -84,3 +84,48 @@ class TestEmailGroupMember(IntegrationTestCase):
 		member.save()
 
 		self.assertEqual(member.membership_status, "Inactive")
+
+	# @dokos
+	def test_contact_and_user_created_later_are_linked_to_member(self):
+		email = f"later.{frappe.generate_hash(length=8)}@example.com"
+		group = make_email_group(f"_Test Later Link {frappe.generate_hash(length=8)}")
+		member = frappe.get_doc(
+			{"doctype": "Email Group Member", "email_group": group.name, "email": email}
+		).insert()
+		self.assertFalse(member.contact)
+		self.assertFalse(member.user)
+
+		contact = make_contact("Later Link", email.upper())
+		user = frappe.get_doc(
+			{"doctype": "User", "email": email, "first_name": "Later Link", "send_welcome_email": 0}
+		).insert(ignore_permissions=True)
+
+		member.reload()
+		self.assertEqual(member.contact, contact.name)
+		self.assertEqual(member.user, user.name)
+
+	# @dokos
+	def test_existing_member_link_is_not_replaced(self):
+		email = f"kept.{frappe.generate_hash(length=8)}@example.com"
+		first_contact = make_contact("Kept Link", email)
+		group = make_email_group(f"_Test Kept Link {frappe.generate_hash(length=8)}")
+		member = frappe.get_doc(
+			{"doctype": "Email Group Member", "email_group": group.name, "email": email}
+		).insert()
+		self.assertEqual(member.contact, first_contact.name)
+
+		make_contact("Kept Link Duplicate", email)
+
+		member.reload()
+		self.assertEqual(member.contact, first_contact.name)
+
+
+# @dokos
+def make_contact(first_name, email):
+	return frappe.get_doc(
+		{
+			"doctype": "Contact",
+			"first_name": first_name,
+			"email_ids": [{"email_id": email, "is_primary": 1}],
+		}
+	).insert()

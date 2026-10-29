@@ -209,6 +209,11 @@ frappe.form.formatters = {
 		if (!value) {
 			return "";
 		}
+		if (!original_value) {
+			// @dokos: a link formatter labelled a blank value (e.g. the item name of a
+			// free-text line), there is no document to link to
+			return frappe.utils.escape_html(value);
+		}
 		if (value[0] == "'" && value[value.length - 1] == "'") {
 			return value.substring(1, value.length - 1);
 		}

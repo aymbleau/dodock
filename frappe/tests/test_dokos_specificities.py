@@ -749,6 +749,9 @@ DocType fixtures rewritten wholesale by the icon / documentation-link port (#430
   The dodock CSS hides it unless the input or the button has focus, so a mouse press      (TestDokosLinkClear-
   on a plain <a> blurs the input and the click is lost. The #40571 port ("make icons        ButtonFocusable)
   consistent") put back upstream's <a class="btn-clear">. After that, the x did nothing.
+- System Settings `allow_clearing_link_fields` defaults to 1 and is hidden (a4b1eee1a79):  -> desk_ui.py (TestDokosLinkClearSettingHidden)
+  dokos Link fields always show the clear button, so the setting does nothing. The #44725
+  port dropped `hidden`; the #45666 port (!12383) set the default back to 0.
 - The "event colours as a border" feature (26febab27a) keeps its coverage:               -> calendar_events.py
   System Settings.calendar_event_color_style (default Background, exported to            (TestDokosCalendarEvent-
   sysdefaults) and the per-view Calendar View.event_color_style override, whose empty     ColorStyle)
@@ -2013,7 +2016,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosGanttViewSpecificities,
                           TestDokosListViewPeriodFilter,
                           TestDokosGetFormLinkEmptyGuard,
-                          TestDokosLinkClearButtonFocusable,
+                          TestDokosLinkClearButtonFocusable, TestDokosLinkClearSettingHidden,
                           TestDokosKanbanWatcherTeardown,
                           TestDokosKanbanIndicatorDefault, TestDokosDeskTheme,
                           TestDokosDeskBundleJs, TestDokosWebsiteBundleScss,
@@ -2210,6 +2213,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosKanbanIndicatorDefault,
 	TestDokosKanbanWatcherTeardown,
 	TestDokosLinkClearButtonFocusable,
+	TestDokosLinkClearSettingHidden,
 	TestDokosLinkFiltersListMerge,
 	TestDokosLinkPreviewFollowsTheElement,
 	TestDokosLinkTargetDocTypeIcons,
@@ -2465,6 +2469,7 @@ __all__ = [
 	"TestDokosKanbanIndicatorDefault",
 	"TestDokosKanbanWatcherTeardown",
 	"TestDokosLinkClearButtonFocusable",
+	"TestDokosLinkClearSettingHidden",
 	"TestDokosLinkFiltersListMerge",
 	"TestDokosLinkPreviewFollowsTheElement",
 	"TestDokosLinkTargetDocTypeIcons",

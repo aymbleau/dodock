@@ -813,9 +813,10 @@
   },
   {
    "default": "1",
-   "description": "Adds a clear (×) button to Link fields, allowing users to quickly remove the selected value.",
+   "description": "Adds a clear (×) button to Link fields when Combobox fields are off. Combobox fields always show it.",
    "fieldname": "allow_clearing_link_fields",
    "fieldtype": "Check",
+   "hidden": 1,
    "label": "Allow Clearing Link Fields"
   },
   {
@@ -920,7 +921,7 @@
  "icon": "fa fa-cog",
  "issingle": 1,
  "links": [],
- "modified": "2026-10-22 12:00:00.000000",
+ "modified": "2026-10-28 19:51:33.748710",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "System Settings",

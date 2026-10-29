@@ -61,11 +61,7 @@ frappe.ui.form.ControlDate = class ControlDate extends frappe.ui.form.ControlDat
 		// webformTODO:
 		let sysdefaults = frappe.boot.sysdefaults;
 
-		let lang = "en";
-		frappe.boot.user && (lang = frappe.boot.user.language);
-		if (!$.fn.datepicker.language[lang]) {
-			lang = "en";
-		}
+		let lang = frappe.ui.form.ControlDate.get_datepicker_language();
 
 		let date_format =
 			sysdefaults && sysdefaults.date_format ? sysdefaults.date_format : "yyyy-mm-dd";
@@ -107,6 +103,15 @@ frappe.ui.form.ControlDate = class ControlDate extends frappe.ui.form.ControlDat
 			},
 			...this.get_df_options(),
 		};
+	}
+
+	static get_datepicker_language() {
+		// Web forms and portal pages have no `frappe.boot.user`: use the page language instead
+		let lang = frappe.boot?.user?.language || frappe.boot?.lang || "en";
+		if (!$.fn.datepicker.language[lang]) {
+			lang = lang.split("-")[0];
+		}
+		return $.fn.datepicker.language[lang] ? lang : "en";
 	}
 
 	get_start_date() {

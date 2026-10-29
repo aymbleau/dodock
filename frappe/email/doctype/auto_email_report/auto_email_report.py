@@ -79,6 +79,7 @@ class AutoEmailReport(Document):
 		self.validate_report_count()
 		self.validate_emails()
 		self.validate_report_format()
+		self.validate_mandatory_fields()
 
 	@property
 	def sender_email(self):

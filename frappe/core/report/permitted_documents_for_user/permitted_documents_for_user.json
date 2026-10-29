@@ -8,7 +8,7 @@
  "docstatus": 0,
  "doctype": "Report",
  "doctype_to_sync": [],
- "documentation_url": "https://docs.frappe.io/framework/user/en/basics/users-and-permissions",
+ "documentation_url": "https://doc.dokos.io/dodock/fonctionnalites/utilisateurs/role-et-autorisations",
  "filters": [
   {
    "fieldname": "user",

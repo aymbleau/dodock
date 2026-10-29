@@ -151,18 +151,17 @@ export function waitingApprovals(conversation) {
 	return asked.sort((a, b) => a.seq - b.seq);
 }
 
-// the tool a reply ends on to offer the user's next messages: chips, never a row
+// the tool older chats offered their next messages with: never a row
 const SUGGEST_REPLIES = "suggest_replies"
 
-// The next messages the latest reply offers, from its suggest_replies result, until the user
-// says something: { key, replies, multiSelect }, else null
+// The next messages offered after the latest run, until the user says something:
+// { key, replies, multiSelect }, else null
 export function suggestedReplies(conversation) {
 	if (conversation.running || conversation.pendingApproval || conversation.sending?.length) return null
 	const entries = conversation.entries ?? []
 	for (let i = entries.length - 1; i >= 0 && entries[i].type !== "user_message"; i--) {
-		const { type, name, is_error, details, tool_call_id } = entries[i]
-		if (type === "tool_result" && name === SUGGEST_REPLIES && !is_error && details?.replies)
-			return { key: tool_call_id, replies: details.replies, multiSelect: !!details.multi_select }
+		const { type, seq, replies, multi_select } = entries[i]
+		if (type === "replies_suggested") return { key: `r:${seq}`, replies, multiSelect: !!multi_select }
 	}
 	return null
 }
@@ -199,8 +198,11 @@ function foldEvent(s, e) {
 				const calls = s.pendingApproval.calls.filter((c) => c.id !== e.tool_call_id);
 				s.pendingApproval = calls.length ? { ...s.pendingApproval, calls } : null;
 			}
-			s.entries.push(e);
-			break;
+			s.entries.push(e)
+			break
+		case "replies_suggested":
+			s.entries.push(e)
+			break
 		case "compaction":
 			s.entries.push(e);
 			// The compacted summary has a different context size. Until the next
@@ -545,12 +547,11 @@ function deriveTurns(entries, steeredSeqs = []) {
 			turns.set(current.key, current);
 		}
 
-		if (!current) continue;
-		turnByEntry.set(entry, current.key);
-		// a compaction joins the turn before it, but a later /compact is no time it worked
-		if (Number.isFinite(entry.ts) && entry.type !== "compaction") {
-			current.endedAt =
-				current.endedAt == null ? entry.ts : Math.max(current.endedAt, entry.ts);
+		if (!current) continue
+		turnByEntry.set(entry, current.key)
+		// a compaction or the replies offered after it join the turn before them, but are no time it worked
+		if (Number.isFinite(entry.ts) && !["compaction", "replies_suggested"].includes(entry.type)) {
+			current.endedAt = current.endedAt == null ? entry.ts : Math.max(current.endedAt, entry.ts)
 		}
 		if (entry.type === "run_ended" && entry.reason === "aborted") current.interrupted = true
 		// a user-terminated turn (abort/deny) has no response: its last text folds with the work
@@ -698,7 +699,7 @@ export function buildItems(conversation, expandedTurnKeys = new Set(), openPanel
 				}
 			} else if (block.type === "tool_call") {
 				if (provisional && block.arguments == null) continue
-				if (block.name === SUGGEST_REPLIES) continue // shown as chips, not a row
+				if (block.name === SUGGEST_REPLIES) continue
 				if (pendingIds.has(block.id) || stepsById.has(block.id)) continue
 				const group = currentGroup(block.id)
 				for (const thought of bufferedThoughts) group.steps.push({ thought: thought.block, id: thought.key })
@@ -936,9 +937,10 @@ export function buildTranscriptRows(conversation) {
 		// Usage normally follows its assistant message or compaction immediately.
 		const until = entries[index + 1]?.seq ?? Infinity;
 		while (cursor < requests.length && requests[cursor].seq < until) {
-			const usage = requests[cursor++];
-			if (caller && !caller.usage && (caller.kind === "compaction") === !!usage.standalone)
-				caller.usage = withoutFlowFields(usage);
+			const usage = requests[cursor++]
+			// a title or replies call belongs to no row
+			if (caller && !caller.usage && !usage.purpose && (caller.kind === "compaction") === !!usage.standalone)
+				caller.usage = withoutFlowFields(usage)
 		}
 	}
 	// a continued sub-agent runs once per call: each row counts only its own run

@@ -1450,19 +1450,17 @@ test("a file removed, or left behind by a chat switch, while it is prepared is d
 	assert.ok(!el.textContent.includes("notes.pdf"));
 
 	// attached again and sent, then the chat switches before the file is ready
-	el.querySelector("input[type=file]").dispatchEvent(
-		new dom.window.Event("change", { bubbles: true })
-	);
-	await nextTick();
-	el.querySelector("button[title='Send']").click();
-	flow.state.sessionId = "other";
-	await nextTick();
-	requests[1].resolve({ id: "F2", name: "notes.pdf", kind: "file" });
-	await new Promise((resolve) => setImmediate(resolve));
-	assert.equal(sent.length, 0);
-	assert.equal(el.querySelector("textarea").value, "Read this");
-	assert.ok(!el.textContent.includes("notes.pdf")); // a switch drops staged files, send or not
-});
+	el.querySelector("input[type=file]").dispatchEvent(new dom.window.Event("change", { bubbles: true }))
+	await nextTick()
+	el.querySelector("button[title='Send']").click()
+	flow.state.sessionId = "other"
+	await nextTick()
+	requests[1].resolve({ id: "F2", name: "notes.pdf", kind: "file" })
+	await new Promise((resolve) => setImmediate(resolve))
+	assert.equal(sent.length, 0)
+	assert.equal(el.querySelector("textarea").value, "Read this")
+	assert.ok(!el.textContent.includes("notes.pdf")) // a switch drops staged files, send or not
+})
 
 test("the settings shell renders a host's tabs and panels, as a page on a phone", async (t) => {
 	const groups = [{ label: "Settings", tabs: [{ id: "alpha", label: "Alpha", icon: "x" }, { id: "beta", label: "Beta", icon: "y" }] }]
@@ -3526,6 +3524,41 @@ test("the header says nothing in a new chat until its first message goes out, no
 		["rename", "s1", "Q3 report"],
 		["delete", "s1"],
 	]);
+
+	// a chat the user may only view has no Rename or Delete: its menu holds the host's items alone
+	flow.state.session = { title: "Their report", read_only: true }
+	await nextTick()
+	assert.deepEqual(items().map((item) => item.textContent), ["Share"])
+})
+
+test("a header with its sidebar hidden leads with its button and, once the chat has started, New chat; with none at all, a clock lists the chats beside New chat, and a gear, not the chat's menu, leads to the host's pages and Settings", async (t) => {
+	const done = []
+	const flow = {
+		state: reactive({
+			loading: false, sessionId: null, session: null, conversation: initialConversation(), prefs: {}, workspace: {},
+			sessions: [{ session_id: "s1", title: "Quarterly report" }, { session_id: "s2", title: "Expense claims" }],
+			sessionsMore: false, sessionsLoading: false,
+		}),
+		sessionTitle: (session) => session.title,
+		searchSessions: () => {},
+		openSession: (sid) => done.push(sid),
+		startNewChat: () => done.push("new"),
+		setSettingsOpen: (open) => done.push(`settings:${open}`),
+	}
+	const buttons = (el) => [...el.querySelectorAll("header button[title]")].map((button) => button.title)
+	const hidden = mount(t, ChatHeader, { sidebarOpen: false, workspace: false }, flow).el
+	assert.deepEqual(buttons(hidden), ["Show sidebar"])
+
+	const nav = [{ label: "Agents", onClick: () => done.push("agents") }]
+	const { el } = mount(t, ChatHeader, { sidebarOpen: false, workspace: false, history: true, nav }, flow)
+	assert.deepEqual(buttons(el), ["Recent chats", "Manage"])
+	const items = () => [...el.querySelectorAll("[role=menuitem]")]
+	el.querySelector("button[title=Manage]").click()
+	await nextTick()
+	assert.deepEqual(items().map((item) => item.textContent), ["Agents", "Settings"])
+	items()[1].click()
+	el.querySelector("button[title=Manage]").click()
+	await nextTick()
 
 	// a chat the user may only view has no Rename or Delete: its menu holds the host's items alone
 	flow.state.session = { title: "Their report", read_only: true }

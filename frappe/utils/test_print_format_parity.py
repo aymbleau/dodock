@@ -241,8 +241,7 @@ class TestPrintSurfaceMarkupContract(UnitTestCase):
 
 	def _assert_df_props_mirrored(self, macro_path):
 		# properties that are server-render concerns, not canvas inputs
-		# (allow_page_break flips break-inside — pagination only, no canvas effect;
-		# _text is the server-filled Static Text, the canvas fills df.text itself)
+		# (allow_page_break flips break-inside — pagination only, no canvas effect)
 		skip = {"get", "renderer", "section", "html", "allow_page_break", "_text"}
 		macro = macro_path.read_text()
 		props = {p for p in re.findall(r"df\.([a-z_]+)", macro) if not p.startswith("_")} - skip

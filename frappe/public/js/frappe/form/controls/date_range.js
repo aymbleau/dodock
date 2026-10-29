@@ -13,9 +13,8 @@ frappe.ui.form.ControlDateRange = class ControlDateRange extends frappe.ui.form.
 	set_date_options() {
 		var me = this;
 
-		let lang = frappe.boot?.user?.language;
 		this.datepicker_options = {
-			language: $.fn.datepicker.language[lang] ? lang : "en",
+			language: frappe.ui.form.ControlDate.get_datepicker_language(),
 			range: true,
 			autoClose: true,
 			toggleSelected: false,

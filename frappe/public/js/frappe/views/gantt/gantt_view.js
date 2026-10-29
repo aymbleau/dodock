@@ -185,16 +185,7 @@ frappe.views.GanttView = class GanttView extends frappe.views.ListView {
 		this.fill_width(gantt);
 		gantt.render();
 		gantt.$today_button.onclick = () => this.scroll_to_today(gantt);
-		this.style_today_button(gantt); // @dokos
 		gantt.scroll_current();
-	}
-
-	style_today_button(gantt) {
-		// @dokos: frappe-gantt rebuilds an untranslated, unstyled Today button on every render
-		const todayButton = gantt.$today_button;
-		if (!todayButton) return;
-		todayButton.textContent = __("Today");
-		todayButton.classList.add("btn", "btn-default");
 	}
 
 	render_gantt() {
@@ -258,7 +249,6 @@ frappe.views.GanttView = class GanttView extends frappe.views.ListView {
 				});
 				if (me.fill_width(this)) this.render();
 				this.$today_button.onclick = () => me.scroll_to_today(this);
-				me.style_today_button(this); // @dokos
 				if (me.scroll_to_today_on_view_change) {
 					me.scroll_to_today_on_view_change = false;
 					me.scroll_to_today(this);

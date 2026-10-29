@@ -6,7 +6,12 @@ from bs4 import BeautifulSoup
 import frappe
 from frappe.utils.data import cint, cstr, flt
 from frappe.utils.pdf import get_host_url
-from frappe.utils.print_utils import _print_format_doc_or_none, convert_uom, parse_float_and_unit
+from frappe.utils.print_utils import (
+	_print_format_doc_or_none,
+	convert_uom,
+	parse_float_and_unit,
+	resolve_pdf_generator,
+)
 
 RECEIPT_WIDTHS = {"Receipt 80 mm": "80mm", "Receipt 58 mm": "58mm"}
 
@@ -307,7 +312,7 @@ class Browser:
 			not print_format
 			or not print_format.css
 			or uses_beta_renderer(print_format)
-			or print_format.pdf_generator not in ("chrome", "PlutoPrint")
+			or (print_format.pdf_generator or resolve_pdf_generator()) not in ("chrome", "PlutoPrint")
 		):
 			return {}
 		return get_page_rule_margins(print_format.css)

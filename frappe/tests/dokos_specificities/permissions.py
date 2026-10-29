@@ -622,3 +622,25 @@ class TestDokosDashboardChartChildTablePermission(FrappeTestCase):
 
 		self.assertNotIn("Error Log", frappe.permissions.get_doctypes_with_read(self.user))
 		self.assertFalse(has_permission(self._chart("Has Role", "Error Log"), "read", self.user))
+
+
+class TestDokosDashboardSettingsConcurrentCreate(FrappeTestCase):
+	"""@dokos: create_dashboard_settings() tolerates a row inserted after its exists check.
+
+	Two desk pages loading at once both see no Dashboard Settings and both insert it. The
+	fork passes `ignore_if_duplicate=True` (origin cf7369f71ac, "Avoid error when dashboard
+	settings already exist"); upstream does not. The permission-hook port #45732 (!12387)
+	took upstream's insert and dropped the flag, so the slower page got a DuplicateEntryError.
+	"""
+
+	def test_duplicate_insert_is_ignored(self):
+		from unittest.mock import patch
+
+		from frappe.desk.doctype.dashboard_settings.dashboard_settings import create_dashboard_settings
+
+		user = "Administrator"
+		if not frappe.db.exists("Dashboard Settings", user):
+			frappe.get_doc({"doctype": "Dashboard Settings", "name": user}).insert(ignore_permissions=True)
+
+		with patch.object(frappe.db, "exists", return_value=False), patch.object(frappe.db, "commit"):
+			create_dashboard_settings(user)

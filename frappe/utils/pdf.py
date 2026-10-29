@@ -107,7 +107,13 @@ def pdf_footer_html(soup, head, content, styles, html_id, css, path=None):
 	)
 
 
-def get_pdf(html, options=None, output: PdfWriter | None = None, smart_shrinking: bool = False):
+def get_pdf(
+	html,
+	options=None,
+	output: "PdfWriter | None" = None,
+	cover: "CoverPages.Spec" = None,  # @dokos: cover pages, see CoverPages
+	smart_shrinking: bool = False,
+):
 	"""Render `html` to PDF.
 
 	:param smart_shrinking: scale content that is wider than the page down to fit it, instead of

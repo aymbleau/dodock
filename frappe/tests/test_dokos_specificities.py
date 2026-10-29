@@ -1060,6 +1060,8 @@ Lazy imports (perf port #41843 / #44696, dokos/dodock!11984)
   now TYPE_CHECKING-only `PdfWriter` annotation NameErrors when the signature is read.
   Same regression as 40b5d14899. CoverPages.read() imports PdfReader itself: the port
   moved pypdf out of the module scope and only patched upstream's call sites.
+- get_print() passes the Print Format's cover pages to get_pdf(cover=...). The #45706    -> HERE (TestDokosPdfCoverPagesLazyImports)
+  port resolved that call to upstream's one-liner, so cover pages were silently dropped.
 - transform_parameter_types(force_types=True) skips *args/**kwargs: it reads              -> HERE (TestDokosTypingValidationsLazyImports)
   `inspect.Parameter`, so typing_validations keeps `import inspect`. Upstream's version of
   this block does not use it, so the conflict resolution dropped the import.
@@ -1086,6 +1088,7 @@ Mailing list sync cancellation (v5: plain RQ jobs, no Background Task DocType)
 """
 
 import inspect
+import io
 import json
 import os
 import re
@@ -6270,6 +6273,27 @@ class TestDokosPdfCoverPagesLazyImports(FrappeTestCase):
 			"@dokos: get_pdf() must keep its `cover` parameter (CoverPages). Its annotations must "
 			"also stay quoted when pypdf is only imported under TYPE_CHECKING.",
 		)
+
+	def test_get_print_passes_cover_pages_to_get_pdf(self):
+		# @dokos: the #45706 port resolved get_print's get_pdf call to upstream's
+		# one-liner, so the Print Format's cover pages were never sent.
+		from frappe.utils.print_utils import get_print
+
+		from pypdf import PdfWriter
+
+		todo = frappe.get_doc({"doctype": "ToDo", "description": "cover page guard"}).insert()
+		self.addCleanup(todo.delete)
+		writer, pdf = PdfWriter(), io.BytesIO()
+		writer.add_blank_page(width=72, height=72)
+		writer.write(pdf)
+		with patch("frappe.utils.pdf.get_pdf", return_value=pdf.getvalue()) as get_pdf:
+			get_print("ToDo", todo.name, as_pdf=True, pdf_generator="wkhtmltopdf")
+
+		cover = get_pdf.call_args.kwargs.get("cover")
+		self.assertIsNotNone(
+			cover, "@dokos: get_print() must pass the Print Format's cover pages to get_pdf(cover=...)."
+		)
+		self.assertEqual(set(cover), {"front", "back"})
 
 	def test_cover_page_read_returns_a_reader(self):
 		from pypdf import PdfReader, PdfWriter

@@ -589,6 +589,8 @@ def get_context(context):
 		if self.sender and self.sender_email:
 			sender = formataddr((self.sender, self.sender_email))
 
+		message = self.add_email_signature(message, sender, get_reference_doctype(doc))
+
 		communication = None
 		# Add mail notification to communication list
 		# No need to add if it is already a communication.
@@ -632,6 +634,24 @@ def get_context(context):
 			print_letterhead=print_letterhead,
 			communication=communication,
 		)
+
+	@staticmethod
+	def add_email_signature(message, sender, reference_doctype):
+		"""Append the signature of the outgoing email account, like the email composer does.
+
+		The account is found the same way as when the email is sent, so the signature matches
+		the account that sends it. An email template can already contain the signature
+		(`{{ email_signature }}`): it is not added twice.
+		"""
+		from frappe.email.doctype.email_account.email_account import EmailAccount
+		from frappe.email.email_body import get_signature
+
+		email_account = EmailAccount.find_outgoing(match_by_email=sender, match_by_doctype=reference_doctype)
+		signature = get_signature(email_account)
+		if not signature or email_account.signature in (message or ""):
+			return message
+
+		return (message or "") + signature
 
 	def send_an_external_collaboration_tool_msg(self, doc, context):
 		frappe.get_doc("Incoming Webhook URL", self.incoming_webhook_url).send(

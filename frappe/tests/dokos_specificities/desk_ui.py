@@ -554,6 +554,23 @@ class TestDokosLinkClearButtonFocusable(FrappeTestCase):
 		)
 
 
+class TestDokosLinkClearSettingHidden(FrappeTestCase):
+	"""@dokos: System Settings ``allow_clearing_link_fields`` defaults to 1 and is hidden.
+
+	Link fields in dokos always show the clear button: ``ControlLink.is_clear_button_enabled()``
+	returns true, so the setting has no effect and stays out of the form (origin a4b1eee1a79).
+	The #44725 port re-exported the JSON without ``hidden``. The #45666 port resolved its
+	conflict with -Xtheirs and set the default back to 0.
+	"""
+
+	def test_setting_defaults_to_on_and_is_hidden(self):
+		path = Path(frappe.get_app_path("frappe")) / "core/doctype/system_settings/system_settings.json"
+		meta = json.loads(path.read_text(encoding="utf-8"))
+		field = next(f for f in meta["fields"] if f.get("fieldname") == "allow_clearing_link_fields")
+		self.assertEqual(field.get("default"), "1")
+		self.assertTrue(field.get("hidden"))
+
+
 class TestDokosViewSwitcherShortLabels(FrappeTestCase):
 	"""@dokos: the view switcher shows the SHORT view name ("List", not "List View").
 

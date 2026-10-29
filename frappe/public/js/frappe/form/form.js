@@ -1117,6 +1117,29 @@ frappe.ui.form.Form = class FrappeForm {
 	savecancel(btn, callback, on_error) {
 		const me = this;
 		this.validate_form_action("Cancel");
+		// @dokos: a form script can set `frm.cancel_warning` ({ message, primary_label,
+		// secondary_label }) to show its own warning in place of the generic confirmation
+		if (!this.cancel_warning) {
+			return this._savecancel(btn, callback, on_error, false);
+		}
+		const d = frappe.warn(
+			__("Warning"),
+			this.cancel_warning.message,
+			() => me._savecancel(btn, callback, on_error, true),
+			this.cancel_warning.primary_label || __("Yes"),
+			false,
+			this.cancel_warning.secondary_label || __("No")
+		);
+		d.onhide = () => {
+			if (!d.primary_action_fulfilled) {
+				me.handle_save_fail(btn, on_error);
+			}
+		};
+	}
+
+	// @dokos: split from savecancel so the cancel warning can skip the generic confirmation
+	_savecancel(btn, callback, on_error, skip_confirm) {
+		const me = this;
 		me.ignore_doctypes_on_cancel_all = me.ignore_doctypes_on_cancel_all || [];
 		frappe
 			.call({
@@ -1142,7 +1165,7 @@ frappe.ui.form.Form = class FrappeForm {
 						return me._cancel_all(r, btn, callback, on_error);
 					}
 				}
-				return me._cancel(btn, callback, on_error, false);
+				return me._cancel(btn, callback, on_error, skip_confirm); // @dokos
 			});
 	}
 

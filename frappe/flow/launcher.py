@@ -27,4 +27,5 @@ def add_to_page(response, request):
 def get_app_roots() -> set[str]:
 	"""The first path segment of each apps screen route, and the Desk's."""
 	routes = (app.get("route") or "" for app in frappe.get_hooks("add_to_apps_screen"))
-	return {route.strip("/").split("/")[0] for route in routes} - {""}
+	# @dokos: frappe's app_home stays "/app", which only redirects to the Desk (1ce1362d073)
+	return ({route.strip("/").split("/")[0] for route in routes} | {"desk"}) - {""}

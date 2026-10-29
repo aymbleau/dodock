@@ -190,21 +190,5 @@ const manageOptions = computed(() => [
 	},
 ])
 
-// a narrow frame's chat menu opens the transcript in the readout's place
-const menuActions = computed(() => [
-	...(props.transcript && layout.narrow && (contextTokens.value > 0 || spent.value > 0)
-		? [{ label: "Transcript", icon: "lucide-list", onClick: () => flow.setTranscriptOpen(true) }]
-		: []),
-	...props.actions,
-])
-const manageOptions = computed(() => [
-	...(props.nav.length ? [{ group: "nav", hideLabel: true, options: props.nav }] : []),
-	{
-		group: "settings",
-		hideLabel: true,
-		options: [{ label: "Settings", icon: "lucide-settings", onClick: () => flow.setSettingsOpen(true) }],
-	},
-])
-
 const workspaceOpen = computed(() => flow.state.workspace.open)
 </script>

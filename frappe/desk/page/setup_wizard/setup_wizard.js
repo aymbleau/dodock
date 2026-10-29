@@ -656,7 +656,8 @@ frappe.setup.get_slide_settings = () => [
 		fields: [
 			{
 				fieldname: "full_name",
-				label: __("Full Name"),
+				// @dokos: own context so the label can say the first name comes first
+				label: __("Full Name", null, "Setup wizard: first name then last name"),
 				fieldtype: "Data",
 				reqd: 1,
 			},

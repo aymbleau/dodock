@@ -2120,7 +2120,10 @@ frappe.ui.form.Form = class FrappeForm {
 						</a>
 					`;
 			} else {
-				return "";
+				// @dokos: a link formatter can label a blank value (e.g. the item name of a
+				// free-text line), show it as plain text since there is nothing to link to
+				const label = frappe.form.link_formatters[df.options]?.(value, doc || {}, df);
+				return label ? frappe.utils.escape_html(label) : "";
 			}
 		};
 	}

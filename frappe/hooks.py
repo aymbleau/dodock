@@ -255,7 +255,15 @@ doc_events = {
 	},
 	"Contact": {
 		"after_insert": "frappe.integrations.doctype.google_contacts.google_contacts.insert_contacts_to_google_contacts",
-		"on_update": "frappe.integrations.doctype.google_contacts.google_contacts.update_contacts_to_google_contacts",
+		"on_update": [
+			"frappe.integrations.doctype.google_contacts.google_contacts.update_contacts_to_google_contacts",
+			# @dokos
+			"frappe.email.doctype.email_group_member.email_group_member.link_members_to_contact",
+		],
+	},
+	# @dokos
+	"User": {
+		"on_update": "frappe.email.doctype.email_group_member.email_group_member.link_members_to_user",
 	},
 	"DocType": {
 		"on_update": "frappe.cache_manager.build_domain_restricted_doctype_cache",

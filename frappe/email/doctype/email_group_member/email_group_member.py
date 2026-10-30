@@ -264,3 +264,31 @@ def get_permission_query_conditions(user=None, **kwargs):
 		quoted_emails = ", ".join(frappe.db.escape(email) for email in sorted(canonical_emails))
 		conditions.append(f"`tabEmail Group Member`.`canonical_email` in ({quoted_emails})")
 	return "(" + " or ".join(conditions) + ")"
+
+
+# @dokos
+def link_members_to_contact(doc, method=None):
+	"""Link mailing list members that have no Contact yet to this Contact, by email address."""
+	emails = {row.email_id.strip().casefold() for row in doc.email_ids if row.email_id}
+	if emails:
+		fill_empty_member_link("contact", doc.name, emails)
+
+
+# @dokos
+def link_members_to_user(doc, method=None):
+	"""Link mailing list members that have no User yet to this User, by email address."""
+	if doc.email:
+		fill_empty_member_link("user", doc.name, {doc.email.strip().casefold()})
+
+
+# @dokos
+def fill_empty_member_link(fieldname: str, value: str, canonical_emails: set[str]) -> None:
+	# A member is linked when it is saved. A Contact or User created later must fill the
+	# empty link, but never replace a link that is already set.
+	member = frappe.qb.DocType("Email Group Member")
+	(
+		frappe.qb.update(member)
+		.set(member[fieldname], value)
+		.where(member.canonical_email.isin(list(canonical_emails)))
+		.where(member[fieldname].isnull() | (member[fieldname] == ""))
+	).run()

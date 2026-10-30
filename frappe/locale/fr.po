@@ -14144,6 +14144,11 @@ msgstr "Complet"
 msgid "Full Name"
 msgstr "Nom Complet"
 
+#: frappe/desk/page/setup_wizard/setup_wizard.js:505
+msgctxt "Setup wizard: first name then last name"
+msgid "Full Name"
+msgstr "Prénom et nom"
+
 #: frappe/printing/page/print/print.js:86
 #: frappe/public/js/frappe/form/templates/print_layout.html:42
 msgid "Full Page"

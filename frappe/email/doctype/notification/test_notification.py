@@ -10,7 +10,7 @@ import frappe.utils.scheduler
 from frappe.desk.form import assign_to
 from frappe.tests import IntegrationTestCase
 
-from .notification import get_comments_for_context, trigger_notifications
+from .notification import get_comments_for_context, get_context, trigger_notifications
 
 EXTRA_TEST_RECORD_DEPENDENCIES = ["User", "Notification"]
 
@@ -892,6 +892,55 @@ class TestNotification(IntegrationTestCase):
 		todo.delete(ignore_permissions=True)
 		notification.delete()
 		email_template.delete()
+
+	def test_email_signature_added_to_email(self):  # @dokos
+		"""The signature of the outgoing email account is added to the notification email."""
+		from unittest.mock import patch
+
+		signature = "<p>Kind regards, the Example Team</p>"
+		email_account = frappe.get_doc(
+			{
+				"doctype": "Email Account",
+				"email_id": "notifications@example.com",
+				"add_signature": 1,
+				"signature": signature,
+			}
+		)
+
+		frappe.delete_doc_if_exists("Notification", "Test Signature Notification")
+		notification = frappe.get_doc(
+			{
+				"doctype": "Notification",
+				"name": "Test Signature Notification",
+				"document_type": "ToDo",
+				"enabled": 0,
+				"event": "New",
+				"channel": "Email",
+				"subject": "New ToDo",
+				"message": "<p>A new ToDo was created.</p>",
+				"recipients": [{"cc": "jane.doe@example.com"}],
+			}
+		).insert()
+		todo = frappe.get_doc({"doctype": "ToDo", "description": "Signature check"}).insert()
+
+		with patch(
+			"frappe.email.doctype.email_account.email_account.EmailAccount.find_outgoing",
+			return_value=email_account,
+		):
+			notification.send_an_email(todo, get_context(todo))
+
+		email_queue = frappe.get_doc(
+			"Email Queue", {"reference_doctype": "ToDo", "reference_name": todo.name}
+		)
+		self.assertIn("A new ToDo was created.", email_queue.message)
+		self.assertIn("Kind regards, the Example Team", email_queue.message)
+
+		# a message that already holds the signature does not get it twice
+		message = notification.add_email_signature(f"<p>Hello</p>{signature}", None, "ToDo")
+		self.assertEqual(message.count(signature), 1)
+
+		todo.delete(ignore_permissions=True)
+		notification.delete()
 
 	def test_email_template_with_no_content_is_rejected_on_save(self):
 		"""A Notification pointing at an empty Email Template should fail at save, not silently fall back."""

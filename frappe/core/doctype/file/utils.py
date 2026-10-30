@@ -390,8 +390,10 @@ def attach_files_to_document(doc: "Document", event) -> None:
 			attached_to_name=doc.name,
 			attached_to_doctype=doc.doctype,
 			attached_to_field=df.fieldname,
+			# @dokos: the attachments folder is renamed/translated on dokos sites (patch
+			# rename_home_and_attachments_folders), upstream's "Home/Attachments" does not exist
 			folder=frappe.db.get_value("File", {"is_attachments_folder": 1}),
-			is_private=cint(value.startswith("/private")),
+			is_private=cint(value.startswith("/private")),  # @dokos
 		)
 		try:
 			file.insert(ignore_permissions=True)

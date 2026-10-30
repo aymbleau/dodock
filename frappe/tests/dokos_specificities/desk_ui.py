@@ -1248,6 +1248,56 @@ class TestDokosAttachmentsFolderUpload(FrappeTestCase):
 		)
 
 
+class TestDokosAttachFieldFileFolder(FrappeTestCase):
+	"""@dokos: a File created for an Attach field lands in the attachments folder, private kept.
+
+	``attach_files_to_document`` (on_update of every document) creates the File in the folder
+	flagged ``File.is_attachments_folder`` and sets ``is_private`` from the URL. Upstream
+	hardcodes ``folder="Home/Attachments"``, which does not exist on a dokos site (v4 renamed
+	it), and omits ``is_private``. The LDAP private-photo port #45793 rewrote this function.
+	"""
+
+	def test_new_attach_file_goes_to_attachments_folder(self):
+		from unittest.mock import patch
+
+		from frappe.core.doctype.file.utils import attach_files_to_document
+
+		# a renamed folder, as on a dokos site: "Home/Attachments" must not be hardcoded
+		renamed_folder = "Accueil/Pièces jointes"
+		captured = {}
+		real_get_doc, real_get_value = frappe.get_doc, frappe.db.get_value
+
+		def fake_get_doc(*args, **kwargs):
+			if kwargs.get("doctype") == "File":
+				captured.update(kwargs)
+				return frappe._dict(insert=lambda **kw: None)
+			return real_get_doc(*args, **kwargs)
+
+		def fake_get_value(doctype, filters=None, *args, **kwargs):
+			if doctype == "File" and filters == {"is_attachments_folder": 1}:
+				return renamed_folder
+			return real_get_value(doctype, filters, *args, **kwargs)
+
+		doc = frappe._dict(
+			doctype="User",
+			name="dokos-attach-guard@example.com",
+			user_image="/private/files/dokos-attach-guard-missing.png",
+			meta=frappe.get_meta("User"),
+			has_value_changed=lambda fieldname: True,
+		)
+
+		with patch("frappe.get_doc", fake_get_doc), patch.object(frappe.db, "get_value", fake_get_value):
+			attach_files_to_document(doc, "on_update")
+
+		self.assertEqual(
+			captured.get("folder"),
+			renamed_folder,
+			"@dokos: Attach-field files must go to the is_attachments_folder folder, "
+			'not upstream\'s hardcoded "Home/Attachments".',
+		)
+		self.assertEqual(captured.get("is_private"), 1, "@dokos: a /private URL must create a private File.")
+
+
 class TestDokosAboutDialogBranding(FrappeTestCase):
 	"""@dokos: the About dialog carries Dokos/Dodock branding, not Frappe's.
 

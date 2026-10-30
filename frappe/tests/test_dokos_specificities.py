@@ -424,6 +424,10 @@ Query report view (Tabulator grid + CSV prepared reports) — JS, no runtime tes
   dropped all three: `TabulatorDataTable` / `label` / `format` were undefined (eslint
   no-undef, runtime ReferenceError on every report render). Restored next to upstream's
   ONE_MINUTE constant, prepared_report_error and the "no download on Error" check.
+- query_report.py imports get_attachments for the prepared report attachments that      -> TestDokosQueryReportAttachments
+  query_report.js reads. The port of upstream #45817 (latest complete DuckDB sync,
+  -Xtheirs) replaced the import with get_latest_complete_sync: NameError on every
+  prepared report run. Restored next to the new import.
   The #44765 port (dokos/dodock!12093) dropped them again through its merge of upstream    -> HERE (TestDokosQueryReportTabulatorAndCsv,
   version-16-hotfix, so the definitions now have a source-level guard.                         dokos_specificities/desk_ui.py)
 
@@ -6546,3 +6550,13 @@ class TestDokosOverrideFallbackForExtension(IntegrationTestCase):
 	def test_extension_already_inherited_by_the_base_is_skipped(self):
 		with self.patch_hooks({"extend_doctype_class": {"ToDo": [self.EXTENSION]}}):
 			self.assertIs(_get_extended_class(DokosFallbackToDo, "ToDo"), DokosFallbackToDo)
+
+
+class TestDokosQueryReportAttachments(FrappeTestCase):
+	"""query_report.run returns the prepared report attachments (see catalog)."""
+
+	def test_query_report_imports_get_attachments(self):
+		from frappe.desk import query_report
+		from frappe.desk.form.load import get_attachments
+
+		self.assertIs(getattr(query_report, "get_attachments", None), get_attachments)

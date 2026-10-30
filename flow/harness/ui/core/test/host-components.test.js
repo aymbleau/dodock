@@ -211,22 +211,16 @@ test("an opened tool row shows its output, or a host's views of its arguments an
 	assert.equal(el.querySelector("pre").textContent, "/project");
 	assert.equal(el.querySelector("[data-test=args]"), null);
 
-	// a host's argument view shows before the result, and stays above the output once it lands
-	const step = reactive({ call: { id: "c1", name: "update_document", arguments: args } });
-	const host = mount(
-		t,
-		ToolGroup,
-		{ steps: [step] },
-		{ options: { presentTool: () => ({ argsComponent: ArgsView }) }, state: {} }
-	);
-	host.el.querySelector("button").click();
-	await nextTick();
-	assert.equal(host.el.querySelector("[data-test=args] dd").textContent, "Paid");
-	assert.equal(host.el.querySelector("pre"), null);
-	step.result = { content: "Document updated" };
-	await nextTick();
-	assert.equal(host.el.querySelector("[data-test=args] dd").textContent, "Paid");
-	assert.equal(host.el.querySelector("pre").textContent, "Document updated");
+	// a call opens once its result lands: a host's argument view above the output
+	const step = reactive({ call: { id: "c1", name: "update_document", arguments: args } })
+	const host = mount(t, ToolGroup, { steps: [step] }, { options: { presentTool: () => ({ argsComponent: ArgsView }) }, state: {} })
+	assert.equal(host.el.querySelector("button"), null)
+	step.result = { content: "Document updated" }
+	await nextTick()
+	host.el.querySelector("button").click()
+	await nextTick()
+	assert.equal(host.el.querySelector("[data-test=args] dd").textContent, "Paid")
+	assert.equal(host.el.querySelector("pre").textContent, "Document updated")
 
 	// a host's own result view and stat take the place of both
 	const viewed = reactive({ call: { id: "c1", name: "update_document", arguments: args } });
@@ -234,18 +228,17 @@ test("an opened tool row shows its output, or a host's views of its arguments an
 		argsComponent: ArgsView,
 		resultComponent: ResultView,
 		stat: result ? "3 updated" : "",
-	});
-	const own = mount(t, ToolGroup, { steps: [viewed] }, { options: { presentTool }, state: {} });
-	own.el.querySelector("button").click();
-	await nextTick();
-	assert.equal(own.el.querySelector("[data-test=args] dd").textContent, "Paid");
-	viewed.result = { content: "3 records" };
-	await nextTick();
-	assert.equal(own.el.querySelector("[data-test=result] td").textContent, "Paid");
-	assert.equal(own.el.querySelector("[data-test=args]"), null);
-	assert.equal(own.el.querySelector("pre"), null);
-	assert.ok(own.el.textContent.includes("3 updated"));
-});
+	})
+	const own = mount(t, ToolGroup, { steps: [viewed] }, { options: { presentTool }, state: {} })
+	viewed.result = { content: "3 records" }
+	await nextTick()
+	own.el.querySelector("button").click()
+	await nextTick()
+	assert.equal(own.el.querySelector("[data-test=result] td").textContent, "Paid")
+	assert.equal(own.el.querySelector("[data-test=args]"), null)
+	assert.equal(own.el.querySelector("pre"), null)
+	assert.ok(own.el.textContent.includes("3 updated"))
+})
 
 test("an approval card names the call and shows what it will do, in a host's own view if it has one", async (t) => {
 	const answers = [];
@@ -720,17 +713,17 @@ test("a reply's suggested replies wait under it: a tap sends one, or ticks sever
 		send: async (text) => !!sent.push(text),
 	}
 	let seq = 0
-	const reply = (id, args) => {
+	const reply = (args) => {
 		for (const event of [
 			{ type: "run_started" },
 			{ type: "user_message", content: "go" },
-			{ type: "assistant_message", content: [{ type: "text", text: "Which?" }, { type: "tool_call", id, name: "suggest_replies", arguments: args }] },
-			{ type: "tool_result", tool_call_id: id, name: "suggest_replies", content: "[shown]", details: { multi_select: false, ...args } },
+			{ type: "assistant_message", content: [{ type: "text", text: "Which?" }] },
 			{ type: "run_ended", reason: "done" },
+			{ type: "replies_suggested", multi_select: false, ...args },
 		])
 			applyEvent(conversation, { ...event, seq: ++seq })
 	}
-	reply("s1", { replies: ["Yes", "No"] })
+	reply({ replies: ["Yes", "No"] })
 	const { el } = mount(t, MessageList, {}, flow)
 	await nextTick()
 	const button = (label, root = el) => [...root.querySelectorAll("button")].find((b) => b.textContent.trim() === label)
@@ -738,7 +731,7 @@ test("a reply's suggested replies wait under it: a tap sends one, or ticks sever
 	assert.deepEqual(sent, ["Yes"])
 
 	// a pick-several set sends the ticked answers together, in its order
-	reply("s2", { replies: ["CRM", "Helpdesk", "HR"], multi_select: true })
+	reply({ replies: ["CRM", "Helpdesk", "HR"], multi_select: true })
 	await nextTick()
 	assert.equal(button("Yes"), undefined)
 	assert.ok(button("Send").classList.contains("invisible")) // until something is ticked

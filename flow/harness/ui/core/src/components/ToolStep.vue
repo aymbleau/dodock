@@ -217,15 +217,17 @@ const payloadEl = ref(null);
 watch(payloadEl, (el) => el?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
 
 const expandable = computed(() => {
-	if (link.value) return false;
-	if (failed.value || decision.value) return true;
-	if (meta.value.expandable === false) return false;
-	if (meta.value.argsComponent) return true;
-	if (!props.step.result) return false;
-	if (diffLines.value || resultView.value) return true;
-	if (["read", "write", "edit"].includes(props.step.call.name)) return false;
-	return !!output.value;
-});
+	if (link.value) return false
+	if (failed.value || decision.value) return true
+	if (meta.value.expandable === false) return false
+	// its arguments may still be streaming in: the row opens once the call has ended
+	if (!props.step.result && !props.step.aborted) return false
+	if (meta.value.argsComponent) return true
+	if (!props.step.result) return false
+	if (diffLines.value || resultView.value) return true
+	if (["read", "write", "edit"].includes(props.step.call.name)) return false
+	return !!output.value
+})
 
 const duration = computed(() =>
 	details.value.duration_seconds != null ? `${details.value.duration_seconds.toFixed(2)}s` : ""

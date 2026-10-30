@@ -333,15 +333,18 @@ def update_existing_file_docs(doc: "File") -> None:
 
 def attach_files_to_document(doc: "Document", event) -> None:
 	"""Runs on on_update hook of all documents.
-	Goes through every file linked with the Attach and Attach Image field and attaches
-	the file to the document if not already attached. If no file is found, a new file
-	is created.
+	Goes through every file set or changed in the Attach and Attach Image fields on this save
+	and attaches the file to the document if not already attached. If no file is found, a
+	new file is created.
 	"""
 	attach_fields = doc.meta.get("fields", {"fieldtype": ["in", ["Attach", "Attach Image"]]})
 
 	for df in attach_fields:
 		# this method runs in on_update hook of all documents
 		# we dont want the update to fail if file cannot be attached for some reason
+		if not doc.has_value_changed(df.fieldname):
+			continue
+
 		value = doc.get(df.fieldname)
 		if not (value or "").startswith(("/files", "/private/files", "http://", "https://")):
 			continue
@@ -387,8 +390,10 @@ def attach_files_to_document(doc: "Document", event) -> None:
 			attached_to_name=doc.name,
 			attached_to_doctype=doc.doctype,
 			attached_to_field=df.fieldname,
+			# @dokos: the attachments folder is renamed/translated on dokos sites (patch
+			# rename_home_and_attachments_folders), upstream's "Home/Attachments" does not exist
 			folder=frappe.db.get_value("File", {"is_attachments_folder": 1}),
-			is_private=cint(value.startswith("/private")),
+			is_private=cint(value.startswith("/private")),  # @dokos
 		)
 		try:
 			file.insert(ignore_permissions=True)

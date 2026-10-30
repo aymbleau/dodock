@@ -444,6 +444,9 @@ def build_for_autosuggest(res: list[tuple], doctype: str) -> list[LinkSearchResu
 			if len(item) == 1:
 				title_field = meta.title_field
 				docfield = meta.get_field(title_field)
+				# @dokos: virtual title fields are computed per row (dodock!9146); any other title
+				# missing from the row (e.g. select-only access to a permlevel title) falls back to name.
+				title_value = None
 				if docfield and docfield.is_virtual:
 					doc = frappe.get_doc(meta.name, item[0])
 					title_value = doc.get_virtual_field_value(docfield)

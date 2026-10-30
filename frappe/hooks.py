@@ -211,6 +211,8 @@ standard_queries = {"User": "frappe.core.doctype.user.user.user_query"}
 
 doc_events = {
 	"*": {
+		"after_insert": "frappe.flow.triggers.dispatch",
+		"validate": "frappe.printing.doctype.print_heading.print_heading.set_print_heading",  # @dokos
 		"on_update": [
 			"frappe.desk.notifications.clear_doctype_notifications",
 			"frappe.workflow.doctype.workflow_action.workflow_action.process_workflow_actions",

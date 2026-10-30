@@ -590,6 +590,9 @@ class TestUser(IntegrationTestCase):
 		frappe.local.login_manager = LoginManager()
 		# used by rate limiter when calling reset_password
 		frappe.local.request_ip = "127.0.0.1"
+		# Earlier tests can leave hits in the per-IP bucket for 127.0.0.1
+		rate_limit_key = "rl:frappe.core.doctype.user.user.reset_password:127.0.0.1:3600"
+		frappe.cache.delete_value(rate_limit_key)
 
 		frappe.set_user("testpassword@example.com")
 		test_user = frappe.get_doc("User", "testpassword@example.com")
@@ -658,6 +661,8 @@ class TestUser(IntegrationTestCase):
 		# and non-existent user — must return None AND enqueue the same generic
 		# message, so callers cannot distinguish between them.
 		_GENERIC_MSG = "If this email is registered with us, we have sent password reset instructions to it. Please check your inbox."
+		# Start a fresh bucket: the three calls below must fit even the default limit of 3
+		frappe.cache.delete_value(rate_limit_key)
 
 		frappe.clear_messages()
 		self.assertIsNone(reset_password(user="test2@example.com"))

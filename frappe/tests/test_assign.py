@@ -108,7 +108,7 @@ class TestAssign(IntegrationTestCase):
 		args = {"assign_to": [], "doctype": "ToDo", "name": "dummy"}
 		had_request = hasattr(frappe.local, "request")
 		previous_request = getattr(frappe.local, "request", None)
-		frappe.local.request = object()
+		frappe.local.request = frappe._dict(path="/api/method/frappe.desk.form.assign_to.add")
 		frappe.local.form_dict["ignore_permissions"] = 1
 		try:
 			with patch.object(frappe.desk.form.assign_to, "_add") as mock_add:
@@ -122,6 +122,7 @@ class TestAssign(IntegrationTestCase):
 
 		mock_add.assert_called_once()
 		self.assertFalse(mock_add.call_args.kwargs["ignore_permissions"])
+		self.assertTrue(mock_add.call_args.kwargs["validate_assignees"])
 
 	def test_assignment_removal(self):
 		todo = frappe.get_doc({"doctype": "ToDo", "description": "test"}).insert()

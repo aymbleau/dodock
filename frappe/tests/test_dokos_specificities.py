@@ -671,6 +671,13 @@ Document follow
   whitelisted follow_document() passes False — upstream only bypasses on the
   assignment path, the fork bypasses on all of them.
 
+Assignments (assign_to.add)
+- The whitelisted assign_to.add() honours `ignore_permissions=True` from a Python        -> frappe/tests/test_assign.py
+  caller and forces it off only when it arrives in form_dict over a request (origin        (test_ignore_permissions_honoured_for_server_side_call,
+  902b7fe684). CRM assigns leads and deals with assign(..., ignore_permissions=True).      test_ignore_permissions_blocked_for_web_request)
+  The user-permission backport #45803 hard-coded ignore_permissions=False in add(),
+  so those assignments failed the permission check for agents without write access.
+
 Web Form fixtures (request-data)
 - The "request-data" Web Form keeps the fork's public-facing routing and wording:               -> HERE (TestDokosRequestDataWebForm)
   success_url "/" (the form is login_required: 0 — upstream's "/desk" dumps an anonymous
@@ -6277,9 +6284,9 @@ class TestDokosPdfCoverPagesLazyImports(FrappeTestCase):
 	def test_get_print_passes_cover_pages_to_get_pdf(self):
 		# @dokos: the #45706 port resolved get_print's get_pdf call to upstream's
 		# one-liner, so the Print Format's cover pages were never sent.
-		from frappe.utils.print_utils import get_print
-
 		from pypdf import PdfWriter
+
+		from frappe.utils.print_utils import get_print
 
 		todo = frappe.get_doc({"doctype": "ToDo", "description": "cover page guard"}).insert()
 		self.addCleanup(todo.delete)

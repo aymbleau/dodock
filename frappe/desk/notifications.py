@@ -16,6 +16,7 @@ from frappe.desk.doctype.notification_settings.notification_settings import (
 from frappe.utils import get_fullname, unique
 
 COUNT_SAVEPOINT = "linked_document_count"
+LINK_COUNT_LIMIT = 100
 
 
 @frappe.whitelist()
@@ -499,13 +500,14 @@ def get_external_links_in_child_tables(
 	summary_fields=None,  # @dokos: summary_fields
 ):
 	"""A filter on a fieldname that several child tables share resolves to whichever of them
-	is scanned first, so match the link in any of them and let the client route by name."""
+	is scanned first, so match the link in any of them and let the client route by name.
+	Past the cap the names are left out and the client filters on the field instead."""
 	names = get_list_unless_timed_out(
 		frappe.get_list,
 		doctype,
 		filters=filters,
 		or_filters=[[child_doctype, fieldname, "=", name] for child_doctype in child_doctypes],
-		limit=100,
+		limit=LINK_COUNT_LIMIT,
 		distinct=True,
 		ignore_ifnull=True,
 		order_by=None,
@@ -522,15 +524,10 @@ def get_external_links_in_child_tables(
 		open_filters = {**base_filters, **open_count_filters}
 		open_count = get_doc_count(doctype, open_filters)
 
-	result = {
-		"doctype": doctype,
-		"fieldname": fieldname,
-		"count": len(names),
-		"open_count": open_count,
-		"names": names,
-		# @dokos: Directly go to link if only link
-		"docname": names[0] if len(names) == 1 else "",
-	}
+	data = {"doctype": doctype, "fieldname": fieldname, "count": len(names), "open_count": open_count}
+	if len(names) < LINK_COUNT_LIMIT:
+		data["names"] = names
+	return data
 
 	if names:
 		# @dokos: compute field sums when summary_fields is configured

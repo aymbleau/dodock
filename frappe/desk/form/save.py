@@ -8,6 +8,7 @@ import frappe
 from frappe.core.doctype.submission_queue.submission_queue import queue_submission
 from frappe.desk.form.load import run_onload
 from frappe.model.docstatus import DocStatus
+from frappe.model.workflow import get_workflow_name, get_workflow_state_field
 from frappe.monitor import add_data_to_monitor
 from frappe.utils.scheduler import is_scheduler_inactive
 
@@ -16,6 +17,8 @@ from frappe.utils.scheduler import is_scheduler_inactive
 def savedocs(doc: str, action: str):
 	"""save / submit / update doclist"""
 	doc = frappe.get_doc(json.loads(doc))
+	if action == "Cancel":
+		doc = frappe.get_doc(doc.doctype, doc.name)
 
 	if doc.get("__islocal") and doc.name.startswith("new-" + doc.doctype.lower().replace(" ", "-")):
 		# required to relink missing attachments if they exist.
@@ -62,7 +65,9 @@ def cancel(
 	doc = frappe.get_doc(doctype, name)
 
 	if workflow_state_fieldname and workflow_state:
-		doc.set(workflow_state_fieldname, workflow_state)
+		workflow = get_workflow_name(doc.doctype)
+		if workflow and workflow_state_fieldname == get_workflow_state_field(workflow):
+			doc.set(workflow_state_fieldname, workflow_state)
 
 	if doc.meta.queue_in_background and not is_scheduler_inactive():
 		queue_submission(doc, "Cancel")

@@ -16,6 +16,7 @@ from frappe.core.doctype.user.user import (
 	bulk_add_roles,
 	bulk_remove_roles,
 	change_password,
+	generate_keys,
 	get_all_roles,
 	get_perm_info,
 	handle_password_test_fail,

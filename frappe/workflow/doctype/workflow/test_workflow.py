@@ -628,6 +628,10 @@ class TestWorkflowFieldLevelRead(IntegrationTestCase):
 
 	def tearDown(self):
 		try:
+			# @dokos: the API request runs in its own thread and commits Workflow Action
+			# changes on another connection; drop this connection's stale snapshot first,
+			# otherwise MariaDB snapshot isolation rejects the locking delete (error 1020).
+			frappe.db.rollback()
 			frappe.set_user("Administrator")
 			for action in frappe.get_all(
 				"Workflow Action", {"reference_doctype": self.doctype}, pluck="name"

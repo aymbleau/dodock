@@ -2603,6 +2603,29 @@ class TestDokosAwesomeBarSearchMemory(FrappeTestCase):
 		self.assertIn("awesome_bar.merge_hook_results(results.value, from_hook, txt)", self.search_page)
 
 
+class TestDokosPageMenuItemDescription(FrappeTestCase):
+	"""@dokos: a page menu item's ``menu_description`` data shows as the menu's second line.
+
+	The grouped list actions (5f0813df1fc, email_group_dialog/list_access.js) set
+	``menu_description`` on their ``<li>``; ``build_dropdown_options`` in page.js passes it
+	to frappe.ui.menu as ``description``. The frappe#45680 port (!12485) replaced that line
+	with upstream's ``theme`` and the description vanished.
+	"""
+
+	def test_dropdown_options_carry_description(self):
+		page_js = (Path(frappe.get_app_path("frappe")) / "public/js/frappe/ui/page.js").read_text(
+			encoding="utf-8"
+		)
+		body = re.search(r"\n\tbuild_dropdown_options\(.*?\) \{\n(.*?)\n\t\}\n", page_js, re.S)
+		self.assertIsNotNone(body, "build_dropdown_options() is gone from page.js")
+		self.assertIn(
+			'description: $li.data("menu_description") || undefined,',
+			body.group(1),
+			"@dokos: page menu items no longer pass menu_description to the menu, so the "
+			"grouped list actions lose their 'From N selected documents' line.",
+		)
+
+
 class TestDokosFormBuilderOptionsMaxHeight(FrappeTestCase):
 	"""@dokos: the Form Builder's ``options`` property clears ``max_height``.
 

@@ -691,6 +691,8 @@ frappe.ui.Page = class Page {
 				label,
 				icon: $li.data("menu_icon") || undefined,
 				icon_right: $li.data("menu_icon_right") || undefined,
+				// @dokos
+				description: $li.data("menu_description") || undefined,
 				theme: $li.data("menu_theme") || undefined,
 				shortcut: $li.data("menu_shortcut") || undefined,
 				disabled: a.classList.contains("disabled"),

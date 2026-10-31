@@ -524,10 +524,16 @@ def get_external_links_in_child_tables(
 		open_filters = {**base_filters, **open_count_filters}
 		open_count = get_doc_count(doctype, open_filters)
 
-	data = {"doctype": doctype, "fieldname": fieldname, "count": len(names), "open_count": open_count}
+	result = {
+		"doctype": doctype,
+		"fieldname": fieldname,
+		"count": len(names),
+		"open_count": open_count,
+		# @dokos: Directly go to link if only link
+		"docname": names[0] if len(names) == 1 else "",
+	}
 	if len(names) < LINK_COUNT_LIMIT:
-		data["names"] = names
-	return data
+		result["names"] = names
 
 	if names:
 		# @dokos: compute field sums when summary_fields is configured

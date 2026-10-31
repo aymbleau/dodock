@@ -175,7 +175,7 @@ def redis_cache(ttl: int | None = 3600, user: str | bool | None = None, shared: 
 	        shared: `true` should cache be shared across sites
 	"""
 
-	def wrapper(func: Callable = None) -> Callable:
+	def wrapper(func: Callable | None = None) -> Callable:
 		func_key = f"{func.__module__}.{func.__qualname__}"
 
 		def clear_cache():

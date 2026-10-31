@@ -430,6 +430,10 @@ Query report view (Tabulator grid + CSV prepared reports) — JS, no runtime tes
   prepared report run. Restored next to the new import.
   The #44765 port (dokos/dodock!12093) dropped them again through its merge of upstream    -> HERE (TestDokosQueryReportTabulatorAndCsv,
   version-16-hotfix, so the definitions now have a source-level guard.                         dokos_specificities/desk_ui.py)
+- search.build_for_autosuggest computes virtual title fields per row (dodock!9146).     -> TestDokosAutosuggestMissingTitle
+  A row without its title column (select-only access to a permlevel title, from the
+  port of upstream #43391) raised UnboundLocalError on title_value. It now falls back
+  to the name, as upstream does.
 
 Query builder (postgres support)
 - The date-part query functions Month/Quarter/Year (frappe/query_builder/custom.py)        -> HERE (TestDokosPostgresDatePartFunctions)
@@ -6560,3 +6564,25 @@ class TestDokosQueryReportAttachments(FrappeTestCase):
 		from frappe.desk.form.load import get_attachments
 
 		self.assertIs(getattr(query_report, "get_attachments", None), get_attachments)
+
+
+class TestDokosAutosuggestMissingTitle(FrappeTestCase):
+	"""A link search row without its non-virtual title column falls back to the name (see catalog)."""
+
+	def test_row_without_title_falls_back_to_name(self):
+		from unittest.mock import patch
+
+		from frappe.desk import search
+
+		meta = frappe._dict(
+			name="Dokos Titled",
+			show_title_field_in_link=1,
+			title_field="title",
+			translated_doctype=0,
+			get_field=lambda fieldname: frappe._dict(fieldname=fieldname, is_virtual=0),
+		)
+		with patch.object(search.frappe, "get_meta", return_value=meta):
+			rows = search.build_for_autosuggest([("DOC-0001",)], "Dokos Titled")
+
+		self.assertEqual(rows[0]["value"], "DOC-0001")
+		self.assertEqual(rows[0]["label"], "DOC-0001")

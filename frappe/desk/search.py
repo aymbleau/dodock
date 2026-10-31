@@ -10,6 +10,7 @@ import frappe
 # Backward compatbility
 from frappe import _, bold, is_whitelisted, validate_and_sanitize_search_inputs
 from frappe.database.schema import SPECIAL_CHAR_PATTERN
+from frappe.model import get_permitted_fields
 from frappe.model.db_query import get_order_by
 from frappe.permissions import has_permission
 from frappe.utils import cint, cstr, escape_html, sbool, unique
@@ -443,6 +444,9 @@ def build_for_autosuggest(res: list[tuple], doctype: str) -> list[LinkSearchResu
 			if len(item) == 1:
 				title_field = meta.title_field
 				docfield = meta.get_field(title_field)
+				# @dokos: virtual title fields are computed per row (dodock!9146); any other title
+				# missing from the row (e.g. select-only access to a permlevel title) falls back to name.
+				title_value = None
 				if docfield and docfield.is_virtual:
 					doc = frappe.get_doc(meta.name, item[0])
 					title_value = doc.get_virtual_field_value(docfield)
@@ -543,7 +547,8 @@ def get_link_title(doctype: str, docname: str | int):
 	if meta.show_title_field_in_link:
 		try:
 			doc = frappe.get_lazy_doc(doctype, docname)
-			if has_permission(doctype, "read", doc, print_logs=False):
+			is_title_permitted = meta.title_field in get_permitted_fields(doctype)
+			if is_title_permitted and has_permission(doctype, "select", doc, print_logs=False):
 				return doc.get(meta.title_field)
 		except frappe.DoesNotExistError:
 			frappe.clear_last_message()

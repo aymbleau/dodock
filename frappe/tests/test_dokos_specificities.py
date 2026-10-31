@@ -428,12 +428,12 @@ Query report view (Tabulator grid + CSV prepared reports) — JS, no runtime tes
   query_report.js reads. The port of upstream #45817 (latest complete DuckDB sync,
   -Xtheirs) replaced the import with get_latest_complete_sync: NameError on every
   prepared report run. Restored next to the new import.
+  The #44765 port (dokos/dodock!12093) dropped them again through its merge of upstream    -> HERE (TestDokosQueryReportTabulatorAndCsv,
+  version-16-hotfix, so the definitions now have a source-level guard.                         dokos_specificities/desk_ui.py)
 - search.build_for_autosuggest computes virtual title fields per row (dodock!9146).     -> TestDokosAutosuggestMissingTitle
   A row without its title column (select-only access to a permlevel title, from the
   port of upstream #43391) raised UnboundLocalError on title_value. It now falls back
   to the name, as upstream does.
-  The #44765 port (dokos/dodock!12093) dropped them again through its merge of upstream    -> HERE (TestDokosQueryReportTabulatorAndCsv,
-  version-16-hotfix, so the definitions now have a source-level guard.                         dokos_specificities/desk_ui.py)
 
 Query builder (postgres support)
 - The date-part query functions Month/Quarter/Year (frappe/query_builder/custom.py)        -> HERE (TestDokosPostgresDatePartFunctions)

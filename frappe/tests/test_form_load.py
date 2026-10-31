@@ -380,6 +380,14 @@ class TestVersionPermlevelFiltering(IntegrationTestCase):
 		# the role and the DocShare are actually contributing
 		update("Contact", "All", 0, "read", 0)
 
+		# @dokos: this fork strips ERPNext-style roles (Sales User) out of Contact's shipped
+		# permissions, so neither the Role nor a permlevel-0 grant exists on a fresh site;
+		# recreate both here instead of relying on upstream's fixtures.
+		if not frappe.db.exists("Role", "Sales User"):
+			frappe.get_doc({"doctype": "Role", "role_name": "Sales User"}).insert()
+		add("Contact", "Sales User", 0)
+		update("Contact", "Sales User", 0, "read", 1)
+
 		self._set_roles(self.RESTRICTED_USER, ["Sales User"])
 		self._set_roles(self.SHARED_USER, [])
 

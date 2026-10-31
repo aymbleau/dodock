@@ -975,6 +975,9 @@ class TestWorkflowFieldLevelRead(IntegrationTestCase):
 	def tearDown(self):
 		try:
 			frappe.set_user("Administrator")
+			# @dokos: the API request ran on its own connection and updated the Workflow Action;
+			# drop this transaction's stale snapshot so the delete below does not hit MariaDB 1020.
+			frappe.db.rollback()
 			for action in frappe.get_all(
 				"Workflow Action", {"reference_doctype": self.doctype}, pluck="name"
 			):

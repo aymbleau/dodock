@@ -52,6 +52,7 @@ function search() {
 function open(item, event) {
 	window.frappe.search.memory.record(text.value, item.value);
 	awesome_bar.open_option(item, event);
+	text.value = "";
 }
 
 // the modal's own debounce

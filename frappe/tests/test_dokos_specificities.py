@@ -37,7 +37,13 @@ Desk UI
 - The awesome bar records each pick in frappe.search.memory and re-pins it after the        -> desk_ui.py (TestDokosAwesomeBarSearchMemory)
   awesomebar_search hook results. The mobile-shell port (frappe#44070, !11869) moved both
   paths into open_option / merge_hook_results and dropped the two calls; the phone search
-  page now records and pins through the same methods.
+  page now records and pins through the same methods. The frappe#45680 port (!12485)
+  dropped the phone page's record call again; restored.
+- Page menu items pass their menu_description data to the menu as `description`           -> desk_ui.py (TestDokosPageMenuItemDescription)
+  (grouped list actions, 5f0813df1fc). The frappe#45680 port (!12485) replaced it with
+  upstream's `theme`; both are kept.
+- Playwright: the date-column period picker test ("filters by period from a date column   -> inline // @dokos in playwright/tests/list_view.spec.js
+  header (@dokos)") was deleted by the frappe#45680 port (!12485); restored.
 - Form Builder: the options property editor clears max_height (2b137bd23ac, untagged).     -> desk_ui.py (TestDokosFormBuilderOptionsMaxHeight)
   The !11869 rewrite of that block dropped it.
 - List filters (frappe#44063 port): the filter banner's Filter.get_filter_button_text(),    -> desk_ui.py (TestDokosFilterPanelPortSpecificities)
@@ -2055,7 +2061,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosLinkPreviewFollowsTheElement,
                           TestDokosAwesomeBarSearchMemory, TestDokosFormBuilderOptionsMaxHeight,
                           TestDokosFilterPanelPortSpecificities,
-                          TestDokosFormBuilderContainerBackground
+                          TestDokosFormBuilderContainerBackground,
+                          TestDokosPageMenuItemDescription
   auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink,
                           TestDokosRevokeApiKeys,
                           TestDokosPasswordChangedNotification,
@@ -2250,6 +2257,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosListPagingAreaLayout,
 	TestDokosListViewPeriodFilter,
 	TestDokosOnboardingStepLanguage,
+	TestDokosPageMenuItemDescription,
 	TestDokosSetupWizardSlideApi,
 	TestDokosSetupWizardTimezone,
 	TestDokosSetupWizardTranslateButtons,
@@ -2528,6 +2536,7 @@ __all__ = [
 	"TestDokosOverrideFallbackForExtension",
 	"TestDokosPIIFieldManifest",
 	"TestDokosPackageJson",
+	"TestDokosPageMenuItemDescription",
 	"TestDokosPasswordChangedNotification",
 	"TestDokosPatchesTxt",
 	"TestDokosPostgresDatePartFunctions",

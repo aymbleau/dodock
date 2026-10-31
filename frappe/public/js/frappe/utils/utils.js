@@ -1699,12 +1699,8 @@ Object.assign(frappe.utils, {
 		};
 
 		for (let key in custom_options) {
-			if (Array.isArray(chart_args[key]) && Array.isArray(custom_options[key])) {
-				chart_args[key] = [...custom_options[key], ...chart_args[key]];
-			} else if (
-				typeof chart_args[key] === "object" &&
-				typeof custom_options[key] === "object"
-			) {
+			if (key === "__proto__") continue;
+			if (typeof chart_args[key] === "object" && typeof custom_options[key] === "object") {
 				chart_args[key] = Object.assign(chart_args[key], custom_options[key]);
 			} else {
 				chart_args[key] = custom_options[key];

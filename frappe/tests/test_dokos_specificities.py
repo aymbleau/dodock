@@ -1929,6 +1929,9 @@ Background jobs
   allow_user_cancellation checks (origin bfa0182e2aa). The port of upstream #43507
   (ft-pr-43507, MR !12321) resolved to upstream's single stop_task and deleted the helper.
   Restored it, with upstream's handle_internal_doctypes() call inside.
+- enqueue(deduplicate=True) without job_id throws "`job_id` parameter is required ..."     -> background_jobs.py (TestDokosDeduplicationJobIdMessage)
+  (dokos fixed upstream's "paramater" typo, f6ad672fc79), the msgid fr.po translates.
+  The port of #45840 (!12482) put the typo back, so the French text was lost.
 
 Automation (Auto Repeat)
 - Auto Repeat fills its own title field: the DocType declares                            -> HERE (TestDokosAutoRepeatReferenceTitle)
@@ -2052,7 +2055,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   automation.py        -> TestDokosAutoRepeatReferenceTitle,
                           TestDokosAutoRepeatSubmitAfterCreation, TestDokosAutoRepeatLog,
                           TestDokosAutoRepeatRuntimeBindings
-  background_jobs.py   -> TestDokosSchedulerLazyImports, TestDokosStopTaskHelper
+  background_jobs.py   -> TestDokosSchedulerLazyImports, TestDokosStopTaskHelper,
+                          TestDokosDeduplicationJobIdMessage
   document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
                           TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled,
                           TestDokosBootGoogleMapsEnabled,
@@ -2149,6 +2153,7 @@ from frappe.tests.dokos_specificities.automation import (
 	TestDokosAutoRepeatSubmitAfterCreation,
 )
 from frappe.tests.dokos_specificities.background_jobs import (
+	TestDokosDeduplicationJobIdMessage,
 	TestDokosSchedulerLazyImports,
 	TestDokosStopTaskHelper,
 )
@@ -2432,6 +2437,7 @@ __all__ = [
 	"TestDokosDashboardChartChildTablePermission",
 	"TestDokosDashboardClearsSidebarBase",
 	"TestDokosDashboardSettingsConcurrentCreate",
+	"TestDokosDeduplicationJobIdMessage",
 	"TestDokosDeskSaveEmitsNoTelemetry",
 	"TestDokosDeskTelemetryBundleExcluded",
 	"TestDokosDeskTheme",

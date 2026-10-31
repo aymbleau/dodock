@@ -173,7 +173,8 @@ def enqueue(
 
 	if deduplicate:
 		if not job_id:
-			frappe.throw(_("`job_id` paramater is required for deduplication."))
+			# @dokos: "parameter" spelling matches the msgid translated in fr.po (f6ad672fc79)
+			frappe.throw(_("`job_id` parameter is required for deduplication."))
 		try:
 			job = get_job(job_id)
 		except ConnectionError:

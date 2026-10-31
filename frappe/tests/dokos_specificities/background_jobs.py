@@ -111,3 +111,22 @@ class TestDokosStopTaskHelper(FrappeTestCase):
 			called_names(background_task._stop_task),
 			"_stop_task must cancel the Prepared Report behind a task (upstream #43507).",
 		)
+
+
+class TestDokosDeduplicationJobIdMessage(FrappeTestCase):
+	"""@dokos: the missing-``job_id`` error of ``enqueue(deduplicate=True)`` is translated.
+
+	Dokos fixed upstream's "paramater" typo in the message and translated the corrected
+	msgid in fr.po (f6ad672fc79). The port of upstream #45840 (ft-pr-45840, MR !12482)
+	resolved its conflict to upstream's spelling, so French users got the English text.
+	"""
+
+	def test_missing_job_id_message_is_translated_in_french(self):
+		import frappe
+
+		frappe.local.lang = "fr"
+		self.addCleanup(setattr, frappe.local, "lang", "en")
+		frappe.local.message_log = []
+		with self.assertRaises(frappe.ValidationError):
+			frappe.enqueue("frappe.ping", deduplicate=True)
+		self.assertIn("Le paramètre `job_id`", frappe.local.message_log[-1]["message"])

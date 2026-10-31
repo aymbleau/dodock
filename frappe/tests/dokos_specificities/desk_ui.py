@@ -2728,3 +2728,29 @@ class TestDokosGanttViewSpecificities(FrappeTestCase):
 			self._method(source, "scroll_to_today"),
 			"@dokos: scroll_to_today() re-renders the gantt; it must restyle the Today button.",
 		)
+
+
+class TestDokosChartCustomOptionArrays(FrappeTestCase):
+	"""@dokos: a chart's custom array options go in front of the defaults.
+
+	Origin 953beb236c ("fix: Chart colors"): ``frappe.utils.make_chart_options`` merges a
+	custom array such as ``"colors"`` with ``[...custom, ...defaults]``. Upstream merges
+	every object with ``Object.assign``, which on arrays overwrites the defaults index by
+	index. The line carried no ``@dokos`` marker, so the ``__proto__`` port (#45945,
+	dokos/dodock!12477) resolved its conflict to upstream's loop and dropped it — Mode B.
+	"""
+
+	def test_custom_arrays_are_prepended(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/utils/utils.js"
+		source = path.read_text(encoding="utf-8")
+		self.assertIn(
+			"chart_args[key] = [...custom_options[key], ...chart_args[key]];",
+			source,
+			"@dokos: frappe.utils chart options no longer put custom arrays (colors) in front of "
+			"the defaults — a port replaced the fork's array merge with upstream's Object.assign.",
+		)
+		self.assertIn(
+			'if (key === "__proto__") continue;',
+			source,
+			"The upstream __proto__ guard must stay in front of the merge.",
+		)

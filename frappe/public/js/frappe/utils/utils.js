@@ -1637,6 +1637,9 @@ Object.assign(frappe.utils, {
 		};
 
 		for (let key in custom_options) {
+			if (key === "__proto__") continue;
+			// @dokos: custom arrays (e.g. "colors") go in front of the defaults instead of
+			// overwriting them index by index (origin 953beb236c, "fix: Chart colors").
 			if (Array.isArray(chart_args[key]) && Array.isArray(custom_options[key])) {
 				chart_args[key] = [...custom_options[key], ...chart_args[key]];
 			} else if (

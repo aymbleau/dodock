@@ -507,6 +507,11 @@ Calendar (PlanningView drag-to-reschedule / drag-to-reassign)
   filter_area.get() as a native list; a str-only annotation makes every resource load
   raise FrappeTypeError.
 
+Chart custom options (array merge)
+- A chart's custom array options (e.g. "colors") are prepended to the defaults, not      -> desk_ui.py (TestDokosChartCustomOptionArrays)
+  merged index by index (origin 953beb236c). The __proto__ port (#45945,
+  dokos/dodock!12477) resolved its conflict to upstream's Object.assign loop.
+
 Gantt view (Today button, result height)
 - The Today button reads __("Today") and carries `btn btn-default` (origin e39a5d7b90).   -> desk_ui.py (TestDokosGanttViewSpecificities)
   frappe-gantt rebuilds it in English on every render(); #44781 (port #45383,

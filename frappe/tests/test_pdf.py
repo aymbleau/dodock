@@ -22,6 +22,10 @@ def blank_pdf() -> bytes:
 	return stream.getvalue()
 
 
+def record_print(**kwargs):
+	pass
+
+
 def pdf_with_document_level_js() -> bytes:
 	from pypdf import PdfWriter
 
@@ -84,10 +88,6 @@ def js_reachable_without_resolving_indirects(content: bytes) -> bool:
 	if walk(reader.trailer.get("/Root", {})):
 		return True
 	return any(walk(page) for page in reader.pages)
-
-
-def record_print(**kwargs):
-	pass
 
 
 class TestPdf(IntegrationTestCase):
@@ -199,22 +199,43 @@ class TestPdf(IntegrationTestCase):
 		file = frappe.get_doc("File", {"file_name": f"ToDo_{task_id}.pdf"})
 		self.assertEqual(len(PdfReader(io.BytesIO(file.get_content())).pages), 1)
 
-	def test_bulk_pdf_lists_the_documents_it_could_not_print(self):
-		from unittest.mock import ANY, patch
-
-		from frappe.utils.print_format import _download_multi_pdf
+	def test_pdf_renders_while_another_render_has_a_tab_open(self):
+		from frappe.utils.pdf import get_host_url
+		from frappe.utils.pdf_generator.cdp_connection import CDPSocketClient
+		from frappe.utils.pdf_generator.chrome_pdf_generator import ChromePDFGenerator
+		from frappe.utils.pdf_generator.page import Page
 
 		self.addCleanup(frappe.set_user, "Administrator")
 		frappe.set_user("test@example.com")
-		todo = frappe.get_doc({"doctype": "ToDo", "description": "Call Northwind Traders"}).insert()
-		deleted = frappe.get_doc({"doctype": "ToDo", "description": "Follow up with Litware"}).insert()
-		deleted.delete()
+		generator = ChromePDFGenerator()
+		if not generator._devtools_url:
+			generator._set_devtools_url()
+		self.addCleanup(generator._close_browser)
+		generator.add_browser("other-render")
+		self.addCleanup(generator.remove_browser, "other-render")
+		session = CDPSocketClient(generator._devtools_url)
+		session.connect()
+		self.addCleanup(session.disconnect)
+		context, _error = session.send("Target.createBrowserContext", {"disposeOnDetach": True})
+		page = Page(session, context["browserContextId"], "body")
+		page.set_tab_url(get_host_url())
+		page.wait_for_navigate()
 
-		with patch.object(frappe, "publish_realtime") as publish_realtime:
-			_download_multi_pdf("ToDo", frappe.as_json([todo.name, deleted.name]))
+		pdf = pdfgen.get_chrome_pdf(None, "<p>body text</p>", {}, None, pdf_generator="chrome")
+		self.assertIn("body text", PdfReader(io.BytesIO(pdf)).pages[0].extract_text())
 
-		publish_realtime.assert_called_with(event="msgprint", message=ANY)
-		self.assertIn(deleted.name, publish_realtime.call_args.kwargs["message"].message[0])
+	def test_pages_merged_with_header_and_footer_are_compressed(self):
+		self.addCleanup(frappe.set_user, "Administrator")
+		frappe.set_user("test@example.com")
+		pdf = pdfgen.get_chrome_pdf(
+			None,
+			'<div id="header-html"><b>TOP</b></div><p>body text</p><div id="footer-html"><b>BOTTOM</b></div>',
+			{},
+			None,
+			pdf_generator="chrome",
+		)
+		contents = PdfReader(io.BytesIO(pdf)).pages[0]["/Contents"]
+		self.assertEqual(contents.get("/Filter"), "/FlateDecode")
 
 	def test_footer_is_measured_at_the_width_it_prints(self):
 		self.addCleanup(frappe.set_user, "Administrator")
@@ -310,18 +331,22 @@ class TestPdf(IntegrationTestCase):
 			)
 		)
 
-	def test_pages_merged_with_header_and_footer_are_compressed(self):
+	def test_bulk_pdf_lists_the_documents_it_could_not_print(self):
+		from unittest.mock import ANY, patch
+
+		from frappe.utils.print_format import _download_multi_pdf
+
 		self.addCleanup(frappe.set_user, "Administrator")
 		frappe.set_user("test@example.com")
-		pdf = pdfgen.get_chrome_pdf(
-			None,
-			'<div id="header-html"><b>TOP</b></div><p>body text</p><div id="footer-html"><b>BOTTOM</b></div>',
-			{},
-			None,
-			pdf_generator="chrome",
-		)
-		contents = PdfReader(io.BytesIO(pdf)).pages[0]["/Contents"]
-		self.assertEqual(contents.get("/Filter"), "/FlateDecode")
+		todo = frappe.get_doc({"doctype": "ToDo", "description": "Call Northwind Traders"}).insert()
+		deleted = frappe.get_doc({"doctype": "ToDo", "description": "Follow up with Litware"}).insert()
+		deleted.delete()
+
+		with patch.object(frappe, "publish_realtime") as publish_realtime:
+			_download_multi_pdf("ToDo", frappe.as_json([todo.name, deleted.name]))
+
+		publish_realtime.assert_called_with(event="msgprint", message=ANY)
+		self.assertIn(deleted.name, publish_realtime.call_args.kwargs["message"].message[0])
 
 	def test_smart_shrinking_is_opt_in(self):
 		from unittest.mock import patch

@@ -1047,6 +1047,12 @@ Website (knowledge base)
   navbar_right_extension. The navbar-search removal port #43328 took upstream's whole tail
   (dropdown_login.html + divider) instead of dropping only the navbar_search include.
 
+Assignments (ignore_permissions for server-side callers)
+- assign_to.add() keeps its `ignore_permissions` kwarg and passes it to _add() for Python  -> frappe/tests/test_assign.py
+  callers (CRM's assign(), downstream apps), but forces it to False when it arrives via   (test_ignore_permissions_*)
+  form_dict during a request. The user-permission port #45743 rewrote add() to hardcode
+  ignore_permissions=False, leaving the `# @dokos` kwarg in the signature silently ignored.
+
 Calendar (PlanningView drag-to-reschedule / drag-to-reassign)
 - frappe.desk.calendar.update_event() persists a dragged/resized event (w.save) and        -> HERE (TestDokosCalendarUpdateEvent)
   honours the dokos PlanningView `_assign`-as-resource branch (origin bf774a1b8f) that

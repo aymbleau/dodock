@@ -100,6 +100,11 @@ Desk UI
   just cleaned up. Every custom Navbar Settings item rendered twice. ft-pr-41277 (#41277,
   a pure +8 insertion adding "Reload") was ported as a region snapshot rather than the
   delta and incidentally repaired it; the guard keeps the spread/divider counts at one.
+- frappe.request.report_error()'s show_communication() raises the composer above        -> inline // @dokos in
+  msg_dialog only when `frappe.msg_dialog` exists (origin a0033b9e7e4): "Report" comes      public/js/frappe/request.js
+  from frappe.error_dialog, so msg_dialog is unset when no msgprint ran this session. The
+  dialog-stacking port ft-pr-45362 (#45362) resolved its conflict to upstream's unguarded
+  line -> TypeError on "Report". Restored the guard.
 - rename_notify() routes to the renamed doc with replaceState (not a pushed history         -> inline // @dokos in
   entry) and only when `dont_update_route_after_rename` is unset (used by POS): the             public/js/frappe/form/form.js
   `if` guards on both `!frappe.route_flags.replace_route = true` (origin 31c2b71d39) and

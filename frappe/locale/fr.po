@@ -47649,3 +47649,11 @@ msgstr "La condition de cet en-tête d'impression n'est pas valide"
 #: frappe/printing/doctype/print_heading/print_heading.py
 msgid "Print heading condition failed: {0}"
 msgstr "Échec de la condition de l'en-tête d'impression : {0}"
+
+#: frappe/public/js/frappe/ui/document_timeline.js
+msgid "excl. tax"
+msgstr "HT"
+
+#: frappe/public/js/frappe/ui/document_timeline.js
+msgid "incl. tax"
+msgstr "TTC"

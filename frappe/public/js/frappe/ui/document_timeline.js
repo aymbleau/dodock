@@ -101,7 +101,8 @@ frappe.ui.document_timeline = class DocumentTimeline {
 	 * A linked-document card: image, header (label + date), title, status badge and amount.
 	 * Also used outside the form sidebar, e.g. by the calendar event popover.
 	 *
-	 * @param {object} entry { doctype, docname, title, image, date, header_label, status, color, amount, currency }.
+	 * @param {object} entry { doctype, docname, title, image, date, header_label, status, color, amount,
+	 * amount_with_tax, currency }. With `amount_with_tax`, the card shows both amounts (excl. and incl. tax).
 	 * `date` is shown as given, so callers format it (a date, a time range, ...).
 	 * @param {object} [opts] { current, link, show_avatar } — `show_avatar` shows the
 	 * initials when there is no image.
@@ -122,7 +123,7 @@ frappe.ui.document_timeline = class DocumentTimeline {
 		const status = entry.status
 			? frappe.ui.badge.html({ label: entry.status, theme: entry.color, size: "sm" })
 			: "";
-		const amount = entry.amount ? format_currency(entry.amount, entry.currency) : "";
+		const amount = frappe.ui.document_timeline.render_amounts(entry); // @dokos
 
 		const tag = link ? "a" : "div";
 		const href = link
@@ -138,10 +139,26 @@ frappe.ui.document_timeline = class DocumentTimeline {
 					<div class="dodock-timeline-card__title">${escape(title)}</div>
 					<div class="dodock-timeline-card__body">
 						${status}
-						<span class="dodock-timeline-card__amount">${amount}</span>
+						${amount}
 					</div>
 				</div>
 			</${tag}>`;
+	}
+
+	// @dokos: the main amount alone, or both amounts (excl. and incl. tax) when the config asks for it
+	static render_amounts(entry) {
+		const amount = entry.amount ? format_currency(entry.amount, entry.currency) : "";
+		if (entry.amount_with_tax == null || entry.amount_with_tax === "") {
+			return `<span class="dodock-timeline-card__amount">${amount}</span>`;
+		}
+
+		const line = (value, label) =>
+			`<span>${format_currency(value || 0, entry.currency)}
+				<span class="dodock-timeline-card__amount-label">${label}</span></span>`;
+		return `<span class="dodock-timeline-card__amount dodock-timeline-card__amount--with-tax">
+				${line(entry.amount, __("excl. tax"))}
+				${line(entry.amount_with_tax, __("incl. tax"))}
+			</span>`;
 	}
 
 	is_current_doc(doc) {

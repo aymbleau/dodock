@@ -42,6 +42,8 @@ class TestDocumentTimelineLinkedEntries(IntegrationTestCase):
 			new_doctype(
 				fields=[
 					{"fieldname": "currency", "fieldtype": "Link", "options": "Currency"},
+					{"fieldname": "net_total", "fieldtype": "Currency"},  # @dokos
+					{"fieldname": "grand_total", "fieldtype": "Currency"},  # @dokos
 					{"fieldname": "rows", "fieldtype": "Table", "options": cls.row_doctype},
 				]
 			)
@@ -56,11 +58,12 @@ class TestDocumentTimelineLinkedEntries(IntegrationTestCase):
 			frappe.delete_doc("DocType", doctype, force=True)
 		super().tearDownClass()
 
-	def make_source(self, *targets):
+	def make_source(self, *targets, **values):
 		return frappe.get_doc(
 			{
 				"doctype": self.source_doctype,
 				"currency": self.currency,
+				**values,  # @dokos
 				"rows": [{"target": target.name} for target in targets],
 			}
 		).insert()
@@ -115,3 +118,26 @@ class TestDocumentTimelineLinkedEntries(IntegrationTestCase):
 		self.assertEqual(
 			[(entry["docname"], entry["currency"]) for entry in timeline], [(source.name, self.currency)]
 		)
+
+	# @dokos: a config with `timeline_amount_with_tax` returns both amounts, one without it only the main one
+	def test_linked_entries_return_amount_with_tax(self):
+		target = self.make_target()
+		source = self.make_source(target, net_total=100, grand_total=120)
+		configuration = {
+			"doctype": self.source_doctype,
+			"fields": ["currency"],
+			"timeline_date": "creation",
+			"timeline_amount": "net_total",
+			"link_field": "target",
+			"link_field_doctype": self.row_doctype,
+		}
+
+		for with_tax_field, expected in (("grand_total", 120), (None, None)):
+			with self.subTest(timeline_amount_with_tax=with_tax_field):
+				config = {**configuration, "timeline_amount_with_tax": with_tax_field}
+				timeline = get_document_timeline(document=target.as_dict(), configuration=[config])
+
+				self.assertEqual(
+					[(entry["docname"], entry["amount"], entry.get("amount_with_tax")) for entry in timeline],
+					[(source.name, 100, expected)],
+				)

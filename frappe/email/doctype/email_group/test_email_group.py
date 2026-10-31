@@ -158,7 +158,7 @@ class TestEmailGroup(IntegrationTestCase):
 		from frappe.email.doctype.email_group.email_group import preview_csv_import
 
 		email_group = make_email_group(f"CSV Invalid {frappe.generate_hash(length=8)}")
-		for csv_content in ("", "Email\n\"unterminated", "Email\n"):
+		for csv_content in ("", 'Email\n"unterminated', "Email\n"):
 			with self.subTest(csv_content=csv_content):
 				with self.assertRaises(frappe.ValidationError):
 					preview_csv_import(email_group.name, csv_content)
@@ -192,9 +192,7 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertEqual(result["rows"][0]["email"], selected_email)
 		self.assertEqual(result["rows"][0]["status"], "imported")
 		self.assertTrue(
-			frappe.db.exists(
-				"Email Group Member", {"email_group": email_group.name, "email": selected_email}
-			)
+			frappe.db.exists("Email Group Member", {"email_group": email_group.name, "email": selected_email})
 		)
 
 	# @dokos
@@ -292,9 +290,7 @@ class TestEmailGroup(IntegrationTestCase):
 			)
 
 		self.assertEqual(result["counts"]["imported"], 1)
-		member = frappe.get_doc(
-			"Email Group Member", {"email_group": email_group.name, "email": email}
-		)
+		member = frappe.get_doc("Email Group Member", {"email_group": email_group.name, "email": email})
 		self.assertEqual(member.membership_status, "Active")
 		self.assertEqual(
 			[(source.origin_type, source.active) for source in member.sources],
@@ -328,9 +324,12 @@ class TestEmailGroup(IntegrationTestCase):
 		manager.add_roles("Newsletter Manager")
 		manager.add_roles("Desk User")
 
-		with self.set_user(manager.name), patch.object(
-			email_group_module, "CSV_IMPORT_BACKGROUND_THRESHOLD", 3
-		), patch("frappe.utils.task_queue.frappe.enqueue"), patch.object(frappe.db, "commit"):
+		with (
+			self.set_user(manager.name),
+			patch.object(email_group_module, "CSV_IMPORT_BACKGROUND_THRESHOLD", 3),
+			patch("frappe.utils.task_queue.frappe.enqueue"),
+			patch.object(frappe.db, "commit"),
+		):
 			queued = queue_csv_import(email_group.name, csv_content)
 			self.assertTrue(queued["queued"])
 			task = frappe.get_doc("Background Task", {"task_id": queued["task_id"]})
@@ -359,9 +358,7 @@ class TestEmailGroup(IntegrationTestCase):
 						{
 							"email_column_label": "Email",
 							"counts": {"imported": 1},
-							"rows": [
-								{"row": 2, "email": emails[0], "status": "imported", "reason": None}
-							],
+							"rows": [{"row": 2, "email": emails[0], "status": "imported", "reason": None}],
 							"last_row": 2,
 						}
 					),
@@ -463,9 +460,7 @@ class TestEmailGroup(IntegrationTestCase):
 						"rows": [
 							{
 								"row": index + 2,
-								"email": "broken-address"
-								if index == 50
-								else f"page.{index}@example.com",
+								"email": "broken-address" if index == 50 else f"page.{index}@example.com",
 								"status": "invalid"
 								if index == 50
 								else "duplicate"
@@ -516,9 +511,12 @@ class TestEmailGroup(IntegrationTestCase):
 		manager.add_roles("Newsletter Manager")
 		manager.add_roles("Desk User")
 
-		with self.set_user(manager.name), patch.object(
-			email_group_module, "CSV_IMPORT_BACKGROUND_THRESHOLD", 3
-		), patch("frappe.utils.task_queue.frappe.enqueue"), patch.object(frappe.db, "commit"):
+		with (
+			self.set_user(manager.name),
+			patch.object(email_group_module, "CSV_IMPORT_BACKGROUND_THRESHOLD", 3),
+			patch("frappe.utils.task_queue.frappe.enqueue"),
+			patch.object(frappe.db, "commit"),
+		):
 			queued = queue_csv_preview(email_group.name, csv_content)
 			self.assertTrue(queued["queued"])
 			task = frappe.get_doc("Background Task", {"task_id": queued["task_id"]})
@@ -532,15 +530,17 @@ class TestEmailGroup(IntegrationTestCase):
 		result = frappe.parse_json(task.result)
 		self.assertEqual(result["counts"]["admissible"], 3)
 		self.assertEqual([row["email"] for row in result["rows"]], emails)
-		self.assertEqual(get_csv_import_report(task.task_id, start=1, page_length=1)["rows"][0]["email"], emails[1])
-		self.assertFalse(get_csv_import_report(task.task_id)["is_import"])
-		self.assertFalse(
-			frappe.db.exists("Email Group Member", {"email_group": email_group.name})
+		self.assertEqual(
+			get_csv_import_report(task.task_id, start=1, page_length=1)["rows"][0]["email"], emails[1]
 		)
+		self.assertFalse(get_csv_import_report(task.task_id)["is_import"])
+		self.assertFalse(frappe.db.exists("Email Group Member", {"email_group": email_group.name}))
 		from frappe.email.doctype.email_group.email_group import queue_csv_import_from_preview
 
-		with self.set_user(manager.name), patch("frappe.utils.task_queue.frappe.enqueue"), patch.object(
-			frappe.db, "commit"
+		with (
+			self.set_user(manager.name),
+			patch("frappe.utils.task_queue.frappe.enqueue"),
+			patch.object(frappe.db, "commit"),
 		):
 			import_task = queue_csv_import_from_preview(task.task_id)
 		queued_import = frappe.get_doc("Background Task", {"task_id": import_task["task_id"]})
@@ -711,9 +711,7 @@ class TestEmailGroup(IntegrationTestCase):
 
 		self.assertTrue(frappe.db.exists("Email Group Member", {"email_group": healthy_group.name}))
 		self.assertEqual(
-			frappe.db.get_value(
-				"Email Group Sync Log", {"email_group": broken_group.name}, "status"
-			),
+			frappe.db.get_value("Email Group Sync Log", {"email_group": broken_group.name}, "status"),
 			"Failed",
 		)
 
@@ -810,6 +808,18 @@ class TestEmailGroup(IntegrationTestCase):
 		email_group.welcome_url = ""
 		self.assertEqual(email_group.get_welcome_url(), None)
 
+	def test_url_field_rejects_script_schemes(self):
+		for url in (
+			"javascript:alert(1)",
+			" JaVaScRiPt:alert(1)",
+			"java\tscript:alert(1)",
+			"data:text/html,x",
+		):
+			email_group = frappe.new_doc("Email Group")
+			email_group.title = "Test"
+			email_group.welcome_url = url
+			self.assertRaises(frappe.ValidationError, email_group.insert)
+
 	# @dokos
 	def test_copy_addresses_uses_admissible_members_for_preview_copy_and_export(self):
 		from frappe.email.doctype.email_group.email_group import (
@@ -878,14 +888,17 @@ class TestEmailGroup(IntegrationTestCase):
 		excluded_generic = get_copy_addresses_data(email_group.name, include_generic=False)
 
 		self.assertEqual(set(included["emails"]), {normal_email, role_email, generic_origin_email})
-		self.assertEqual(included["counts"], {
-			"active": 7,
-			"inactive": 1,
-			"unsubscribed": 3,
-			"invalid": 1,
-			"generic": 2,
-			"recipients": 3,
-		})
+		self.assertEqual(
+			included["counts"],
+			{
+				"active": 7,
+				"inactive": 1,
+				"unsubscribed": 3,
+				"invalid": 1,
+				"generic": 2,
+				"recipients": 3,
+			},
+		)
 		self.assertEqual(set(excluded_generic["emails"]), {normal_email})
 		self.assertEqual(excluded_generic["counts"]["generic"], 2)
 		self.assertEqual(get_dashboard_emails(email_group.name), included["emails"])
@@ -1053,7 +1066,7 @@ class TestEmailGroup(IntegrationTestCase):
 		frappe.local.request = frappe._dict(method="POST")
 		self.addCleanup(setattr, frappe.local, "form_dict", previous_form_dict)
 		self.addCleanup(setattr, frappe.local, "request", previous_request)
-		with (self.set_user("Guest"), patch.object(frappe.db, "commit")):
+		with self.set_user("Guest"), patch.object(frappe.db, "commit"):
 			frappe.form_dict.action = "confirm-list"
 			unsubscribe("Email Group", marketing_group.name, unsubscribe_email)
 		self.assertTrue(

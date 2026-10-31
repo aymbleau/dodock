@@ -104,9 +104,15 @@ frappe.ui.form.ControlData = class ControlData extends frappe.ui.form.ControlInp
 			setTimeout(() => {
 				let inputValue = this.get_input_value();
 
-				if (inputValue && validate_url(inputValue)) {
+				if (
+					inputValue &&
+					validate_url(inputValue) &&
+					!frappe.utils.has_unsafe_url_scheme(inputValue)
+				) {
 					this.$link.toggle(true);
 					this.$link_open.attr("href", this.get_input_value());
+				} else {
+					this.$link.toggle(false);
 				}
 			}, 500);
 		});
@@ -115,7 +121,11 @@ frappe.ui.form.ControlData = class ControlData extends frappe.ui.form.ControlInp
 			// @dokos
 			let inputValue = this.get_input_value();
 
-			if (inputValue && validate_url(inputValue)) {
+			if (
+				inputValue &&
+				validate_url(inputValue) &&
+				!frappe.utils.has_unsafe_url_scheme(inputValue)
+			) {
 				this.$link.toggle(true);
 				this.$link_open.attr("href", this.get_input_value());
 			} else {
@@ -329,7 +339,7 @@ frappe.ui.form.ControlData = class ControlData extends frappe.ui.form.ControlInp
 				return v;
 			}
 		} else if (this.df.options == "URL") {
-			this.df.invalid = !validate_url(v);
+			this.df.invalid = !validate_url(v) || frappe.utils.has_unsafe_url_scheme(v);
 			return v;
 		} else {
 			return v;

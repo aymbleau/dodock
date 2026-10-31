@@ -2422,7 +2422,7 @@ class TestChangeLog(IntegrationTestCase):
 		with (
 			patch("frappe.get_system_settings", return_value=0),
 			patch("frappe.is_setup_complete", return_value=True),
-			patch("frappe.utils.change_log.get_versions", return_value=versions),
+			patch("frappe.utils.change_log.get_app_versions", return_value=versions),
 			# @dokos: parse_github_url only accepts GitLab remotes
 			patch("frappe.utils.change_log.get_source_url", return_value="https://gitlab.com/dokos/app"),
 			patch(

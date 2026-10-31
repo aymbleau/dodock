@@ -869,6 +869,14 @@ API keys (revoke)
   is rejected; System Manager only (origin 9abec25d3d). The port of #42581 (bulk role
   actions) replaced the `# @dokos` test_revoke_keys in user/test_user.py with upstream's
   tests, leaving the feature untested. Restored there and guarded here.
+  The port of #45512 (!12479) dropped the `generate_keys` import that test_revoke_keys
+  needs (F821); restored.
+
+Update check (GitLab remotes)
+- check_for_update() reads app remotes with parse_github_url, which only matches          -> tests/test_utils.py (TestChangeLog.test_check_for_update_skips_develop_branch)
+  gitlab.com. The port of #45512 (!12479) set the test's mocked remote back to
+  github.com, so the "released" app is skipped and the test fails. Restored the
+  `# @dokos` GitLab URL.
 
 Password changed notification
 - User.set_new_password() sends an Alert "Your password was changed by {0}" when someone   -> HERE (TestDokosPasswordChangedNotification)

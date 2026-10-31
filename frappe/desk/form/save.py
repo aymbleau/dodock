@@ -20,7 +20,6 @@ def savedocs(doc: str | dict, action: str):
 	if action == "Cancel":
 		doc = frappe.get_doc(doc.doctype, doc.name)
 
-	capture_doc(doc, action)
 	if doc.get("__islocal") and doc.name.startswith("new-" + doc.doctype.lower().replace(" ", "-")):
 		# required to relink missing attachments if they exist.
 		doc.__temporary_name = doc.name

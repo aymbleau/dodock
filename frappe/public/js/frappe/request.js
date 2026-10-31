@@ -640,6 +640,7 @@ frappe.request.report_error = function (xhr, request_opts) {
 				name: frappe.session.user,
 			},
 		});
+		// @dokos: msg_dialog is unset when "Report" comes from error_dialog before any msgprint (a0033b9e7e4)
 		frappe.msg_dialog &&
 			communication_composer.dialog.$wrapper.css(
 				"z-index",

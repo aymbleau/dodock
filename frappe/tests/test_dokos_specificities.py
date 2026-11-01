@@ -55,6 +55,8 @@ Desk UI
   (57fdfe6d2fd). The frappe#45074 port (!12222) dropped it.
 - Flow's launcher treats /desk as an app root: app_home stays "/app" (1ce1362d073).     -> desk_ui.py (TestDokosFlowLauncherDeskRoot)
   The frappe#45525 port (!12344) dropped the "desk" root, so no launcher on Desk pages.
+- Chart custom options prepend their arrays (colors) to the defaults in make_chart     -> desk_ui.py (TestDokosChartCustomOptionsPrependArrays)
+  (953beb236c). The frappe#45942 port (!12494) dropped it.
 - The About dialog (frappe.ui.misc.about, toolbar/about.js) carries Dokos/Dodock         -> HERE (TestDokosAboutDialogBranding)
   branding, not Frappe's: the dodock-logo.svg wordmark, the dokos tagline, the dokos
   community links (dokos.io / gitlab.com/dokos / community.dokos.io), the "Dodock
@@ -2229,6 +2231,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosActionIconAriaLabel,
 	TestDokosAttachmentsFolderUpload,
 	TestDokosAwesomeBarSearchMemory,
+	TestDokosChartCustomOptionsPrependArrays,
 	TestDokosChartWidgetForkMethods,
 	TestDokosDeskBundleJs,
 	TestDokosDeskTheme,

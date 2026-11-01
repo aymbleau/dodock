@@ -2857,3 +2857,23 @@ class TestDokosFlowLauncherDeskRoot(FrappeTestCase):
 		# only frappe's own entry: erpnext/hrms routes would hide a missing root
 		with patch.object(frappe, "get_hooks", return_value=[{"route": "/app"}]):
 			self.assertIn("desk", get_app_roots())
+
+
+class TestDokosChartCustomOptionsPrependArrays(FrappeTestCase):
+	"""@dokos: a chart's custom options put their arrays in front of the defaults.
+
+	``frappe.utils.make_chart`` prepends an array option such as ``colors`` to the default
+	one instead of merging it index by index (953beb236c, "fix: Chart colors"). The port of
+	frappe#45942 (!12494) took upstream's loop and dropped it.
+	"""
+
+	def test_make_chart_prepends_array_options(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/utils/utils.js"
+		source = path.read_text(encoding="utf-8")
+		loop = source[source.index("for (let key in custom_options)") :]
+		loop = loop[: loop.index("set_space_label_ratio")]
+		self.assertIn(
+			"chart_args[key] = [...custom_options[key], ...chart_args[key]];",
+			loop,
+			"@dokos: make_chart merges array custom options index by index again (953beb236c).",
+		)

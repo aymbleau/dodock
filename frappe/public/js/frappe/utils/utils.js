@@ -1699,6 +1699,8 @@ Object.assign(frappe.utils, {
 		};
 
 		for (let key in custom_options) {
+			if (key === "__proto__") continue;
+			// @dokos: arrays (e.g. colors) are prepended, not merged index by index (953beb236c)
 			if (Array.isArray(chart_args[key]) && Array.isArray(custom_options[key])) {
 				chart_args[key] = [...custom_options[key], ...chart_args[key]];
 			} else if (

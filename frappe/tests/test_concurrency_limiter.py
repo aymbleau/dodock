@@ -1,6 +1,7 @@
 # Copyright (c) 2024, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
 
+import contextlib
 import contextvars
 import os
 import sys
@@ -12,7 +13,7 @@ from unittest.mock import MagicMock, patch
 from gunicorn.config import Workers
 
 import frappe
-from frappe.concurrency_limiter import concurrent_limit
+from frappe.concurrency_limiter import _default_limit, concurrent_limit, web_tier_concurrency
 from frappe.exceptions import ServiceUnavailableError
 from frappe.tests import IntegrationTestCase
 

@@ -17,23 +17,23 @@ Usage::
 
 """
 
+import os
+import sys
 from collections.abc import Callable
-from functools import wraps
+from functools import cache, wraps
 
 import frappe
 from frappe.exceptions import ServiceUnavailableError
 from frappe.utils import cint
-from frappe.utils.caching import redis_cache
 from frappe.utils.redis_semaphore import RedisSemaphore
 
 # Default wait timeout (seconds) before returning 503 to the caller.
 _DEFAULT_WAIT_TIMEOUT = 10
 
 
-@redis_cache(shared=True)
-def _default_limit() -> int:
-	"""Derive a sensible default concurrency limit from gunicorn's max concurrency."""
-	return max(1, gunicorn_max_concurrency() // 2)
+@cache
+def web_tier_concurrency() -> int | None:
+	"""Number of requests this process' web tier serves at once.
 
 	Returns ``None`` when there is no fixed pool to exhaust: the development
 	server starts a thread per request, and CLI commands and background jobs
@@ -88,14 +88,11 @@ def _gunicorn_config():
 
 	return Settings().cfg
 
-		if not any("gunicorn" in a for a in args):
-			return fallback
 
-		workers = _extract_cli_int(args, "-w", "--workers") or fallback
-		threads = _extract_cli_int(args, "--threads") or 1
-		return workers * threads
-	except OSError:
-		return fallback
+def _default_limit() -> int | None:
+	"""Half of the web tier's capacity, or ``None`` when nothing needs protecting."""
+	capacity = web_tier_concurrency()
+	return max(1, capacity // 2) if capacity else None
 
 
 def concurrent_limit(limit: int | None = None, wait_timeout: int = _DEFAULT_WAIT_TIMEOUT):
@@ -120,6 +117,9 @@ def concurrent_limit(limit: int | None = None, wait_timeout: int = _DEFAULT_WAIT
 				return fn(*args, **kwargs)
 
 			_limit = cint(limit) if limit is not None else _default_limit()
+			if _limit is None:
+				return fn(*args, **kwargs)
+
 			key = f"concurrency:{fn.__module__}.{fn.__qualname__}"
 
 			sem = RedisSemaphore(key, _limit, wait_timeout, shared=True)
@@ -145,9 +145,7 @@ def concurrent_limit(limit: int | None = None, wait_timeout: int = _DEFAULT_WAIT
 @frappe.whitelist()
 def get_stats() -> dict:
 	frappe.only_for("System Manager")
-	cached_limit = _default_limit()
-	gunicorn_limit = gunicorn_max_concurrency()
 	return {
-		"cached_limit": cached_limit,
-		"gunicorn_limit": gunicorn_limit,
+		"default_limit": _default_limit(),
+		"web_tier_concurrency": web_tier_concurrency(),
 	}

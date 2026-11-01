@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
-"POT-Creation-Date: 2026-11-03 18:36+0000\n"
-"PO-Revision-Date: 2026-11-09 04:13\n"
+"POT-Creation-Date: 2026-10-25 09:36+0000\n"
+"PO-Revision-Date: 2026-10-26 04:19\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Norwegian Bokmal\n"
 "MIME-Version: 1.0\n"
@@ -249,7 +249,7 @@ msgstr "1 dag"
 msgid "1 Google Calendar Event synced."
 msgstr "1 Google Kalender-hendelse synkronisert."
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1095
+#: frappe/public/js/frappe/views/reports/query_report.js:1093
 msgid "1 Report"
 msgstr "1 Rapport"
 
@@ -915,12 +915,12 @@ msgstr ""
 msgid "A field with the name {0} already exists in {1}"
 msgstr "Et felt med navnet {0} finnes allerede i {1}"
 
-#: frappe/core/doctype/file/file.py:394
+#: frappe/core/doctype/file/file.py:365
 #, python-brace-format
 msgid "A file with same name {} already exists"
 msgstr "En fil med samme navn {} finnes allerede"
 
-#: frappe/core/doctype/file/file.py:120 frappe/core/doctype/file/file.py:175
+#: frappe/core/doctype/file/file.py:118 frappe/core/doctype/file/file.py:173
 msgid "A folder cannot have a File URL"
 msgstr ""
 
@@ -1204,8 +1204,8 @@ msgstr "API-forespørselslogg"
 msgid "API Secret"
 msgstr "API-hemmelighet"
 
-#: frappe/api/discovery.py:224
-msgid "API discovery cache is being generated. Please try again in 10 seconds."
+#: frappe/api/discovery.py:231
+msgid "API discovery cache is being generated. Please try again in a few seconds."
 msgstr ""
 
 #. Option for the 'Default Sort Order' (Select) field in DocType 'DocType'
@@ -1377,7 +1377,7 @@ msgstr "Handling"
 msgid "Action / Route"
 msgstr "Handling / Rute"
 
-#: frappe/model/document.py:3669
+#: frappe/model/document.py:3644
 msgid "Action Failed"
 msgstr "Handlingen mislyktes"
 
@@ -1599,8 +1599,8 @@ msgid "Add Child"
 msgstr "Legg til underordnet"
 
 #: frappe/public/js/frappe/views/kanban/kanban_board.html:4
-#: frappe/public/js/frappe/views/reports/query_report.js:2103
-#: frappe/public/js/frappe/views/reports/query_report.js:2106
+#: frappe/public/js/frappe/views/reports/query_report.js:2098
+#: frappe/public/js/frappe/views/reports/query_report.js:2101
 #: frappe/public/js/frappe/views/reports/report_view.js:338
 #: frappe/public/js/frappe/views/reports/report_view.js:363
 msgid "Add Column"
@@ -2402,8 +2402,8 @@ msgstr ""
 msgid "All Submissions"
 msgstr "Alle registreringer"
 
-#: frappe/public/js/frappe/ui/sidebar/dock.js:299
-#: frappe/public/js/frappe/ui/sidebar/dock.js:302
+#: frappe/public/js/frappe/ui/sidebar/dock.js:294
+#: frappe/public/js/frappe/ui/sidebar/dock.js:297
 #: frappe/public/js/frappe/ui/sidebar/sidebar_header.js:238
 msgid "All apps"
 msgstr ""
@@ -2548,7 +2548,7 @@ msgstr "Tillat utskrift for avbrutt"
 
 #. Label of the allow_print_for_draft (Check) field in DocType 'Print Settings'
 #: frappe/automation/doctype/auto_repeat/auto_repeat.py:453
-#: frappe/printing/doctype/print_settings/print_settings.json:90
+#: frappe/printing/doctype/print_settings/print_settings.json:82
 msgid "Allow Print for Draft"
 msgstr "Tillat utskrift for utkast"
 
@@ -3020,7 +3020,7 @@ msgstr "Endring"
 msgid "Amendment Naming Override"
 msgstr "Overstyring av navngivning av korrigering"
 
-#: frappe/model/document.py:863
+#: frappe/model/document.py:862
 msgid "Amendment Not Allowed"
 msgstr "Korrigering ikke tillatt"
 
@@ -3386,8 +3386,8 @@ msgstr "Godkjenning kreves"
 #: frappe/core/doctype/recorder_event/recorder_event.json:47
 #: frappe/desk/doctype/desktop_settings/desktop_settings.json:25
 #: frappe/public/js/frappe/new_navigation_nudge.js:50
-#: frappe/public/js/frappe/ui/sidebar/dock.js:23
-#: frappe/public/js/frappe/ui/sidebar/dock.js:317
+#: frappe/public/js/frappe/ui/sidebar/dock.js:22
+#: frappe/public/js/frappe/ui/sidebar/dock.js:312
 #: frappe/public/js/frappe/ui/sidebar/sidebar_header.js:194
 #: frappe/templates/includes/navbar/navbar_login.html:18
 #: frappe/website/js/website.js:636
@@ -3470,7 +3470,7 @@ msgstr "Er du sikker på at du vil slette denne oppføringen?"
 msgid "Are you sure you want to discard the changes?"
 msgstr "Er du sikker på at du vil forkaste endringene?"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1111
+#: frappe/public/js/frappe/views/reports/query_report.js:1109
 msgid "Are you sure you want to generate a new report?"
 msgstr "Er du sikker på at du vil generere en ny rapport?"
 
@@ -3852,7 +3852,7 @@ msgstr "Vedlagt til felt"
 msgid "Attached To Name"
 msgstr "Vedlagt til navn"
 
-#: frappe/core/doctype/file/file.py:204
+#: frappe/core/doctype/file/file.py:198
 msgid "Attached To Name must be a string or an integer"
 msgstr "\"Vedlagt til navn\" må være en streng eller et heltall"
 
@@ -3884,7 +3884,7 @@ msgstr ""
 msgid "Attachment Limit (MB)"
 msgstr "Vedleggsgrense (MB)"
 
-#: frappe/core/doctype/file/file.py:473
+#: frappe/core/doctype/file/file.py:434
 #: frappe/public/js/frappe/form/sidebar/attachments.js:40
 msgid "Attachment Limit Reached"
 msgstr "Vedleggsgrensen er nådd"
@@ -4666,8 +4666,8 @@ msgstr "Grunnleggende URL"
 #. Label of the based_on (Link) field in DocType 'DocType Layout'
 #. Label of the based_on (Link) field in DocType 'Language'
 #: frappe/core/doctype/language/language.json:48
-#: frappe/printing/page/print/print.js:511
-#: frappe/printing/page/print/print.js:565
+#: frappe/printing/page/print/print.js:510
+#: frappe/printing/page/print/print.js:564
 msgid "Based On"
 msgstr "Basert på"
 
@@ -5355,7 +5355,7 @@ msgstr "Kampanjebeskrivelse (valgfritt)"
 msgid "Can Create"
 msgstr ""
 
-#: frappe/custom/doctype/custom_field/custom_field.py:420
+#: frappe/custom/doctype/custom_field/custom_field.py:418
 #, python-brace-format
 msgid "Can not rename as column {0} is already present on DocType."
 msgstr "Kan ikke endre navn fordi kolonne {0} allerede finnes i dokumenttype (DocType)."
@@ -5495,16 +5495,16 @@ msgstr "Kan ikke hente verdier"
 msgid "Cannot Remove"
 msgstr "Kan ikke fjerne"
 
-#: frappe/model/document.py:3344
+#: frappe/model/document.py:3319
 msgid "Cannot Update After Submit"
 msgstr "Kan ikke oppdatere etter registrering"
 
-#: frappe/core/doctype/file/file.py:818 frappe/utils/file_manager.py:385
+#: frappe/core/doctype/file/file.py:779 frappe/utils/file_manager.py:385
 #, python-brace-format
 msgid "Cannot access file path {0}"
 msgstr "Får ikke tilgang til filbanen {0}"
 
-#: frappe/core/doctype/file/file.py:158
+#: frappe/core/doctype/file/file.py:156
 msgid "Cannot attach a folder to a document"
 msgstr "Kan ikke legge ved en mappe til et dokument"
 
@@ -5523,11 +5523,11 @@ msgstr "Kan ikke avbryte før registrering. Se Overgang {0}"
 msgid "Cannot cancel {0}."
 msgstr "Kan ikke avbryte {0}."
 
-#: frappe/model/document.py:1406
+#: frappe/model/document.py:1381
 msgid "Cannot change docstatus from 0 (Draft) to 2 (Cancelled)"
 msgstr "Kan ikke endre docstatus fra 0 (Utkast) til 2 (Avbrutt)"
 
-#: frappe/model/document.py:1420
+#: frappe/model/document.py:1395
 msgid "Cannot change docstatus from 1 (Submitted) to 0 (Draft)"
 msgstr "Kan ikke endre docstatus fra 1 (Registrert) til 0 (Utkast)"
 
@@ -5545,14 +5545,6 @@ msgstr "Kan ikke endre tilstand for avbrutt dokument <b>({0} Status)</b>"
 #, python-brace-format
 msgid "Cannot change state of Cancelled Document. Transition row {0}"
 msgstr "Kan ikke endre tilstand for avbrutt dokument. Overgangsrad {0}"
-
-#: frappe/core/doctype/user_social_login/user_social_login.py:44
-msgid "Cannot change the provider of this sign-in identifier."
-msgstr ""
-
-#: frappe/core/doctype/user_social_login/user_social_login.py:48
-msgid "Cannot change the sign-in identifier for the frappe provider."
-msgstr ""
 
 #: frappe/core/doctype/doctype/doctype.py:1224
 msgid "Cannot change to/from autoincrement autoname in Customize Form"
@@ -5576,7 +5568,7 @@ msgstr "Kan ikke opprette privat arbeidsområde for andre brukere"
 msgid "Cannot delete Desktop Icon '{0}' as it is restricted"
 msgstr "Kan ikke slette skrivebordsikon '{0}' fordi det er begrenset"
 
-#: frappe/core/doctype/file/file.py:286
+#: frappe/core/doctype/file/file.py:257
 msgid "Cannot delete Home and Attachments folders"
 msgstr "Kan ikke slette Hjem- og Vedlegg-mappene"
 
@@ -5640,7 +5632,7 @@ msgstr "Kan ikke redigere standarddiagrammer"
 msgid "Cannot edit a standard report. Please duplicate and create a new report"
 msgstr "Kan ikke redigere en standardrapport. Vennligst dupliser og opprett en ny rapport."
 
-#: frappe/model/document.py:1426
+#: frappe/model/document.py:1401
 msgid "Cannot edit cancelled document"
 msgstr "Kan ikke redigere avbrutt dokument"
 
@@ -5671,21 +5663,21 @@ msgstr "Kan ikke aktivere {0} for en dokumenttype (DocType) som ikke kan registr
 msgid "Cannot fetch image from {0}: {1}"
 msgstr "Kan ikke hente bilde fra {0}: {1}"
 
-#: frappe/core/doctype/file/file.py:389
+#: frappe/core/doctype/file/file.py:360
 #, python-brace-format
 msgid "Cannot find file {} on disk"
 msgstr "Kan ikke finne filen {} på disken"
 
-#: frappe/utils/print_format.py:81 frappe/utils/print_format.py:103
+#: frappe/utils/print_format.py:79 frappe/utils/print_format.py:101
 #, python-brace-format
 msgid "Cannot generate PDF for more than {0} documents at a time"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:756
+#: frappe/core/doctype/file/file.py:717
 msgid "Cannot get file contents of a Folder"
 msgstr "Kan ikke hente filinnholdet i en mappe"
 
-#: frappe/printing/page/print/print.js:1464
+#: frappe/printing/page/print/print.js:1388
 msgid "Cannot have multiple printers mapped to a single print format."
 msgstr "Kan ikke ha flere skrivere tilordnet til ett og samme utskriftsformat."
 
@@ -5693,7 +5685,7 @@ msgstr "Kan ikke ha flere skrivere tilordnet til ett og samme utskriftsformat."
 msgid "Cannot import table with more than 5000 rows."
 msgstr "Kan ikke importere tabell med mer enn 5000 rader."
 
-#: frappe/model/document.py:1494
+#: frappe/model/document.py:1469
 #, python-brace-format
 msgid "Cannot link cancelled document: {0}"
 msgstr "Kan ikke lenke til avbrutt dokument: {0}"
@@ -6093,12 +6085,12 @@ msgstr "Underordnet tabell {0} for felt {1} må være virtuell"
 msgid "Child Tables are shown as a Grid in other DocTypes"
 msgstr "Underordnede tabeller vises som et rutenett i andre dokumenttyper (DocType)"
 
-#: frappe/database/query.py:1246
+#: frappe/database/query.py:1245
 #, python-brace-format
 msgid "Child query fields for '{0}' must be a list or tuple."
 msgstr "Underordnede spørringsfelt for '{0}' må være en liste eller en tupel."
 
-#: frappe/database/query.py:364
+#: frappe/database/query.py:363
 msgid "Child table fields need 'name' in `fields` when using distinct or aggregate queries."
 msgstr ""
 
@@ -6538,7 +6530,7 @@ msgctxt "Shrink code field."
 msgid "Collapse"
 msgstr "Fold sammen kodefeltet"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2417
+#: frappe/public/js/frappe/views/reports/query_report.js:2407
 #: frappe/public/js/frappe/views/treeview.js:199
 msgid "Collapse All"
 msgstr "Fold sammen alle"
@@ -6612,7 +6604,7 @@ msgstr ""
 #: frappe/desk/doctype/number_card/number_card.json:80
 #: frappe/desk/doctype/todo/todo.json:64
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json:93
-#: frappe/public/js/frappe/views/reports/query_report.js:1411
+#: frappe/public/js/frappe/views/reports/query_report.js:1406
 #: frappe/public/js/frappe/widgets/widget_dialog.js:639
 #: frappe/public/js/frappe/widgets/widget_dialog.js:787
 #: frappe/website/doctype/color/color.json:16
@@ -7230,10 +7222,6 @@ msgstr "Bekreftet"
 msgid "Connect MCP clients to {0}."
 msgstr ""
 
-#: frappe/email/doctype/email_account/email_account_list.js:238
-msgid "Connect mailbox"
-msgstr ""
-
 #: frappe/integrations/doctype/connected_app/connected_app.js:20
 #, python-brace-format
 msgid "Connect to {}"
@@ -7569,7 +7557,7 @@ msgstr "Kjerne-dokumenttyper (DocType) kan ikke tilpasses."
 msgid "Core Modules {0} cannot be searched in Global Search."
 msgstr "Kjernemoduler {0} kan ikke søkes opp i Globalt søk."
 
-#: frappe/printing/page/print/print.js:1129
+#: frappe/printing/page/print/print.js:1126
 msgid "Correct version :"
 msgstr "Riktig versjon:"
 
@@ -7592,12 +7580,7 @@ msgstr "Kunne ikke koble til serveren for utgående e-post"
 msgid "Could not convert this print format"
 msgstr ""
 
-#: frappe/desk/form/linked_with.py:646
-#, python-brace-format
-msgid "Could not delete {0} linked documents: {1}"
-msgstr ""
-
-#: frappe/model/document.py:1490 frappe/share.py:57
+#: frappe/model/document.py:1465
 #, python-brace-format
 msgid "Could not find {0}"
 msgstr "Kunne ikke finne {0}"
@@ -7670,7 +7653,7 @@ msgstr ""
 msgid "Could not open the sidebar editor. Please refresh the page."
 msgstr ""
 
-#: frappe/database/query.py:1149
+#: frappe/database/query.py:1148
 #, python-brace-format
 msgid "Could not parse field: {0}"
 msgstr "Kunne ikke analysere feltet: {0}"
@@ -7830,7 +7813,7 @@ msgstr "Kredit"
 #: frappe/public/js/frappe/list/list_view.js:737
 #: frappe/public/js/frappe/views/file/file_view.js:106
 #: frappe/public/js/frappe/views/interaction.js:18
-#: frappe/public/js/frappe/views/reports/query_report.js:1443
+#: frappe/public/js/frappe/views/reports/query_report.js:1438
 #: frappe/public/js/frappe/views/workspace/workspace.js:1222
 #: frappe/workflow/page/workflow_builder/workflow_builder.js:46
 msgid "Create"
@@ -7859,7 +7842,7 @@ msgid "Create Card"
 msgstr "Opprett kort"
 
 #: frappe/public/js/frappe/views/reports/query_report.js:358
-#: frappe/public/js/frappe/views/reports/query_report.js:1370
+#: frappe/public/js/frappe/views/reports/query_report.js:1365
 msgid "Create Chart"
 msgstr "Opprett diagram"
 
@@ -8120,7 +8103,7 @@ msgstr "Ctrl+Enter for å legge til kommentar"
 #: frappe/core/doctype/report_column/report_column.json:34
 #: frappe/core/doctype/report_filter/report_filter.json:40
 #: frappe/core/doctype/system_settings/system_settings.json:718
-#: frappe/custom/doctype/custom_field/custom_field.json:141
+#: frappe/custom/doctype/custom_field/custom_field.json:139
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json:99
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json:301
 #: frappe/desk/doctype/number_card/number_card.json:211
@@ -9454,7 +9437,7 @@ msgstr "Slett alle"
 msgid "Delete all {0} rows"
 msgstr "Slett alle {0} rader"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1077
+#: frappe/public/js/frappe/views/reports/query_report.js:1076
 msgid "Delete and Generate New"
 msgstr "Slett og generer ny"
 
@@ -10534,7 +10517,7 @@ msgstr "Dokumenttype (DocType) er påkrevd"
 msgid "DocType {0} does not exist."
 msgstr "Dokumenttype (DocType) {0} finnes ikke."
 
-#: frappe/api/discovery.py:397
+#: frappe/api/discovery.py:387
 #, python-brace-format
 msgid "DocType {0} is not available for discovery"
 msgstr ""
@@ -10744,7 +10727,7 @@ msgstr ""
 msgid "Document Permissions"
 msgstr ""
 
-#: frappe/model/document.py:788
+#: frappe/model/document.py:787
 msgid "Document Queued"
 msgstr "Dokumentet er i kø"
 
@@ -10912,11 +10895,11 @@ msgid "Document Types and Permissions"
 msgstr "Dokumenttyper (DocType) og rettigheter"
 
 #: frappe/core/doctype/submission_queue/submission_queue.py:163
-#: frappe/model/document.py:3740
+#: frappe/model/document.py:3715
 msgid "Document Unlocked"
 msgstr "Dokument ulåst"
 
-#: frappe/database/query.py:624
+#: frappe/database/query.py:623
 msgid "Document cannot be used as a filter value"
 msgstr "Dokument kan ikke brukes som filterverdi"
 
@@ -10980,7 +10963,7 @@ msgstr ""
 #: frappe/public/js/frappe/list/base_list.js:271
 #: frappe/public/js/frappe/list/list_view.js:754
 #: frappe/public/js/frappe/views/kanban_v2/kanban_page.js:615
-#: frappe/public/js/frappe/views/reports/query_report.js:2048
+#: frappe/public/js/frappe/views/reports/query_report.js:2043
 msgid "Documentation"
 msgstr ""
 
@@ -11143,7 +11126,7 @@ msgid "Download Link"
 msgstr "Last ned lenke"
 
 #: frappe/printing/page/print/print.js:127
-#: frappe/printing/page/print/print.js:744
+#: frappe/printing/page/print/print.js:743
 #: frappe/public/js/frappe/list/bulk_operations.js:144
 msgid "Download PDF"
 msgstr "Last ned PDF"
@@ -11346,7 +11329,7 @@ msgstr ""
 msgid "Duplicate Label"
 msgstr ""
 
-#: frappe/model/document.py:2827 frappe/model/rename_doc.py:100
+#: frappe/model/document.py:2802 frappe/model/rename_doc.py:100
 msgid "Duplicate Name"
 msgstr "Dupliser navn"
 
@@ -11511,7 +11494,7 @@ msgstr ""
 #: frappe/public/js/frappe/utils/address_and_contact.js:173
 #: frappe/public/js/frappe/views/kanban_v2/kanban_page.js:136
 #: frappe/public/js/frappe/views/reports/query_report.js:1011
-#: frappe/public/js/frappe/views/reports/query_report.js:2042
+#: frappe/public/js/frappe/views/reports/query_report.js:2037
 #: frappe/public/js/frappe/views/workspace/workspace.js:295
 #: frappe/public/js/frappe/widgets/base_widget.js:65
 #: frappe/public/js/frappe/widgets/chart_widget.js:317
@@ -11757,10 +11740,6 @@ msgstr "F.eks. smsgateway.com/api/send_sms.cgi"
 msgid "Either key, IP flag, or User flag is required."
 msgstr ""
 
-#: frappe/desk/form/linked_with.py:575
-msgid "Either the documents to process or a root document is required"
-msgstr ""
-
 #. Label of the element_selector (Data) field in DocType 'Form Tour Step'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json:144
 msgid "Element Selector"
@@ -11822,7 +11801,7 @@ msgstr ""
 #: frappe/email/workspace/email/email.json:14
 #: frappe/printing/page/print/print.js:118
 #: frappe/printing/page/print/print.js:129
-#: frappe/printing/page/print/print.js:745
+#: frappe/printing/page/print/print.js:744
 #: frappe/public/js/frappe/form/success_action.js:95
 #: frappe/public/js/frappe/form/toolbar.js:407
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:283
@@ -12811,12 +12790,12 @@ msgstr "Feil i utskriftsformat på linjen {0}: {1}"
 msgid "Error in {0}.get_list: {1}"
 msgstr "Feil i {0}.get_list: {1}"
 
-#: frappe/database/query.py:510
+#: frappe/database/query.py:509
 #, python-brace-format
 msgid "Error parsing nested filters: {0}. {1}"
 msgstr "Feil ved tolkning av nestede filtre: {0}. {1}"
 
-#: frappe/desk/search.py:307
+#: frappe/desk/search.py:306
 msgid "Error validating \"Ignore User Permissions\""
 msgstr ""
 
@@ -12835,17 +12814,17 @@ msgstr "Feil under evaluering av varsel {0}. Vennligst rett malen din."
 msgid "Error {0}: {1}"
 msgstr "Feil {0}: {1}"
 
-#: frappe/model/document.py:2981
+#: frappe/model/document.py:2956
 #, python-brace-format
 msgid "Error: Data missing in table {0}"
 msgstr "Feil: Data mangler i tabellen {0}"
 
-#: frappe/model/document.py:2991
+#: frappe/model/document.py:2966
 #, python-brace-format
 msgid "Error: Value missing for {0}: {1}"
 msgstr "Feil: Mangler verdi for {0}: {1}"
 
-#: frappe/model/document.py:2985
+#: frappe/model/document.py:2960
 #, python-brace-format
 msgid "Error: {0} Row #{1}: Value missing for: {2}"
 msgstr "Feil: {0} Rad #{1}: Verdi mangler for: {2}"
@@ -13043,7 +13022,7 @@ msgstr "Kjør kode"
 msgid "Executing..."
 msgstr "Utfører..."
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2433
+#: frappe/public/js/frappe/views/reports/query_report.js:2423
 #, python-brace-format
 msgid "Execution Time: {0} sec"
 msgstr "Utførelsestid: {0} sek"
@@ -13074,7 +13053,7 @@ msgctxt "Enlarge code field."
 msgid "Expand"
 msgstr "Utvid"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2415
+#: frappe/public/js/frappe/views/reports/query_report.js:2405
 #: frappe/public/js/frappe/views/treeview.js:191
 msgid "Expand All"
 msgstr "Utvid alle"
@@ -13091,7 +13070,7 @@ msgstr ""
 msgid "Expand/Collapse"
 msgstr ""
 
-#: frappe/database/query.py:789
+#: frappe/database/query.py:788
 #, python-brace-format
 msgid "Expected 'and' or 'or' operator, found: {0}"
 msgstr "Forventet ‘AND’ eller ‘OR’, men fant: {0}."
@@ -13175,7 +13154,7 @@ msgstr "Utløpstid for QR-kodebildesiden"
 #: frappe/core/page/permission_manager/permission_manager_help.html:66
 #: frappe/public/js/frappe/data_import/data_exporter.js:97
 #: frappe/public/js/frappe/data_import/data_exporter.js:257
-#: frappe/public/js/frappe/views/reports/query_report.js:2091
+#: frappe/public/js/frappe/views/reports/query_report.js:2086
 #: frappe/public/js/frappe/views/reports/report_view.js:1719
 #: frappe/public/js/frappe/widgets/chart_widget.js:333
 msgid "Export"
@@ -13695,7 +13674,7 @@ msgstr ""
 #: frappe/public/js/frappe/list/list_view_permission_restrictions.html:3
 #: frappe/public/js/frappe/views/kanban_v2/kanban_settings.bundle.js:317
 #: frappe/public/js/frappe/views/reports/query_report.js:309
-#: frappe/public/js/frappe/views/reports/query_report.js:2156
+#: frappe/public/js/frappe/views/reports/query_report.js:2146
 #: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:705
 #: frappe/public/js/print_format_builder/components/inspector/FieldInspector.vue:143
 #: frappe/public/js/print_format_builder/components/inspector/LinkedFieldRows.vue:11
@@ -13717,7 +13696,7 @@ msgstr "Feltet «tittel» er obligatorisk hvis «Nettstedssøkefelt» er angitt.
 msgid "Field \"value\" is mandatory. Please specify value to be updated"
 msgstr "Feltet \"verdi\" er påkrevet. Spesifiser verdien som skal oppdateres"
 
-#: frappe/desk/search.py:360
+#: frappe/desk/search.py:359
 #, python-brace-format
 msgid "Field <code>{0}</code> not found in {1}"
 msgstr "Feltet <code>{0}</code> ble ikke funnet i {1}"
@@ -13778,7 +13757,7 @@ msgstr ""
 msgid "Field label"
 msgstr ""
 
-#: frappe/desk/reportview.py:232
+#: frappe/desk/reportview.py:229
 msgid "Field not permitted in query"
 msgstr "Feltet er ikke tillatt i spørringen"
 
@@ -13942,7 +13921,7 @@ msgstr "Felt"
 msgid "Fields Multicheck"
 msgstr "Skjekk av flere felt"
 
-#: frappe/core/doctype/file/file.py:569
+#: frappe/core/doctype/file/file.py:530
 msgid "Fields `file_name` or `file_url` must be set for File"
 msgstr "Feltene `file_name` eller `file_url` må angis for fil"
 
@@ -13950,7 +13929,7 @@ msgstr "Feltene `file_name` eller `file_url` må angis for fil"
 msgid "Fields must be a list or tuple when as_list is enabled"
 msgstr "Felt må være en liste eller tuple når as_list er aktivert"
 
-#: frappe/database/query.py:1195
+#: frappe/database/query.py:1194
 msgid "Fields must be a string, list, tuple, pypika Field, or pypika Function"
 msgstr "Feltene må være en streng, liste, tupel, pypika Field eller pypika Function"
 
@@ -14070,7 +14049,7 @@ msgstr "Filtype"
 msgid "File URL"
 msgstr "Filens URL"
 
-#: frappe/core/doctype/file/file.py:128
+#: frappe/core/doctype/file/file.py:126
 msgid "File URL is required when copying an existing attachment."
 msgstr "Fil-URL er påkrevd ved kopiering av et eksisterende vedlegg."
 
@@ -14078,7 +14057,7 @@ msgstr "Fil-URL er påkrevd ved kopiering av et eksisterende vedlegg."
 msgid "File backup is ready"
 msgstr "Sikkerhetskopiering av filer er klar"
 
-#: frappe/core/doctype/file/file.py:821
+#: frappe/core/doctype/file/file.py:782
 #, python-brace-format
 msgid "File name cannot have {0}"
 msgstr "Filnavnet kan ikke ha {0}"
@@ -14097,7 +14076,7 @@ msgstr "Filstørrelsen oversteg den maksimalt tillatte størrelsen på {0} MB"
 msgid "File too big"
 msgstr "Filen er for stor"
 
-#: frappe/core/doctype/file/file.py:526
+#: frappe/core/doctype/file/file.py:487
 #, python-brace-format
 msgid "File type of {0} is not allowed"
 msgstr "Filtypen {0} er ikke tillatt"
@@ -14110,7 +14089,7 @@ msgstr ""
 msgid "File upload failed."
 msgstr "Filopplasting mislyktes."
 
-#: frappe/core/doctype/file/file.py:512 frappe/core/doctype/file/file.py:586
+#: frappe/core/doctype/file/file.py:473 frappe/core/doctype/file/file.py:547
 #, python-brace-format
 msgid "File {0} does not exist"
 msgstr "DocType {0} finnes ikke"
@@ -14176,12 +14155,12 @@ msgstr ""
 msgid "Filter Values"
 msgstr "Filterverdier"
 
-#: frappe/database/query.py:795
+#: frappe/database/query.py:794
 #, python-brace-format
 msgid "Filter condition missing after operator: {0}"
 msgstr "Filterbetingelse mangler etter operatoren: {0}"
 
-#: frappe/database/query.py:882
+#: frappe/database/query.py:881
 #, python-brace-format
 msgid "Filter fields have invalid backtick notation: {0}"
 msgstr "Filterfelt har ugyldig backtick-notasjon: {0}"
@@ -14499,7 +14478,7 @@ msgstr "Mappenavn"
 msgid "Folder name should not include '/' (slash)"
 msgstr "Mappenavnet skal ikke inneholde '/' (skråstrek)"
 
-#: frappe/core/doctype/file/file.py:634
+#: frappe/core/doctype/file/file.py:595
 #, python-brace-format
 msgid "Folder {0} is not empty"
 msgstr "Mappen {0} er ikke tom"
@@ -14728,7 +14707,7 @@ msgid "For comparison, use >5, <10 or =324.\n"
 msgstr "For sammenligning, bruk >5, <10 eller =324.\n"
 "For intervaller, bruk 5:10 (for verdier mellom 5 og 10)."
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2430
+#: frappe/public/js/frappe/views/reports/query_report.js:2420
 msgid "For comparison, use >5, <10 or =324. For ranges, use 5:10 (for values between 5 & 10)."
 msgstr "Til sammenligning, bruk >5, <10 eller =324. For områder, bruk 5:10 (for verdier mellom 5 og 10)."
 
@@ -15067,7 +15046,7 @@ msgstr "Fra dato"
 msgid "From Date Field"
 msgstr "Felt for fradato"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2111
+#: frappe/public/js/frappe/views/reports/query_report.js:2106
 msgid "From Document Type"
 msgstr "Fra dokumenttype (DocType)"
 
@@ -15798,7 +15777,7 @@ msgstr "Grupper etter type"
 msgid "Group By field is required to create a dashboard chart"
 msgstr "Feltet Grupper etter er påkrevd for å opprette et oversiktspanel-diagram"
 
-#: frappe/database/query.py:1383
+#: frappe/database/query.py:1382
 msgid "Group By must be a string"
 msgstr "\"Grupper etter\" må være en streng"
 
@@ -16217,7 +16196,7 @@ msgstr "Skjulte felt"
 msgid "Hidden by its visibility condition"
 msgstr "Skjult av synlighetsbetingelsen"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1884
+#: frappe/public/js/frappe/views/reports/query_report.js:1879
 #, python-brace-format
 msgid "Hidden columns include: <br> {0}"
 msgstr "Skjulte kolonner inkluderer: <br> {0}"
@@ -17486,11 +17465,11 @@ msgid "Include Web View Link in Email"
 msgstr "Inkluder lenke til nettvisning i e-post"
 
 #: frappe/public/js/frappe/form/print_utils.js:70
-#: frappe/public/js/frappe/views/reports/query_report.js:1858
+#: frappe/public/js/frappe/views/reports/query_report.js:1853
 msgid "Include filters"
 msgstr "Inkluder filtre"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1880
+#: frappe/public/js/frappe/views/reports/query_report.js:1875
 msgid "Include hidden columns"
 msgstr "Inkluder skjulte kolonner"
 
@@ -17504,7 +17483,7 @@ msgstr "Inkluder skjulte kolonner"
 msgid "Include in Import Template"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1850
+#: frappe/public/js/frappe/views/reports/query_report.js:1845
 msgid "Include indentation"
 msgstr "Inkluder innrykk"
 
@@ -17584,12 +17563,12 @@ msgstr "Feil bekreftelseskode"
 msgid "Incorrect configuration"
 msgstr "Feil konfigurasjon"
 
-#: frappe/model/document.py:1958
+#: frappe/model/document.py:1933
 #, python-brace-format
 msgid "Incorrect value in row {0}:"
 msgstr "Ugyldig verdi i rad {0}:"
 
-#: frappe/model/document.py:1960
+#: frappe/model/document.py:1935
 msgid "Incorrect value:"
 msgstr "Ugyldig verdi:"
 
@@ -17614,7 +17593,7 @@ msgstr "Innrykk"
 #. Label of the search_index (Check) field in DocType 'Custom Field'
 #: frappe/core/doctype/docfield/docfield.json:162
 #: frappe/core/doctype/recorder_query/recorder_query.json:95
-#: frappe/custom/doctype/custom_field/custom_field.json:373
+#: frappe/custom/doctype/custom_field/custom_field.json:371
 #: frappe/model/meta.py:52 frappe/public/js/frappe/model/meta.js:211
 #: frappe/public/js/frappe/model/model.js:125
 #: frappe/public/js/frappe/views/reports/report_view.js:1081
@@ -17705,8 +17684,8 @@ msgid "Insert Above"
 msgstr "Sett inn ovenfor"
 
 #. Label of the insert_after (Select) field in DocType 'Custom Field'
-#: frappe/custom/doctype/custom_field/custom_field.json:122
-#: frappe/public/js/frappe/views/reports/query_report.js:2163
+#: frappe/custom/doctype/custom_field/custom_field.json:120
+#: frappe/public/js/frappe/views/reports/query_report.js:2153
 msgid "Insert After"
 msgstr "Sett inn etter"
 
@@ -17818,7 +17797,7 @@ msgstr "Instruksjoner"
 msgid "Insufficient Permission Level for {0}"
 msgstr "Utilstrekkelig tillatelsesnivå for {0}"
 
-#: frappe/database/query.py:1443
+#: frappe/database/query.py:1442
 #, python-brace-format
 msgid "Insufficient Permission for {0}"
 msgstr "Utilstrekkelige rettigheter for {0}"
@@ -18042,13 +18021,12 @@ msgstr ""
 msgid "Invalid Fieldname"
 msgstr "Ugyldig feltnavn"
 
-#: frappe/core/doctype/file/file.py:239 frappe/core/doctype/file/file.py:246
-#: frappe/core/doctype/file/file.py:339 frappe/core/doctype/file/file.py:346
+#: frappe/core/doctype/file/file.py:310 frappe/core/doctype/file/file.py:317
 msgid "Invalid File URL"
 msgstr "Ugyldig fil-URL"
 
-#: frappe/database/query.py:884 frappe/database/query.py:911
-#: frappe/database/query.py:921
+#: frappe/database/query.py:883 frappe/database/query.py:910
+#: frappe/database/query.py:920
 msgid "Invalid Filter"
 msgstr "Ugyldig filter"
 
@@ -18124,7 +18102,7 @@ msgstr "Ugyldig utgående e-postserver eller port: {0}"
 msgid "Invalid Output Format"
 msgstr "Ugyldig utdataformat"
 
-#: frappe/model/document.py:153
+#: frappe/model/document.py:152
 msgid "Invalid Override"
 msgstr "Ugyldig overstyring"
 
@@ -18172,7 +18150,7 @@ msgstr ""
 msgid "Invalid Typst markup"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:357
+#: frappe/core/doctype/file/file.py:328
 #: frappe/public/js/frappe/widgets/widget_dialog.js:695
 #: frappe/utils/csvutils.py:261 frappe/utils/csvutils.py:282
 msgid "Invalid URL"
@@ -18211,11 +18189,11 @@ msgstr ""
 msgid "Invalid action"
 msgstr ""
 
-#: frappe/desk/reportview.py:218
+#: frappe/desk/reportview.py:215
 msgid "Invalid aggregate function"
 msgstr "Ugyldig aggregatfunksjon"
 
-#: frappe/desk/reportview.py:257 frappe/desk/reportview.py:260
+#: frappe/desk/reportview.py:254 frappe/desk/reportview.py:257
 #, python-brace-format
 msgid "Invalid aggregate function: {0}"
 msgstr ""
@@ -18251,7 +18229,7 @@ msgstr ""
 msgid "Invalid backup path"
 msgstr ""
 
-#: frappe/database/query.py:918
+#: frappe/database/query.py:917
 #, python-brace-format
 msgid "Invalid characters in fieldname: {0}. Only letters, numbers, and underscores are allowed."
 msgstr "Ugyldige tegn i feltnavnet: {0}. Bare bokstaver, tall og understrekninger er tillatt."
@@ -18262,7 +18240,7 @@ msgstr "Ugyldige tegn i feltnavnet: {0}. Bare bokstaver, tall og understrekninge
 msgid "Invalid column"
 msgstr "Ugyldig kolonne"
 
-#: frappe/database/query.py:818
+#: frappe/database/query.py:817
 #, python-brace-format
 msgid "Invalid condition type in nested filters: {0}"
 msgstr "Ugyldig betingelsestype i nestede filtre: {0}"
@@ -18276,12 +18254,12 @@ msgstr ""
 msgid "Invalid cron expression: {0}"
 msgstr ""
 
-#: frappe/database/query.py:1427
+#: frappe/database/query.py:1426
 #, python-brace-format
 msgid "Invalid direction in Order By: {0}. Must be 'ASC' or 'DESC'."
 msgstr "Ugyldig retning i Sorter etter: {0}. Må være 'ASC' eller 'DESC'."
 
-#: frappe/model/document.py:1409 frappe/model/document.py:1423
+#: frappe/model/document.py:1384 frappe/model/document.py:1398
 msgid "Invalid docstatus"
 msgstr "Ugyldig dokumentstatus"
 
@@ -18310,7 +18288,7 @@ msgstr "Ugyldig uttrykk satt i filteret {0} ({1})"
 msgid "Invalid field format for SELECT: {0}. Field names must be simple, backticked, table-qualified, aliased, or '*'."
 msgstr "Ugyldig feltformat for SELECT: {0}. Feltnavn må være enkelt, backticked (`), tabellkvalifisert, aliasert, eller inneholde '*'."
 
-#: frappe/database/query.py:1369
+#: frappe/database/query.py:1368
 #, python-brace-format
 msgid "Invalid field format in {0}: {1}. Use 'field', 'link_field.field', or 'child_table.field'."
 msgstr "Ugyldig feltformat i {0}: {1}. Bruk 'field', 'link_field.field' eller 'child_table.field'."
@@ -18320,7 +18298,7 @@ msgstr "Ugyldig feltformat i {0}: {1}. Bruk 'field', 'link_field.field' eller 'c
 msgid "Invalid field name {0}"
 msgstr "Ugyldig feltnavn {0}"
 
-#: frappe/database/query.py:1254
+#: frappe/database/query.py:1253
 #, python-brace-format
 msgid "Invalid field type: {0}"
 msgstr "Ugyldig felttype: {0}"
@@ -18339,12 +18317,12 @@ msgstr "Ugyldig filnavn"
 msgid "Invalid file path: {0}"
 msgstr "Ugyldig filsti: {0}"
 
-#: frappe/database/query.py:801
+#: frappe/database/query.py:800
 #, python-brace-format
 msgid "Invalid filter condition: {0}. Expected a list or tuple."
 msgstr "Ugyldig filterbetingelse: {0}. Forventet en liste eller tuppel."
 
-#: frappe/database/query.py:908
+#: frappe/database/query.py:907
 #, python-brace-format
 msgid "Invalid filter field format: {0}. Use 'fieldname' or 'link_fieldname.target_fieldname'."
 msgstr "Ugyldig filterfeltformat: {0}. Bruk 'fieldname' eller 'link_fieldname.target_fieldname'."
@@ -18422,12 +18400,12 @@ msgstr "Ugyldig forespørselsdel"
 msgid "Invalid role"
 msgstr "Ugyldig rolle"
 
-#: frappe/database/query.py:858
+#: frappe/database/query.py:857
 #, python-brace-format
 msgid "Invalid simple filter format: {0}"
 msgstr "Ugyldig enkelt filterformat: {0}"
 
-#: frappe/database/query.py:778
+#: frappe/database/query.py:777
 #, python-brace-format
 msgid "Invalid start for filter condition: {0}. Expected a list or tuple."
 msgstr "Ugyldig start for filterbetingelse: {0}. Forventet en liste eller tuppel."
@@ -18460,7 +18438,7 @@ msgctxt "Error message in web form"
 msgid "Invalid values for fields:"
 msgstr "Ugyldige verdier for felt:"
 
-#: frappe/printing/page/print/print.js:1123
+#: frappe/printing/page/print/print.js:1120
 msgid "Invalid wkhtmltopdf version"
 msgstr "Ugyldig wkhtmltopdf-versjon"
 
@@ -19460,7 +19438,7 @@ msgstr ""
 msgid "Landing Page"
 msgstr "Landingsside"
 
-#: frappe/printing/page/print/print.js:236
+#: frappe/printing/page/print/print.js:235
 #: frappe/public/js/frappe/form/print_utils.js:26
 #: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:58
 msgid "Landscape"
@@ -20084,7 +20062,7 @@ msgstr "Likerklikk"
 msgid "Limit"
 msgstr "Grense"
 
-#: frappe/database/query.py:313
+#: frappe/database/query.py:312
 msgid "Limit must be a non-negative integer"
 msgstr "Grensen må være et ikke-negativt heltall"
 
@@ -20456,7 +20434,7 @@ msgstr ""
 #: frappe/public/js/frappe/list/list_view.js:487
 #: frappe/public/js/frappe/ui/listing.html:16
 #: frappe/public/js/frappe/ui/notifications/notifications.js:242
-#: frappe/public/js/frappe/views/reports/query_report.js:1271
+#: frappe/public/js/frappe/views/reports/query_report.js:1266
 #: frappe/public/js/frappe/views/treeview.js:323
 msgid "Loading"
 msgstr "Laster inn"
@@ -20820,14 +20798,6 @@ msgstr "MIT-lisens"
 #: frappe/desk/page/setup_wizard/install_fixtures.py:48
 msgid "Madam"
 msgstr "Fru"
-
-#: frappe/email/doctype/email_account/email_account_list.js:168
-msgid "Mailbox connected"
-msgstr ""
-
-#: frappe/email/doctype/email_account/email_account_list.js:171
-msgid "Mailbox reconnected"
-msgstr ""
 
 #. Label of the main_section (Text Editor) field in DocType 'Web Page'
 #: frappe/website/doctype/web_page/web_page.json:135
@@ -21258,7 +21228,7 @@ msgstr "Maks bredde for typen Valuta er 100px i raden {0}"
 msgid "Maximum"
 msgstr "Maksimum"
 
-#: frappe/core/doctype/file/file.py:467
+#: frappe/core/doctype/file/file.py:428
 #, python-brace-format
 msgid "Maximum Attachment Limit of {0} has been reached for {1} {2}."
 msgstr "Maksgrensen for vedlegg på {0} er nådd for {1} {2}."
@@ -21570,18 +21540,14 @@ msgstr "Ikke tillatt metode"
 msgid "Method is required to create a number card"
 msgstr "Metode er påkrevd for å opprette et tallkort"
 
-#: frappe/api/discovery.py:87
+#: frappe/api/discovery.py:80 frappe/api/discovery.py:94
 #, python-brace-format
 msgid "Method {0} is not available for discovery"
 msgstr ""
 
-#: frappe/api/discovery.py:108
+#: frappe/api/discovery.py:115
 #, python-brace-format
 msgid "Method {0} is not available for discovery on DocType {1}"
-msgstr ""
-
-#: frappe/email/doctype/email_account/email_account_list.js:186
-msgid "Microsoft doesn't let this Outlook.com mailbox send email from other apps. Please use a Microsoft 365 work mailbox."
 msgstr ""
 
 #. Option for the 'Position' (Select) field in DocType 'Form Tour Step'
@@ -22190,7 +22156,7 @@ msgstr "Må være omsluttet av '()' og inkludere '{0}', som er en plassholder fo
 msgid "Must be of type \"Attach Image\""
 msgstr "Må være av typen \"Legg ved bilde\""
 
-#: frappe/desk/query_report.py:290
+#: frappe/desk/query_report.py:296
 msgid "Must have report permission to access this report."
 msgstr "Må ha rapporttillatelse for å få tilgang til denne rapporten."
 
@@ -22437,11 +22403,11 @@ msgstr "Trenger rollen Administrator for arbeidsområder for å redigere andre b
 msgid "Need Workspace Manager role to edit public workspaces."
 msgstr ""
 
-#: frappe/model/document.py:1118
+#: frappe/model/document.py:1117
 msgid "Negative Value"
 msgstr "Negativ verdi"
 
-#: frappe/database/query.py:770
+#: frappe/database/query.py:769
 msgid "Nested filters must be provided as a list or tuple."
 msgstr "Nestede filtre må angis som en liste eller tuppel."
 
@@ -22501,8 +22467,8 @@ msgstr "Ny kontakt"
 msgid "New Custom Block"
 msgstr "Ny egendefinert blokk"
 
-#: frappe/printing/page/print/print.js:533
-#: frappe/printing/page/print/print.js:586
+#: frappe/printing/page/print/print.js:532
+#: frappe/printing/page/print/print.js:585
 msgid "New Custom Print Format"
 msgstr "Nytt egendefinert utskriftsformat"
 
@@ -22595,8 +22561,8 @@ msgstr "Nytt passord"
 msgid "New Print Format"
 msgstr ""
 
-#: frappe/printing/page/print/print.js:505
-#: frappe/printing/page/print/print.js:559
+#: frappe/printing/page/print/print.js:504
+#: frappe/printing/page/print/print.js:558
 #: frappe/public/js/frappe/form/doctype_settings/tabs/print_format.js:16
 msgid "New Print Format Name"
 msgstr "Nytt navn på utskriftsformat"
@@ -22893,13 +22859,13 @@ msgstr ""
 #: frappe/email/doctype/notification/notification.py:107
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.json:156
 #: frappe/integrations/doctype/webhook/webhook.py:135
-#: frappe/printing/doctype/print_format/print_format.json:92
+#: frappe/printing/doctype/print_format/print_format.json:91
 #: frappe/public/js/form_builder/utils.js:338
 #: frappe/public/js/frappe/form/controls/link.js:610
 #: frappe/public/js/frappe/form/form.js:1170
 #: frappe/public/js/frappe/list/base_list.js:984
 #: frappe/public/js/frappe/list/list_sidebar_group_by.js:170
-#: frappe/public/js/frappe/list/list_view.js:2945
+#: frappe/public/js/frappe/list/list_view.js:2943
 #: frappe/public/js/frappe/views/reports/query_report.js:49
 #: frappe/public/js/print_format_builder/composables/useFieldFormat.js:14
 #: frappe/public/js/print_format_builder/composables/useFieldFormat.js:130
@@ -23013,8 +22979,8 @@ msgstr "Ingen LDAP-bruker funnet for e-post: {0}"
 msgid "No Label"
 msgstr "Ingen etikett"
 
-#: frappe/printing/page/print/print.js:1299
-#: frappe/printing/page/print/print.js:1404
+#: frappe/printing/page/print/print.js:1240
+#: frappe/printing/page/print/print.js:1328
 #: frappe/public/js/frappe/list/bulk_operations.js:98
 #: frappe/public/js/frappe/list/bulk_operations.js:178
 #: frappe/utils/print_format_generator.py:467
@@ -23043,7 +23009,7 @@ msgstr "Ingen rettigheter angitt for dette kriteriet."
 msgid "No Preview"
 msgstr "Ingen forhåndsvisning"
 
-#: frappe/printing/page/print/print.js:1304
+#: frappe/printing/page/print/print.js:1245
 msgid "No Preview Available"
 msgstr "Ingen forhåndsvisning tilgjengelig"
 
@@ -23051,7 +23017,7 @@ msgstr "Ingen forhåndsvisning tilgjengelig"
 msgid "No Print Formats found"
 msgstr ""
 
-#: frappe/printing/page/print/print.js:1482
+#: frappe/printing/page/print/print.js:1406
 msgid "No Printer is Available."
 msgstr "Ingen skriver er tilgjengelig."
 
@@ -23186,11 +23152,11 @@ msgstr "Ingen kontakter koblet til dokumentet"
 msgid "No currency fields in {0}"
 msgstr "Ingen valutafelt i {0}"
 
-#: frappe/desk/query_report.py:512
+#: frappe/desk/query_report.py:518
 msgid "No data to export"
 msgstr "Ingen data å eksportere"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1668
+#: frappe/public/js/frappe/views/reports/query_report.js:1663
 msgid "No data to perform this action"
 msgstr "Ingen data for å utføre denne handlingen"
 
@@ -23470,7 +23436,7 @@ msgid "No rows"
 msgstr "Ingen rader"
 
 #: frappe/public/js/frappe/form/grid.js:1283
-#: frappe/public/js/frappe/list/list_view.js:3050
+#: frappe/public/js/frappe/list/list_view.js:3048
 msgid "No rows selected"
 msgstr "Ingen rader valgt"
 
@@ -23720,7 +23686,7 @@ msgstr "Ikke nullbar"
 msgid "Not Permitted"
 msgstr "Ikke tillatt"
 
-#: frappe/desk/query_report.py:890
+#: frappe/desk/query_report.py:896
 #, python-brace-format
 msgid "Not Permitted to read {0}"
 msgstr "Ingen rettigheter til å lese {0}"
@@ -23833,7 +23799,6 @@ msgid "Not made in the Print Format Editor"
 msgstr ""
 
 #: frappe/core/doctype/system_settings/system_settings.py:252
-#: frappe/integrations/doctype/connected_app/connected_app.py:263
 #: frappe/public/js/frappe/data_import/data_import_dialog.js:58
 #: frappe/public/js/frappe/request.js:151
 #: frappe/public/js/frappe/request.js:162
@@ -24060,7 +24025,7 @@ msgstr "Varsel: bruker {0} har ikke angitt noe mobilnummer"
 #: frappe/public/js/frappe/ui/notifications/notifications.js:38
 #: frappe/public/js/frappe/ui/notifications/notifications.js:54
 #: frappe/public/js/frappe/ui/notifications/notifications.js:273
-#: frappe/public/js/frappe/ui/sidebar/dock.js:130
+#: frappe/public/js/frappe/ui/sidebar/dock.js:129
 msgid "Notifications"
 msgstr "Varsler"
 
@@ -24386,7 +24351,7 @@ msgstr "Forskyvning X"
 msgid "Offset Y"
 msgstr "Forskyvning Y"
 
-#: frappe/database/query.py:318
+#: frappe/database/query.py:317
 msgid "Offset must be a non-negative integer"
 msgstr "Offset må være et ikke-negativt heltall"
 
@@ -24559,7 +24524,7 @@ msgstr "Bare administrator har tillatelse til å bruke opptakeren"
 msgid "Only Allow Edit For"
 msgstr "Tillat redigering kun for"
 
-#: frappe/desk/query_report.py:561
+#: frappe/desk/query_report.py:567
 msgid "Only CSV and Excel formats are supported for export"
 msgstr ""
 
@@ -24576,7 +24541,7 @@ msgstr "De eneste alternativene som er tillatt for datafeltet, er"
 msgid "Only Send Records Updated in Last X Hours"
 msgstr "Send bare poster som er oppdatert i løpet av de siste X timene"
 
-#: frappe/core/doctype/file/file.py:225
+#: frappe/core/doctype/file/file.py:219
 msgid "Only System Managers can make this file public."
 msgstr "Kun systemadministratorer kan gjøre denne filen offentlig."
 
@@ -24611,7 +24576,7 @@ msgstr "Kun tillatt å eksportere tilpasninger i utviklermodus"
 msgid "Only an {0} Server Script can be run from a flow"
 msgstr ""
 
-#: frappe/model/document.py:1636
+#: frappe/model/document.py:1611
 msgid "Only draft documents can be discarded"
 msgstr "Bare utkast til dokumenter kan kasseres"
 
@@ -24853,7 +24818,7 @@ msgstr "Åpne listeelement"
 msgid "Open reference document"
 msgstr "Åpne referansedokumentet"
 
-#: frappe/public/js/frappe/ui/sidebar/dock.js:207
+#: frappe/public/js/frappe/ui/sidebar/dock.js:202
 msgid "Open the app dock"
 msgstr ""
 
@@ -25059,7 +25024,7 @@ msgstr "Alternativer for {0} må angis før standardverdien settes."
 msgid "Options is required for field {0} of type {1}"
 msgstr "Alternativer er påkrevd for feltet {0} av typen {1}"
 
-#: frappe/model/document.py:3047
+#: frappe/model/document.py:3022
 #, python-brace-format
 msgid "Options not set for link field {0}"
 msgstr "Alternativer ikke angitt for lenkefeltet {0}"
@@ -25087,7 +25052,7 @@ msgstr "Oransje"
 msgid "Order"
 msgstr "Rekkefølge"
 
-#: frappe/database/query.py:1399
+#: frappe/database/query.py:1398
 msgid "Order By must be a string"
 msgstr "Sorter etter må være en streng"
 
@@ -25108,7 +25073,7 @@ msgstr "Organisasjonens historikk"
 msgid "Org History Heading"
 msgstr "Overskrift for organisasjonens historikk"
 
-#: frappe/printing/page/print/print.js:232
+#: frappe/printing/page/print/print.js:231
 #: frappe/public/js/frappe/form/print_utils.js:24
 #: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:51
 msgid "Orientation"
@@ -25242,11 +25207,11 @@ msgstr "PATCH"
 #: frappe/email/doctype/auto_email_report/auto_email_report.json:186
 #: frappe/printing/page/print/print.js:114
 #: frappe/public/js/frappe/form/templates/print_layout.html:44
-#: frappe/public/js/frappe/views/reports/query_report.js:2072
+#: frappe/public/js/frappe/views/reports/query_report.js:2067
 msgid "PDF"
 msgstr "PDF"
 
-#: frappe/utils/print_format.py:304 frappe/utils/print_format.py:340
+#: frappe/utils/print_format.py:292 frappe/utils/print_format.py:331
 msgid "PDF Generation in Progress"
 msgstr "PDF-generering pågår"
 
@@ -25282,11 +25247,15 @@ msgstr "PDF-sidebredde (i mm)"
 msgid "PDF Settings"
 msgstr "PDF-innstillinger"
 
+#: frappe/utils/print_format_generator.py:703
+msgid "PDF encryption is not supported by the Typst renderer"
+msgstr ""
+
 #: frappe/utils/pdf.py:134
 msgid "PDF generation failed because of broken image links"
 msgstr "PDF-generering mislyktes på grunn av ødelagte bildelenker"
 
-#: frappe/printing/page/print/print.js:1125
+#: frappe/printing/page/print/print.js:1122
 msgid "PDF generation may not work as expected."
 msgstr "PDF-generering fungerer kanskje ikke som forventet."
 
@@ -25514,7 +25483,7 @@ msgstr ""
 msgid "Page to show on the website\n"
 msgstr "Side som skal vises på nettsiden\n"
 
-#: frappe/printing/page/print/print.js:665
+#: frappe/printing/page/print/print.js:664
 #: frappe/public/html/print_template.html:38
 #: frappe/public/js/frappe/views/reports/print_tree.html:148
 #: frappe/public/js/frappe/web_form/web_form.js:297
@@ -25713,9 +25682,9 @@ msgstr "Passiv"
 #. Option for the 'Fieldtype' (Select) field in DocType 'Web Form Field'
 #: frappe/core/doctype/docfield/docfield.json:116
 #: frappe/core/doctype/system_settings/system_settings.json:296
-#: frappe/core/doctype/user/user.js:171 frappe/core/doctype/user/user.js:185
-#: frappe/core/doctype/user/user.js:232 frappe/core/doctype/user/user.js:252
-#: frappe/custom/doctype/custom_field/custom_field.json:141
+#: frappe/core/doctype/user/user.js:176 frappe/core/doctype/user/user.js:190
+#: frappe/core/doctype/user/user.js:237 frappe/core/doctype/user/user.js:257
+#: frappe/custom/doctype/custom_field/custom_field.json:139
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json:99
 #: frappe/desk/page/setup_wizard/setup_wizard.js:635
 #: frappe/email/doctype/email_account/email_account.json:134
@@ -25972,7 +25941,7 @@ msgstr "Slette {0} permanent ?"
 msgid "Permission"
 msgstr "Rettighet"
 
-#: frappe/database/query.py:1056 frappe/database/query.py:1442
+#: frappe/database/query.py:1055 frappe/database/query.py:1441
 #: frappe/desk/doctype/workspace/workspace.py:253
 msgid "Permission Error"
 msgstr "Feil i tillatelse"
@@ -26063,8 +26032,8 @@ msgstr ""
 #: frappe/core/doctype/docperm/docperm.json:78
 #: frappe/core/doctype/doctype/doctype.json:401
 #: frappe/core/doctype/system_settings/system_settings.json:246
-#: frappe/core/doctype/user/user.js:140 frappe/core/doctype/user/user.js:149
-#: frappe/core/doctype/user/user.js:158
+#: frappe/core/doctype/user/user.js:145 frappe/core/doctype/user/user.js:154
+#: frappe/core/doctype/user/user.js:163
 #: frappe/core/page/permission_manager/permission_manager.js:220
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json:217
 #: frappe/public/js/frappe/form/doctype_settings/registry.js:205
@@ -26337,7 +26306,7 @@ msgstr "Legg til en gyldig kommentar."
 msgid "Please add at least one naming series."
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1669
+#: frappe/public/js/frappe/views/reports/query_report.js:1664
 msgid "Please adjust filters to include some data"
 msgstr "Vennligst juster filtre for å inkludere noen data"
 
@@ -26371,7 +26340,7 @@ msgstr "Legg ved pakken"
 msgid "Please check the filter values set for Dashboard Chart: {}"
 msgstr "Sjekk filterverdiene som er angitt for oversiktspanel-diagram: {}"
 
-#: frappe/model/document.py:3127
+#: frappe/model/document.py:3102
 #, python-brace-format
 msgid "Please check the value of \"Fetch From\" set for field {0}"
 msgstr "Sjekk verdien av \"Hent fra\" som er angitt for feltet {0}"
@@ -26406,7 +26375,7 @@ msgstr "Vennligst konfigurer startfeltet for denne DocType i controller-filen."
 msgid "Please confirm your action to {0} this document."
 msgstr "Bekreft at du vil {0} dette dokumentet."
 
-#: frappe/printing/page/print/print.js:1127
+#: frappe/printing/page/print/print.js:1124
 msgid "Please contact your system manager to install correct version."
 msgstr "Kontakt systembehandleren for å installere riktig versjon."
 
@@ -26437,8 +26406,8 @@ msgstr "Aktiver minst én sosial påloggingsnøkkel eller LDAP- eller logg inn m
 
 #: frappe/desk/doctype/notification_log/notification_log.js:56
 #: frappe/email/doctype/auto_email_report/auto_email_report.js:17
-#: frappe/printing/page/print/print.js:1146
-#: frappe/printing/page/print/print.js:1237
+#: frappe/printing/page/print/print.js:1156
+#: frappe/printing/page/print/print.js:1204
 #: frappe/public/js/frappe/list/bulk_operations.js:169
 #: frappe/public/js/frappe/utils/utils.js:1821
 msgid "Please enable pop-ups"
@@ -26541,7 +26510,7 @@ msgstr "Logg inn for å legge inn en kommentar."
 msgid "Please make sure the Reference Communication Docs are not circularly linked."
 msgstr "Sørg for at referansedokumentene ikke er sirkulært lenket."
 
-#: frappe/model/document.py:1381
+#: frappe/model/document.py:1356
 msgid "Please refresh to get the latest document."
 msgstr "Oppdater for å få det nyeste dokumentet."
 
@@ -26593,7 +26562,7 @@ msgstr "Velg enhetstype først"
 msgid "Please select Minimum Password Score"
 msgstr "Velg minimum passordpoengsum"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1364
+#: frappe/public/js/frappe/views/reports/query_report.js:1359
 msgid "Please select X and Y fields"
 msgstr "Velg X- og Y-feltene"
 
@@ -26675,7 +26644,7 @@ msgstr "Angi en skrivertilordning for dette utskriftsformatet i skriverinnstilli
 msgid "Please set at least one filter: User or DocType"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1586
+#: frappe/public/js/frappe/views/reports/query_report.js:1581
 msgid "Please set filters"
 msgstr "Angi filtre"
 
@@ -26857,7 +26826,7 @@ msgstr "Element i portalmeny"
 msgid "Portal Settings"
 msgstr "Portalinnstillinger"
 
-#: frappe/printing/page/print/print.js:235
+#: frappe/printing/page/print/print.js:234
 #: frappe/public/js/frappe/form/print_utils.js:27
 #: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:57
 msgid "Portrait"
@@ -26983,13 +26952,9 @@ msgstr "Analyseverktøy for forhåndsgenererte rapporter"
 msgid "Prepared Report User"
 msgstr "Bruker av forhåndsgenerert rapport"
 
-#: frappe/desk/query_report.py:429
+#: frappe/desk/query_report.py:435
 msgid "Prepared report render failed"
 msgstr "Rendring av forhåndsgenerert rapport feilet"
-
-#: frappe/printing/page/print/print.js:1199
-msgid "Preparing PDF..."
-msgstr ""
 
 #: frappe/public/js/frappe/views/reports/query_report.js:550
 msgid "Preparing Report"
@@ -27156,14 +27121,14 @@ msgstr "Primærnøkkelen til dokumenttypen (DocType) {0} kan ikke endres da det 
 #: frappe/core/doctype/user_document_type/user_document_type.json:126
 #: frappe/core/page/permission_manager/permission_manager_help.html:51
 #: frappe/printing/page/print/print.js:111
-#: frappe/printing/page/print/print.js:430
-#: frappe/printing/page/print/print.js:743
+#: frappe/printing/page/print/print.js:429
+#: frappe/printing/page/print/print.js:742
 #: frappe/public/js/frappe/form/sidebar/form_sidebar.js:97
 #: frappe/public/js/frappe/form/success_action.js:91
 #: frappe/public/js/frappe/form/templates/print_layout.html:46
 #: frappe/public/js/frappe/form/toolbar.js:472
 #: frappe/public/js/frappe/list/bulk_operations.js:95
-#: frappe/public/js/frappe/views/reports/query_report.js:2054
+#: frappe/public/js/frappe/views/reports/query_report.js:2049
 #: frappe/public/js/frappe/views/reports/report_view.js:1607
 #: frappe/public/js/frappe/views/treeview.js:855
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:94
@@ -27191,7 +27156,7 @@ msgstr "Skriv ut dokument"
 #: frappe/email/doctype/notification/notification.json:290
 #: frappe/printing/doctype/print_format/print_format.json:366
 #: frappe/printing/page/print/print.js:142
-#: frappe/printing/page/print/print.js:1441
+#: frappe/printing/page/print/print.js:1365
 #: frappe/printing/page/print_format_builder/print_format_builder.js:53
 #: frappe/printing/page/print_format_builder_beta/print_format_builder_beta.js:58
 #: frappe/printing/sidebar/printing/printing.json:18
@@ -27248,7 +27213,7 @@ msgstr ""
 msgid "Print Format Type"
 msgstr "Type utskriftsformat"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1788
+#: frappe/public/js/frappe/views/reports/query_report.js:1783
 msgid "Print Format not found"
 msgstr "Utskriftsformat ikke funnet"
 
@@ -27377,11 +27342,11 @@ msgstr ""
 msgid "Print with letterhead"
 msgstr "Skriv ut med brevhode"
 
-#: frappe/printing/page/print/print.js:1450
+#: frappe/printing/page/print/print.js:1374
 msgid "Printer"
 msgstr "Skriver"
 
-#: frappe/printing/page/print/print.js:1427
+#: frappe/printing/page/print/print.js:1351
 msgid "Printer Mapping"
 msgstr "Skrivertilordning"
 
@@ -27391,7 +27356,7 @@ msgstr "Skrivertilordning"
 msgid "Printer Name"
 msgstr "Skriverens navn"
 
-#: frappe/printing/page/print/print.js:1419
+#: frappe/printing/page/print/print.js:1343
 msgid "Printer Settings"
 msgstr "Skriverinnstillinger"
 
@@ -27408,7 +27373,7 @@ msgstr "Skrivertilordning er ikke angitt."
 msgid "Printing"
 msgstr "Utskrift"
 
-#: frappe/utils/print_format.py:566
+#: frappe/utils/print_format.py:548
 msgid "Printing failed"
 msgstr "Utskriften mislyktes"
 
@@ -27570,7 +27535,7 @@ msgstr "Beskytt"
 msgid "Protect Attached Files"
 msgstr "Beskytt vedlagte filer"
 
-#: frappe/core/doctype/file/file.py:663
+#: frappe/core/doctype/file/file.py:624
 msgid "Protected File"
 msgstr "Beskyttet fil"
 
@@ -28671,7 +28636,7 @@ msgstr "Henviser"
 #: frappe/public/js/frappe/form/templates/print_layout.html:6
 #: frappe/public/js/frappe/list/base_list.js:70
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:101
-#: frappe/public/js/frappe/views/reports/query_report.js:2037
+#: frappe/public/js/frappe/views/reports/query_report.js:2032
 #: frappe/public/js/frappe/widgets/chart_widget.js:309
 #: frappe/public/js/frappe/widgets/number_card_widget.js:358
 msgid "Refresh"
@@ -28711,7 +28676,7 @@ msgid "Refreshing"
 msgstr "Oppdaterer"
 
 #: frappe/core/doctype/system_settings/system_settings.js:58
-#: frappe/core/doctype/user/user.js:384
+#: frappe/core/doctype/user/user.js:389
 msgid "Refreshing..."
 msgstr "Oppdaterer..."
 
@@ -29298,7 +29263,7 @@ msgstr "Rapportansvarlig"
 #: frappe/core/report/prepared_report_analytics/prepared_report_analytics.py:39
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json:217
 #: frappe/desk/doctype/number_card/number_card.json:160
-#: frappe/public/js/frappe/views/reports/query_report.js:2250
+#: frappe/public/js/frappe/views/reports/query_report.js:2240
 msgid "Report Name"
 msgstr "Rapportnavn"
 
@@ -29345,11 +29310,11 @@ msgstr "Rapporter feil"
 msgid "Report cannot be set for Single types"
 msgstr "Rapport kan ikke settes for DocType-er av typen Single."
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2528
+#: frappe/public/js/frappe/views/reports/query_report.js:2518
 msgid "Report generation failed"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2527
+#: frappe/public/js/frappe/views/reports/query_report.js:2517
 #, python-brace-format
 msgid "Report generation failed {0}"
 msgstr ""
@@ -29364,7 +29329,7 @@ msgstr "Rapporten inneholder ingen data. Vennligst endre filtrene eller rapportn
 msgid "Report has no numeric fields, please change the Report Name"
 msgstr "Rapporten har ingen numeriske felt. Vennligst endre rapportnavnet."
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1155
+#: frappe/public/js/frappe/views/reports/query_report.js:1151
 msgid "Report initiated, click to view status"
 msgstr "Rapport påbegynt, klikk for å se status"
 
@@ -29376,7 +29341,7 @@ msgstr "Rapportgrensen er nådd"
 msgid "Report timed out."
 msgstr "Rapporten ble tidsavbrutt."
 
-#: frappe/desk/query_report.py:949
+#: frappe/desk/query_report.py:955
 msgid "Report updated successfully"
 msgstr "Arbeidsflyten ble vellykket oppdatert"
 
@@ -29384,7 +29349,7 @@ msgstr "Arbeidsflyten ble vellykket oppdatert"
 msgid "Report was not saved (there were errors)"
 msgstr "Rapporten ble ikke lagret (det oppstod feil)"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2288
+#: frappe/public/js/frappe/views/reports/query_report.js:2278
 msgid "Report with more than 10 columns looks better in Landscape mode."
 msgstr "Rapporten med mer enn 10 kolonner ser bedre ut i landskapsmodus."
 
@@ -29404,7 +29369,7 @@ msgstr "Rapport {0} er slettet"
 msgid "Report {0} failed to generate."
 msgstr ""
 
-#: frappe/desk/query_report.py:62
+#: frappe/desk/query_report.py:61
 #, python-brace-format
 msgid "Report {0} is disabled"
 msgstr "Rapport {0} er deaktivert"
@@ -29414,7 +29379,7 @@ msgstr "Rapport {0} er deaktivert"
 msgid "Report {0} is ready."
 msgstr ""
 
-#: frappe/desk/reportview.py:425
+#: frappe/desk/reportview.py:415
 #, python-brace-format
 msgid "Report {0} saved"
 msgstr "Rapport {0} er lagret"
@@ -30265,7 +30230,7 @@ msgid "Route: Example \"/desk\""
 msgstr "Rute: Eksempel \"/desk\""
 
 #: frappe/core/doctype/data_import/data_import.js:2896
-#: frappe/model/document.py:1103 frappe/model/document.py:3030
+#: frappe/model/document.py:1102 frappe/model/document.py:3005
 msgid "Row"
 msgstr "Rad"
 
@@ -30284,7 +30249,7 @@ msgstr "Rad # {0}: En bruker som ikke er administrator kan ikke angi rollen {1} 
 msgid "Row #{0}"
 msgstr "Rad #{0}"
 
-#: frappe/model/document.py:3158
+#: frappe/model/document.py:3133
 #, python-brace-format
 msgid "Row #{0}:"
 msgstr "Rad #{0}:"
@@ -30751,7 +30716,7 @@ msgstr "Lørdag"
 #: frappe/desk/page/desktop/desktop.html:59
 #: frappe/desk/page/desktop/desktop_icons.html:49
 #: frappe/email/doctype/notification/notification.json:141
-#: frappe/printing/page/print/print.js:1478
+#: frappe/printing/page/print/print.js:1402
 #: frappe/printing/page/print_format_builder/print_format_builder.js:89
 #: frappe/public/js/data_import_wizard.bundle.js:1129
 #: frappe/public/js/frappe/form/doctype_settings/tabs/global_search.js:52
@@ -30775,7 +30740,7 @@ msgstr "Lørdag"
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:189
 #: frappe/public/js/frappe/views/kanban/kanban_view.js:641
 #: frappe/public/js/frappe/views/kanban_v2/kanban_settings.bundle.js:125
-#: frappe/public/js/frappe/views/reports/query_report.js:2242
+#: frappe/public/js/frappe/views/reports/query_report.js:2232
 #: frappe/public/js/frappe/views/reports/report_view.js:1872
 #: frappe/public/js/frappe/views/workspace/workspace.js:768
 #: frappe/public/js/frappe/views/workspace/workspace.js:1028
@@ -30823,7 +30788,7 @@ msgstr ""
 msgid "Save Layout"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2245
+#: frappe/public/js/frappe/views/reports/query_report.js:2235
 msgid "Save Report"
 msgstr "Lagre rapport"
 
@@ -31166,7 +31131,7 @@ msgstr "Skript"
 #: frappe/public/js/frappe/ui/address_autocomplete/autocomplete_dialog.js:20
 #: frappe/public/js/frappe/ui/embedded_list.js:74
 #: frappe/public/js/frappe/ui/page.html:28
-#: frappe/public/js/frappe/ui/sidebar/dock.js:120
+#: frappe/public/js/frappe/ui/sidebar/dock.js:119
 #: frappe/public/js/frappe/ui/sidebar/sidebar.js:646
 #: frappe/public/js/frappe/ui/toolbar/search.js:96
 #: frappe/public/js/frappe/ui/toolbar/search.js:106
@@ -31472,7 +31437,7 @@ msgstr "Sett av"
 #: frappe/core/page/permission_manager/permission_manager_help.html:26
 #: frappe/custom/doctype/custom_field/custom_field.json:141
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json:99
-#: frappe/printing/page/print/print.js:1111
+#: frappe/printing/page/print/print.js:1108
 #: frappe/website/doctype/web_form_field/web_form_field.json:44
 #: frappe/website/doctype/web_template_field/web_template_field.json:35
 msgid "Select"
@@ -31623,8 +31588,8 @@ msgstr "Velg obligatorisk"
 msgid "Select Module"
 msgstr "Velg modul"
 
-#: frappe/printing/page/print/print.js:401
-#: frappe/printing/page/print/print.js:1094
+#: frappe/printing/page/print/print.js:400
+#: frappe/printing/page/print/print.js:1091
 msgid "Select Network Printer"
 msgstr "Velg nettverksskriver"
 
@@ -32196,7 +32161,7 @@ msgstr "Løpenummerserien {0} er allerede brukt i {1}"
 msgid "Server Action"
 msgstr "Serverhandling"
 
-#: frappe/app.py:421 frappe/public/js/frappe/request.js:628
+#: frappe/app.py:421 frappe/public/js/frappe/request.js:630
 #: frappe/www/error.html:44 frappe/www/error.py:15
 msgid "Server Error"
 msgstr "Serverfeil"
@@ -32357,7 +32322,7 @@ msgstr "Angi filtere"
 msgid "Set Filters for {0}"
 msgstr "Angi filtre for {0}"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2413
+#: frappe/public/js/frappe/views/reports/query_report.js:2403
 msgid "Set Level"
 msgstr "Angi nivå"
 
@@ -32509,7 +32474,7 @@ msgstr "Angi bare en gang"
 msgid "Set size in MB"
 msgstr "Angi størrelse i MB"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2510
+#: frappe/public/js/frappe/views/reports/query_report.js:2500
 msgid "Set the filters and generate a new one."
 msgstr ""
 
@@ -32709,7 +32674,7 @@ msgstr "Oppsett > Bruker"
 msgid "Setup > User Permissions"
 msgstr "Oppsett > Brukertillatelser"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2097
+#: frappe/public/js/frappe/views/reports/query_report.js:2092
 #: frappe/public/js/frappe/views/reports/report_view.js:1850
 msgid "Setup Auto Email"
 msgstr "Konfigurer automatisk e-post"
@@ -33896,7 +33861,7 @@ msgstr "Noe gikk galt under genereringen av token. Klikk på {0} for å generere
 msgid "Something went wrong."
 msgstr "Noe gikk galt."
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2532
+#: frappe/public/js/frappe/views/reports/query_report.js:2522
 msgid "Something went wrong. Contact your System Manager."
 msgstr ""
 
@@ -34248,8 +34213,8 @@ msgstr ""
 
 #: frappe/core/doctype/recorder/recorder_list.js:87
 #: frappe/core/report/prepared_report_analytics/prepared_report_analytics.py:45
-#: frappe/printing/page/print/print.js:534
-#: frappe/printing/page/print/print.js:587
+#: frappe/printing/page/print/print.js:533
+#: frappe/printing/page/print/print.js:586
 msgid "Start"
 msgstr "Start"
 
@@ -35583,7 +35548,7 @@ msgstr "Tabell-HTML"
 msgid "Table MultiSelect"
 msgstr "Flervalg av tabeller"
 
-#: frappe/desk/search.py:377
+#: frappe/desk/search.py:376
 #, python-brace-format
 msgid "Table MultiSelect requires a table with at least one Link field, but none was found in {0}"
 msgstr "Flervalg av tabeller krever en tabell med minst ett Link-felt, men ingen ble funnet i {0}"
@@ -35610,7 +35575,7 @@ msgstr ""
 msgid "Table updated"
 msgstr "Tabellen er oppdatert"
 
-#: frappe/model/document.py:1981
+#: frappe/model/document.py:1956
 #, python-brace-format
 msgid "Table {0} cannot be empty"
 msgstr "Tabell {0} kan ikke være tom"
@@ -35934,8 +35899,7 @@ msgstr ""
 msgid "The File URL does not belong to this File record"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:239 frappe/core/doctype/file/file.py:246
-#: frappe/core/doctype/file/file.py:339 frappe/core/doctype/file/file.py:345
+#: frappe/core/doctype/file/file.py:310 frappe/core/doctype/file/file.py:316
 msgid "The File URL you've entered is incorrect"
 msgstr "Fil-URL-en du har angitt, er feil"
 
@@ -36125,17 +36089,17 @@ msgstr "E-postknappen er aktivert for brukeren i dokumentet."
 msgid "The field cards are grouped into columns by, and the column list."
 msgstr ""
 
-#: frappe/desk/search.py:389
+#: frappe/desk/search.py:388
 #, python-brace-format
 msgid "The field {0} in {1} does not allow ignoring user permissions"
 msgstr "Feltet {0} i {1} tillater ikke å ignorere brukerrettigheter"
 
-#: frappe/desk/search.py:402
+#: frappe/desk/search.py:401
 #, python-brace-format
 msgid "The field {0} in {1} links to {2} and not {3}"
 msgstr "Feltet {0} i {1} lenker til {2} og ikke {3}"
 
-#: frappe/core/doctype/file/file.py:209
+#: frappe/core/doctype/file/file.py:203
 msgid "The fieldname you've specified in Attached To Field is invalid"
 msgstr "Feltnavnet du har angitt i \"Vedlagt til\"-feltet er ugyldig"
 
@@ -36204,16 +36168,6 @@ msgstr "Lenken du prøver å logge inn med er ugyldig eller utløpt."
 #, python-brace-format
 msgid "The link {0} was added to a shipped card and cannot be carried by a customization."
 msgstr "Lenken {0} ble lagt til et medfølgende kort og kan ikke overføres av en tilpasning."
-
-#: frappe/public/js/frappe/form/form.js:1121
-#, python-brace-format
-msgid "The linked documents will be cancelled in the background along with {0}. You will be notified when it completes."
-msgstr ""
-
-#: frappe/public/js/frappe/form/form.js:1291
-#, python-brace-format
-msgid "The linked documents will be deleted in the background along with {0}. You will be notified when it completes."
-msgstr ""
 
 #: frappe/website/doctype/web_page/web_page.js:125
 msgid "The meta description is an HTML attribute that provides a brief summary of a web page. Search engines such as Google often display the meta description in search results, which can influence click-through rates."
@@ -36377,7 +36331,7 @@ msgstr "Brukeren kan oppdatere en kunde eller andre felt i en eksisterende salgs
 msgid "The user can view Sales Invoices but cannot modify any field values in them."
 msgstr "Brukeren kan se salgsfakturaer, men kan ikke endre feltverdier i dem."
 
-#: frappe/model/document.py:2876
+#: frappe/model/document.py:2851
 #, python-brace-format
 msgid "The value of the field {0} is too long in the {1} document. To resolve this issue, please reduce the value length or change the {0} field Type to Long Text using customize form, and then try again."
 msgstr "Verdien av feltet {0} er for lang i dokumentet {1}. For å løse dette problemet, vennligst reduser verdilengden eller endre Felttypen for {0} til Lang tekst ved hjelp av Tilpass skjema, og prøv deretter igjen."
@@ -36461,7 +36415,7 @@ msgstr "Det er ingen kommende hendelser for deg."
 msgid "There are no {0} for this {1}, why don't you start one!"
 msgstr "Det er ingen {0} for dette {1}. Hvorfor ikke starte en!"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1105
+#: frappe/public/js/frappe/views/reports/query_report.js:1103
 #, python-brace-format
 msgid "There are {0} with the same filters already in the queue:"
 msgstr "Det finnes allerede {0} med de samme filtrene i køen:"
@@ -36503,12 +36457,12 @@ msgstr ""
 msgid "There is nothing to export for {0}. Put some entries on its dock first."
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:815 frappe/utils/file_manager.py:381
+#: frappe/core/doctype/file/file.py:776 frappe/utils/file_manager.py:381
 #, python-brace-format
 msgid "There is some problem with the file url: {0}"
 msgstr "Det er et problem med fil-URL-en: {0}"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1102
+#: frappe/public/js/frappe/views/reports/query_report.js:1100
 #, python-brace-format
 msgid "There is {0} with the same filters already in the queue:"
 msgstr "Det finnes allerede {0} med de samme filtrene i køen:"
@@ -36599,7 +36553,7 @@ msgstr "Denne Kanban-tavlen forblir privat"
 msgid "This Month"
 msgstr "Denne måneden"
 
-#: frappe/core/doctype/file/file.py:534
+#: frappe/core/doctype/file/file.py:495
 msgid "This PDF cannot be uploaded as it contains unsafe content."
 msgstr "Denne PDF-filen kan ikke lastes opp fordi den inneholder usikkert innhold."
 
@@ -36718,7 +36672,7 @@ msgstr "Dette dokumentet er allerede endret, og du kan ikke endre det igjen"
 msgid "This document is cancelled and cannot be printed."
 msgstr ""
 
-#: frappe/model/document.py:786
+#: frappe/model/document.py:785
 msgid "This document is currently locked and queued for execution. Please try again after some time."
 msgstr "Dette dokumentet er for øyeblikket låst og står i kø for kjøring. Vennligst prøv igjen etter en stund."
 
@@ -36760,7 +36714,7 @@ msgstr "Dette feltet vises bare hvis feltnavnet som er definert her, har verdi E
 "eval:doc.myfield=='My Value'\n"
 "eval:doc.age&gt;18"
 
-#: frappe/core/doctype/file/file.py:662
+#: frappe/core/doctype/file/file.py:623
 msgid "This file is attached to a protected document and cannot be deleted."
 msgstr "Denne filen er knyttet til et beskyttet dokument og kan ikke slettes."
 
@@ -36843,7 +36797,7 @@ msgstr ""
 msgid "This invitation has expired"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2509
+#: frappe/public/js/frappe/views/reports/query_report.js:2499
 msgid "This is a background report"
 msgstr ""
 
@@ -36929,7 +36883,7 @@ msgstr ""
 msgid "This month"
 msgstr "Denne måneden"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1184
+#: frappe/public/js/frappe/views/reports/query_report.js:1179
 #, python-brace-format
 msgid "This report contains {0} rows and is too big to display in browser, you can {1} this report instead."
 msgstr "Denne rapporten inneholder {0} rader og er for stor til å vises i nettleseren. Du kan bruke {1} i stedet."
@@ -37678,9 +37632,9 @@ msgstr ""
 msgid "Topic"
 msgstr "Emne"
 
-#: frappe/desk/query_report.py:881
+#: frappe/desk/query_report.py:887
 #: frappe/public/js/frappe/views/reports/print_grid.html:50
-#: frappe/public/js/frappe/views/reports/query_report.js:1502
+#: frappe/public/js/frappe/views/reports/query_report.js:1497
 #: frappe/public/js/frappe/views/reports/report_view.js:1622
 #: ui/src/components/GroupBy/GroupByTable.vue:242
 msgid "Total"
@@ -37849,7 +37803,7 @@ msgstr "Overganger"
 msgid "Translatable"
 msgstr "Oversettbar"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2590
+#: frappe/public/js/frappe/views/reports/query_report.js:2580
 msgid "Translate Data"
 msgstr "Oversett data"
 
@@ -38295,7 +38249,7 @@ msgstr ""
 msgid "URL must be http or https"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:356
+#: frappe/core/doctype/file/file.py:327
 msgid "URL must start with http:// or https://"
 msgstr "URL-adressen må begynne med http:// eller https://"
 
@@ -38406,7 +38360,7 @@ msgstr "Kan ikke sende e-post på grunn av manglende e-postkonto. Konfigurer sta
 msgid "Unable to update event"
 msgstr "Kan ikke oppdatere hendelsen"
 
-#: frappe/core/doctype/file/file.py:626
+#: frappe/core/doctype/file/file.py:587
 #, python-brace-format
 msgid "Unable to write file format for {0}"
 msgstr "Kan ikke skrive filformat for {0}"
@@ -38659,12 +38613,12 @@ msgstr ""
 msgid "Unsupported count comparison: {0}"
 msgstr ""
 
-#: frappe/desk/query_report.py:560
+#: frappe/desk/query_report.py:566
 #, python-brace-format
 msgid "Unsupported file format: {0}"
 msgstr ""
 
-#: frappe/database/query.py:1239
+#: frappe/database/query.py:1238
 #, python-brace-format
 msgid "Unsupported function or operator: {0}"
 msgstr "Funksjon eller operator støttes ikke: {0}"
@@ -39291,7 +39245,7 @@ msgstr "Brukerbilde"
 msgid "User Invitation"
 msgstr "Brukerinvitasjon"
 
-#: frappe/public/js/frappe/ui/sidebar/dock.js:37
+#: frappe/public/js/frappe/ui/sidebar/dock.js:36
 #: frappe/public/js/frappe/ui/sidebar/sidebar.html:20
 msgid "User Menu"
 msgstr "Brukermeny"
@@ -39313,7 +39267,7 @@ msgstr "Brukerrettighet"
 #: frappe/core/page/permission_manager/permission_manager_help.html:97
 #: frappe/public/js/frappe/form/doctype_settings/registry.js:215
 #: frappe/public/js/frappe/form/doctype_settings/tabs/user_permissions.js:4
-#: frappe/public/js/frappe/views/reports/query_report.js:2229
+#: frappe/public/js/frappe/views/reports/query_report.js:2219
 #: frappe/public/js/frappe/views/reports/report_view.js:1898
 #: frappe/users/workspace/users/users.json:57
 msgid "User Permissions"
@@ -39673,20 +39627,20 @@ msgstr ""
 msgid "Value To Be Set"
 msgstr "Verdi som skal settes"
 
-#: frappe/model/document.py:2878
+#: frappe/model/document.py:2853
 msgid "Value Too Long"
 msgstr "Verdien er for lang"
 
-#: frappe/model/document.py:1163 frappe/model/document.py:3234
+#: frappe/model/document.py:1162 frappe/model/document.py:3209
 #, python-brace-format
 msgid "Value cannot be changed for {0}"
 msgstr "Verdien kan ikke endres for {0}"
 
-#: frappe/model/document.py:1105
+#: frappe/model/document.py:1104
 msgid "Value cannot be negative for"
 msgstr "Verdien kan ikke være negativ for"
 
-#: frappe/model/document.py:1109
+#: frappe/model/document.py:1108
 #, python-brace-format
 msgid "Value cannot be negative for {0}: {1}"
 msgstr "Verdien kan ikke være negativ for {0}: {1}"
@@ -39700,7 +39654,7 @@ msgstr "Verdien for et kontrollfelt kan være enten 0 eller 1"
 msgid "Value for field {0} is too long in {1}. Length should be lesser than {2} characters"
 msgstr "Verdien for feltet {0} er for lang i {1}. Lengden bør være mindre enn {2} tegn"
 
-#: frappe/model/document.py:2586
+#: frappe/model/document.py:2561
 #, python-brace-format
 msgid "Value for {0} cannot be a list"
 msgstr "Verdien for {0} kan ikke være en liste"
@@ -39742,7 +39696,7 @@ msgstr "Verdi som skal valideres"
 msgid "Value to set when this workflow state is applied. Use plain text (e.g. Approved) or an expression if “Evaluate as Expression” is enabled."
 msgstr "Verdi som skal angis når denne arbeidsflyttilstanden brukes. Bruk ren tekst (f.eks. Approved) eller et uttrykk hvis «Evaluer som Uttrykk» er aktivert."
 
-#: frappe/model/document.py:3307
+#: frappe/model/document.py:3282
 msgid "Value too big"
 msgstr "For stor verdi"
 
@@ -39888,7 +39842,7 @@ msgstr "Vis alle"
 msgid "View Audit Trail"
 msgstr "Vis revisjonsspor"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2519
+#: frappe/public/js/frappe/views/reports/query_report.js:2509
 msgid "View Details"
 msgstr ""
 
@@ -41215,7 +41169,7 @@ msgstr ""
 msgid "Write {0} into {1} so the app ships it?"
 msgstr ""
 
-#: frappe/model/document.py:3130
+#: frappe/model/document.py:3105
 msgid "Wrong Fetch From value"
 msgstr "Feil «Hent fra»-verdi"
 
@@ -41248,7 +41202,7 @@ msgstr "Felt for Y-akse"
 
 #. Label of the y_field (Select) field in DocType 'Dashboard Chart Field'
 #: frappe/desk/doctype/dashboard_chart_field/dashboard_chart_field.json:16
-#: frappe/public/js/frappe/views/reports/query_report.js:1403
+#: frappe/public/js/frappe/views/reports/query_report.js:1398
 msgid "Y Field"
 msgstr "Y-felt"
 
@@ -41322,13 +41276,13 @@ msgstr "Gul"
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.json:156
 #: frappe/integrations/doctype/webhook/webhook.py:128
 #: frappe/integrations/doctype/webhook/webhook.py:135
-#: frappe/printing/doctype/print_format/print_format.json:92
+#: frappe/printing/doctype/print_format/print_format.json:91
 #: frappe/public/js/form_builder/utils.js:333
 #: frappe/public/js/frappe/form/controls/link.js:610
 #: frappe/public/js/frappe/form/form.js:1168
 #: frappe/public/js/frappe/list/base_list.js:984
 #: frappe/public/js/frappe/list/list_sidebar_group_by.js:170
-#: frappe/public/js/frappe/list/list_view.js:2943
+#: frappe/public/js/frappe/list/list_view.js:2941
 #: frappe/public/js/frappe/views/reports/query_report.js:49
 #: frappe/public/js/print_format_builder/composables/useFieldFormat.js:14
 #: frappe/public/js/print_format_builder/composables/useFieldFormat.js:130
@@ -41372,7 +41326,7 @@ msgstr "Du la til 1 rad til {0}"
 msgid "You added {0} rows to {1}"
 msgstr "Du la til {0} rader til {1}"
 
-#: frappe/utils/print_format.py:129
+#: frappe/utils/print_format.py:127
 msgid "You already have the maximum number of bulk PDF exports in progress. Please wait for one to finish."
 msgstr ""
 
@@ -41511,7 +41465,7 @@ msgstr ""
 msgid "You are not permitted to change Print Settings"
 msgstr ""
 
-#: frappe/utils/print_format.py:167
+#: frappe/utils/print_format.py:165
 msgid "You are not permitted to print one of the selected documents"
 msgstr ""
 
@@ -41622,7 +41576,7 @@ msgstr "Du kan velge ett av følgende,"
 msgid "You can set a high value here if multiple users will be logging in from the same network."
 msgstr "Du kan angi en høy verdi her hvis flere brukere skal logge seg på fra samme nettverk."
 
-#: frappe/desk/query_report.py:513
+#: frappe/desk/query_report.py:519
 msgid "You can try changing the filters of your report."
 msgstr "Du kan prøve å endre filtrene i rapporten din."
 
@@ -41727,21 +41681,21 @@ msgstr "Du har ikke tilstrekkelige rettigheter til å fullføre handlingen"
 msgid "You do not have import permission for {0}"
 msgstr "Du har ikke importtillatelse for {0}"
 
-#: frappe/database/query.py:1039
+#: frappe/database/query.py:1038
 #, python-brace-format
 msgid "You do not have permission to access child table field: {0}"
 msgstr "Du har ikke tillatelse til å få tilgang til feltet i underordnet tabell: {0}"
 
-#: frappe/database/query.py:1052
+#: frappe/database/query.py:1051
 #, python-brace-format
 msgid "You do not have permission to access field: {0}"
 msgstr "Du har ikke rettigheter for tilgang til feltet: {0}"
 
-#: frappe/core/doctype/file/file.py:276
+#: frappe/core/doctype/file/file.py:247
 msgid "You do not have permission to access this file"
 msgstr ""
 
-#: frappe/desk/query_report.py:1232
+#: frappe/desk/query_report.py:1238
 #, python-brace-format
 msgid "You do not have permission to access {0}: {1}."
 msgstr "Du har ikke rettigheter for tilgang til {0}: {1}."
@@ -41759,7 +41713,7 @@ msgstr ""
 msgid "You do not have permissions to cancel all linked documents."
 msgstr "Du har ikke rettigheter til å avbryte alle sammenlenkede dokumenter."
 
-#: frappe/desk/query_report.py:51
+#: frappe/desk/query_report.py:50
 #, python-brace-format
 msgid "You don't have access to Report: {0}"
 msgstr "Du har ikke tilgang til rapport: {0}"
@@ -41783,12 +41737,12 @@ msgstr ""
 msgid "You don't have permission to create report for {0}"
 msgstr ""
 
-#: frappe/desk/query_report.py:57
+#: frappe/desk/query_report.py:56
 #, python-brace-format
 msgid "You don't have permission to get a report on: {0}"
 msgstr "Du har ikke rettigheter til å få en rapport på: {0}"
 
-#: frappe/desk/query_report.py:86
+#: frappe/desk/query_report.py:85
 #, python-brace-format
 msgid "You don't have permission to print: {0}"
 msgstr "Det mangler tillatelse til å skrive ut: {0}"
@@ -41852,7 +41806,7 @@ msgstr "Du har usett {0}"
 msgid "You have {0} pending {1} imports with files attached."
 msgstr ""
 
-#: frappe/rate_limiter.py:185 frappe/utils/print_format.py:55
+#: frappe/rate_limiter.py:185 frappe/utils/print_format.py:54
 msgid "You hit the rate limit because of too many requests. Please try after sometime."
 msgstr "Du har nådd hastighetsgrensen på grunn av for mange forespørsler. Prøv igjen etter en stund."
 
@@ -41877,7 +41831,7 @@ msgstr "Du må være innlogget for å bruke dette skjemaet."
 msgid "You must login to use this form"
 msgstr ""
 
-#: frappe/model/document.py:668
+#: frappe/model/document.py:667
 #, python-brace-format
 msgid "You need the '{0}' permission on {1} {2} to perform this action."
 msgstr "Du trenger tillatelsen '{0}' på {1} {2} for å utføre denne handlingen."
@@ -41990,7 +41944,7 @@ msgstr "Du må aktivere JavaScript for at appen skal fungere."
 msgid "You need to have \"Share\" permission"
 msgstr "Du må ha tillatelse til å dele"
 
-#: frappe/utils/print_format.py:538
+#: frappe/utils/print_format.py:520
 msgid "You need to install pycups to use this feature!"
 msgstr "Du må installere pycups for å bruke denne funksjonen!"
 
@@ -42241,7 +42195,7 @@ msgstr ""
 msgid "Your query has been received. We will reply back shortly. If you have any additional information, please reply to this mail."
 msgstr "Vi har mottatt forespørselen din. Vi vil svare tilbake innen kort tid. Hvis du har ytterligere informasjon, vennligst svar på denne e-posten."
 
-#: frappe/desk/query_report.py:464 frappe/desk/reportview.py:483
+#: frappe/desk/query_report.py:470 frappe/desk/reportview.py:473
 #, python-brace-format
 msgid "Your report is being generated in the background. You will receive an email on {0} with a download link once it is ready."
 msgstr "Rapporten din genereres i bakgrunnen. Du vil motta en e-post på {0} med en nedlastingslenke når den er klar."
@@ -42268,7 +42222,7 @@ msgstr "Null"
 msgid "Zero means send records updated at anytime"
 msgstr "Null betyr at alle oppdaterte poster sendes, uavhengig av tidspunkt"
 
-#: frappe/core/doctype/file/file.py:711 frappe/core/doctype/file/file.py:729
+#: frappe/core/doctype/file/file.py:672 frappe/core/doctype/file/file.py:690
 #, python-brace-format
 msgid "Zip file extracts to more than the maximum allowed size of {0} MB"
 msgstr "Zip-filen pakkes ut til mer enn den maksimalt tillatte størrelsen på {0} MB"
@@ -42589,7 +42543,7 @@ msgstr "event"
 #. Option for the 'Permission Type' (Select) field in DocType 'Permission
 #. Inspector'
 #: frappe/core/doctype/permission_inspector/permission_inspector.json:67
-#: frappe/public/js/frappe/views/reports/query_report.js:1184
+#: frappe/public/js/frappe/views/reports/query_report.js:1179
 msgid "export"
 msgstr "eksport"
 
@@ -42716,9 +42670,9 @@ msgstr "janne@eksempel.no"
 msgid "just now"
 msgstr "akkurat nå"
 
-#: frappe/desk/desktop.py:267 frappe/desk/query_report.py:406
-#: frappe/utils/typst_emitter.py:699 frappe/utils/typst_emitter.py:991
-#: frappe/utils/typst_emitter.py:1281
+#: frappe/desk/desktop.py:267 frappe/desk/query_report.py:412
+#: frappe/utils/typst_emitter.py:666 frappe/utils/typst_emitter.py:933
+#: frappe/utils/typst_emitter.py:1189
 msgid "label"
 msgstr "etikett"
 
@@ -42975,7 +42929,7 @@ msgid "results"
 msgstr ""
 
 #: frappe/public/js/frappe/form/grid.js:1388
-#: frappe/public/js/frappe/list/list_view.js:3161
+#: frappe/public/js/frappe/list/list_view.js:3159
 msgid "row"
 msgstr "rad"
 
@@ -42985,7 +42939,7 @@ msgid "row {0}"
 msgstr "rad {0}"
 
 #: frappe/public/js/frappe/form/grid.js:1388
-#: frappe/public/js/frappe/list/list_view.js:3161
+#: frappe/public/js/frappe/list/list_view.js:3159
 msgid "rows"
 msgstr ""
 
@@ -43274,7 +43228,7 @@ msgstr ""
 msgid "wkhtmltopdf"
 msgstr "wkhtmltopdf"
 
-#: frappe/printing/page/print/print.js:1131
+#: frappe/printing/page/print/print.js:1128
 msgid "wkhtmltopdf 0.12.x (with patched qt)."
 msgstr "wkhtmltopdf 0.12.x (med patchet qt)."
 
@@ -43451,7 +43405,7 @@ msgstr "{0} Navn"
 msgid "{0} Naming Series"
 msgstr ""
 
-#: frappe/model/document.py:3337
+#: frappe/model/document.py:3312
 #, python-brace-format
 msgid "{0} Not allowed to change {1} after submission from {2} to {3}"
 msgstr "{0}Har ikke lov til å endre {1} etter registrering fra {2} til {3}"
@@ -43466,7 +43420,7 @@ msgstr ""
 msgid "{0} Report"
 msgstr "{0} Rapport"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1095
+#: frappe/public/js/frappe/views/reports/query_report.js:1094
 #, python-brace-format
 msgid "{0} Reports"
 msgstr "{0} Rapporter"
@@ -43591,7 +43545,7 @@ msgctxt "Form timeline"
 msgid "{0} cancelled this document {1}"
 msgstr "{0} avbrøt dette dokumentet {1}"
 
-#: frappe/model/document.py:861
+#: frappe/model/document.py:860
 #, python-brace-format
 msgid "{0} cannot be amended because it is not cancelled. Please cancel the document before creating an amendment."
 msgstr "{0} kan ikke korrigeres fordi det ikke er avbrutt. Vennligst avbryt dokumentet før du oppretter et korrigeringsforslag."
@@ -43754,7 +43708,7 @@ msgstr ""
 msgid "{0} has children but Is Group is 0 — parent must be a group node"
 msgstr ""
 
-#: frappe/database/query.py:1343
+#: frappe/database/query.py:1342
 #, python-brace-format
 msgid "{0} has invalid backtick notation: {1}"
 msgstr "{0} har ugyldig backtick-notasjon: {1}"
@@ -43820,7 +43774,7 @@ msgstr "{0} er en etterkommer av {1}"
 msgid "{0} is a mandatory field"
 msgstr "{0} er et påkrevet felt"
 
-#: frappe/core/doctype/file/file.py:724
+#: frappe/core/doctype/file/file.py:685
 #, python-brace-format
 msgid "{0} is a not a valid zip file"
 msgstr "{0} er ikke en gyldig zip-fil"
@@ -44066,7 +44020,7 @@ msgstr "{0} er ikke et gyldig overordnet felt for {1}"
 msgid "{0} is not a valid report format. Report format should one of the following {1}"
 msgstr "{0} er ikke et gyldig rapportformat. Rapportformat må være ett av følgende: {1}"
 
-#: frappe/core/doctype/file/file.py:688
+#: frappe/core/doctype/file/file.py:649
 #, python-brace-format
 msgid "{0} is not a zip file"
 msgstr "{0} er ikke en zip-fil"
@@ -44086,7 +44040,7 @@ msgstr "{0} er ikke en forfader til {1}"
 msgid "{0} is not an app on this site."
 msgstr ""
 
-#: frappe/desk/query_report.py:77
+#: frappe/desk/query_report.py:76
 #, python-brace-format
 msgid "{0} is not an enabled Print Format for a Report"
 msgstr "{0} er ikke et aktivert utskriftsformat for en rapport."
@@ -44162,8 +44116,8 @@ msgstr ""
 
 #: frappe/email/doctype/email_account/email_account.py:400
 #: frappe/model/naming.py:224
-#: frappe/printing/doctype/print_format/print_format.py:148
-#: frappe/printing/doctype/print_format/print_format.py:151
+#: frappe/printing/doctype/print_format/print_format.py:147
+#: frappe/printing/doctype/print_format/print_format.py:150
 #: frappe/utils/csvutils.py:189
 #, python-brace-format
 msgid "{0} is required"
@@ -44241,7 +44195,7 @@ msgstr "{0} logget ut: {1}"
 msgid "{0} m"
 msgstr "{0} m"
 
-#: frappe/desk/notifications.py:479
+#: frappe/desk/notifications.py:480
 #, python-brace-format
 msgid "{0} mentioned you in a comment in {1} {2}"
 msgstr "{0} nevnte deg i en kommentar i {1} {2}"
@@ -44281,32 +44235,32 @@ msgstr ""
 msgid "{0} must be a hex color code like #1a5fb4"
 msgstr ""
 
-#: frappe/model/document.py:2218
+#: frappe/model/document.py:2193
 #, python-brace-format
 msgid "{0} must be after {1}"
 msgstr "{0} må være etter {1}"
 
-#: frappe/model/document.py:1967
+#: frappe/model/document.py:1942
 #, python-brace-format
 msgid "{0} must be beginning with '{1}'"
 msgstr "{0} må begynne med '{1}'"
 
-#: frappe/model/document.py:1969
+#: frappe/model/document.py:1944
 #, python-brace-format
 msgid "{0} must be equal to '{1}'"
 msgstr "{0} må være lik '{1}'"
 
-#: frappe/model/document.py:1965
+#: frappe/model/document.py:1940
 #, python-brace-format
 msgid "{0} must be none of {1}"
 msgstr "{0} må ikke være noen av {1}"
 
-#: frappe/model/document.py:1963 frappe/utils/csvutils.py:194
+#: frappe/model/document.py:1938 frappe/utils/csvutils.py:194
 #, python-brace-format
 msgid "{0} must be one of {1}"
 msgstr "{0} må være en av {1}"
 
-#: frappe/model/document.py:3052
+#: frappe/model/document.py:3027
 #, python-brace-format
 msgid "{0} must be set first"
 msgstr "{0} må angis først"
@@ -44316,12 +44270,12 @@ msgstr "{0} må angis først"
 msgid "{0} must be text"
 msgstr ""
 
-#: frappe/model/document.py:2907
+#: frappe/model/document.py:2882
 #, python-brace-format
 msgid "{0} must be unique"
 msgstr "{0} må være unik"
 
-#: frappe/model/document.py:1971
+#: frappe/model/document.py:1946
 #, python-brace-format
 msgid "{0} must be {1} {2}"
 msgstr "{0} må være {1} {2}"
@@ -44486,7 +44440,7 @@ msgstr "{0} rolleendringer"
 msgid "{0} role does not have permission on any doctype"
 msgstr "{0}-rollen har ikke tillatelse til noen dokumenttype (DocType)"
 
-#: frappe/model/document.py:2209
+#: frappe/model/document.py:2184
 #, python-brace-format
 msgid "{0} row #{1}:"
 msgstr "{0} rad #{1}:"
@@ -44514,7 +44468,7 @@ msgstr "{0} rader til {1}"
 msgid "{0} saved section(s) already exist by name and were not imported"
 msgstr ""
 
-#: frappe/desk/query_report.py:964
+#: frappe/desk/query_report.py:970
 #, python-brace-format
 msgid "{0} saved successfully"
 msgstr "{0} lagret var vellykket"
@@ -44715,12 +44669,12 @@ msgstr "{0} {1} lagt til"
 msgid "{0} {1} added to Dashboard {2}"
 msgstr "Ny {0} {1} lagt til i oversiktspanelet {2}"
 
-#: frappe/model/document.py:2826 frappe/model/rename_doc.py:99
+#: frappe/model/document.py:2801 frappe/model/rename_doc.py:99
 #, python-brace-format
 msgid "{0} {1} already exists"
 msgstr "{0} {1} finnes allerede"
 
-#: frappe/model/document.py:3163
+#: frappe/model/document.py:3138
 #, python-brace-format
 msgid "{0} {1} cannot be \"{2}\". It should be one of \"{3}\""
 msgstr "{0} {1} kan ikke være \"{2}\". Det bør være en av \"{3}\""
@@ -44745,17 +44699,7 @@ msgstr ""
 msgid "{0} {1} is linked with the following submitted documents: {2}"
 msgstr "{0} {1} er lenket til følgende registrerte dokumenter: {2}"
 
-#: frappe/public/js/frappe/form/form.js:1264
-#, python-brace-format
-msgid "{0} {1} is linked with too many documents to list. Delete all of them in the background along with {1}? You will be notified when it completes."
-msgstr ""
-
-#: frappe/public/js/frappe/form/form.js:1032
-#, python-brace-format
-msgid "{0} {1} is linked with too many submitted documents to list. Cancel all of them in the background along with {1}? You will be notified when it completes."
-msgstr ""
-
-#: frappe/model/document.py:534 frappe/permissions.py:616
+#: frappe/model/document.py:533 frappe/permissions.py:616
 #, python-brace-format
 msgid "{0} {1} not found"
 msgstr "{0} {1} ikke funnet"
@@ -44790,7 +44734,7 @@ msgstr ""
 msgid "{0}'s roles come from the Role Profile {1}. Edit that to change this."
 msgstr ""
 
-#: frappe/model/document.py:3298
+#: frappe/model/document.py:3273
 #, python-brace-format
 msgid "{0}, Row {1}"
 msgstr "{0}, Rad {1}"
@@ -44806,12 +44750,12 @@ msgctxt "Money in words"
 msgid "{0}."
 msgstr "{0}."
 
-#: frappe/utils/print_format.py:305 frappe/utils/print_format.py:342
+#: frappe/utils/print_format.py:293 frappe/utils/print_format.py:333
 #, python-brace-format
 msgid "{0}/{1} complete | Please leave this tab open until completion."
 msgstr "{0}/{1} fullført | La denne fanen være åpen til den er fullført."
 
-#: frappe/model/document.py:3303
+#: frappe/model/document.py:3278
 #, python-brace-format
 msgid "{0}: '{1}' ({3}) will get truncated, as max characters allowed is {2}"
 msgstr "{0}: '{1}' ({3}) vil bli avkortet, da maks tillatte tegn er {2}"
@@ -45003,7 +44947,7 @@ msgstr "{0}: {1} er ikke et gyldig felt på {2}"
 msgid "{0}: {1} is set to state {2}"
 msgstr "{0}: {1} er satt til tilstand {2}"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1461
+#: frappe/public/js/frappe/views/reports/query_report.js:1456
 #, python-brace-format
 msgid "{0}: {1} vs {2}"
 msgstr "{0}: {1} vs {2}"

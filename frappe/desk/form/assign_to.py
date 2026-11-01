@@ -52,14 +52,9 @@ def add(args: dict[str, Any] | None = None, *, ignore_permissions: bool | int = 
 	}
 
 	"""
-	# @dokos `ignore_permissions` must never be controllable by a web caller: over the
-	# API it would arrive via form_dict. Only trust it for server-side (Python) callers,
-	# while keeping the kwarg for upstream API compatibility (e.g. CRM's assign()).
-	if frappe.request and "ignore_permissions" in frappe.local.form_dict:
-		ignore_permissions = False
 	return _add(
 		args,
-		ignore_permissions=ignore_permissions,
+		ignore_permissions=False,
 		validate_assignees=is_endpoint_call("frappe.desk.form.assign_to.add"),
 	)
 
@@ -73,12 +68,7 @@ def is_endpoint_call(method: str) -> bool:
 	}
 
 
-def _add(
-	args: dict[str, Any] | None = None,
-	*,
-	ignore_permissions: bool | int = False,
-	validate_assignees: bool = False,
-):
+def _add(args=None, *, ignore_permissions=False, validate_assignees=False):
 	if not args:
 		args = frappe.local.form_dict
 

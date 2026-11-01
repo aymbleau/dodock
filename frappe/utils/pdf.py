@@ -525,7 +525,7 @@ def pdf_contains_js(file_content: bytes):
 			for key, value in obj.items():
 				if key == "/Parent":
 					continue
-				if key == "/JS":
+				if key in ("/JS", "/JavaScript"):
 					return True
 				if has_javascript(value, seen):
 					return True

@@ -236,17 +236,7 @@ def get_print(
 
 		_run_print_pdf_hooks(doctype, name, print_format)
 
-		# @dokos: Cover pages — prepend/append the Print Format's cover_page(_back). The
-		# upstream-shaped #43337 rewrite called get_pdf without `cover`, silently dropping them.
-		return get_pdf(
-			html,
-			options=pdf_options,
-			output=output,
-			cover=dict(
-				front=[frappe.db.get_value("Print Format", print_format, "cover_page")],
-				back=[frappe.db.get_value("Print Format", print_format, "cover_page_back")],
-			),  # type: ignore
-		)
+		return get_pdf(html, options=pdf_options, output=output)
 	finally:
 		local.form_dict = original_form_dict
 

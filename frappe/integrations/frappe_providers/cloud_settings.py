@@ -217,9 +217,7 @@ def is_v2_site() -> bool:
 
 def is_cloud_settings_enabled() -> bool:
 	"""Self-hosted sites aren't V2 sites, so the modal stays hidden."""
-	# @dokos: Dokos Cloud sites have no `pilot_auth_token`. Leave `is_v2_site` alone:
-	# it also turns on one-click mailbox sign-in, which Dokos Cloud does not serve.
-	if not (is_v2_site() or is_dokos_cloud_site()):
+	if not is_v2_site():
 		return False
 	if frappe.session.user == "Guest":
 		return False

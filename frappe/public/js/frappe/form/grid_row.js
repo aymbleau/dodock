@@ -764,6 +764,12 @@ export default class GridRow {
 				$(`<div class="col grid-static-col search"></div>`).appendTo(this.row);
 			}
 		}
+
+			// last empty column, matching the header's column configure button
+			if (!(this.grid.df.in_place_edit && !this.frm)) {
+				$(`<div class="col grid-static-col search"></div>`).appendTo(this.row);
+			}
+		}
 	}
 
 	get_column_docfield(fields, fieldname) {

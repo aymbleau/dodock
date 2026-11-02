@@ -505,3 +505,29 @@ class TestDokosPrintPreviewPageMargin(FrappeTestCase):
 			print_format_type="Jinja",
 		)
 		self.assertEqual(get_page_margin(print_format), "40mm 10mm 20mm 30mm")
+
+
+class TestDokosPrintFormatListDropsStandard(FrappeTestCase):
+	"""@dokos: the print format picker drops "Standard" when the doctype has a default.
+
+	``frappe.meta.get_print_formats`` (model/meta.js) shifts "Standard" off the list
+	before it moves the default format to the front (5de3acc0e37). The port of
+	frappe#45242 (!12509, print format roles) rewrote that branch and dropped the line.
+	The shift must stay inside the default-format branch: a default limited to other
+	roles skips the branch and keeps Standard as the fallback.
+	"""
+
+	def test_standard_is_shifted_inside_the_default_format_branch(self):
+		path = os.path.join(frappe.get_app_path("frappe"), "public/js/frappe/model/meta.js")
+		with open(path, encoding="utf-8") as f:
+			source = f.read()
+		body = source[source.index("get_print_formats: function") :]
+		body = body[: body.index("return print_format_list")]
+		branch = body[body.index('default_print_format != "Standard"') :]
+		branch = branch[: branch.index("print_format_list.unshift(default_print_format)")]
+		live = [line for line in branch.splitlines() if not line.strip().startswith("//")]
+		self.assertIn(
+			"print_format_list.shift();",
+			"\n".join(live),
+			"@dokos: get_print_formats keeps Standard next to the default format again (5de3acc0e37).",
+		)

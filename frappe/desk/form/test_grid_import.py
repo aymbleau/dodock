@@ -61,6 +61,15 @@ class TestGridImport(IntegrationTestCase):
 	def setUp(self):
 		frappe.set_user(USER)
 
+	def revoke_desk_user_contact_permission(self, ptype):
+		# @dokos: every desk user gets "Desk User", which dokos grants full Contact read and write
+		frappe.set_user("Administrator")
+		frappe.db.savepoint("grid_import_perms")
+		self.addCleanup(frappe.clear_cache, doctype="Contact")
+		self.addCleanup(frappe.db.rollback, save_point="grid_import_perms")
+		update_permission_property("Contact", "Desk User", 0, ptype, 0, validate=False)
+		frappe.set_user(USER)
+
 	def tearDown(self):
 		frappe.set_user("Administrator")
 		super().tearDown()
@@ -122,6 +131,7 @@ class TestGridImport(IntegrationTestCase):
 		rows = parse_file("Contact", docname=self.contact, library_file_name=self.library_file.name)
 		self.assertEqual(rows, [["phone"], ["123"]])
 
+		self.revoke_desk_user_contact_permission("read")
 		with self.assertRaises(frappe.PermissionError):
 			parse_file("Contact", docname=self.contact, library_file_name=self.other_library_file.name)
 
@@ -283,13 +293,7 @@ class TestGridImport(IntegrationTestCase):
 				parse_google_sheet("Contact", url, docname=self.contact)
 
 	def test_owner_can_import_into_their_own_document_only(self):
-		# @dokos: every desk user gets "Desk User", which dokos grants full Contact write
-		frappe.set_user("Administrator")
-		frappe.db.savepoint("grid_import_perms")
-		self.addCleanup(frappe.clear_cache, doctype="Contact")
-		self.addCleanup(frappe.db.rollback, save_point="grid_import_perms")
-		update_permission_property("Contact", "Desk User", 0, "write", 0, validate=False)
-		frappe.set_user(USER)
+		self.revoke_desk_user_contact_permission("write")
 
 		headers = json.dumps(["Number (phone)"])
 		self.assertEqual(get_column_map("Contact", "phone_nos", headers, docname=self.contact), {0: "phone"})

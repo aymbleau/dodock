@@ -1537,6 +1537,8 @@ Form sidebar attachments (configurable attachments folder) — JS, source-read g
   new_attachment() against upstream and restored the hardcoded literal (stripping
   the `// @dokos` marker) -> every sidebar and gallery-control upload lands in a
   non-existent folder path. Restored + re-tagged with a why-comment.
+  The upload-first port !12517 (upstream 0159d3ef) shipped upload_first.js with the
+  same literal; restored there too and the guard now reads both uploaders.
 - handler.upload_file() adds the desk user's upload `tags` (JSON list) to the new      -> HERE (TestDokosUploadFile
   File (origin 12740efac4). The upstream "add upload file hook" port a684116a94           Tags)
   rewrote the function tail and dropped the `doc.add_tag` loop, leaving `tags`

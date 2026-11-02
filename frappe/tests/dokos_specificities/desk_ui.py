@@ -1336,25 +1336,33 @@ class TestDokosAttachmentsFolderUpload(FrappeTestCase):
 	literal must not reappear.
 	"""
 
+	# The upload-first workflow (upstream 0159d3ef, port !12517) added a second desk
+	# uploader with the same hardcoded literal.
+	UPLOADERS = (
+		"public/js/frappe/form/sidebar/attachments.js",
+		"public/js/frappe/form/upload_first.js",
+	)
+
 	@classmethod
-	def _source(cls):
-		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/form/sidebar/attachments.js"
-		return path.read_text(encoding="utf-8")
+	def _source(cls, relpath):
+		return (Path(frappe.get_app_path("frappe")) / relpath).read_text(encoding="utf-8")
 
 	def test_upload_uses_boot_attachments_folder(self):
-		source = self._source()
-		self.assertIn(
-			"folder: frappe.boot.attachments_folder",
-			source,
-			"@dokos: Attachments.new_attachment() must pass the configurable "
-			"frappe.boot.attachments_folder to FileUploader (File.is_attachments_folder).",
-		)
-		self.assertNotIn(
-			'folder: "Home/Attachments"',
-			source,
-			'@dokos: upstream\'s hardcoded "Home/Attachments" folder reappeared in '
-			"attachments.js — on a dokos site that folder does not exist (v4 renamed it).",
-		)
+		for relpath in self.UPLOADERS:
+			with self.subTest(relpath):
+				source = self._source(relpath)
+				self.assertIn(
+					"folder: frappe.boot.attachments_folder",
+					source,
+					f"@dokos: {relpath} must pass the configurable "
+					"frappe.boot.attachments_folder to FileUploader (File.is_attachments_folder).",
+				)
+				self.assertNotIn(
+					'folder: "Home/Attachments"',
+					source,
+					f'@dokos: upstream\'s hardcoded "Home/Attachments" folder reappeared in {relpath} '
+					"— on a dokos site that folder does not exist (v4 renamed it).",
+				)
 
 
 class TestDokosAboutDialogBranding(FrappeTestCase):

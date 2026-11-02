@@ -11,7 +11,7 @@ frappe.ui.form.upload_first = function (document_type) {
 	new frappe.ui.FileUploader({
 		dialog_title: __("Upload files for {0}", [__(document_type)]),
 		upload_notes: __("PDFs and images only."),
-		folder: "Home/Attachments",
+		folder: frappe.boot.attachments_folder, // @dokos: attachments folder is configurable (File.is_attachments_folder), not hardcoded "Home/Attachments"
 		allow_toggle_private: false,
 		disable_file_browser: true,
 		restrictions: { allowed_file_types: SUPPORTED_FILE_TYPES },

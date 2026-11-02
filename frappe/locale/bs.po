@@ -21488,14 +21488,6 @@ msgstr "Srednje Ime"
 msgid "Middle Name (Optional)"
 msgstr "Srednje Ime (Neobavezno)"
 
-#: frappe/desk/doctype/workspace_sidebar/workspace_sidebar.js:21
-msgid "Migrate to Workspace"
-msgstr ""
-
-#: frappe/desk/doctype/workspace_sidebar/workspace_sidebar.js:28
-msgid "Migrated to Workspace {0}"
-msgstr ""
-
 #. Name of a DocType
 #. Label of a Sidebar Item
 #: frappe/automation/doctype/milestone/milestone.json:62

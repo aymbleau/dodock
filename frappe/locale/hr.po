@@ -20379,6 +20379,10 @@ msgstr "Učitavanje pregleda..."
 msgid "Loading tree preview..."
 msgstr "Učitavanje pregleda stabla..."
 
+#: frappe/public/js/frappe/form/sidebar/attachments.js:197
+msgid "Loading preview..."
+msgstr "Učitavanje pregleda..."
+
 #: frappe/public/js/frappe/file_uploader/TreeNode.vue:45
 #: frappe/public/js/frappe/form/sidebar/share.js:62
 #: frappe/public/js/frappe/list/base_list.js:1100

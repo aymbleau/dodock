@@ -1,6 +1,7 @@
 import json
-import typing
+import unittest  # @dokos: used by the @dokos skip below
 from random import choice
+from typing import ClassVar
 from unittest.mock import MagicMock, patch
 
 import requests

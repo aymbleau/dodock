@@ -1287,6 +1287,8 @@ Report view (List dashboards feature)
   (commit 133e72b0b8) took upstream's `_("Deleted {0} records from {1} doctype").format(len(items),
   doctype)` verbatim: Mode B, the delete still works but a French desk gets an untranslated,
   msgid-orphaned confirmation. Restored + re-tagged with a why-comment.
+  Dropped again by the background-task port #45906 (!12510, conflict resolved to upstream);
+  restored inside its `if not task:` branch.
 - Report.build_standard_report_columns keeps the fork's body (one `field` variable: DocField /   -> reportview.py (TestDokosStandard
   aggregate / `meta.get_label` standard field; origin 6130e29b5fa + 20e3625c4f7), which differs      ReportColumns)
   from upstream's `column` + `get_default_df` body. The multi group-by port #44219 (MR !11668)

@@ -63,7 +63,7 @@ def log_error(title=None, message=None, reference_doctype=None, reference_name=N
 		metadata=metadata,
 	)
 
-	if frappe.flags.read_only or defer_insert:
+	if frappe.flags.read_only or defer_insert or frappe.db.in_read_only_transaction:
 		error_log.deferred_insert()
 	else:
 		return error_log.insert(ignore_permissions=True)

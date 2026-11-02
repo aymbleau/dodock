@@ -47657,3 +47657,79 @@ msgstr "HT"
 #: frappe/public/js/frappe/ui/document_timeline.js
 msgid "incl. tax"
 msgstr "TTC"
+
+#: frappe/desk/page/setup_wizard/setup_wizard.js:140
+msgid "Let's get your workspace ready. It only takes a few minutes."
+msgstr "Préparons votre espace de travail. Cela ne prend que quelques minutes."
+
+#: frappe/desk/page/setup_wizard/setup_wizard.js:154
+msgid "Get Started"
+msgstr "Commencer"
+
+#: frappe/desk/page/setup_wizard/setup_wizard.js:391 frappe/desk/page/setup_wizard/setup_wizard.js:522
+msgid "Getting started"
+msgstr "Démarrage"
+
+#: frappe/desk/page/setup_wizard/setup_wizard.js:402
+msgid "All set! Opening your workspace"
+msgstr "Tout est prêt ! Ouverture de votre espace de travail"
+
+#: frappe/desk/page/setup_wizard/setup_wizard.js:424 frappe/desk/page/setup_wizard/setup_wizard.py:68 frappe/desk/page/setup_wizard/setup_wizard.py:73 frappe/desk/page/setup_wizard/setup_wizard.py:204
+msgid "We couldn't finish setting things up"
+msgstr "Nous n'avons pas pu terminer la configuration"
+
+#: frappe/desk/page/setup_wizard/setup_wizard.js:482
+msgid "Setting things up"
+msgstr "Configuration en cours"
+
+#: frappe/desk/page/setup_wizard/setup_wizard.js:483
+msgid "This can take a minute. Please keep this page open."
+msgstr "Cela peut prendre une minute. Veuillez garder cette page ouverte."
+
+#: frappe/desk/page/setup_wizard/setup_wizard.js:564
+msgid "Hi {0}, let's get the basics right"
+msgstr "Bonjour {0}, commençons par l'essentiel"
+
+#: frappe/desk/page/setup_wizard/setup_wizard.js:565
+msgid "Let's get the basics right"
+msgstr "Commençons par l'essentiel"
+
+#: frappe/desk/page/setup_wizard/setup_wizard.js:566
+msgid "These set how dates, numbers and money look across the app."
+msgstr "Ces réglages définissent l'affichage des dates, des nombres et des montants dans toute l'application."
+
+#: frappe/desk/page/setup_wizard/setup_wizard.js:654
+msgid "Create your account"
+msgstr "Créez votre compte"
+
+#: frappe/desk/page/setup_wizard/setup_wizard.js:655
+msgid "You'll use these details to sign in."
+msgstr "Vous utiliserez ces informations pour vous connecter."
+
+#: frappe/desk/page/setup_wizard/setup_wizard.py:47
+msgid "Saving your language and region"
+msgstr "Enregistrement de votre langue et de votre région"
+
+#: frappe/desk/page/setup_wizard/setup_wizard.py:48 frappe/desk/page/setup_wizard/setup_wizard.py:53
+msgid "We couldn't save your language and region"
+msgstr "Nous n'avons pas pu enregistrer votre langue et votre région"
+
+#: frappe/desk/page/setup_wizard/setup_wizard.py:67
+msgid "Almost done"
+msgstr "Presque terminé"
+
+#: frappe/desk/page/setup_wizard/setup_wizard.py:334
+msgid "Setting up your apps"
+msgstr "Configuration de vos applications"
+
+#: frappe/desk/page/setup_wizard/setup_wizard.py:335 frappe/desk/page/setup_wizard/setup_wizard.py:340
+msgid "We couldn't finish setting up your apps"
+msgstr "Nous n'avons pas pu terminer la configuration de vos applications"
+
+#: frappe/public/js/frappe/ui/slides.js:140
+msgid "Toggle Theme"
+msgstr "Changer de thème"
+
+#: frappe/public/js/frappe/ui/slides.js:599
+msgid "Step {0} of {1}"
+msgstr "Étape {0} sur {1}"

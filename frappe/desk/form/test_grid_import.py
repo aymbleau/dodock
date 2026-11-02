@@ -39,9 +39,35 @@ class TestGridImport(IntegrationTestCase):
 		cls.other_contact = frappe.get_doc({"doctype": "Contact", "first_name": "Not Yours"}).insert().name
 		frappe.set_user(USER)
 		cls.contact = frappe.get_doc({"doctype": "Contact", "first_name": "Grid Import"}).insert().name
+		cls.library_file = cls.attach_file(cls.contact, content=b"phone\n123\n")
 		frappe.set_user("Administrator")
+		cls.other_library_file = cls.attach_file(cls.other_contact, file_url=cls.library_file.file_url)
+
+	@classmethod
+	def attach_file(cls, contact, **kwargs):
+		file = frappe.get_doc(
+			{
+				"doctype": "File",
+				"file_name": f"{frappe.generate_hash(length=10)}.csv",
+				"is_private": 1,
+				"attached_to_doctype": "Contact",
+				"attached_to_name": contact,
+				**kwargs,
+			}
+		).insert()
+		cls.addClassCleanup(frappe.delete_doc, "File", file.name)
+		return file
 
 	def setUp(self):
+		frappe.set_user(USER)
+
+	def revoke_desk_user_contact_permission(self, ptype):
+		# @dokos: every desk user gets "Desk User", which dokos grants full Contact read and write
+		frappe.set_user("Administrator")
+		frappe.db.savepoint("grid_import_perms")
+		self.addCleanup(frappe.clear_cache, doctype="Contact")
+		self.addCleanup(frappe.db.rollback, save_point="grid_import_perms")
+		update_permission_property("Contact", "Desk User", 0, ptype, 0, validate=False)
 		frappe.set_user(USER)
 
 	def tearDown(self):
@@ -100,6 +126,14 @@ class TestGridImport(IntegrationTestCase):
 	def test_upload_rejects_empty_content(self):
 		with self.assertRaises(frappe.ValidationError):
 			parse_file("Contact", "numbers.csv", "", docname=self.contact)
+
+	def test_library_file_is_read_by_its_name(self):
+		rows = parse_file("Contact", docname=self.contact, library_file_name=self.library_file.name)
+		self.assertEqual(rows, [["phone"], ["123"]])
+
+		self.revoke_desk_user_contact_permission("read")
+		with self.assertRaises(frappe.PermissionError):
+			parse_file("Contact", docname=self.contact, library_file_name=self.other_library_file.name)
 
 	def test_dates_round_trip_through_a_spreadsheet(self):
 		rows = [HEADER, [datetime.date(2026, 8, 25), "+91-9876543210"]]
@@ -259,13 +293,7 @@ class TestGridImport(IntegrationTestCase):
 				parse_google_sheet("Contact", url, docname=self.contact)
 
 	def test_owner_can_import_into_their_own_document_only(self):
-		# @dokos: every desk user gets "Desk User", which dokos grants full Contact write
-		frappe.set_user("Administrator")
-		frappe.db.savepoint("grid_import_perms")
-		self.addCleanup(frappe.clear_cache, doctype="Contact")
-		self.addCleanup(frappe.db.rollback, save_point="grid_import_perms")
-		update_permission_property("Contact", "Desk User", 0, "write", 0, validate=False)
-		frappe.set_user(USER)
+		self.revoke_desk_user_contact_permission("write")
 
 		headers = json.dumps(["Number (phone)"])
 		self.assertEqual(get_column_map("Contact", "phone_nos", headers, docname=self.contact), {0: "phone"})

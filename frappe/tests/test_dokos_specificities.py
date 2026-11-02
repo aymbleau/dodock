@@ -326,6 +326,9 @@ UI tests (Cypress -> Playwright, upstream #44053)
   port also took upstream's package.json (identity, deps, pins) and upstream's
   change-log check in desk.js (`cint(frappe.boot.sysdefaults.disable_change_log_
   notification)`, origin abcbf542faf) -> restored, the latter re-tagged inline // @dokos.
+  The socket.io 4.8.4 backport frappe#46158 (!12513, v5-dev) took upstream's package.json
+  and a merged yarn.lock again (fork entries such as big.js / emojis-list dropped):
+  restored from v5-dev, bumped only the two socket.io specs and re-resolved the lockfile.
 - cypress/integration stays deleted. A version-16 backport that touches a Cypress spec
   (ft-pr-43526) resolves modify/delete to upstream and restores the whole 205-line spec,
   which nothing runs, while the new test never reaches playwright/tests.

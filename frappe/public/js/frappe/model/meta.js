@@ -304,6 +304,9 @@ $.extend(frappe.meta, {
 			default_print_format != "Standard" &&
 			!restricted.includes(default_print_format)
 		) {
+			// @dokos: Remove Standard print format when the doctype has a usable default.
+			// A default limited to other roles keeps Standard as the fallback (frappe#45242).
+			print_format_list.shift();
 			var index = print_format_list.indexOf(default_print_format);
 			print_format_list.splice(index, 1).sort();
 			print_format_list.unshift(default_print_format);

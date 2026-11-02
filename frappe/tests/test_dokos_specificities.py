@@ -1341,6 +1341,12 @@ Printing (NF525 fiscal print certification, cover pages)
   -> NameError on the preview of every print format with custom CSS (F821 in the MR
   diagnostics). It also carried two #44253 tests (page sizes, landscape) that fail
   without that PR. Check restored to its pre-port form; the tests left to #44253.
+- frappe.meta.get_print_formats (model/meta.js) drops "Standard" when the doctype has a   -> HERE (TestDokosPrintFormatListDropsStandard)
+  default format (`// @dokos`, 5de3acc0e37). The print format roles port frappe#45242
+  (!12509) rewrote that branch and dropped the line (Mode A, silent). Restored inside the
+  new branch, so a default limited to other roles still falls back to Standard. The same
+  port moved print_format.json's `modified` backwards (conflict resolved to upstream):
+  sites would not have synced the new `roles` field. Bumped.
 - The Letters feature (letter_to_pdf, get_formatted_letter, views/letter.js,             -> HERE (TestDokosLetterToPdfStaysRemoved)
   templates/letters/standard.html) stays removed: its UI had not been bundled since
   67719c0ee76, so the whitelisted endpoint was unused.
@@ -2373,6 +2379,7 @@ from frappe.tests.dokos_specificities.printing import (
 	TestDokosGetPrintSpecificities,
 	TestDokosLetterToPdfStaysRemoved,
 	TestDokosPrintCertificationHook,
+	TestDokosPrintFormatListDropsStandard,
 	TestDokosPrintPreviewPageMargin,
 	TestDokosSaferGetVisibleColumnsRehydration,
 )

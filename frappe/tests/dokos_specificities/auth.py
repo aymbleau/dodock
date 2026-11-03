@@ -9,7 +9,42 @@ import json
 from pathlib import Path
 
 import frappe
+from frappe.tests import UnitTestCase
 from frappe.tests.utils import FrappeTestCase
+
+
+class TestDokosOAuthHeaderAuth(UnitTestCase):
+	"""@dokos: OAuth client credentials work on all API routes and retain IP checks."""
+
+	def test_oauth_basic_auth_routes(self):
+		from unittest.mock import patch
+
+		from frappe.auth import _is_oauth_client_auth
+
+		for path in (
+			"/api/method/frappe.integrations.oauth2.get_token",
+			"/api/v1/method/frappe.integrations.oauth2.get_token",
+			"/api/v2/method/frappe.integrations.oauth2.introspect_token",
+		):
+			with (
+				self.subTest(path=path),
+				patch.object(frappe.local, "request", frappe._dict(path=path), create=True),
+				patch.object(frappe.local, "form_dict", frappe._dict(), create=True),
+			):
+				self.assertTrue(_is_oauth_client_auth(["Basic", "credentials"]))
+
+	def test_guest_request_without_authorization(self):
+		from unittest.mock import patch
+
+		from frappe.auth import validate_auth
+
+		with (
+			patch("frappe.auth.validate_auth_via_hooks"),
+			patch.object(frappe, "get_request_header", return_value=""),
+			patch.object(frappe.local, "session", frappe._dict(user="Guest")),
+			patch.object(frappe.local, "request", frappe._dict(path="/api/method/example"), create=True),
+		):
+			validate_auth()
 
 
 class TestDokosSignUpNameContract(FrappeTestCase):

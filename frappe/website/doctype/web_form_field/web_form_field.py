@@ -16,6 +16,7 @@ class WebFormField(Document):
 		from frappe.types import DF
 
 		allow_read_on_all_link_options: DF.Check
+		apply_user_permissions: DF.Check
 		configuration: DF.JSON | None
 		default: DF.Data | None
 		depends_on: DF.Code | None

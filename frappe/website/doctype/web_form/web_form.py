@@ -1545,6 +1545,7 @@ def get_table_multiselect_fields(
 			allow_read_on_all,
 			web_form_request_key,
 			docname,
+			link_filters=link_field.link_filters,
 			apply_user_permissions=apply_user_permissions,
 			ignore_user_permissions=df.ignore_user_permissions,
 		)

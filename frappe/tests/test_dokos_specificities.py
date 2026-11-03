@@ -1388,6 +1388,11 @@ Web Form (submission validation hook)
   (origin b6e4994226). The #43533 port (!11303) made web form Link fields honour DocField
   link_filters but only wired process_link_field; the MultiSelect path is now passed the
   child Link field's link_filters too (dokos Event.event_participants is one).
+  The #45558 port (ft-pr-45558 / !12560) resolved a conflict on that call with -Xtheirs
+  and dropped `link_filters=` again when it added apply/ignore_user_permissions. Restored.
+- Web Form Field keeps its fork-only `configuration` JSON field annotated in              -> HERE (TestDokosWebFormFieldTypeHints)
+  WebFormField's type hints. The #45558 port (!12560) replaced that line with the new
+  `apply_user_permissions` hint during -Xtheirs conflict resolution. Restored.
 - The @dokos load_translations() merges web-form strings into                              -> forktool hotspots: frappe/web-form-validate-hook
   context.translated_messages, normally seeded by the website render pipeline. #39194
   added tests calling get_context() directly (no pipeline) -> the merge target was None ->
@@ -2149,6 +2154,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   web_form.py          -> TestWebFormModuleImports, TestDokosWebFormValidateHookDispatch,
                           TestDokosWebFormFooterText,
                           TestDokosWebFormTableMultiSelectLinkFilters,
+                          TestDokosWebFormFieldTypeHints,
   data_protection.py   -> TestDokosAddressPIIFields, TestDokosDocFieldDataRetentionSchema,
                           TestDokosPIIFieldManifest
   email_templates.py   -> TestDokosEmailMastheadBranding, TestDokosEmailTemplatePermissions
@@ -2418,6 +2424,7 @@ from frappe.tests.dokos_specificities.translations import (
 	TestDokosTranslationContextKey,
 )
 from frappe.tests.dokos_specificities.web_form import (
+	TestDokosWebFormFieldTypeHints,
 	TestDokosWebFormFooterText,
 	TestDokosWebFormTableMultiSelectLinkFilters,
 	TestDokosWebFormValidateHookDispatch,
@@ -2598,6 +2605,7 @@ __all__ = [
 	"TestDokosViewSwitcherCustomViews",
 	"TestDokosViewSwitcherPlanningView",
 	"TestDokosViewSwitcherShortLabels",
+	"TestDokosWebFormFieldTypeHints",
 	"TestDokosWebFormFooterText",
 	"TestDokosWebFormTableMultiSelectLinkFilters",
 	"TestDokosWebFormValidateHookDispatch",

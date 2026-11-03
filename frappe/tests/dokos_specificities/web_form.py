@@ -229,3 +229,25 @@ class TestDokosWebFormTableMultiSelectLinkFilters(FrappeTestCase):
 			"@dokos: Table MultiSelect link options must honour the child Link field's "
 			"link_filters (and drop eval: filters), like Link fields do since #43533.",
 		)
+
+
+class TestDokosWebFormFieldTypeHints(FrappeTestCase):
+	"""@dokos: Web Form Field has a fork-only ``configuration`` JSON field. The #45558 port
+	(ft-pr-45558 / !12560) resolved a conflict in the auto-generated type hints with -Xtheirs
+	and replaced ``configuration: DF.JSON | None`` with the new ``apply_user_permissions``.
+	Every data field of web_form_field.json must keep its annotation.
+	"""
+
+	def test_every_field_is_annotated(self):
+		from frappe.model import no_value_fields
+
+		base = Path(frappe.get_app_path("frappe")) / "website/doctype/web_form_field"
+		schema = json.loads((base / "web_form_field.json").read_text(encoding="utf-8"))
+		source = (base / "web_form_field.py").read_text(encoding="utf-8")
+
+		missing = [
+			df["fieldname"]
+			for df in schema["fields"]
+			if df["fieldtype"] not in no_value_fields and f"\t\t{df['fieldname']}: DF." not in source
+		]
+		self.assertEqual(missing, [], f"@dokos: WebFormField type hints miss fields: {missing}")

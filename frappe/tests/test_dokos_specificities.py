@@ -870,6 +870,7 @@ Repository README
   of the README conflict (-Xtheirs) and replaced the Dokos heading with upstream bullets.
 
 Sign up (separate first/last name)
+- OAuth header authentication retains all route variants and IP checks.                  -> HERE (TestDokosOAuthHeaderAuth)
 - sign_up(email, first_name, last_name, redirect_to) takes first_name and last_name,    -> HERE (TestDokosSignUpNameContract)
   not a single full_name (the User is created with both fields). The login redesign
   port #39997 reverted the signup form + login.js to upstream's single "full name"
@@ -2085,7 +2086,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosFilterPanelPortSpecificities,
                           TestDokosFormBuilderContainerBackground,
                           TestDokosPageMenuItemDescription
-  auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink,
+  auth.py              -> TestDokosOAuthHeaderAuth, TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink,
                           TestDokosRevokeApiKeys,
                           TestDokosPasswordChangedNotification,
                           TestDokosOtpIssuerDefault, TestDokosOtpQrCodeCleanupHomeFolder
@@ -2177,6 +2178,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
 # are consumed by the unittest loader, not by code — hence the explicit __all__ below.
 from frappe.tests.dokos_specificities.auth import (
+	TestDokosOAuthHeaderAuth,
 	TestDokosOtpIssuerDefault,
 	TestDokosOtpQrCodeCleanupHomeFolder,
 	TestDokosPasswordChangedNotification,
@@ -2552,6 +2554,7 @@ __all__ = [
 	"TestDokosNotificationSkipsNoreplyRecipients",
 	"TestDokosNotificationWebhookUrlDoctypeIdentity",
 	"TestDokosOAuthConsentTranslation",
+	"TestDokosOAuthHeaderAuth",
 	"TestDokosOnboardingEmitsNoTelemetry",
 	"TestDokosOnboardingStepLanguage",
 	"TestDokosOpenCountTimeoutContract",

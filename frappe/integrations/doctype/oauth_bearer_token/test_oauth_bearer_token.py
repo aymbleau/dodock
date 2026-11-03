@@ -36,6 +36,31 @@ class TestOAuthBearerToken(IntegrationTestCase):
 		)
 		self.assertEqual(request.user, "Administrator")
 
+	def test_refresh_token_rejects_missing_client(self):
+		from frappe.oauth import OAuthWebRequestValidator
+
+		owning_client = make_oauth_client()
+		refresh_token = frappe.generate_hash()
+		make_bearer_token(frappe.generate_hash(), refresh_token, client=owning_client.name)
+		request = frappe._dict()
+		self.assertFalse(OAuthWebRequestValidator().validate_refresh_token(refresh_token, None, request))
+		self.assertNotIn("user", request)
+
+	def test_refresh_token_rejects_mismatched_client(self):
+		from frappe.oauth import OAuthWebRequestValidator
+
+		owning_client = make_oauth_client()
+		other_client = make_oauth_client()
+		refresh_token = frappe.generate_hash()
+		make_bearer_token(frappe.generate_hash(), refresh_token, client=owning_client.name)
+		request = frappe._dict()
+		self.assertFalse(
+			OAuthWebRequestValidator().validate_refresh_token(
+				refresh_token, frappe._dict(client_id=other_client.name), request
+			)
+		)
+		self.assertNotIn("user", request)
+
 	def test_empty_refresh_token_is_rejected(self):
 		from frappe.oauth import OAuthWebRequestValidator
 
@@ -131,7 +156,7 @@ class TestOAuthBearerToken(IntegrationTestCase):
 		self.assertIsNone(frappe.db.get_value("OAuth Bearer Token", empty_token.name, "refresh_token"))
 
 
-def make_bearer_token(access_token: str, refresh_token: str | None):
+def make_bearer_token(access_token: str, refresh_token: str | None, client: str | None = None):
 	return frappe.get_doc(
 		{
 			"doctype": "OAuth Bearer Token",

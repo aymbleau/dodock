@@ -2,7 +2,7 @@ import base64
 import binascii
 import datetime
 import hashlib
-import hmac
+import hmac  # @dokos: also used by the client_credentials grant in validate_grant_type
 import re
 from urllib.parse import unquote_plus, urljoin, urlparse
 

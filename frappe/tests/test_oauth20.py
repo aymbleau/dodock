@@ -10,7 +10,8 @@ import requests
 from werkzeug.test import TestResponse
 
 import frappe
-from frappe.integrations.oauth2 import encode_params
+from frappe.integrations.doctype.oauth_bearer_token.oauth_bearer_token import get_oauth_token_hash
+from frappe.integrations.oauth2 import encode_params, get_openid_configuration, get_resource_url
 from frappe.oauth import OAuthWebRequestValidator
 from frappe.tests import IntegrationTestCase
 from frappe.tests.test_api import get_test_client, make_request, suppress_stdout
@@ -126,10 +127,10 @@ class TestOAuth20(FrappeRequestTestCase):
 		query = parse_qs(resp.request.environ["QUERY_STRING"])
 		return query.get("code")[0]
 
-	def get_bearer_token(self, headers=None, **params):
+	def get_bearer_token(self, headers=None, path=None, **params):
 		auth_code = self.get_authorization_code()
 		token_response = self.post(
-			"/api/method/frappe.integrations.oauth2.get_token",
+			path or "/api/method/frappe.integrations.oauth2.get_token",
 			headers=headers or self.get_client_auth_headers(),
 			data={
 				"grant_type": "authorization_code",
@@ -147,6 +148,19 @@ class TestOAuth20(FrappeRequestTestCase):
 		credentials = b64encode(f"{self.client_id}:{client_secret}".encode()).decode()
 		return {**self.form_header, "Authorization": f"Basic {credentials}"}
 
+	def _make_bearer_token(self):
+		access_token = frappe.generate_hash()
+		token = frappe.get_doc(
+			doctype="OAuth Bearer Token",
+			access_token=access_token,
+			client=self.client_id,
+			expires_in=3600,
+			scopes=self.scope,
+			status="Active",
+			user="test@example.com",
+		).insert(ignore_permissions=True)
+		return access_token, token
+
 	def authenticate_client(self, headers=None, client_id=None, client_secret=None, **kwargs):
 		request = frappe._dict(
 			headers=headers or {},
@@ -157,6 +171,7 @@ class TestOAuth20(FrappeRequestTestCase):
 		return OAuthWebRequestValidator().authenticate_client(request)
 
 	def tearDown(self):
+		self._start_fresh_database_write()
 		self.oauth_client.delete(force=True)
 		frappe.db.rollback()
 
@@ -535,6 +550,16 @@ class TestOAuth20(FrappeRequestTestCase):
 
 		self.assertFalse(self.authenticate_client(headers=self.get_client_auth_headers()))
 
+	def test_basic_client_auth_on_every_route_form(self):
+		update_client_for_auth_code_grant(self.client_id)
+		for path in (
+			"/api/method/frappe.integrations.oauth2.get_token",
+			"/api/v1/method/frappe.integrations.oauth2.get_token",
+			"/api/v2/method/frappe.integrations.oauth2.get_token",
+		):
+			with self.subTest(path=path):
+				self.assertTrue(self.get_bearer_token(path=path).get("access_token"))
+
 	def test_login_using_authorization_code(self):
 		update_client_for_auth_code_grant(self.client_id)
 
@@ -569,7 +594,7 @@ class TestOAuth20(FrappeRequestTestCase):
 		self.assertEqual(refresh_response.json.get("error"), "invalid_grant")
 		self.assertNotIn("_server_messages", refresh_response.json)
 
-	def test_login_using_authorization_code_with_pkce(self):
+	def test_refresh_token_is_bound_to_client(self):
 		update_client_for_auth_code_grant(self.client_id)
 		bearer_token = self.get_bearer_token()
 
@@ -644,19 +669,8 @@ class TestOAuth20(FrappeRequestTestCase):
 		self.assertEqual(response.json["error"], "invalid_request")
 		self.assertEqual(response.json["description"], "Code challenge required.")
 
-		# Request for bearer token
-		token_response = self.post(
-			"/api/method/frappe.integrations.oauth2.get_token",
-			headers=self.get_client_auth_headers(),
-			data={
-				"grant_type": "authorization_code",
-				"code": auth_code,
-				"redirect_uri": self.redirect_uri,
-				"client_id": self.client_id,
-				"scope": self.scope,
-				"code_verifier": "420",
-			},
-		)
+	def test_public_client_rejects_invalid_pkce_verifier(self):
+		response = self.request_pkce_token("invalid-verifier")
 
 		self.assertEqual(response.status_code, 400)
 		self.assertEqual(response.json["error"], "invalid_grant")
@@ -693,7 +707,7 @@ class TestOAuth20(FrappeRequestTestCase):
 
 		return self.post(
 			"/api/method/frappe.integrations.oauth2.get_token",
-			headers=self.get_client_auth_headers(),
+			headers=self.form_header,
 			data={
 				"grant_type": "authorization_code",
 				"code": query["code"][0],
@@ -709,7 +723,7 @@ class TestOAuth20(FrappeRequestTestCase):
 		revoke_token_response = self.post(
 			"/api/method/frappe.integrations.oauth2.revoke_token",
 			headers=self.get_client_auth_headers(),
-			data={"token": bearer_token.get("access_token")},
+			data={"token": bearer_token.get("access_token"), "token_type_hint": "refresh_token"},
 		)
 
 		self.assertEqual(revoke_token_response.status_code, 200)

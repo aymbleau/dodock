@@ -1402,6 +1402,10 @@ class TestWebForm(IntegrationTestCase):
 		self.assertEqual(link_option_values(child_link_field["options"]), sorted(contacts[:2]))
 
 	def test_table_field_allow_read_on_all_link_options(self):
+		contact = frappe.get_doc({"doctype": "Contact", "first_name": "_Test WF Table Link"}).insert(
+			ignore_permissions=True
+		)
+		self.addCleanup(frappe.delete_doc, "Contact", contact.name, force=True, ignore_permissions=True)
 		web_form = self.make_temp_web_form(
 			web_form_fields=[
 				{"fieldname": "subject", "fieldtype": "Data", "label": "Title", "reqd": 1},
@@ -1421,17 +1425,18 @@ class TestWebForm(IntegrationTestCase):
 			frappe.set_user("Administrator")
 
 			child_link_field = next(
-				f for f in result.event_participants if f["fieldname"] == "reference_doctype"
+				f for f in result.event_participants if f["fieldname"] == "contact"
 			)
-			return [option["value"] for option in child_link_field["options"]]
+			return link_option_values(child_link_field["options"])
 
 		self.assertEqual(child_link_options(), [])
 
 		web_form.web_form_fields[1].allow_read_on_all_link_options = 1
 		web_form.save(ignore_permissions=True)
-		self.assertIn("Event", child_link_options())
+		self.assertIn(contact.name, child_link_options())
 
 	def test_link_field_options_apply_user_permissions(self):
+		user, allowed_contact, other_contact = self.create_user_permitted_contacts()
 		web_form = self.make_temp_web_form(
 			web_form_fields=[
 				{"fieldname": "subject", "fieldtype": "Data", "label": "Title", "reqd": 1},
@@ -1444,29 +1449,27 @@ class TestWebForm(IntegrationTestCase):
 				},
 			],
 		)
-		user = self.create_user_allowed_only_todo_doctype()
-
 		def child_link_options():
 			frappe.set_user(user)
 			result = get_form_data(doctype="Event", web_form_name=web_form.name)
 			frappe.set_user("Administrator")
 
 			child_link_field = next(
-				f for f in result.event_participants if f["fieldname"] == "reference_doctype"
+				f for f in result.event_participants if f["fieldname"] == "contact"
 			)
-			return [option["value"] for option in child_link_field["options"]]
+			return link_option_values(child_link_field["options"])
 
-		self.assertIn("Event", child_link_options())
+		self.assertIn(other_contact, child_link_options())
 
 		web_form.web_form_fields[1].apply_user_permissions = 1
 		web_form.save(ignore_permissions=True)
-		self.assertEqual(child_link_options(), ["ToDo"])
+		self.assertEqual(child_link_options(), [allowed_contact])
 
 		property_setter = make_property_setter(
-			"Event Participants", "reference_doctype", "ignore_user_permissions", 1, "Check"
+			"Event Participants", "contact", "ignore_user_permissions", 1, "Check"
 		)
 		self.addCleanup(frappe.delete_doc, "Property Setter", property_setter.name, force=True)
-		self.assertIn("Event", child_link_options())
+		self.assertIn(other_contact, child_link_options())
 
 	def test_link_field_apply_user_permissions(self):
 		web_form = self.make_temp_web_form(
@@ -1501,6 +1504,7 @@ class TestWebForm(IntegrationTestCase):
 		self.assertTrue(frappe.db.exists("Event", {"subject": doc["subject"], "reference_doctype": "ToDo"}))
 
 	def test_table_multiselect_apply_user_permissions(self):
+		user, allowed_contact, other_contact = self.create_user_permitted_contacts()
 		web_form = self.make_temp_web_form(
 			web_form_fields=[
 				{"fieldname": "subject", "fieldtype": "Data", "label": "Title", "reqd": 1},
@@ -1512,7 +1516,7 @@ class TestWebForm(IntegrationTestCase):
 				},
 			],
 		)
-		frappe.set_user(self.create_user_allowed_only_todo_doctype())
+		frappe.set_user(user)
 
 		def multiselect_options(apply_user_permissions):
 			(df,) = get_table_multiselect_fields(
@@ -1521,11 +1525,25 @@ class TestWebForm(IntegrationTestCase):
 				allow_read_on_all=True,
 				apply_user_permissions=apply_user_permissions,
 			)
-			return [option["value"] for option in df.link_options]
+			return link_option_values(df.link_options)
 
-		self.assertIn("Event", multiselect_options(False))
-		self.assertEqual(multiselect_options(True), ["ToDo"])
+		self.assertIn(other_contact, multiselect_options(False))
+		self.assertEqual(multiselect_options(True), [allowed_contact])
 		frappe.set_user("Administrator")
+
+	def create_user_permitted_contacts(self):
+		contacts = []
+		for first_name in ("_Test WF Permitted Contact", "_Test WF Other Contact"):
+			contact = frappe.get_doc({"doctype": "Contact", "first_name": first_name}).insert(
+				ignore_permissions=True
+			)
+			self.addCleanup(frappe.delete_doc, "Contact", contact.name, force=True, ignore_permissions=True)
+			contacts.append(contact.name)
+		user = self.create_website_user("_test_web_form_contact_permissions@example.com")
+		add_user_permission("Contact", contacts[0], user, ignore_permissions=True)
+		permission = frappe.db.get_value("User Permission", {"user": user, "allow": "Contact"})
+		self.addCleanup(frappe.delete_doc, "User Permission", permission, force=True)
+		return user, *contacts
 
 	def create_user_allowed_only_todo_doctype(self):
 		user = self.create_website_user("_test_web_form_user_permissions@example.com")

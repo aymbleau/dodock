@@ -9,10 +9,11 @@ import json
 from pathlib import Path
 
 import frappe
+from frappe.tests import UnitTestCase
 from frappe.tests.utils import FrappeTestCase
 
 
-class TestDokosOAuthHeaderAuth(FrappeTestCase):
+class TestDokosOAuthHeaderAuth(UnitTestCase):
 	"""@dokos: OAuth client credentials work on all API routes and retain IP checks."""
 
 	def test_oauth_basic_auth_routes(self):
@@ -40,7 +41,7 @@ class TestDokosOAuthHeaderAuth(FrappeTestCase):
 		with (
 			patch("frappe.auth.validate_auth_via_hooks"),
 			patch.object(frappe, "get_request_header", return_value=""),
-			patch.object(frappe.local, "session", frappe._dict(user="Guest"), create=True),
+			patch.object(frappe.local, "session", frappe._dict(user="Guest")),
 			patch.object(frappe.local, "request", frappe._dict(path="/api/method/example"), create=True),
 		):
 			validate_auth()

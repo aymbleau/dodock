@@ -316,24 +316,18 @@ test("a host view that declares a call prop reads the call and keeps the card's 
 })
 
 test("a host picks a row's stat and dropdown, but the user's decision and an error outrank it", async (t) => {
-	const presentTool = () => ({ stat: "3 updated" });
-	const step = {
-		call: { id: "c1", name: "update_document", arguments: args },
-		result: { content: "ok", details: { lines: 12 } },
-	};
-	const { el } = mount(t, ToolGroup, { steps: [step] }, { options: { presentTool }, state: {} });
-	await nextTick();
-	assert.ok(el.textContent.includes("3 updated"));
-	assert.ok(!el.textContent.includes("12 lines"));
+	const presentTool = () => ({ stat: "3 updated" })
+	const step = { call: { id: "c1", name: "update_document", arguments: args }, result: { content: "ok", details: { lines: 12 } } }
+	const { el } = mount(t, ToolGroup, { steps: [step] }, { options: { presentTool }, state: {} })
+	await nextTick()
+	assert.ok(el.textContent.includes("3 updated"))
+	assert.ok(!el.textContent.includes("12 lines"))
 
-	const denied = {
-		call: { id: "c2", name: "update_document", arguments: args },
-		result: { content: '{"status": "denied"}' },
-	};
-	const card = mount(t, ToolGroup, { steps: [denied] }, { options: { presentTool }, state: {} });
-	await nextTick();
-	assert.ok(card.el.textContent.includes("denied"));
-	assert.ok(!card.el.textContent.includes("3 updated"));
+	const denied = { call: { id: "c2", name: "update_document", arguments: args }, result: { content: '{"status": "denied"}', details: { user_answer: "Deny" } } }
+	const card = mount(t, ToolGroup, { steps: [denied] }, { options: { presentTool }, state: {} })
+	await nextTick()
+	assert.ok(card.el.textContent.includes("denied"))
+	assert.ok(!card.el.textContent.includes("3 updated"))
 
 	// no dropdown for a host's own lookups, name clash or not
 	for (const [name, presented, expanded] of [

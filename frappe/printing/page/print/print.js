@@ -186,7 +186,8 @@ frappe.ui.form.PrintView = class {
 				this.set_description(this.get_value() ? description : "");
 				print_view.preview();
 			},
-		}).$input;
+		});
+		this.letterhead_selector = this.letterhead_field.$input;
 		this.setup_style_picker();
 		this.setup_page_settings();
 		this.sidebar_dynamic_section = $(`<div class="dynamic-settings"></div>`).appendTo(
@@ -711,7 +712,7 @@ frappe.ui.form.PrintView = class {
 		const settings = this.get_print_settings_param();
 		const print_options = {
 			print_format: this.selected_format(),
-			letter_head: this.letterhead_selector.val() || "",
+			letter_head: this.selected_letterhead() || "",
 			print_style: this.get_print_style() || undefined,
 			print_settings: Object.keys(settings).length ? settings : undefined,
 		};
@@ -1358,6 +1359,14 @@ frappe.ui.form.PrintView = class {
 			this.print_format_field.set_input(value);
 		} else {
 			this.print_format_selector.val(value);
+		}
+	}
+
+	set_letterhead_value(value) {
+		if (this.letterhead_field) {
+			this.letterhead_field.set_input(value);
+		} else {
+			this.letterhead_selector.val(value);
 		}
 	}
 

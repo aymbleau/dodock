@@ -32,6 +32,19 @@ class TestModuleProfile(IntegrationTestCase):
 
 		self.assertEqual(new_user.block_modules[0].module, "Core")
 
+	def test_get_module_profile_requires_read_permission(self):
+		frappe.get_doc(
+			doctype="Module Profile",
+			module_profile_name="_Test Module Profile",
+			block_modules=[{"module": "Core"}],
+		).insert()
+
+		with test_user(roles=["Desk User"]) as user, self.set_user(user.name):
+			self.assertRaises(frappe.PermissionError, get_module_profile, "_Test Module Profile")
+
+		blocked = get_module_profile("_Test Module Profile")
+		self.assertEqual([row.module for row in blocked], ["Core"])
+
 	def test_multiple_block_modules(self):
 		"""Assign multiple blocked modules from profile to user"""
 		module_profile = frappe.get_doc(

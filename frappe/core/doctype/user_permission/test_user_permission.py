@@ -6,6 +6,7 @@ from frappe.core.doctype.doctype.test_doctype import new_doctype
 from frappe.core.doctype.user_permission.user_permission import (
 	add_user_permissions,
 	get_user_permission_list,
+	get_user_permissions,
 	remove_applicable,
 )
 from frappe.permissions import add_permission, has_user_permission

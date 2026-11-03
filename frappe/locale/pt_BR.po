@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
 "POT-Creation-Date: 2026-10-25 09:36+0000\n"
-"PO-Revision-Date: 2026-10-26 04:19\n"
+"PO-Revision-Date: 2026-11-02 04:13\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Portuguese, Brazilian\n"
 "MIME-Version: 1.0\n"
@@ -16405,41 +16405,6 @@ msgstr ""
 msgid "How many times an automation may trigger another before the chain is refused."
 msgstr ""
 
-#: frappe/core/page/component_explorer/component_explorer.js:417
-#: frappe/core/page/component_explorer/component_explorer.js:426
-msgid "Hover me"
-msgstr ""
-
-#: frappe/public/js/frappe/views/kanban_v2/kanban_settings.bundle.js:134
-msgid "How cards look in the new Kanban experience."
-msgstr ""
-
-#: frappe/public/js/print_format_builder/components/editor/PrintFormatSetup.vue:4
-msgid "How do you want to start?"
-msgstr ""
-
-#: frappe/public/js/frappe/ui/sidebar/dock_manager.js:423
-msgid "How it reads on the rail."
-msgstr ""
-
-#. Description of the 'Stale Running Minutes' (Int) field in DocType
-#. 'Automation Settings'
-#: frappe/automation/doctype/automation_settings/automation_settings.json:62
-msgid "How long a claimed row may stay Running before it is assumed crashed and requeued."
-msgstr ""
-
-#. Description of the 'Maximum Attempts' (Int) field in DocType 'Automation
-#. Settings'
-#: frappe/automation/doctype/automation_settings/automation_settings.json:70
-msgid "How many times a claimed row is retried when its run fails outside the flow's own steps, before the row is marked Failed."
-msgstr ""
-
-#. Description of the 'Maximum Recursion Depth' (Int) field in DocType
-#. 'Automation Settings'
-#: frappe/automation/doctype/automation_settings/automation_settings.json:41
-msgid "How many times an automation may trigger another before the chain is refused."
-msgstr ""
-
 #. Description of the 'Number Format' (Select) field in DocType 'Currency'
 #: frappe/geo/doctype/currency/currency.json:67
 msgid "How should this currency be formatted? If not set, will use system defaults"
@@ -21558,7 +21523,7 @@ msgstr "Menor"
 #: frappe/public/js/frappe/form/controls/duration.js:30
 msgctxt "Duration"
 msgid "Minutes"
-msgstr "Atas"
+msgstr ""
 
 #. Option for the 'Send Alert On' (Select) field in DocType 'Notification'
 #: frappe/email/doctype/notification/notification.json:141

@@ -3156,3 +3156,18 @@ def test_deny_all_permission_hook(user, doctype=None):
 # to the aliased link table when fetched via dot-notation.
 def allow_named_target_hook(user, doctype=None):
 	return f"`tab{doctype}`.`value` = 'Allowed tab{doctype} batch'"
+
+
+# This hook returns a pypika criterion instead of a raw SQL string.
+# Permission query conditions must accept both forms.
+def test_permission_hook_criterion(user):
+	DashboardSettings = frappe.qb.DocType("Dashboard Settings")
+	return DashboardSettings.name == user
+
+
+def todo_breakout_hook(user, doctype=None):
+	return frappe.qb.DocType("ToDo").description.isin(["%(param2)s", "x\\') OR 1=1 -- "])
+
+
+def todo_backslash_hook(user, doctype=None):
+	return frappe.qb.DocType("ToDo").description == "back\\slash' 100%"

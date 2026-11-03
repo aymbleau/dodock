@@ -1,5 +1,6 @@
 # Copyright (c) 2021, Dokos and Contributors
 # License: MIT. See LICENSE
+import copy
 import datetime
 import functools
 import hashlib

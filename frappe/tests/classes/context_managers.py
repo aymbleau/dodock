@@ -182,7 +182,6 @@ def timeout_context(seconds=30, error_message="Operation timed out.") -> None:
 		yield
 	finally:
 		signal.alarm(0)
-		signal.signal(signal.SIGALRM, previous_handler)
 
 
 def timeout(seconds=30, error_message="Operation timed out."):
@@ -262,7 +261,7 @@ def trace_fields(
 		yield doc_class
 	finally:
 		for f_name, original_attr in original_attrs.items():
-			if original_attr is not missing:
+			if original_attr is not None:
 				setattr(doc_class, f_name, original_attr)
 			else:
 				delattr(doc_class, f_name)

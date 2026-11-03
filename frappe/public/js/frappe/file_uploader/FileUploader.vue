@@ -195,11 +195,13 @@
 			v-show="files.length && !show_file_browser && !show_web_link"
 		>
 			<div class="file-preview-container" v-if="!show_image_cropper">
+				<!-- @dokos: an Attach field with a forced visibility (options "Private"/"Public") hides the Private toggle -->
 				<FilePreview
 					v-for="(file, i) in files"
 					:key="file.name"
 					:file="file"
 					:allow_toggle_private="allow_toggle_private && !forced_file_visibility"
+					:private_hint="private_hint"
 					:allow_toggle_optimize="allow_toggle_optimize"
 					@remove="remove_file(file)"
 					@toggle_private="file.private = !file.private"
@@ -320,6 +322,9 @@ const props = defineProps({
 	},
 	allow_toggle_private: {
 		default: true,
+	},
+	force_private: {
+		default: false,
 	},
 	allow_toggle_optimize: {
 		default: true,
@@ -710,7 +715,11 @@ async function upload_file(file, i) {
 
 			// @dokos
 			let is_private = +file.private;
-			if (props.forced_file_visibility) {
+			// @dokos: the DocType's "Force Private Attachments" wins over an Attach field forced to "Public",
+			// otherwise the server rejects the upload
+			if (props.force_private) {
+				is_private = 1;
+			} else if (props.forced_file_visibility) {
 				is_private = props.forced_file_visibility === "Private" ? 1 : 0;
 			}
 
@@ -831,6 +840,11 @@ let upload_complete = computed(() => {
 		files.value.length > 0 &&
 		files.value.every((file) => file.total !== 0 && file.progress === file.total)
 	);
+});
+let private_hint = computed(() => {
+	return props.force_private
+		? __("Files attached to {0} must be private", [__(props.doctype)])
+		: null;
 });
 
 // watcher

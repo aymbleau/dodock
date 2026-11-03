@@ -44,6 +44,10 @@ Desk UI
   upstream's `theme`; both are kept.
 - Playwright: the date-column period picker test ("filters by period from a date column   -> inline // @dokos in playwright/tests/list_view.spec.js
   header (@dokos)") was deleted by the frappe#45680 port (!12485); restored.
+- File uploader: an Attach field with forced visibility (forced_file_visibility) hides    -> inline <!-- @dokos --> in
+  the Private toggle in FilePreview. The frappe#46201 port (!12554) dropped the              frappe/public/js/frappe/file_uploader/FileUploader.vue
+  `&& !forced_file_visibility`; restored. The DocType's force_private_attachments wins
+  over a field forced to "Public" on upload.
 - Form Builder: the options property editor clears max_height (2b137bd23ac, untagged).     -> desk_ui.py (TestDokosFormBuilderOptionsMaxHeight)
   The !11869 rewrite of that block dropped it.
 - List filters (frappe#44063 port): the filter banner's Filter.get_filter_button_text(),    -> desk_ui.py (TestDokosFilterPanelPortSpecificities)

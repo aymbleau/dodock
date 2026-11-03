@@ -438,48 +438,21 @@ test("a host fills the composer with its pickers, commands, palette pages and wo
 	];
 	const modes = [
 		{ id: "ask", label: "Ask first", desc: "Pauses before documents change." },
-		{ id: "auto", label: "Just do it", desc: "Never asks." },
-	];
-	const host = reactive({ disabled: false });
-	const { el, vm } = mount(
-		t,
-		{
-			render: () =>
-				h(
-					Composer,
-					{
-						ref: "composer",
-						commands,
-						mentions: false,
-						placeholder: "Ask Sales…",
-						modes,
-						disabled: host.disabled,
-					},
-					{
-						toolbar: ({ openPalette }) => [
-							h(
-								"button",
-								{ "data-test": "agent", onClick: () => openPalette("thinking") },
-								"Agent"
-							),
-							h(ModelButton, { onOpen: openPalette }),
-						],
-						palette: ({ view, query, close }) =>
-							view === "agents"
-								? h(
-										"div",
-										{ "data-test": "host-palette", onClick: close },
-										`${view}:${query}`
-								  )
-								: null,
-					}
-				),
-		},
-		{},
-		flow
-	);
-	const agent = el.querySelector("[data-test=agent]");
-	const model = el.querySelector("button[title^='Choose Model']");
+		{ id: "auto_approve", label: "Just do it", desc: "Never asks." },
+	]
+	const host = reactive({ disabled: false })
+	const { el, vm } = mount(t, {
+		render: () => h(Composer, { ref: "composer", commands, mentions: false, placeholder: "Ask Sales…", modes, disabled: host.disabled }, {
+			toolbar: ({ openPalette }) => [
+				h("button", { "data-test": "agent", onClick: () => openPalette("thinking") }, "Agent"),
+				h(ModelButton, { onOpen: openPalette }),
+			],
+			palette: ({ view, query, close }) =>
+				view === "agents" ? h("div", { "data-test": "host-palette", onClick: close }, `${view}:${query}`) : null,
+		}),
+	}, {}, flow)
+	const agent = el.querySelector("[data-test=agent]")
+	const model = el.querySelector("button[title^='Choose Model']")
 	// the approval mode by the attach button, the pickers by Send
 	const order = [
 		"button[title='Attach images']",

@@ -61,6 +61,7 @@ tests:
     - /ci-utils/patch-procfile.sh v1
     - cp -r apps/frappe/test_sites/test_site sites/
     - retry bench setup requirements --dev
+    - env/bin/pip install --no-deps -e apps/frappe/flow/harness
     - bench --site test_site add-to-hosts
     - bench start &> bench_start.log &
     - bench build --app frappe &

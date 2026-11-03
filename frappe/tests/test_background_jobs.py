@@ -33,14 +33,15 @@ class TestBackgroundJobs(IntegrationTestCase):
 	@requires_test_service(TestService.BACKGROUND_WORKER)
 	def test_remove_failed_jobs(self):
 		frappe.enqueue(method="frappe.tests.test_background_jobs.fail_function", queue="short")
-		# wait for enqueued job to execute
-		time.sleep(2)
 		conn = get_redis_conn()
 		queues = Queue.all(conn)
 
 		for queue in queues:
 			if queue.name == generate_qname("short"):
 				fail_registry = queue.failed_job_registry
+				deadline = time.monotonic() + 30
+				while not fail_registry.count and time.monotonic() < deadline:
+					time.sleep(0.2)
 				self.assertGreater(fail_registry.count, 0)
 
 		remove_failed_jobs()

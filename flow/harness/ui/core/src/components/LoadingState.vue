@@ -7,5 +7,5 @@
 </template>
 
 <script setup>
-import Spinner from "frappe-ui/src/components/Spinner/Spinner.vue";
+import Spinner from "frappe-ui/src/components/Spinner/Spinner.vue"
 </script>

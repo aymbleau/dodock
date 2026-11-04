@@ -1,4 +1,4 @@
-import frappeUIPreset from "frappe-ui/tailwind";
+import frappeUIPreset from "frappe-ui/tailwind"
 
 /** @type {import('tailwindcss').Config} */
 export default {

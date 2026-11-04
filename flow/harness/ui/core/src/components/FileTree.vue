@@ -27,40 +27,32 @@
 		<span class="min-w-0 truncate">{{ entry.name }}</span>
 	</div>
 	<template v-if="entry.type === 'dir' && expanded && children">
-		<FileTree
-			v-for="child in children"
-			:key="child.name"
-			:entry="child"
-			:dir="path"
-			:depth="depth + 1"
-		/>
+		<FileTree v-for="child in children" :key="child.name" :entry="child" :dir="path" :depth="depth + 1" />
 	</template>
 </template>
 
 <script setup>
 import { computed, inject, ref } from "vue"
 
-const INDENT = 16;
+const INDENT = 16
 
 const props = defineProps({
 	entry: { type: Object, required: true }, // { name, type: "dir" | "file" }
 	dir: { type: String, required: true }, // absolute path of the parent directory
 	depth: { type: Number, default: 0 },
-});
+})
 
-const flow = inject("flow");
-const path = computed(() => `${props.dir.replace(/\/+$/, "")}/${props.entry.name}`);
-const active = computed(
-	() => props.entry.type === "file" && flow.state.workspace.active === path.value
-);
-const expanded = ref(false);
-const children = ref(null);
+const flow = inject("flow")
+const path = computed(() => `${props.dir.replace(/\/+$/, "")}/${props.entry.name}`)
+const active = computed(() => props.entry.type === "file" && flow.state.workspace.active === path.value)
+const expanded = ref(false)
+const children = ref(null)
 
 async function activate() {
-	if (props.entry.type === "file") return flow.openFile(path.value);
-	expanded.value = !expanded.value;
-	if (!expanded.value) return;
-	const data = await flow.listFiles(path.value); // refetch on every expand: stays fresh
-	if (data) children.value = data.entries;
+	if (props.entry.type === "file") return flow.openFile(path.value)
+	expanded.value = !expanded.value
+	if (!expanded.value) return
+	const data = await flow.listFiles(path.value) // refetch on every expand: stays fresh
+	if (data) children.value = data.entries
 }
 </script>

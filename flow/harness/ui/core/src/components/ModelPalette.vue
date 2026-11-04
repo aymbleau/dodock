@@ -67,22 +67,14 @@
 				</button>
 			</template>
 			<!-- a typed provider/model not in the list is usable as-is: discovery is a suggestion, not a gate -->
-			<button
-				v-if="custom"
-				data-palette-item
-				class="flow-palette-row"
-				@click="choose(custom)"
-			>
+			<button v-if="custom" data-palette-item class="flow-palette-row" @click="choose(custom)">
 				<span class="min-w-0 truncate">Use "{{ custom }}"</span>
 			</button>
 			<LoadingState
 				v-if="!groups.length && !custom && flow.state.modelsLoading"
 				class="justify-center px-3 py-8 text-base text-ink-gray-5"
 			/>
-			<div
-				v-else-if="!groups.length && !custom && flow.state.models.length"
-				class="flow-palette-empty"
-			>
+			<div v-else-if="!groups.length && !custom && flow.state.models.length" class="flow-palette-empty">
 				No matching models
 			</div>
 			<!-- none at all: a line saying so, and the way to connect a provider as a row -->
@@ -100,11 +92,11 @@
 <script setup>
 import { computed, inject, onMounted, ref } from "vue"
 
-import { useDebouncedValue } from "../debounce.js";
-import { layout } from "../layout.js";
-import { modelTitle } from "../transcript.js";
-import LoadingState from "./LoadingState.vue";
-import PalettePanel from "./PalettePanel.vue";
+import { useDebouncedValue } from "../debounce.js"
+import { layout } from "../layout.js"
+import { modelTitle } from "../transcript.js"
+import LoadingState from "./LoadingState.vue"
+import PalettePanel from "./PalettePanel.vue"
 
 const props = defineProps({
 	// hosts that manage providers elsewhere hide the setup link
@@ -112,39 +104,39 @@ const props = defineProps({
 	query: { type: String, default: "" }, // the composer's text after its "/"
 	// hung from the model button with its own search, not over the composer
 	dropdown: { type: Boolean, default: false },
-});
-const emit = defineEmits(["close", "back", "providers"]);
-const flow = inject("flow");
+})
+const emit = defineEmits(["close", "back", "providers"])
+const flow = inject("flow")
 
-const typed = ref("");
-const field = ref(null);
-const search = computed(() => (props.dropdown ? typed.value : props.query));
-const debounced = useDebouncedValue(search, 150);
+const typed = ref("")
+const field = ref(null)
+const search = computed(() => (props.dropdown ? typed.value : props.query))
+const debounced = useDebouncedValue(search, 150)
 // a phone's list leaves its search for a tap, rather than raise the keyboard over it
-onMounted(() => layout.phone || field.value?.focus());
+onMounted(() => layout.phone || field.value?.focus())
 
-const currentModel = computed(() => flow.state.conversation.model ?? flow.state.prefs.lastModel);
+const currentModel = computed(() => flow.state.conversation.model ?? flow.state.prefs.lastModel)
 
 // each provider's models under its name, matched by every word of the search in their name or id
 const groups = computed(() => {
-	const words = debounced.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-	const groups = new Map();
+	const words = debounced.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
+	const groups = new Map()
 	for (const m of flow.state.models) {
-		const title = m.display_name || modelTitle(m.name);
-		const text = `${title} ${m.name}`.toLowerCase();
-		if (!words.every((word) => text.includes(word))) continue;
-		if (!groups.has(m.provider)) groups.set(m.provider, []);
-		groups.get(m.provider).push({ name: m.name, title });
+		const title = m.display_name || modelTitle(m.name)
+		const text = `${title} ${m.name}`.toLowerCase()
+		if (!words.every((word) => text.includes(word))) continue
+		if (!groups.has(m.provider)) groups.set(m.provider, [])
+		groups.get(m.provider).push({ name: m.name, title })
 	}
-	return [...groups].map(([provider, models]) => ({ provider, models }));
-});
+	return [...groups].map(([provider, models]) => ({ provider, models }))
+})
 const custom = computed(() => {
-	const name = debounced.value.trim();
-	return name.includes("/") && !flow.state.models.some((m) => m.name === name) ? name : null;
-});
+	const name = debounced.value.trim()
+	return name.includes("/") && !flow.state.models.some((m) => m.name === name) ? name : null
+})
 
 function choose(name) {
-	flow.selectModel(name);
-	emit("close");
+	flow.selectModel(name)
+	emit("close")
 }
 </script>

@@ -9,7 +9,7 @@
 import { computed, inject } from "vue"
 import Dropdown from "frappe-ui/src/components/Dropdown/Dropdown.vue"
 
-import { dialog } from "frappe-ui/src/utils/dialog";
+import { dialog } from "frappe-ui/src/utils/dialog"
 
 // A chat's menu, for its sidebar row and the header: the host's own items, then Rename and Delete
 // once there is a chat to rename
@@ -32,7 +32,7 @@ const own = computed(() =>
 
 // each dialog keeps the chat it was opened for, even if another one opens meanwhile
 function promptRename() {
-	const sid = props.sessionId;
+	const sid = props.sessionId
 	dialog.prompt({
 		title: "Rename chat",
 		size: "lg",
@@ -41,15 +41,15 @@ function promptRename() {
 		// fire-and-forget (outcome lands as a toast): returning the promise would
 		// flash the button's loading state for ~20ms and jolt the action row
 		onConfirm: ({ values }) => {
-			void flow.renameSession(sid, values.title.trim());
+			void flow.renameSession(sid, values.title.trim())
 		},
-	});
+	})
 }
 
 // dialog.confirm, not dialog.danger: danger's red theme injects a header
 // icon; the destructive styling lives on the action button instead
 function confirmDelete() {
-	const sid = props.sessionId;
+	const sid = props.sessionId
 	dialog.confirm({
 		title: "Delete chat?",
 		size: "lg",
@@ -61,10 +61,10 @@ function confirmDelete() {
 				variant: "solid",
 				theme: "red",
 				onClick: () => {
-					void flow.deleteSession(sid);
+					void flow.deleteSession(sid)
 				},
 			},
 		],
-	});
+	})
 }
 </script>

@@ -28,21 +28,10 @@
 				@back="openCommands"
 			/>
 			<!-- a host's own pages, opened by its commands or toolbar pickers -->
-			<slot
-				name="palette"
-				:view="paletteView"
-				:query="subQuery"
-				:close="closePalettes"
-				:back="openCommands"
-			/>
+			<slot name="palette" :view="paletteView" :query="subQuery" :close="closePalettes" :back="openCommands" />
 
 			<!-- slash-command palette -->
-			<PalettePanel
-				v-if="menuOpen"
-				title="Commands"
-				:query="slash?.query ?? ''"
-				@close="closePalettes"
-			>
+			<PalettePanel v-if="menuOpen" title="Commands" :query="slash?.query ?? ''" @close="closePalettes">
 				<div class="flow-palette-list overflow-y-auto p-1">
 					<template v-for="(m, i) in menuItems" :key="m.name">
 						<!-- a heading takes a row's height, and a gap above it sets its section off; the
@@ -59,9 +48,7 @@
 								aria-hidden="true"
 							/>
 							<span class="max-w-[40%] flex-none truncate">{{ m.label }}</span>
-							<span class="flow-palette-hint min-w-0 flex-1 truncate">{{
-								m.hint
-							}}</span>
+							<span class="flow-palette-hint min-w-0 flex-1 truncate">{{ m.hint }}</span>
 							<!-- a command that opens another list says so -->
 							<span
 								v-if="m.stacked"
@@ -154,12 +141,8 @@
 						<span class="truncate">{{ git.branch }}</span>
 						<!-- a linked worktree says so, as quietly as the model button's thinking level -->
 						<template v-if="git.worktree">
-							<span
-								class="h-[3px] w-[3px] flex-none rounded-full bg-surface-gray-4"
-							/>
-							<span class="flex-none text-ink-gray-4 dark:text-ink-gray-6"
-								>worktree</span
-							>
+							<span class="h-[3px] w-[3px] flex-none rounded-full bg-surface-gray-4" />
+							<span class="flex-none text-ink-gray-4 dark:text-ink-gray-6">worktree</span>
 						</template>
 					</span>
 					<PresetButton :disabled="disabled" />
@@ -195,16 +178,8 @@
 						class="group/attachment relative h-[72px] w-[72px] flex-none overflow-hidden rounded-6 border border-outline-gray-2 bg-surface-base shadow-sm"
 						:title="item.name"
 					>
-						<button
-							class="block h-full w-full cursor-zoom-in"
-							:aria-label="`View ${item.name}`"
-							@click="viewer = item"
-						>
-							<img
-								:src="item.previewUrl"
-								:alt="item.name"
-								class="h-full w-full object-cover"
-							/>
+						<button class="block h-full w-full cursor-zoom-in" :aria-label="`View ${item.name}`" @click="viewer = item">
+							<img :src="item.previewUrl" :alt="item.name" class="h-full w-full object-cover" />
 						</button>
 						<button
 							class="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full border border-outline-gray-2 bg-surface-base/90 text-ink-gray-6 opacity-90 backdrop-blur-sm transition hover:bg-surface-gray-2 hover:text-ink-gray-9 group-hover/attachment:opacity-100"
@@ -223,10 +198,7 @@
 						</span>
 					</figure>
 				</div>
-				<div
-					v-if="codeRefs.length || quotes.length || fileChips.length"
-					class="flex flex-wrap items-center gap-1.5 px-1 pt-0.5"
-				>
+				<div v-if="codeRefs.length || quotes.length || fileChips.length" class="flex flex-wrap items-center gap-1.5 px-1 pt-0.5">
 					<span
 						v-for="(ref, i) in codeRefs"
 						:key="`${ref.path}:${ref.start}-${ref.end}`"
@@ -274,14 +246,7 @@
 				</div>
 				<div v-for="item in attachments.filter((item) => item.error)" :key="item.key" class="px-1 text-base text-ink-red-6">
 					Could not prepare {{ item.name }}: {{ item.error }}
-					<button
-						class="underline"
-						:disabled="locked"
-						:aria-label="`Retry ${item.name}`"
-						@click="prepareAttachment(item)"
-					>
-						Retry
-					</button>
+					<button class="underline" :disabled="locked" :aria-label="`Retry ${item.name}`" @click="prepareAttachment(item)">Retry</button>
 				</div>
 				<input
 					ref="fileInput"
@@ -467,12 +432,7 @@
 					</Tooltip>
 				</div>
 			</fieldset>
-			<ImageViewer
-				v-if="viewer"
-				:src="viewer.previewUrl"
-				:alt="viewer.name"
-				@close="viewer = null"
-			/>
+			<ImageViewer v-if="viewer" :src="viewer.previewUrl" :alt="viewer.name" @close="viewer = null" />
 		</div>
 	</div>
 </template>
@@ -496,16 +456,16 @@ import {
 	splitCodeRefs,
 	splitQuotes,
 	subagentTitle,
-} from "../transcript.js";
-import ApprovalCard from "./ApprovalCard.vue";
-import FileMentionPalette from "./FileMentionPalette.vue";
-import ImageViewer from "./ImageViewer.vue";
-import ModelButton from "./ModelButton.vue";
-import ModelPalette from "./ModelPalette.vue";
-import PalettePanel from "./PalettePanel.vue";
-import PresetButton from "./PresetButton.vue";
-import ProvidersDialog from "./ProvidersDialog.vue";
-import ThinkingPalette from "./ThinkingPalette.vue";
+} from "../transcript.js"
+import ApprovalCard from "./ApprovalCard.vue"
+import FileMentionPalette from "./FileMentionPalette.vue"
+import ImageViewer from "./ImageViewer.vue"
+import ModelButton from "./ModelButton.vue"
+import ModelPalette from "./ModelPalette.vue"
+import PalettePanel from "./PalettePanel.vue"
+import PresetButton from "./PresetButton.vue"
+import ProvidersDialog from "./ProvidersDialog.vue"
+import ThinkingPalette from "./ThinkingPalette.vue"
 
 // Hosts without a filesystem trim the composer to what their client serves.
 const props = defineProps({
@@ -551,207 +511,185 @@ const IMAGE_ACCEPT =".png,.jpg,.jpeg,.gif,.webp,.bmp,image/png,image/jpeg,image/
 
 // the store owns the cap; blocking here just makes it visible before send time
 function atAttachmentLimit() {
-	const { maxAttachments } = flow.options;
-	if (attachments.value.length < maxAttachments) return false;
-	flow.notify(`A message can carry at most ${maxAttachments} attachments.`, "error");
-	return true;
+	const { maxAttachments } = flow.options
+	if (attachments.value.length < maxAttachments) return false
+	flow.notify(`A message can carry at most ${maxAttachments} attachments.`, "error")
+	return true
 }
 
 function isSupportedImage(file) {
-	const mimeType = file.type.toLowerCase();
-	return (
-		SUPPORTED_IMAGE_TYPES.has(mimeType) ||
-		(!mimeType && /\.(png|jpe?g|gif|webp|bmp)$/i.test(file.name))
-	);
+	const mimeType = file.type.toLowerCase()
+	return SUPPORTED_IMAGE_TYPES.has(mimeType) || (!mimeType && /\.(png|jpe?g|gif|webp|bmp)$/i.test(file.name))
 }
 
 function addLocalFiles(files) {
 	for (const file of files) {
-		if (atAttachmentLimit()) return;
-		const image = isSupportedImage(file);
+		if (atAttachmentLimit()) return
+		const image = isSupportedImage(file)
 		if (props.imagesOnly && !image) {
-			flow.notify(
-				"Flow currently supports PNG, JPEG, GIF, WebP, and BMP images only.",
-				"error"
-			);
-			continue;
+			flow.notify("Flow currently supports PNG, JPEG, GIF, WebP, and BMP images only.", "error")
+			continue
 		}
-		if (
-			attachments.value.some(
-				(item) => item.file && item.file.name === file.name && item.file.size === file.size
-			)
-		)
-			continue;
+		if (attachments.value.some((item) => item.file && item.file.name === file.name && item.file.size === file.size)) continue
 		attachments.value.push({
 			key: `local:${attachmentKey++}`,
 			name: file.name,
 			kind: image ? "image" : "file",
 			file,
 			previewUrl: image ? URL.createObjectURL(file) : null,
-		});
-		if (flow.prepareAttachment) void prepareAttachment(attachments.value.at(-1));
+		})
+		if (flow.prepareAttachment) void prepareAttachment(attachments.value.at(-1))
 	}
 }
 
 function discardAttachment(item) {
 	if (item.id && item.file && flow.discardAttachments) {
-		void flow.discardAttachments([item.id]).catch(() => {});
+		void flow.discardAttachments([item.id]).catch(() => {})
 	}
 }
 
 function prepareAttachment(item) {
-	if (preparations.has(item.key)) return preparations.get(item.key);
-	item.preparing = true;
-	item.error = null;
+	if (preparations.has(item.key)) return preparations.get(item.key)
+	item.preparing = true
+	item.error = null
 	// Avoid running OCR for a whole batch of large files at once.
 	const pending = preparationQueue.then(async () => {
 		try {
-			if (!attachments.value.includes(item)) return;
-			const prepared = await flow.prepareAttachment(item.file, currentModel.value);
-			Object.assign(item, prepared);
-			if (!attachments.value.includes(item)) discardAttachment(item);
+			if (!attachments.value.includes(item)) return
+			const prepared = await flow.prepareAttachment(item.file, currentModel.value)
+			Object.assign(item, prepared)
+			if (!attachments.value.includes(item)) discardAttachment(item)
 		} catch (error) {
-			item.error = error.message || "Please try again.";
+			item.error = error.message || "Please try again."
 		} finally {
-			item.preparing = false;
-			preparations.delete(item.key);
+			item.preparing = false
+			preparations.delete(item.key)
 		}
-	});
-	preparationQueue = pending;
-	preparations.set(item.key, pending);
-	return pending;
+	})
+	preparationQueue = pending
+	preparations.set(item.key, pending)
+	return pending
 }
 
 function revokePreview(item) {
-	if (item?.previewUrl) URL.revokeObjectURL(item.previewUrl);
+	if (item?.previewUrl) URL.revokeObjectURL(item.previewUrl)
 }
 
 function clearAttachments(discard = true) {
-	previewGeneration++;
-	viewer.value = null;
+	previewGeneration++
+	viewer.value = null
 	for (const item of attachments.value) {
-		revokePreview(item);
-		if (discard) discardAttachment(item);
+		revokePreview(item)
+		if (discard) discardAttachment(item)
 	}
-	attachments.value = [];
+	attachments.value = []
 }
 
 async function loadStoredPreviews(items, sessionId, generation) {
 	await Promise.all(
 		items.map(async (item) => {
-			if (item.kind !== "image" || !item.id) return;
-			const previewUrl = await flow.attachmentPreview(sessionId, item.id);
-			if (!previewUrl) return;
-			const current = attachments.value.find((candidate) => candidate.key === item.key);
-			if (
-				generation !== previewGeneration ||
-				flow.state.sessionId !== sessionId ||
-				!current
-			) {
-				URL.revokeObjectURL(previewUrl);
-				return;
+			if (item.kind !== "image" || !item.id) return
+			const previewUrl = await flow.attachmentPreview(sessionId, item.id)
+			if (!previewUrl) return
+			const current = attachments.value.find((candidate) => candidate.key === item.key)
+			if (generation !== previewGeneration || flow.state.sessionId !== sessionId || !current) {
+				URL.revokeObjectURL(previewUrl)
+				return
 			}
-			current.previewUrl = previewUrl;
-		})
-	);
+			current.previewUrl = previewUrl
+		}),
+	)
 }
 
 function openFilePicker() {
-	fileInput.value?.click();
+	fileInput.value?.click()
 }
 
 function onFilesPicked(event) {
-	addLocalFiles([...event.target.files]);
-	event.target.value = "";
+	addLocalFiles([...event.target.files])
+	event.target.value = ""
 	// the file dialog moved focus off the textarea; typing should resume immediately
-	nextTick(() => box.value?.focus());
+	nextTick(() => box.value?.focus())
 }
 
 function onPaste(event) {
-	const data = event.clipboardData;
+	const data = event.clipboardData
 	const images = [...(data?.items ?? [])]
 		.filter((item) => item.kind === "file" && item.type.startsWith("image/"))
 		.map((item) => item.getAsFile())
-		.filter(Boolean);
-	if (!images.length) return;
+		.filter(Boolean)
+	if (!images.length) return
 	// a spreadsheet or document range brings a picture of itself along: the text is what was
 	// copied. A copied file or web image has no text in its HTML.
-	if (
-		data.getData("text/plain").trim() &&
-		data
-			.getData("text/html")
-			.replace(/<[^>]*>/g, "")
-			.trim()
-	)
-		return;
-	event.preventDefault();
-	addLocalFiles(images);
+	if (data.getData("text/plain").trim() && data.getData("text/html").replace(/<[^>]*>/g, "").trim()) return
+	event.preventDefault()
+	addLocalFiles(images)
 }
 
 function removeAttachment(index) {
-	const [removed] = attachments.value.splice(index, 1);
-	revokePreview(removed);
-	discardAttachment(removed);
-	nextTick(() => box.value?.focus());
+	const [removed] = attachments.value.splice(index, 1)
+	revokePreview(removed)
+	discardAttachment(removed)
+	nextTick(() => box.value?.focus())
 }
 
 // plain DOM selectionStart reads aren't reactive on their own (arrow keys, clicks) —
 // resync it explicitly so the @-mention computed below can see caret moves
 function syncCaret() {
-	caretPos.value = box.value?.selectionStart ?? text.value.length;
+	caretPos.value = box.value?.selectionStart ?? text.value.length
 }
 
 // the word being typed when it starts with `sigil`: the nearest one at or before the
 // caret that starts a word (line/word start, or preceded by whitespace) with no
 // whitespace between it and the caret
 function wordAtCaret(sigil) {
-	const head = text.value.slice(0, caretPos.value);
-	const at = head.lastIndexOf(sigil);
-	if (at === -1) return null;
-	const query = head.slice(at + 1);
-	if (/\s/.test(query)) return null;
-	if (at > 0 && !/\s/.test(head[at - 1])) return null;
-	return { start: at, query };
+	const head = text.value.slice(0, caretPos.value)
+	const at = head.lastIndexOf(sigil)
+	if (at === -1) return null
+	const query = head.slice(at + 1)
+	if (/\s/.test(query)) return null
+	if (at > 0 && !/\s/.test(head[at - 1])) return null
+	return { start: at, query }
 }
 
 // an active @-mention
-const mention = computed(() => (props.mentions ? wordAtCaret("@") : null));
-const mentionActive = computed(() => !!mention.value && !mentionDismissed.value);
+const mention = computed(() => (props.mentions ? wordAtCaret("@") : null))
+const mentionActive = computed(() => !!mention.value && !mentionDismissed.value)
 // a fresh "@" re-arms the picker even if a previous one was dismissed with Escape
 watch(
 	() => mention.value?.start,
 	(start) => {
-		if (start !== undefined) mentionDismissed.value = false;
-	}
-);
+		if (start !== undefined) mentionDismissed.value = false
+	},
+)
 
 function pickMention(path) {
-	if (!replaceMention("")) return;
+	if (!replaceMention("")) return
 	if (!attachments.value.some((item) => item.mentionPath === path) && !atAttachmentLimit()) {
 		attachments.value.push({
 			key: `mention:${attachmentKey++}`,
 			name: path,
 			kind: "file",
 			mentionPath: path,
-		});
+		})
 	}
 }
 
 // puts `word` in place of the whole "@word" the caret sits in, not just its "@"-to-caret
 // prefix — picking mid-word (caret moved back into the query) must not strand the tail
 function replaceMention(word) {
-	const m = mention.value;
-	if (!m) return false;
-	const queryEnd = m.start + 1 + m.query.length;
-	const tailLength = text.value.slice(queryEnd).match(/^\S*/)[0].length;
-	text.value = text.value.slice(0, m.start) + word + text.value.slice(queryEnd + tailLength);
-	const caret = m.start + word.length;
+	const m = mention.value
+	if (!m) return false
+	const queryEnd = m.start + 1 + m.query.length
+	const tailLength = text.value.slice(queryEnd).match(/^\S*/)[0].length
+	text.value = text.value.slice(0, m.start) + word + text.value.slice(queryEnd + tailLength)
+	const caret = m.start + word.length
 	nextTick(() => {
-		box.value?.focus();
-		box.value?.setSelectionRange(caret, caret);
-		syncCaret();
-	});
-	return true;
+		box.value?.focus()
+		box.value?.setSelectionRange(caret, caret)
+		syncCaret()
+	})
+	return true
 }
 
 // the palette is one stacked surface: commands is the root page, models,
@@ -759,45 +697,43 @@ function replaceMention(word) {
 // A sub-page opened from a "/command" that is all the box holds searches with the composer:
 // the text after the "/" is its query, Backspace on the bare "/" goes back, and the "/…" goes
 // when the page closes. Opened from the head of a draft, it leaves the draft be.
-const paletteView = ref(null); // null | "commands" | "models" | "thinking" | "providers"
-const subSearch = ref(false);
-const subPage = computed(() => !!paletteView.value && paletteView.value !== "commands");
-const subQuery = computed(() =>
-	subSearch.value && text.value.startsWith("/") ? text.value.slice(1) : ""
-);
-const stack = ref(null);
+const paletteView = ref(null) // null | "commands" | "models" | "thinking" | "providers"
+const subSearch = ref(false)
+const subPage = computed(() => !!paletteView.value && paletteView.value !== "commands")
+const subQuery = computed(() => (subSearch.value && text.value.startsWith("/") ? text.value.slice(1) : ""))
+const stack = ref(null)
 
 function closePalettes() {
-	const searched = subPage.value && subSearch.value;
-	paletteView.value = null;
-	subSearch.value = false;
-	if (searched) prefill("");
-	else if (slash.value) slashDismissed.value = true;
-	nextTick(() => box.value?.focus());
+	const searched = subPage.value && subSearch.value
+	paletteView.value = null
+	subSearch.value = false
+	if (searched) prefill("")
+	else if (slash.value) slashDismissed.value = true
+	nextTick(() => box.value?.focus())
 }
 
 function openCommands() {
 	// back to the "/" a sub-page searched from, whose list is the commands again, though
 	// Escape had put that "/"'s list away before a toolbar picker took it over
 	if (subSearch.value) {
-		subSearch.value = false;
-		paletteView.value = null;
-		slashDismissed.value = false;
-		prefill("/");
-	} else paletteView.value = "commands";
-	if (skillsEnabled.value) void flow.loadSkills?.();
-	nextTick(() => box.value?.focus());
+		subSearch.value = false
+		paletteView.value = null
+		slashDismissed.value = false
+		prefill("/")
+	} else paletteView.value = "commands"
+	if (skillsEnabled.value) void flow.loadSkills?.()
+	nextTick(() => box.value?.focus())
 }
 
 // typing a normal message dismisses a commands page left open by back-navigation
 watch(text, (value) => {
-	if (paletteView.value === "commands" && value && !slash.value) paletteView.value = null;
+	if (paletteView.value === "commands" && value && !slash.value) paletteView.value = null
 	// a sub-page's search cut away with its "/" (select all, cut): the page goes too
 	if (subSearch.value && !value.startsWith("/")) {
-		subSearch.value = false;
-		paletteView.value = null;
+		subSearch.value = false
+		paletteView.value = null
 	}
-});
+})
 
 // grow with content (wrapped lines included) up to the CSS max-height, then scroll
 function autosize() {
@@ -810,27 +746,27 @@ function autosize() {
 	textScrollTop.value = el.scrollTop
 	if (inline.value) fitRow(el)
 }
-watch(text, () => nextTick(autosize));
-onMounted(autosize);
+watch(text, () => nextTick(autosize))
+onMounted(autosize)
 
 // hands land on the keyboard, not the mouse: focus on load and whenever the
 // conversation changes (open, switch, new chat)
 onMounted(() => {
-	box.value?.focus();
-	window.addEventListener("keydown", onWindowKey);
-});
+	box.value?.focus()
+	window.addEventListener("keydown", onWindowKey)
+})
 onBeforeUnmount(() => {
-	window.removeEventListener("keydown", onWindowKey);
-	clearAttachments(!locked.value);
-});
+	window.removeEventListener("keydown", onWindowKey)
+	clearAttachments(!locked.value)
+})
 watch(
 	() => flow.state.sessionId,
 	() => {
 		// a chat just created by a send opens with that message still on its way: not a switch
 		if (!flow.state.conversation.sending.length) {
-			clearAttachments();
-			flow.clearCodeRefs();
-			flow.clearQuotes();
+			clearAttachments()
+			flow.clearCodeRefs()
+			flow.clearQuotes()
 		}
 		nextTick(() => box.value?.focus())
 	},
@@ -841,25 +777,25 @@ watch(
 	() => flow.state.sessionId || nextTick(() => box.value?.focus()),
 )
 
-const modeMenu = ref(false);
-const modeButton = ref(null);
+const modeMenu = ref(false)
+const modeButton = ref(null)
 
 // a toolbar picker: with nothing typed the composer is its search, as from a "/"
 function openPalette(view) {
-	paletteView.value = view;
+	paletteView.value = view
 	if (!text.value || text.value === "/") {
-		prefill("/");
-		subSearch.value = true;
+		prefill("/")
+		subSearch.value = true
 	}
-	nextTick(() => box.value?.focus());
+	nextTick(() => box.value?.focus())
 }
 
 async function chooseFolder() {
-	const path = await flow.pickFolder();
-	if (!path) return;
+	const path = await flow.pickFolder()
+	if (!path) return
 	// a running session's cwd is frozen; the new folder applies from the next chat
-	if (flow.state.sessionId) flow.startNewChat({ cwd: path });
-	else flow.setCwd(path);
+	if (flow.state.sessionId) flow.startNewChat({ cwd: path })
+	else flow.setCwd(path)
 }
 
 const COMMANDS = [
@@ -875,20 +811,19 @@ const COMMANDS = [
 	{ name: "settings", label: "Settings", icon: "lucide-settings", hint: "Custom instructions, defaults and theme", run: () => flow.setSettingsOpen(true) },
 	// typed only, "/cwd <path>": the way in that the folder notice names on a host with no folder dialog
 	{ name: "cwd", hidden: true, run: cwdCommand },
-];
+]
 const enabledCommands = computed(() =>
 	(props.commands
 		? props.commands
 				.map((entry) =>
 					typeof entry === "string"
 						? COMMANDS.find((c) => c.name === entry)
-						: { ...entry, stacked: true, run: () => (paletteView.value = entry.view) }
+						: { ...entry, stacked: true, run: () => (paletteView.value = entry.view) },
 				)
 				.filter(Boolean)
-		: COMMANDS
-	).filter((command) => command.name !== "rewind" || flow.capabilities?.rewind)
-);
-const has = (name) => enabledCommands.value.some((c) => c.name === name);
+		: COMMANDS).filter((command) => command.name !== "rewind" || flow.capabilities?.rewind),
+)
+const has = (name) => enabledCommands.value.some((c) => c.name === name)
 
 const skillCommands = computed(() =>
 	(skillsEnabled.value ? flow.state.skills ?? [] : []).map((skill) => ({
@@ -897,8 +832,8 @@ const skillCommands = computed(() =>
 		icon: "lucide-book-open",
 		hint: skill.description,
 		skill: true,
-	}))
-);
+	})),
+)
 // known skill commands show in blue wherever they sit
 const skillParts = computed(() => {
 	if (!skillsEnabled.value) return null
@@ -908,84 +843,74 @@ const skillParts = computed(() => {
 const running = computed(() => flow.state.conversation.running)
 const compacting = computed(() => flow.state.conversation.compacting)
 const approval = computed(() => {
-	const conversation = flow.state.conversation;
-	const pending = approvalToAnswer(conversation);
-	const index = pending?.calls.findIndex((call) => !(call.id in pending.answers)) ?? -1;
-	if (index === -1) return null;
+	const conversation = flow.state.conversation
+	const pending = approvalToAnswer(conversation)
+	const index = pending?.calls.findIndex((call) => !(call.id in pending.answers)) ?? -1
+	if (index === -1) return null
 	return {
 		call: pending.calls[index],
 		position: index + 1,
 		total: pending.calls.length,
 		// a sub-agent's question says which sub-agent asks
-		subagent: pending.subagentId
-			? subagentTitle(conversation, pending.subagentId) ?? ""
-			: null,
-	};
-});
+		subagent: pending.subagentId ? (subagentTitle(conversation, pending.subagentId) ?? "") : null,
+	}
+})
 // an answered call takes its card away, and the keyboard focus inside it: the box gets that
-const card = ref(null);
+const card = ref(null)
 watch(
 	() => approval.value?.call.id,
 	() => {
-		if (card.value?.$el.contains(document.activeElement)) nextTick(() => box.value?.focus());
-	}
-);
-const codeRefs = computed(() => flow.state.codeRefs);
-const quotes = computed(() => flow.state.quotes);
-const quoteLabel = (quote) => quote.replace(/\s+/g, " ").slice(0, 120);
+		if (card.value?.$el.contains(document.activeElement)) nextTick(() => box.value?.focus())
+	},
+)
+const codeRefs = computed(() => flow.state.codeRefs)
+const quotes = computed(() => flow.state.quotes)
+const quoteLabel = (quote) => quote.replace(/\s+/g, " ").slice(0, 120)
 // "Add to chat" hands off to typing: pull focus as soon as a ref or quote arrives
 watch(
 	() => codeRefs.value.length + quotes.value.length,
 	(count, prev) => {
-		if (count > (prev ?? 0)) nextTick(() => box.value?.focus());
-	}
-);
-const refToken = (ref) => `@${ref.rel}:${ref.start}${ref.end !== ref.start ? `-${ref.end}` : ""}`;
+		if (count > (prev ?? 0)) nextTick(() => box.value?.focus())
+	},
+)
+const refToken = (ref) => `@${ref.rel}:${ref.start}${ref.end !== ref.start ? `-${ref.end}` : ""}`
 // images stage as full previews on their own row; code refs and files share one row of chips
-const isImageTile = (item) => item.kind === "image" && !!item.previewUrl;
-const staged = (keep) =>
-	attachments.value.map((item, i) => ({ item, i })).filter(({ item }) => keep(item));
-const imageTiles = computed(() => staged(isImageTile));
-const fileChips = computed(() => staged((item) => !isImageTile(item)));
-const chipClass =
-	"flex h-8 max-w-[260px] items-center gap-2 rounded-6 border border-outline-gray-2 bg-surface-base pl-1 pr-1";
-const chipIconClass =
-	"grid h-6 w-6 flex-none place-items-center rounded-5 bg-surface-gray-1 text-ink-gray-6";
+const isImageTile = (item) => item.kind === "image" && !!item.previewUrl
+const staged = (keep) => attachments.value.map((item, i) => ({ item, i })).filter(({ item }) => keep(item))
+const imageTiles = computed(() => staged(isImageTile))
+const fileChips = computed(() => staged((item) => !isImageTile(item)))
+const chipClass = "flex h-8 max-w-[260px] items-center gap-2 rounded-6 border border-outline-gray-2 bg-surface-base pl-1 pr-1"
+const chipIconClass = "grid h-6 w-6 flex-none place-items-center rounded-5 bg-surface-gray-1 text-ink-gray-6"
 const chipRemoveClass =
-	"grid h-5 w-5 flex-none place-items-center rounded-5 text-ink-gray-5 hover:bg-surface-gray-3 hover:text-ink-gray-8";
+	"grid h-5 w-5 flex-none place-items-center rounded-5 text-ink-gray-5 hover:bg-surface-gray-3 hover:text-ink-gray-8"
 // an existing session's cwd is frozen in its config; only new chats need one picked
-const needsCwd = computed(
-	() => flow.options.requireCwd && !flow.state.sessionId && !flow.state.prefs.cwd
-);
+const needsCwd = computed(() => flow.options.requireCwd && !flow.state.sessionId && !flow.state.prefs.cwd)
 // a new chat, until its first message goes out; its folder, and the branch there where the host reads git
-const starting = computed(() => !flow.state.sessionId && !flow.state.conversation.sending.length);
+const starting = computed(() => !flow.state.sessionId && !flow.state.conversation.sending.length)
 const startCwd = computed(() => {
-	const cwd = flow.state.prefs?.cwd;
-	return cwd && cwd !== "." && starting.value ? cwd : null;
-});
+	const cwd = flow.state.prefs?.cwd
+	return cwd && cwd !== "." && starting.value ? cwd : null
+})
 // the shell counts it in the composer's height, which the list centres a new chat's heading above
-const startRow = ref(null);
+const startRow = ref(null)
 // { branch, worktree }: null on a detached HEAD or outside a repository
-const git = ref(null);
+const git = ref(null)
 watch(
 	startCwd,
 	async (cwd) => {
-		git.value = null;
-		if (!cwd || typeof flow.gitBranch !== "function") return;
-		const head = await flow.gitBranch();
-		if (cwd === startCwd.value && head?.branch) git.value = head;
+		git.value = null
+		if (!cwd || typeof flow.gitBranch !== "function") return
+		const head = await flow.gitBranch()
+		if (cwd === startCwd.value && head?.branch) git.value = head
 	},
-	{ immediate: true }
-);
+	{ immediate: true },
+)
 const canSend = computed(
 	() =>
 		!submitting.value &&
 		!needsCwd.value &&
-		(text.value.trim().length > 0 ||
-			attachments.value.length > 0 ||
-			codeRefs.value.length > 0 ||
-			quotes.value.length > 0)
-);
+		(text.value.trim().length > 0 || attachments.value.length > 0 || codeRefs.value.length > 0 || quotes.value.length > 0),
+)
 
 // inside a session the button reflects that session's live mode; outside, the
 // preference new chats will be created with
@@ -1042,106 +967,97 @@ const plusOptions = computed(() => [
 
 const currentModel = computed(() => flow.state.conversation.model ?? flow.state.prefs.lastModel)
 const currentImageSupport = computed(() => {
-	if (flow.state.sessionId && flow.state.session) return flow.state.session.supports_images;
-	return flow.state.models.find((item) => item.name === currentModel.value)?.supports_images;
-});
+	if (flow.state.sessionId && flow.state.session) return flow.state.session.supports_images
+	return flow.state.models.find((item) => item.name === currentModel.value)?.supports_images
+})
 const visionWarning = computed(
 	() =>
 		props.imagesOnly &&
 		attachments.value.some((item) => item.kind === "image") &&
-		currentImageSupport.value === false
-);
-const modelWarning = computed(() => flow.modelWarning?.());
+		currentImageSupport.value === false,
+)
+const modelWarning = computed(() => flow.modelWarning?.())
 
 // slash palette: the "/word" being typed anywhere, or a sub-page navigated back
 // to the commands root. A space ("/cwd ") ends the word — the menu closes so
 // Enter submits the command instead of re-picking it forever.
-const slash = computed(() => wordAtCaret("/"));
-const slashDismissed = ref(false);
+const slash = computed(() => wordAtCaret("/"))
+const slashDismissed = ref(false)
 // a fresh "/" re-arms the menu even if a previous one was dismissed with Escape
 watch(
 	() => slash.value?.start,
 	(start) => {
-		if (start !== undefined) slashDismissed.value = false;
-	}
-);
+		if (start !== undefined) slashDismissed.value = false
+	},
+)
 // Load the invocable skills; without a session this previews without creating one. The slash
 // is watched, not just the text: a typed "/" reaches the text before the caret passes it.
 watch([slash, text], ([word, value]) => {
-	if (skillsEnabled.value && (word || value.includes("/skill:"))) void flow.loadSkills?.();
-});
+	if (skillsEnabled.value && (word || value.includes("/skill:"))) void flow.loadSkills?.()
+})
 // a new chat's load up front (an opened chat's come with it), so the first "/" list opens
 // whole instead of growing when they arrive
 watch(
 	[() => flow.state.sessionId, () => flow.state.prefs?.cwd],
 	([sid]) => {
-		if (!sid && skillsEnabled.value) void flow.loadSkills?.();
+		if (!sid && skillsEnabled.value) void flow.loadSkills?.()
 	},
-	{ immediate: true }
-);
-const atStart = (index) => !text.value.slice(0, index).trim();
+	{ immediate: true },
+)
+const atStart = (index) => !text.value.slice(0, index).trim()
 // mid-message only skills are offered: they are part of the message, commands act on the app
-const slashMidMessage = computed(() => !!slash.value && !atStart(slash.value.start));
+const slashMidMessage = computed(() => !!slash.value && !atStart(slash.value.start))
 const matches = computed(() => {
-	const q = (slash.value?.query ?? "").toLowerCase();
-	const commands = slashMidMessage.value
-		? []
-		: enabledCommands.value.filter((c) => !c.hidden && c.name.startsWith(q));
+	const q = (slash.value?.query ?? "").toLowerCase()
+	const commands = slashMidMessage.value ? [] : enabledCommands.value.filter((c) => !c.hidden && c.name.startsWith(q))
 	// skills match with or without the "skill:" prefix, and sit in their own section
 	const skills = skillCommands.value.filter(
-		(c) => c.name.startsWith(q) || c.label.startsWith(q)
-	);
-	return [...commands, ...skills.map((c, i) => (i === 0 ? { ...c, section: "Skills" } : c))];
-});
+		(c) => c.name.startsWith(q) || c.label.startsWith(q),
+	)
+	return [...commands, ...skills.map((c, i) => (i === 0 ? { ...c, section: "Skills" } : c))]
+})
 // mid-message, a "/" no skill matches (a path, a fraction) opens nothing
 const menuOpen = computed(
 	() =>
 		!subPage.value &&
 		(paletteView.value === "commands" ||
-			(!!slash.value &&
-				!slashDismissed.value &&
-				(!slashMidMessage.value || matches.value.length > 0)))
-);
-const menuItems = computed(() => (menuOpen.value ? matches.value : []));
+			(!!slash.value && !slashDismissed.value && (!slashMidMessage.value || matches.value.length > 0))),
+)
+const menuItems = computed(() => (menuOpen.value ? matches.value : []))
 // any list over the box: its text is the list's search
-const listOpen = computed(() => menuOpen.value || subPage.value || mentionActive.value);
+const listOpen = computed(() => menuOpen.value || subPage.value || mentionActive.value)
 
 // An IME's Enter picks a candidate and its Escape drops one; Safari sends the closing key
 // after compositionend, marked only by keyCode 229.
-const composing = (e) => e.isComposing || e.keyCode === 229;
+const composing = (e) => e.isComposing || e.keyCode === 229
 
 function onKey(e) {
-	if (composing(e)) return;
-	const searching = subPage.value && subSearch.value;
+	if (composing(e)) return
+	const searching = subPage.value && subSearch.value
 	// a phone's return key starts a new line, as in its other chat apps; the send button sends
 	if (e.key === "Enter" && !e.shiftKey && !layout.phone) {
-		e.preventDefault();
+		e.preventDefault()
 		// a sub-page's search is never a message, even when no row answers it
-		if (!searching) submit();
+		if (!searching) submit()
 	}
 	// Backspace on a sub-page's bare "/" goes back a page, as its back arrow does
-	if (
-		e.key === "Backspace" &&
-		searching &&
-		text.value === "/" &&
-		box.value?.selectionStart === 1
-	) {
-		e.preventDefault();
-		const back = stack.value?.querySelector('.flow-palette-panel button[title="Back"]');
-		if (back) back.click();
-		else openCommands();
+	if (e.key === "Backspace" && searching && text.value === "/" && box.value?.selectionStart === 1) {
+		e.preventDefault()
+		const back = stack.value?.querySelector('.flow-palette-panel button[title="Back"]')
+		if (back) back.click()
+		else openCommands()
 	}
 	if (e.key === "Escape") {
 		// close whatever is open first; a bare Escape stops the running turn.
 		// stopPropagation keeps the panels' own window listeners (and the global
 		// abort fallback below) from double-handling the same keypress.
-		e.stopPropagation();
+		e.stopPropagation()
 		if (anyMenuOpen()) {
-			closePalettes();
-			modeMenu.value = false;
-			mentionDismissed.value = true;
+			closePalettes()
+			modeMenu.value = false
+			mentionDismissed.value = true
 		} else if (running.value && !e.repeat) {
-			flow.abort();
+			flow.abort()
 		}
 	}
 }
@@ -1154,7 +1070,7 @@ function anyMenuOpen() {
 		mentionActive.value ||
 		modeMenu.value ||
 		frappeDialogs.value.length
-	);
+	)
 }
 
 // Escape aborts even when focus is outside the textarea (reading, after a
@@ -1174,42 +1090,41 @@ function onWindowKey(e) {
 function pick(command) {
 	// a skill goes into the message
 	if (command.skill) {
-		paletteView.value = null;
-		replaceSlash(`/${command.name} `);
-		return;
+		paletteView.value = null
+		replaceSlash(`/${command.name} `)
+		return
 	}
 	// stacked commands swap to their sub-page (run assigns it); the rest close. A "/word" that
 	// is all the box holds leaves a bare "/" for the page to search from; a draft around it stays
-	const [start, end] = slashRange();
-	const alone =
-		!!slash.value && !text.value.slice(0, start).trim() && !text.value.slice(end).trim();
-	subSearch.value = !!command.stacked && alone;
-	if (!command.stacked) paletteView.value = null;
-	if (subSearch.value) prefill("/");
-	else if (slash.value) replaceSlash("");
-	command.run();
+	const [start, end] = slashRange()
+	const alone = !!slash.value && !text.value.slice(0, start).trim() && !text.value.slice(end).trim()
+	subSearch.value = !!command.stacked && alone
+	if (!command.stacked) paletteView.value = null
+	if (subSearch.value) prefill("/")
+	else if (slash.value) replaceSlash("")
+	command.run()
 }
 
 // the whole "/word" at the caret (like pickMention), or just the caret when the
 // list was reopened from a sub-page
 function slashRange() {
-	const s = slash.value;
-	if (!s) return [caretPos.value, caretPos.value];
-	const queryEnd = s.start + 1 + s.query.length;
-	return [s.start, queryEnd + text.value.slice(queryEnd).match(/^\S*/)[0].length];
+	const s = slash.value
+	if (!s) return [caretPos.value, caretPos.value]
+	const queryEnd = s.start + 1 + s.query.length
+	return [s.start, queryEnd + text.value.slice(queryEnd).match(/^\S*/)[0].length]
 }
 
 // put `value` in that range as a word of its own, taking the space after it
 function replaceSlash(value) {
-	const [start, end] = slashRange();
-	const before = text.value.slice(0, start);
-	const head = before + (value && /\S$/.test(before) ? " " : "") + value;
-	text.value = head + text.value.slice(end).replace(/^ /, "");
-	caretPos.value = head.length;
+	const [start, end] = slashRange()
+	const before = text.value.slice(0, start)
+	const head = before + (value && /\S$/.test(before) ? " " : "") + value
+	text.value = head + text.value.slice(end).replace(/^ /, "")
+	caretPos.value = head.length
 	nextTick(() => {
-		box.value?.focus();
-		box.value?.setSelectionRange(head.length, head.length);
-	});
+		box.value?.focus()
+		box.value?.setSelectionRange(head.length, head.length)
+	})
 }
 
 async function submit() {
@@ -1223,134 +1138,123 @@ async function submit() {
 		setTimeout(() => (gliding.value = false), 450)
 	}
 	if (value.startsWith("/")) {
-		const [name, ...rest] = value.slice(1).split(" ");
-		const command = enabledCommands.value.find((c) => c.name === name);
+		const [name, ...rest] = value.slice(1).split(" ")
+		const command = enabledCommands.value.find((c) => c.name === name)
 		if (command) {
-			text.value = "";
-			command.run(rest.join(" ").trim());
-			return;
+			text.value = ""
+			command.run(rest.join(" ").trim())
+			return
 		}
 	}
-	if (needsCwd.value) return; // the composer banner points at the fix
+	if (needsCwd.value) return // the composer banner points at the fix
 	// quotes travel as blockquotes under the message, code references as file:line tokens after them
-	const selectedQuotes = [...quotes.value];
-	const selectedCodeRefs = [...codeRefs.value];
-	const outgoing = [
-		value,
-		selectedQuotes.map(quoteBlock).join("\n\n"),
-		selectedCodeRefs.map(refToken).join("\n"),
-	]
+	const selectedQuotes = [...quotes.value]
+	const selectedCodeRefs = [...codeRefs.value]
+	const outgoing = [value, selectedQuotes.map(quoteBlock).join("\n\n"), selectedCodeRefs.map(refToken).join("\n")]
 		.filter(Boolean)
-		.join("\n\n");
-	const selectedAttachments = [...attachments.value];
-	const sendingSessionId = flow.state.sessionId;
-	submitting.value = true;
-	locked.value = true;
+		.join("\n\n")
+	const selectedAttachments = [...attachments.value]
+	const sendingSessionId = flow.state.sessionId
+	submitting.value = true
+	locked.value = true
 	try {
-		const pending = selectedAttachments
-			.map((item) => preparations.get(item.key))
-			.filter(Boolean);
-		if (pending.length) await Promise.all(pending);
-		if (flow.state.sessionId !== sendingSessionId) return;
-		if (selectedAttachments.some((item) => item.error || !attachments.value.includes(item)))
-			return;
+		const pending = selectedAttachments.map((item) => preparations.get(item.key)).filter(Boolean)
+		if (pending.length) await Promise.all(pending)
+		if (flow.state.sessionId !== sendingSessionId) return
+		if (selectedAttachments.some((item) => item.error || !attachments.value.includes(item))) return
 		// the box and its chips empty as the bubble appears; a send that never lands hands
 		// them back rather than losing them. Only what went out: a ref or quote added
 		// meanwhile stays staged.
-		text.value = "";
-		attachments.value = attachments.value.filter(
-			(item) => !selectedAttachments.includes(item)
-		);
-		flow.clearCodeRefs(selectedCodeRefs);
-		flow.clearQuotes(selectedQuotes);
-		unlock(); // the next message can be typed while this one goes out
+		text.value = ""
+		attachments.value = attachments.value.filter((item) => !selectedAttachments.includes(item))
+		flow.clearCodeRefs(selectedCodeRefs)
+		flow.clearQuotes(selectedQuotes)
+		unlock() // the next message can be typed while this one goes out
 		if (await flow.send(outgoing, selectedAttachments)) {
-			for (const item of selectedAttachments) revokePreview(item);
+			for (const item of selectedAttachments) revokePreview(item)
 		} else {
-			text.value = text.value ? `${draftText}\n\n${text.value}` : draftText; // ahead of anything typed meanwhile
-			attachments.value = [...selectedAttachments, ...attachments.value];
-			for (const ref of selectedCodeRefs) flow.addCodeRef(ref.path, ref.start, ref.end);
-			for (const quote of selectedQuotes) flow.addQuote(quote);
+			text.value = text.value ? `${draftText}\n\n${text.value}` : draftText // ahead of anything typed meanwhile
+			attachments.value = [...selectedAttachments, ...attachments.value]
+			for (const ref of selectedCodeRefs) flow.addCodeRef(ref.path, ref.start, ref.end)
+			for (const quote of selectedQuotes) flow.addQuote(quote)
 		}
 	} finally {
-		submitting.value = false;
-		unlock();
+		submitting.value = false
+		unlock()
 	}
 }
 
 function unlock() {
-	if (!locked.value) return;
-	locked.value = false;
+	if (!locked.value) return
+	locked.value = false
 	// re-enabling the disabled textarea does not restore focus on its own
-	nextTick(() => box.value?.focus());
+	nextTick(() => box.value?.focus())
 }
 
 // rewinds prefill via the store's draft channel (also fed by per-bubble rewind)
 async function rewind() {
-	await flow.rewindLastUserMessage();
+	await flow.rewindLastUserMessage()
 }
 
 watch(
 	() => flow.state.draft,
 	(draft) => {
-		if (draft == null) return;
+		if (draft == null) return
 		// its quotes and code references come back as chips, not as their tokens
-		const { body, refs } = splitCodeRefs(typeof draft === "string" ? draft : draft.text);
-		const { body: plain, quotes: quoted } = splitQuotes(body);
-		text.value = plain;
-		caretPos.value = plain.length;
-		flow.clearCodeRefs();
-		flow.clearQuotes();
-		for (const ref of refs) flow.addCodeRef(ref.path, ref.start, ref.end);
-		for (const quote of quoted) flow.addQuote(quote);
-		clearAttachments();
-		const restored = (typeof draft === "string" ? [] : draft.attachments ?? []).map(
-			(item) => ({
-				...item,
-				key: `stored:${item.id}`,
-			})
-		);
-		attachments.value = restored;
-		const sessionId = flow.state.sessionId;
-		const generation = previewGeneration;
-		if (sessionId) void loadStoredPreviews(restored, sessionId, generation);
-		flow.setDraft(null);
-		nextTick(() => box.value?.focus());
-	}
-);
+		const { body, refs } = splitCodeRefs(typeof draft === "string" ? draft : draft.text)
+		const { body: plain, quotes: quoted } = splitQuotes(body)
+		text.value = plain
+		caretPos.value = plain.length
+		flow.clearCodeRefs()
+		flow.clearQuotes()
+		for (const ref of refs) flow.addCodeRef(ref.path, ref.start, ref.end)
+		for (const quote of quoted) flow.addQuote(quote)
+		clearAttachments()
+		const restored = (typeof draft === "string" ? [] : draft.attachments ?? []).map((item) => ({
+			...item,
+			key: `stored:${item.id}`,
+		}))
+		attachments.value = restored
+		const sessionId = flow.state.sessionId
+		const generation = previewGeneration
+		if (sessionId) void loadStoredPreviews(restored, sessionId, generation)
+		flow.setDraft(null)
+		nextTick(() => box.value?.focus())
+	},
+)
 
 async function cwdCommand(arg) {
-	const cwd = arg || (await flow.pickFolder()); // no arg: the daemon's native folder dialog
-	if (!cwd) return;
-	flow.startNewChat({ cwd }); // the session itself is created on the first message
+	const cwd = arg || (await flow.pickFolder()) // no arg: the daemon's native folder dialog
+	if (!cwd) return
+	flow.startNewChat({ cwd }) // the session itself is created on the first message
 }
 
 // the queue's buttons hand the cursor back to the box
 function steerQueued(item) {
-	flow.sendQueued(item);
-	box.value?.focus();
+	flow.sendQueued(item)
+	box.value?.focus()
 }
 
 function dropQueued(item) {
-	flow.removeQueued(item);
-	box.value?.focus();
+	flow.removeQueued(item)
+	box.value?.focus()
 }
 
 // the menu gives the keyboard back to its button, as the model button's does
 function closeModeMenu() {
-	modeMenu.value = false;
-	nextTick(() => modeButton.value?.focus());
+	modeMenu.value = false
+	nextTick(() => modeButton.value?.focus())
 }
 
 function chooseMode(mode) {
-	closeModeMenu();
-	flow.setMode(mode);
+	closeModeMenu()
+	flow.setMode(mode)
 }
 
 function prefill(value) {
-	text.value = value;
-	caretPos.value = value.length;
-	nextTick(() => box.value?.focus());
+	text.value = value
+	caretPos.value = value.length
+	nextTick(() => box.value?.focus())
 }
 
 defineExpose({ prefill, startRow, text }) // the draft, for a host whose page answers it

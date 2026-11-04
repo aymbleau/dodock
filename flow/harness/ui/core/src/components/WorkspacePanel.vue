@@ -41,10 +41,7 @@
 			<!-- flex-1 makes the strip's width definite (the whole row minus the window
 			     controls), so tabs hold their basis cap and shrink together only once
 			     they stop fitting — a shrink-to-fit strip would hug the labels instead -->
-			<div
-				class="flow-tab-strip flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1.5"
-				role="tablist"
-			>
+			<div class="flow-tab-strip flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1.5" role="tablist">
 				<div
 					v-for="tab in workspace.tabs"
 					:key="tab.path"
@@ -64,11 +61,7 @@
 					<span class="flow-tab-label min-w-0 flex-1 text-left">{{ tab.name }}</span>
 					<button
 						class="grid h-4 w-4 flex-none place-items-center rounded-4 text-ink-gray-4 hover:bg-surface-gray-3 hover:text-ink-gray-8"
-						:class="
-							tab.path === workspace.active || tab.dirty
-								? ''
-								: 'opacity-0 group-hover:opacity-100'
-						"
+						:class="tab.path === workspace.active || tab.dirty ? '' : 'opacity-0 group-hover:opacity-100'"
 						:title="tab.dirty ? 'Unsaved changes — close file' : 'Close file'"
 						@click.stop="requestClose(tab)"
 					>
@@ -130,10 +123,7 @@
 
 		<!-- nothing open and no view picked: the host's empty state (no tab strip, but the
 		     panel's window controls stay reachable) -->
-		<div
-			v-if="!viewActive"
-			class="relative flex flex-1 flex-col items-center justify-center gap-3 px-6"
-		>
+		<div v-if="!viewActive" class="relative flex flex-1 flex-col items-center justify-center gap-3 px-6">
 			<span class="absolute right-1 top-1 flex">
 				<button
 					v-if="!layout.narrow"
@@ -163,70 +153,63 @@ import { dialog } from "frappe-ui/src/utils/dialog"
 import SubagentView from "./SubagentView.vue"
 import { layout, useSlide } from "../layout.js"
 
-const flow = inject("flow");
-const workspace = computed(() => flow.state.workspace);
+const flow = inject("flow")
+const workspace = computed(() => flow.state.workspace)
 const activeTab = computed(
-	() => workspace.value.tabs.find((tab) => tab.path === workspace.value.active) ?? null
-);
+	() => workspace.value.tabs.find((tab) => tab.path === workspace.value.active) ?? null,
+)
 // a view (a tab, files, or diffs) is showing; false means the view picker
-const viewActive = computed(
-	() => !!activeTab.value || ["files", "diff"].includes(workspace.value.view)
-);
+const viewActive = computed(() => !!activeTab.value || ["files", "diff"].includes(workspace.value.view))
 // the host's view is on screen: not a sub-agent's thread, not the picker
-const showView = computed(() => viewActive.value && activeTab.value?.kind !== "subagent");
-const keepView = computed(() => workspace.value.tabs.some((tab) => tab.kind !== "subagent"));
+const showView = computed(() => viewActive.value && activeTab.value?.kind !== "subagent")
+const keepView = computed(() => workspace.value.tabs.some((tab) => tab.kind !== "subagent"))
 // label of the stand-in tab shown while the view has no file open yet
 const transientTab = computed(() =>
-	activeTab.value ? null : { files: "Files", diff: "Diffs" }[workspace.value.view] ?? null
-);
+	activeTab.value ? null : ({ files: "Files", diff: "Diffs" }[workspace.value.view] ?? null),
+)
 
 // the panel stays mounted while closed so it can slide like the left sidebar
 const sliding = useSlide(() => workspace.value.open || workspace.value.maximized)
 
 function requestClose(tab) {
-	if (!tab.dirty) return flow.closeFile(tab.path);
+	if (!tab.dirty) return flow.closeFile(tab.path)
 	dialog.confirm({
 		title: "Discard changes?",
 		size: "lg",
 		message: `“${tab.name}” has unsaved changes.`,
 		actions: [
 			{ label: "Cancel", variant: "outline" },
-			{
-				label: "Discard",
-				variant: "solid",
-				theme: "red",
-				onClick: () => flow.closeFile(tab.path),
-			},
+			{ label: "Discard", variant: "solid", theme: "red", onClick: () => flow.closeFile(tab.path) },
 		],
-	});
+	})
 }
 
-const DEFAULT_WIDTH = 460;
-const clampWidth = (w) => Math.min(720, Math.max(320, w));
-const width = ref(clampWidth(flow.state.prefs.workspaceWidth ?? DEFAULT_WIDTH));
+const DEFAULT_WIDTH = 460
+const clampWidth = (w) => Math.min(720, Math.max(320, w))
+const width = ref(clampWidth(flow.state.prefs.workspaceWidth ?? DEFAULT_WIDTH))
 
 function resetWidth() {
-	width.value = DEFAULT_WIDTH;
-	flow.setWorkspaceWidth(DEFAULT_WIDTH);
+	width.value = DEFAULT_WIDTH
+	flow.setWorkspaceWidth(DEFAULT_WIDTH)
 }
 
 function startResize(event) {
-	event.preventDefault();
-	const handle = event.currentTarget;
-	handle.setPointerCapture(event.pointerId);
-	const startX = event.clientX;
-	const startWidth = width.value;
-	const move = (e) => (width.value = clampWidth(startWidth - (e.clientX - startX)));
+	event.preventDefault()
+	const handle = event.currentTarget
+	handle.setPointerCapture(event.pointerId)
+	const startX = event.clientX
+	const startWidth = width.value
+	const move = (e) => (width.value = clampWidth(startWidth - (e.clientX - startX)))
 	const up = (e) => {
-		handle.releasePointerCapture(e.pointerId);
-		handle.removeEventListener("pointermove", move);
-		handle.removeEventListener("pointerup", up);
-		handle.removeEventListener("pointercancel", up);
-		flow.setWorkspaceWidth(width.value);
-	};
-	handle.addEventListener("pointermove", move);
-	handle.addEventListener("pointerup", up);
-	handle.addEventListener("pointercancel", up);
+		handle.releasePointerCapture(e.pointerId)
+		handle.removeEventListener("pointermove", move)
+		handle.removeEventListener("pointerup", up)
+		handle.removeEventListener("pointercancel", up)
+		flow.setWorkspaceWidth(width.value)
+	}
+	handle.addEventListener("pointermove", move)
+	handle.addEventListener("pointerup", up)
+	handle.addEventListener("pointercancel", up)
 }
 </script>
 

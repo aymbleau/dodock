@@ -105,16 +105,10 @@
 						:data-key="group.cwd"
 						@click="toggleWorkspace(group.cwd)"
 						@pointerdown.capture="holdCard(group.cwd)"
-						@pointerdown="
-							pressStart(group.cwd, $event);
-							dragStart('folder', group.cwd, $event);
-						"
+						@pointerdown="pressStart(group.cwd, $event); dragStart('folder', group.cwd, $event)"
 						@pointerup="pressEnd"
 						@pointercancel="pressEnd"
-						@pointerleave="
-							pressEnd();
-							releaseCard(group.cwd);
-						"
+						@pointerleave="pressEnd(); releaseCard(group.cwd)"
 					>
 						<template #prefix>
 							<span
@@ -156,18 +150,11 @@
 								@update:open="(open) => setMenu(group.cwd, open)"
 							>
 								<template #trigger>
-									<span
-										v-if="layout.phone"
-										class="row-action absolute right-1 top-1/2 size-5 -translate-y-1/2"
-									/>
+									<span v-if="layout.phone" class="row-action absolute right-1 top-1/2 size-5 -translate-y-1/2" />
 									<button
 										v-else
 										class="row-action absolute right-8 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-4 text-ink-gray-5 hover:bg-surface-gray-4 hover:text-ink-gray-8"
-										:class="
-											menuFor === group.cwd
-												? 'text-ink-gray-7'
-												: 'flow-hover-reveal'
-										"
+										:class="menuFor === group.cwd ? 'text-ink-gray-7' : 'flow-hover-reveal'"
 										title="Workspace options"
 										@pointerdown.stop
 									>
@@ -191,11 +178,7 @@
 					</h3>
 					<!-- while a workspace is dragged only the workspaces show, so it drops between them -->
 					<Transition name="flow-fold">
-						<div
-							v-if="group.open && dragging?.scope !== 'folder'"
-							class="flow-fold"
-							:class="group.cwd && '-mt-px'"
-						>
+						<div v-if="group.open && dragging?.scope !== 'folder'" class="flow-fold" :class="group.cwd && '-mt-px'">
 							<!-- chats sit 30px apart, the first 31px under its workspace's name; 34px
 							     apart in one list, which has no names to space against. A phone's
 							     taller rows keep the 2px gaps -->
@@ -205,33 +188,20 @@
 									:key="s.session_id"
 									:label="flow.sessionTitle(s)"
 									class="group relative h-7 select-none data-[state=active]:bg-surface-gray-3 data-[state=active]:shadow-none data-[state=inactive]:text-ink-gray-8"
-									:class="[
-										!grouped && 'quiet',
-										menuFor === s.session_id && 'menu-open bg-surface-gray-2',
-										dragClass(s.session_id),
-									]"
+									:class="[!grouped && 'quiet', menuFor === s.session_id && 'menu-open bg-surface-gray-2', dragClass(s.session_id)]"
 									:active="chatInView && s.session_id === flow.state.sessionId"
 									:data-reorder="canReorder ? `chat:${group.cwd ?? ''}` : null"
 									:data-key="s.session_id"
 									@click="pick(s)"
 									@pointerdown.capture="holdCard(s.session_id)"
-									@pointerdown="
-										pressStart(s.session_id, $event);
-										dragStart(`chat:${group.cwd ?? ''}`, s.session_id, $event);
-									"
+									@pointerdown="pressStart(s.session_id, $event); dragStart(`chat:${group.cwd ?? ''}`, s.session_id, $event)"
 									@pointerup="pressEnd"
 									@pointercancel="pressEnd"
 									@pointerenter="crawlTitle"
-									@pointerleave="
-										pressEnd();
-										restTitle($event);
-										releaseCard(s.session_id);
-									"
+									@pointerleave="pressEnd(); restTitle($event); releaseCard(s.session_id)"
 								>
 									<!-- an empty icon lane lines a workspace's chats up under its name; loose chats line up with the label -->
-									<template v-if="group.cwd" #prefix
-										><span class="size-4"
-									/></template>
+									<template v-if="group.cwd" #prefix><span class="size-4" /></template>
 									<HoverCard
 										side="right"
 										:offset="12"
@@ -245,9 +215,7 @@
 												class="row-title min-w-0 flex-1 overflow-hidden whitespace-nowrap text-base leading-snug"
 												:class="!group.cwd && '-ml-2'"
 											>
-												<span class="inline-block">{{
-													flow.sessionTitle(s)
-												}}</span>
+												<span class="inline-block">{{ flow.sessionTitle(s) }}</span>
 											</span>
 										</template>
 										<div class="row-card flex max-w-[min(20rem,var(--reka-hover-card-content-available-width,20rem))] flex-col gap-1.5 px-3 py-2.5">
@@ -267,27 +235,16 @@
 										>
 											<button
 												class="row-action chat-options absolute right-0.5 top-1/2 z-10 grid size-6 -translate-y-1/2 place-items-center rounded-4 text-ink-gray-5 transition-[color,opacity] hover:bg-surface-gray-4 hover:text-ink-gray-8"
-												:class="
-													menuFor === s.session_id
-														? 'text-ink-gray-7 opacity-100'
-														: 'opacity-0 group-hover:opacity-100'
-												"
+												:class="menuFor === s.session_id ? 'text-ink-gray-7 opacity-100' : 'opacity-0 group-hover:opacity-100'"
 												title="Session options"
 												@pointerdown.stop
 											>
-												<span
-													class="lucide-ellipsis size-4"
-													aria-hidden="true"
-												/>
+												<span class="lucide-ellipsis size-4" aria-hidden="true" />
 											</button>
 										</ChatMenu>
 									</template>
 								</SidebarItem>
-								<SidebarItem
-									v-if="group.toggle"
-									:label="group.toggle"
-									@click="toggleShowAll(group.cwd)"
-								>
+								<SidebarItem v-if="group.toggle" :label="group.toggle" @click="toggleShowAll(group.cwd)">
 									<template #prefix><span class="size-4" /></template>
 									<span class="text-sm leading-snug text-ink-gray-5">{{ group.toggle }}</span>
 								</SidebarItem>
@@ -380,41 +337,41 @@ useKeyboardShortcut({ combo: "Mod+Shift+O", description: "New chat", allowInInpu
 
 // the row under the last session: scrolling it into view asks for the next page, and a
 // click asks again after a page that failed
-const sentinel = ref(null);
-let observer = null;
+const sentinel = ref(null)
+let observer = null
 onMounted(() => {
-	if (typeof IntersectionObserver === "undefined") return;
+	if (typeof IntersectionObserver === "undefined") return
 	observer = new IntersectionObserver((entries) => {
-		if (entries.some((entry) => entry.isIntersecting)) flow.loadMoreSessions();
-	});
-	if (sentinel.value) observer.observe(sentinel.value);
-});
+		if (entries.some((entry) => entry.isIntersecting)) flow.loadMoreSessions()
+	})
+	if (sentinel.value) observer.observe(sentinel.value)
+})
 watch(sentinel, (el, old) => {
-	if (old) observer?.unobserve(old);
-	if (el) observer?.observe(el);
-});
-onBeforeUnmount(() => observer?.disconnect());
-const menuFor = ref(null);
+	if (old) observer?.unobserve(old)
+	if (el) observer?.observe(el)
+})
+onBeforeUnmount(() => observer?.disconnect())
+const menuFor = ref(null)
 
 // a row's card (a chat's id, a workspace's folder) shows after a hover dwell, never beside
 // an open menu or during a drag; a press anywhere on its row (a click, its buttons, a drag)
 // puts it away until the pointer leaves the row
-const cardFor = ref(null);
-let cardHeld = null;
+const cardFor = ref(null)
+let cardHeld = null
 function showCard(key, open) {
-	if (open && !menuFor.value && !dragging.value && cardHeld !== key) cardFor.value = key;
-	else if (cardFor.value === key) cardFor.value = null;
+	if (open && !menuFor.value && !dragging.value && cardHeld !== key) cardFor.value = key
+	else if (cardFor.value === key) cardFor.value = null
 }
 function holdCard(key) {
-	cardHeld = key;
-	cardFor.value = null;
+	cardHeld = key
+	cardFor.value = null
 }
 function releaseCard(key) {
-	if (cardHeld === key) cardHeld = null;
+	if (cardHeld === key) cardHeld = null
 }
 function setMenu(key, open) {
-	menuFor.value = open ? key : null;
-	cardFor.value = null;
+	menuFor.value = open ? key : null
+	cardFor.value = null
 }
 
 // a workspace's menu: Rename and Delete where the daemon keeps workspaces, after New chat on a
@@ -423,19 +380,11 @@ function workspaceOptions(group) {
 	const own = flow.state.folders
 		? [
 				{ label: "Rename", icon: "lucide-pen", onClick: () => promptRename(group) },
-				{
-					label: "Delete",
-					icon: "lucide-trash-2",
-					theme: "red",
-					onClick: () => confirmDelete(group),
-				},
-		  ]
-		: [];
-	if (!layout.phone) return own;
-	return [
-		{ label: "New chat", icon: "lucide-square-pen", onClick: () => startNewChat(group.cwd) },
-		...own,
-	];
+				{ label: "Delete", icon: "lucide-trash-2", theme: "red", onClick: () => confirmDelete(group) },
+			]
+		: []
+	if (!layout.phone) return own
+	return [{ label: "New chat", icon: "lucide-square-pen", onClick: () => startNewChat(group.cwd) }, ...own]
 }
 
 // each dialog keeps the workspace it was opened for
@@ -446,9 +395,9 @@ function promptRename({ cwd, name }) {
 		fields: [{ name: "name", label: "Name", defaultValue: name, required: true }],
 		confirmLabel: "Rename",
 		onConfirm: ({ values }) => {
-			void flow.renameFolder(cwd, values.name.trim());
+			void flow.renameFolder(cwd, values.name.trim())
 		},
-	});
+	})
 }
 
 function confirmDelete({ cwd, name }) {
@@ -463,64 +412,57 @@ function confirmDelete({ cwd, name }) {
 				variant: "solid",
 				theme: "red",
 				onClick: () => {
-					void flow.removeFolder(cwd);
+					void flow.removeFolder(cwd)
 				},
 			},
 		],
-	});
+	})
 }
 
 // a long chat title crawls left at reading speed while its row is hovered, until its end
 // shows clear of the row's ••• (the hover fade starts 3rem from the end); leaving puts it back
-const CRAWL_PX_PER_S = 30;
-let crawlTimer = null;
+const CRAWL_PX_PER_S = 30
+let crawlTimer = null
 function crawlTitle(event) {
-	clearTimeout(crawlTimer);
-	if (event.pointerType !== "mouse" || dragging.value) return;
-	const title = event.currentTarget.querySelector(".row-title");
+	clearTimeout(crawlTimer)
+	if (event.pointerType !== "mouse" || dragging.value) return
+	const title = event.currentTarget.querySelector(".row-title")
 	crawlTimer = setTimeout(() => {
-		const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-		const range = title.firstElementChild.offsetWidth - (title.clientWidth - 3 * rem);
-		if (range < 8) return; // a few pixels of travel reads as jitter
-		title.style.setProperty("--crawl", `${-range}px`);
-		title.style.setProperty("--crawl-time", `${range / CRAWL_PX_PER_S}s`);
-		title.dataset.crawl = "";
-	}, 300);
+		const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+		const range = title.firstElementChild.offsetWidth - (title.clientWidth - 3 * rem)
+		if (range < 8) return // a few pixels of travel reads as jitter
+		title.style.setProperty("--crawl", `${-range}px`)
+		title.style.setProperty("--crawl-time", `${range / CRAWL_PX_PER_S}s`)
+		title.dataset.crawl = ""
+	}, 300)
 }
 function restTitle(event) {
-	clearTimeout(crawlTimer);
-	delete event.currentTarget.querySelector(".row-title")?.dataset.crawl;
+	clearTimeout(crawlTimer)
+	delete event.currentTarget.querySelector(".row-title")?.dataset.crawl
 }
-onBeforeUnmount(() => clearTimeout(crawlTimer));
+onBeforeUnmount(() => clearTimeout(crawlTimer))
 
-const CHATS_SHOWN = 5;
-const searching = computed(() => !!debouncedQuery.value.trim());
-const showingAll = ref([]); // workspaces listing all their chats, by folder
-const hasWorkspaces = computed(
-	() => !!flow.state.folders || flow.state.sessions.some((session) => session.cwd?.trim())
-);
-const grouped = computed(() => hasWorkspaces.value && flow.state.prefs.sidebarGroup !== "list");
-const manual = computed(() => flow.state.prefs.sidebarOrder === "manual");
+const CHATS_SHOWN = 5
+const searching = computed(() => !!debouncedQuery.value.trim())
+const showingAll = ref([]) // workspaces listing all their chats, by folder
+const hasWorkspaces = computed(() => !!flow.state.folders || flow.state.sessions.some((session) => session.cwd?.trim()))
+const grouped = computed(() => hasWorkspaces.value && flow.state.prefs.sidebarGroup !== "list")
+const manual = computed(() => flow.state.prefs.sidebarOrder === "manual")
 // rows drag only where the filters menu shows, so the order can be set back, and over the
 // whole list, since a drop saves every chat's place
 const canReorder = computed(
-	() =>
-		hasWorkspaces.value &&
-		!searching.value &&
-		!flow.state.sessionsMore &&
-		!flow.state.sessionQuery
-);
+	() => hasWorkspaces.value && !searching.value && !flow.state.sessionsMore && !flow.state.sessionQuery,
+)
 
 // the filters menu, its current choices ticked
-const tick = () =>
-	h("span", { class: "lucide-check ml-auto size-4 text-ink-gray-7", "aria-hidden": "true" });
+const tick = () => h("span", { class: "lucide-check ml-auto size-4 text-ink-gray-7", "aria-hidden": "true" })
 const viewOptions = computed(() => {
 	const option = (label, icon, chosen, view) => ({
 		label,
 		icon,
 		slots: chosen ? { suffix: tick } : {},
 		onClick: () => flow.setSidebarView(view),
-	});
+	})
 	return [
 		{
 			group: "Group by",
@@ -532,117 +474,96 @@ const viewOptions = computed(() => {
 		{
 			group: "Order by",
 			options: [
-				option("Manual", "lucide-chevrons-up-down", manual.value, {
-					sidebarOrder: "manual",
-				}),
+				option("Manual", "lucide-chevrons-up-down", manual.value, { sidebarOrder: "manual" }),
 				option("Last updated", "lucide-clock", !manual.value, { sidebarOrder: "updated" }),
 			],
 		},
-	];
-});
+	]
+})
 
 // items in a saved manual order; ones it hasn't placed yet go first, in the order given
 function arrange(items, order = [], keyOf = (item) => item) {
-	const place = new Map(order.map((key, i) => [key, i]));
-	return [...items].sort((a, b) => (place.get(keyOf(a)) ?? -1) - (place.get(keyOf(b)) ?? -1));
+	const place = new Map(order.map((key, i) => [key, i]))
+	return [...items].sort((a, b) => (place.get(keyOf(a)) ?? -1) - (place.get(keyOf(b)) ?? -1))
 }
 
 // chats by workspace, each workspace by its latest chat, after the daemon's with no chats
 // yet, newest first, unless `empty` is off; chats in none are loose
 function byWorkspace(chats, empty = true) {
-	const kept = flow.state.folders && new Set(flow.state.folders.map((folder) => folder.path));
-	const workspaces = new Map();
-	const loose = [];
+	const kept = flow.state.folders && new Set(flow.state.folders.map((folder) => folder.path))
+	const workspaces = new Map()
+	const loose = []
 	for (const session of chats) {
-		const cwd = kept ? session.workspace : session.cwd?.trim();
-		if (!cwd || (kept && !kept.has(cwd))) loose.push(session);
-		else if (workspaces.has(cwd)) workspaces.get(cwd).chats.push(session);
-		else workspaces.set(cwd, { cwd, chats: [session] });
+		const cwd = kept ? session.workspace : session.cwd?.trim()
+		if (!cwd || (kept && !kept.has(cwd))) loose.push(session)
+		else if (workspaces.has(cwd)) workspaces.get(cwd).chats.push(session)
+		else workspaces.set(cwd, { cwd, chats: [session] })
 	}
-	const unused = kept && empty ? [...kept].filter((cwd) => !workspaces.has(cwd)).reverse() : [];
-	return {
-		folders: [...unused.map((cwd) => ({ cwd, chats: [] })), ...workspaces.values()],
-		loose,
-	};
+	const unused = kept && empty ? [...kept].filter((cwd) => !workspaces.has(cwd)).reverse() : []
+	return { folders: [...unused.map((cwd) => ({ cwd, chats: [] })), ...workspaces.values()], loose }
 }
 
 // every chat and workspace in its manual place, the ones not placed yet on top as "Last
 // updated" lists them; `fresh` starts from that order instead
 function manualOrders(fresh = false) {
-	const { sessions, prefs } = flow.state;
-	const folders = byWorkspace(sessions).folders.map((folder) => folder.cwd);
+	const { sessions, prefs } = flow.state
+	const folders = byWorkspace(sessions).folders.map((folder) => folder.cwd)
 	return {
-		chatOrder: arrange(
-			sessions.map((session) => session.session_id),
-			fresh ? [] : prefs.chatOrder
-		),
+		chatOrder: arrange(sessions.map((session) => session.session_id), fresh ? [] : prefs.chatOrder),
 		folderOrder: arrange(folders, fresh ? [] : prefs.folderOrder),
-	};
+	}
 }
 
 // in manual order a new chat or workspace takes the top, then keeps its place; only a
 // full list can say which saved places are gone
 watch(
-	() =>
-		manual.value &&
-		!flow.state.sessionsMore &&
-		!flow.state.sessionQuery &&
-		flow.state.sessions,
+	() => manual.value && !flow.state.sessionsMore && !flow.state.sessionQuery && flow.state.sessions,
 	(sessions) => {
-		if (!sessions?.length) return;
-		const orders = manualOrders();
-		const same = (a, b = []) => a.length === b.length && a.every((key, i) => key === b[i]);
-		if (
-			!same(orders.chatOrder, flow.state.prefs.chatOrder) ||
-			!same(orders.folderOrder, flow.state.prefs.folderOrder)
-		)
-			flow.setSidebarView(orders);
+		if (!sessions?.length) return
+		const orders = manualOrders()
+		const same = (a, b = []) => a.length === b.length && a.every((key, i) => key === b[i])
+		if (!same(orders.chatOrder, flow.state.prefs.chatOrder) || !same(orders.folderOrder, flow.state.prefs.folderOrder))
+			flow.setSidebarView(orders)
 	},
-	{ immediate: true }
-);
+	{ immediate: true },
+)
 
 // a workspace per folder, most recent or in manual order, empty ones hidden while searching;
 // chats in none come last, ungrouped, and in one list nothing groups
 const groups = computed(() => {
-	const chats = manual.value
-		? arrange(filtered.value, flow.state.prefs.chatOrder, (s) => s.session_id)
-		: filtered.value;
-	if (!grouped.value) return [{ cwd: null, open: true, chats }];
-	const { folders, loose } = byWorkspace(chats, !searching.value);
-	const ordered = manual.value
-		? arrange(folders, flow.state.prefs.folderOrder, (folder) => folder.cwd)
-		: folders;
+	const chats = manual.value ? arrange(filtered.value, flow.state.prefs.chatOrder, (s) => s.session_id) : filtered.value
+	if (!grouped.value) return [{ cwd: null, open: true, chats }]
+	const { folders, loose } = byWorkspace(chats, !searching.value)
+	const ordered = manual.value ? arrange(folders, flow.state.prefs.folderOrder, (folder) => folder.cwd) : folders
 	const groups = ordered.map(({ cwd, chats }) => {
-		const all = searching.value || showingAll.value.includes(cwd);
-		const shown = all
-			? chats
-			: chats.filter((s, i) => i < CHATS_SHOWN || s.session_id === flow.state.sessionId);
-		const hidden = chats.length - shown.length;
-		const collapsible = !searching.value && all && chats.length > CHATS_SHOWN;
+		const all = searching.value || showingAll.value.includes(cwd)
+		const shown = all ? chats : chats.filter((s, i) => i < CHATS_SHOWN || s.session_id === flow.state.sessionId)
+		const hidden = chats.length - shown.length
+		const collapsible = !searching.value && all && chats.length > CHATS_SHOWN
 		return {
 			cwd,
 			name: flow.folderName(cwd),
 			open: searching.value || flow.state.prefs.openFolders.includes(cwd),
 			chats: shown,
 			toggle: hidden ? `Show ${hidden} more` : collapsible ? "Show less" : null,
-		};
-	});
-	if (loose.length) groups.push({ cwd: null, open: true, chats: loose });
-	return groups;
-});
+		}
+	})
+	if (loose.length) groups.push({ cwd: null, open: true, chats: loose })
+	return groups
+})
 
 function toggleWorkspace(cwd) {
 	if (pressed) {
-		pressed = false;
-		return;
+		pressed = false
+		return
 	}
-	if (searching.value) return; // a search holds every workspace with a match open
-	flow.setFolderOpen(cwd, !flow.state.prefs.openFolders.includes(cwd));
+	if (searching.value) return // a search holds every workspace with a match open
+	flow.setFolderOpen(cwd, !flow.state.prefs.openFolders.includes(cwd))
 }
 
 function toggleShowAll(cwd) {
-	const all = showingAll.value;
-	showingAll.value = all.includes(cwd) ? all.filter((path) => path !== cwd) : [...all, cwd];
+	const all = showingAll.value
+	showingAll.value = all.includes(cwd) ? all.filter((path) => path !== cwd) : [...all, cwd]
 }
 
 // the chat on screen opens its workspace, each time another one comes on screen
@@ -650,132 +571,120 @@ watch(
 	[
 		() => flow.state.sessionId,
 		() => {
-			const { sessionId, sessions, session, prefs } = flow.state;
-			if (!sessionId) return prefs.cwd ?? null;
-			return (
-				sessions.find((s) => s.session_id === sessionId)?.workspace ??
-				session?.config?.cwd ??
-				null
-			);
+			const { sessionId, sessions, session, prefs } = flow.state
+			if (!sessionId) return prefs.cwd ?? null
+			return sessions.find((s) => s.session_id === sessionId)?.workspace ?? session?.config?.cwd ?? null
 		},
 	],
 	([, cwd]) => {
-		if (cwd && !flow.state.prefs.openFolders.includes(cwd)) flow.setFolderOpen(cwd, true);
+		if (cwd && !flow.state.prefs.openFolders.includes(cwd)) flow.setFolderOpen(cwd, true)
 	},
-	{ immediate: true }
-);
+	{ immediate: true },
+)
 
 // a row dragged with the mouse lands before or after the row it is let go over, among the
 // rows of its own scope: the workspaces, or one workspace's chats. A drop in last-updated
 // order switches to manual, starting from the order on screen
-const dragging = ref(null); // { scope, key, over, after }
-let endDrag = null; // ends the drag in flight, dropping nothing
-onBeforeUnmount(() => endDrag?.({ type: "pointercancel" }));
+const dragging = ref(null) // { scope, key, over, after }
+let endDrag = null // ends the drag in flight, dropping nothing
+onBeforeUnmount(() => endDrag?.({ type: "pointercancel" }))
 function dragStart(scope, key, event) {
-	pressed = false;
+	pressed = false
 	// a Mac's ctrl-click is a right click, whose context menu swallows the release
-	if (!canReorder.value || event.pointerType !== "mouse" || event.button !== 0 || event.ctrlKey)
-		return;
-	const startY = event.clientY;
+	if (!canReorder.value || event.pointerType !== "mouse" || event.button !== 0 || event.ctrlKey) return
+	const startY = event.clientY
 	const move = (e) => {
-		if (!(e.buttons & 1)) return end(e); // the release never came: nothing drops
-		if (!dragging.value && Math.abs(e.clientY - startY) < 4) return;
-		cardFor.value = null;
-		const row = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-reorder]");
-		const target = row?.dataset.reorder === scope && row.dataset.key !== key ? row : null;
-		const box = target?.getBoundingClientRect();
-		dragging.value = {
-			scope,
-			key,
-			over: target?.dataset.key,
-			after: !!box && e.clientY > box.top + box.height / 2,
-		};
-	};
+		if (!(e.buttons & 1)) return end(e) // the release never came: nothing drops
+		if (!dragging.value && Math.abs(e.clientY - startY) < 4) return
+		cardFor.value = null
+		const row = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-reorder]")
+		const target = row?.dataset.reorder === scope && row.dataset.key !== key ? row : null
+		const box = target?.getBoundingClientRect()
+		dragging.value = { scope, key, over: target?.dataset.key, after: !!box && e.clientY > box.top + box.height / 2 }
+	}
 	const end = (e) => {
-		endDrag = null;
-		window.removeEventListener("pointermove", move);
-		window.removeEventListener("pointerup", end);
-		window.removeEventListener("pointercancel", end);
-		const drop = dragging.value;
-		dragging.value = null;
-		if (!drop) return;
+		endDrag = null
+		window.removeEventListener("pointermove", move)
+		window.removeEventListener("pointerup", end)
+		window.removeEventListener("pointercancel", end)
+		const drop = dragging.value
+		dragging.value = null
+		if (!drop) return
 		// the click this release makes must not open or fold a row; no later one is it
-		pressed = true;
-		setTimeout(() => (pressed = false));
-		if (drop.over && e.type === "pointerup") reorder(drop);
-	};
-	endDrag = end;
-	window.addEventListener("pointermove", move);
-	window.addEventListener("pointerup", end);
-	window.addEventListener("pointercancel", end);
+		pressed = true
+		setTimeout(() => (pressed = false))
+		if (drop.over && e.type === "pointerup") reorder(drop)
+	}
+	endDrag = end
+	window.addEventListener("pointermove", move)
+	window.addEventListener("pointerup", end)
+	window.addEventListener("pointercancel", end)
 }
 
 function reorder({ scope, key, over, after }) {
-	const orders = manualOrders(!manual.value);
-	const name = scope === "folder" ? "folderOrder" : "chatOrder";
-	const order = orders[name].filter((k) => k !== key);
-	order.splice(order.indexOf(over) + (after ? 1 : 0), 0, key);
-	flow.setSidebarView({ ...orders, [name]: order, sidebarOrder: "manual" });
+	const orders = manualOrders(!manual.value)
+	const name = scope === "folder" ? "folderOrder" : "chatOrder"
+	const order = orders[name].filter((k) => k !== key)
+	order.splice(order.indexOf(over) + (after ? 1 : 0), 0, key)
+	flow.setSidebarView({ ...orders, [name]: order, sidebarOrder: "manual" })
 	// a chat dropped beside the open one, shown past its workspace's first chats, can land
 	// among the hidden ones: the workspace then shows them all
-	const cwd = scope.slice("chat:".length);
-	const shown = groups.value
-		.find((group) => group.cwd === cwd)
-		?.chats.some((s) => s.session_id === key);
-	if (scope !== "folder" && cwd && !shown) showingAll.value = [...showingAll.value, cwd];
+	const cwd = scope.slice("chat:".length)
+	const shown = groups.value.find((group) => group.cwd === cwd)?.chats.some((s) => s.session_id === key)
+	if (scope !== "folder" && cwd && !shown) showingAll.value = [...showingAll.value, cwd]
 }
 
 // the dragged row dims, and a line shows where it would land
 function dragClass(key) {
-	const drop = dragging.value;
-	if (drop?.key === key) return "opacity-50";
-	if (drop?.over === key) return drop.after ? "drop-after" : "drop-before";
-	return null;
+	const drop = dragging.value
+	if (drop?.key === key) return "opacity-50"
+	if (drop?.over === key) return drop.after ? "drop-after" : "drop-before"
+	return null
 }
 
 // touch has no hover to reveal a row's buttons: a long press opens its menu (a chat's id, a
 // workspace's folder) instead
-let pressTimer = null;
-let pressed = false; // the click that ends a long press or a drag must not open or fold a row
+let pressTimer = null
+let pressed = false // the click that ends a long press or a drag must not open or fold a row
 function pressStart(key, event) {
-	clearTimeout(pressTimer);
-	pressed = false;
-	if (event.pointerType !== "touch") return;
+	clearTimeout(pressTimer)
+	pressed = false
+	if (event.pointerType !== "touch") return
 	pressTimer = setTimeout(() => {
-		pressed = true;
-		menuFor.value = key;
-	}, 500);
+		pressed = true
+		menuFor.value = key
+	}, 500)
 }
 function pressEnd() {
-	clearTimeout(pressTimer);
+	clearTimeout(pressTimer)
 }
-onBeforeUnmount(pressEnd);
+onBeforeUnmount(pressEnd)
 
 // a drawer closes once a chat is picked, and the chat opens once the host lets it
 async function pick(session) {
 	if (pressed) {
-		pressed = false;
-		return;
+		pressed = false
+		return
 	}
-	if (layout.narrow) emit("close");
-	if (props.beforeSwitch && !(await props.beforeSwitch())) return;
-	flow.openSession(session.session_id);
+	if (layout.narrow) emit("close")
+	if (props.beforeSwitch && !(await props.beforeSwitch())) return
+	flow.openSession(session.session_id)
 }
 
 // with no folder, the new chat starts in the open chat's
 async function startNewChat(cwd = null) {
-	if (layout.narrow) emit("close");
-	if (props.beforeSwitch && !(await props.beforeSwitch())) return;
-	flow.startNewChat({ cwd });
+	if (layout.narrow) emit("close")
+	if (props.beforeSwitch && !(await props.beforeSwitch())) return
+	flow.startNewChat({ cwd })
 }
 
 // a folder picked in the daemon's folder dialog: its workspace at once, and a new chat in it
 async function newWorkspace() {
-	const cwd = await flow.pickFolder();
-	if (!cwd) return;
-	const workspace = await flow.addFolder(cwd);
-	if (flow.state.folders && !workspace) return; // refused, as the toast says
-	startNewChat(workspace?.path ?? cwd);
+	const cwd = await flow.pickFolder()
+	if (!cwd) return
+	const workspace = await flow.addFolder(cwd)
+	if (flow.state.folders && !workspace) return // refused, as the toast says
+	startNewChat(workspace?.path ?? cwd)
 }
 
 const DEFAULT_WIDTH = SIDEBAR_WIDTH.default
@@ -783,67 +692,64 @@ const clampWidth = (w) => Math.min(SIDEBAR_WIDTH.max, Math.max(SIDEBAR_WIDTH.min
 const width = ref(clampWidth(flow.state.prefs.sidebarWidth ?? DEFAULT_WIDTH))
 
 function resetWidth() {
-	width.value = DEFAULT_WIDTH;
-	flow.setSidebarWidth(DEFAULT_WIDTH);
+	width.value = DEFAULT_WIDTH
+	flow.setSidebarWidth(DEFAULT_WIDTH)
 }
 
 function startResize(event) {
-	event.preventDefault();
-	const handle = event.currentTarget;
-	handle.setPointerCapture(event.pointerId);
-	const startX = event.clientX;
-	const startWidth = width.value;
-	const move = (e) => (width.value = clampWidth(startWidth + e.clientX - startX));
+	event.preventDefault()
+	const handle = event.currentTarget
+	handle.setPointerCapture(event.pointerId)
+	const startX = event.clientX
+	const startWidth = width.value
+	const move = (e) => (width.value = clampWidth(startWidth + e.clientX - startX))
 	const up = (e) => {
-		handle.releasePointerCapture(e.pointerId);
-		handle.removeEventListener("pointermove", move);
-		handle.removeEventListener("pointerup", up);
-		flow.setSidebarWidth(width.value);
-	};
-	handle.addEventListener("pointermove", move);
-	handle.addEventListener("pointerup", up);
+		handle.releasePointerCapture(e.pointerId)
+		handle.removeEventListener("pointermove", move)
+		handle.removeEventListener("pointerup", up)
+		flow.setSidebarWidth(width.value)
+	}
+	handle.addEventListener("pointermove", move)
+	handle.addEventListener("pointerup", up)
 }
 
 const sliding = useSlide(() => props.open)
 
 // a phone's drawer opens with a swipe in from the screen's left edge and closes with a swipe
 // back, as its other chat apps' do; a dialog or the settings page keeps its own touches
-let swipe = null;
+let swipe = null
 function swipeStart(event) {
-	const { clientX: x, clientY: y } = event.touches[0];
-	const free =
-		layout.phone && event.touches.length === 1 && !event.target.closest?.("[role=dialog]");
-	swipe = free && (props.open || x < 24) ? { x, y } : null;
+	const { clientX: x, clientY: y } = event.touches[0]
+	const free = layout.phone && event.touches.length === 1 && !event.target.closest?.("[role=dialog]")
+	swipe = free && (props.open || x < 24) ? { x, y } : null
 }
 function swipeEnd(event) {
-	if (!swipe) return;
-	const dx = event.changedTouches[0].clientX - swipe.x;
-	const dy = event.changedTouches[0].clientY - swipe.y;
-	swipe = null;
-	if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy)) return;
-	if (dx > 0 && !props.open) flow.setSidebarOpen(true);
-	else if (dx < 0 && props.open) emit("close");
+	if (!swipe) return
+	const dx = event.changedTouches[0].clientX - swipe.x
+	const dy = event.changedTouches[0].clientY - swipe.y
+	swipe = null
+	if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy)) return
+	if (dx > 0 && !props.open) flow.setSidebarOpen(true)
+	else if (dx < 0 && props.open) emit("close")
 }
 onMounted(() => {
-	window.addEventListener("touchstart", swipeStart, { passive: true });
-	window.addEventListener("touchend", swipeEnd, { passive: true });
-});
+	window.addEventListener("touchstart", swipeStart, { passive: true })
+	window.addEventListener("touchend", swipeEnd, { passive: true })
+})
 onBeforeUnmount(() => {
-	window.removeEventListener("touchstart", swipeStart);
-	window.removeEventListener("touchend", swipeEnd);
-});
+	window.removeEventListener("touchstart", swipeStart)
+	window.removeEventListener("touchend", swipeEnd)
+})
 
 const filtered = computed(() => {
-	const q = debouncedQuery.value.trim().toLowerCase();
-	return flow.state.sessions.filter(
-		(session) => !q || flow.sessionTitle(session).toLowerCase().includes(q)
-	);
-});
+	const q = debouncedQuery.value.trim().toLowerCase()
+	return flow.state.sessions.filter((session) => !q || flow.sessionTitle(session).toLowerCase().includes(q))
+})
 
 const emptyMessage = computed(() => {
-	if (query.value) return "No matches.";
-	return "No chats yet — start one.";
-});
+	if (query.value) return "No matches."
+	return "No chats yet — start one."
+})
 </script>
 
 <style scoped>
@@ -901,22 +807,14 @@ const emptyMessage = computed(() => {
 .group:hover .row-title,
 [data-flow-tabbing] .group:has(:focus-visible) .row-title,
 .group.menu-open .row-title {
-	-webkit-mask-image: linear-gradient(
-		to right,
-		#000 calc(100% - 3rem),
-		transparent calc(100% - 1.5rem)
-	);
+	-webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent calc(100% - 1.5rem));
 	mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent calc(100% - 1.5rem));
 }
 /* a workspace's row has two buttons, its menu's and a new chat's */
 .workspace-menu:hover .row-title,
 [data-flow-tabbing] .workspace-menu:has(:focus-visible) .row-title,
 .workspace-menu.menu-open .row-title {
-	-webkit-mask-image: linear-gradient(
-		to right,
-		#000 calc(100% - 5rem),
-		transparent calc(100% - 3.5rem)
-	);
+	-webkit-mask-image: linear-gradient(to right, #000 calc(100% - 5rem), transparent calc(100% - 3.5rem));
 	mask-image: linear-gradient(to right, #000 calc(100% - 5rem), transparent calc(100% - 3.5rem));
 }
 /* Tab onto a chat shows its options button, as a hover does (focusRings.js marks the root) */
@@ -925,47 +823,19 @@ const emptyMessage = computed(() => {
 }
 @media (hover: none) {
 	.folder-name {
-		-webkit-mask-image: linear-gradient(
-			to right,
-			#000 calc(100% - 3rem),
-			transparent calc(100% - 1.5rem)
-		);
-		mask-image: linear-gradient(
-			to right,
-			#000 calc(100% - 3rem),
-			transparent calc(100% - 1.5rem)
-		);
+		-webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent calc(100% - 1.5rem));
+		mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent calc(100% - 1.5rem));
 	}
 	.workspace-menu .folder-name {
-		-webkit-mask-image: linear-gradient(
-			to right,
-			#000 calc(100% - 5rem),
-			transparent calc(100% - 3.5rem)
-		);
-		mask-image: linear-gradient(
-			to right,
-			#000 calc(100% - 5rem),
-			transparent calc(100% - 3.5rem)
-		);
+		-webkit-mask-image: linear-gradient(to right, #000 calc(100% - 5rem), transparent calc(100% - 3.5rem));
+		mask-image: linear-gradient(to right, #000 calc(100% - 5rem), transparent calc(100% - 3.5rem));
 	}
 }
 
 /* a crawling title also fades in from its start */
 .row-title[data-crawl] {
-	-webkit-mask-image: linear-gradient(
-		to right,
-		transparent,
-		#000 0.75rem,
-		#000 calc(100% - 3rem),
-		transparent calc(100% - 1.5rem)
-	);
-	mask-image: linear-gradient(
-		to right,
-		transparent,
-		#000 0.75rem,
-		#000 calc(100% - 3rem),
-		transparent calc(100% - 1.5rem)
-	);
+	-webkit-mask-image: linear-gradient(to right, transparent, #000 0.75rem, #000 calc(100% - 3rem), transparent calc(100% - 1.5rem));
+	mask-image: linear-gradient(to right, transparent, #000 0.75rem, #000 calc(100% - 3rem), transparent calc(100% - 1.5rem));
 }
 .row-title[data-crawl] > span {
 	transform: translateX(var(--crawl));
@@ -980,7 +850,9 @@ const emptyMessage = computed(() => {
 }
 .flow-fold-enter-active,
 .flow-fold-leave-active {
-	transition: grid-template-rows 0.2s ease, opacity 0.2s ease;
+	transition:
+		grid-template-rows 0.2s ease,
+		opacity 0.2s ease;
 }
 .flow-fold-enter-active > div,
 .flow-fold-leave-active > div {

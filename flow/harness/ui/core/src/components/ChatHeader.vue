@@ -54,19 +54,11 @@
 				title="Tokens, step by step"
 				@click="flow.setTranscriptOpen(true)"
 			>
-				<span
-					v-if="contextWindow && contextTokens > 0"
-					class="flex items-center gap-1.5"
-					title="Context used"
-				>
-					<span
-						class="h-1 w-10 flex-none overflow-hidden rounded-full bg-surface-gray-3"
-					>
+				<span v-if="contextWindow && contextTokens > 0" class="flex items-center gap-1.5" title="Context used">
+					<span class="h-1 w-10 flex-none overflow-hidden rounded-full bg-surface-gray-3">
 						<span
 							class="block h-full rounded-full bg-surface-gray-9"
-							:style="{
-								width: Math.min(100, (contextTokens / contextWindow) * 100) + '%',
-							}"
+							:style="{ width: Math.min(100, (contextTokens / contextWindow) * 100) + '%' }"
 						/>
 					</span>
 					<span>{{ formatTokens(contextTokens) }} / {{ formatTokens(contextWindow) }}</span>
@@ -145,49 +137,39 @@ const emit = defineEmits(["open-sidebar"])
 const flow = inject("flow")
 
 // the open chat's menu, once it has loaded; a chat the user may only view has none
-const menu = computed(() =>
-	Boolean(flow.state.sessionId && flow.state.session && !flow.state.session.read_only)
-);
+const menu = computed(() => Boolean(flow.state.sessionId && flow.state.session && !flow.state.session.read_only))
 
 // a chat starts with its first message, before its session exists
-const started = computed(() =>
-	Boolean(flow.state.sessionId || flow.state.conversation.sending.length)
-);
+const started = computed(() => Boolean(flow.state.sessionId || flow.state.conversation.sending.length))
 
 // "." is the daemon-side default, not a path worth rendering. While the first message
 // is out there is no session yet — show the folder the chat starts in.
 const cwd = computed(() => {
-	const raw = flow.state.sessionId ? flow.state.session?.config?.cwd : flow.state.prefs.cwd;
-	return raw && raw !== "." ? raw : null;
-});
+	const raw = flow.state.sessionId ? flow.state.session?.config?.cwd : flow.state.prefs.cwd
+	return raw && raw !== "." ? raw : null
+})
 
 // no folder to show: fall back to the session's title, or "New chat" (nothing while a chat loads)
 const title = computed(
 	() =>
-		flow.state.session?.title ??
-		conversationTitle(flow.state.conversation) ??
-		(flow.state.loading ? "" : "New chat")
-);
+		flow.state.session?.title ?? conversationTitle(flow.state.conversation) ?? (flow.state.loading ? "" : "New chat"),
+)
 // the open chat's folder as the sidebar keeps it, which names it even when reached through a link
-const keptFolder = computed(
-	() => flow.state.sessions.find((s) => s.session_id === flow.state.sessionId)?.workspace
-);
+const keptFolder = computed(() => flow.state.sessions.find((s) => s.session_id === flow.state.sessionId)?.workspace)
 // before the title: the host's crumb, or the folder by its workspace's name, whose full path shows on hover
 const lead = computed(
 	() => props.crumb ?? (cwd.value ? { icon: "lucide-folder", label: flow.folderName(keptFolder.value ?? cwd.value), path: cwd.value } : null),
 )
 
-const headerTitle = computed(() =>
-	lead.value ? `${lead.value.path ?? lead.value.label} / ${title.value}` : title.value
-);
+const headerTitle = computed(() => (lead.value ? `${lead.value.path ?? lead.value.label} / ${title.value}` : title.value))
 
-const cost = computed(() => flow.state.conversation.usage.cost);
+const cost = computed(() => flow.state.conversation.usage.cost)
 const spent = computed(() => {
-	const { input, output } = flow.state.conversation.usage;
-	return input + output;
-});
-const contextTokens = computed(() => flow.state.conversation.contextTokens ?? 0);
-const contextWindow = computed(() => flow.state.conversation.contextWindow ?? null);
+	const { input, output } = flow.state.conversation.usage
+	return input + output
+})
+const contextTokens = computed(() => flow.state.conversation.contextTokens ?? 0)
+const contextWindow = computed(() => flow.state.conversation.contextWindow ?? null)
 
 // a narrow frame's chat menu opens the transcript in the readout's place
 const menuActions = computed(() => [

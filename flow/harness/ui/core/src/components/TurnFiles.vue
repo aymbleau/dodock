@@ -32,22 +32,22 @@
 <script setup>
 import { computed, inject, ref } from "vue"
 
-import { compactDisplayText, fileName } from "../transcript.js";
+import { compactDisplayText, fileName } from "../transcript.js"
 
 const props = defineProps({
 	files: { type: Array, required: true }, // [{path, added, removed}]
-});
+})
 
-const VISIBLE = 4;
-const expanded = ref(false);
-const shown = computed(() => (expanded.value ? props.files : props.files.slice(0, VISIBLE)));
+const VISIBLE = 4
+const expanded = ref(false)
+const shown = computed(() => (expanded.value ? props.files : props.files.slice(0, VISIBLE)))
 
-const flow = inject("flow");
-const cwd = computed(() => flow.state.session?.config?.cwd ?? null);
+const flow = inject("flow")
+const cwd = computed(() => flow.state.session?.config?.cwd ?? null)
 
 function dirPath(path) {
-	const compact = compactDisplayText(path, cwd.value);
-	const cut = compact.lastIndexOf("/");
-	return cut > 0 ? compact.slice(0, cut) : "";
+	const compact = compactDisplayText(path, cwd.value)
+	const cut = compact.lastIndexOf("/")
+	return cut > 0 ? compact.slice(0, cut) : ""
 }
 </script>

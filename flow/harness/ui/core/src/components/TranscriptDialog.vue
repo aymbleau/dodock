@@ -14,9 +14,7 @@
 			<section
 				class="flex max-h-full w-full max-w-[1100px] flex-col overflow-y-auto rounded-7 border border-outline-gray-2 bg-surface-base shadow-2xl sm:overflow-hidden"
 			>
-				<header
-					class="sticky top-0 z-10 flex-none bg-surface-base p-4 sm:static sm:px-6 sm:pb-0 sm:pt-5"
-				>
+				<header class="sticky top-0 z-10 flex-none bg-surface-base p-4 sm:static sm:px-6 sm:pb-0 sm:pt-5">
 					<div class="flex items-start justify-between gap-4">
 						<div class="min-w-0">
 							<h2 class="text-md font-semibold leading-5 text-ink-gray-9">Transcript</h2>
@@ -27,9 +25,7 @@
 						</button>
 					</div>
 				</header>
-				<div
-					class="flex flex-none flex-wrap gap-2 border-b border-outline-gray-1 px-4 pb-4 sm:mt-4 sm:px-6 sm:pb-5"
-				>
+				<div class="flex flex-none flex-wrap gap-2 border-b border-outline-gray-1 px-4 pb-4 sm:mt-4 sm:px-6 sm:pb-5">
 					<div
 						v-for="stat in stats"
 						:key="stat.label"
@@ -63,6 +59,7 @@
 						</div>
 					</div>
 				</div>
+
 			</section>
 		</div>
 	</Teleport>
@@ -71,7 +68,7 @@
 <script setup>
 import { computed, inject, nextTick, onBeforeUnmount, ref, watch } from "vue"
 
-import { buildTranscriptRows, formatTokens } from "../transcript.js";
+import { buildTranscriptRows, formatTokens } from "../transcript.js"
 
 const ROLES = {
 	system: "system",
@@ -80,73 +77,65 @@ const ROLES = {
 	tool: "tool",
 	compaction: "compact",
 	error: "error",
-};
+}
 // the row's raw objects, in the order they show
-const PARTS = ["entry", "input", "output", "usage"];
+const PARTS = ["entry", "input", "output", "usage"]
 
-const flow = inject("flow");
-const closeEl = ref(null);
+const flow = inject("flow")
+const closeEl = ref(null)
 
-const conversation = computed(() => flow.state.conversation);
-const title = computed(() => flow.state.session?.title ?? "");
-const rows = computed(() => buildTranscriptRows(conversation.value));
+const conversation = computed(() => flow.state.conversation)
+const title = computed(() => flow.state.session?.title ?? "")
+const rows = computed(() => buildTranscriptRows(conversation.value))
 
 const stats = computed(() => {
-	const { usage, requests, subagents, contextTokens, contextWindow } = conversation.value;
+	const { usage, requests, subagents, contextTokens, contextWindow } = conversation.value
 	// the totals count a sub-agent's usage as this session's, so its calls count too
-	const calls = Object.values(subagents ?? {}).reduce(
-		(n, child) => n + child.requests.length,
-		requests.length
-	);
-	const cached = usage.input ? Math.round((usage.cacheRead / usage.input) * 100) : 0;
+	const calls = Object.values(subagents ?? {}).reduce((n, child) => n + child.requests.length, requests.length)
+	const cached = usage.input ? Math.round((usage.cacheRead / usage.input) * 100) : 0
 	const stats = [
-		{
-			label: "Tokens",
-			value: formatTokens(usage.input + usage.output),
-			sub: cached ? `${cached}% cached` : "",
-		},
+		{ label: "Tokens", value: formatTokens(usage.input + usage.output), sub: cached ? `${cached}% cached` : "" },
 		{ label: "Input", value: formatTokens(usage.input) },
 		{ label: "Output", value: formatTokens(usage.output) },
 		{ label: "Model calls", value: String(calls) },
-	];
+	]
 	if (contextTokens) {
 		stats.push({
 			label: "Context",
 			value: formatTokens(contextTokens),
 			sub: contextWindow ? `of ${formatTokens(contextWindow)}` : "",
-		});
+		})
 	}
-	if (usage.cost)
-		stats.push({ label: "Cost", value: `$${usage.cost.toFixed(usage.cost < 1 ? 3 : 2)}` });
-	return stats;
-});
+	if (usage.cost) stats.push({ label: "Cost", value: `$${usage.cost.toFixed(usage.cost < 1 ? 3 : 2)}` })
+	return stats
+})
 
 function close() {
-	flow.setTranscriptOpen(false);
+	flow.setTranscriptOpen(false)
 }
 
 // capture phase: the open dialog owns Escape before the composer's global
 // abort listener acts on the same keypress
 function onKey(event) {
-	if (event.key !== "Escape") return;
-	event.preventDefault();
-	event.stopPropagation();
-	close();
+	if (event.key !== "Escape") return
+	event.preventDefault()
+	event.stopPropagation()
+	close()
 }
 
-let returnFocus = null;
+let returnFocus = null
 watch(
 	() => flow.state.transcriptOpen,
 	(isOpen) => {
 		if (isOpen) {
-			returnFocus = document.activeElement;
-			window.addEventListener("keydown", onKey, true);
-			nextTick(() => closeEl.value?.focus());
+			returnFocus = document.activeElement
+			window.addEventListener("keydown", onKey, true)
+			nextTick(() => closeEl.value?.focus())
 		} else {
-			window.removeEventListener("keydown", onKey, true);
-			returnFocus?.focus?.();
+			window.removeEventListener("keydown", onKey, true)
+			returnFocus?.focus?.()
 		}
-	}
-);
-onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
+	},
+)
+onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true))
 </script>

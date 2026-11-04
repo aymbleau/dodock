@@ -19,17 +19,17 @@
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed } from "vue"
 
-import { highlightCode } from "../markdown.js";
-import CopyButton from "./CopyButton.vue";
+import { highlightCode } from "../markdown.js"
+import CopyButton from "./CopyButton.vue"
 
 const props = defineProps({
 	code: { type: String, required: true },
 	lang: { type: String, default: null },
 	// a host panel that frames the block itself: drop the border, radius and fill
 	bare: { type: Boolean, default: false },
-});
+})
 
-const html = computed(() => highlightCode(props.code, props.lang));
+const html = computed(() => highlightCode(props.code, props.lang))
 </script>

@@ -33,8 +33,7 @@
 								? 'font-mono text-sm text-ink-gray-5 group-hover:text-ink-gray-7'
 								: 'text-ink-gray-5 group-hover:text-ink-gray-7'
 					"
-					>{{ segment.text }}</span
-				>
+				>{{ segment.text }}</span>
 			</span>
 			<template v-else>
 				<span class="flex-none text-base font-medium text-ink-gray-9">{{ label }}</span>
@@ -67,12 +66,7 @@
 				</div>
 			</div>
 
-			<component
-				:is="resultView"
-				v-else-if="resultView"
-				:arguments="args"
-				:result="step.result"
-			/>
+			<component :is="resultView" v-else-if="resultView" :arguments="args" :result="step.result" />
 
 			<div v-else-if="webResults" class="flex max-h-[260px] flex-col gap-3 overflow-auto px-3 py-2.5">
 				<div v-for="(hit, i) in webResults" :key="i" class="min-w-0">
@@ -122,7 +116,7 @@
 <script setup>
 import { computed, inject, ref, watch } from "vue"
 
-import { usePanelOpen } from "../panels.js";
+import { usePanelOpen } from "../panels.js"
 import {
 	compactDisplayText,
 	pageName,
@@ -132,19 +126,19 @@ import {
 	stepStat,
 	stepSubject,
 	subagentId,
-} from "../transcript.js";
-import CopyButton from "./CopyButton.vue";
+} from "../transcript.js"
+import CopyButton from "./CopyButton.vue"
 
 const props = defineProps({
 	step: { type: Object, required: true },
 	// this step is the one executing right now — its row carries the sweep
 	live: { type: Boolean, default: false },
-});
+})
 
-const open = usePanelOpen(() => props.step.call.id);
+const open = usePanelOpen(() => props.step.call.id)
 
-const flow = inject("flow", null);
-const cwd = computed(() => flow?.state?.session?.config?.cwd ?? null);
+const flow = inject("flow", null)
+const cwd = computed(() => flow?.state?.session?.config?.cwd ?? null)
 
 // a page reads by its host and path, as a file does by its name
 const displaySegments = computed(() =>
@@ -156,19 +150,19 @@ const displaySegments = computed(() =>
 )
 
 // a host describes its own tools; the daemon's have display segments or defaults
-const args = computed(() => props.step.call.arguments ?? props.step.call.args ?? {});
+const args = computed(() => props.step.call.arguments ?? props.step.call.args ?? {})
 const meta = computed(() => {
-	const call = props.step.call;
-	return flow?.options?.presentTool?.(call.name, args.value, props.step.result) ?? {};
-});
-const icon = computed(() => meta.value.icon ?? stepIcon(props.step.call.name));
-const label = computed(() => meta.value.label ?? stepLabel(props.step.call.name));
+	const call = props.step.call
+	return flow?.options?.presentTool?.(call.name, args.value, props.step.result) ?? {}
+})
+const icon = computed(() => meta.value.icon ?? stepIcon(props.step.call.name))
+const label = computed(() => meta.value.label ?? stepLabel(props.step.call.name))
 const subject = computed(() =>
-	compactDisplayText(meta.value.subject ?? stepSubject(props.step.call), cwd.value)
-);
-const failed = computed(() => props.step.result?.is_error === true);
-const details = computed(() => props.step.result?.details ?? {});
-const output = computed(() => props.step.result?.content ?? "");
+	compactDisplayText(meta.value.subject ?? stepSubject(props.step.call), cwd.value),
+)
+const failed = computed(() => props.step.result?.is_error === true)
+const details = computed(() => props.step.result?.details ?? {})
+const output = computed(() => props.step.result?.content ?? "")
 
 // a sub-agent's row opens the child's thread in the workspace panel instead of a
 // dropdown, unless the host has no panel or the call was refused before any child ran
@@ -176,40 +170,39 @@ const link = computed(
 	() =>
 		props.step.call.name === "subagent" &&
 		flow?.options?.workspace !== false &&
-		(!props.step.result || "end_reason" in details.value)
-);
+		(!props.step.result || "end_reason" in details.value),
+)
 
-const decision = computed(() => stepDecision(props.step.result));
+const decision = computed(() => stepDecision(props.step.result))
 const decisionTitle = computed(
 	() =>
 		({
 			denied: "Denied by user",
 			cancelled: "Cancelled by user",
 			redirect: "User asked for changes",
-		}[decision.value?.status] ?? "")
-);
+		})[decision.value?.status] ?? "",
+)
 
 const stat = computed(() => {
-	if (props.step.aborted && !props.step.result) return "aborted";
+	if (props.step.aborted && !props.step.result) return "aborted"
 	// a running sub-agent's row carries what the child is doing right now
-	const child = props.step.subagent;
-	if (child?.running && !props.step.result) return child.liveLabel ?? "Working";
+	const child = props.step.subagent
+	if (child?.running && !props.step.result) return child.liveLabel ?? "Working"
 	// a host describes its own tool, like icon and label — but what the user decided
 	// about the call outranks anything the tool says about itself
-	if (decision.value) return stepStat(props.step);
-	return meta.value.stat || stepStat(props.step) || "";
-});
+	if (decision.value) return stepStat(props.step)
+	return meta.value.stat || stepStat(props.step) || ""
+})
 const statClass = computed(() => {
-	if (decision.value)
-		return decision.value.status === "redirect" ? "text-ink-amber-6" : "text-ink-red-6";
-	return failed.value ? "text-ink-red-6" : "text-ink-gray-4";
-});
+	if (decision.value) return decision.value.status === "redirect" ? "text-ink-amber-6" : "text-ink-red-6"
+	return failed.value ? "text-ink-red-6" : "text-ink-gray-4"
+})
 
 const resultView = computed(() =>
 	meta.value.resultComponent && props.step.result && !failed.value && !decision.value
 		? meta.value.resultComponent
-		: null
-);
+		: null,
+)
 
 // a search's hits, each a page to open
 const webResults = computed(() =>
@@ -219,26 +212,24 @@ const webResults = computed(() =>
 )
 
 const diffLines = computed(() =>
-	typeof details.value.diff === "string" && details.value.diff
-		? details.value.diff.split("\n")
-		: null
-);
+	typeof details.value.diff === "string" && details.value.diff ? details.value.diff.split("\n") : null,
+)
 
 // lines added/removed, from the server's authoritative count (absent on old
 // rows and on decision envelopes, which have no details)
 const diffStat = computed(() => {
-	const d = details.value;
-	if (d.lines_added === undefined && d.lines_removed === undefined) return null;
-	return { added: d.lines_added ?? 0, removed: d.lines_removed ?? 0 };
-});
+	const d = details.value
+	if (d.lines_added === undefined && d.lines_removed === undefined) return null
+	return { added: d.lines_added ?? 0, removed: d.lines_removed ?? 0 }
+})
 
 // dumping file contents inline is noise; expand only where the payload is the
 // point (command output, search hits, diffs, custom tool results) or the user
 // intervened — a host describing its own tool decides for that tool instead
 // expanding near the bottom edge would reveal the payload off-screen;
 // nudge it into view (no-op when it is already visible)
-const payloadEl = ref(null);
-watch(payloadEl, (el) => el?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+const payloadEl = ref(null)
+watch(payloadEl, (el) => el?.scrollIntoView({ block: "nearest", behavior: "smooth" }))
 
 const expandable = computed(() => {
 	if (link.value) return false
@@ -254,29 +245,28 @@ const expandable = computed(() => {
 })
 
 const duration = computed(() =>
-	details.value.duration_seconds != null ? `${details.value.duration_seconds.toFixed(2)}s` : ""
-);
+	details.value.duration_seconds != null ? `${details.value.duration_seconds.toFixed(2)}s` : "",
+)
 const exitChip = computed(() =>
-	details.value.exit_code != null ? `exit ${details.value.exit_code}` : ""
-);
+	details.value.exit_code != null ? `exit ${details.value.exit_code}` : "",
+)
 const panelNote = computed(() => {
 	if (diffLines.value) {
-		const n = details.value.edits;
-		return n != null ? `${n} edit${n === 1 ? "" : "s"}` : "diff";
+		const n = details.value.edits
+		return n != null ? `${n} edit${n === 1 ? "" : "s"}` : "diff"
 	}
-	const parts = [];
-	if (details.value.total_lines != null) parts.push(`${details.value.total_lines} lines`);
-	if (details.value.matches != null) parts.push(`${details.value.matches} matches`);
-	if (details.value.truncation?.truncated) parts.push("truncated");
-	if (details.value.full_output_path)
-		parts.push(`full output: ${details.value.full_output_path}`);
-	return parts.join(" · ") || "output";
-});
+	const parts = []
+	if (details.value.total_lines != null) parts.push(`${details.value.total_lines} lines`)
+	if (details.value.matches != null) parts.push(`${details.value.matches} matches`)
+	if (details.value.truncation?.truncated) parts.push("truncated")
+	if (details.value.full_output_path) parts.push(`full output: ${details.value.full_output_path}`)
+	return parts.join(" · ") || "output"
+})
 
 function lineClass(line) {
-	if (line.startsWith("+")) return "bg-surface-green-1 text-ink-green-6";
-	if (line.startsWith("-")) return "bg-surface-red-1 text-ink-red-6";
-	if (line.startsWith("@@")) return "text-ink-gray-4";
-	return "text-ink-gray-6";
+	if (line.startsWith("+")) return "bg-surface-green-1 text-ink-green-6"
+	if (line.startsWith("-")) return "bg-surface-red-1 text-ink-red-6"
+	if (line.startsWith("@@")) return "text-ink-gray-4"
+	return "text-ink-gray-6"
 }
 </script>

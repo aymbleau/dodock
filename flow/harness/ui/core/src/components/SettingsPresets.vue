@@ -10,13 +10,7 @@
 			</div>
 
 			<div class="mt-6 flex flex-col gap-5 pb-6">
-				<TextInput
-					v-if="!draft.default"
-					v-model="draft.name"
-					label="Name"
-					placeholder="Reviewer"
-					autofocus
-				/>
+				<TextInput v-if="!draft.default" v-model="draft.name" label="Name" placeholder="Reviewer" autofocus />
 
 				<div>
 					<div class="text-base font-medium text-ink-gray-9">Tools</div>
@@ -48,11 +42,7 @@
 							v-for="option in PROMPT_MODES"
 							:key="option.value"
 							class="flex flex-col items-start rounded-5 border px-3 py-2.5 text-left hover:bg-surface-gray-1"
-							:class="
-								draft.promptMode === option.value
-									? 'border-outline-gray-4 bg-surface-gray-1'
-									: 'border-outline-gray-2'
-							"
+							:class="draft.promptMode === option.value ? 'border-outline-gray-4 bg-surface-gray-1' : 'border-outline-gray-2'"
 							@click="draft.promptMode = option.value"
 						>
 							<span class="block text-sm font-medium text-ink-gray-9">{{ option.label }}</span>
@@ -85,12 +75,7 @@
 					{{ inSession ? "This chat keeps the preset it started with. Start a new chat to switch." : "Saved setups for new chats. Pick the one to use." }}
 				</p>
 			</div>
-			<Button
-				v-if="!layout.narrow"
-				variant="solid"
-				label="New preset"
-				@click="draft = blank()"
-			/>
+			<Button v-if="!layout.narrow" variant="solid" label="New preset" @click="draft = blank()" />
 		</div>
 
 		<div class="mt-6 divide-y divide-outline-gray-1 rounded-6 border border-outline-gray-2">
@@ -107,9 +92,7 @@
 				>
 					<span
 						class="h-4 w-4 flex-none rounded-full border"
-						:class="
-							row.active ? 'border-4 border-outline-gray-5' : 'border-outline-gray-4'
-						"
+						:class="row.active ? 'border-4 border-outline-gray-5' : 'border-outline-gray-4'"
 					/>
 					<span class="min-w-0 flex-1">
 						<span class="block text-base font-medium text-ink-gray-9">{{ row.name }}</span>
@@ -122,13 +105,7 @@
 			</div>
 		</div>
 		<!-- a narrow frame has no room beside the heading: the button ends the page -->
-		<Button
-			v-if="layout.narrow"
-			class="mt-4"
-			variant="solid"
-			label="New preset"
-			@click="draft = blank()"
-		/>
+		<Button v-if="layout.narrow" class="mt-4" variant="solid" label="New preset" @click="draft = blank()" />
 	</div>
 </template>
 
@@ -140,87 +117,59 @@ import { TextInput } from "frappe-ui/src/components/TextInput"
 import { Textarea } from "frappe-ui/src/components/Textarea"
 import { dialog } from "frappe-ui/src/utils/dialog"
 
-import { layout } from "../layout.js";
-import { useSettingsBack } from "../settingsBack.js";
+import { layout } from "../layout.js"
+import { useSettingsBack } from "../settingsBack.js"
 
-const flow = inject("flow");
+const flow = inject("flow")
 
 const PROMPT_MODES = [
-	{
-		value: "append",
-		label: "Add to the default prompt",
-		desc: "Keeps Flow's built-in guidance and adds yours.",
-	},
-	{
-		value: "replace",
-		label: "Replace the default prompt",
-		desc: "Drops the built-in guidance. Project context and skills stay.",
-	},
-];
+	{ value: "append", label: "Add to the default prompt", desc: "Keeps Flow's built-in guidance and adds yours." },
+	{ value: "replace", label: "Replace the default prompt", desc: "Drops the built-in guidance. Project context and skills stay." },
+]
 
 // a preset is read once, when a chat is created, so switching is only offered on a blank chat
-const inSession = computed(() => !!flow.state.sessionId);
-const draft = ref(null);
-const headerBack = useSettingsBack(() => !!draft.value, back);
-let opened = null; // the draft as opened, for the dirty check
+const inSession = computed(() => !!flow.state.sessionId)
+const draft = ref(null)
+const headerBack = useSettingsBack(() => !!draft.value, back)
+let opened = null // the draft as opened, for the dirty check
 
-const extensionNames = computed(() =>
-	flow.state.tools.filter((t) => t.extension).map((t) => t.name)
-);
+const extensionNames = computed(() => flow.state.tools.filter((t) => t.extension).map((t) => t.name))
 // built-ins and extension tools are separate lists on a preset, matching the session config
 const toolGroups = computed(() =>
 	[
 		{ key: "tools", tools: flow.state.tools.filter((t) => !t.extension) },
-		{
-			key: "extensionTools",
-			label: "Extensions",
-			tools: flow.state.tools.filter((t) => t.extension),
-		},
-	].filter((group) => group.tools.length)
-);
+		{ key: "extensionTools", label: "Extensions", tools: flow.state.tools.filter((t) => t.extension) },
+	].filter((group) => group.tools.length),
+)
 // the Default preset always has the core tools; only bundled and extension tools are a choice there
-const locked = (tool) => draft.value.default && !tool.bundled && !tool.extension;
+const locked = (tool) => draft.value.default && !tool.bundled && !tool.extension
 
-const dirty = computed(() => !!draft.value && JSON.stringify(draft.value) !== opened);
+const dirty = computed(() => !!draft.value && JSON.stringify(draft.value) !== opened)
 
 const listRows = computed(() => {
 	// inside a chat, mark the preset that chat was created with, not the pick for new chats
-	const wanted = inSession.value
-		? flow.state.session?.config?.preset
-		: flow.state.prefs.activePreset;
-	const active = flow.state.presets.some((p) => p.id === wanted) ? wanted : null;
+	const wanted = inSession.value ? flow.state.session?.config?.preset : flow.state.prefs.activePreset
+	const active = flow.state.presets.some((p) => p.id === wanted) ? wanted : null
 	return [
 		{ id: null, name: "Standard", summary: defaultSummary(), active: !active },
-		...flow.state.presets.map((p) => ({
-			id: p.id,
-			name: p.name,
-			summary: summary(p),
-			active: p.id === active,
-			preset: p,
-		})),
-	];
-});
+		...flow.state.presets.map((p) => ({ id: p.id, name: p.name, summary: summary(p), active: p.id === active, preset: p })),
+	]
+})
 
 // without a tool list there is nothing to count, so describe the daemon's defaults instead
 function defaultSummary() {
-	return flow.state.tools.length
-		? summary(defaultPreset())
-		: "Core tools and the built-in prompt.";
+	return flow.state.tools.length ? summary(defaultPreset()) : "Core tools and the built-in prompt."
 }
 
 function summary(preset) {
-	const total = flow.state.tools.length;
-	const enabled = preset.tools.length + (preset.extensionTools ?? extensionNames.value).length;
+	const total = flow.state.tools.length
+	const enabled = preset.tools.length + (preset.extensionTools ?? extensionNames.value).length
 	return [
 		total ? `${enabled} of ${total} tools` : `${enabled} tools`,
-		preset.prompt?.trim()
-			? preset.promptMode === "replace"
-				? "Replaces prompt"
-				: "Adds to prompt"
-			: null,
+		preset.prompt?.trim() ? (preset.promptMode === "replace" ? "Replaces prompt" : "Adds to prompt") : null,
 	]
 		.filter(Boolean)
-		.join(" · ");
+		.join(" · ")
 }
 
 // what a chat gets with no preset: core tools and every extension on, bundled tools off
@@ -228,20 +177,20 @@ function daemonDefaults() {
 	return {
 		tools: flow.state.tools.filter((t) => !t.extension && !t.bundled).map((t) => t.name),
 		extensionTools: extensionNames.value,
-	};
+	}
 }
 
 // the Default preset as chats get it
 function defaultPreset() {
-	return flow.defaultPreset() ?? daemonDefaults();
+	return flow.defaultPreset() ?? daemonDefaults()
 }
 
 function blank() {
-	return openDraft({ name: "", ...daemonDefaults(), promptMode: "append", prompt: "" });
+	return openDraft({ name: "", ...daemonDefaults(), promptMode: "append", prompt: "" })
 }
 
 function editDefault() {
-	draft.value = openDraft({ default: true, ...defaultPreset() });
+	draft.value = openDraft({ default: true, ...defaultPreset() })
 }
 
 function edit(preset) {
@@ -249,38 +198,38 @@ function edit(preset) {
 		...preset,
 		tools: [...preset.tools],
 		extensionTools: [...(preset.extensionTools ?? extensionNames.value)], // older presets predate the choice
-	});
+	})
 }
 
 function openDraft(value) {
-	opened = JSON.stringify(value);
-	return value;
+	opened = JSON.stringify(value)
+	return value
 }
 
 // opened by the composer's "Create a preset": on a blank one
-if (flow.takeNewPreset()) draft.value = blank();
+if (flow.takeNewPreset()) draft.value = blank()
 
 function toggleTool(key, name, on) {
-	const names = draft.value[key].filter((t) => t !== name);
-	draft.value[key] = on ? [...names, name] : names;
+	const names = draft.value[key].filter((t) => t !== name)
+	draft.value[key] = on ? [...names, name] : names
 }
 
 // stays on the form, reopened as saved
 function save() {
 	if (draft.value.default) {
-		flow.saveDefaultPreset(draft.value);
-		editDefault();
+		flow.saveDefaultPreset(draft.value)
+		editDefault()
 	} else {
-		const id = flow.savePreset({ ...draft.value, name: draft.value.name.trim() });
-		edit(flow.state.presets.find((p) => p.id === id));
+		const id = flow.savePreset({ ...draft.value, name: draft.value.name.trim() })
+		edit(flow.state.presets.find((p) => p.id === id))
 	}
-	flow.notify("Preset saved");
+	flow.notify("Preset saved")
 }
 
 function back() {
 	if (!dirty.value) {
-		draft.value = null;
-		return;
+		draft.value = null
+		return
 	}
 	dialog.confirm({
 		title: "Discard changes?",
@@ -288,18 +237,13 @@ function back() {
 		message: "Your edits to this preset have not been saved.",
 		actions: [
 			{ label: "Keep editing", variant: "outline" },
-			{
-				label: "Discard",
-				variant: "solid",
-				theme: "red",
-				onClick: () => (draft.value = null),
-			},
+			{ label: "Discard", variant: "solid", theme: "red", onClick: () => (draft.value = null) },
 		],
-	});
+	})
 }
 
 function confirmDelete() {
-	const { id, name } = draft.value;
+	const { id, name } = draft.value
 	dialog.confirm({
 		title: "Delete preset?",
 		size: "lg",
@@ -311,12 +255,12 @@ function confirmDelete() {
 				variant: "solid",
 				theme: "red",
 				onClick: () => {
-					flow.deletePreset(id);
-					draft.value = null;
-					flow.notify("Preset deleted");
+					flow.deletePreset(id)
+					draft.value = null
+					flow.notify("Preset deleted")
 				},
 			},
 		],
-	});
+	})
 }
 </script>

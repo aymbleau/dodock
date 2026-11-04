@@ -29,10 +29,7 @@
 	>
 		<!-- a slim bar only for a page's way back and controls, in the list's heading style;
 		     a root list labels itself -->
-		<header
-			v-if="back || $slots.actions"
-			class="mt-1 flex h-8 flex-none items-center gap-1 px-2.5"
-		>
+		<header v-if="back || $slots.actions" class="mt-1 flex h-8 flex-none items-center gap-1 px-2.5">
 			<button
 				v-if="back"
 				class="grid h-6 w-6 place-items-center rounded-full text-ink-gray-5 hover:bg-surface-gray-2 hover:text-ink-gray-8"
@@ -79,12 +76,12 @@ const panel = ref(null)
 // page's edge: a phone's keyboard can leave less
 const cap = ref(352)
 // a dropdown whose button sits near the page's side moves along, to stay 8px inside it
-const shift = ref(0);
-let activeItem = null;
-let observer = null;
-let sizer = null;
-let enterWaits = false;
-let topWaits = false;
+const shift = ref(0)
+let activeItem = null
+let observer = null
+let sizer = null
+let enterWaits = false
+let topWaits = false
 
 function fit() {
 	const rect = panel.value.getBoundingClientRect()
@@ -97,52 +94,46 @@ function fit() {
 }
 
 function items() {
-	return [...(panel.value?.querySelectorAll("[data-palette-item]:not(:disabled)") ?? [])];
+	return [...(panel.value?.querySelectorAll("[data-palette-item]:not(:disabled)") ?? [])]
 }
 
 function setActive(item) {
-	activeItem?.removeAttribute("data-palette-active");
-	activeItem = item;
-	activeItem?.setAttribute("data-palette-active", "true");
+	activeItem?.removeAttribute("data-palette-active")
+	activeItem = item
+	activeItem?.setAttribute("data-palette-active", "true")
 }
 
 function syncItems() {
-	const rows = items();
+	const rows = items()
 	if (!rows.includes(activeItem)) {
-		setActive(
-			rows.find((row) => row.getAttribute("aria-current") === "true") ?? rows[0] ?? null
-		);
+		setActive(rows.find((row) => row.getAttribute("aria-current") === "true") ?? rows[0] ?? null)
 	}
 }
 
 // a search's top row takes the highlight, or the current row (aria-current) with none typed
 function highlightTop() {
-	topWaits = false;
-	const rows = items();
-	setActive(
-		(props.query ? null : rows.find((row) => row.getAttribute("aria-current") === "true")) ??
-			rows[0] ??
-			null
-	);
-	activeItem?.scrollIntoView?.({ block: "nearest" });
+	topWaits = false
+	const rows = items()
+	setActive((props.query ? null : rows.find((row) => row.getAttribute("aria-current") === "true")) ?? rows[0] ?? null)
+	activeItem?.scrollIntoView?.({ block: "nearest" })
 }
 
 // a click on the panel leaves the focus in the composer, whose text is the search; a form
 // field (a provider's key) still takes it
 function keepFocus(event) {
-	if (!event.target.closest("input, textarea, select")) event.preventDefault();
+	if (!event.target.closest("input, textarea, select")) event.preventDefault()
 }
 
 // Only a moving pointer takes the highlight: rows the keyboard scrolls under a resting
 // pointer get a pointerover, or in some browsers a move to the same spot. A finger scrolls.
-let pointerAt = "";
+let pointerAt = ""
 function onPointerMove(event) {
-	if (event.pointerType === "touch") return;
-	const at = `${event.clientX},${event.clientY}`;
-	if (at === pointerAt) return;
-	pointerAt = at;
-	const item = event.target.closest?.("[data-palette-item]:not(:disabled)");
-	if (item && panel.value?.contains(item)) setActive(item);
+	if (event.pointerType === "touch") return
+	const at = `${event.clientX},${event.clientY}`
+	if (at === pointerAt) return
+	pointerAt = at
+	const item = event.target.closest?.("[data-palette-item]:not(:disabled)")
+	if (item && panel.value?.contains(item)) setActive(item)
 }
 
 // Capture at window level so palettes work whether focus lives in their panel or in
@@ -153,26 +144,26 @@ function onKey(event) {
 	// in a page's panel, keys typed into the page are the page's
 	if (isPageEvent(event, panel.value)) return
 	// an IME's Enter picks its candidate, not a row
-	if (event.isComposing || event.keyCode === 229) return;
+	if (event.isComposing || event.keyCode === 229) return
 	if (event.key === "Escape") {
-		event.preventDefault();
-		event.stopPropagation();
-		emit("close");
-		return;
+		event.preventDefault()
+		event.stopPropagation()
+		emit("close")
+		return
 	}
-	const rows = items();
-	const current = rows.indexOf(activeItem);
-	const nextIndex = nextNavigationIndex(current, rows.length, event.key);
+	const rows = items()
+	const current = rows.indexOf(activeItem)
+	const nextIndex = nextNavigationIndex(current, rows.length, event.key)
 	if (nextIndex !== null) {
-		event.preventDefault();
-		event.stopPropagation();
-		setActive(rows[nextIndex]);
-		activeItem.scrollIntoView({ block: "nearest" });
+		event.preventDefault()
+		event.stopPropagation()
+		setActive(rows[nextIndex])
+		activeItem.scrollIntoView({ block: "nearest" })
 	} else if (event.key === "Enter" && (activeItem || props.busy)) {
-		event.preventDefault();
-		event.stopPropagation();
-		if (props.busy) enterWaits = true;
-		else activeItem.click();
+		event.preventDefault()
+		event.stopPropagation()
+		if (props.busy) enterWaits = true
+		else activeItem.click()
 	}
 }
 
@@ -180,45 +171,45 @@ function onKey(event) {
 watch(
 	() => props.query,
 	() => {
-		if (props.busy) topWaits = true;
-		else nextTick(highlightTop);
-	}
-);
+		if (props.busy) topWaits = true
+		else nextTick(highlightTop)
+	},
+)
 watch(
 	() => props.busy,
 	(busy) => {
-		if (busy || !(enterWaits || topWaits)) return;
-		const enter = enterWaits;
-		enterWaits = false;
+		if (busy || !(enterWaits || topWaits)) return
+		const enter = enterWaits
+		enterWaits = false
 		nextTick(() => {
-			if (topWaits) highlightTop();
-			else syncItems();
-			if (enter) activeItem?.click();
-		});
-	}
-);
+			if (topWaits) highlightTop()
+			else syncItems()
+			if (enter) activeItem?.click()
+		})
+	},
+)
 
 onMounted(async () => {
-	window.addEventListener("keydown", onKey, true);
-	observer = new MutationObserver(syncItems);
-	observer.observe(panel.value, { childList: true, subtree: true });
+	window.addEventListener("keydown", onKey, true)
+	observer = new MutationObserver(syncItems)
+	observer.observe(panel.value, { childList: true, subtree: true })
 	// refitted as the page (the keyboard) or what it hangs from (a growing composer) resizes
 	if (typeof ResizeObserver !== "undefined") {
-		fit();
-		sizer = new ResizeObserver(fit);
-		sizer.observe(document.documentElement);
-		if (panel.value.offsetParent) sizer.observe(panel.value.offsetParent);
+		fit()
+		sizer = new ResizeObserver(fit)
+		sizer.observe(document.documentElement)
+		if (panel.value.offsetParent) sizer.observe(panel.value.offsetParent)
 	}
-	await nextTick();
-	syncItems();
+	await nextTick()
+	syncItems()
 	// a list opens on its current row, however far down it sits, clear of the bottom fade
-	activeItem?.scrollIntoView?.({ block: "center" });
-});
+	activeItem?.scrollIntoView?.({ block: "center" })
+})
 onBeforeUnmount(() => {
-	window.removeEventListener("keydown", onKey, true);
-	observer?.disconnect();
-	sizer?.disconnect();
-});
+	window.removeEventListener("keydown", onKey, true)
+	observer?.disconnect()
+	sizer?.disconnect()
+})
 </script>
 
 <style scoped>

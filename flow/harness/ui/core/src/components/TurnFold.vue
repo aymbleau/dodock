@@ -23,7 +23,7 @@ import { layout } from "../layout.js"
 defineProps({
 	label: { type: String, required: true },
 	expanded: { type: Boolean, default: false },
-});
+})
 
-defineEmits(["toggle"]);
+defineEmits(["toggle"])
 </script>

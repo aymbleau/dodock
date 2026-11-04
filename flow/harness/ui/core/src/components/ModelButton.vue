@@ -35,15 +35,12 @@ const flow = inject("flow")
 
 // a chat that is still loading shows its own model once known, never the last one picked
 const currentModel = computed(
-	() => flow.state.conversation.model ?? (flow.state.loading ? null : flow.state.prefs.lastModel)
-);
+	() => flow.state.conversation.model ?? (flow.state.loading ? null : flow.state.prefs.lastModel),
+)
 // an open chat runs at its own level (none is the provider's default); a new chat at the last one picked
 const currentEffort = computed(
-	() =>
-		(flow.state.sessionId
-			? flow.state.conversation.reasoningEffort
-			: flow.state.prefs.lastEffort) ?? "default"
-);
+	() => (flow.state.sessionId ? flow.state.conversation.reasoningEffort : flow.state.prefs.lastEffort) ?? "default",
+)
 const modelLabel = computed(() => {
 	const model = currentModel.value
 	if (!model) return flow.state.loading ? "" : "Choose Model"

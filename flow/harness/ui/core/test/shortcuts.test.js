@@ -1,7 +1,7 @@
-import assert from "node:assert/strict";
-import test from "node:test";
+import assert from "node:assert/strict"
+import test from "node:test"
 
-import { findShortcut, SHORTCUTS } from "../src/shortcuts.js";
+import { findShortcut, SHORTCUTS } from "../src/shortcuts.js"
 
 const event = (over = {}) => ({
 	code: "KeyB",
@@ -10,10 +10,10 @@ const event = (over = {}) => ({
 	shiftKey: false,
 	ctrlKey: false,
 	...over,
-});
+})
 
 test("a combo needs Cmd or Ctrl and exact modifiers, and follows the typed character, else the key's place", () => {
-	const [sidebar, workspace, settings] = SHORTCUTS;
+	const [sidebar, workspace, settings] = SHORTCUTS
 	for (const [over, shortcut] of [
 		[{ metaKey: true }, sidebar],
 		[{ ctrlKey: true }, sidebar],
@@ -30,5 +30,5 @@ test("a combo needs Cmd or Ctrl and exact modifiers, and follows the typed chara
 		[{ metaKey: true, altKey: true, key: "∫" }, workspace],
 		[{ ctrlKey: true, key: "и" }, sidebar],
 	])
-		assert.equal(findShortcut(event(over)), shortcut, JSON.stringify(over));
-});
+		assert.equal(findShortcut(event(over)), shortcut, JSON.stringify(over))
+})

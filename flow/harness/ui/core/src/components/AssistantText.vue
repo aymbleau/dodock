@@ -3,9 +3,9 @@
 </template>
 
 <script setup>
-import MarkdownContent from "./MarkdownContent.vue";
+import MarkdownContent from "./MarkdownContent.vue"
 
 defineProps({
 	block: { type: Object, required: true },
-});
+})
 </script>

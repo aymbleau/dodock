@@ -6,7 +6,7 @@
 			@touchend="touchEnd($event)"
 			@click="itemClick"
 		>
-			<a class="dodock-sidebar-link" :href="'/app/' + frappe.router.slug(item.name)">
+			<a class="dodock-sidebar-link" :href="'/desk/' + frappe.router.slug(item.name)">
 				<span
 					><i
 						class="dodock-sidebar-icon"

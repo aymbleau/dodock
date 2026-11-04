@@ -120,7 +120,8 @@
 	// ── Print ─────────────────────────────────────────────────────────────────
 
 	// style: Hide Print Designer CTA
-	#page-print .page-actions > .custom-actions > span > a[href^="/app/print-designer"] {
+	#page-print .page-actions > .custom-actions > span > a[href^="/app/print-designer"],
+	#page-print .page-actions > .custom-actions > span > a[href^="/desk/print-designer"] {
 		display: none;
 	}
 }

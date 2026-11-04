@@ -9,9 +9,12 @@ See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 
 import ast
 import json
+import os
 import re
 from pathlib import Path
 from typing import ClassVar
+
+import yaml
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
@@ -997,4 +1000,54 @@ class TestDokosUiPackageJson(FrappeTestCase):
 				dev,
 				f"@dokos: ui/package.json must keep {dep} in devDependencies — the ui/src "
 				"*.test.ts suites run on it and upstream's manifest has no devDependencies.",
+			)
+
+
+class TestDokosStudioUpstreamFormat(FrappeTestCase):
+	"""@dokos: studio/ keeps upstream's formatting, so its ports apply without conflicts.
+
+	Dodock runs ``pretty-format-json --indent=1`` over its own JSON (DocTypes, fixtures).
+	Without an exclusion it also rewrote studio/'s JSON (two-space indent upstream, tabs in
+	package.json). Every upstream studio port then conflicted on whole files, and the
+	frappe-ui 1.1.0 port #46391 (ft-pr-46391), resolved with -Xtheirs, left seven
+	``json_types/frappeui/*.json`` files half fork, half upstream: not JSON at all, so the
+	editor's prop schemas for the charts, NumberCard and Duration stopped loading.
+	"""
+
+	_SKIP_DIRS: ClassVar[frozenset[str]] = frozenset({"node_modules", "dist", ".vite"})
+
+	@classmethod
+	def _repo_root(cls) -> Path:
+		return Path(frappe.get_app_path("frappe")).parent
+
+	def _studio_json_files(self):
+		for root, dirs, files in os.walk(self._repo_root() / "studio"):
+			dirs[:] = [d for d in dirs if d not in self._SKIP_DIRS]
+			for name in files:
+				if name.endswith(".json"):
+					yield Path(root) / name
+
+	def test_studio_json_files_are_valid(self):
+		broken = []
+		for path in self._studio_json_files():
+			try:
+				json.loads(path.read_text(encoding="utf-8"))
+			except json.JSONDecodeError as e:
+				broken.append(f"{path.relative_to(self._repo_root())}: {e}")
+		self.assertFalse(
+			broken,
+			"@dokos: studio/ JSON files are not valid JSON — a port merged the fork's and "
+			"upstream's formatting. Take the file from the upstream commit:\n" + "\n".join(broken),
+		)
+
+	def test_pre_commit_formatters_skip_studio(self):
+		config = yaml.safe_load((self._repo_root() / ".pre-commit-config.yaml").read_text(encoding="utf-8"))
+		hooks = {hook["id"]: hook for repo in config["repos"] for hook in repo.get("hooks", [])}
+		for hook_id in ("pretty-format-json", "prettier"):
+			exclude = hooks[hook_id].get("exclude") or "(?!)"
+			self.assertRegex(
+				"studio/frontend/package.json",
+				exclude,
+				f"@dokos: the {hook_id} pre-commit hook must exclude studio/ — it reformats "
+				"upstream's files and every studio port then conflicts on whole files.",
 			)

@@ -479,8 +479,8 @@ function getScriptDescription(eventName: string): string {
 			${getCodeBlock(
 				"function handleEvent(date) { myVar.value = date }",
 			)} <br><br>Refer to the <a class="underline" href="${docsLink}" target="_blank">${[
-			props.block?.componentName,
-		]} documentation</a> to see what arguments are emitted for ${eventName} event
+				props.block?.componentName,
+			]} documentation</a> to see what arguments are emitted for ${eventName} event
 		`
 	} else {
 		docs += `

@@ -13,21 +13,15 @@
 			</div>
 		</template>
 	</Dialog>
-	<Dialog
-		:open="Boolean(prompt)"
-		:title="prompt?.title"
-		size="md"
-		@update:open="(open: boolean) => !open && answer(false)"
-	>
+	<Dialog :open="Boolean(prompt)" :title="prompt?.title" size="md" @update:open="(open: boolean) => !open && answer(false)">
 		<template #default>
 			<p class="text-p-base text-ink-gray-7">
 				<template v-for="(segment, index) in prompt?.segments" :key="index">
 					<code
 						v-if="typeof segment !== 'string'"
 						class="rounded-1 bg-surface-gray-2 px-1 py-0.5 font-mono text-p-sm text-ink-gray-8"
+						>{{ segment.path }}</code
 					>
-						{{ segment.path }}
-					</code>
 					<template v-else>{{ segment }}</template>
 				</template>
 			</p>
@@ -49,11 +43,7 @@ import { studioApps } from "@/data/studioApps"
 import { scrub } from "@/utils/helpers"
 import AppExportSettings from "@/components/AppExportSettings.vue"
 
-type Prompt = {
-	title: string
-	segments: (string | { path: string })[]
-	resolve: (confirmed: boolean) => void
-}
+type Prompt = { title: string; segments: (string | { path: string })[]; resolve: (confirmed: boolean) => void }
 
 const showDialog = defineModel("showDialog", { type: Boolean, required: true })
 
@@ -64,12 +54,7 @@ const updating = ref(false)
 const prompt = ref<Prompt | null>(null)
 
 watch(
-	() => [
-		showDialog.value,
-		store.activeApp?.app_name,
-		store.activeApp?.is_standard,
-		store.activeApp?.frappe_app,
-	],
+	() => [showDialog.value, store.activeApp?.app_name, store.activeApp?.is_standard, store.activeApp?.frappe_app],
 	() => {
 		enableExport.value = Boolean(store.activeApp?.is_standard)
 		targetApp.value = store.activeApp?.frappe_app || ""
@@ -79,9 +64,7 @@ watch(
 
 const exportedTo = computed(() => (store.activeApp?.is_standard ? store.activeApp?.frappe_app || "" : ""))
 const hasChanges = computed(
-	() =>
-		enableExport.value !== Boolean(exportedTo.value) ||
-		(enableExport.value && targetApp.value !== exportedTo.value),
+	() => enableExport.value !== Boolean(exportedTo.value) || (enableExport.value && targetApp.value !== exportedTo.value),
 )
 const canUpdate = computed(() => hasChanges.value && !(enableExport.value && !targetApp.value))
 

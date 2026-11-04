@@ -21,7 +21,8 @@ repos:
         exclude: ^frappe/tests/classes/context_managers\.py$
       - id: pretty-format-json
         args: ['--no-sort-keys', '--no-ensure-ascii', '--autofix', '--indent=1']
-        exclude: ^frappe/tests/utils\.py$
+        # @dokos: studio/ keeps upstream's JSON formatting, so ports apply without conflicts
+        exclude: ^(frappe/tests/utils\.py|studio/.*)$
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.14.10

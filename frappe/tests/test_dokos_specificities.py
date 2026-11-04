@@ -843,6 +843,12 @@ Build / dependency manifest (package.json)
   land the subpaths at the root, or a manifest section inside "exports", and still be
   valid JSON — ft-pr-43664/v5-dev, ft-pr-44420.
 
+Studio (upstream formatting)
+- studio/ stays byte-identical to upstream's formatting: the pretty-format-json and       -> HERE (TestDokosStudioUpstreamFormat)
+  prettier pre-commit hooks exclude it, and every studio/ JSON file parses. Dodock's
+  --indent=1 JSON hook had rewritten studio/'s JSON, so the frappe-ui 1.1.0 port #46391
+  (ft-pr-46391) conflicted on whole files and -Xtheirs left seven json_types files invalid.
+
 Asset build (rtlcss control directives)
 - Every rtlcss control comment in public/ must use the *legal* form "/*!rtl:...*/"     -> HERE (TestRtlControlDirectives)
   and be textually unique. Since the RTL derivation port #41157, RTL stylesheets are
@@ -2118,7 +2124,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   build_manifests.py   -> TestDokosHooksIdentity, TestDokosPackageJson, TestDokosPyprojectToml,
                           TestDokosPatchesTxt,
                           TestDokosTaggedSchedulerEvents, TestRtlControlDirectives,
-                          TestDokosThemeGeneratorSilentLogger, TestDokosUiPackageJson
+                          TestDokosThemeGeneratorSilentLogger, TestDokosUiPackageJson,
+                          TestDokosStudioUpstreamFormat
   cli_commands.py      -> TestDokosTranslateCommands, TestDokosAppCoverageConfig,
                           TestDokosAutoRepeatTestModuleImports, TestDokosRQJobWorkerPoolStaysSkipped,
                           TestDokosNoFrappeCloudMigrateCommand,
@@ -2204,6 +2211,7 @@ from frappe.tests.dokos_specificities.build_manifests import (
 	TestDokosPatchesTxt,
 	TestDokosPyprojectToml,
 	TestDokosReadmeIdentity,
+	TestDokosStudioUpstreamFormat,
 	TestDokosTaggedSchedulerEvents,
 	TestDokosThemeGeneratorSilentLogger,
 	TestDokosUiPackageJson,
@@ -2592,6 +2600,7 @@ __all__ = [
 	"TestDokosSignUpNameContract",
 	"TestDokosSlidesEngine",
 	"TestDokosStdFieldLabelsLazyTranslated",
+	"TestDokosStudioUpstreamFormat",
 	"TestDokosSubmitLifecycle",
 	"TestDokosSystemNotificationRuleBackfill",
 	"TestDokosSystemSettingsDuringBootstrap",

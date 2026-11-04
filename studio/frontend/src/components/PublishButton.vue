@@ -12,8 +12,8 @@
 				store.publishingApp
 					? "Publishing App..."
 					: store.publishingPage
-					? "Publishing Page..."
-					: "Publish Page"
+						? "Publishing Page..."
+						: "Publish Page"
 			}}
 		</Button>
 		<Dropdown

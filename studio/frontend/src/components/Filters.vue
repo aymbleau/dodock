@@ -43,7 +43,7 @@
 							<FormControl
 								v-else-if="isMultiValueOperator(filter.operator)"
 								type="text"
-								:modelValue="Array.isArray(filter.value) ? filter.value.join(', ') : filter.value ?? ''"
+								:modelValue="Array.isArray(filter.value) ? filter.value.join(', ') : (filter.value ?? '')"
 								@update:modelValue="filter.value = $event"
 								placeholder="Comma-separated values"
 								autocomplete="off"
@@ -235,7 +235,7 @@ function setOperator(filter: Filter, operator: Operators) {
 	if (isMulti && !wasMulti) {
 		filter.value = filter.value ? [String(filter.value)] : []
 	} else if (!isMulti && wasMulti) {
-		filter.value = Array.isArray(filter.value) ? filter.value[0] ?? "" : filter.value
+		filter.value = Array.isArray(filter.value) ? (filter.value[0] ?? "") : filter.value
 	}
 }
 
@@ -302,7 +302,7 @@ function getValueSelector(fieldtype: Fieldtype, options: string = "") {
 				? [
 						{ label: "Yes", value: 1 },
 						{ label: "No", value: 0 },
-				  ]
+					]
 				: getSelectOptions(options)
 		return h(FormControl, {
 			type: "select",

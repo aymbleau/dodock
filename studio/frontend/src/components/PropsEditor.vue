@@ -8,9 +8,7 @@
 		</EmptyState>
 		<EmptyState
 			v-else
-			:message="`${block?.getBlockDescription()} ${
-				block?.isUnregisteredComponent() ? 'is missing' : 'has no editable properties'
-			}`"
+			:message="`${block?.getBlockDescription()} ${block?.isUnregisteredComponent() ? 'is missing' : 'has no editable properties'}`"
 		/>
 	</template>
 	<div

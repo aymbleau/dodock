@@ -90,7 +90,7 @@
 							]"
 							:contenteditable="editingPath === node.path"
 							@click="onLabelClick($event, node)"
-							@keydown.enter.stop.prevent=";($event.target as HTMLElement).blur()"
+							@keydown.enter.stop.prevent="($event.target as HTMLElement).blur()"
 							@keydown.escape.stop.prevent="cancelRename($event, node)"
 							@blur="commitRename($event, node)"
 						>
@@ -476,7 +476,7 @@ const contextMenuOptions = computed<ContextMenuOption[]>(() => {
 		: [
 				{ label: "Rename", action: () => startRename(node) },
 				{ label: "Delete", action: () => deleteNode(node), theme: "red" },
-		  ]
+			]
 	if (!node.is_folder && node.path.endsWith(".vue")) {
 		const componentName = node.label.replace(/\.vue$/i, "")
 		options.unshift({ label: "Go to Component", action: () => store.navigateToVueComponent(componentName) })

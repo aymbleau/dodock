@@ -2,9 +2,7 @@
 	<Dialog v-model:open="store.showSettingsDialog" size="5xl" bare>
 		<template #default="{ close }">
 			<Dialog.Title class="sr-only">Settings</Dialog.Title>
-			<Dialog.Description class="sr-only">
-				Configure this app, its pages and the AI assistant.
-			</Dialog.Description>
+			<Dialog.Description class="sr-only">Configure this app, its pages and the AI assistant.</Dialog.Description>
 			<div class="flex h-[88vh] max-h-[min(800px,calc(100vh-6rem))] overflow-hidden">
 				<div class="flex w-48 shrink-0 flex-col gap-5 bg-surface-gray-1 p-4 px-2">
 					<span class="text-md-semibold px-2 text-ink-gray-9">Settings</span>
@@ -22,9 +20,7 @@
 						</Button>
 					</div>
 				</div>
-				<div
-					class="relative flex flex-1 flex-col gap-5 overflow-hidden bg-surface-base p-14 pl-16 pr-12 pb-0"
-				>
+				<div class="relative flex flex-1 flex-col gap-5 overflow-hidden bg-surface-base p-14 pl-16 pr-12 pb-0">
 					<h2 class="text-lg-semibold leading-none text-ink-gray-9">{{ activeTab.title }}</h2>
 					<Button icon="lucide-x" size="xs" variant="subtle" class="absolute right-5 top-5" @click="close" />
 					<div class="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-4">

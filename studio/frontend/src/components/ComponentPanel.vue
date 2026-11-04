@@ -200,7 +200,7 @@ const componentList = computed(() => {
 				(isStandard ? component.name : component.component_name)
 					?.toLowerCase()
 					.includes(componentFilter.value.toLowerCase()),
-		  )
+			)
 		: allComponents
 
 	// Filter out currently editing component to prevent recursion

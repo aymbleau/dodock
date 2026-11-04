@@ -31,10 +31,6 @@ def get_context(context):
 			context.javascript += "\n" + js
 		should_cache &= not_modified_recently(theme.modified)
 
-	if not frappe.conf.developer_mode:
-		context["google_analytics_id"] = get_setting("google_analytics_id")
-		context["google_analytics_anonymize_ip"] = get_setting("google_analytics_anonymize_ip")
-
 	# Heuristics/DX:
 	# If none of the documents are being modified right now then we can cache this page.
 	# Ref: https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching#heuristic_caching
@@ -46,10 +42,3 @@ def not_modified_recently(timestamp):
 	ten_minutes_ago = add_to_date(minutes=-10, as_datetime=True, as_string=False)
 
 	return ten_minutes_ago > get_datetime(timestamp)
-
-
-def get_setting(field_name):
-	"""Return value of field_name frok Website Settings or Site Config."""
-	website_settings = frappe.get_website_settings(field_name)
-	conf = frappe.conf.get(field_name)
-	return website_settings or conf

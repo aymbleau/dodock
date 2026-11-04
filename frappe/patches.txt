@@ -396,6 +396,7 @@ frappe.patches.dokos.v5_0.add_email_group_import_source_field
 frappe.patches.dokos.v5_0.remove_orphan_domain_restrictions
 frappe.patches.dokos.v5_0.remove_document_sealing
 frappe.patches.dokos.v5_0.disable_data_retention_policies
+frappe.patches.dokos.v5_0.remove_google_analytics_settings
 
 [post_fixture_sync]
 frappe.patches.v17_0.add_core_pdf_generators_to_option_overrides

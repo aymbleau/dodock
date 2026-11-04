@@ -359,6 +359,7 @@ def synchronize_sources(email_group: str) -> list[dict]:
 	for source_name in sources:
 		source = frappe.get_doc("Email Group Source", source_name)
 		source.db_set({"last_sync_status": "Running", "last_sync_error": None}, update_modified=False)
+		frappe.db.savepoint("email_group_sync_source")
 		if not source.enabled:
 			try:
 				deactivated = deactivate_source_origins(email_group, source.name)
@@ -375,6 +376,7 @@ def synchronize_sources(email_group: str) -> list[dict]:
 				)
 				results.append({"source": source.name, "status": "Succeeded", "origins_removed": deactivated})
 			except Exception:
+				frappe.db.rollback(save_point="email_group_sync_source")
 				results.append(mark_source_sync_failed(source, "cleanup failed"))
 			continue
 		try:
@@ -390,6 +392,7 @@ def synchronize_sources(email_group: str) -> list[dict]:
 			)
 			results.append(result)
 		except Exception:
+			frappe.db.rollback(save_point="email_group_sync_source")
 			results.append(mark_source_sync_failed(source, "synchronization failed"))
 	return results
 

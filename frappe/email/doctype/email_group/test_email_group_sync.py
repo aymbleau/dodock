@@ -13,11 +13,77 @@ import frappe
 from frappe.email.doctype.email_group.test_utils import make_email_group
 from frappe.tests import IntegrationTestCase
 
+from frappe.tests.test_api import FrappeAPITestCase
+
 # @dokos
 GET_JOB = "frappe.utils.background_jobs.get_job"
 
 
+# @dokos
+class TestEmailGroupSyncAPI(FrappeAPITestCase):
+	# @dokos
+	def test_legacy_manual_import_accepts_http_request_with_type_checking(self):
+		method = "frappe.email.doctype.email_group.email_group.run_import_now"
+		with patch(
+			"frappe.email.doctype.email_group.email_group.synchronize_email_group_now",
+			return_value={"queued": True, "log_name": "test-log"},
+		) as synchronize:
+			response = self.post(self.method(method), {"sid": self.sid, "name": "test-group"})
+
+		self.assertEqual(response.status_code, 200)
+		self.assertEqual(response.json["message"], {"queued": True, "log_name": "test-log"})
+		synchronize.assert_called_once_with("test-group")
+
+
 class TestEmailGroupSync(IntegrationTestCase):
+	# @dokos
+	def test_legacy_manual_import_uses_the_shared_queue_and_checks_permissions(self):
+		from frappe.email.doctype.email_group.email_group import run_import_now
+
+		group = make_email_group(f"Sync Legacy {frappe.generate_hash(length=8)}")
+		manager = self.make_manager()
+		with self.set_user(manager.name), patch("frappe.enqueue") as enqueue:
+			result = run_import_now(group.name)
+
+		self.assertTrue(result["queued"])
+		self.assertEqual(enqueue.call_count, 1)
+		self.assertEqual(frappe.db.get_value("Email Group Sync Log", result["log_name"], "trigger"), "Manual")
+
+		reader = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"sync.legacy.reader.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "Sync Reader",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		reader.add_roles("Desk User")
+		with self.set_user(reader.name), self.assertRaises(frappe.PermissionError):
+			run_import_now(group.name)
+
+	# @dokos
+	def test_unexpected_sync_error_rolls_back_changes_and_records_failure(self):
+		from frappe.email.doctype.email_group.email_group import process_email_group_sync_task
+
+		group = make_email_group(f"Sync Failure {frappe.generate_hash(length=8)}")
+		log = self.make_log(group, status="Queued")
+
+		def fail_after_change(_email_group):
+			frappe.db.set_value("Email Group", group.name, "title", "Partial change")
+			raise RuntimeError("Unexpected synchronization error")
+
+		with patch(
+			"frappe.email.doctype.email_group_source.email_group_source.synchronize_sources",
+			side_effect=fail_after_change,
+		):
+			result = process_email_group_sync_task(group.name, log.name)
+
+		log.reload()
+		self.assertEqual(result["status"], "Failed")
+		self.assertEqual(log.status, "Failed")
+		self.assertIn("Unexpected synchronization error", log.error_details)
+		self.assertEqual(frappe.db.get_value("Email Group", group.name, "title"), group.title)
+
 	# @dokos
 	def make_manager(self):
 		manager = frappe.get_doc(

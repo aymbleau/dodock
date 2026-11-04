@@ -1158,6 +1158,7 @@ def process_email_group_sync_task(email_group: str, log_name: str) -> dict:
 		)
 		return {"status": "Interrupted"}
 	log.db_set({"status": "Running", "started_at": frappe.utils.now_datetime()})
+	frappe.db.savepoint("email_group_sync_task")
 	try:
 		frappe.has_permission("Email Group", "write", doc=group.name, throw=True)
 		before_active_emails = set(
@@ -1226,15 +1227,18 @@ def process_email_group_sync_task(email_group: str, log_name: str) -> dict:
 		)
 		return details
 	except Exception:
+		error = frappe.get_traceback()
+		frappe.db.rollback(save_point="email_group_sync_task")
 		log.db_set(
 			{
 				"status": "Failed",
 				"ended_at": frappe.utils.now_datetime(),
 				"errors": 1,
-				"error_details": frappe.get_traceback(),
+				"error_details": error,
 			}
 		)
-		raise
+		frappe.log_error(title=_("Email Group synchronization failed"), message=error)
+		return {"status": "Failed"}
 	finally:
 		lock.release()
 
@@ -1444,21 +1448,7 @@ def get_email_group_sync_log(log_name: str) -> dict:
 	}
 
 
+# @dokos
 @frappe.whitelist()
-def run_import_now(name):
-	frappe.has_permission("Email Group", "write", doc=name, throw=True)
-	nlist = frappe.get_doc("Email Group", name)
-	if not nlist.import_doctype:
-		frappe.throw(_("No import source configured"))
-	source_name = frappe.db.get_value(
-		"Email Group Source", {"email_group": nlist.name, "source_doctype": nlist.import_doctype}, "name"
-	)
-	if source_name:
-		from frappe.email.doctype.email_group_source.email_group_source import synchronize_source
-
-		result = synchronize_source(frappe.get_doc("Email Group Source", source_name))
-		nlist.update_total_subscribers()
-		return result["counts"]["added"]
-	count = nlist.import_data()
-	nlist.update_total_subscribers()
-	return count
+def run_import_now(name: str) -> dict:
+	return synchronize_email_group_now(name)

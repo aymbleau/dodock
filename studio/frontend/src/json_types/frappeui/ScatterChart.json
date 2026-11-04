@@ -107,8 +107,150 @@
          },
          {
           "type": "string"
-         },
-         {
+        },
+        "hiddenSeries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "label": {
+          "type": "string"
+        },
+        "showDataLabels": {
+          "type": "boolean"
+        },
+        "xAxis": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            },
+            "format": {
+              "type": "object"
+            },
+            "integer": {
+              "type": "boolean"
+            },
+            "echartOptions": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false
+        },
+        "yAxis": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            },
+            "format": {
+              "type": "object"
+            },
+            "integer": {
+              "type": "boolean"
+            },
+            "echartOptions": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false
+        },
+        "palette": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "sequential",
+                "categorical",
+                "diverging"
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "referenceLines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                ]
+              },
+              "axis": {
+                "type": "string",
+                "enum": [
+                  "y",
+                  "y2",
+                  "x"
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "labelPlacement": {
+                "type": "string",
+                "enum": [
+                  "start-top",
+                  "start-bottom",
+                  "end-top",
+                  "end-bottom"
+                ]
+              },
+              "color": {
+                "type": "string"
+              },
+              "dashed": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "format": {
+          "type": "object"
+        },
+        "echartOptions": {
+          "type": "object"
+        },
+        "title": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "dir": {
           "type": "string",
           "format": "date-time"
          }

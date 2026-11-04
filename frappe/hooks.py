@@ -785,6 +785,11 @@ add_to_apps_screen = [  # @dokos
 		"has_permission": "frappe.permissions.check_app_permission",
 		# Sort order on the apps (desktop) screen; lower shows first. The framework app is pinned last.
 		"sequence_id": 1000,
+		# Fanned out behind Framework's icon on the apps screen; each opens its own route.
+		"module_icons": [
+			{"title": "Studio", "logo": "/assets/frappe/studio/studio-logo.svg", "route": "/studio"},
+			{"title": "Flow", "logo": "/assets/frappe/images/flow.png", "route": "/flow"},
+		],
 	}
 ]
 

@@ -406,6 +406,7 @@ def get_app_data() -> list[dict]:
 						or app_name,
 						app_route="",
 						desk_route="",
+						module_icons=[],
 						app_logo_url=app_info.get("logo")
 						or frappe.get_hooks("app_logo_url", app_name=app_name)
 						or frappe.get_hooks("app_logo_url", app_name="frappe"),
@@ -459,6 +460,32 @@ def get_app_data() -> list[dict]:
 					or None,
 					dock=dock,
 				)
+				or app_name,
+				# Only what the app declares. The third source used to be an arbitrary workspace
+				# picked by `sequence_id`, which was a guess, and a worse one under this model,
+				# because that workspace may sit in a module the app's `Dock` record never names,
+				# so the icon would land somewhere the rail does not show. The rest of the steps
+				# are resolved late on the client, so reordering a rail moves the landing with it
+				# (`Sidebar.app_landing_route`).
+				app_route=app_info.get("route")
+				or (
+					frappe.get_hooks("app_home", app_name=app_name)
+					and frappe.get_hooks("app_home", app_name=app_name)[0]
+				)
+				or "",
+				# A non-desk app's door back into the desk. Configuring such an app -- its roles,
+				# its custom fields, the workspace it ships -- stays a desk job, so the app may
+				# name a desk route here and the apps screen renders it under the app's icon as a
+				# second link. Passed through exactly as `app_route` is: a literal route the app
+				# author owns, neither resolved nor permission-checked here.
+				desk_route=app_info.get("desk_route") or "",
+				module_icons=get_module_icons(app_info),
+				# Only the app's own logo (from add_to_apps_screen or its app_logo_url hook); left
+				# empty when it declares none, so the desk renders an alphabet icon instead.
+				app_logo_url=app_info.get("logo")
+				or frappe.get_hooks("app_logo_url", app_name=app_name)
+				or None,
+				dock=dock,
 			)
 
 	# @dokos: apps are listed alphabetically by title. desktop.js then sorts by `sequence_id` with
@@ -466,6 +493,20 @@ def get_app_data() -> list[dict]:
 	app_data.sort(key=lambda x: x["app_title"])  # @dokos
 
 	return app_data
+
+
+def get_module_icons(app_info: dict) -> list[dict]:
+	"""The `module_icons` of an app's `add_to_apps_screen` entry that this user may open.
+
+	The apps screen fans them out behind the app's own icon, each linking to its own route. An
+	icon with a `has_permission` hook is dropped when the hook says no; one without it shows to
+	everyone who can see the app.
+	"""
+	return [
+		{"title": icon.get("title"), "logo": icon.get("logo"), "route": icon.get("route")}
+		for icon in app_info.get("module_icons") or []
+		if not icon.get("has_permission") or frappe.get_attr(icon["has_permission"])()
+	]
 
 
 def get_app_modules(app_name: str) -> list[str]:

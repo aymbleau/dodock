@@ -134,14 +134,15 @@ class PackageRelease(Document):
 			[
 				"mv",
 				frappe.get_site_path("packages", filename),
-				frappe.get_site_path("public", "files"),
+				frappe.get_site_path("private", "files"),  # @dokos: a release is not public
 			]
 		)
 
 		# make attachment
 		file = frappe.get_doc(
 			doctype="File",
-			file_url="/" + os.path.join("files", filename),
+			file_url="/" + os.path.join("private", "files", filename),  # @dokos
+			is_private=1,  # @dokos
 			attached_to_doctype=self.doctype,
 			attached_to_name=self.name,
 		)

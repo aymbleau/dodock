@@ -57,9 +57,10 @@ Desk UI
   The frappe#45027 port (!12166) turned it back on.
 - A number card sets --card-color from its color in render_card(), island cards too    -> desk_ui.py (TestDokosNumberCardColorVariable)
   (57fdfe6d2fd). The frappe#45074 port (!12222) dropped it.
-- Flow's launcher treats /desk as an app root: app_home stays "/app" (1ce1362d073).     -> desk_ui.py (TestDokosFlowLauncherDeskRoot)
+- Flow's launcher treats /desk as an app root through frappe's apps-screen tile.         -> desk_ui.py (TestDokosFlowLauncherDeskRoot)
   The frappe#45525 port (!12344) dropped the "desk" root, so no launcher on Desk pages.
-  The frappe#46291 port (!12561, Raven exclusion) dropped it again via -Xtheirs. Restored.
+  The frappe#46291 port (!12561, Raven exclusion) dropped it again via -Xtheirs. Since
+  the frappe#46396 port (!12596) app_home is "/desk", and launcher.py is upstream's.
 - Chart custom options prepend their arrays (colors) to the defaults in make_chart     -> desk_ui.py (TestDokosChartCustomOptionsPrependArrays)
   (953beb236c). The frappe#45942 port (!12494) dropped it.
 - The About dialog (frappe.ui.misc.about, toolbar/about.js) carries Dokos/Dodock         -> HERE (TestDokosAboutDialogBranding)
@@ -781,7 +782,7 @@ DocType fixtures rewritten wholesale by the icon / documentation-link port (#430
 Fork identity (hooks.py)
 - The head of hooks.py keeps the Dodock identity block: app_title "Dodock", publisher      -> HERE (TestDokosHooksIdentity)
   "Dokos SAS", source_link on gitlab.com/dokos, app_logo_url dodock-logo.svg,
-  develop_version on the Dodock major, app_home "/app", app_email hello@dokos.io. The
+  develop_version on the Dodock major, app_home "/desk", app_email hello@dokos.io. The
   landing-ladder port #44311 (!11727) only needed upstream's one-line `app_home` move
   ("/app/build" -> "/desk/build") and took upstream's whole block: Frappe logo,
   "17.x.x-develop", and a landing route into the Build workspace. Mode B, no marker,

@@ -8,10 +8,11 @@ source_link = "https://gitlab.com/dokos/dodock"
 app_license = "MIT"
 # @dokos: the three lines below are the fork's identity. Upstream ports that touch one of
 # them (#44311 moved upstream's `app_home` to "/desk/build") arrive with upstream's whole
-# block. Dodock has no dedicated landing workspace: `app_home` is the desk itself.
+# block. Dodock has no dedicated landing workspace: `app_home` is the desk itself, under upstream's
+# /desk root rather than its "/desk/build".
 app_logo_url = "/assets/frappe/images/dodock-logo.svg"
 develop_version = "6.x.x-develop"
-app_home = "/app"
+app_home = "/desk"
 
 app_email = "hello@dokos.io"
 

@@ -337,8 +337,9 @@ class TestDokosHooksIdentity(FrappeTestCase):
 	("17.x.x-develop") and a landing route into the Build workspace. The lines carried no
 	marker, and nothing fails: the Frappe logo ships in the tree too.
 
-	``app_home`` is "/app" because Dodock has no dedicated landing workspace: the framework
-	tile falls back to the desk itself when the user's dock opens nothing.
+	``app_home`` is "/desk", not upstream's "/desk/build", because Dodock has no dedicated
+	landing workspace: the framework tile falls back to the desk itself when the user's dock
+	opens nothing.
 	"""
 
 	def test_identity_block_is_dodock(self):
@@ -349,7 +350,7 @@ class TestDokosHooksIdentity(FrappeTestCase):
 			("app_publisher", "Dokos SAS"),
 			("source_link", "https://gitlab.com/dokos/dodock"),
 			("app_logo_url", "/assets/frappe/images/dodock-logo.svg"),
-			("app_home", "/app"),
+			("app_home", "/desk"),
 			("app_email", "hello@dokos.io"),
 		):
 			self.assertEqual(
@@ -377,7 +378,7 @@ class TestDokosHooksIdentity(FrappeTestCase):
 
 		[tile] = hooks.add_to_apps_screen
 		self.assertEqual(tile["logo"], "/assets/frappe/images/dodock-logo.svg")
-		self.assertEqual(tile["route"], "/app")
+		self.assertEqual(tile["route"], "/desk")
 
 
 class TestDokosReadmeIdentity(FrappeTestCase):

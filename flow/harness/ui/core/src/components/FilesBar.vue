@@ -149,196 +149,195 @@
 <script setup>
 import { computed, inject, onBeforeUnmount, reactive, ref, watch } from "vue"
 
-import { useDebouncedValue } from "../debounce.js";
-import { fileName } from "../transcript.js";
-import FileTree from "./FileTree.vue";
-import LoadingState from "./LoadingState.vue";
+import { useDebouncedValue } from "../debounce.js"
+import { fileName } from "../transcript.js"
+import FileTree from "./FileTree.vue"
+import LoadingState from "./LoadingState.vue"
 
 const props = defineProps({
 	open: { type: Boolean, default: false },
 	// "files": cwd tree with search; "diff": the project's uncommitted changes
 	mode: { type: String, required: true },
-});
+})
 
-const flow = inject("flow");
+const flow = inject("flow")
 const activeTab = computed(
-	() => flow.state.workspace.tabs.find((tab) => tab.path === flow.state.workspace.active) ?? null
-);
+	() => flow.state.workspace.tabs.find((tab) => tab.path === flow.state.workspace.active) ?? null,
+)
 
-const rootDir = ref(null);
-const rootEntries = ref(null);
-const rootLoading = ref(false);
+const rootDir = ref(null)
+const rootEntries = ref(null)
+const rootLoading = ref(false)
 
 async function loadRoot() {
-	const cwd = flow.explorerCwd();
-	rootLoading.value = true;
-	const data = await flow.listFiles(); // refetch on every open: stays fresh
-	if (flow.explorerCwd() !== cwd) return; // a cwd switch mid-flight: not our tree
-	rootLoading.value = false;
-	if (!data) return;
-	rootDir.value = data.path;
-	rootEntries.value = data.entries;
+	const cwd = flow.explorerCwd()
+	rootLoading.value = true
+	const data = await flow.listFiles() // refetch on every open: stays fresh
+	if (flow.explorerCwd() !== cwd) return // a cwd switch mid-flight: not our tree
+	rootLoading.value = false
+	if (!data) return
+	rootDir.value = data.path
+	rootEntries.value = data.entries
 }
 
 // The diff list polls while visible, so edits from the agent, the editor, or
 // outside Flow all show up. Chained (not an interval): a slow response never
 // overlaps the next one. Bumping pollId retires the loop and its stale replies.
-const DIFF_POLL_MS = 3000;
-const changes = ref(null); // {root, files}; root is null outside a git repo
-const changesPending = ref(false); // the list's first answer is on its way
-const gitFiles = computed(() => changes.value?.files ?? []);
-let pollId = 0;
+const DIFF_POLL_MS = 3000
+const changes = ref(null) // {root, files}; root is null outside a git repo
+const changesPending = ref(false) // the list's first answer is on its way
+const gitFiles = computed(() => changes.value?.files ?? [])
+let pollId = 0
 
 async function pollChanges(id) {
-	changesPending.value = !changes.value;
+	changesPending.value = !changes.value
 	while (id === pollId) {
-		const data = await flow.gitChanges();
-		if (id !== pollId) return;
-		changesPending.value = false;
-		if (data) changes.value = data;
-		await new Promise((resolve) => setTimeout(resolve, DIFF_POLL_MS));
+		const data = await flow.gitChanges()
+		if (id !== pollId) return
+		changesPending.value = false
+		if (data) changes.value = data
+		await new Promise((resolve) => setTimeout(resolve, DIFF_POLL_MS))
 	}
 }
 
 watch(
 	() => [props.open, props.mode],
 	([open, mode]) => {
-		pollId++;
-		if (!open) return;
-		if (mode === "files") void loadRoot();
-		if (mode === "diff") void pollChanges(pollId);
+		pollId++
+		if (!open) return
+		if (mode === "files") void loadRoot()
+		if (mode === "diff") void pollChanges(pollId)
 	},
-	{ immediate: true }
-);
+	{ immediate: true },
+)
 
-onBeforeUnmount(() => pollId++);
+onBeforeUnmount(() => pollId++)
 
 // the tree and diff list belong to the browsed cwd; a switch must not show the old ones
 watch(
 	() => flow.explorerCwd(),
 	() => {
-		rootDir.value = null;
-		rootEntries.value = null;
-		fileQuery.value = "";
-		changes.value = null;
-		pollId++;
-		if (!props.open) return;
-		if (props.mode === "files") void loadRoot();
-		if (props.mode === "diff") void pollChanges(pollId);
-	}
-);
+		rootDir.value = null
+		rootEntries.value = null
+		fileQuery.value = ""
+		changes.value = null
+		pollId++
+		if (!props.open) return
+		if (props.mode === "files") void loadRoot()
+		if (props.mode === "diff") void pollChanges(pollId)
+	},
+)
 
 // Search runs server-side (recursive, pruned to matches); the result renders
 // as an opened tree of only the branches that contain matches. Clearing
 // the query falls back to the normal lazy tree with its manual expansion.
-const fileQuery = ref("");
-const searchInput = ref(null);
+const fileQuery = ref("")
+const searchInput = ref(null)
 // the Files view opened by hand puts the caret in its search, a restored one leaves it be.
 // Two timeouts: a menu it was opened from hands the focus back to its trigger in one, set as it closes
 watch(
 	() => props.open && props.mode === "files" && flow.state.workspace.focusSearch,
 	(asked) => {
-		if (!asked) return;
-		flow.state.workspace.focusSearch = false;
-		setTimeout(() => setTimeout(() => searchInput.value?.focus({ preventScroll: true })));
+		if (!asked) return
+		flow.state.workspace.focusSearch = false
+		setTimeout(() => setTimeout(() => searchInput.value?.focus({ preventScroll: true })))
 	},
-	{ immediate: true }
-);
-const debouncedFileQuery = useDebouncedValue(fileQuery, 200);
-const searchActive = computed(() => debouncedFileQuery.value.trim() !== "");
-const searchRoot = ref(null);
-const searchMatches = ref(null); // null while a search is in flight
-const searchTruncated = ref(false);
+	{ immediate: true },
+)
+const debouncedFileQuery = useDebouncedValue(fileQuery, 200)
+const searchActive = computed(() => debouncedFileQuery.value.trim() !== "")
+const searchRoot = ref(null)
+const searchMatches = ref(null) // null while a search is in flight
+const searchTruncated = ref(false)
 // folders folded in the results: kept while the query is refined, dropped once the box is emptied
-const collapsedDirs = reactive(new Set());
+const collapsedDirs = reactive(new Set())
 // the raw box, not the debounced query, which a quick retype skips past; applied with the next results
-let dropFolds = false;
+let dropFolds = false
 watch(fileQuery, (raw) => {
-	if (!raw.trim()) dropFolds = true;
-});
+	if (!raw.trim()) dropFolds = true
+})
 
 watch(debouncedFileQuery, async (raw) => {
-	const query = raw.trim();
+	const query = raw.trim()
 	if (!query) {
-		searchMatches.value = null; // reset, so the next search shows its own state
-		return;
+		searchMatches.value = null // reset, so the next search shows its own state
+		return
 	}
 	// Previous results stay rendered while the new search is in flight —
 	// blanking between keystrokes is what makes the list flicker. Stable row
 	// keys (paths) then let Vue patch only the rows that actually changed.
-	const cwd = flow.explorerCwd();
-	const data = await flow.searchFiles(query);
+	const cwd = flow.explorerCwd()
+	const data = await flow.searchFiles(query)
 	// stale response: the query or the browsed cwd moved on
-	if (debouncedFileQuery.value.trim() !== query || flow.explorerCwd() !== cwd) return;
-	if (dropFolds) collapsedDirs.clear();
-	dropFolds = false;
-	searchRoot.value = data?.path ?? null;
-	searchMatches.value = data?.matches ?? [];
-	searchTruncated.value = data?.truncated ?? false;
-});
+	if (debouncedFileQuery.value.trim() !== query || flow.explorerCwd() !== cwd) return
+	if (dropFolds) collapsedDirs.clear()
+	dropFolds = false
+	searchRoot.value = data?.path ?? null
+	searchMatches.value = data?.matches ?? []
+	searchTruncated.value = data?.truncated ?? false
+})
 
 const searchRows = computed(() => {
-	if (!searchMatches.value?.length || !searchRoot.value) return [];
-	const tree = { dirs: new Map(), files: [] };
+	if (!searchMatches.value?.length || !searchRoot.value) return []
+	const tree = { dirs: new Map(), files: [] }
 	for (const rel of searchMatches.value) {
-		const folder = rel.endsWith("/"); // a folder's ends in a slash
-		const parts = rel.replace(/\/$/, "").split("/");
-		let node = tree;
+		const folder = rel.endsWith("/") // a folder's ends in a slash
+		const parts = rel.replace(/\/$/, "").split("/")
+		let node = tree
 		for (const part of folder ? parts : parts.slice(0, -1)) {
-			if (!node.dirs.has(part)) node.dirs.set(part, { dirs: new Map(), files: [] });
-			node = node.dirs.get(part);
+			if (!node.dirs.has(part)) node.dirs.set(part, { dirs: new Map(), files: [] })
+			node = node.dirs.get(part)
 		}
-		if (folder) node.found = true;
-		else node.files.push(parts.at(-1));
+		if (folder) node.found = true
+		else node.files.push(parts.at(-1))
 	}
-	const rows = [];
+	const rows = []
 	const walk = (node, dir, depth) => {
 		for (const [name, child] of node.dirs) {
-			const path = `${dir}/${name}`;
+			const path = `${dir}/${name}`
 			if (child.found) {
-				rows.push({ type: "found", name, path, dir, depth });
-				continue;
+				rows.push({ type: "found", name, path, dir, depth })
+				continue
 			}
-			const open = !collapsedDirs.has(path);
-			rows.push({ type: "dir", name, path, depth, open });
-			if (open) walk(child, path, depth + 1);
+			const open = !collapsedDirs.has(path)
+			rows.push({ type: "dir", name, path, depth, open })
+			if (open) walk(child, path, depth + 1)
 		}
-		for (const name of node.files)
-			rows.push({ type: "file", name, path: `${dir}/${name}`, depth });
-	};
-	walk(tree, searchRoot.value.replace(/\/+$/, ""), 0);
-	return rows;
-});
+		for (const name of node.files) rows.push({ type: "file", name, path: `${dir}/${name}`, depth })
+	}
+	walk(tree, searchRoot.value.replace(/\/+$/, ""), 0)
+	return rows
+})
 
 function activateRow(row) {
-	if (row.type === "file") return flow.openFile(row.path);
-	if (collapsedDirs.has(row.path)) collapsedDirs.delete(row.path);
-	else collapsedDirs.add(row.path);
+	if (row.type === "file") return flow.openFile(row.path)
+	if (collapsedDirs.has(row.path)) collapsedDirs.delete(row.path)
+	else collapsedDirs.add(row.path)
 }
 
-const clampWidth = (w) => Math.min(400, Math.max(160, w));
-const width = ref(clampWidth(flow.state.prefs.explorerWidth ?? 220));
-const resizing = ref(false); // a drag must track the pointer, not the width transition
+const clampWidth = (w) => Math.min(400, Math.max(160, w))
+const width = ref(clampWidth(flow.state.prefs.explorerWidth ?? 220))
+const resizing = ref(false) // a drag must track the pointer, not the width transition
 
 function startResize(event) {
-	event.preventDefault();
-	const handle = event.currentTarget;
-	handle.setPointerCapture(event.pointerId);
-	resizing.value = true;
-	const startX = event.clientX;
-	const startWidth = width.value;
+	event.preventDefault()
+	const handle = event.currentTarget
+	handle.setPointerCapture(event.pointerId)
+	resizing.value = true
+	const startX = event.clientX
+	const startWidth = width.value
 	// the handle sits on the bar's left edge: dragging left widens it
-	const move = (e) => (width.value = clampWidth(startWidth - (e.clientX - startX)));
+	const move = (e) => (width.value = clampWidth(startWidth - (e.clientX - startX)))
 	const up = (e) => {
-		handle.releasePointerCapture(e.pointerId);
-		handle.removeEventListener("pointermove", move);
-		handle.removeEventListener("pointerup", up);
-		handle.removeEventListener("pointercancel", up);
-		resizing.value = false;
-		flow.setExplorerWidth(width.value);
-	};
-	handle.addEventListener("pointermove", move);
-	handle.addEventListener("pointerup", up);
-	handle.addEventListener("pointercancel", up);
+		handle.releasePointerCapture(e.pointerId)
+		handle.removeEventListener("pointermove", move)
+		handle.removeEventListener("pointerup", up)
+		handle.removeEventListener("pointercancel", up)
+		resizing.value = false
+		flow.setExplorerWidth(width.value)
+	}
+	handle.addEventListener("pointermove", move)
+	handle.addEventListener("pointerup", up)
+	handle.addEventListener("pointercancel", up)
 }
 </script>

@@ -71,9 +71,9 @@
 </template>
 
 <script setup>
-import { computed, inject, nextTick, ref } from "vue";
+import { computed, inject, nextTick, ref } from "vue"
 
-import { layout } from "../layout.js";
+import { layout } from "../layout.js"
 
 // One gated call, answered here. The composer shows the batch one call at a time,
 // and the call's place in it tells the user how many questions follow.
@@ -83,32 +83,30 @@ const props = defineProps({
 	total: { type: Number, default: 1 },
 	// asked by a sub-agent the session runs, named by its description
 	subagent: { type: String, default: null },
-});
-const flow = inject("flow");
+})
+const flow = inject("flow")
 
-const asking = ref(false);
-const askText = ref("");
+const asking = ref(false)
+const askText = ref("")
 
 // On a phone the card comes up under a finger that was going somewhere else, or takes the
 // place of the call just answered: a tap in its first moment answers nothing.
-const shownAt = Date.now();
+const shownAt = Date.now()
 function answer(text) {
-	if (layout.phone && Date.now() - shownAt < 400) return;
-	flow.answerApproval(props.call.id, text);
+	if (layout.phone && Date.now() - shownAt < 400) return
+	flow.answerApproval(props.call.id, text)
 }
 
 // a ref fires before its node is in the document, where focus() is a no-op; the tick
 // after, the field exists and the typing lands in it
 function focusAsk(el) {
-	if (el) nextTick(() => el.focus());
+	if (el) nextTick(() => el.focus())
 }
 
-const args = computed(() => props.call.args ?? props.call.arguments ?? {});
+const args = computed(() => props.call.args ?? props.call.arguments ?? {})
 
 // a host's own tools may name the action better than the server prompt does
-const presentation = computed(
-	() => flow.options?.presentTool?.(props.call.name, args.value) ?? {}
-);
+const presentation = computed(() => flow.options?.presentTool?.(props.call.name, args.value) ?? {})
 
 // a view that declares a `call` prop reads the call itself, such as the server's prompt
 const takesCall = computed(() => {
@@ -117,62 +115,62 @@ const takesCall = computed(() => {
 })
 
 const title = computed(() => {
-	const a = args.value;
-	const custom = presentation.value.title;
-	if (custom != null) return custom;
+	const a = args.value
+	const custom = presentation.value.title
+	if (custom != null) return custom
 	switch (props.call.name) {
 		case "bash":
-			return "Run this command?";
+			return "Run this command?"
 		case "edit": {
-			const n = a.edits?.length ?? 1;
-			return `Apply ${n} edit${n === 1 ? "" : "s"} to ${a.path ?? "file"}?`;
+			const n = a.edits?.length ?? 1
+			return `Apply ${n} edit${n === 1 ? "" : "s"} to ${a.path ?? "file"}?`
 		}
 		case "write":
-			return `Write ${a.path ?? "file"}?`;
+			return `Write ${a.path ?? "file"}?`
 		default:
-			return props.call.prompt?.split("\n")[0] ?? `Approve ${props.call.name}?`;
+			return props.call.prompt?.split("\n")[0] ?? `Approve ${props.call.name}?`
 	}
-});
+})
 
 const edits = computed(() => {
-	if (props.call.name !== "edit") return null;
-	const list = args.value.edits;
-	if (!Array.isArray(list)) return null;
-	return list.map((r) => ({ old: r.old ?? "", new: r.new ?? "" }));
-});
+	if (props.call.name !== "edit") return null
+	const list = args.value.edits
+	if (!Array.isArray(list)) return null
+	return list.map((r) => ({ old: r.old ?? "", new: r.new ?? "" }))
+})
 
 const body = computed(() => {
-	const a = args.value;
-	const custom = presentation.value.body;
-	if (custom != null) return custom;
-	if (props.call.name === "bash") return a.command ?? "";
-	if (props.call.name === "write") return a.content ?? "";
-	if (props.call.name === "edit") return null;
+	const a = args.value
+	const custom = presentation.value.body
+	if (custom != null) return custom
+	if (props.call.name === "bash") return a.command ?? ""
+	if (props.call.name === "write") return a.content ?? ""
+	if (props.call.name === "edit") return null
 	// generic: server-provided prompt already includes the argument JSON
-	const prompt = props.call.prompt ?? "";
-	const rest = prompt.split("\n").slice(1).join("\n").trim();
-	return rest || JSON.stringify(a, null, 2);
-});
+	const prompt = props.call.prompt ?? ""
+	const rest = prompt.split("\n").slice(1).join("\n").trim()
+	return rest || JSON.stringify(a, null, 2)
+})
 
 function sendAsk() {
-	const text = askText.value.trim();
-	if (!text) return;
-	flow.answerApproval(props.call.id, text);
-	asking.value = false;
-	askText.value = "";
+	const text = askText.value.trim()
+	if (!text) return
+	flow.answerApproval(props.call.id, text)
+	asking.value = false
+	askText.value = ""
 }
 
 function cancelAsk() {
-	asking.value = false;
-	askText.value = "";
+	asking.value = false
+	askText.value = ""
 }
 
 // an IME's Enter and Escape pick or drop a candidate (Safari marks its closing key by keyCode 229)
 function onAskKey(e) {
-	if (e.isComposing || e.keyCode === 229) return;
-	if (e.key === "Escape") return cancelAsk();
-	if (e.key !== "Enter" || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
-	e.preventDefault();
-	sendAsk();
+	if (e.isComposing || e.keyCode === 229) return
+	if (e.key === "Escape") return cancelAsk()
+	if (e.key !== "Enter" || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return
+	e.preventDefault()
+	sendAsk()
 }
 </script>

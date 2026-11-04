@@ -43,37 +43,37 @@
 </template>
 
 <script setup>
-import { nextTick, ref, watch } from "vue";
+import { nextTick, ref, watch } from "vue"
 
 const props = defineProps({
 	prompts: { type: Array, required: true }, // [{key, text}]
 	activeKey: { type: String, default: null },
-});
-defineEmits(["select"]);
+})
+defineEmits(["select"])
 
-const rail = ref(null);
-const list = ref(null);
-const card = ref(null);
-const hovered = ref(null);
-const cardTop = ref(0);
+const rail = ref(null)
+const list = ref(null)
+const card = ref(null)
+const hovered = ref(null)
+const cardTop = ref(0)
 
 // Center the preview on the hovered bar, then clamp it inside the chat area
 // (the rail's positioned ancestor) — an edge bar would otherwise push half the
 // card past the header or the bottom. Measured after render, before paint.
 function onHover(prompt, event) {
-	const bar = event.currentTarget.getBoundingClientRect();
-	const origin = rail.value.getBoundingClientRect();
-	const anchor = bar.top + bar.height / 2 - origin.top;
-	hovered.value = { text: prompt.text };
-	cardTop.value = anchor;
+	const bar = event.currentTarget.getBoundingClientRect()
+	const origin = rail.value.getBoundingClientRect()
+	const anchor = bar.top + bar.height / 2 - origin.top
+	hovered.value = { text: prompt.text }
+	cardTop.value = anchor
 	void nextTick(() => {
-		if (!card.value) return;
-		const bounds = rail.value.offsetParent.getBoundingClientRect();
-		const pad = 4;
-		const minTop = bounds.top - origin.top + pad;
-		const maxTop = bounds.bottom - origin.top - card.value.offsetHeight - pad;
-		cardTop.value = Math.min(Math.max(anchor - card.value.offsetHeight / 2, minTop), maxTop);
-	});
+		if (!card.value) return
+		const bounds = rail.value.offsetParent.getBoundingClientRect()
+		const pad = 4
+		const minTop = bounds.top - origin.top + pad
+		const maxTop = bounds.bottom - origin.top - card.value.offsetHeight - pad
+		cardTop.value = Math.min(Math.max(anchor - card.value.offsetHeight / 2, minTop), maxTop)
+	})
 }
 
 // When the rail itself overflows, keep the active bar in view. Manual scrollTop
@@ -83,13 +83,13 @@ watch(
 	() => props.activeKey,
 	() =>
 		void nextTick(() => {
-			const el = list.value;
-			const bar = el?.querySelector('[aria-current="true"]');
-			if (!bar || el.scrollHeight <= el.clientHeight) return;
-			const top = bar.offsetTop - el.offsetTop;
-			if (top < el.scrollTop) el.scrollTop = top;
+			const el = list.value
+			const bar = el?.querySelector('[aria-current="true"]')
+			if (!bar || el.scrollHeight <= el.clientHeight) return
+			const top = bar.offsetTop - el.offsetTop
+			if (top < el.scrollTop) el.scrollTop = top
 			else if (top + bar.offsetHeight > el.scrollTop + el.clientHeight)
-				el.scrollTop = top + bar.offsetHeight - el.clientHeight;
-		})
-);
+				el.scrollTop = top + bar.offsetHeight - el.clientHeight
+		}),
+)
 </script>

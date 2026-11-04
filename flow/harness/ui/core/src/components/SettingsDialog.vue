@@ -26,17 +26,10 @@
 				</header>
 				<div class="relative min-h-0 flex-1 overflow-hidden">
 					<Transition :name="forward ? 'flow-push' : 'flow-pop'">
-						<div
-							v-if="section"
-							:key="section"
-							class="absolute inset-0 flex flex-col bg-surface-base"
-						>
+						<div v-if="section" :key="section" class="absolute inset-0 flex flex-col bg-surface-base">
 							<slot :name="section" />
 						</div>
-						<nav
-							v-else
-							class="absolute inset-0 overflow-y-auto bg-surface-base px-2 pb-6"
-						>
+						<nav v-else class="absolute inset-0 overflow-y-auto bg-surface-base px-2 pb-6">
 							<template v-for="(group, i) in groups" :key="i">
 								<!-- one group is the page itself: its name would only repeat the title -->
 								<div v-if="groups.length > 1" class="flex h-8 items-end px-3 pb-1 text-sm font-medium text-ink-gray-5" :class="i ? 'mt-3' : ''">
@@ -104,8 +97,8 @@
 </template>
 
 <script setup>
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { DialogClose, DialogContent, DialogPortal, DialogRoot, DialogTitle } from "reka-ui";
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
+import { DialogClose, DialogContent, DialogPortal, DialogRoot, DialogTitle } from "reka-ui"
 import {
 	SettingsContent,
 	SettingsDialog,
@@ -116,22 +109,22 @@ import {
 } from "frappe-ui/src/components/SettingsDialog"
 import { dialogs } from "frappe-ui/src/utils/dialog"
 
-import { layout } from "../layout.js";
-import { provideSettingsBack } from "../settingsBack.js";
+import { layout } from "../layout.js"
+import { provideSettingsBack } from "../settingsBack.js"
 
 // The settings shell: the dialog, its sidebar and its type scale are shared. A host
 // names its tabs in `groups` and fills one slot per tab id with its own panel.
 const props = defineProps({
 	groups: { type: Array, required: true }, // [{ label, tabs: [{ id, label, icon }] }]
-});
-const tab = defineModel("tab", { type: String, default: undefined });
-const flow = inject("flow");
+})
+const tab = defineModel("tab", { type: String, default: undefined })
+const flow = inject("flow")
 
-const tabs = computed(() => props.groups.flatMap((group) => group.tabs));
+const tabs = computed(() => props.groups.flatMap((group) => group.tabs))
 const active = computed({
 	get: () => tab.value ?? tabs.value[0]?.id,
 	set: (value) => (tab.value = value),
-});
+})
 
 // the page or the dialog, as the frame was when settings opened: a phone turned or a window resized
 // mid-edit would swap the shell and unmount its editors, unsaved drafts and all
@@ -169,41 +162,41 @@ function syncHistory() {
 	if (entries > depth.value) window.history.go(depth.value - entries), (entries = depth.value)
 }
 // a frame that turns into a phone with settings open adds them then
-watch([depth, () => layout.phone], syncHistory, { immediate: true });
+watch([depth, () => layout.phone], syncHistory, { immediate: true })
 function onPopState() {
-	const had = entries;
-	entries = window.history.state?.flowSettings ?? 0;
-	tapped = false;
-	if (!had || entries >= depth.value) return;
-	if (dialogs.value.length) dialogs.value = dialogs.value.slice(0, -1);
+	const had = entries
+	entries = window.history.state?.flowSettings ?? 0
+	tapped = false
+	if (!had || entries >= depth.value) return
+	if (dialogs.value.length) dialogs.value = dialogs.value.slice(0, -1)
 	// a dialog the back opened has no entry, so entries can run out first: the last still closes settings
-	else if (!entries) flow.setSettingsOpen(false);
-	else stepBack();
+	else if (!entries) flow.setSettingsOpen(false)
+	else stepBack()
 }
 // a screen left without its entry gets it on the next tap
 function onTap() {
-	tapped = true;
-	nextTick(syncHistory);
+	tapped = true
+	nextTick(syncHistory)
 }
 onMounted(() => {
-	window.addEventListener("popstate", onPopState);
-	window.addEventListener("click", onTap, true);
-});
+	window.addEventListener("popstate", onPopState)
+	window.addEventListener("click", onTap, true)
+})
 onBeforeUnmount(() => {
-	window.removeEventListener("popstate", onPopState);
-	window.removeEventListener("click", onTap, true);
-});
+	window.removeEventListener("popstate", onPopState)
+	window.removeEventListener("click", onTap, true)
+})
 
 // a sub-page's own back, else the section's, to the list
 function stepBack() {
-	if (back.value) back.value.go();
-	else openSection(null);
+	if (back.value) back.value.go()
+	else openSection(null)
 }
 
 function openSection(id) {
-	forward.value = !!id;
-	section.value = id;
-	tab.value = id;
+	forward.value = !!id
+	section.value = id
+	tab.value = id
 }
 </script>
 

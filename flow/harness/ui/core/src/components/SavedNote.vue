@@ -14,16 +14,16 @@ import { onBeforeUnmount, ref, watch } from "vue"
 
 // "Saved" beside a setting that applies as it changes, as there's no Save button: it shows
 // whenever `value` changes and fades a moment after the last change
-const props = defineProps({ value: { type: [String, Number], default: null } });
-const shown = ref(false);
-let hide = 0;
+const props = defineProps({ value: { type: [String, Number], default: null } })
+const shown = ref(false)
+let hide = 0
 watch(
 	() => props.value,
 	() => {
-		shown.value = true;
-		clearTimeout(hide);
-		hide = setTimeout(() => (shown.value = false), 1500);
-	}
-);
-onBeforeUnmount(() => clearTimeout(hide));
+		shown.value = true
+		clearTimeout(hide)
+		hide = setTimeout(() => (shown.value = false), 1500)
+	},
+)
+onBeforeUnmount(() => clearTimeout(hide))
 </script>

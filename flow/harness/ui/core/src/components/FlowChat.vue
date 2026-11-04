@@ -9,14 +9,9 @@
 		}"
 	>
 		<SessionSidebar :open="sidebarOpen" @close="store.setSidebarOpen(false)" />
-		<div
-			class="flex min-w-0 flex-1 overflow-clip bg-surface-base md:m-1 md:rounded-5 md:shadow-sm"
-		>
+		<div class="flex min-w-0 flex-1 overflow-clip bg-surface-base md:m-1 md:rounded-5 md:shadow-sm">
 			<main class="relative flex min-w-0 flex-1 flex-col bg-surface-base">
-				<ChatHeader
-					:sidebar-open="sidebarOpen"
-					@open-sidebar="store.setSidebarOpen(true)"
-				/>
+				<ChatHeader :sidebar-open="sidebarOpen" @open-sidebar="store.setSidebarOpen(true)" />
 				<MessageList ref="list" />
 				<Composer ref="composer" />
 			</main>
@@ -89,22 +84,22 @@ import Dialogs from "frappe-ui/src/components/Dialogs.vue"
 import Dropdown from "frappe-ui/src/components/Dropdown/Dropdown.vue"
 import { useColorScheme } from "frappe-ui/src/composables/useColorScheme"
 
-import { installShortcuts } from "../shortcuts.js";
-import { installFocusRings } from "../focusRings.js";
-import { installViewport } from "../viewport.js";
-import { provideComposerHeight } from "../composerHeight.js";
-import ChatHeader from "./ChatHeader.vue";
-import Composer from "./Composer.vue";
-import EditorView from "./EditorView.vue";
-import MessageList from "./MessageList.vue";
-import SessionSidebar from "./SessionSidebar.vue";
-import SettingsAppearance from "./SettingsAppearance.vue";
-import SettingsDialog from "./SettingsDialog.vue";
-import SettingsGeneral from "./SettingsGeneral.vue";
-import SettingsPresets from "./SettingsPresets.vue";
-import SettingsSkills from "./SettingsSkills.vue";
-import TranscriptDialog from "./TranscriptDialog.vue";
-import WorkspacePanel from "./WorkspacePanel.vue";
+import { installShortcuts } from "../shortcuts.js"
+import { installFocusRings } from "../focusRings.js"
+import { installViewport } from "../viewport.js"
+import { provideComposerHeight } from "../composerHeight.js"
+import ChatHeader from "./ChatHeader.vue"
+import Composer from "./Composer.vue"
+import EditorView from "./EditorView.vue"
+import MessageList from "./MessageList.vue"
+import SessionSidebar from "./SessionSidebar.vue"
+import SettingsAppearance from "./SettingsAppearance.vue"
+import SettingsDialog from "./SettingsDialog.vue"
+import SettingsGeneral from "./SettingsGeneral.vue"
+import SettingsPresets from "./SettingsPresets.vue"
+import SettingsSkills from "./SettingsSkills.vue"
+import TranscriptDialog from "./TranscriptDialog.vue"
+import WorkspacePanel from "./WorkspacePanel.vue"
 
 const SETTINGS = [
 	{
@@ -116,73 +111,71 @@ const SETTINGS = [
 			{ id: "skills", label: "Skills", icon: "lucide-book-open" },
 		],
 	},
-];
+]
 
 const props = defineProps({
 	store: { type: Object, required: true },
-});
+})
 
-provide("flow", props.store);
-useColorScheme(); // restores the saved theme and applies data-theme
+provide("flow", props.store)
+useColorScheme() // restores the saved theme and applies data-theme
 
 // "+" menu: one entry per view the daemon's file system serves (browser, terminal later)
 const addTabOptions = [
 	{ label: "Files", icon: "lucide-folder", onClick: () => props.store.showFilesView() },
 	{ label: "Diffs", icon: "lucide-file-diff", onClick: () => props.store.showDiffView() },
-];
+]
 
-const sidebarOpen = computed(() => props.store.state.sidebarOpen);
-const composer = ref(null);
+const sidebarOpen = computed(() => props.store.state.sidebarOpen)
+const composer = ref(null)
 
-provideComposerHeight(composer);
-let uninstallShortcuts = null;
-let uninstallFocusRings = null;
-let uninstallViewport = null;
+provideComposerHeight(composer)
+let uninstallShortcuts = null
+let uninstallFocusRings = null
+let uninstallViewport = null
 onMounted(() => {
-	uninstallShortcuts = installShortcuts(props.store);
-	uninstallFocusRings = installFocusRings();
-	uninstallViewport = installViewport();
-});
+	uninstallShortcuts = installShortcuts(props.store)
+	uninstallFocusRings = installFocusRings()
+	uninstallViewport = installViewport()
+})
 onBeforeUnmount(() => {
-	uninstallShortcuts?.();
-	uninstallFocusRings?.();
-	uninstallViewport?.();
-});
+	uninstallShortcuts?.()
+	uninstallFocusRings?.()
+	uninstallViewport?.()
+})
 
-const toast = ref(null);
-let toastTimer = null;
+const toast = ref(null)
+let toastTimer = null
 watch(
 	() => props.store.state.toast,
 	(t) => {
-		if (!t) return;
-		toast.value = t;
-		clearTimeout(toastTimer);
-		toastTimer = setTimeout(() => (toast.value = null), 4000);
-	}
-);
+		if (!t) return
+		toast.value = t
+		clearTimeout(toastTimer)
+		toastTimer = setTimeout(() => (toast.value = null), 4000)
+	},
+)
 
 onMounted(async () => {
-	props.store.refreshModels();
-	props.store.refreshTools();
-	await props.store.refreshSessions();
+	props.store.refreshModels()
+	props.store.refreshTools()
+	await props.store.refreshSessions()
 	// a refresh mid-session returns to that session, not to a blank chat
-	const last = props.store.state.prefs.lastSession;
-	if (
-		last &&
-		!props.store.state.sessionId &&
-		props.store.state.sessions.some((s) => s.session_id === last)
-	) {
-		props.store.openSession(last);
+	const last = props.store.state.prefs.lastSession
+	if (last && !props.store.state.sessionId && props.store.state.sessions.some((s) => s.session_id === last)) {
+		props.store.openSession(last)
 	}
-});
+})
 
-onBeforeUnmount(() => props.store.detach());
+onBeforeUnmount(() => props.store.detach())
 </script>
 
 <style scoped>
 .flow-toast-enter-active,
 .flow-toast-leave-active {
-	transition: opacity 0.15s ease, transform 0.15s ease;
+	transition:
+		opacity 0.15s ease,
+		transform 0.15s ease;
 }
 .flow-toast-enter-from,
 .flow-toast-leave-to {

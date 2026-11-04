@@ -39,49 +39,49 @@
 <script setup>
 import { computed, nextTick, ref, watch } from "vue"
 
-import { usePanelOpen } from "../panels.js";
-import MarkdownContent from "./MarkdownContent.vue";
-import ThoughtIcon from "./ThoughtIcon.vue";
+import { usePanelOpen } from "../panels.js"
+import MarkdownContent from "./MarkdownContent.vue"
+import ThoughtIcon from "./ThoughtIcon.vue"
 
 const props = defineProps({
 	id: { type: String, required: true },
 	block: { type: Object, required: true },
 	// this thought's chunks are still streaming in
 	live: { type: Boolean, default: false },
-});
+})
 
-const open = usePanelOpen(() => props.id);
+const open = usePanelOpen(() => props.id)
 
 // The open panel follows streamed text like the thread does: pinned while the
 // user is at its bottom (trivially true when the content is still short),
 // released the moment they scroll up inside it.
-const panelEl = ref(null);
-let panelPinned = false;
-const atPanelBottom = (el) => el.scrollHeight - el.scrollTop - el.clientHeight < 8;
+const panelEl = ref(null)
+let panelPinned = false
+const atPanelBottom = (el) => el.scrollHeight - el.scrollTop - el.clientHeight < 8
 function onPanelScroll() {
-	if (panelEl.value) panelPinned = atPanelBottom(panelEl.value);
+	if (panelEl.value) panelPinned = atPanelBottom(panelEl.value)
 }
 watch(panelEl, (el) => {
-	if (!el) return;
-	panelPinned = atPanelBottom(el);
+	if (!el) return
+	panelPinned = atPanelBottom(el)
 	// opening near the bottom edge would reveal the panel off-screen; nudge it in
-	el.parentElement.scrollIntoView({ block: "nearest", behavior: "smooth" });
-});
+	el.parentElement.scrollIntoView({ block: "nearest", behavior: "smooth" })
+})
 watch(
 	() => props.block.thinking,
 	async () => {
-		if (!panelPinned) return;
-		await nextTick();
-		const el = panelEl.value;
-		if (el) el.scrollTop = el.scrollHeight;
-	}
-);
+		if (!panelPinned) return
+		await nextTick()
+		const el = panelEl.value
+		if (el) el.scrollTop = el.scrollHeight
+	},
+)
 
-const expandable = computed(() => !props.block.redacted && !!props.block.thinking);
+const expandable = computed(() => !props.block.redacted && !!props.block.thinking)
 const preview = computed(() => {
-	if (props.block.redacted) return "Thinking is encrypted for this model.";
-	const text = props.block.thinking ?? "";
-	const line = text.split("\n").find((l) => l.trim()) ?? "";
+	if (props.block.redacted) return "Thinking is encrypted for this model."
+	const text = props.block.thinking ?? ""
+	const line = text.split("\n").find((l) => l.trim()) ?? ""
 	// markdown syntax is noise at one-line preview size; the panel renders it fully
 	return line
 		.replace(/^#{1,6}\s+/, "")
@@ -89,6 +89,6 @@ const preview = computed(() => {
 		.replace(/__([^_]+)__/g, "$1")
 		.replace(/\*([^*]+)\*/g, "$1")
 		.replace(/`([^`]+)`/g, "$1")
-		.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
-});
+		.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+})
 </script>

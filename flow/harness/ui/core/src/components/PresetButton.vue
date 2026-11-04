@@ -18,15 +18,7 @@
 				aria-hidden="true"
 			/>
 		</button>
-		<PalettePanel
-			v-if="open"
-			title="Agent preset"
-			dropdown
-			align="left"
-			:width="264"
-			:query="search"
-			@close="close"
-		>
+		<PalettePanel v-if="open" title="Agent preset" dropdown align="left" :width="264" :query="search" @close="close">
 			<div class="flex flex-none pl-1 pr-2.5 pt-1">
 				<input
 					ref="field"
@@ -65,46 +57,46 @@
 <script setup>
 import { computed, inject, nextTick, ref } from "vue"
 
-import { layout } from "../layout.js";
-import PalettePanel from "./PalettePanel.vue";
+import { layout } from "../layout.js"
+import PalettePanel from "./PalettePanel.vue"
 
 // A new chat's agent preset: Standard (core tools, the built-in prompt) or one saved in settings
-defineProps({ disabled: { type: Boolean, default: false } });
-const flow = inject("flow");
-const open = ref(false);
-const search = ref("");
-const trigger = ref(null);
-const field = ref(null);
+defineProps({ disabled: { type: Boolean, default: false } })
+const flow = inject("flow")
+const open = ref(false)
+const search = ref("")
+const trigger = ref(null)
+const field = ref(null)
 
-const current = computed(() => flow.activePreset()?.id ?? null);
+const current = computed(() => flow.activePreset()?.id ?? null)
 // matched by every word of the search in their name
 const rows = computed(() => {
-	const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+	const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
 	return [{ id: null, name: "Standard" }, ...flow.state.presets].filter((row) =>
-		words.every((word) => row.name.toLowerCase().includes(word))
-	);
-});
+		words.every((word) => row.name.toLowerCase().includes(word)),
+	)
+})
 
 // a phone's list leaves its search for a tap, rather than raise the keyboard over it
 function show() {
-	search.value = "";
-	open.value = true;
-	nextTick(() => layout.phone || field.value?.focus());
+	search.value = ""
+	open.value = true
+	nextTick(() => layout.phone || field.value?.focus())
 }
 
 function close() {
-	open.value = false;
-	nextTick(() => trigger.value?.focus());
+	open.value = false
+	nextTick(() => trigger.value?.focus())
 }
 
 function choose(id) {
-	flow.setActivePreset(id);
-	close();
+	flow.setActivePreset(id)
+	close()
 }
 
 // the settings dialog takes the focus
 function create() {
-	open.value = false;
-	flow.createPreset();
+	open.value = false
+	flow.createPreset()
 }
 </script>

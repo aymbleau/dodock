@@ -16,7 +16,7 @@
 </template>
 
 <script setup>
-import SavedNote from "./SavedNote.vue";
+import SavedNote from "./SavedNote.vue"
 
 // One setting: a title and description on the left, its control on the right. A setting that
 // applies as it changes passes its value as `saved`: "Saved" shows just before the control, level
@@ -25,5 +25,5 @@ defineProps({
 	title: { type: String, required: true },
 	description: { type: String, default: "" },
 	saved: { type: [String, Number], default: undefined },
-});
+})
 </script>

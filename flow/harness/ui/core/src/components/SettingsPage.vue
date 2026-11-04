@@ -6,16 +6,12 @@
 			</button>
 			<h2 class="text-md font-semibold text-ink-gray-9">{{ title }}</h2>
 			<!-- -my-1.5: a button doesn't grow the heading's row, so the heading sits as on other tabs -->
-			<div v-if="!layout.narrow" class="-my-1.5 ml-auto flex items-center gap-3">
-				<slot name="actions" />
-			</div>
+			<div v-if="!layout.narrow" class="-my-1.5 ml-auto flex items-center gap-3"><slot name="actions" /></div>
 		</div>
 		<p v-if="description" class="mt-1 text-sm leading-5 text-ink-gray-6">{{ description }}</p>
 		<div class="pt-4"><slot /></div>
 		<!-- a narrow frame has no room beside the heading: the actions end the page -->
-		<div v-if="layout.narrow && $slots.actions" class="flex items-center gap-3 pt-4">
-			<slot name="actions" />
-		</div>
+		<div v-if="layout.narrow && $slots.actions" class="flex items-center gap-3 pt-4"><slot name="actions" /></div>
 	</div>
 	<div
 		v-if="$slots.footer"
@@ -27,8 +23,8 @@
 
 <script setup>
 
-import { layout } from "../layout.js";
-import { useSettingsBack } from "../settingsBack.js";
+import { layout } from "../layout.js"
+import { useSettingsBack } from "../settingsBack.js"
 
 // A settings panel: a heading and its body in one scrolling column, at the dialog's type scale.
 // `back` (the button's title) puts a way back before the heading (in a narrow frame's header),
@@ -38,10 +34,7 @@ const props = defineProps({
 	title: { type: String, required: true },
 	description: { type: String, default: "" },
 	back: { type: String, default: "" },
-});
-const emit = defineEmits(["back"]);
-const headerBack = useSettingsBack(
-	() => !!props.back,
-	() => emit("back")
-);
+})
+const emit = defineEmits(["back"])
+const headerBack = useSettingsBack(() => !!props.back, () => emit("back"))
 </script>

@@ -47,63 +47,63 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
-import { useColorScheme } from "frappe-ui/src/composables/useColorScheme";
-import { DaemonClient, FlowChat, LoadingState, createFlowStore } from "@flow/ui-core";
+import { onMounted, ref } from "vue"
+import { useColorScheme } from "frappe-ui/src/composables/useColorScheme"
+import { DaemonClient, FlowChat, LoadingState, createFlowStore } from "@flow/ui-core"
 
-const CONNECTION_KEY = "flow.ui.connection";
+const CONNECTION_KEY = "flow.ui.connection"
 // past this, a slow or stuck daemon gets the form back while the check goes on
-const STARTUP_WAIT_MS = 3000;
+const STARTUP_WAIT_MS = 3000
 
-const store = ref(null);
-const baseUrl = ref("");
-const token = ref("");
-const error = ref("");
-const checking = ref(false);
-const starting = ref(true);
-let attempt = 0; // the newest attempt wins; an older one's late answer is dropped
+const store = ref(null)
+const baseUrl = ref("")
+const token = ref("")
+const error = ref("")
+const checking = ref(false)
+const starting = ref(true)
+let attempt = 0 // the newest attempt wins; an older one's late answer is dropped
 
 async function tryConnect(config, { silent = false } = {}) {
-	const own = ++attempt;
+	const own = ++attempt
 	// the silent startup check never locks the form, so a stuck daemon can be replaced
-	if (!silent) checking.value = true;
-	error.value = "";
-	const client = new DaemonClient(config);
+	if (!silent) checking.value = true
+	error.value = ""
+	const client = new DaemonClient(config)
 	try {
 		// /healthz answers without a token; this checks the token too
-		await client.sessions();
-		if (own !== attempt) return;
-		localStorage.setItem(CONNECTION_KEY, JSON.stringify(config));
+		await client.sessions()
+		if (own !== attempt) return
+		localStorage.setItem(CONNECTION_KEY, JSON.stringify(config))
 		// the daemon keeps the theme with the other settings
-		store.value = createFlowStore(client, { colorScheme: useColorScheme() });
+		store.value = createFlowStore(client, { colorScheme: useColorScheme() })
 	} catch (err) {
-		if (own !== attempt) return;
+		if (own !== attempt) return
 		// a refused token shows even on the silent check: only the form can fix it
-		if (err?.status === 401) error.value = "The daemon refused the auth token.";
-		else if (!silent) error.value = err?.message ?? "Could not reach the daemon.";
+		if (err?.status === 401) error.value = "The daemon refused the auth token."
+		else if (!silent) error.value = err?.message ?? "Could not reach the daemon."
 	} finally {
-		if (own === attempt) checking.value = false;
+		if (own === attempt) checking.value = false
 	}
 }
 
 function connect() {
-	tryConnect({ baseUrl: baseUrl.value.trim(), token: token.value.trim() });
+	tryConnect({ baseUrl: baseUrl.value.trim(), token: token.value.trim() })
 }
 
 onMounted(async () => {
-	let saved = null;
+	let saved = null
 	try {
-		saved = JSON.parse(localStorage.getItem(CONNECTION_KEY));
+		saved = JSON.parse(localStorage.getItem(CONNECTION_KEY))
 	} catch {
 		// ignore
 	}
 	if (saved) {
-		baseUrl.value = saved.baseUrl ?? "";
-		token.value = saved.token ?? "";
+		baseUrl.value = saved.baseUrl ?? ""
+		token.value = saved.token ?? ""
 	}
-	const showForm = setTimeout(() => (starting.value = false), STARTUP_WAIT_MS);
-	await tryConnect(saved ?? { baseUrl: "", token: "" }, { silent: true });
-	clearTimeout(showForm);
-	starting.value = false;
-});
+	const showForm = setTimeout(() => (starting.value = false), STARTUP_WAIT_MS)
+	await tryConnect(saved ?? { baseUrl: "", token: "" }, { silent: true })
+	clearTimeout(showForm)
+	starting.value = false
+})
 </script>

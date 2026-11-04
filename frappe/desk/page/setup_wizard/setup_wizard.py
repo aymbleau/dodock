@@ -172,6 +172,8 @@ def _process_setup_stages(stages, user_input, is_background_task, deferred_jobs)
 
 	setup_wizard_completed_apps = get_setup_wizard_completed_apps()
 	telemetry_enabled = bool(cint(user_input.get("enable_telemetry")))
+	# @dokos: store the choice before the first event, so an opt-out sends nothing at all
+	apply_telemetry_preference(telemetry_enabled)
 
 	capture("initiated_server_side", "setup")
 	try:
@@ -230,7 +232,6 @@ def _process_setup_stages(stages, user_input, is_background_task, deferred_jobs)
 				"telemetry_enabled": telemetry_enabled,
 			},
 		)
-		apply_telemetry_preference(telemetry_enabled)
 		if not is_background_task:
 			return {"status": "ok"}
 		frappe.publish_realtime("setup_task", {"status": "ok"}, user=frappe.session.user)
@@ -274,8 +275,8 @@ def update_global_settings(args):  # nosemgrep
 
 
 def apply_telemetry_preference(telemetry_enabled):
-	# Applied only after the wizard's own completion event: setup events (funnel,
-	# persona) are always captured — this checkbox governs tracking after setup.
+	# @dokos: applied before the wizard's first event (upstream applies it after the
+	# completion event), so the checkbox governs every event, setup events included.
 	frappe.db.set_single_value("System Settings", "enable_telemetry", cint(telemetry_enabled))
 
 

@@ -78,15 +78,16 @@
 					class="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center"
 				>
 					<span class="text-sm text-ink-gray-5">{{ activeTab.error }}</span>
-					<Button
-						variant="outline"
-						label="Retry"
+					<button
+						class="flow-btn-secondary"
 						@click="
 							activeTab.diff
 								? flow.openDiffFile(activeTab.path, activeTab.since ?? null)
 								: flow.openFile(activeTab.path)
 						"
-					/>
+					>
+						Retry
+					</button>
 				</div>
 				<LoadingState
 					v-else-if="activeTab.content == null"

@@ -37,7 +37,7 @@ class PackageRelease(Document):
 			self.major = (
 				frappe.qb.from_(doctype)
 				.where(doctype.package == self.package)
-				.select(Max(doctype.minor))
+				.select(Max(doctype.major))  # @dokos: was Max(doctype.minor)
 				.run()[0][0]
 				or 0
 			)

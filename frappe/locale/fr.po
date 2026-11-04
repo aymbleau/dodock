@@ -27938,7 +27938,7 @@ msgstr "Sauvegarder à la fin"
 
 #: frappe/contacts/doctype/contact/contact.js:571
 msgid "Save the contact first to manage email group memberships."
-msgstr "Enregistrez le contact d'abord pour gérer les abonnements aux groupes d'e-mails."
+msgstr "Enregistrez d'abord le contact pour gérer ses abonnements aux listes de diffusion."
 
 #: frappe/public/js/frappe/form/form_tour.js:358
 msgid "Save the document."
@@ -40365,6 +40365,11 @@ msgstr "Expire le"
 #: frappe/automation/doctype/automation_flow/automation_flow.js:159
 #: frappe/core/page/component_explorer/component_explorer.js:1602
 msgid "Run"
+msgstr "Exécuter"
+
+#: frappe/contextual_translations.py:22
+msgctxt "Automation Event Subscription"
+msgid "Run"
 msgstr "Exécution"
 
 #. Label of the resume_queue (Link) field in DocType 'Automation Event
@@ -50702,3 +50707,7 @@ msgstr "Aucun enregistrement"
 #: ui/src/components/InviteUser/types.ts:153
 msgid "Invite by email"
 msgstr "Inviter par e-mail"
+
+#: frappe/desk/page/setup_wizard/setup_wizard.js:603
+msgid "Share usage data to help us improve"
+msgstr "Partager des données d'utilisation pour nous aider à nous améliorer"

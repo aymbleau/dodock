@@ -43,8 +43,6 @@ class WebsiteSettings(Document):
 		footer_powered: DF.SmallText | None
 		footer_template: DF.Link | None
 		footer_template_values: DF.Code | None
-		google_analytics_anonymize_ip: DF.Check
-		google_analytics_id: DF.Data | None
 		head_html: DF.Code | None
 		hide_footer_signup: DF.Check
 		hide_login: DF.Check

@@ -131,7 +131,7 @@ class TestDokosSetupWizardSlideApi(FrappeTestCase):
 		self.assertFalse(
 			unsafe,
 			f"@dokos: setup_wizard.js reads {unsafe} without optional chaining, but "
-			"telemetry.bundle.js is not loaded in Dodock — use frappe.telemetry?.<attr>.",
+			"telemetry.bundle.js may not be loaded (it was not until 2026-11) — use frappe.telemetry?.<attr>.",
 		)
 
 

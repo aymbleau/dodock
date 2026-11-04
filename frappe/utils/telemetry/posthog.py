@@ -11,11 +11,8 @@ POSTHOG_HOST_FIELD = "posthog_host"
 
 
 def is_enabled():
-	return bool(
-		frappe.conf.get(POSTHOG_HOST_FIELD)
-		and frappe.conf.get(POSTHOG_PROJECT_FIELD)
-		and frappe.get_system_settings("enable_telemetry")
-	)
+	# @dokos: the PostHog client is not shipped, Pulse is the only telemetry provider
+	return False
 
 
 def init_telemetry():

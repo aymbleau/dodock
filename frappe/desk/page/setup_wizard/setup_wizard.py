@@ -102,6 +102,8 @@ def process_setup_stages(stages, user_input, is_background_task=False):
 
 	setup_wizard_completed_apps = get_setup_wizard_completed_apps()
 	telemetry_enabled = bool(cint(user_input.get("enable_telemetry")))
+	# @dokos: store the choice before the first event, so an opt-out sends nothing at all
+	apply_telemetry_preference(telemetry_enabled)
 
 	capture("initated_server_side", "setup")
 	try:
@@ -185,6 +187,12 @@ def update_global_settings(args):  # nosemgrep
 	update_system_settings(args)
 	create_or_update_user(args)
 	frappe.enqueue(set_timezone, timezone=args.get("timezone"))
+
+
+def apply_telemetry_preference(telemetry_enabled):
+	# @dokos: applied before the wizard's first event (upstream applies it after the
+	# completion event), so the checkbox governs every event, setup events included.
+	frappe.db.set_single_value("System Settings", "enable_telemetry", cint(telemetry_enabled))
 
 
 def run_post_setup_complete(args):  # nosemgrep

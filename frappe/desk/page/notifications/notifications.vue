@@ -30,8 +30,8 @@ const loading = ref(true);
 const active_tab = ref("Unread");
 
 const tab_options = [
-	{ value: "Unread", label: __("Unread") },
-	{ value: "Read", label: __("Read") },
+	{ value: "Unread", label: __("Unread", null, "Notifications tab") },
+	{ value: "Read", label: __("Read", null, "Notifications tab") },
 ];
 
 const notifications = computed(() =>

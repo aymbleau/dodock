@@ -37,6 +37,128 @@ class TestEmailGroupSyncAPI(FrappeAPITestCase):
 
 class TestEmailGroupSync(IntegrationTestCase):
 	# @dokos
+	def test_manual_sync_cannot_read_a_source_without_permission(self):
+		from frappe.email.doctype.email_group.email_group import process_email_group_sync_task
+
+		group = make_email_group(f"Sync Source Permission {frappe.generate_hash(length=8)}")
+		manager = self.make_manager()
+		source = frappe.get_doc(
+			{
+				"doctype": "Email Group Source",
+				"email_group": group.name,
+				"source_doctype": "Personal Data Deletion Request",
+				"filters": "[]",
+				"contact_discovery": "None",
+				"selection_mode": "Direct Email",
+				"generic_email_field": "email",
+				"responsible_user": manager.name,
+			}
+		).insert()
+		log = self.make_log(group, status="Queued")
+		with self.set_user(manager.name):
+			self.assertFalse(frappe.has_permission("Personal Data Deletion Request", "read"))
+			process_email_group_sync_task(group.name, log.name)
+
+		source.reload()
+		log.reload()
+		self.assertEqual(source.last_sync_status, "Failed")
+		self.assertEqual(log.status, "Failed")
+		self.assertEqual(frappe.db.count("Email Group Member", {"email_group": group.name}), 0)
+
+	# @dokos
+	def test_source_failure_keeps_existing_members_and_records_source_error(self):
+		from frappe.email.doctype.email_group.email_group import process_email_group_sync_task
+
+		suffix = frappe.generate_hash(length=8)
+		user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"sync.source.{suffix}@example.com",
+				"first_name": "Sync Source",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		group = make_email_group(f"Sync Source Failure {suffix}")
+		source = frappe.get_doc(
+			{
+				"doctype": "Email Group Source",
+				"email_group": group.name,
+				"source_doctype": "User",
+				"filters": frappe.as_json([["name", "=", user.name]]),
+				"contact_discovery": "None",
+				"selection_mode": "Direct Email",
+				"generic_email_field": "email",
+				"responsible_user": "Administrator",
+			}
+		).insert()
+		process_email_group_sync_task(group.name, self.make_log(group, status="Queued").name)
+		member = frappe.get_doc("Email Group Member", {"email_group": group.name, "email": user.email})
+		self.assertEqual(member.membership_status, "Active")
+
+		source.db_set("filters", "{")
+		log = self.make_log(group, status="Queued")
+		process_email_group_sync_task(group.name, log.name)
+		source.reload()
+		log.reload()
+		member.reload()
+
+		self.assertEqual(source.last_sync_status, "Failed")
+		self.assertTrue(source.last_sync_error)
+		self.assertEqual(log.status, "Failed")
+		self.assertEqual(log.errors, 1)
+		self.assertEqual(member.membership_status, "Active")
+		self.assertTrue(any(origin.source == source.name and origin.active for origin in member.sources))
+		self.assertTrue(
+			frappe.db.exists(
+				"Error Log", {"reference_doctype": "Email Group Source", "reference_name": source.name}
+			)
+		)
+
+	# @dokos
+	def test_worker_unavailable_keeps_a_recent_job_queued_then_marks_it_interrupted(self):
+		from frappe.email.doctype.email_group.email_group import mark_stale_email_group_syncs
+
+		group = make_email_group(f"Sync Worker Offline {frappe.generate_hash(length=8)}")
+		log = self.make_log(group, status="Queued")
+		job = self.link_job(log, JobStatus.QUEUED)
+		with patch(GET_JOB, return_value=job):
+			mark_stale_email_group_syncs(group.name)
+			self.assertEqual(frappe.db.get_value("Email Group Sync Log", log.name, "status"), "Queued")
+			frappe.db.set_value(
+				"Email Group Sync Log",
+				log.name,
+				"creation",
+				frappe.utils.now_datetime() - timedelta(days=2),
+				update_modified=False,
+			)
+			mark_stale_email_group_syncs(group.name)
+
+		self.assertEqual(frappe.db.get_value("Email Group Sync Log", log.name, "status"), "Interrupted")
+
+	# @dokos
+	def test_scheduler_waits_until_six_and_does_not_queue_twice(self):
+		from frappe.email.doctype.email_group.email_group import schedule_due_email_group_syncs
+
+		group = make_email_group(f"Sync Six AM {frappe.generate_hash(length=8)}")
+		group.db_set({"auto_update": 1, "daily_sync_time": "06:00:00"})
+		with (
+			patch("frappe.utils.get_datetime_in_timezone", return_value=datetime(2026, 10, 8, 5, 59)) as now,
+			patch("frappe.utils.get_system_timezone", return_value="Europe/Paris"),
+			patch("frappe.email.doctype.email_group.email_group.queue_email_group_sync") as queue_sync,
+		):
+			schedule_due_email_group_syncs()
+			self.assertNotIn(((group.name,), {"trigger": "Scheduled"}), queue_sync.call_args_list)
+			now.return_value = datetime(2026, 10, 8, 6, 0)
+			schedule_due_email_group_syncs()
+			queue_sync.assert_any_call(group.name, trigger="Scheduled")
+			log = self.make_log(group)
+			log.db_set({"trigger": "Scheduled", "scheduled_for": "2026-10-08"})
+			queue_sync.reset_mock()
+			now.return_value = datetime(2026, 10, 8, 10, 0)
+			schedule_due_email_group_syncs()
+			self.assertNotIn(((group.name,), {"trigger": "Scheduled"}), queue_sync.call_args_list)
+
+	# @dokos
 	def test_legacy_manual_import_uses_the_shared_queue_and_checks_permissions(self):
 		from frappe.email.doctype.email_group.email_group import run_import_now
 

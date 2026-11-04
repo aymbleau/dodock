@@ -953,14 +953,21 @@ class TestEmailGroupSync(IntegrationTestCase):
 		self.assertEqual(frappe.db.count("Email Group Source", {"email_group": group.name}), 1)
 
 		with self.set_user(manager.name):
-			updated_source_name = save_import_source_config(
+			second_source_name = save_import_source_config(
 				group.name, "User", [["User", "name", "=", "missing-user"]]
 			)
-		self.assertEqual(updated_source_name, source_name)
-		self.assertEqual(frappe.db.count("Email Group Source", {"email_group": group.name}), 1)
+		self.assertNotEqual(second_source_name, source_name)
+		self.assertEqual(frappe.db.count("Email Group Source", {"email_group": group.name}), 2)
 
 		with self.set_user(manager.name):
-			save_import_source_config(group.name, "User", filters)
+			repeated_source_name = save_import_source_config(group.name, "User", filters)
+		self.assertEqual(repeated_source_name, source_name)
+		self.assertEqual(frappe.db.count("Email Group Source", {"email_group": group.name}), 2)
+		group.reload()
+		self.assertFalse(group.import_doctype)
+		self.assertFalse(group.import_filters)
+		self.assertEqual(group.membership_mode, "Dynamic")
+		self.assertTrue(group.auto_update)
 		log = self.make_log(group, status="Queued")
 		process_email_group_sync_task(group.name, log.name)
 		self.assertTrue(
@@ -976,4 +983,25 @@ class TestEmailGroupSync(IntegrationTestCase):
 					"origin_type": "Dynamic",
 				},
 			)
+		)
+
+	# @dokos
+	def test_new_source_preserves_legacy_configuration_and_existing_responsible(self):
+		from frappe.email.doctype.email_group.email_group import save_import_source_config
+
+		group = make_email_group(f"Source Legacy Preservation {frappe.generate_hash(length=8)}")
+		group.db_set({"import_doctype": "Contact", "import_filters": '[["name", "=", "old"]]'})
+		manager = self.make_manager()
+		filters = [["User", "enabled", "=", 1]]
+		with self.set_user(manager.name):
+			source_name = save_import_source_config(group.name, "User", filters)
+		with self.set_user("Administrator"):
+			repeated = save_import_source_config(group.name, "User", filters)
+
+		group.reload()
+		self.assertEqual(group.import_doctype, "Contact")
+		self.assertEqual(group.import_filters, '[["name", "=", "old"]]')
+		self.assertEqual(repeated, source_name)
+		self.assertEqual(
+			frappe.db.get_value("Email Group Source", source_name, "responsible_user"), manager.name
 		)

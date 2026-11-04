@@ -909,12 +909,29 @@ def save_import_source_config(name: str, doctype: str, filters: Any = None) -> s
 	from frappe.email.doctype.email_group.email_group_resolver import _first_email_field
 
 	frappe.has_permission(doctype, "read", throw=True)
-	filters = filters if isinstance(filters, str) else frappe.as_json(filters or [])
-	group_meta = frappe.get_meta("Email Group")
-	source_name = group.get("import_source") if group_meta.has_field("import_source") else None
-	source_name = source_name or frappe.db.get_value(
-		"Email Group Source", {"email_group": group.name, "source_doctype": doctype}, "name"
+	parsed_filters = frappe.parse_json(filters) if isinstance(filters, str) else filters or []
+	filters = frappe.as_json(parsed_filters)
+	generic_field = _first_email_field(doctype)
+	sources = frappe.get_list(
+		"Email Group Source",
+		filters={"email_group": group.name, "source_doctype": doctype, "enabled": 1},
+		fields=["name", "filters", "contact_discovery", "selection_mode", "generic_email_field"],
+		limit=0,
 	)
+	source_name = None
+	for row in sources:
+		try:
+			same_filters = frappe.parse_json(row.filters or "[]") == parsed_filters
+		except (ValueError, TypeError):
+			continue
+		if (
+			same_filters
+			and row.contact_discovery == "Dynamic Link"
+			and row.selection_mode == "Primary Contact"
+			and (row.generic_email_field or None) == (generic_field or None)
+		):
+			source_name = row.name
+			break
 	source = (
 		frappe.get_doc("Email Group Source", source_name)
 		if source_name
@@ -926,24 +943,14 @@ def save_import_source_config(name: str, doctype: str, filters: Any = None) -> s
 		"filters": filters or "[]",
 		"contact_discovery": "Dynamic Link",
 		"selection_mode": "Primary Contact",
-		"generic_email_field": _first_email_field(doctype),
+		"generic_email_field": generic_field,
 		"enabled": 1,
 		"responsible_user": frappe.session.user,
 	}
-	if source.is_new() or any(source.get(field) != value for field, value in values.items()):
+	if source.is_new():
 		source.update(values)
 		source.save()
-	group.db_set(
-		{
-			"import_doctype": doctype,
-			"import_filters": filters,
-			"auto_update": 1,
-			"membership_mode": "Dynamic",
-		},
-		update_modified=False,
-	)
-	if group_meta.has_field("import_source"):
-		group.db_set("import_source", source.name, update_modified=False)
+	group.db_set({"auto_update": 1, "membership_mode": "Dynamic"}, update_modified=False)
 	return source.name
 
 

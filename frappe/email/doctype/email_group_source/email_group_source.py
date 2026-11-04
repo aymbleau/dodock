@@ -58,11 +58,7 @@ class EmailGroupSource(Document):
 			and frappe.db.get_value("Email Group", self.email_group, "import_source") == self.name
 		):
 			frappe.has_permission("Email Group", "write", doc=self.email_group, throw=True)
-			frappe.db.set_value(
-				"Email Group",
-				self.email_group,
-				{"import_source": None, "import_doctype": None, "import_filters": None},
-			)
+			frappe.db.set_value("Email Group", self.email_group, "import_source", None)
 		from frappe.email.doctype.email_group.email_group_service import deactivate_source_origins
 
 		deactivate_source_origins(self.email_group, self.name, unlink=True)

@@ -72,19 +72,32 @@ class EmailGroup(Document):
 		import_types.sort(key=lambda x: x["label"])
 		self.get("__onload").import_types = import_types
 
+	# @dokos
 	def import_from(self, doctype, filters=None, auto_update=False):
-		"""Extract Email Addresses from given doctype and add them to the current list"""
-		self.import_doctype = doctype  # @dokos
-		self.import_filters = filters or None  # @dokos
-		self.auto_update = auto_update  # @dokos
+		if auto_update:
+			from frappe.email.doctype.email_group_source.email_group_source import synchronize_source
 
-		added = self.import_data()  # @dokos
-
-		self.update_total_subscribers()  # @dokos
-		return added  # @dokos
+			source_name = save_import_source_config(self.name, doctype, filters)
+			source = frappe.get_doc("Email Group Source", source_name)
+			result = synchronize_source(source)
+			source.db_set(
+				{
+					"last_sync_status": "Succeeded",
+					"last_sync_at": frappe.utils.now_datetime(),
+					"last_sync_summary": result["summary"],
+					"last_sync_error": None,
+				},
+				update_modified=False,
+			)
+			self.reload()
+			added = result["counts"]["added"]
+		else:
+			added = self.import_data(doctype=doctype, filters=filters or {}, auto_update=False)
+		self.update_total_subscribers()
+		return added
 
 	# @dokos
-	def import_data(self):
+	def import_data(self, *, doctype=None, filters=None, auto_update=None):
 		from frappe.email.doctype.email_group.email_group_resolver import (
 			_first_email_field,
 			get_discovery_handlers,
@@ -92,32 +105,32 @@ class EmailGroup(Document):
 		)
 		from frappe.email.doctype.email_group.email_group_service import synchronize_members
 
-		frappe.has_permission(self.import_doctype, "read", throw=True)
-		generic_email_field = _first_email_field(self.import_doctype)
+		# @dokos
+		doctype = doctype or self.import_doctype
+		filters = self.import_filters if filters is None else filters
+		auto_update = self.auto_update if auto_update is None else auto_update
+		frappe.has_permission(doctype, "read", throw=True)
+		generic_email_field = _first_email_field(doctype)
 		# @dokos: a source that can never yield an address must fail loudly, so auto_update_email_groups logs it
 		if not generic_email_field and not (
-			get_discovery_handlers(self.import_doctype)
-			or frappe.db.exists(
-				"Dynamic Link", {"parenttype": "Contact", "link_doctype": self.import_doctype}
-			)
+			get_discovery_handlers(doctype)
+			or frappe.db.exists("Dynamic Link", {"parenttype": "Contact", "link_doctype": doctype})
 		):
 			frappe.throw(
-				_("No Email field found in {0}").format(self.import_doctype),
+				_("No Email field found in {0}").format(doctype),
 				title=_("Invalid Doctype"),
 			)
 
-		import_filters = frappe.parse_json(self.import_filters) if self.import_filters else {}
+		import_filters = frappe.parse_json(filters) if isinstance(filters, str) else filters or {}
 		# @dokos: carry the source's own opt-out so synchronize_members records a List opposition
-		unsubscribed_field = (
-			"unsubscribed" if frappe.get_meta(self.import_doctype).get_field("unsubscribed") else None
-		)
+		unsubscribed_field = "unsubscribed" if frappe.get_meta(doctype).get_field("unsubscribed") else None
 		rows = frappe.get_list(
-			self.import_doctype,
+			doctype,
 			fields=["name", unsubscribed_field] if unsubscribed_field else ["name"],
 			filters=import_filters,
 		)
 		unsubscribed = {row.name for row in rows if unsubscribed_field and row.get(unsubscribed_field)}
-		references = [{"reference_doctype": self.import_doctype, "reference_name": row.name} for row in rows]
+		references = [{"reference_doctype": doctype, "reference_name": row.name} for row in rows]
 		resolved = resolve_candidates(
 			references,
 			email_group=self.name,
@@ -143,8 +156,8 @@ class EmailGroup(Document):
 		result = synchronize_members(
 			self.name,
 			candidates,
-			origin_type="Synchronized" if self.auto_update else "Import",
-			reference_doctype=self.import_doctype,
+			origin_type="Synchronized" if auto_update else "Import",
+			reference_doctype=doctype,
 		)
 		# @dokos: synchronize_members rolls the whole batch back on any error and returns normally;
 		# raise so run_import_now shows it and auto_update_email_groups logs it in the Error Log.

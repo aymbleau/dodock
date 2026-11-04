@@ -380,22 +380,30 @@ class TestEmailGroup(IntegrationTestCase):
 			"origin_type",
 			"Legacy",
 		)
+		# @dokos
+		email_group.db_set("import_doctype", "User")
 		self.assertEqual(
 			get_dashboard_data(email_group.name, origin_type="Import")["total"], len(all_user_emails)
 		)
 		self.assertEqual(get_dashboard_data(email_group.name, origin_type="Legacy")["total"], 0)
 		self.assertEqual(get_dashboard_data(email_group.name, origin_type="Synchronized")["total"], 0)
 
-	def test_import_stores_config_for_auto_update(self):  # @dokos
-		"""import_from should persist doctype, filters, and auto_update flag."""
+	# @dokos
+	def test_import_stores_source_for_auto_update(self):
 		email_group = make_email_group("Auto Update Config")
 
 		filters = [["User", "user_type", "=", "System User"]]
 		email_group.import_from("User", json.dumps(filters), auto_update=True)
 
 		email_group.reload()
-		self.assertEqual(email_group.import_doctype, "User")
-		self.assertEqual(json.loads(email_group.import_filters), filters)
+		self.assertFalse(email_group.import_doctype)
+		self.assertFalse(email_group.import_filters)
+		source = frappe.get_doc("Email Group Source", {"email_group": email_group.name})
+		self.assertEqual(source.source_doctype, "User")
+		self.assertEqual(json.loads(source.filters), filters)
+		# @dokos
+		self.assertEqual(source.last_sync_status, "Succeeded")
+		self.assertIsNotNone(source.last_sync_at)
 		self.assertTrue(email_group.auto_update)
 
 	# @dokos
@@ -405,6 +413,8 @@ class TestEmailGroup(IntegrationTestCase):
 
 		filters = [["User", "user_type", "=", "Website User"]]
 		email_group.import_from("User", json.dumps(filters), auto_update=True)
+		# @dokos
+		email_group.db_set({"import_doctype": "User", "import_filters": json.dumps(filters)})
 
 		# Clear members and re-run auto update
 		frappe.db.delete("Email Group Member", {"email_group": email_group.name})

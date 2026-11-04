@@ -44,7 +44,8 @@ function openSource(name) {
 	<div>
 		<!-- Header -->
 		<div class="email-group-sources-header">
-			<strong>{{ __("Import DocType") }}</strong>
+			<!-- @dokos -->
+			<strong>{{ __("Sources") }}</strong>
 			<button v-if="canAdd" type="button" class="btn btn-default btn-xs" @click="addSource">
 				{{ __("Add Source") }}
 			</button>

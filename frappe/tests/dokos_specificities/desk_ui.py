@@ -2852,18 +2852,20 @@ class TestDokosGanttViewSpecificities(FrappeTestCase):
 class TestDokosFlowLauncherDeskRoot(FrappeTestCase):
 	"""@dokos: Flow's launcher joins Desk pages under /desk.
 
-	Dodock keeps ``app_home = "/app"``, which only redirects to /desk, so the apps-screen
-	routes of a site with frappe alone never name "desk" (1ce1362d073). The frappe#45525 port (!12344) took upstream's
-	``get_app_roots()`` and dropped the explicit "desk" root: no launcher on any Desk page.
+	``get_app_roots()`` reads "desk" from frappe's apps-screen tile, whose route is
+	``app_home``. Dodock's ``app_home`` used to be "/app", which only redirects to /desk, so
+	the fork kept an explicit "desk" root that ports kept dropping (1ce1362d073, !12344,
+	!12561). It is "/desk" since !12596; a port that moves it off /desk loses the launcher.
 	"""
 
 	def test_desk_is_an_app_root(self):
 		from unittest.mock import patch
 
+		from frappe import hooks
 		from frappe.flow.launcher import get_app_roots
 
 		# only frappe's own entry: erpnext/hrms routes would hide a missing root
-		with patch.object(frappe, "get_hooks", return_value=[{"route": "/app"}]):
+		with patch.object(frappe, "get_hooks", return_value=hooks.add_to_apps_screen):
 			self.assertIn("desk", get_app_roots())
 
 

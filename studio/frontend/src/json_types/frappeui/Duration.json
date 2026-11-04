@@ -39,8 +39,28 @@
           }
          ]
         },
-        "name": {
-         "type": "string"
+        "largestUnit": {
+         "type": "string",
+         "enum": [
+          "day",
+          "hour"
+         ]
+        },
+        "smallestUnit": {
+         "type": "string",
+         "enum": [
+          "minute",
+          "second"
+         ]
+        },
+        "size": {
+         "type": "string",
+         "enum": [
+          "xs",
+          "sm",
+          "md",
+          "lg"
+         ]
         },
         "message": {
          "type": "string"

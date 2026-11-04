@@ -36,6 +36,27 @@ class TestEmailGroupSyncAPI(FrappeAPITestCase):
 
 class TestEmailGroupSync(IntegrationTestCase):
 	# @dokos
+	def test_direct_manual_sync_rejects_user_without_write_access(self):
+		from frappe.email.doctype.email_group.email_group import synchronize_email_group_now
+
+		group = make_email_group(f"Sync Direct Permission {frappe.generate_hash(length=8)}")
+		reader = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"sync.direct.reader.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "Sync Reader",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		reader.add_roles("Desk User")
+		with self.set_user(reader.name), patch("frappe.enqueue") as enqueue:
+			self.assertFalse(frappe.has_permission("Email Group", "write", doc=group.name))
+			with self.assertRaises(frappe.PermissionError):
+				synchronize_email_group_now(group.name)
+			enqueue.assert_not_called()
+		self.assertFalse(frappe.db.exists("Email Group Sync Log", {"email_group": group.name}))
+
+	# @dokos
 	def test_sync_uses_sources_without_running_an_unmatched_legacy_import(self):
 		from frappe.email.doctype.email_group.email_group import process_email_group_sync_task
 

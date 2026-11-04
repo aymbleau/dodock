@@ -71,12 +71,23 @@ tests:
     - wait $build_pid
 
   script:
-    - bench --site test_site run-parallel-tests --app frappe --build-number $CI_NODE_INDEX --total-builds $CI_NODE_TOTAL
+    - bench --site test_site run-parallel-tests --app frappe --build-number $CI_NODE_INDEX --total-builds $CI_NODE_TOTAL --with-coverage
+
+  after_script:
+    - sed -i "s#<source>[^<]*</source>#<source>${COBERTURA_SOURCE_PATH:-$CI_PROJECT_DIR}</source>#g" sites/coverage.xml || true
+    - (awk 'NR==2' sites/coverage.xml | sed 's/.*line-rate="\([^"]*\)".*/\1/' | awk '{ print($1 * 100"% coverage") }') || true
+
+  coverage: '/^\d+(\.\d+)?% coverage/'
 
   artifacts:
     when: always
     paths:
       - bench_start.log
+      - sites/coverage.xml
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: sites/coverage.xml
     expire_in: 1 week
 
 ui_tests:

@@ -56,21 +56,14 @@ frappe.ui.form.on("Email Group", {
 				__("Action"),
 			);
 
-			if (frm.doc.import_doctype) {
+			// @dokos
+			if (frm.doc.import_doctype && frm.perm[0]?.write) {
 				frm.add_custom_button(
-					__("Run Import Now"),
+					__("Synchronize Now"),
 					function () {
-						frappe.call({
-							method: "frappe.email.doctype.email_group.email_group.run_import_now",
-							args: { name: frm.doc.name },
-							callback: function (r) {
-								frappe.show_alert({
-									message: __("{0} emails imported/updated", [r.message]),
-									indicator: "green",
-								});
-								frm.reload_doc();
-							},
-						});
+						frm.fields_dict.synchronization_dashboard.tab.set_active();
+						if (frm._email_group_run_sync) frm._email_group_run_sync();
+						else frappe.msgprint(__("Synchronization controls are still loading. Please try again."));
 					},
 					__("Action"),
 				);
@@ -82,6 +75,7 @@ frappe.ui.form.on("Email Group", {
 			frm._email_group_member_app = null;
 			frm._email_group_sync_dashboard?.app.unmount();
 			frm._email_group_sync_dashboard = null;
+			frm._email_group_run_sync = null;
 			frm._email_group_sources_app?.unmount();
 			frm._email_group_sources_app = null;
 		}
@@ -183,6 +177,7 @@ frappe.ui.form.on("Email Group", {
 // @dokos
 async function setup_email_group_dashboard(frm, container) {
 	clearTimeout(frm._email_group_sync_timer);
+	frm._email_group_run_sync = null;
 	const docname = frm.doc.name;
 	const dashboard = container[0];
 	frm._email_group_member_app?.unmount();

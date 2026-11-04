@@ -2,7 +2,13 @@
 	<div class="email-group-dashboard__sync">
 		<!-- Synchronization controls and current status -->
 		<div class="email-group-dashboard__sync-tools">
-			<button type="button" class="es-button" data-variant="solid" :disabled="state.active" @click="emit('run')">
+			<button
+				type="button"
+				class="es-button"
+				data-variant="solid"
+				:disabled="state.active || state.starting || !state.canWrite"
+				@click="emit('run')"
+			>
 				<span v-html="runIcon"></span>
 				{{ __("Synchronize Now") }}
 			</button>
@@ -10,7 +16,7 @@
 				<span v-html="refreshIcon"></span>
 				{{ __("Refresh") }}
 			</button>
-			<span class="text-muted">{{ state.active ? __("Synchronization in progress") : "" }}</span>
+			<span class="text-muted" role="status">{{ state.activity }}</span>
 		</div>
 		<div class="text-muted">{{ state.failures }}</div>
 
@@ -31,7 +37,7 @@
 							{{ __("No synchronization sources") }}
 						</td>
 					</tr>
-					<tr v-for="source in state.sources" :key="source.source_doctype">
+					<tr v-for="source in state.sources" :key="source.name">
 						<td>{{ __(source.source_doctype) }}</td>
 						<td>{{ __(source.last_sync_status || "Never Synced") }}</td>
 						<td>{{ formatDateTime(source.last_sync_at) }}</td>
@@ -83,7 +89,7 @@
 									{{ __("View Log") }}
 								</button>
 								<button
-									v-if="['Failed', 'Interrupted', 'Cancelled'].includes(run.status)" 
+									v-if="state.canWrite && ['Failed', 'Interrupted', 'Cancelled'].includes(run.status)"
 									type="button"
 									class="es-button"
 									data-variant="ghost"

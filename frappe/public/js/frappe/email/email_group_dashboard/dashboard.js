@@ -1,21 +1,28 @@
 // Copyright (c) 2026, Dokos SAS and contributors
 // License: MIT. See LICENSE
 
+import { startEmailGroupSync } from "./sync.js";
+
 export function setupEmailGroupDashboard(frm, container, actions) {
 	const escape = (value) => frappe.utils.escape_html(String(value || ""));
 	const root = container.find(".email-group-dashboard");
 	frm.fields_dict.sends_dashboard.$wrapper.html("<div data-newsletters></div>");
 
 	const syncField = frm.fields_dict.synchronization_dashboard;
-	const syncDashboard = frappe.email_group_dashboard.mountSync(syncField.$wrapper[0], {
-		refresh: refreshSyncHistory,
-		run: runSync,
-		viewLog: viewSyncLog,
-		retryLog: retrySyncLog,
-		cancelLog: cancelSyncLog,
-	});
+	const syncDashboard = frappe.email_group_dashboard.mountSync(
+		syncField.$wrapper[0],
+		{
+			refresh: refreshSyncHistory,
+			run: runSync,
+			viewLog: viewSyncLog,
+			retryLog: retrySyncLog,
+			cancelLog: cancelSyncLog,
+		},
+		Boolean(frm.perm[0]?.write),
+	);
 	frm._email_group_sync_dashboard = syncDashboard;
 	const syncState = syncDashboard.state;
+	frm._email_group_run_sync = runSync;
 	let query = {
 		category: "All",
 		search: "",
@@ -204,7 +211,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 		);
 		root.find("[data-last-sync-summary]").text(
 			data.synchronization?.name
-				? __("{0} successful · {1} failed", [
+				? __("{0} entries · {1} errors", [
 						data.synchronization.entries || 0,
 						data.synchronization.errors || 0,
 					])
@@ -251,6 +258,13 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 				syncState.runs = rows;
 				const wasActive = syncState.active;
 				syncState.active = rows.some((row) => ["Queued", "Running"].includes(row.status));
+				if (!syncState.starting) {
+					syncState.activity = rows.some((row) => row.status === "Running")
+						? __("Synchronization in progress")
+						: syncState.active
+							? __("Synchronization queued")
+							: "";
+				}
 				syncState.loading = false;
 				if (wasActive && !syncState.active) loadMembers(false);
 				clearTimeout(frm._email_group_sync_timer);
@@ -260,29 +274,15 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 			})
 			.catch((error) => {
 				syncState.loading = false;
+				syncState.active = false;
+				if (!syncState.starting) syncState.activity = "";
 				syncState.error = error.message || __("Could not load synchronization history.");
 			});
 	}
 
 	// @dokos
-	async function runSync() {
-		syncState.active = true;
-		try {
-			const result = await frappe.xcall(
-				"frappe.email.doctype.email_group.email_group.synchronize_email_group_now",
-				{ email_group: frm.doc.name },
-			);
-			if (!result.queued)
-				frappe.show_alert({
-					message: __("A synchronization is already queued or running."),
-					indicator: "orange",
-				});
-			else frappe.show_alert({ message: __("Synchronization queued."), indicator: "blue" });
-			refreshSyncHistory();
-		} catch (error) {
-			syncState.active = false;
-			frappe.msgprint(error.message || __("Could not start synchronization."));
-		}
+	function runSync() {
+		return startEmailGroupSync(frm, syncState, refreshSyncHistory);
 	}
 
 	// @dokos

@@ -4,7 +4,7 @@ import { onMounted, ref } from "vue";
 const props = defineProps({
 	emailGroup: { type: String, required: true },
 	canAdd: { type: Boolean, default: false },
-	isDynamic: { type: Boolean, default: false },
+	isDynamic: { type: Boolean, default: false }
 });
 
 const sources = ref([]);
@@ -19,7 +19,7 @@ onMounted(async () => {
 		sources.value = await frappe.xcall("frappe.client.get_list", {
 			doctype: "Email Group Source",
 			filters: { email_group: props.emailGroup },
-			fields: ["name", "source_doctype", "enabled", "last_sync_at"],
+			fields: ["name", "source_doctype", "filters", "enabled", "last_sync_at"],
 			order_by: "modified desc",
 			limit_page_length: 0,
 		});
@@ -29,6 +29,31 @@ onMounted(async () => {
 		loading.value = false;
 	}
 });
+
+// @dokos
+function formatFilters(value) {
+	if (!value) return "—";
+	try {
+		const filters = typeof value === "string" ? JSON.parse(value) : value;
+		const conditions = Array.isArray(filters)
+			? filters.map(condition => (condition.length === 4 ? condition.slice(1) : condition))
+			: Object.entries(filters).map(([field, criterion]) => [
+					field,
+					...(Array.isArray(criterion) ? criterion : ["=", criterion])
+			  ]);
+		return (
+			conditions
+				.map(condition =>
+					condition
+						.map(part => (Array.isArray(part) ? part.join(", ") : String(part)))
+						.join(" ")
+				)
+				.join("; ") || "—"
+		);
+	} catch {
+		return __("Unable to display filters");
+	}
+}
 
 // @dokos
 function addSource() {
@@ -58,7 +83,7 @@ function openSource(name) {
 			{{ isDynamic ? __("This dynamic list has no source. Add one to synchronize.") : __("No sources configured") }}
 		</div>
 		<div v-else class="email-group-sources-table-wrap">
-			<div v-if="isDynamic && !sources.some((source) => source.enabled)" class="text-muted">
+			<div v-if="isDynamic && !sources.some(source => source.enabled)" class="text-muted">
 				{{ __("This dynamic list has no enabled source. Enable one to synchronize.") }}
 			</div>
 			<!-- Source table -->
@@ -67,6 +92,7 @@ function openSource(name) {
 				<thead>
 					<tr>
 						<th>{{ __("Source DocType") }}</th>
+						<th>{{ __("Filters") }}</th>
 						<th>{{ __("Enabled") }}</th>
 						<th>{{ __("Last Source Update") }}</th>
 						<th></th>
@@ -76,6 +102,7 @@ function openSource(name) {
 				<tbody>
 					<tr v-for="source in sources" :key="source.name">
 						<td>{{ __(source.source_doctype) }}</td>
+						<td>{{ formatFilters(source.filters) }}</td>
 						<td>{{ source.enabled ? __("Enabled") : __("Disabled") }}</td>
 						<td>{{ source.last_sync_at || "—" }}</td>
 						<td>

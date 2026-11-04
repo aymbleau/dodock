@@ -3,6 +3,7 @@ import { onMounted, ref } from "vue";
 
 const props = defineProps({
 	emailGroup: { type: String, required: true },
+	responsibleUser: { type: String, default: "" },
 	canAdd: { type: Boolean, default: false },
 	isDynamic: { type: Boolean, default: false }
 });
@@ -57,7 +58,10 @@ function formatFilters(value) {
 
 // @dokos
 function addSource() {
-	frappe.new_doc("Email Group Source", { email_group: props.emailGroup });
+	frappe.new_doc("Email Group Source", {
+		email_group: props.emailGroup,
+		responsible_user: props.responsibleUser,
+	});
 }
 
 // @dokos

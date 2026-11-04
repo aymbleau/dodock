@@ -55,7 +55,10 @@ frappe.ui.form.EmailGroupQuickEntryForm = class extends frappe.ui.form.QuickEntr
 				frappe.msgprint(__("The mailing list was created. You do not have permission to add a source."));
 				return;
 			}
-			await frappe.new_doc("Email Group Source", { email_group: this.doc.name });
+			await frappe.new_doc("Email Group Source", {
+				email_group: this.doc.name,
+				responsible_user: this.doc.owner,
+			});
 		} catch (error) {
 			frappe.msgprint(__("The mailing list was created, but its source could not be opened."));
 		}

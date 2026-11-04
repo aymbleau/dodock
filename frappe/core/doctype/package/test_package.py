@@ -49,6 +49,15 @@ class TestPackage(IntegrationTestCase):
 			self.assertEqual(doctype["name"], "Test DocType for Package")
 			self.assertEqual(doctype["fields"][0]["fieldname"], "test_field")
 
+	def test_release_version_defaults_to_latest_major(self):  # @dokos
+		make_test_package()
+		frappe.db.delete("Package Release", {"package": "Test Package"})
+		frappe.get_doc(doctype="Package Release", package="Test Package", major=2, minor=1, patch=4).insert()
+
+		release = frappe.get_doc(doctype="Package Release", package="Test Package").insert()
+
+		self.assertEqual((release.major, release.minor, release.patch), (2, 1, 5))
+
 
 def make_test_package():
 	if not frappe.db.exists("Package", "Test Package"):

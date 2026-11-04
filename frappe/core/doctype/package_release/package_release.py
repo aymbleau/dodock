@@ -37,7 +37,7 @@ class PackageRelease(Document):
 			self.major = (
 				frappe.qb.from_(doctype)
 				.where(doctype.package == self.package)
-				.select(Max(doctype.minor))
+				.select(Max(doctype.major))  # @dokos: was Max(doctype.minor)
 				.run()[0][0]
 				or 0
 			)
@@ -46,7 +46,7 @@ class PackageRelease(Document):
 			self.minor = (
 				frappe.qb.from_(doctype)
 				.where(doctype.package == self.package)
-				.select(Max("minor"))
+				.select(Max(doctype.minor))  # @dokos: was Max("minor")
 				.run()[0][0]
 				or 0
 			)
@@ -54,7 +54,7 @@ class PackageRelease(Document):
 			value = (
 				frappe.qb.from_(doctype)
 				.where(doctype.package == self.package)
-				.select(Max("patch"))
+				.select(Max(doctype.patch))  # @dokos: was Max("patch")
 				.run()[0][0]
 				or 0
 			)

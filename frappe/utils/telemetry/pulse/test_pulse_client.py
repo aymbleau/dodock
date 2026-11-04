@@ -10,6 +10,7 @@ from frappe.utils.telemetry.pulse.client import (
 	capture,
 	identify,
 	is_enabled,
+	send_queued_events,
 )
 from frappe.utils.telemetry.pulse.utils import anonymize_user, parse_interval
 
@@ -298,7 +299,12 @@ class TestTelemetryGate(TestPulseClient):
 	must stay shut when the gate is off. Exercised together through real config."""
 
 	def _conf(self, **overrides):
-		conf = {"pulse_api_key": "k", "developer_mode": 0, "pulse_force_enabled": 0}
+		conf = {
+			"pulse_api_key": "k",
+			"pulse_host": "https://pulse.example.com",  # @dokos: no default backend
+			"developer_mode": 0,
+			"pulse_force_enabled": 0,
+		}
 		conf.update(overrides)
 		return patch.dict(frappe.conf, conf)
 
@@ -319,13 +325,44 @@ class TestTelemetryGate(TestPulseClient):
 		self.assertEqual(cfg["client_url"], "https://pulse.example.com/assets/pulse/js/pulse_client.js")
 		self.assertIsNone(cfg["team"])
 
-	def test_force_enabled_overrides(self):
-		# Escape hatch: on despite dev mode / telemetry off, but still requires an ingest key.
+	def test_force_enabled_overrides_developer_mode(self):
+		# Escape hatch: on despite dev mode, but still requires an ingest key and the opt-in.
 		with (
-			self._conf(pulse_force_enabled=1, pulse_api_key="k", developer_mode=1),
-			patch("frappe.get_system_settings", return_value=False),
+			self._conf(pulse_force_enabled=1, developer_mode=1),
+			patch("frappe.get_system_settings", return_value=True),
 		):
 			self.assertTrue(is_enabled())
+
+	def test_opt_out_always_wins(self):
+		# @dokos: if the site opted out, no event is captured, whatever the site config says.
+		with (
+			self._conf(pulse_force_enabled=1),
+			patch("frappe.get_system_settings", return_value=False),
+		):
+			self.assertFalse(is_enabled())
+			capture("test_event", app="frappe")
+			self.assertEqual(EventQueue().length, 0)
+
+	def test_no_backend_without_host(self):
+		# @dokos: Dokos has no default backend, an ingest key alone sends nothing.
+		with self._conf(pulse_host=None), patch("frappe.get_system_settings", return_value=True):
+			self.assertFalse(is_enabled())
+
+	def test_queued_events_are_dropped_after_opt_out(self):
+		# @dokos: consent gates delivery too, events queued before an opt-out are never sent.
+		with self._conf(), patch("frappe.get_system_settings", return_value=True):
+			capture("test_event", app="frappe")
+		self.assertEqual(EventQueue().length, 1)
+
+		with (
+			self._conf(),
+			patch("frappe.get_system_settings", return_value=False),
+			patch("frappe.utils.telemetry.pulse.client.PulseHTTP") as http,
+		):
+			send_queued_events()
+
+		http.assert_not_called()
+		self.assertEqual(EventQueue().length, 0)
 
 	def test_boot_config_user_identity(self):
 		with self._conf(), patch("frappe.get_system_settings", return_value=True):

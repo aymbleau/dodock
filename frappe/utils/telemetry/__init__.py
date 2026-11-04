@@ -18,12 +18,14 @@ from .posthog import is_enabled as is_posthog_enabled
 # pulse provider
 from .pulse.client import boot_config as pulse_boot_config
 from .pulse.client import capture as pulse_capture
+from .pulse.client import is_configured as is_pulse_configured
 from .pulse.client import is_enabled as is_pulse_enabled
 
 
 def add_bootinfo(bootinfo):
 	bootinfo.telemetry_site_age = site_age()
 	bootinfo.telemetry_provider = []
+	bootinfo.telemetry_available = is_pulse_configured()  # @dokos: lets the setup wizard offer the opt-in
 
 	if is_posthog_enabled():
 		bootinfo.enable_telemetry = True

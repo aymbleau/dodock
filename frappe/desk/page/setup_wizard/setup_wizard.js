@@ -258,8 +258,8 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 		this.step_shown_at = Date.now();
 	}
 
-	// Setup events are sent even when the user opts out of telemetry on the first
-	// slide: the opt-out applies once setup completes (see sync_telemetry_preference).
+	// @dokos: no-op unless the site already opted in before the wizard (enable_telemetry
+	// is off by default), and stopped as soon as the user opts out (sync_telemetry_preference).
 	capture(event, properties) {
 		frappe.telemetry?.capture(event, "setup", properties);
 	}
@@ -292,8 +292,7 @@ frappe.setup.SetupWizard = class SetupWizard extends frappe.ui.Slides {
 	sync_telemetry_preference() {
 		// Apply the opt-out from the final committed values, not on each checkbox
 		// change, so toggling within a slide stays reversible — disable() is one-way.
-		// Server-side the preference lands only at wizard completion, so setup
-		// events (funnel, persona) are captured regardless of the choice.
+		// @dokos: server-side the preference is stored before the first setup event.
 		if (frappe.telemetry?.enabled && !this.values.enable_telemetry) {
 			frappe.telemetry.disable();
 		}
@@ -598,13 +597,14 @@ frappe.setup.get_slide_settings = () => [
 				fieldtype: "Select",
 				reqd: 1,
 			},
-			// {
-			// 	fieldname: "enable_telemetry", // @dokos: no telemetry opt-in in Dokos
-			// 	label: __("Share usage data to help us improve"),
-			// 	fieldtype: "Check",
-			// 	default: cint(frappe.telemetry.can_enable()),
-			// 	depends_on: "eval:frappe.telemetry.can_enable()",
-			// },
+			{
+				// @dokos: shown only when a telemetry backend is configured, and off by default (opt-in)
+				fieldname: "enable_telemetry",
+				label: __("Share usage data to help us improve"),
+				fieldtype: "Check",
+				default: 0,
+				depends_on: "eval:frappe.telemetry?.can_enable()",
+			},
 		],
 
 		onload: function (slide) {

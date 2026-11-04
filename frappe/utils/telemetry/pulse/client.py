@@ -7,17 +7,30 @@ from .transport import PulseHTTP
 from .utils import anonymize_user, pulse_host, utc_iso
 
 
+def is_configured() -> bool:
+	"""A backend is plugged in: an ingest key and the host it belongs to.
+
+	@dokos: Dokos has no default telemetry backend, so `pulse_host` must be set too.
+	Without both keys nothing is captured, queued or sent.
+	"""
+	return bool(frappe.conf.get("pulse_api_key") and frappe.conf.get("pulse_host"))
+
+
 def is_enabled() -> bool:
-	# Not cached: the underlying reads are conf lookups (in-memory) and System Settings
-	# (already request- and redis-cached by frappe), so a local cache here buys nothing
-	# but staleness — notably during the setup wizard, where enable_telemetry flips on.
-	if not frappe.conf.get("pulse_api_key"):
+	"""The single privacy gate: a backend is configured and the site opted in.
+
+	Not cached: the underlying reads are conf lookups (in-memory) and System Settings
+	(already request- and redis-cached by frappe), so a local cache here buys nothing
+	but staleness, notably at setup wizard completion, where the choice lands.
+	"""
+	if not is_configured():
 		return False
 
-	if frappe.conf.get("pulse_force_enabled"):
-		return True
+	# @dokos: an opt-out always wins. `pulse_force_enabled` only lifts the developer mode check.
+	if not frappe.get_system_settings("enable_telemetry"):
+		return False
 
-	return bool(not frappe.conf.get("developer_mode", 0) and frappe.get_system_settings("enable_telemetry"))
+	return bool(frappe.conf.get("pulse_force_enabled") or not frappe.conf.get("developer_mode", 0))
 
 
 @frappe.whitelist(allow_guest=True)
@@ -133,7 +146,10 @@ def alias(previous_id: str, user: str):
 
 
 def send_queued_events():
+	# @dokos: consent gates delivery too. Events left in the queue after an opt-out
+	# (or after the backend was removed) are dropped, never sent.
 	if not is_enabled():
+		EventQueue().clear()
 		return
 
 	http = PulseHTTP()

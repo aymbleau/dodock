@@ -16,3 +16,7 @@ _("Check", context="Web Template Field")
 # "Droit" in French, which is wrong for an alignment.
 _("Left", context="Web Page")
 _("Right", context="Web Page")
+
+# @dokos: the "Run" field of Automation Event Subscription names an Automation Run (a noun,
+# « Exécution »); the context-free "Run" is a button label (« Exécuter »).
+_("Run", context="Automation Event Subscription")

@@ -32518,6 +32518,11 @@ msgstr "Les règles avec une priorité plus élevée seront appliquées en premi
 msgid "Run"
 msgstr "Exécuter"
 
+#: frappe/contextual_translations.py:22
+msgctxt "Automation Event Subscription"
+msgid "Run"
+msgstr "Exécution"
+
 #: frappe/core/page/component_explorer/component_explorer.js:969
 msgid "Run 3-step progress"
 msgstr "Progression en 3 étapes"
@@ -32868,7 +32873,7 @@ msgstr "Sauvegarder à la fin"
 
 #: frappe/contacts/doctype/contact/contact.js:569
 msgid "Save the contact first to manage email group memberships."
-msgstr "Enregistrez le contact d'abord pour gérer les abonnements aux groupes d'e-mails."
+msgstr "Enregistrez d'abord le contact pour gérer ses abonnements aux listes de diffusion."
 
 #: frappe/public/js/frappe/form/controls/attachment_gallery.js:30
 msgid "Save the document to attach files."
@@ -57522,3 +57527,7 @@ msgstr "Aucun enregistrement"
 #: ui/src/components/InviteUser/types.ts:153
 msgid "Invite by email"
 msgstr "Inviter par e-mail"
+
+#: frappe/desk/page/setup_wizard/setup_wizard.js:603
+msgid "Share usage data to help us improve"
+msgstr "Partager des données d'utilisation pour nous aider à nous améliorer"

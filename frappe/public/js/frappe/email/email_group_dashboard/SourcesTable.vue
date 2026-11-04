@@ -4,6 +4,7 @@ import { onMounted, ref } from "vue";
 const props = defineProps({
 	emailGroup: { type: String, required: true },
 	canAdd: { type: Boolean, default: false },
+	isDynamic: { type: Boolean, default: false },
 });
 
 const sources = ref([]);
@@ -54,9 +55,12 @@ function openSource(name) {
 		<div v-if="loading" class="text-muted">{{ __("Loading…") }}</div>
 		<div v-else-if="error" class="text-muted">{{ error }}</div>
 		<div v-else-if="!sources.length" class="text-muted">
-			{{ __("No sources configured") }}
+			{{ isDynamic ? __("This dynamic list has no source. Add one to synchronize.") : __("No sources configured") }}
 		</div>
 		<div v-else class="email-group-sources-table-wrap">
+			<div v-if="isDynamic && !sources.some((source) => source.enabled)" class="text-muted">
+				{{ __("This dynamic list has no enabled source. Enable one to synchronize.") }}
+			</div>
 			<!-- Source table -->
 			<table class="email-group-sources-table">
 				<!-- Column headers -->

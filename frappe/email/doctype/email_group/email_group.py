@@ -1184,41 +1184,22 @@ def process_email_group_sync_task(email_group: str, log_name: str) -> dict:
 				limit=0,
 			)
 		)
-		legacy_result = None
-		legacy_error = None
 		# @dokos
 		scheduled = log.trigger == "Scheduled" or bool(log.scheduled_for)
-		if group.import_doctype and not frappe.get_all(
-			"Email Group Source",
-			filters={"email_group": group.name, "source_doctype": group.import_doctype},
-			limit=1,
-		):
-			# @dokos
-			if scheduled:
-				legacy_error = _(
-					"Configure a dynamic source with a responsible user before scheduling this import."
-				)
-			else:
-				frappe.db.savepoint("email_group_sync_legacy_import")
-				try:
-					legacy_result = group.import_data()
-				except Exception:
-					legacy_error = frappe.get_traceback()
-					frappe.db.rollback(save_point="email_group_sync_legacy_import")
-		# @dokos
 		results = (
 			synchronize_sources(group.name, run_as_responsible=True)
 			if scheduled
 			else synchronize_sources(group.name)
 		)
-		if scheduled and not results and not legacy_error:
-			legacy_error = _(
-				"Configure a dynamic source with a responsible user before scheduling synchronization."
+		# @dokos
+		configuration_error = None
+		if not frappe.db.exists("Email Group Source", {"email_group": group.name, "enabled": 1}):
+			configuration_error = _(
+				"Configure a dynamic source with a responsible user before synchronization."
 			)
-		if legacy_error and scheduled:
 			frappe.log_error(
-				title=_("Scheduled mailing list synchronization failed"),
-				message=legacy_error,
+				title=_("Mailing list synchronization failed"),
+				message=configuration_error,
 				reference_doctype="Email Group",
 				reference_name=group.name,
 			)
@@ -1246,10 +1227,9 @@ def process_email_group_sync_task(email_group: str, log_name: str) -> dict:
 				int(result.get("status") == "Failed"),
 			)
 			for result in results
-		) + int(bool(legacy_error))
+		) + int(bool(configuration_error))
 		details = {
-			"legacy_import_added": legacy_result or 0,
-			"legacy_import_error": legacy_error,
+			"configuration_error": configuration_error,
 			"sources": results,
 		}
 		log.db_set(
@@ -1261,7 +1241,7 @@ def process_email_group_sync_task(email_group: str, log_name: str) -> dict:
 				"exclusions": exclusions,
 				"errors": errors,
 				"details": frappe.as_json(details),
-				"error_details": legacy_error or None,
+				"error_details": configuration_error,
 			}
 		)
 		return details

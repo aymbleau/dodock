@@ -36,6 +36,57 @@ class TestEmailGroupSyncAPI(FrappeAPITestCase):
 
 class TestEmailGroupSync(IntegrationTestCase):
 	# @dokos
+	def test_sync_uses_sources_without_running_an_unmatched_legacy_import(self):
+		from frappe.email.doctype.email_group.email_group import process_email_group_sync_task
+
+		group = make_email_group(f"Source With Legacy Config {frappe.generate_hash(length=8)}")
+		group.db_set({"import_doctype": "Note", "import_filters": '[["name", "=", "old"]]'})
+		self.make_empty_source(group)
+		log = self.make_log(group, status="Queued")
+		with patch("frappe.email.doctype.email_group.email_group.EmailGroup.import_data") as legacy_import:
+			process_email_group_sync_task(group.name, log.name)
+
+		legacy_import.assert_not_called()
+		group.reload()
+		self.assertEqual(group.import_doctype, "Note")
+		self.assertEqual(group.import_filters, '[["name", "=", "old"]]')
+		self.assertEqual(frappe.db.get_value("Email Group Sync Log", log.name, "status"), "Succeeded")
+
+	# @dokos
+	def test_manual_legacy_sync_without_source_fails_without_changing_old_filters(self):
+		from frappe.email.doctype.email_group.email_group import process_email_group_sync_task
+
+		group = make_email_group(f"Manual Legacy No Source {frappe.generate_hash(length=8)}")
+		filters = '[["name", "=", "old"]]'
+		group.db_set({"import_doctype": "User", "import_filters": filters})
+		log = self.make_log(group, status="Queued")
+		with patch("frappe.email.doctype.email_group.email_group.EmailGroup.import_data") as legacy_import:
+			process_email_group_sync_task(group.name, log.name)
+
+		legacy_import.assert_not_called()
+		group.reload()
+		log.reload()
+		self.assertEqual(log.status, "Failed")
+		self.assertIn("Configure a dynamic source", log.error_details)
+		self.assertEqual(group.import_doctype, "User")
+		self.assertEqual(group.import_filters, filters)
+
+	# @dokos
+	def make_empty_source(self, group):
+		return frappe.get_doc(
+			{
+				"doctype": "Email Group Source",
+				"email_group": group.name,
+				"source_doctype": "User",
+				"filters": '[["name", "=", "missing@example.invalid"]]',
+				"contact_discovery": "None",
+				"selection_mode": "Direct Email",
+				"generic_email_field": "email",
+				"responsible_user": "Administrator",
+			}
+		).insert()
+
+	# @dokos
 	def test_cancelled_delayed_job_does_not_change_state_when_another_job_holds_lock(self):
 		from frappe.email.doctype.email_group.email_group import (
 			_get_email_group_sync_lock,
@@ -823,6 +874,8 @@ class TestEmailGroupSync(IntegrationTestCase):
 		from frappe.email.doctype.email_group.email_group import process_email_group_sync_task
 
 		group = make_email_group(f"Sync Process {frappe.generate_hash(length=8)}")
+		# @dokos
+		self.make_empty_source(group)
 		log = self.make_log(group, status="Queued")
 		process_email_group_sync_task(group.name, log.name)
 		log.reload()
@@ -840,6 +893,8 @@ class TestEmailGroupSync(IntegrationTestCase):
 		)
 
 		group = make_email_group(f"Sync Stale Lock {frappe.generate_hash(length=8)}")
+		# @dokos
+		self.make_empty_source(group)
 		# A cancelled run was killed before its `finally`: its lock is still held.
 		self.make_log(group, status="Queued").db_set("status", "Cancelled")
 		killed = _get_email_group_sync_lock(group.name)

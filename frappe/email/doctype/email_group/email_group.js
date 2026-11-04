@@ -57,7 +57,7 @@ frappe.ui.form.on("Email Group", {
 			);
 
 			// @dokos
-			if (frm.doc.import_doctype && frm.perm[0]?.write) {
+			if (frm.doc.membership_mode === "Dynamic" && frm.perm[0]?.write) {
 				frm.add_custom_button(
 					__("Synchronize Now"),
 					function () {
@@ -89,66 +89,11 @@ frappe.ui.form.on("Email Group", {
 					frm.doc.daily_sync_time || "06:00",
 				]),
 			);
-			frm.set_intro(
-				frm.doc.import_doctype
-					? __(
-							"Auto-update is enabled: members are re-imported daily from {0} and configured dynamic sources.",
-							[__(frm.doc.import_doctype)],
-						)
-					: __("Auto-update is enabled for configured dynamic sources."),
-				"blue",
-			);
+			// @dokos
+			frm.set_intro(__("Auto-update is enabled for configured dynamic sources."), "blue");
 		}
 
-		frm.trigger("render_filter_widget");
 		frm.trigger("preview_welcome_url");
-	},
-
-	import_doctype(frm) {
-		// Clear stale filters from the previous doctype before re-rendering
-		if (frm._filter_group_doctype && frm._filter_group_doctype !== frm.doc.import_doctype) {
-			frm.set_value("import_filters", "[]");
-		}
-		frm.trigger("render_filter_widget");
-	},
-
-	auto_update(frm) {
-		frm.trigger("render_filter_widget");
-	},
-
-	render_filter_widget(frm) {
-		if (!frm.doc.auto_update || !frm.doc.import_doctype) {
-			if (frm._filter_group) {
-				frm._filter_group.wrapper.empty();
-				delete frm._filter_group;
-				delete frm._filter_group_doctype;
-			}
-			return;
-		}
-
-		// Skip re-render if the same doctype is already rendered
-		if (frm._filter_group && frm._filter_group_doctype === frm.doc.import_doctype) {
-			return;
-		}
-
-		const $wrap = frm.fields_dict.import_filters_display.$wrapper;
-		$wrap.empty();
-
-		frm._filter_group_doctype = frm.doc.import_doctype;
-		frm._filter_group = new frappe.ui.FilterGroup({
-			parent: $wrap,
-			doctype: frm.doc.import_doctype,
-			on_change: () => {
-				frm.set_value("import_filters", JSON.stringify(frm._filter_group.get_filters()));
-			},
-		});
-
-		frm._filter_group.wrapper.find(".apply-filters").hide();
-
-		frappe.model.with_doctype(frm.doc.import_doctype, () => {
-			const saved = JSON.parse(frm.doc.import_filters || "[]");
-			frm._filter_group.add_filters_to_filter_group(saved);
-		});
 	},
 
 	welcome_url(frm) {
@@ -426,6 +371,8 @@ async function setup_email_group_sources(frm) {
 		return;
 	frm._email_group_sources_app = frappe.email_group_dashboard.mountSources($wrapper[0], {
 		emailGroup: docname,
+		// @dokos
+		isDynamic: frm.doc.membership_mode === "Dynamic",
 		canAdd: frm.perm[0]?.write && frappe.model.can_create("Email Group Source"),
 	});
 }

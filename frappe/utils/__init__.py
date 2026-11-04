@@ -1186,7 +1186,7 @@ def is_desk():
 	if hasattr(frappe.local, "request") and hasattr(frappe.local.request, "path"):
 		if is_system_user():
 			path = frappe.local.request.path
-			if path.startswith("/api/") or path.startswith("/app/"):
+			if path.startswith(("/api/", "/desk/")):
 				if not path.startswith("/api/method/frappe.realtime"):
 					return True
 	return False

@@ -2212,7 +2212,7 @@ class TestQuery(IntegrationTestCase):
 		)
 		sql = query.get_sql()
 		self.assertIn(self.normalize_sql("YEAR(`creation`) `creation_year`"), sql)
-		self.assertIn(self.normalize_sql("GROUP BY `creation_year`"), sql)
+		self.assertIn(self.normalize_sql("GROUP BY `creation_year`"), self.normalize_sql(sql))
 
 		# Test MIN function
 		query = frappe.qb.get_query(

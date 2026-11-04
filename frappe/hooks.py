@@ -49,7 +49,7 @@ app_include_js = [
 	"form.bundle.js",
 	"controls.bundle.js",
 	"report.bundle.js",
-	# "telemetry.bundle.js", @dokos
+	"telemetry.bundle.js",  # @dokos: loaded again, inert unless a backend is configured and the site opted in
 ]
 
 app_include_css = [
@@ -669,6 +669,7 @@ after_job = [
 ]
 
 extend_bootinfo = [
+	"frappe.utils.telemetry.add_bootinfo",  # @dokos: see frappe.utils.telemetry.pulse.client.is_enabled
 	"frappe.core.doctype.user_permission.user_permission.send_user_permissions",
 	"frappe.flow.boot.boot_session",
 ]

@@ -110,6 +110,7 @@ class TestCompleteAppSetup(IntegrationTestCase):
 			patch("frappe.utils.background_jobs.get_queue", return_value=queue),
 			patch.object(setup_wizard, "get_setup_wizard_completed_apps", return_value=[]),
 			patch.object(setup_wizard, "handle_setup_exception"),
+			patch.object(setup_wizard, "apply_telemetry_preference"),
 			patch.object(setup_wizard, "clear_cache_after_maintenance"),
 			patch.object(frappe, "log_error"),
 			patch("frappe.utils.telemetry.capture"),

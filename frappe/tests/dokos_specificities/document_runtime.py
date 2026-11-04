@@ -1046,23 +1046,33 @@ class TestDokosOnboardingEmitsNoTelemetry(FrappeTestCase):
 		self._assert_silent("completing an onboarding")
 
 
-class TestDokosDeskTelemetryBundleExcluded(FrappeTestCase):
-	"""@dokos: desk pages do not load ``telemetry.bundle.js``.
+class TestDokosTelemetryOptOut(FrappeTestCase):
+	"""@dokos: telemetry stays possible, but an opt-out sends nothing at all.
 
-	Dodock removed telemetry system-wide (c40199a13f, a38e7af111) and keeps the bundle
-	commented out of ``app_include_js``, tagged ``# @dokos``. The mobile-shell port
-	(frappe#44070, !11869) resolved its ``hooks.py`` conflict to the upstream side and put
-	the bundle back on every desk page.
+	Founder decision (2026-11): Dokos has no telemetry backend yet, but Dodock must be
+	ready to plug one in, and "if the user opts out, NO telemetry event is sent". The
+	setup wizard stores the choice before its first event (upstream stores it after the
+	completion event, so setup events are always captured).
 	"""
 
-	def test_telemetry_bundle_not_in_app_include_js(self):
-		import frappe.hooks
+	def test_setup_wizard_stores_the_choice_before_the_first_event(self):
+		from unittest.mock import patch
 
-		self.assertNotIn(
-			"telemetry.bundle.js",
-			frappe.hooks.app_include_js,
-			"@dokos: telemetry.bundle.js is back in app_include_js — Dodock does not load it.",
-		)
+		from frappe.desk.page.setup_wizard import setup_wizard
+
+		calls = []
+		with (
+			patch.object(setup_wizard, "get_setup_wizard_completed_apps", return_value=[]),
+			patch.object(setup_wizard, "run_setup_success"),
+			patch.object(setup_wizard, "clear_cache_after_maintenance"),
+			patch.object(
+				setup_wizard, "apply_telemetry_preference", side_effect=lambda v: calls.append(("apply", v))
+			),
+			patch("frappe.utils.telemetry.capture", side_effect=lambda event, *a, **k: calls.append(event)),
+		):
+			setup_wizard.process_setup_stages([], frappe._dict(enable_telemetry=0))
+
+		self.assertEqual(calls[0], ("apply", False))
 
 
 class TestDokosDeskSaveEmitsNoTelemetry(FrappeTestCase):

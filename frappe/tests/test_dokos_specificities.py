@@ -395,8 +395,10 @@ Desk UI / Setup Wizard
   (origin 372bfd3549) -> both restored, guarded by test_update_global_settings_forwards_email_and_language.
 
 Telemetry
-- telemetry.bundle.js stays commented out of hooks.app_include_js (`# @dokos`). The        -> document_runtime.py (TestDokosDeskTelemetryBundleExcluded)
-  mobile-shell port (frappe#44070, !11869) resolved hooks.py to upstream and re-added it.
+- An opt-out sends no telemetry event at all (founder decision 2026-11): the setup          -> document_runtime.py (TestDokosTelemetryOptOut)
+  wizard stores the choice before its first event. telemetry.bundle.js is loaded again;
+  pulse.client.is_enabled() needs pulse_api_key + pulse_host + the opt-in (gate tests in
+  frappe/utils/telemetry/pulse/test_pulse_client.py).
 - Desk save/discard emit no telemetry: savedocs()/cancel()/discard() in                   -> HERE (TestDokosDeskSaveEmitsNoTelemetry)
   frappe/desk/form/save.py carry no capture_doc() call (Dodock removed telemetry,
   c40199a13f / a38e7af111). Untagged absence, so a save.py re-sync restores it silently;
@@ -2106,8 +2108,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
                           TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled,
                           TestDokosBootGoogleMapsEnabled,
-                          TestDokosDeskSaveEmitsNoTelemetry,
-                          TestDokosDeskTelemetryBundleExcluded,
+                          TestDokosDeskSaveEmitsNoTelemetry, TestDokosTelemetryOptOut,
                           TestDokosOnboardingEmitsNoTelemetry,
                           TestDokosAppScreenPermissionCallback,
                           TestDokosAppDataRowIntegrity,
@@ -2315,7 +2316,6 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosBootGoogleMapsEnabled,
 	TestDokosDashboardClearsSidebarBase,
 	TestDokosDeskSaveEmitsNoTelemetry,
-	TestDokosDeskTelemetryBundleExcluded,
 	TestDokosDesktopPageDefaultsToApps,
 	TestDokosDocumentFollowThrowFeedback,
 	TestDokosDocumentGetTags,
@@ -2334,6 +2334,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosSidebarItemTypeNormalization,
 	TestDokosSubmitLifecycle,
 	TestDokosSystemSettingsDuringBootstrap,
+	TestDokosTelemetryOptOut,
 	TestDokosUploadFileTags,
 )
 from frappe.tests.dokos_specificities.email_account import (
@@ -2493,7 +2494,6 @@ __all__ = [
 	"TestDokosDashboardSettingsConcurrentCreate",
 	"TestDokosDeduplicationJobIdMessage",
 	"TestDokosDeskSaveEmitsNoTelemetry",
-	"TestDokosDeskTelemetryBundleExcluded",
 	"TestDokosDeskTheme",
 	"TestDokosDesktopIconArgumentShape",
 	"TestDokosDesktopOpenCount",
@@ -2606,6 +2606,7 @@ __all__ = [
 	"TestDokosSystemNotificationRuleBackfill",
 	"TestDokosSystemSettingsDuringBootstrap",
 	"TestDokosTaggedSchedulerEvents",
+	"TestDokosTelemetryOptOut",
 	"TestDokosThemeGeneratorSilentLogger",
 	"TestDokosTimelineEmailStatusBadge",
 	"TestDokosTranslateCommands",

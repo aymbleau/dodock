@@ -523,7 +523,7 @@ export default class OnboardingWidget extends Widget {
 					localStorage.setItem("dismissed-onboarding", JSON.stringify(dismissed));
 
 					this.hide();
-					frappe.telemetry.capture("onboarding_dismissed", "frappe_onboarding", {
+					frappe.telemetry?.capture("onboarding_dismissed", "frappe_onboarding", {
 						onboarding: this.label,
 					});
 				},
@@ -533,7 +533,7 @@ export default class OnboardingWidget extends Widget {
 
 	// What people open from a step, so the funnel shows whether its videos and docs get used
 	capture_step_event(event, step, properties = {}) {
-		frappe.telemetry.capture(event, "frappe_onboarding", {
+		frappe.telemetry?.capture(event, "frappe_onboarding", {
 			step: step.name,
 			onboarding: this.label,
 			...properties,

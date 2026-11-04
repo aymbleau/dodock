@@ -25,6 +25,10 @@ class EventQueue:
 		self._queue_event(event)
 		self._update_ratelimit(event, interval)
 
+	def clear(self):
+		"""Drop every queued event (@dokos: used when telemetry is off)."""
+		frappe.cache.delete_value(self.queue)
+
 	def _is_ratelimited(self, event, interval):
 		if not interval:
 			return False

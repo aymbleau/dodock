@@ -1147,6 +1147,9 @@ def process_email_group_sync_task(email_group: str, log_name: str) -> dict:
 
 	group = frappe.get_doc("Email Group", email_group)
 	log = frappe.get_doc("Email Group Sync Log", log_name)
+	# @dokos
+	if log.status != "Queued":
+		return {"status": log.status}
 	lock = _get_email_group_sync_lock(group.name)
 	if not _acquire_email_group_sync_lock(lock, group.name, log.name):
 		log.db_set(
@@ -1157,6 +1160,11 @@ def process_email_group_sync_task(email_group: str, log_name: str) -> dict:
 			}
 		)
 		return {"status": "Interrupted"}
+	# @dokos
+	log.reload()
+	if log.status != "Queued":
+		lock.release()
+		return {"status": log.status}
 	log.db_set({"status": "Running", "started_at": frappe.utils.now_datetime()})
 	frappe.db.savepoint("email_group_sync_task")
 	try:
@@ -1171,18 +1179,42 @@ def process_email_group_sync_task(email_group: str, log_name: str) -> dict:
 		)
 		legacy_result = None
 		legacy_error = None
+		# @dokos
+		scheduled = log.trigger == "Scheduled" or bool(log.scheduled_for)
 		if group.import_doctype and not frappe.get_all(
 			"Email Group Source",
 			filters={"email_group": group.name, "source_doctype": group.import_doctype},
 			limit=1,
 		):
-			frappe.db.savepoint("email_group_sync_legacy_import")
-			try:
-				legacy_result = group.import_data()
-			except Exception:
-				legacy_error = frappe.get_traceback()
-				frappe.db.rollback(save_point="email_group_sync_legacy_import")
-		results = synchronize_sources(group.name)
+			# @dokos
+			if scheduled:
+				legacy_error = _(
+					"Configure a dynamic source with a responsible user before scheduling this import."
+				)
+			else:
+				frappe.db.savepoint("email_group_sync_legacy_import")
+				try:
+					legacy_result = group.import_data()
+				except Exception:
+					legacy_error = frappe.get_traceback()
+					frappe.db.rollback(save_point="email_group_sync_legacy_import")
+		# @dokos
+		results = (
+			synchronize_sources(group.name, run_as_responsible=True)
+			if scheduled
+			else synchronize_sources(group.name)
+		)
+		if scheduled and not results and not legacy_error:
+			legacy_error = _(
+				"Configure a dynamic source with a responsible user before scheduling synchronization."
+			)
+		if legacy_error and scheduled:
+			frappe.log_error(
+				title=_("Scheduled mailing list synchronization failed"),
+				message=legacy_error,
+				reference_doctype="Email Group",
+				reference_name=group.name,
+			)
 		group.update_total_subscribers()
 		after_active_emails = set(
 			frappe.get_all(
@@ -1342,13 +1374,18 @@ def mark_stale_email_group_syncs(email_group: str):
 	now = frappe.utils.now_datetime()
 	for row in rows:
 		# @dokos: a job stopped outside the dashboard (e.g. from RQ Job) never writes its log.
-		if _get_email_group_sync_job_status(row) in _STOPPED_SYNC_JOB_STATUSES:
+		# @dokos
+		job_status = _get_email_group_sync_job_status(row)
+		if job_status in _STOPPED_SYNC_JOB_STATUSES:
 			frappe.db.set_value(
 				"Email Group Sync Log",
 				row.name,
 				{"status": "Cancelled", "ended_at": now},
 				update_modified=False,
 			)
+			continue
+		# @dokos
+		if job_status in _CANCELLABLE_SYNC_JOB_STATUSES:
 			continue
 		last_activity = row.started_at or row.creation
 		if frappe.utils.time_diff_in_seconds(now, last_activity) <= 86400:

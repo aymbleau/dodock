@@ -32,7 +32,8 @@ class TestEmailGroup(IntegrationTestCase):
 			{
 				"doctype": "Email Group Sync Log",
 				"email_group": email_group.name,
-				"trigger": "Scheduled",
+				# @dokos
+				"trigger": "Manual",
 				"status": "Queued",
 			}
 		).insert()
@@ -397,8 +398,9 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertEqual(json.loads(email_group.import_filters), filters)
 		self.assertTrue(email_group.auto_update)
 
-	def test_auto_update_applies_filters(self):  # @dokos
-		"""auto_update_email_groups should respect stored filters."""
+	# @dokos
+	def test_manual_legacy_sync_applies_filters(self):
+		"""Legacy synchronization should respect stored filters."""
 		email_group = make_email_group("Auto Update Test")
 
 		filters = [["User", "user_type", "=", "Website User"]]
@@ -449,7 +451,8 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertEqual(get_dashboard_data(email_group.name, origin_type="Legacy")["total"], 0)
 		self.assertEqual(get_dashboard_data(email_group.name, origin_type="Import")["total"], 0)
 
-	def test_auto_update_continues_past_a_broken_group(self):  # @dokos
+	# @dokos
+	def test_manual_legacy_sync_continues_past_a_broken_group(self):
 		"""One group with an unusable import source must not block the other groups."""
 		# @dokos
 		broken_group = make_email_group("Broken Source")

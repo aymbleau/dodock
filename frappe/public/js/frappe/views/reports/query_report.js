@@ -121,7 +121,7 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 					this.refresh();
 				} else {
 					let alert_message = `Report ${this.report_name} generated.
-						<a href="/app/query-report/${this.report_name}/?prepared_report_name=${data.name}">
+						<a href="/desk/query-report/${this.report_name}/?prepared_report_name=${data.name}">
 						${__("View")}
 					</a>`; // @dokos
 					frappe.show_alert({ message: alert_message, indicator: "orange" });

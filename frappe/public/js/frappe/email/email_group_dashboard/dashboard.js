@@ -56,7 +56,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 						? member.user_label
 						: linked?.reference_name;
 			const linkedText = linked
-				? `<a href="/app/${escape(
+				? `<a href="/desk/${escape(
 						frappe.router.slug(linked.reference_doctype),
 					)}/${encodeURIComponent(linked.reference_name)}">${escape(
 						linkedLabel || linked.reference_name,
@@ -79,7 +79,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 				.map((source) => {
 					const theme = sourceTheme[source.origin_type];
 					const sourceLink = source.source
-						? `<a href="/app/${escape(
+						? `<a href="/desk/${escape(
 								frappe.router.slug("Email Group Source"),
 							)}/${encodeURIComponent(source.source)}">${escape(source.source)}</a>`
 						: "";
@@ -132,7 +132,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 				member.name,
 			)}" aria-label="${__("Select {0}", [escape(member.email)])}" ${
 				selectedMembers.has(member.name) ? "checked" : ""
-			}></td><td><div class="email-group-dashboard__member">${avatar}<div><a class="email-group-dashboard__member-link" href="/app/email-group-member/${encodeURIComponent(
+			}></td><td><div class="email-group-dashboard__member">${avatar}<div><a class="email-group-dashboard__member-link" href="/desk/email-group-member/${encodeURIComponent(
 				member.name,
 			)}" title="${__("View member details and history")}">${
 				memberLabel
@@ -227,7 +227,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 			)}</th></tr></thead><tbody>${newsletters
 				.map(
 					(newsletter) =>
-						`<tr><td><a href="/app/newsletter/${encodeURIComponent(
+						`<tr><td><a href="/desk/newsletter/${encodeURIComponent(
 							newsletter.name,
 						)}">${escape(newsletter.title || newsletter.name)}</a></td><td>${escape(
 							newsletter.status || "—",

@@ -54,10 +54,10 @@ class TestGetDefaultPath(IntegrationTestCase):
 		frappe.set_user("Administrator")
 		self.assertEqual(get_default_path(), "/desk")
 
-	@patch("frappe.apps.get_route", return_value="/app/target")
+	@patch("frappe.apps.get_route", return_value="/desk/target")
 	@patch("frappe.apps.get_apps", return_value=_DESK_APPS)
 	def test_desk_user_honors_default_app(self, _get_apps, _get_route):
 		"""A desk user with a personal default app is routed to that app's route."""
 		frappe.db.set_value("User", "Administrator", "default_app", "erpnext")
 		frappe.set_user("Administrator")
-		self.assertEqual(get_default_path(), "/app/target")
+		self.assertEqual(get_default_path(), "/desk/target")

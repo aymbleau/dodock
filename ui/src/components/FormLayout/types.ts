@@ -164,8 +164,10 @@ export interface Section {
  * override wins over a conditional expression, exactly as `FieldOverride` does.
  *
  * Applied where the strip is drawn rather than in `resolveLayout`, because it
- * addresses the strip: `PanelLayout` renders the same layout as one flat list
- * with no strip at all, where hiding a tab would silently drop its rows.
+ * addresses the strip. A host that renders the same layout as one flat list
+ * with no strip (for example `PanelLayout`, the side panel of the CRM app; this
+ * repository has no such component) does not apply it, so it does not silently
+ * drop the rows of a hidden tab.
  *
  * Plain data, deliberately: it keeps `FormLayout` an independent component that
  * takes a schema and knows nothing about whoever wrote the override.

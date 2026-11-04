@@ -178,15 +178,7 @@ const paletteGroups = computed(() => {
 		const all = stepItems[activeStep.value.id].value
 		const items = query ? all.filter((item) => matches(item, query)) : all
 		return items.length
-			? [
-					{
-						title: activeStep.value.label,
-						hideTitle: true,
-						showDescription: true,
-						component: CommandPaletteItem,
-						items,
-					},
-			  ]
+			? [{ title: activeStep.value.label, hideTitle: true, showDescription: true, component: CommandPaletteItem, items }]
 			: []
 	}
 

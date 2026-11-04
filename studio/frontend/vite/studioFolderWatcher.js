@@ -155,9 +155,7 @@ function pageScriptHmrFooter(pageName) {
 	return `
 if (import.meta.hot) {
 	import.meta.hot.accept((mod) => {
-		if (mod && window.__STUDIO_HMR_applyPageScript) window.__STUDIO_HMR_applyPageScript(${JSON.stringify(
-			pageName,
-		)}, mod)
+		if (mod && window.__STUDIO_HMR_applyPageScript) window.__STUDIO_HMR_applyPageScript(${JSON.stringify(pageName)}, mod)
 	})
 }
 `

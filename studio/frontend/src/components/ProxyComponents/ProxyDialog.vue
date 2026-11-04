@@ -184,7 +184,7 @@ const reactiveActions = computed((): DialogReactiveAction[] => {
 						} finally {
 							_action.loading = false
 						}
-				  },
+					},
 		})
 		return _action
 	})

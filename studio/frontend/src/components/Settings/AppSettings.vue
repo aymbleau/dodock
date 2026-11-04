@@ -68,9 +68,7 @@
 					<span class="text-md-semibold text-ink-gray-9">Export</span>
 					<span v-if="app.is_standard && app.frappe_app" class="text-p-sm text-ink-gray-6">
 						Exported to
-						<code class="rounded-1 bg-surface-gray-2 px-1 py-0.5 font-mono text-ink-gray-8">
-							{{ exportFolder }}
-						</code>
+						<code class="rounded-1 bg-surface-gray-2 px-1 py-0.5 font-mono text-ink-gray-8">{{ exportFolder }}</code>
 					</span>
 					<span v-else class="text-p-sm text-ink-gray-6">Not exported to any Frappe App</span>
 				</div>

@@ -125,53 +125,24 @@
           ]
         }
       },
-      "color": {
-       "type": "string"
+      "required": [
+        "title",
+        "value"
+      ]
+    },
+    "NumberCardSlots": {
+      "type": "object",
+      "properties": {
+        "caption": {
+          "type": "object"
+        },
+        "title-suffix": {
+          "type": "object"
+        },
+        "actions": {
+          "type": "object"
+        }
       }
-     },
-     "required": [
-      "data"
-     ],
-     "additionalProperties": false
-    },
-    "card": {
-     "type": "boolean"
-    },
-    "dir": {
-     "type": "string",
-     "enum": [
-      "ltr",
-      "rtl"
-     ]
-    },
-    "loading": {
-     "type": "boolean"
-    },
-    "error": {
-     "type": [
-      "string",
-      "null"
-     ]
     }
-   },
-   "required": [
-    "title",
-    "value"
-   ]
-  },
-  "NumberCardSlots": {
-   "type": "object",
-   "properties": {
-    "caption": {
-     "type": "object"
-    },
-    "title-suffix": {
-     "type": "object"
-    },
-    "actions": {
-     "type": "object"
-    }
-   }
   }
- }
 }

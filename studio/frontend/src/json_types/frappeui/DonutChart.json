@@ -99,62 +99,28 @@
           ]
         }
       },
-      {
-       "type": "array",
-       "items": {
-        "type": "string"
-       }
+      "required": [
+        "category",
+        "data",
+        "value"
+      ]
+    },
+    "DonutChartSlots": {
+      "type": "object",
+      "properties": {
+        "center": {
+          "type": "object"
+        },
+        "tooltip": {
+          "type": "object"
+        },
+        "title-suffix": {
+          "type": "object"
+        },
+        "actions": {
+          "type": "object"
+        }
       }
-     ]
-    },
-    "echartOptions": {
-     "type": "object"
-    },
-    "title": {
-     "type": "string"
-    },
-    "subtitle": {
-     "type": "string"
-    },
-    "dir": {
-     "type": "string",
-     "enum": [
-      "ltr",
-      "rtl"
-     ]
-    },
-    "loading": {
-     "type": "boolean"
-    },
-    "error": {
-     "type": [
-      "string",
-      "null"
-     ]
     }
-   },
-   "required": [
-    "category",
-    "data",
-    "value"
-   ]
-  },
-  "DonutChartSlots": {
-   "type": "object",
-   "properties": {
-    "center": {
-     "type": "object"
-    },
-    "tooltip": {
-     "type": "object"
-    },
-    "title-suffix": {
-     "type": "object"
-    },
-    "actions": {
-     "type": "object"
-    }
-   }
   }
- }
 }

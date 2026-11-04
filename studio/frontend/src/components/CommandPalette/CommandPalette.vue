@@ -9,8 +9,7 @@
 				v-if="stepLabel"
 				type="button"
 				class="text-base-medium ml-3 flex shrink-0 items-center gap-1.5 py-1 text-ink-gray-6 transition-colors hover:text-ink-gray-9"
-				@click="goBack"
-			>
+				@click="goBack">
 				{{ stepLabel }}
 				<span class="lucide-chevron-right size-3 text-ink-gray-4" aria-hidden="true" />
 			</button>
@@ -24,16 +23,14 @@
 				aria-label="Search commands"
 				spellcheck="false"
 				autofocus
-				@keydown="handleKeydown"
-			>
+				@keydown="handleKeydown">
 				<template v-if="!stepLabel" #prefix>
 					<span class="lucide-search size-4 text-ink-gray-4" aria-hidden="true" />
 				</template>
 			</TextInput>
 			<kbd
 				class="text-xs-medium mr-1.5 flex shrink-0 items-center gap-0.5 rounded-4 border border-outline-gray-2 px-1.5 py-1 text-ink-gray-4"
-				title="Close"
-			>
+				title="Close">
 				esc
 			</kbd>
 		</div>
@@ -52,14 +49,12 @@
 							:data-active="flatIndex(group, idx) === activeIndex"
 							:class="['cursor-pointer px-2', { 'pointer-events-none opacity-40': item.disabled }]"
 							@mouseenter="!item.disabled && (activeIndex = flatIndex(group, idx))"
-							@click="!item.disabled && select(item)"
-						>
+							@click="!item.disabled && select(item)">
 							<component
 								:is="group.component"
 								:item="item"
 								:show-description="group.showDescription === true"
-								:active="flatIndex(group, idx) === activeIndex"
-							/>
+								:active="flatIndex(group, idx) === activeIndex" />
 						</div>
 					</div>
 				</template>
@@ -67,11 +62,14 @@
 			<div v-else class="flex flex-col items-center py-12 text-ink-gray-4">
 				<span
 					:class="[
-						loading ? 'lucide-loader-circle animate-spin' : localQuery ? 'lucide-search-x' : 'lucide-search',
+						loading
+							? 'lucide-loader-circle animate-spin'
+							: localQuery
+								? 'lucide-search-x'
+								: 'lucide-search',
 						'mb-2.5 size-8 opacity-40',
 					]"
-					aria-hidden="true"
-				/>
+					aria-hidden="true" />
 				<span class="text-base">
 					<template v-if="loading">Searching...</template>
 					<template v-else-if="localQuery">No results for "{{ localQuery }}"</template>

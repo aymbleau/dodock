@@ -28,7 +28,12 @@
 						/>
 					</ListCell>
 					<ListCell class="justify-end">
-						<Button size="xs" label="Edit" :aria-label="`Edit ${page.page_title}`" @click="editPage(page)" />
+						<Button
+							size="xs"
+							label="Edit"
+							:aria-label="`Edit ${page.page_title}`"
+							@click="editPage(page)"
+						/>
 					</ListCell>
 				</ListRow>
 			</ListRows>

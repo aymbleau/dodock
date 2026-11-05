@@ -83,13 +83,23 @@ frappe.email_group_copy_addresses.write_to_list = async (
 	existing_composer = null
 ) => {
 	try {
+		const args = { email_group: frm.doc.name, for_sending: true };
+		if (emails !== null) {
+			args.selected_emails = emails.join(", ");
+		}
 		const response = await frappe.xcall(
 			"frappe.email.doctype.email_group.email_group.get_copy_addresses_data",
-			{ email_group: frm.doc.name, selected_emails: emails, for_sending: true }
+			args
 		);
 		const addresses = response.emails;
 		if (!addresses.length) {
-			frappe.show_alert({ message: __("No eligible email addresses"), indicator: "orange" });
+			frappe.show_alert({
+				message:
+					emails !== null && !emails.length
+						? __("No email addresses selected")
+						: __("No eligible email addresses"),
+				indicator: "orange",
+			});
 			return;
 		}
 		// @dokos
@@ -111,6 +121,6 @@ frappe.email_group_copy_addresses.write_to_list = async (
 		});
 		return composer;
 	} catch (error) {
-		frappe.msgprint(error.message || __("Could not load eligible email addresses."));
+		frappe.msgprint(error?.message || __("Could not load eligible email addresses."));
 	}
 };

@@ -13,6 +13,7 @@ from frappe.desk.recurrence import to_instance_id
 from frappe.integrations.doctype.google_calendar.google_calendar import (
 	classify_gcal_error,
 	get_rrule_line,
+	sync_events_from_google_calendar,
 )
 from frappe.integrations.doctype.google_calendar.google_calendar_sync import (
 	GoogleCalendarSyncController,
@@ -837,3 +838,46 @@ class TestGoogleCalendarReconcile(FrappeTestCase):
 	def test_reconcile_raises_on_a_broken_integration(self):
 		with self.assertRaises(HttpError):
 			self._run(_make_http_error_with_reason(403, "insufficientPermissions"))
+
+
+class TestGoogleCalendarSyncToken(FrappeTestCase):
+	"""Uses a real Google Calendar document: the bug this covers lives in the interaction
+	between db_set, set_encrypted_password and get_password, which mocks would hide."""
+
+	def setUp(self):
+		google_settings = frappe.get_doc("Google Settings")
+		google_settings.enable = 1
+		google_settings.client_id = "test-client-id"
+		google_settings.client_secret = "test-client-secret"
+		google_settings.save()
+
+		self.account = frappe.get_doc(
+			{
+				"doctype": "Google Calendar",
+				"calendar_name": f"Sync Token Test {frappe.generate_hash(length=8)}",
+				"reference_document": "Event",
+				"google_calendar_id": "primary@example.com",
+				"refresh_token": "test-refresh-token",
+			}
+		).insert()
+
+	def _sync_with_google_raising(self, error: HttpError):
+		google_calendar = MagicMock()
+		google_calendar.events.return_value.list.return_value.execute.side_effect = error
+
+		with patch(
+			"frappe.integrations.doctype.google_calendar.google_calendar.get_google_calendar_object",
+			return_value=(google_calendar, self.account),
+		):
+			# the 410 branch commits so the reset survives the failing job; committing here
+			# would leak the test's own writes past the rollback
+			with patch.object(frappe.db, "commit"):
+				sync_events_from_google_calendar(self.account.name)
+
+	def test_expired_sync_token_is_cleared_so_the_next_run_does_a_full_sync(self):
+		self.account.db_set("next_sync_token", "expired-token")
+
+		self._sync_with_google_raising(_make_http_error(410, "Sync token is no longer valid"))
+
+		reloaded = frappe.get_doc("Google Calendar", self.account.name)
+		self.assertFalse(reloaded.get_password("next_sync_token", raise_exception=False))

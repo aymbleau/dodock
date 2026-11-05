@@ -195,8 +195,8 @@ Link control (`link_filters` with operators + `eval:`) — JS, no runtime Python
   runs in the unit test job.
 
 Datetime control (datepicker selection kept in sync with the field value) — JS, no runtime test
-- ControlDatetime.set_formatted_input() re-selects the datepicker date whenever its       -> inline // @dokos in
-  current selectedDates[0] differs from the field value, comparing against the value in       public/js/frappe/form/controls/datetime.js
+- ControlDatetime.set_formatted_input() re-selects the datepicker date whenever its       -> retired by #46237
+  current selectedDates[0] differs from the field value, comparing against the value in          (now upstream behaviour)
   the *user* timezone (user_to_obj(user_value)), and wraps the programmatic selectDate()
   in `_suppress_change = true/false` so onSelect does not fire a spurious change event
   (origin bd357fbf43 "fix(datetime): sync datepicker selection with field value" — the
@@ -214,11 +214,18 @@ Datetime control (datepicker selection kept in sync with the field value) — JS
   a reused control loads a different doc) it again called selectDate() WITHOUT the
   `_suppress_change` guard -> the spurious change event returned. Re-restored the guard on
   that branch (the sync_datepicker_state branch legitimately needs none).
-- ControlDate.set_formatted_input() clears + resets the datepicker view to now inside the  -> inline // @dokos in
-  early `if (!value)` @dokos branch (origin 99996b6fec). The same port added upstream's         public/js/frappe/form/controls/date.js
-  view-reset (`datepicker.date = get_now_date()`) after the standard `if (!this.datepicker)`
+  The air-datepicker v3 port #46237 retired this divergence: upstream's set_formatted_input
+  now re-syncs through select_date_silently(), which covers all three points above.
+- ControlDate.set_formatted_input() clears + resets the datepicker view to now inside the  -> HERE (TestDokosDatepickerControls)
+  early `if (!value)` @dokos branch (origin 99996b6fec). The same port added upstream's         + inline // @dokos in
+  view-reset (`datepicker.date = get_now_date()`) after the standard `if (!this.datepicker)`      public/js/frappe/form/controls/date.js
   guard, which is unreachable here because the early @dokos branch already returns on !value
   -> the #40970 feature was dead for Date fields. Moved the reset into the reachable branch.
+  The v3 port #46237 did it again (v2 `.date =` kept, v3 clear after the return); the branch
+  now calls clear_datepicker() + setViewDate().
+- get_datepicker_locale() falls back to `frappe.boot.lang` before English (origin          -> HERE (TestDokosDatepickerControls)
+  a6e6fb91e2c): web forms have no frappe.boot.user. The v3 port #46237 replaced the fork's        + inline // @dokos in
+  get_datepicker_language() with upstream's helper, which skipped the page language.             public/js/frappe/form/controls/datepicker_i18n.js
 - frappe.utils.get_form_link() returns "" when doctype or name are falsy (`// @dokos`,       -> HERE (TestDokosGetFormLinkEmptyGuard)
   origin 7ddd8a586b6 "fix: inbox view") instead of throwing on `doctype.toLowerCase()` of        + inline // @dokos in
                                                                                                  public/js/frappe/utils/utils.js
@@ -2277,6 +2284,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosAwesomeBarSearchMemory,
 	TestDokosChartCustomOptionsPrependArrays,
 	TestDokosChartWidgetForkMethods,
+	TestDokosDatepickerControls,
 	TestDokosDeskBundleJs,
 	TestDokosDeskTheme,
 	TestDokosDesktopIconArgumentShape,
@@ -2502,6 +2510,7 @@ __all__ = [
 	"TestDokosDashboardChartChildTablePermission",
 	"TestDokosDashboardClearsSidebarBase",
 	"TestDokosDashboardSettingsConcurrentCreate",
+	"TestDokosDatepickerControls",
 	"TestDokosDeduplicationJobIdMessage",
 	"TestDokosDeskSaveEmitsNoTelemetry",
 	"TestDokosDeskTheme",

@@ -402,11 +402,12 @@ class TestMoney(IntegrationTestCase):
 				(0, "Ouguiya Zero."),  # @dokos
 				("Fail", ""),
 			],
+			# @dokos: no "only" suffix and the currency's full name
 			"USD": [
-				(0.29, "Twenty Nine Cent only."),
-				(0.57, "Fifty Seven Cent only."),
-				(0.58, "Fifty Eight Cent only."),
-				(1.57, "USD One and Fifty Seven Cent only."),
+				(0.29, "Twenty Nine Cent."),
+				(0.57, "Fifty Seven Cent."),
+				(0.58, "Fifty Eight Cent."),
+				(1.57, "US Dollar One and Fifty Seven Cent."),
 			],
 		}
 

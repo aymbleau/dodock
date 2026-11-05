@@ -522,7 +522,7 @@ msgstr ".print-format p { margin: 0; }"
 #. State'
 #: frappe/workflow/doctype/workflow_document_state/workflow_document_state.json
 msgid "0 - Draft; 1 - Submitted; 2 - Cancelled"
-msgstr "0 - Brouillon; 1 - Soumis; 2 - Annulé"
+msgstr "0 - Brouillon; 1 - Validé; 2 - Annulé"
 
 #. Description of the 'Minimum Password Score' (Select) field in DocType
 #. 'System Settings'
@@ -3191,7 +3191,7 @@ msgstr "Tous les champs sont nécessaires pour valider le commentaire"
 #. Description of the 'Document States' (Table) field in DocType 'Workflow'
 #: frappe/workflow/doctype/workflow/workflow.json
 msgid "All possible Workflow States and roles of the workflow. Docstatus Options: 0 is \"Saved\", 1 is \"Submitted\" and 2 is \"Cancelled\""
-msgstr "Tous les États et Rôles possibles du Circuit de Validation. Options de Statut du Document : 0 est \"Enregistré\", 1 est \"Soumis\" et 2 est \"Annulé\""
+msgstr "Tous les états et rôles possibles du circuit de validation. Options du statut du document : 0 est « Enregistré », 1 est « Validé » et 2 est « Annulé »"
 
 #: frappe/utils/password_strength.py:186
 msgid "All-uppercase is almost as easy to guess as all-lowercase."
@@ -3623,7 +3623,7 @@ msgstr "Permet à l'utilisateur de transformer un document annulé en une nouvel
 
 #: frappe/public/js/frappe/ui/permission_dialog.js:28
 msgid "Allows the user to cancel submitted documents."
-msgstr "Permet à l'utilisateur d'annuler des documents soumis."
+msgstr "Permet à l'utilisateur d'annuler des documents validés."
 
 #: frappe/core/page/permission_manager/permission_manager_help.html:42
 #: frappe/public/js/frappe/ui/permission_dialog.js:22
@@ -3678,7 +3678,7 @@ msgstr "Permet à l'utilisateur de partager l'accès au document avec d'autres u
 
 #: frappe/public/js/frappe/ui/permission_dialog.js:26
 msgid "Allows the user to submit documents."
-msgstr "Permet à l'utilisateur de soumettre des documents."
+msgstr "Permet à l'utilisateur de valider des documents."
 
 #: frappe/public/js/frappe/ui/permission_dialog.js:60
 msgid "Allows the user to use import documents into the system."
@@ -6509,7 +6509,7 @@ msgstr "Impossible de changer le statut du document de 0 (brouillon) à 2 (annul
 
 #: frappe/model/document.py:1528
 msgid "Cannot change docstatus from 1 (Submitted) to 0 (Draft)"
-msgstr "Impossible de changer le statut du document de 1 (soumis) à 0 (brouillon)."
+msgstr "Impossible de changer le statut du document de 1 (validé) à 0 (brouillon)."
 
 #: frappe/model/document.py:1507
 #, python-brace-format
@@ -14970,7 +14970,7 @@ msgstr "Connexions en échecs des 30 derniers jours"
 #: frappe/core/number_card/failed_scheduled_jobs/failed_scheduled_jobs.json
 #: frappe/system/workspace/system/system.json
 msgid "Failed Scheduled Jobs"
-msgstr "Tâches planifiées échouées"
+msgstr "Tâches planifiées en échec"
 
 #: frappe/model/workflow.py:391
 msgid "Failed Transactions"
@@ -34409,7 +34409,7 @@ msgstr "La session a expiré"
 #. Label of the session_expiry (Data) field in DocType 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
 msgid "Session Expiry (idle timeout)"
-msgstr "Expiration de session (délai d'inactivité)"
+msgstr "Expiration de session (durée d'inactivité)"
 
 #: frappe/core/doctype/system_settings/system_settings.py:136
 #, python-brace-format
@@ -36922,7 +36922,7 @@ msgstr "Validé par"
 #: frappe/workflow/doctype/workflow/workflow.py:127
 #, python-brace-format
 msgid "Submitted Document cannot be converted back to draft. Transition row {0}"
-msgstr "Document Soumis ne peut pas être reconvertis en Brouillon. Ligne de transition {0}"
+msgstr "Un document validé ne peut pas être remis en brouillon. Ligne de transition {0}"
 
 #: frappe/public/js/workflow_builder/utils.js:176
 #, python-brace-format
@@ -36937,7 +36937,7 @@ msgstr "Validation"
 #: frappe/desk/doctype/bulk_update/bulk_update.py:103
 #, python-brace-format
 msgid "Submitting {0}"
-msgstr "Soumettre {0}"
+msgstr "Validation de {0}"
 
 #: frappe/public/js/frappe/ui/components/button.js:35
 msgid "Submitting..."
@@ -38509,7 +38509,7 @@ msgstr "L'utilisateur peut créer un nouvel article mais ne peut pas modifier le
 
 #: frappe/core/page/permission_manager/permission_manager_help.html:48
 msgid "The user can delete submitted documents."
-msgstr "L'utilisateur peut supprimer les documents soumis."
+msgstr "L'utilisateur peut supprimer les documents validés."
 
 #: frappe/core/page/permission_manager/permission_manager_help.html:68
 msgid "The user can export report data."
@@ -47297,7 +47297,7 @@ msgstr "{0} {1} est lié(e) à trop de documents pour être listé(e). Les suppr
 #: frappe/public/js/frappe/form/form.js:1140
 #, python-brace-format
 msgid "{0} {1} is linked with too many submitted documents to list. Cancel all of them in the background along with {1}? You will be notified when it completes."
-msgstr "{0} {1} est lié(e) à trop de documents soumis pour être listé(e). Les annuler tous en arrière-plan avec {1} ? Vous serez notifié(e) lorsque l'opération sera terminée."
+msgstr "{0} {1} est lié(e) à trop de documents validés pour être listé(e). Les annuler tous en arrière-plan avec {1} ? Vous serez notifié(e) lorsque l'opération sera terminée."
 
 #: frappe/model/document.py:559
 #: frappe/permissions.py:648
@@ -47318,7 +47318,7 @@ msgstr "{0} {1} a renvoyé {2} : {3}"
 #: frappe/model/delete_doc.py:316
 #, python-brace-format
 msgid "{0} {1}: Submitted Record cannot be deleted. You must {2} Cancel {3} it first."
-msgstr "{0} {1} : L'enregistrement soumis ne peut pas être supprimé. Vous devez d'abord {2} Annuler {3}."
+msgstr "{0} {1} : un enregistrement validé ne peut pas être supprimé. Vous devez d'abord l'{2}annuler{3}."
 
 #: frappe/desk/doctype/dock/dock.py:185
 #, python-brace-format
@@ -47441,7 +47441,7 @@ msgstr "{0} : L'Autorisation au niveau 0 doit être définie avant que les nivea
 #: frappe/core/doctype/doctype/doctype.py:2046
 #, python-brace-format
 msgid "{0}: The 'Amend' permission cannot be granted for a non-submittable DocType."
-msgstr "{0} : La permission 'Amender' ne peut pas être accordée pour un DocType non soumissible."
+msgstr "{0} : La permission 'Modifier' ne peut pas être accordée pour un DocType non soumissible."
 
 #: frappe/core/doctype/doctype/doctype.py:1988
 #, python-brace-format
@@ -47451,7 +47451,7 @@ msgstr "{0} : La permission 'Amender' ne peut pas être accordée sans la permis
 #: frappe/core/doctype/doctype/doctype.py:1975
 #, python-brace-format
 msgid "{0}: The 'Cancel' permission cannot be granted without the 'Submit' permission."
-msgstr "{0} : La permission 'Annuler' ne peut pas être accordée sans la permission 'Soumettre'."
+msgstr "{0} : La permission 'Annuler' ne peut pas être accordée sans la permission 'Valider'."
 
 #: frappe/core/doctype/doctype/doctype.py:2023
 #, python-brace-format
@@ -47481,12 +47481,12 @@ msgstr "{0} : La permission 'Rapport' a été supprimée car elle ne peut pas ê
 #: frappe/core/doctype/doctype/doctype.py:2039
 #, python-brace-format
 msgid "{0}: The 'Submit' permission cannot be granted for a non-submittable DocType."
-msgstr "{0} : La permission 'Soumettre' ne peut pas être accordée pour un DocType non soumissible."
+msgstr "{0} : La permission 'Valider' ne peut pas être accordée pour un DocType non soumissible."
 
 #: frappe/core/doctype/doctype/doctype.py:1983
 #, python-brace-format
 msgid "{0}: The 'Submit', 'Cancel', and 'Amend' permissions cannot be granted without the 'Write' permission."
-msgstr "{0} : Les permissions 'Soumettre', 'Annuler' et 'Amender' ne peuvent pas être accordées sans la permission 'Écrire'."
+msgstr "{0} : Les permissions 'Valider', 'Annuler' et 'Modifier' ne peuvent pas être accordées sans la permission 'Écrire'."
 
 #: frappe/public/js/frappe/form/controls/data.js:54
 #, python-brace-format

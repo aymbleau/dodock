@@ -278,7 +278,7 @@ class Event(WebsiteGenerator):
 		Args:
 		        contact (string): Contact name
 		"""
-		self.append(
+		return self.append(
 			"event_participants",
 			{
 				"contact": contact,
@@ -780,24 +780,27 @@ def set_status_of_events(batch_size: int = 5000):
 
 
 def update_participants_in_event(calendar_event: "Event", google_event: dict):
-	google_event_participants = [
-		attendee["email"] for attendee in google_event.get("attendees", []) if not attendee.get("self")
-	]
-	in_system_participants = frappe.get_all(
-		"Contact",
-		filters={"email_id": ("in", google_event_participants)},
-		pluck="email_id",  # @dokos
-	)
+	"""Link the Google attendees that match a Contact to the event.
 
-	existing_calendar_participants = [
-		participant.reference_docname
-		for participant in calendar_event.event_participants
-		if participant.reference_doctype == "Contact"  # @dokos
+	@dokos: Event Participants links a Contact through `contact` (upstream uses a dynamic
+	reference). The pull calls this after the event is saved, so new rows are inserted
+	directly. A crash here made the event fail, which kept the sync token from advancing.
+	"""
+	attendee_emails = [
+		attendee["email"]
+		for attendee in google_event.get("attendees", [])
+		if attendee.get("email") and not attendee.get("self")
 	]
+	if not attendee_emails:
+		return
 
-	for participant in in_system_participants:
-		if participant not in existing_calendar_participants:
-			calendar_event.add_participant("Contact", participant)  # @dokos
+	contacts = frappe.get_all("Contact", filters={"email_id": ("in", attendee_emails)}, pluck="name")
+	existing_contacts = {participant.contact for participant in calendar_event.event_participants}
+
+	for contact in contacts:
+		if contact not in existing_contacts:
+			calendar_event.add_participant(contact).db_insert()
+			existing_contacts.add(contact)
 
 
 class EventGCalSync(GoogleCalendarSyncController):

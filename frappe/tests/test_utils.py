@@ -402,12 +402,15 @@ class TestMoney(IntegrationTestCase):
 				(0, "Ouguiya Zero."),  # @dokos
 				("Fail", ""),
 			],
-			# @dokos: no "only" suffix and the currency's full name
+			# @dokos: no "only" suffix and the currency's title, which depends on the site's data
 			"USD": [
 				(0.29, "Twenty Nine Cent."),
 				(0.57, "Fifty Seven Cent."),
 				(0.58, "Fifty Eight Cent."),
-				(1.57, "US Dollar One and Fifty Seven Cent."),
+				(
+					1.57,
+					f"{frappe.db.get_value('Currency', 'USD', 'title') or 'USD'} One and Fifty Seven Cent.",
+				),
 			],
 		}
 

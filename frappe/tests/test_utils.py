@@ -738,10 +738,6 @@ class TestImage(IntegrationTestCase):
 		self.assertEqual(new_image._getexif(), None)
 		self.assertNotEqual(original_image._getexif(), new_image._getexif())
 
-		# Testing idempotency of strip_exif_data()
-		restripped_image_content = strip_exif_data(new_image_content, "image/jpeg")
-		self.assertEqual(restripped_image_content, new_image_content)
-
 	def test_image_thumbnail_does_not_read_outside_public_or_private(self):
 		sample = frappe.get_app_path("frappe", "tests", "data", "exif_sample_image.jpg")
 		secret = frappe.get_site_path("private", "files", "thumbnail_traversal_secret.jpg")

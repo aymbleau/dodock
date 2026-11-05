@@ -22,24 +22,18 @@ frappe.ui.form.ControlDate = class ControlDate extends frappe.ui.form.ControlDat
 	set_formatted_input(value) {
 		if (!value) {
 			super.set_formatted_input("");
-			this.datepicker?.clear();
-			// Reset the calendar view to "now" so a re-opened picker doesn't keep
-			// showing the previously-selected month (upstream #40970). The clear
-			// itself lives in this early @dokos branch, so the reset must too —
-			// applying it after the standard `if (!this.datepicker)` guard (as the
-			// straight upstream diff does) lands in unreachable code here.
-			if (this.datepicker) this.datepicker.date = this.get_now_date();
+			// @dokos: the clear and the view reset live in this early branch (origin 99996b6fec),
+			// so upstream's copy after the `if (!this.datepicker)` guard would never run.
+			if (this.datepicker) {
+				this.clear_datepicker();
+				this.datepicker.setViewDate(this.get_now_date());
+			}
 			return;
 		}
 
 		super.set_formatted_input(value);
 		if (this.timepicker_only) return;
 		if (!this.datepicker) return;
-		if (!value) {
-			this.clear_datepicker();
-			this.datepicker.setViewDate(this.get_now_date());
-			return;
-		}
 
 		let should_refresh = false;
 

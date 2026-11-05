@@ -2887,3 +2887,50 @@ class TestDokosChartCustomOptionsPrependArrays(FrappeTestCase):
 			loop,
 			"@dokos: make_chart merges array custom options index by index again (953beb236c).",
 		)
+
+
+class TestDokosDatepickerControls(FrappeTestCase):
+	"""The air-datepicker v3 controls keep the fork's web-form locale and Date clear branch.
+
+	Port #46237 replaced the v2 fork of air-datepicker with v3 and took upstream's side of
+	``date.js``, ``date_range.js`` and ``datetime.js``. Two fork behaviours went with it:
+
+	- ``get_datepicker_locale()`` fell back from ``frappe.boot.user.language`` straight to
+	  English. Web forms and portal pages have no ``frappe.boot.user``, so their pickers lost
+	  the page language (``frappe.boot.lang``, origin a6e6fb91e2c).
+	- ``ControlDate.set_formatted_input()`` returns early on an empty value (origin
+	  99996b6fec). That branch still used the v2 ``datepicker.date = ...`` view reset, which
+	  does nothing in v3, and upstream's v3 clear landed after it where it never runs.
+	"""
+
+	def read(self, relpath: str) -> str:
+		return (Path(frappe.get_app_path("frappe")) / relpath).read_text(encoding="utf-8")
+
+	def test_locale_falls_back_to_the_page_language(self):
+		source = self.read("public/js/frappe/form/controls/datepicker_i18n.js")
+		self.assertRegex(
+			source,
+			r"frappe\.boot\?\.user\?\.language\s*\|\|\s*frappe\.boot\?\.lang\s*\|\|",
+			"@dokos: get_datepicker_locale() must try frappe.boot.lang before English, or web "
+			"form date pickers show English month and day names.",
+		)
+
+	def test_date_clear_branch_uses_the_v3_api(self):
+		source = self.read("public/js/frappe/form/controls/date.js")
+		early_branch = source.split("set_formatted_input(value) {", 1)[1].split("return;", 1)[0]
+		self.assertIn(
+			"this.clear_datepicker();",
+			early_branch,
+			"@dokos: the early `if (!value)` branch of ControlDate.set_formatted_input() must "
+			"clear the picker silently, or clearing a Date field leaves the old date selected.",
+		)
+		self.assertIn(
+			"this.datepicker.setViewDate(this.get_now_date());",
+			early_branch,
+			"@dokos: the early `if (!value)` branch must reset the view with setViewDate().",
+		)
+		self.assertNotRegex(
+			source,
+			r"\.datepicker\.date\s*=",
+			"air-datepicker v3 has no `date` property; use setViewDate().",
+		)

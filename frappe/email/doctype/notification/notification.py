@@ -187,9 +187,16 @@ class Notification(Document):
 		self.remove_invalid_condition()
 
 	def validate(self):
-		# @dokos: keep validate_message_content() — it defaults message_type and skips
-		# Jinja validation of Block Editor messages (upstream inlines a plain check).
-		self.validate_message_content()
+		if self.channel in ("Email", "Webhook", "System Notification"):
+			validate_template(self.subject)
+
+		validate_template(self.message)
+		if self.channel == "Email" and not self.email_template and not self.subject:
+			frappe.throw(
+				_("{0} is required").format(frappe.bold(_(self.meta.get_label("subject")))),
+				frappe.MandatoryError,
+			)
+
 		if self.channel == "Webhook" and not self.notification_webhook_url:
 			frappe.throw(
 				_("Notification Webhook URL is required for the Webhook channel"),

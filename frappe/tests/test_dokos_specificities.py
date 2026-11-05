@@ -572,6 +572,8 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   Valid syntax, so nothing flagged it; `TypeError: list.append() takes no keyword arguments`
   on the first app of every desk boot and of `mount_workspace`, and the change being ported
   (`modules=get_app_modules(...)`) never reached the row. Rebuilt as a single dict.
+  The module-icons port #46487 (`-Xtheirs`) did it again, appending upstream's whole tail
+  (`app_route=...`, `module_icons=...`) after the closed dict(). Rebuilt with `module_icons` in.
 - The workspace dock's fallback letter icon calls `desktop_icon(label, "gray", "sm")` —       -> HERE (TestDokosDesktopIconArgumentShape)
   the helper is `(label, color, size, style)` and its palette is fork-branded
   (`blue: "#024a70" // @dokos`). #41266 dropped the colour argument, shifting "sm" into

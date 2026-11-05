@@ -70,6 +70,31 @@ class TestEmailGroupBulk(IntegrationTestCase):
 			with self.assertRaisesRegex(RuntimeError, "page failed"):
 				get_matching_document_names(self.group.name, "Contact")
 
+	# @dokos
+	def test_matching_contacts_across_pages_are_previewed_and_added(self):
+		marker = f"Bulk pages {frappe.generate_hash(length=8)}"
+		contacts = [make_contact(marker) for _ in range(501)]
+		names = get_matching_document_names(self.group.name, "Contact", {"first_name": marker})
+		self.assertEqual(set(names), {contact.name for contact in contacts})
+		for name in (names[0], names[-1]):
+			contact = frappe.get_doc("Contact", name)
+			contact.append("email_ids", {"email_id": "shared.pages@example.com", "is_primary": 1})
+			contact.save()
+		references = [{"reference_doctype": "Contact", "reference_name": name} for name in names]
+		preview = preview_candidates(references, self.group.name)
+		self.assertEqual(preview["summary"]["documents"], 501)
+		self.assertEqual(preview["counts"]["admissible"], 1)
+		self.assertEqual(preview["counts"]["duplicate"], 1)
+		result = add_candidate_selection(references, self.group.name, ["shared.pages@example.com"])
+		self.assertEqual(result["summary"]["added"], 1)
+		member = frappe.get_doc(
+			"Email Group Member",
+			frappe.db.get_value(
+				"Email Group Member", {"email_group": self.group.name, "email": "shared.pages@example.com"}
+			),
+		)
+		self.assertEqual({source.reference_name for source in member.sources}, {names[0], names[-1]})
+
 	def test_selection_summary_distinguishes_no_contact_and_no_email(self):
 		with_email, without_email, without_contact = self.note(), self.note(), self.note()
 		self.contact("selected@example.com", with_email)

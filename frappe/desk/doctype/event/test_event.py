@@ -9,6 +9,7 @@ from frappe.desk.doctype.event.event import (
 	INACTIVE_EVENT_STATUSES,
 	get_events,
 	set_status_of_events,
+	update_participants_in_event,
 )
 from frappe.tests import IntegrationTestCase, UnitTestCase
 from frappe.tests.utils import make_test_objects, toggle_test_mode
@@ -659,3 +660,40 @@ class TestRemoveForcedOpenEventFilter(UnitTestCase):
 		raw = json.dumps({"List": {"filters": [["Event", "status", "=", "Closed"]]}})
 		self.assertIsNone(remove_open_status_filter(raw))
 		self.assertIsNone(remove_open_status_filter("not json"))
+
+
+class TestUpdateParticipantsInEvent(IntegrationTestCase):
+	def test_attendees_matching_a_contact_are_linked_once(self):
+		email = f"gcal-attendee-{frappe.generate_hash(length=8)}@example.com"
+		contact = frappe.get_doc(
+			{
+				"doctype": "Contact",
+				"first_name": "GCal Attendee",
+				"email_ids": [{"email_id": email, "is_primary": 1}],
+			}
+		).insert()
+		event = frappe.get_doc(
+			{"doctype": "Event", "subject": "GCal participants", "starts_on": "2026-11-03 14:00:00"}
+		).insert()
+		google_event = {
+			"attendees": [
+				{"email": email},
+				{"email": "unknown@example.com"},
+				{"email": "me@example.com", "self": True},
+			]
+		}
+
+		update_participants_in_event(event, google_event)
+		update_participants_in_event(frappe.get_doc("Event", event.name), google_event)
+
+		participants = frappe.get_doc("Event", event.name).event_participants
+		self.assertEqual([p.contact for p in participants], [contact.name])
+
+	def test_event_without_attendees_is_left_alone(self):
+		event = frappe.get_doc(
+			{"doctype": "Event", "subject": "GCal no attendees", "starts_on": "2026-11-03 14:00:00"}
+		).insert()
+
+		update_participants_in_event(event, {})
+
+		self.assertFalse(frappe.get_doc("Event", event.name).event_participants)

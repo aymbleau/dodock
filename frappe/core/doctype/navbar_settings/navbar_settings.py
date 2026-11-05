@@ -28,25 +28,19 @@ class NavbarSettings(Document):
 	# end: auto-generated types
 
 	def validate(self):
-		self.validate_standard_navbar_items()
+		for item in (*self.settings_dropdown, *self.help_dropdown):
+			if item.item_type not in ("Route", "Action"):
+				continue
 
-	def validate_standard_navbar_items(self):
-		doc_before_save = self.get_doc_before_save()
-
-		if not doc_before_save:
-			return
-
-		before_save_items = [
-			item
-			for item in doc_before_save.help_dropdown + doc_before_save.settings_dropdown
-			if item.is_standard
-		]
-
-		after_save_items = [item for item in self.help_dropdown + self.settings_dropdown if item.is_standard]
-
-		if not (frappe.flags.in_patch or frappe.flags.in_migrate):
-			if len(before_save_items) > len(after_save_items):
-				frappe.throw(_("Please hide the standard navbar items instead of deleting them"))
+			fieldname = "route" if item.item_type == "Route" else "action"
+			for field in ("item_label", fieldname):
+				if not item.get(field):
+					frappe.throw(
+						_("Row #{0}: {1} is required").format(
+							item.idx, frappe.bold(_(item.meta.get_label(field)))
+						),
+						frappe.MandatoryError,
+					)
 
 
 def get_app_logo():
@@ -96,5 +90,5 @@ def sync_table(key, hook):
 		else:
 			return True
 
-	navbar_settings.set(key, filter(fn, navbar_settings.get(key)))
+	navbar_settings.flags.ignore_validate = True
 	navbar_settings.save()

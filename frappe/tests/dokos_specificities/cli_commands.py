@@ -16,6 +16,7 @@ import os
 import tempfile
 import textwrap
 from collections import Counter
+from unittest.mock import patch
 
 import frappe
 from frappe.commands.translate import commands as translate_commands
@@ -345,3 +346,36 @@ class TestDokosNoFrappeCloudMigrateCommand(FrappeTestCase):
 			"@dokos: frappe.commands.site defines a 'migrate-to' command; it imports the "
 			"Frappe Cloud migrator the fork deleted — an upstream port resurrected it.",
 		)
+
+
+class TestDokosParallelShardsByRecordedDuration(FrappeTestCase):
+	"""run-parallel-tests splits shards by ``<app>/tests/test_durations.json`` when the app ships it.
+
+	``get_test_durations`` (15475076bd6) feeds ParallelTestRunner.get_test_file_list. The
+	frappe#46522 port (!12657) replaced it with upstream's ``report_flaky`` in a conflict and
+	left the call in place: every parallel CI run then failed with a NameError (Mode A).
+	"""
+
+	def test_slow_file_gets_its_own_shard(self):
+		from frappe import parallel_test_runner
+
+		with tempfile.TemporaryDirectory() as root:
+			app_path = os.path.join(root, "app")
+			os.makedirs(os.path.join(app_path, "tests"))
+			with open(os.path.join(app_path, "tests", "test_durations.json"), "w") as f:
+				f.write('{"app/test_a.py": 100, "app/test_b.py": 1, "app/test_c.py": 1, "app/test_d.py": 1}')
+			tests = [[app_path, name] for name in ("test_a.py", "test_b.py", "test_c.py", "test_d.py")]
+
+			runner = object.__new__(parallel_test_runner.ParallelTestRunner)
+			runner.app, runner.total_builds = "app", 2
+			with (
+				patch.object(frappe, "get_app_path", lambda app, *parts: os.path.join(app_path, *parts)),
+				patch.object(parallel_test_runner, "get_all_tests", lambda app: tests),
+			):
+				runner.build_number = 1
+				first = runner.get_test_file_list()
+				runner.build_number = 2
+				second = runner.get_test_file_list()
+
+		self.assertEqual(first, [[app_path, "test_a.py"]])
+		self.assertEqual([name for _, name in second], ["test_b.py", "test_c.py", "test_d.py"])

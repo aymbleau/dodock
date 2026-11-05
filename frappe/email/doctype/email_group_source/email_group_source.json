@@ -86,7 +86,7 @@
   },
   {
    "fieldname": "generic_email_field",
-   "fieldtype": "Data",
+   "fieldtype": "Select",
    "label": "Generic Email Field"
   },
   {

@@ -5,6 +5,7 @@ import json
 
 # @dokos
 from collections import Counter
+from contextlib import contextmanager
 
 import frappe
 from frappe import _
@@ -57,11 +58,7 @@ class EmailGroupSource(Document):
 			and frappe.db.get_value("Email Group", self.email_group, "import_source") == self.name
 		):
 			frappe.has_permission("Email Group", "write", doc=self.email_group, throw=True)
-			frappe.db.set_value(
-				"Email Group",
-				self.email_group,
-				{"import_source": None, "import_doctype": None, "import_filters": None},
-			)
+			frappe.db.set_value("Email Group", self.email_group, "import_source", None)
 		from frappe.email.doctype.email_group.email_group_service import deactivate_source_origins
 
 		deactivate_source_origins(self.email_group, self.name, unlink=True)
@@ -347,7 +344,7 @@ def preview_sources(email_group: str, start: int = 0, page_length: int = 50) -> 
 
 
 # @dokos
-def synchronize_sources(email_group: str) -> list[dict]:
+def synchronize_sources(email_group: str, *, run_as_responsible: bool = False) -> list[dict]:
 	from frappe.email.doctype.email_group.email_group_service import deactivate_source_origins
 
 	sources = frappe.get_all(
@@ -359,9 +356,12 @@ def synchronize_sources(email_group: str) -> list[dict]:
 	for source_name in sources:
 		source = frappe.get_doc("Email Group Source", source_name)
 		source.db_set({"last_sync_status": "Running", "last_sync_error": None}, update_modified=False)
+		frappe.db.savepoint("email_group_sync_source")
 		if not source.enabled:
 			try:
-				deactivated = deactivate_source_origins(email_group, source.name)
+				# @dokos
+				with source_execution_user(source, run_as_responsible):
+					deactivated = deactivate_source_origins(email_group, source.name)
 				source.db_set(
 					{
 						"last_sync_status": "Succeeded",
@@ -375,10 +375,17 @@ def synchronize_sources(email_group: str) -> list[dict]:
 				)
 				results.append({"source": source.name, "status": "Succeeded", "origins_removed": deactivated})
 			except Exception:
+				frappe.db.rollback(save_point="email_group_sync_source")
 				results.append(mark_source_sync_failed(source, "cleanup failed"))
 			continue
 		try:
-			result = synchronize_source(source)
+			# @dokos
+			with source_execution_user(source, run_as_responsible):
+				result = (
+					synchronize_source(source, check_existing_access=True)
+					if run_as_responsible
+					else synchronize_source(source)
+				)
 			source.db_set(
 				{
 					"last_sync_status": "Succeeded",
@@ -390,8 +397,31 @@ def synchronize_sources(email_group: str) -> list[dict]:
 			)
 			results.append(result)
 		except Exception:
+			frappe.db.rollback(save_point="email_group_sync_source")
 			results.append(mark_source_sync_failed(source, "synchronization failed"))
 	return results
+
+
+# @dokos
+@contextmanager
+def source_execution_user(source, run_as_responsible: bool):
+	if not run_as_responsible:
+		yield
+		return
+
+	user = source.responsible_user
+	if not user or user == "Guest" or not frappe.db.get_value("User", user, "enabled"):
+		frappe.throw(_("The source needs an enabled responsible user for scheduled synchronization."))
+
+	previous_user = frappe.session.user
+	try:
+		frappe.set_user(user)
+		frappe.has_permission("Email Group", "write", doc=source.email_group, throw=True)
+		frappe.has_permission("Email Group Source", "read", doc=source, throw=True)
+		frappe.has_permission(source.source_doctype, "read", throw=True)
+		yield
+	finally:
+		frappe.set_user(previous_user)
 
 
 # @dokos
@@ -415,29 +445,29 @@ def mark_source_sync_failed(source, title: str) -> dict:
 
 
 # @dokos
-def synchronize_source(source) -> dict:
+def synchronize_source(source, *, check_existing_access: bool = False) -> dict:
 	from frappe.email.doctype.email_group.email_group_resolver import resolve_candidates
 	from frappe.email.doctype.email_group.email_group_service import synchronize_members
 
 	member_names = frappe.get_all(
 		"Email Group Member", filters={"email_group": source.email_group}, pluck="name"
 	)
-	previous_origins = (
-		set(
-			frappe.get_all(
-				"Email Group Member Source",
-				filters={
-					"parent": ["in", member_names],
-					"origin_type": "Dynamic",
-					"source": source.name,
-					"active": 1,
-				},
-				pluck="origin_key",
-			)
+	# @dokos
+	previous_rows = (
+		frappe.get_all(
+			"Email Group Member Source",
+			filters={
+				"parent": ["in", member_names],
+				"origin_type": "Dynamic",
+				"source": source.name,
+				"active": 1,
+			},
+			fields=["origin_key", "reference_doctype", "reference_name"],
 		)
 		if member_names
-		else set()
+		else []
 	)
+	previous_origins = {row.origin_key for row in previous_rows}
 	filters = frappe.parse_json(source.filters or "[]")
 	unsubscribed_field = (
 		"unsubscribed" if frappe.get_meta(source.source_doctype).get_field("unsubscribed") else None
@@ -468,6 +498,22 @@ def synchronize_source(source) -> dict:
 		start += len(documents)
 		if len(documents) < page_size:
 			break
+
+	# @dokos
+	if check_existing_access:
+		visible_names = {row["reference_name"] for row in references}
+		for row in previous_rows:
+			if (
+				row.reference_doctype == source.source_doctype
+				and row.reference_name
+				and row.reference_name not in visible_names
+				and frappe.db.exists(row.reference_doctype, row.reference_name)
+				and not frappe.has_permission(row.reference_doctype, "read", doc=row.reference_name)
+			):
+				frappe.throw(
+					_("Some existing source documents are no longer accessible to the responsible user."),
+					exc=frappe.PermissionError,
+				)
 
 	resolved = resolve_candidates(
 		references,

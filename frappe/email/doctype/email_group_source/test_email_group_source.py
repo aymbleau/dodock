@@ -7,6 +7,32 @@ from frappe.tests import IntegrationTestCase
 
 
 class TestEmailGroupSource(IntegrationTestCase):
+	# @dokos
+	def test_failed_source_rolls_back_partial_changes_and_records_failure(self):
+		from unittest.mock import patch
+
+		from frappe.email.doctype.email_group_source.email_group_source import synchronize_sources
+
+		source = self.make_source().insert()
+
+		def fail_after_change(_source):
+			frappe.db.set_value("Email Group", self.email_group.name, "title", "Partial change")
+			raise RuntimeError("Source synchronization failed")
+
+		with patch(
+			"frappe.email.doctype.email_group_source.email_group_source.synchronize_source",
+			side_effect=fail_after_change,
+		):
+			results = synchronize_sources(self.email_group.name)
+
+		source.reload()
+		self.assertEqual(results[0]["status"], "Failed")
+		self.assertEqual(source.last_sync_status, "Failed")
+		self.assertIn("Source synchronization failed", source.last_sync_error)
+		self.assertEqual(
+			frappe.db.get_value("Email Group", self.email_group.name, "title"), self.email_group.title
+		)
+
 	def setUp(self):
 		self.email_group = make_email_group(f"_Test Source Group {frappe.generate_hash(length=8)}")
 

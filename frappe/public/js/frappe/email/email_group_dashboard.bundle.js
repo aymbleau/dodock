@@ -14,9 +14,13 @@ frappe.email_group_dashboard.mount = (container, props) => {
 	return app;
 };
 
-frappe.email_group_dashboard.mountSync = (container, actions) => {
+// @dokos
+frappe.email_group_dashboard.mountSync = (container, actions, canWrite) => {
 	const state = reactive({
 		active: false,
+		starting: false,
+		activity: "",
+		canWrite,
 		failures: "",
 		loading: true,
 		error: "",

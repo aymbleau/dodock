@@ -72,19 +72,32 @@ class EmailGroup(Document):
 		import_types.sort(key=lambda x: x["label"])
 		self.get("__onload").import_types = import_types
 
+	# @dokos
 	def import_from(self, doctype, filters=None, auto_update=False):
-		"""Extract Email Addresses from given doctype and add them to the current list"""
-		self.import_doctype = doctype  # @dokos
-		self.import_filters = filters or None  # @dokos
-		self.auto_update = auto_update  # @dokos
+		if auto_update:
+			from frappe.email.doctype.email_group_source.email_group_source import synchronize_source
 
-		added = self.import_data()  # @dokos
-
-		self.update_total_subscribers()  # @dokos
-		return added  # @dokos
+			source_name = save_import_source_config(self.name, doctype, filters)
+			source = frappe.get_doc("Email Group Source", source_name)
+			result = synchronize_source(source)
+			source.db_set(
+				{
+					"last_sync_status": "Succeeded",
+					"last_sync_at": frappe.utils.now_datetime(),
+					"last_sync_summary": result["summary"],
+					"last_sync_error": None,
+				},
+				update_modified=False,
+			)
+			self.reload()
+			added = result["counts"]["added"]
+		else:
+			added = self.import_data(doctype=doctype, filters=filters or {}, auto_update=False)
+		self.update_total_subscribers()
+		return added
 
 	# @dokos
-	def import_data(self):
+	def import_data(self, *, doctype=None, filters=None, auto_update=None):
 		from frappe.email.doctype.email_group.email_group_resolver import (
 			_first_email_field,
 			get_discovery_handlers,
@@ -92,32 +105,32 @@ class EmailGroup(Document):
 		)
 		from frappe.email.doctype.email_group.email_group_service import synchronize_members
 
-		frappe.has_permission(self.import_doctype, "read", throw=True)
-		generic_email_field = _first_email_field(self.import_doctype)
+		# @dokos
+		doctype = doctype or self.import_doctype
+		filters = self.import_filters if filters is None else filters
+		auto_update = self.auto_update if auto_update is None else auto_update
+		frappe.has_permission(doctype, "read", throw=True)
+		generic_email_field = _first_email_field(doctype)
 		# @dokos: a source that can never yield an address must fail loudly, so auto_update_email_groups logs it
 		if not generic_email_field and not (
-			get_discovery_handlers(self.import_doctype)
-			or frappe.db.exists(
-				"Dynamic Link", {"parenttype": "Contact", "link_doctype": self.import_doctype}
-			)
+			get_discovery_handlers(doctype)
+			or frappe.db.exists("Dynamic Link", {"parenttype": "Contact", "link_doctype": doctype})
 		):
 			frappe.throw(
-				_("No Email field found in {0}").format(self.import_doctype),
+				_("No Email field found in {0}").format(doctype),
 				title=_("Invalid Doctype"),
 			)
 
-		import_filters = frappe.parse_json(self.import_filters) if self.import_filters else {}
+		import_filters = frappe.parse_json(filters) if isinstance(filters, str) else filters or {}
 		# @dokos: carry the source's own opt-out so synchronize_members records a List opposition
-		unsubscribed_field = (
-			"unsubscribed" if frappe.get_meta(self.import_doctype).get_field("unsubscribed") else None
-		)
+		unsubscribed_field = "unsubscribed" if frappe.get_meta(doctype).get_field("unsubscribed") else None
 		rows = frappe.get_list(
-			self.import_doctype,
+			doctype,
 			fields=["name", unsubscribed_field] if unsubscribed_field else ["name"],
 			filters=import_filters,
 		)
 		unsubscribed = {row.name for row in rows if unsubscribed_field and row.get(unsubscribed_field)}
-		references = [{"reference_doctype": self.import_doctype, "reference_name": row.name} for row in rows]
+		references = [{"reference_doctype": doctype, "reference_name": row.name} for row in rows]
 		resolved = resolve_candidates(
 			references,
 			email_group=self.name,
@@ -143,8 +156,8 @@ class EmailGroup(Document):
 		result = synchronize_members(
 			self.name,
 			candidates,
-			origin_type="Synchronized" if self.auto_update else "Import",
-			reference_doctype=self.import_doctype,
+			origin_type="Synchronized" if auto_update else "Import",
+			reference_doctype=doctype,
 		)
 		# @dokos: synchronize_members rolls the whole batch back on any error and returns normally;
 		# raise so run_import_now shows it and auto_update_email_groups logs it in the Error Log.
@@ -909,12 +922,29 @@ def save_import_source_config(name: str, doctype: str, filters: Any = None) -> s
 	from frappe.email.doctype.email_group.email_group_resolver import _first_email_field
 
 	frappe.has_permission(doctype, "read", throw=True)
-	filters = filters if isinstance(filters, str) else frappe.as_json(filters or [])
-	group_meta = frappe.get_meta("Email Group")
-	source_name = group.get("import_source") if group_meta.has_field("import_source") else None
-	source_name = source_name or frappe.db.get_value(
-		"Email Group Source", {"email_group": group.name, "source_doctype": doctype}, "name"
+	parsed_filters = frappe.parse_json(filters) if isinstance(filters, str) else filters or []
+	filters = frappe.as_json(parsed_filters)
+	generic_field = _first_email_field(doctype)
+	sources = frappe.get_list(
+		"Email Group Source",
+		filters={"email_group": group.name, "source_doctype": doctype, "enabled": 1},
+		fields=["name", "filters", "contact_discovery", "selection_mode", "generic_email_field"],
+		limit=0,
 	)
+	source_name = None
+	for row in sources:
+		try:
+			same_filters = frappe.parse_json(row.filters or "[]") == parsed_filters
+		except (ValueError, TypeError):
+			continue
+		if (
+			same_filters
+			and row.contact_discovery == "Dynamic Link"
+			and row.selection_mode == "Primary Contact"
+			and (row.generic_email_field or None) == (generic_field or None)
+		):
+			source_name = row.name
+			break
 	source = (
 		frappe.get_doc("Email Group Source", source_name)
 		if source_name
@@ -926,24 +956,14 @@ def save_import_source_config(name: str, doctype: str, filters: Any = None) -> s
 		"filters": filters or "[]",
 		"contact_discovery": "Dynamic Link",
 		"selection_mode": "Primary Contact",
-		"generic_email_field": _first_email_field(doctype),
+		"generic_email_field": generic_field,
 		"enabled": 1,
 		"responsible_user": frappe.session.user,
 	}
-	if source.is_new() or any(source.get(field) != value for field, value in values.items()):
+	if source.is_new():
 		source.update(values)
 		source.save()
-	group.db_set(
-		{
-			"import_doctype": doctype,
-			"import_filters": filters,
-			"auto_update": 1,
-			"membership_mode": "Dynamic",
-		},
-		update_modified=False,
-	)
-	if group_meta.has_field("import_source"):
-		group.db_set("import_source", source.name, update_modified=False)
+	group.db_set({"auto_update": 1, "membership_mode": "Dynamic"}, update_modified=False)
 	return source.name
 
 
@@ -1147,6 +1167,9 @@ def process_email_group_sync_task(email_group: str, log_name: str) -> dict:
 
 	group = frappe.get_doc("Email Group", email_group)
 	log = frappe.get_doc("Email Group Sync Log", log_name)
+	# @dokos
+	if log.status != "Queued":
+		return {"status": log.status}
 	lock = _get_email_group_sync_lock(group.name)
 	if not _acquire_email_group_sync_lock(lock, group.name, log.name):
 		log.db_set(
@@ -1157,7 +1180,13 @@ def process_email_group_sync_task(email_group: str, log_name: str) -> dict:
 			}
 		)
 		return {"status": "Interrupted"}
+	# @dokos
+	log.reload()
+	if log.status != "Queued":
+		lock.release()
+		return {"status": log.status}
 	log.db_set({"status": "Running", "started_at": frappe.utils.now_datetime()})
+	frappe.db.savepoint("email_group_sync_task")
 	try:
 		frappe.has_permission("Email Group", "write", doc=group.name, throw=True)
 		before_active_emails = set(
@@ -1168,20 +1197,25 @@ def process_email_group_sync_task(email_group: str, log_name: str) -> dict:
 				limit=0,
 			)
 		)
-		legacy_result = None
-		legacy_error = None
-		if group.import_doctype and not frappe.get_all(
-			"Email Group Source",
-			filters={"email_group": group.name, "source_doctype": group.import_doctype},
-			limit=1,
-		):
-			frappe.db.savepoint("email_group_sync_legacy_import")
-			try:
-				legacy_result = group.import_data()
-			except Exception:
-				legacy_error = frappe.get_traceback()
-				frappe.db.rollback(save_point="email_group_sync_legacy_import")
-		results = synchronize_sources(group.name)
+		# @dokos
+		scheduled = log.trigger == "Scheduled" or bool(log.scheduled_for)
+		results = (
+			synchronize_sources(group.name, run_as_responsible=True)
+			if scheduled
+			else synchronize_sources(group.name)
+		)
+		# @dokos
+		configuration_error = None
+		if not frappe.db.exists("Email Group Source", {"email_group": group.name, "enabled": 1}):
+			configuration_error = _(
+				"Configure a dynamic source with a responsible user before synchronization."
+			)
+			frappe.log_error(
+				title=_("Mailing list synchronization failed"),
+				message=configuration_error,
+				reference_doctype="Email Group",
+				reference_name=group.name,
+			)
 		group.update_total_subscribers()
 		after_active_emails = set(
 			frappe.get_all(
@@ -1206,10 +1240,9 @@ def process_email_group_sync_task(email_group: str, log_name: str) -> dict:
 				int(result.get("status") == "Failed"),
 			)
 			for result in results
-		) + int(bool(legacy_error))
+		) + int(bool(configuration_error))
 		details = {
-			"legacy_import_added": legacy_result or 0,
-			"legacy_import_error": legacy_error,
+			"configuration_error": configuration_error,
 			"sources": results,
 		}
 		log.db_set(
@@ -1221,20 +1254,23 @@ def process_email_group_sync_task(email_group: str, log_name: str) -> dict:
 				"exclusions": exclusions,
 				"errors": errors,
 				"details": frappe.as_json(details),
-				"error_details": legacy_error or None,
+				"error_details": configuration_error,
 			}
 		)
 		return details
 	except Exception:
+		error = frappe.get_traceback()
+		frappe.db.rollback(save_point="email_group_sync_task")
 		log.db_set(
 			{
 				"status": "Failed",
 				"ended_at": frappe.utils.now_datetime(),
 				"errors": 1,
-				"error_details": frappe.get_traceback(),
+				"error_details": error,
 			}
 		)
-		raise
+		frappe.log_error(title=_("Email Group synchronization failed"), message=error)
+		return {"status": "Failed"}
 	finally:
 		lock.release()
 
@@ -1338,13 +1374,18 @@ def mark_stale_email_group_syncs(email_group: str):
 	now = frappe.utils.now_datetime()
 	for row in rows:
 		# @dokos: a job stopped outside the dashboard (e.g. from RQ Job) never writes its log.
-		if _get_email_group_sync_job_status(row) in _STOPPED_SYNC_JOB_STATUSES:
+		# @dokos
+		job_status = _get_email_group_sync_job_status(row)
+		if job_status in _STOPPED_SYNC_JOB_STATUSES:
 			frappe.db.set_value(
 				"Email Group Sync Log",
 				row.name,
 				{"status": "Cancelled", "ended_at": now},
 				update_modified=False,
 			)
+			continue
+		# @dokos
+		if job_status in _CANCELLABLE_SYNC_JOB_STATUSES:
 			continue
 		last_activity = row.started_at or row.creation
 		if frappe.utils.time_diff_in_seconds(now, last_activity) <= 86400:
@@ -1444,21 +1485,7 @@ def get_email_group_sync_log(log_name: str) -> dict:
 	}
 
 
+# @dokos
 @frappe.whitelist()
-def run_import_now(name):
-	frappe.has_permission("Email Group", "write", doc=name, throw=True)
-	nlist = frappe.get_doc("Email Group", name)
-	if not nlist.import_doctype:
-		frappe.throw(_("No import source configured"))
-	source_name = frappe.db.get_value(
-		"Email Group Source", {"email_group": nlist.name, "source_doctype": nlist.import_doctype}, "name"
-	)
-	if source_name:
-		from frappe.email.doctype.email_group_source.email_group_source import synchronize_source
-
-		result = synchronize_source(frappe.get_doc("Email Group Source", source_name))
-		nlist.update_total_subscribers()
-		return result["counts"]["added"]
-	count = nlist.import_data()
-	nlist.update_total_subscribers()
-	return count
+def run_import_now(name: str) -> dict:
+	return synchronize_email_group_now(name)

@@ -5,155 +5,78 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 
 // @dokos
-function loadQuickEntryForm() {
-  class QuickEntryForm {
-    set_meta_and_mandatory_fields() {
-      this.docfields = this.metaFields.filter(
-        (df) =>
-          (df.reqd || df.allow_in_quick_entry) &&
-          !df.read_only &&
-          !df.is_virtual &&
-          df.fieldtype !== "Tab Break"
-      );
-    }
-
-    update_doc(data) {
-      Object.assign(this.doc, data);
-      return this.doc;
-    }
-
-    refresh_dependency() {
-      this.base_dependency_refreshes =
-        (this.base_dependency_refreshes || 0) + 1;
-    }
-  }
-
-  class FilterGroup {
-    constructor(options) {
-      this.options = options;
-      this.wrapper = { find: () => ({ hide() {} }), empty() {} };
-    }
-
-    get_filters() {
-      return [["User", "name", "=", "user@example.com"]];
-    }
-
-    add_filters_to_filter_group(filters) {
-      this.filters = filters;
-    }
-  }
-
-  const frappe = {
-    ui: { form: { QuickEntryForm }, FilterGroup },
-    model: { with_doctype: (_doctype, callback) => callback() },
-  };
-  const source = fs.readFileSync(
-    "frappe/public/js/frappe/email/email_group_quick_entry.js",
-    "utf8"
-  );
-  vm.runInNewContext(source, { frappe });
-  return frappe.ui.form.EmailGroupQuickEntryForm;
+function setup() {
+	const events = [];
+	class QuickEntryForm {
+		set_meta_and_mandatory_fields() {
+			this.docfields = this.meta.fields.filter((field) => field.reqd || field.allow_in_quick_entry);
+		}
+		process_after_insert(response) {
+			events.push(["base", response.message.name]);
+		}
+	}
+	const frappe = {
+		ui: { form: { QuickEntryForm, update_calling_link: async (doc) => events.push(["link", doc.name]) } },
+		model: {
+			clear_doc: (doctype, name) => events.push(["clear", doctype, name]),
+			can_create: () => true,
+		},
+		new_doc: async (doctype, options) => events.push(["source", doctype, options.email_group]),
+		msgprint: (message) => events.push(["message", message]),
+	};
+	const source = fs.readFileSync("frappe/public/js/frappe/email/email_group_quick_entry.js", "utf8");
+	vm.runInNewContext(source, { frappe, __: (value) => value, setTimeout });
+	const form = new frappe.ui.form.EmailGroupQuickEntryForm();
+	form.doc = { doctype: "Email Group", name: "new-list" };
+	return { form, frappe, events };
 }
 
 // @dokos
-test("dynamic quick entry exposes source filters and clears them for static lists", () => {
-  const EmailGroupQuickEntryForm = loadQuickEntryForm();
-  const form = new EmailGroupQuickEntryForm();
-  form.metaFields = [
-    { fieldname: "membership_mode", options: "Static\nDynamic", reqd: 1 },
-    { fieldname: "import_doctype", hidden: 1, depends_on: "auto_update" },
-    { fieldname: "auto_update" },
-    { fieldname: "import_filters_display", depends_on: "auto_update" },
-  ];
-  form.meta = { fields: form.metaFields };
-  form.set_meta_and_mandatory_fields();
-
-  for (const fieldname of [
-    "import_doctype",
-    "auto_update",
-    "import_filters_display",
-  ]) {
-    const field = form.docfields.find((df) => df.fieldname === fieldname);
-    assert.ok(field);
-    assert.equal(field.hidden, fieldname !== "import_doctype");
-    assert.equal(field.depends_on, null);
-  }
-  assert.equal(form.metaFields[1].hidden, 1);
-  assert.equal(form.metaFields[1].depends_on, "auto_update");
-
-  form.fields_dict = {
-    membership_mode: { get_value: () => form.mode },
-    import_doctype: {
-      get_value: () => form.doctype,
-      df: { hidden_due_to_dependency: true },
-      $wrapper: { toggleClass: () => {} },
-      toggle: (show) => (form.import_doctype_visible = show),
-    },
-    auto_update: {
-      df: { hidden_due_to_dependency: true },
-      $wrapper: { toggleClass: () => {} },
-      toggle: (show) => (form.auto_update_visible = show),
-    },
-    import_filters_display: {
-      df: { hidden_due_to_dependency: true },
-      $wrapper: { toggleClass: () => {}, empty() {} },
-      toggle: (show) => (form.filters_visible = show),
-    },
-  };
-  form.mode = "Static";
-  form.doctype = "User";
-  form.doc = { import_filters: "[]" };
-  form.update_source_field_visibility();
-  form.update_filter_widget();
-  assert.equal(form.import_doctype_visible, false);
-  assert.equal(form.auto_update_visible, false);
-  assert.equal(form.filters_visible, false);
-  assert.equal(
-    form.fields_dict.import_doctype.df.hidden_due_to_dependency,
-    false
-  );
-  assert.equal(form.fields_dict.auto_update.df.hidden_due_to_dependency, false);
-
-  form.mode = "Dynamic";
-  form.update_source_field_visibility();
-  form.update_filter_widget();
-  assert.equal(form.import_doctype_visible, true);
-  assert.equal(form.auto_update_visible, true);
-  assert.equal(form.filters_visible, true);
-
-  form.doc = {
-    membership_mode: "Dynamic",
-    import_doctype: "User",
-    auto_update: 1,
-  };
-  assert.equal(form.update_doc({}).import_doctype, "User");
-  assert.equal(form.doc.auto_update, 1);
-  assert.equal(
-    form.doc.import_filters,
-    JSON.stringify([["User", "name", "=", "user@example.com"]])
-  );
-
-  form.doc.membership_mode = "Static";
-  assert.equal(form.update_doc({}).import_doctype, null);
-  assert.equal(form.doc.auto_update, 0);
+test("quick entry exposes list mode without legacy import fields", () => {
+	const { form } = setup();
+	form.meta = { fields: [
+		{ fieldname: "title", reqd: 1 },
+		{ fieldname: "membership_mode" },
+		{ fieldname: "import_doctype", allow_in_quick_entry: 1 },
+		{ fieldname: "import_filters_display", allow_in_quick_entry: 1 },
+		{ fieldname: "auto_update", allow_in_quick_entry: 1 },
+	] };
+	form.set_meta_and_mandatory_fields();
+	assert.equal(form.docfields.map((field) => field.fieldname).join(","), "title,membership_mode");
 });
 
 // @dokos
-test("source visibility is reapplied after dependency refresh", () => {
-  const EmailGroupQuickEntryForm = loadQuickEntryForm();
-  const form = new EmailGroupQuickEntryForm();
-  form.fields_dict = { membership_mode: {} };
-  form.update_source_field_visibility = () => {
-    form.source_visibility_refreshes =
-      (form.source_visibility_refreshes || 0) + 1;
-  };
-  form.update_filter_widget = () => {
-    form.filter_widget_refreshes = (form.filter_widget_refreshes || 0) + 1;
-  };
+test("dynamic list opens a source after notifying the caller", async () => {
+	const { form, events } = setup();
+	form.after_insert = async (doc) => events.push(["callback", doc.name]);
+	await form.process_after_insert({ message: { name: "saved-list", membership_mode: "Dynamic" } });
+	assert.equal(events.map((event) => event[0]).join(","), "clear,callback,source");
+	assert.equal(events[2][1], "Email Group Source");
+	assert.equal(events[2][2], "saved-list");
+});
 
-  form.refresh_dependency();
+// @dokos
+test("linked creation updates the calling field before opening a source", async () => {
+	const { form, frappe, events } = setup();
+	frappe._from_link = {};
+	await form.process_after_insert({ message: { name: "saved-list", membership_mode: "Dynamic" } });
+	assert.equal(events.map((event) => event[0]).join(","), "clear,link,source");
+});
 
-  assert.equal(form.base_dependency_refreshes, 1);
-  assert.equal(form.source_visibility_refreshes, 1);
-  assert.equal(form.filter_widget_refreshes, 1);
+// @dokos
+test("static lists retain the standard creation flow", async () => {
+	const { form, events } = setup();
+	await form.process_after_insert({ message: { name: "static-list", membership_mode: "Static" } });
+	assert.equal(events.length, 1);
+	assert.equal(events[0][0], "base");
+});
+
+// @dokos
+test("missing source permission leaves the saved list and shows a message", async () => {
+	const { form, frappe, events } = setup();
+	frappe.model.can_create = () => false;
+	await form.process_after_insert({ message: { name: "saved-list", membership_mode: "Dynamic" } });
+	assert.equal(form.doc.name, "saved-list");
+	assert.equal(events.some((event) => event[0] === "source"), false);
+	assert.match(events.find((event) => event[0] === "message")[1], /permission/);
 });

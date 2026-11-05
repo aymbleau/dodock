@@ -424,6 +424,44 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		self.assertEqual(result["summary"]["added"], 0)
 		self.assertEqual(result["counts"]["excluded"], 1)
 
+	# @dokos
+	def test_address_changed_after_preview_is_not_added(self):
+		contact = self.contact("before.change@example.com")
+		references = self.references(contact)
+		self.assertEqual(preview_candidates(references, self.group.name)["counts"]["admissible"], 1)
+		contact.email_ids[0].email_id = "after.change@example.com"
+		contact.save()
+		result = add_candidate_selection(references, self.group.name, ["before.change@example.com"])
+		self.assertEqual(result["summary"]["added"], 0)
+		self.assertEqual(result["summary"]["not_added"], 1)
+		self.assertFalse(frappe.db.exists("Email Group Member", {"email_group": self.group.name}))
+
+	# @dokos
+	def test_source_member_deactivated_after_preview_is_rejected(self):
+		source = make_email_group(f"_Test Source Changed {frappe.generate_hash(length=8)}")
+		member = frappe.get_doc(
+			{"doctype": "Email Group Member", "email_group": source.name, "email": "changed.source@example.com"}
+		).insert()
+		references = self.references(member)
+		preview_candidates(
+			references,
+			self.group.name,
+			generic_email_field="email",
+			allow_generic_fallback=True,
+			source_email_group=source.name,
+		)
+		member.db_set("membership_status", "Inactive")
+		with self.assertRaises(frappe.ValidationError):
+			add_candidate_selection(
+				references,
+				self.group.name,
+				[member.email],
+				generic_email_field="email",
+				allow_generic_fallback=True,
+				source_email_group=source.name,
+			)
+		self.assertFalse(frappe.db.exists("Email Group Member", {"email_group": self.group.name}))
+
 	def test_disabled_doctype_selection_stays_disabled(self):
 		contact = self.contact("disabled.bulk@example.com")
 		frappe.set_user("Administrator")

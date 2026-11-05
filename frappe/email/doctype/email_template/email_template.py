@@ -32,6 +32,11 @@ class EmailTemplate(Document):
 		return self.response_html if self.use_html else self.response
 
 	def validate(self):
+		if not self.use_html and not self.response:
+			frappe.throw(
+				_("{0} is required").format(frappe.bold(_(self.meta.get_label("response")))),
+				frappe.MandatoryError,
+			)
 		validate_template(self.subject)
 		validate_template(self.response_)
 

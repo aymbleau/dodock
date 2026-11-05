@@ -231,10 +231,16 @@ def _make(
 
 	if cint(send_email):
 		if not comm.get_outgoing_email_account():
+			# @dokos
+			message = _(
+				"Unable to send mail because of a missing email account. Please setup default Email Account from Settings > Email Account"
+			)
+			if doctype == "Email Group":
+				message = _("Unable to send mail because no outgoing email account is configured.")
+				if frappe.has_permission("Email Account", "read"):
+					message += "<br><br>" + '<a href="/app/email-account">' + _("Email Accounts") + "</a>"
 			frappe.throw(
-				_(
-					"Unable to send mail because of a missing email account. Please setup default Email Account from Settings > Email Account"
-				),
+				message,
 				exc=frappe.OutgoingEmailError,
 			)
 

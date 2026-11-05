@@ -11,6 +11,45 @@ const translate = (message, values = []) =>
 let CopyAddressesDialog;
 
 // @dokos
+test("write to list sends an omitted, empty, or partial selection distinctly", async () => {
+  const result = await esbuild.build({
+    entryPoints: [path.join(__dirname, "../../email_group_copy_addresses/dialog.js")],
+    bundle: true,
+    write: false,
+    platform: "node",
+    format: "cjs",
+    external: ["vue", "*.vue"],
+  });
+  const calls = [];
+  const alerts = [];
+  const composers = [];
+  global.__ = translate;
+  global.frappe = {
+    provide() {},
+    email_group_copy_addresses: {},
+    xcall: async (_, args) => {
+      calls.push(args);
+      return { emails: args.selected_emails === "" ? [] : ["one@example.com"] };
+    },
+    show_alert: (alert) => alerts.push(alert.message),
+    views: { CommunicationComposer: class { constructor(options) { composers.push(options); } } },
+  };
+  new Function("module", "exports", "require", result.outputFiles[0].text)(
+    { exports: {} }, {}, (name) => name === "vue" ? {} : { default: {} },
+  );
+  const write = frappe.email_group_copy_addresses.write_to_list;
+  const frm = { doc: { name: "List" } };
+  await write(frm);
+  await write(frm, []);
+  await write(frm, ["one@example.com", "two@example.com"]);
+  assert.equal(Object.hasOwn(calls[0], "selected_emails"), false);
+  assert.equal(calls[1].selected_emails, "");
+  assert.equal(calls[2].selected_emails, "one@example.com, two@example.com");
+  assert.deepEqual(alerts, ["No email addresses selected"]);
+  assert.deepEqual(composers[0].bcc, ["one@example.com"]);
+});
+
+// @dokos
 async function load_dialog() {
   const result = await esbuild.build({
     entryPoints: [

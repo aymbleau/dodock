@@ -217,7 +217,8 @@ class TestEmailGroupSource(IntegrationTestCase):
 		user.db_set("unsubscribed", 1)
 		source = self.make_source(filters=frappe.as_json([["name", "=", user.name]])).insert()
 
-		synchronize_source(source)
+		result = synchronize_source(source)
+		self.assertEqual(result["new_active_addresses"], 1)
 
 		self.assertTrue(
 			frappe.db.exists(

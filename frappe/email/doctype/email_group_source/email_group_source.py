@@ -554,6 +554,17 @@ def synchronize_source(source, *, check_existing_access: bool = False) -> dict:
 			title=_("Source synchronization failed"),
 		)
 	result_counts = result["counts"]
+	# @dokos
+	new_members = {
+		row["member"]
+		for row in result["results"]
+		if row["status"] == "added" and not row["already_active"] and row["member"]
+	}
+	new_active_addresses = (
+		frappe.db.count("Email Group Member", {"name": ["in", list(new_members)], "membership_status": "Active"})
+		if new_members
+		else 0
+	)
 	member_names = frappe.get_all(
 		"Email Group Member", filters={"email_group": source.email_group}, pluck="name"
 	)
@@ -578,12 +589,13 @@ def synchronize_source(source, *, check_existing_access: bool = False) -> dict:
 		"status": "Succeeded",
 		"counts": result_counts,
 		"resolution_counts": dict(counts),
+		"new_active_addresses": new_active_addresses,
 		"summary": _(
 			"{0} records, {1} addresses resolved, {2} added, {3} unchanged, {4} origins removed, {5} excluded, {6} without email, {7} without Contact, {8} errors"
 		).format(
 			len(references),
 			sum(counts[status] for status in ("admissible", "duplicate", "excluded")),
-			result_counts["added"],
+			new_active_addresses,
 			result_counts["duplicate"],
 			len(previous_origins - active_origins),
 			result_counts["excluded"] + counts["excluded"],

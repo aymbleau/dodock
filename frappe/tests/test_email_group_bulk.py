@@ -198,26 +198,51 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		self.assertEqual({source.reference_name for source in member.sources}, {names[0], names[-1]})
 
 	# @dokos
-	def test_matching_1504_contacts_includes_last_candidate(self):
+	def test_matching_1504_contacts_preserves_duplicates_and_oppositions_across_pages(self):
 		marker = f"Bulk 1504 {frappe.generate_hash(length=8)}"
 		for _ in range(1504):
 			make_contact(marker)
 		names = get_matching_document_names(self.group.name, "Contact", {"first_name": marker})
 		self.assertEqual(len(names), 1504)
-		contact = frappe.get_doc("Contact", names[-1])
-		contact.append("email_ids", {"email_id": "last.1504@example.com", "is_primary": 1})
-		contact.save()
+		addresses = {
+			0: "shared.1504@example.com",
+			499: "before.1504@example.com",
+			500: "opposed.1504@example.com",
+			1000: "shared.1504@example.com",
+			1502: "opposed.1504@example.com",
+			1503: "last.1504@example.com",
+		}
+		for index, email in addresses.items():
+			contact = frappe.get_doc("Contact", names[index])
+			contact.append("email_ids", {"email_id": email, "is_primary": 1})
+			contact.save()
+		create_opposition("opposed.1504@example.com", scope="List", email_group=self.group.name)
 		references = [{"reference_doctype": "Contact", "reference_name": name} for name in names]
 		preview = preview_candidates(references, self.group.name)
 		self.assertEqual(preview["summary"]["documents"], 1504)
-		self.assertTrue(
-			any(
-				row["email"] == "last.1504@example.com" and row["status"] == "admissible"
-				for row in preview["results"]
+		self.assertEqual(preview["summary"]["candidates"], 4)
+		self.assertEqual(preview["counts"]["admissible"], 3)
+		self.assertEqual(preview["counts"]["duplicate"], 1)
+		self.assertEqual(preview["counts"]["excluded"], 2)
+		result = add_candidate_selection(
+			references,
+			self.group.name,
+			["shared.1504@example.com", "before.1504@example.com", "last.1504@example.com"],
+		)
+		self.assertEqual(result["summary"]["added"], 3)
+		self.assertEqual(result["summary"]["not_added"], 0)
+		self.assertFalse(
+			frappe.db.exists(
+				"Email Group Member", {"email_group": self.group.name, "email": "opposed.1504@example.com"}
 			)
 		)
-		result = add_candidate_selection(references, self.group.name, ["last.1504@example.com"])
-		self.assertEqual(result["summary"]["added"], 1)
+		member = frappe.get_doc(
+			"Email Group Member",
+			frappe.db.get_value(
+				"Email Group Member", {"email_group": self.group.name, "email": "shared.1504@example.com"}
+			),
+		)
+		self.assertEqual({source.reference_name for source in member.sources}, {names[0], names[1000]})
 
 	def test_selection_summary_distinguishes_no_contact_and_no_email(self):
 		with_email, without_email, without_contact = self.note(), self.note(), self.note()
@@ -293,6 +318,55 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		repeated = add_candidate_selection(refs, self.group.name, ["shared.bulk@example.com"])
 		self.assertEqual(repeated["summary"]["added"], 0)
 		self.assertEqual(repeated["summary"]["not_added"], 1)
+
+	# @dokos
+	def test_partial_validation_failure_reports_the_address_not_added(self):
+		from frappe.email.doctype.email_group import email_group_service
+
+		first = self.contact("failure.first@example.com")
+		second = self.contact("failure.second@example.com")
+		original_add_member = email_group_service.add_member
+
+		def add_with_failure(group, email, **kwargs):
+			if email == "failure.second@example.com":
+				raise frappe.ValidationError("Simulated validation failure")
+			return original_add_member(group, email, **kwargs)
+
+		with patch.object(email_group_service, "add_member", side_effect=add_with_failure):
+			result = add_candidate_selection(
+				self.references(first, second), self.group.name, [first.email_id, second.email_id]
+			)
+		self.assertEqual(result["summary"]["added"], 1)
+		self.assertEqual(result["summary"]["not_added"], 1)
+		self.assertEqual(result["counts"]["error"], 1)
+		self.assertTrue(
+			frappe.db.exists("Email Group Member", {"email_group": self.group.name, "email": first.email_id})
+		)
+		self.assertFalse(
+			frappe.db.exists("Email Group Member", {"email_group": self.group.name, "email": second.email_id})
+		)
+
+	# @dokos
+	def test_unexpected_failure_rolls_back_earlier_additions(self):
+		from frappe.email.doctype.email_group import email_group_service
+
+		first = self.contact("interrupt.first@example.com")
+		second = self.contact("interrupt.second@example.com")
+		original_add_member = email_group_service.add_member
+
+		def add_with_interruption(group, email, **kwargs):
+			if email == second.email_id:
+				raise RuntimeError("Simulated interruption")
+			return original_add_member(group, email, **kwargs)
+
+		frappe.db.savepoint("test_interrupted_addition")
+		with patch.object(email_group_service, "add_member", side_effect=add_with_interruption):
+			with self.assertRaisesRegex(RuntimeError, "Simulated interruption"):
+				add_candidate_selection(
+					self.references(first, second), self.group.name, [first.email_id, second.email_id]
+				)
+		frappe.db.rollback(save_point="test_interrupted_addition")
+		self.assertFalse(frappe.db.exists("Email Group Member", {"email_group": self.group.name}))
 
 	def test_permission_revoked_after_preview_excludes_only_that_document(self):
 		allowed = self.note()

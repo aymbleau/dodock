@@ -87,6 +87,52 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		self.assertEqual(names[-1], "contact-0500")
 
 	# @dokos
+	def test_pagination_uses_consistent_snapshot_during_concurrent_insert(self):
+		if frappe.db.db_type != "mariadb":
+			self.skipTest("This concurrency test uses MariaDB connections.")
+		marker = f"_Test Snapshot {frappe.generate_hash(length=10)}"
+		writer = frappe.db.get_connection()
+		reader = frappe.db.get_connection()
+		try:
+			with writer.cursor() as cursor:
+				cursor.executemany(
+					"INSERT INTO `tabContact` (name, first_name) VALUES (%s, %s)",
+					[(f"{marker}-{index:04}", marker) for index in range(501)],
+				)
+			writer.commit()
+			with reader.cursor() as cursor:
+				cursor.execute(
+					"SELECT name FROM `tabContact` WHERE first_name = %s ORDER BY name LIMIT 500",
+					(marker,),
+				)
+				first_page = cursor.fetchall()
+				with writer.cursor() as writer_cursor:
+					writer_cursor.execute(
+						"INSERT INTO `tabContact` (name, first_name) VALUES (%s, %s)",
+						(f"{marker}-new", marker),
+					)
+				writer.commit()
+				cursor.execute(
+					"SELECT name FROM `tabContact` WHERE first_name = %s AND name > %s ORDER BY name",
+					(marker, first_page[-1][0]),
+				)
+				second_page = cursor.fetchall()
+			self.assertEqual(len(first_page), 500)
+			self.assertEqual(second_page, ((f"{marker}-0500",),))
+		finally:
+			reader.rollback()
+			reader.close()
+			writer.rollback()
+			with writer.cursor() as cursor:
+				cursor.executemany(
+					"DELETE FROM `tabContact` WHERE name = %s AND first_name = %s",
+					[(f"{marker}-{index:04}", marker) for index in range(501)]
+					+ [(f"{marker}-new", marker)],
+				)
+			writer.commit()
+			writer.close()
+
+	# @dokos
 	def test_matching_source_list_members_across_pages(self):
 		source = make_email_group(f"_Test Source Pages {frappe.generate_hash(length=8)}")
 		members = [
@@ -150,6 +196,28 @@ class TestEmailGroupBulk(IntegrationTestCase):
 			),
 		)
 		self.assertEqual({source.reference_name for source in member.sources}, {names[0], names[-1]})
+
+	# @dokos
+	def test_matching_1504_contacts_includes_last_candidate(self):
+		marker = f"Bulk 1504 {frappe.generate_hash(length=8)}"
+		for _ in range(1504):
+			make_contact(marker)
+		names = get_matching_document_names(self.group.name, "Contact", {"first_name": marker})
+		self.assertEqual(len(names), 1504)
+		contact = frappe.get_doc("Contact", names[-1])
+		contact.append("email_ids", {"email_id": "last.1504@example.com", "is_primary": 1})
+		contact.save()
+		references = [{"reference_doctype": "Contact", "reference_name": name} for name in names]
+		preview = preview_candidates(references, self.group.name)
+		self.assertEqual(preview["summary"]["documents"], 1504)
+		self.assertTrue(
+			any(
+				row["email"] == "last.1504@example.com" and row["status"] == "admissible"
+				for row in preview["results"]
+			)
+		)
+		result = add_candidate_selection(references, self.group.name, ["last.1504@example.com"])
+		self.assertEqual(result["summary"]["added"], 1)
 
 	def test_selection_summary_distinguishes_no_contact_and_no_email(self):
 		with_email, without_email, without_contact = self.note(), self.note(), self.note()

@@ -463,9 +463,11 @@ def _attach_field_values(doc: "Document", candidates: list[tuple["DocField", Any
 			folder=frappe.db.get_value("File", {"is_attachments_folder": 1}),
 			is_private=cint(value.startswith("/private")),
 		)
+		messages = len(frappe.local.message_log)
 		try:
 			file.insert(ignore_permissions=True)
 		except Exception:
+			del frappe.local.message_log[messages:]
 			doc.log_error("Error Attaching File")
 
 

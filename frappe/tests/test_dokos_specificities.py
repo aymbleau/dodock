@@ -1764,6 +1764,12 @@ Bench CLI commands (translate)
   only raise. The Whoosh-search removal port #43318 resurrected it from hunk context when
   moving `build-search-index` next to `migrate` (Mode A, latent until re-registered).
 
+Parallel test runner (frappe.parallel_test_runner)
+- run-parallel-tests splits shards by `<app>/tests/test_durations.json` when the app      -> HERE (TestDokosParallelShardsByRecordedDuration)
+  ships one, through get_test_durations() (15475076bd6). The frappe#46522 port (!12657)
+  replaced the function with upstream's report_flaky() in a conflict and left its call
+  in get_test_file_list() (Mode A: NameError on every parallel run); restored.
+
 Test runner coverage config (frappe.coverage)
 - CodeCoverage honours the tested app's own `[tool.coverage]` table via                    -> HERE (TestDokosAppCoverageConfig)
   get_app_coverage_config() (`# @dokos`). FRAPPE_EXCLUSIONS — the list that drops
@@ -2131,7 +2137,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   cli_commands.py      -> TestDokosTranslateCommands, TestDokosAppCoverageConfig,
                           TestDokosAutoRepeatTestModuleImports, TestDokosRQJobWorkerPoolStaysSkipped,
                           TestDokosNoFrappeCloudMigrateCommand,
-                          TestDokosCommandsDatabaseTestsStaySkipped
+                          TestDokosCommandsDatabaseTestsStaySkipped,
+                          TestDokosParallelShardsByRecordedDuration
   query_builder.py     -> TestDokosPostgresDatePartFunctions,
                           TestDokosPostgresQueryEngineCasts
   log_storage.py       -> TestDokosLogReadersUseTheLogDatabase, TestDokosWebsiteAnalyticsLabels
@@ -2237,6 +2244,7 @@ from frappe.tests.dokos_specificities.cli_commands import (
 	TestDokosCommandsDatabaseTestsStaySkipped,
 	TestDokosFrappeClientTestModuleImports,
 	TestDokosNoFrappeCloudMigrateCommand,
+	TestDokosParallelShardsByRecordedDuration,
 	TestDokosRQJobWorkerPoolStaysSkipped,
 	TestDokosTranslateCommands,
 )

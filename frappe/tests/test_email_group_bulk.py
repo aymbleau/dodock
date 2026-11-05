@@ -7,6 +7,7 @@ import frappe
 from frappe.email.doctype.email_group.email_group_resolver import (
 	add_candidate_selection,
 	check_doctype_eligibility,
+	get_matching_document_names,
 	preview_candidates,
 )
 from frappe.email.doctype.email_group.email_group_service import create_opposition
@@ -48,6 +49,26 @@ class TestEmailGroupBulk(IntegrationTestCase):
 
 	def references(self, *docs):
 		return [{"reference_doctype": doc.doctype, "reference_name": doc.name} for doc in docs]
+
+	# @dokos
+	def test_matching_document_names_reads_every_page_and_propagates_errors(self):
+		for total in (499, 500, 501, 1504):
+			rows = [frappe._dict(name=f"contact-{index:04}") for index in range(total)]
+
+			def get_page(doctype, **kwargs):
+				self.assertEqual(kwargs["order_by"], "name asc")
+				start = kwargs["limit_start"]
+				return rows[start : start + kwargs["limit_page_length"]]
+
+			with patch("frappe.client.get_list", side_effect=get_page):
+				self.assertEqual(
+					get_matching_document_names(self.group.name, "Contact"),
+					[row.name for row in rows],
+				)
+
+		with patch("frappe.client.get_list", side_effect=[rows[:500], RuntimeError("page failed")]):
+			with self.assertRaisesRegex(RuntimeError, "page failed"):
+				get_matching_document_names(self.group.name, "Contact")
 
 	def test_selection_summary_distinguishes_no_contact_and_no_email(self):
 		with_email, without_email, without_contact = self.note(), self.note(), self.note()

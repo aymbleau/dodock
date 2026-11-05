@@ -605,6 +605,47 @@ def get_add_from_sources(email_group: str) -> list[dict[str, Any]]:
 
 # @dokos
 @frappe.whitelist()
+def get_matching_document_names(
+	email_group: str,
+	doctype: str,
+	filters: list | dict | str | None = None,
+	source_email_group: str | None = None,
+) -> list[str]:
+	from frappe.client import get_list
+	from frappe.email.doctype.email_group.email_group_service import get_writable_group
+
+	get_writable_group(email_group)
+	if source_email_group:
+		if doctype != "Email Group Member" or source_email_group == email_group:
+			frappe.throw(_("Invalid source mailing list."))
+		frappe.has_permission("Email Group", "read", doc=source_email_group, throw=True)
+		filters = {
+			"email_group": source_email_group,
+			"membership_status": "Active",
+			"unsubscribed": 0,
+		}
+	elif not check_doctype_eligibility(doctype)["eligible"]:
+		frappe.throw(_("This document type cannot provide mailing list recipients."))
+
+	filters = frappe.parse_json(filters) if isinstance(filters, str) else filters
+	names = []
+	page_size = 500
+	while True:
+		rows = get_list(
+			doctype,
+			fields=["name"],
+			filters=filters,
+			order_by="name asc",
+			limit_start=len(names),
+			limit_page_length=page_size,
+		)
+		names.extend(row.name for row in rows)
+		if len(rows) < page_size:
+			return names
+
+
+# @dokos
+@frappe.whitelist()
 def preview_candidates(
 	references: list[dict[str, Any]] | str,
 	email_group: str,

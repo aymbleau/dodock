@@ -832,20 +832,19 @@ function open_add_from_dialog(frm) {
 				return;
 			}
 			const filters = filter_group?.get_filters() || [];
-			const rows = await frappe.xcall("frappe.client.get_list", {
+			const names = await frappe.xcall("frappe.email.doctype.email_group.email_group_resolver.get_matching_document_names", {
+				email_group: frm.doc.name,
 				doctype: values.source_doctype,
-				fields: ["name"],
 				filters,
-				limit_page_length: 500,
 			});
-			if (!rows.length) {
+			if (!names.length) {
 				frappe.msgprint(__("No document matches these filters."));
 				return;
 			}
 			dialog.hide();
 			frappe.email_group_dialog.show({
 				doctype: values.source_doctype,
-				docnames: rows.map((row) => row.name),
+				docnames: names,
 				email_group: frm.doc.name,
 				selection_read_only: Boolean(values.keep_updated),
 				preselect_admissible: true,
@@ -899,23 +898,18 @@ function open_add_from_mailing_list_dialog(frm) {
 			},
 		],
 		async ({ source_email_group }) => {
-			const rows = await frappe.xcall("frappe.client.get_list", {
+			const names = await frappe.xcall("frappe.email.doctype.email_group.email_group_resolver.get_matching_document_names", {
+				email_group: frm.doc.name,
 				doctype: "Email Group Member",
-				fields: ["name"],
-				filters: {
-					email_group: source_email_group,
-					membership_status: "Active",
-					unsubscribed: 0,
-				},
-				limit_page_length: 500,
+				source_email_group,
 			});
-			if (!rows.length) {
+			if (!names.length) {
 				frappe.msgprint(__("The source mailing list has no active members."));
 				return;
 			}
 			frappe.email_group_dialog.show({
 				doctype: "Email Group Member",
-				docnames: rows.map((row) => row.name),
+				docnames: names,
 				email_group: frm.doc.name,
 				source_email_group,
 				on_added: () => frm.reload_doc(),

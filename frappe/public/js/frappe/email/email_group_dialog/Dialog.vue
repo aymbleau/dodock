@@ -2,8 +2,10 @@
 	<div>
 		<!-- @dokos -->
 		<div class="text-muted small mb-2" aria-live="polite">
-			{{ __("{0} people selected from {1} records", [selectable_checked.length, docnames.length]) }}
+			{{ __("{0} accessible records", [docnames.length]) }}
 			<span v-if="list_loaded"> · {{ __("{0} unique candidate addresses", [candidate_count]) }}</span>
+			<span v-if="list_loaded"> · {{ __("{0} admissible addresses", [admissible_emails.length]) }}</span>
+			<span v-if="list_loaded"> · {{ __("{0} addresses selected", [selectable_checked.length]) }}</span>
 		</div>
 		<div v-if="list_info" class="text-muted small mb-2">
 			<span>{{ list_info.nature }}</span>

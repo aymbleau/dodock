@@ -722,6 +722,21 @@ class TestEmailGroup(IntegrationTestCase):
 			self.assertEqual(
 				get_copy_addresses_data(email_group.name, for_sending=True)["emails"], [eligible_email]
 			)
+			# @dokos
+			self.assertEqual(
+				get_copy_addresses_data(email_group.name, selected_emails=None, for_sending=True)["emails"],
+				[eligible_email],
+			)
+			self.assertEqual(
+				get_copy_addresses_data(email_group.name, selected_emails="", for_sending=True)["emails"], []
+			)
+			self.assertEqual(
+				get_copy_addresses_data(email_group.name, selected_emails=[], for_sending=True)["emails"], []
+			)
+			self.assertEqual(
+				get_copy_addresses_data(email_group.name, selected_emails=eligible_email, for_sending=True)["emails"],
+				[eligible_email],
+			)
 			self.assertEqual(
 				get_copy_addresses_data(
 					email_group.name,
@@ -739,6 +754,51 @@ class TestEmailGroup(IntegrationTestCase):
 				)
 			with self.assertRaises(frappe.ValidationError):
 				validate_email_group_recipients(email_group.name, eligible_email, "", eligible_email)
+			# @dokos
+			with self.assertRaises(frappe.ValidationError):
+				validate_email_group_recipients(email_group.name, "", "", blocked_email)
+
+	# @dokos
+	def test_write_to_list_partial_selection_and_email_permission(self):
+		from frappe.email.doctype.email_group.email_group import get_copy_addresses_data
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		group = make_email_group(f"Partial selection {frappe.generate_hash(length=8)}")
+		first = f"first.{frappe.generate_hash(length=8)}@example.com"
+		second = f"second.{frappe.generate_hash(length=8)}@example.com"
+		add_members(group.name, [first, second])
+		self.assertEqual(
+			get_copy_addresses_data(group.name, selected_emails=second, for_sending=True)["emails"], [second]
+		)
+		original_has_permission = frappe.has_permission
+
+		def deny_email(*args, **kwargs):
+			if kwargs.get("ptype") == "email":
+				raise frappe.PermissionError
+			return original_has_permission(*args, **kwargs)
+
+		with patch("frappe.has_permission", side_effect=deny_email):
+			with self.assertRaises(frappe.PermissionError):
+				get_copy_addresses_data(group.name, for_sending=True)
+
+	# @dokos
+	def test_mailing_list_missing_outgoing_account_offers_authorized_link(self):
+		from unittest.mock import MagicMock
+
+		from frappe.core.doctype.communication.email import _make
+
+		for can_read in (True, False):
+			comm = MagicMock()
+			comm.get_outgoing_email_account.return_value = None
+			with (
+				patch("frappe.core.doctype.communication.email.frappe.get_doc", return_value=comm),
+				patch("frappe.core.doctype.communication.email.frappe.has_permission", return_value=can_read),
+				self.assertRaises(frappe.OutgoingEmailError) as error,
+			):
+				_make(doctype="Email Group", name="Test", sender="test@example.com", send_email=True)
+			self.assertIn("no outgoing email account", str(error.exception))
+			self.assertEqual('/app/email-account' in str(error.exception), can_read)
+			comm.send_email.assert_not_called()
 
 	# @dokos
 	def test_communication_requires_mailing_list_recipients_in_bcc(self):

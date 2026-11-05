@@ -437,6 +437,42 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		self.assertFalse(frappe.db.exists("Email Group Member", {"email_group": self.group.name}))
 
 	# @dokos
+	def test_changed_filter_results_stop_addition(self):
+		marker = f"Filter Change {frappe.generate_hash(length=8)}"
+		contact = make_contact(marker, email="filter.change@example.com")
+		filters = {"first_name": marker}
+		references = self.references(contact)
+		context = {"doctype": "Contact", "filters": filters}
+		make_contact(marker, email="new.filter.change@example.com")
+		result = add_candidate_selection(
+			references, self.group.name, ["filter.change@example.com"], filter_context=context
+		)
+		self.assertTrue(result["filter_changed"])
+		self.assertFalse(frappe.db.exists("Email Group Member", {"email_group": self.group.name}))
+
+		matching = get_matching_document_names(self.group.name, "Contact", filters)
+		references = [{"reference_doctype": "Contact", "reference_name": name} for name in matching]
+		contact.first_name = "No longer matching"
+		contact.save()
+		result = add_candidate_selection(
+			references, self.group.name, ["filter.change@example.com"], filter_context=context
+		)
+		self.assertTrue(result["filter_changed"])
+		self.assertFalse(frappe.db.exists("Email Group Member", {"email_group": self.group.name}))
+
+	# @dokos
+	def test_unchanged_filter_results_allow_addition(self):
+		marker = f"Filter Unchanged {frappe.generate_hash(length=8)}"
+		contact = make_contact(marker, email="filter.unchanged@example.com")
+		result = add_candidate_selection(
+			self.references(contact),
+			self.group.name,
+			["filter.unchanged@example.com"],
+			filter_context={"doctype": "Contact", "filters": {"first_name": marker}},
+		)
+		self.assertEqual(result["summary"]["added"], 1)
+
+	# @dokos
 	def test_source_member_deactivated_after_preview_is_rejected(self):
 		source = make_email_group(f"_Test Source Changed {frappe.generate_hash(length=8)}")
 		member = frappe.get_doc(

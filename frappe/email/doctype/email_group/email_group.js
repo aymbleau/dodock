@@ -845,6 +845,7 @@ function open_add_from_dialog(frm) {
 			frappe.email_group_dialog.show({
 				doctype: values.source_doctype,
 				docnames: names,
+				filter_context: { doctype: values.source_doctype, filters },
 				email_group: frm.doc.name,
 				selection_read_only: Boolean(values.keep_updated),
 				preselect_admissible: true,

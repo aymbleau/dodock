@@ -111,6 +111,33 @@ function candidate(name, status = "admissible", reason = null) {
   };
 }
 
+// @dokos
+test("changed filter keeps the dialog open and asks for a new preview", async () => {
+  let message;
+  let closed = false;
+  let added = false;
+  let submittedContext;
+  frappe.msgprint = (value) => { message = value; };
+  frappe.xcall = async (method, args) => {
+    if (method.endsWith("preview_candidates")) return { results: [candidate("One")] };
+    submittedContext = args.filter_context;
+    return { filter_changed: true };
+  };
+  const filter_context = { doctype: "Contact", filters: { first_name: "Example" } };
+  const vm = component({
+    filter_context,
+    preselect_admissible: true,
+    on_close: () => { closed = true; },
+    on_added: () => { added = true; },
+  });
+  await vm.load_preview("List");
+  await vm.submit();
+  assert.deepEqual(submittedContext, filter_context);
+  assert.match(message, /preview the filter again/);
+  assert.equal(closed, false);
+  assert.equal(added, false);
+});
+
 test("shared addresses have distinct rows and a single selectable address", async () => {
   frappe.xcall = async () => ({
     results: [

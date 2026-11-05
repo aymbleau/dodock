@@ -166,6 +166,10 @@ export default {
 			type: String,
 			default: null,
 		},
+		filter_context: {
+			type: Object,
+			default: null,
+		},
 		on_submitting: {
 			type: Function,
 			default: null,
@@ -572,7 +576,12 @@ export default {
 					generic_email_field: this.generic_field,
 					allow_generic_fallback: true,
 					source_email_group: this.source_email_group,
+					filter_context: this.filter_context,
 				});
+				if (result.filter_changed) {
+					frappe.msgprint(__("The matching documents have changed. Close this window and preview the filter again."));
+					return;
+				}
 				const summary = result.summary || {};
 				const parts = [
 					__(

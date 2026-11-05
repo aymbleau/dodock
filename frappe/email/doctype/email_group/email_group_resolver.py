@@ -698,6 +698,7 @@ def add_candidate_selection(
 	allow_generic_fallback: bool = False,
 	legal_basis: str | None = None,
 	source_email_group: str | None = None,
+	filter_context: dict[str, Any] | str | None = None,
 ) -> dict[str, Any]:
 	from frappe.email.doctype.email_group.email_group_service import (
 		PUBLIC_STATUSES,
@@ -706,6 +707,18 @@ def add_candidate_selection(
 	)
 
 	get_writable_group(email_group)
+	# @dokos
+	if filter_context is not None:
+		context = frappe.parse_json(filter_context) if isinstance(filter_context, str) else filter_context
+		normalized = normalize_references(frappe.parse_json(references) if isinstance(references, str) else references)
+		if not isinstance(context, dict) or not isinstance(context.get("doctype"), str):
+			frappe.throw(_("Invalid filter context."))
+		doctype = context["doctype"]
+		if any(reference["reference_doctype"] != doctype for reference in normalized):
+			frappe.throw(_("The selected documents do not match the filter."))
+		current_names = get_matching_document_names(email_group, doctype, context.get("filters"))
+		if set(current_names) != {reference["reference_name"] for reference in normalized}:
+			return {"filter_changed": True}
 	resolved = preview_candidates(
 		references,
 		email_group,

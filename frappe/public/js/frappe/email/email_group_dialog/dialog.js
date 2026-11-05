@@ -18,6 +18,7 @@ class DialogOpener {
 		selection_mode,
 		selection_read_only,
 		preselect_admissible,
+		filter_context,
 	} = {}) {
 		const names = [...new Set(docnames ?? (docname ? [docname] : []))];
 		if (!doctype || !names.length) {
@@ -59,12 +60,14 @@ class DialogOpener {
 				selection_mode: vm?.selection_mode,
 				selection_read_only,
 				preselect_admissible,
+				filter_context,
 				...overrides,
 			});
 		const app = createApp(EmailGroupDialog, {
 			doctype,
 			docnames: names,
 			source_email_group,
+			filter_context,
 			can_create_list: frappe.model.can_create("Email Group"),
 			can_create_contact: frappe.model.can_create("Contact"),
 			selection_read_only: Boolean(selection_read_only),

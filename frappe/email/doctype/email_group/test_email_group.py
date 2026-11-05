@@ -734,7 +734,9 @@ class TestEmailGroup(IntegrationTestCase):
 				get_copy_addresses_data(email_group.name, selected_emails=[], for_sending=True)["emails"], []
 			)
 			self.assertEqual(
-				get_copy_addresses_data(email_group.name, selected_emails=eligible_email, for_sending=True)["emails"],
+				get_copy_addresses_data(email_group.name, selected_emails=eligible_email, for_sending=True)[
+					"emails"
+				],
 				[eligible_email],
 			)
 			self.assertEqual(
@@ -795,9 +797,15 @@ class TestEmailGroup(IntegrationTestCase):
 				patch("frappe.core.doctype.communication.email.frappe.has_permission", return_value=can_read),
 				self.assertRaises(frappe.OutgoingEmailError) as error,
 			):
-				_make(doctype="Email Group", name="Test", sender="test@example.com", send_email=True)
+				_make(
+					doctype="Email Group",
+					name="Test",
+					sender="test@example.com",
+					bcc="member@example.com",
+					send_email=True,
+				)
 			self.assertIn("no outgoing email account", str(error.exception))
-			self.assertEqual('/app/email-account' in str(error.exception), can_read)
+			self.assertEqual("/app/email-account" in str(error.exception), can_read)
 			comm.send_email.assert_not_called()
 
 	# @dokos

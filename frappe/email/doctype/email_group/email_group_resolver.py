@@ -613,6 +613,7 @@ def get_matching_document_names(
 ) -> list[str]:
 	from frappe.client import get_list
 	from frappe.email.doctype.email_group.email_group_service import get_writable_group
+	from frappe.types.filter import Filters
 
 	get_writable_group(email_group)
 	if source_email_group:
@@ -628,15 +629,18 @@ def get_matching_document_names(
 		frappe.throw(_("This document type cannot provide mailing list recipients."))
 
 	filters = frappe.parse_json(filters) if isinstance(filters, str) else filters
+	filters = Filters(filters or [], doctype=doctype)
 	names = []
 	page_size = 500
 	while True:
+		page_filters = list(filters)
+		if names:
+			page_filters.append([doctype, "name", ">", names[-1]])
 		rows = get_list(
 			doctype,
 			fields=["name"],
-			filters=filters,
+			filters=page_filters,
 			order_by="name asc",
-			limit_start=len(names),
 			limit_page_length=page_size,
 		)
 		names.extend(row.name for row in rows)

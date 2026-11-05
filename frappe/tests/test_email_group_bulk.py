@@ -57,8 +57,8 @@ class TestEmailGroupBulk(IntegrationTestCase):
 
 			def get_page(doctype, **kwargs):
 				self.assertEqual(kwargs["order_by"], "name asc")
-				start = kwargs["limit_start"]
-				return rows[start : start + kwargs["limit_page_length"]]
+				cursor = kwargs["filters"][-1][3] if kwargs["filters"] else ""
+				return [row for row in rows if row.name > cursor][: kwargs["limit_page_length"]]
 
 			with patch("frappe.client.get_list", side_effect=get_page):
 				self.assertEqual(
@@ -69,6 +69,62 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		with patch("frappe.client.get_list", side_effect=[rows[:500], RuntimeError("page failed")]):
 			with self.assertRaisesRegex(RuntimeError, "page failed"):
 				get_matching_document_names(self.group.name, "Contact")
+
+	# @dokos
+	def test_matching_document_pagination_does_not_skip_after_removal(self):
+		rows = [frappe._dict(name=f"contact-{index:04}") for index in range(501)]
+
+		def get_page(doctype, **kwargs):
+			if kwargs["filters"]:
+				rows.pop(0)
+				cursor = kwargs["filters"][-1][3]
+				return [row for row in rows if row.name > cursor]
+			return rows[:500]
+
+		with patch("frappe.client.get_list", side_effect=get_page):
+			names = get_matching_document_names(self.group.name, "Contact")
+		self.assertEqual(len(names), 501)
+		self.assertEqual(names[-1], "contact-0500")
+
+	# @dokos
+	def test_matching_source_list_members_across_pages(self):
+		source = make_email_group(f"_Test Source Pages {frappe.generate_hash(length=8)}")
+		members = [
+			frappe.get_doc(
+				{
+					"doctype": "Email Group Member",
+					"email_group": source.name,
+					"email": f"page-{index:04}@example.com",
+				}
+			).insert()
+			for index in range(501)
+		]
+		names = get_matching_document_names(
+			self.group.name, "Email Group Member", source_email_group=source.name
+		)
+		self.assertEqual(set(names), {member.name for member in members})
+		references = [{"reference_doctype": "Email Group Member", "reference_name": name} for name in names]
+		preview = preview_candidates(
+			references,
+			self.group.name,
+			generic_email_field="email",
+			allow_generic_fallback=True,
+			source_email_group=source.name,
+		)
+		self.assertEqual(preview["summary"]["documents"], 501)
+		last_email = frappe.db.get_value("Email Group Member", names[-1], "email")
+		self.assertTrue(
+			any(row["email"] == last_email and row["status"] == "admissible" for row in preview["results"])
+		)
+		result = add_candidate_selection(
+			references,
+			self.group.name,
+			[last_email],
+			generic_email_field="email",
+			allow_generic_fallback=True,
+			source_email_group=source.name,
+		)
+		self.assertEqual(result["summary"]["added"], 1)
 
 	# @dokos
 	def test_matching_contacts_across_pages_are_previewed_and_added(self):

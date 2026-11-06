@@ -981,6 +981,7 @@ class TestDokosUiPackageJson(FrappeTestCase):
 			"@dokos: the './GroupBy' export was dropped from ui/package.json — "
 			"`import ... from '@framework/ui/GroupBy'` stops resolving.",
 		)
+		self.assertIn("./EmailAccounts", exports)
 		ui_dir = self._manifest_path().parent
 		for subpath, entry in exports.items():
 			if "*" in subpath or not isinstance(entry, dict):

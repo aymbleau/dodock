@@ -851,7 +851,7 @@ Build / dependency manifest (package.json)
   The fork raises this floor above upstream's; it is one line, so a wholesale upstream
   manifest reverts it while every shape guard above still passes.
 - ui/package.json export subpaths stay inside "exports", "exports" holds only subpaths,  -> HERE (TestDokosUiPackageJson)
-  and every subpath target exists on disk (incl. "./GroupBy"). The duplicated block can
+  and every subpath target exists on disk (incl. "./GroupBy" and "./EmailAccounts"). The duplicated block can
   land the subpaths at the root, or a manifest section inside "exports", and still be
   valid JSON — ft-pr-43664/v5-dev, ft-pr-44420.
 

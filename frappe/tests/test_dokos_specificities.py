@@ -434,6 +434,7 @@ Query report view (Tabulator grid + CSV prepared reports) — JS, no runtime tes
   The #44765 port (dokos/dodock!12093) dropped them again through its merge of upstream    -> HERE (TestDokosQueryReportTabulatorAndCsv,
   version-16-hotfix, so the definitions now have a source-level guard.                         dokos_specificities/desk_ui.py)
 - search.build_for_autosuggest computes virtual title fields per row (dodock!9146).     -> TestDokosAutosuggestMissingTitle
+- Link search must not bypass user permissions for hidden or read-only fields.          -> TestDokosAutosuggestMissingTitle
   A row without its title column (select-only access to a permlevel title, from the
   port of upstream #43391) raised UnboundLocalError on title_value. It now falls back
   to the name, as upstream does.
@@ -6594,3 +6595,33 @@ class TestDokosAutosuggestMissingTitle(FrappeTestCase):
 
 		self.assertEqual(rows[0]["value"], "DOC-0001")
 		self.assertEqual(rows[0]["label"], "DOC-0001")
+
+	def test_virtual_title_is_computed(self):
+		from unittest.mock import patch
+
+		from frappe.desk import search
+
+		field = frappe._dict(fieldname="title", is_virtual=1)
+		meta = frappe._dict(
+			name="Dokos Titled", show_title_field_in_link=1, title_field="title", translated_doctype=0,
+			get_field=lambda fieldname: field,
+		)
+		doc = frappe._dict(get_virtual_field_value=lambda docfield: "Computed title")
+		with patch.object(search.frappe, "get_meta", return_value=meta), patch.object(
+			search.frappe, "get_doc", return_value=doc
+		):
+			rows = search.build_for_autosuggest([("DOC-0001",)], "Dokos Titled")
+
+		self.assertEqual(rows[0]["label"], "Computed title")
+
+	def test_hidden_link_cannot_ignore_user_permissions(self):
+		from unittest.mock import patch
+
+		from frappe.desk import search
+
+		field = frappe._dict(fieldtype="Link", options="User", ignore_user_permissions=1, hidden=1)
+		meta = frappe._dict(fields=[field], get_table_fields=lambda: [], get_field=lambda name: field)
+		with patch.object(search.frappe, "get_meta", return_value=meta):
+			allowed = search.validate_ignore_user_permissions("Parent", "user", "User")
+
+		self.assertIs(allowed, False)

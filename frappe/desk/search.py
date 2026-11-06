@@ -102,8 +102,7 @@ def search_widget(
 			)
 		else:
 			frappe.logger().error(
-				"setting ignore_user_permissions=True requires reference_doctype and link_fieldname to be set. "
-				f"Got reference_doctype={reference_doctype}, link_fieldname={link_fieldname}. Ignoring flag."
+				"setting ignore_user_permissions=True requires reference_doctype and link_fieldname to be set. Ignoring flag."
 			)
 			ignore_user_permissions = False
 
@@ -309,7 +308,7 @@ def validate_ignore_user_permissions(form_doctype: str, link_fieldname: str, lin
 		frappe.throw(message, title=_('Error validating "Ignore User Permissions"'))
 
 	def can_search(*fields):
-		# a read-only or hidden field has no search box, so only a crafted request names it
+		# @dokos: hidden or read-only fields must not let crafted requests bypass user permissions.
 		return not any(field.read_only or field.hidden for field in fields)
 
 	meta = frappe.get_meta(form_doctype)

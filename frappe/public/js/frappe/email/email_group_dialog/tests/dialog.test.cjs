@@ -111,6 +111,62 @@ function candidate(name, status = "admissible", reason = null) {
   };
 }
 
+// @dokos
+test("changed filter keeps the dialog open and asks for a new preview", async () => {
+  let message;
+  let closed = false;
+  let added = false;
+  let submittedContext;
+  frappe.msgprint = (value) => { message = value; };
+  frappe.xcall = async (method, args) => {
+    if (method.endsWith("preview_candidates")) return { results: [candidate("One")] };
+    submittedContext = args.filter_context;
+    return { filter_changed: true };
+  };
+  const filter_context = { doctype: "Contact", filters: { first_name: "Example" } };
+  const vm = component({
+    filter_context,
+    preselect_admissible: true,
+    on_close: () => { closed = true; },
+    on_added: () => { added = true; },
+  });
+  await vm.load_preview("List");
+  await vm.submit();
+  assert.deepEqual(submittedContext, filter_context);
+  assert.match(message, /preview the filter again/);
+  assert.equal(closed, false);
+  assert.equal(added, false);
+});
+
+// @dokos
+test("partial addition reports both added and not added addresses", async () => {
+  let message;
+  frappe.msgprint = (value) => { message = value; };
+  frappe.xcall = async (method) => method.endsWith("preview_candidates")
+    ? { results: [candidate("One")] }
+    : { summary: { documents: 2, candidates: 2, added: 1, not_added: 1 } };
+  const vm = component({ preselect_admissible: true });
+  await vm.load_preview("List");
+  await vm.submit();
+  assert.match(message, /1 addresses added, 1 selected addresses not added/);
+});
+
+// @dokos
+test("interrupted addition shows an error and keeps the dialog open", async () => {
+  let message;
+  let closed = false;
+  frappe.msgprint = (value) => { message = value; };
+  frappe.xcall = async (method) => {
+    if (method.endsWith("preview_candidates")) return { results: [candidate("One")] };
+    throw new Error("Simulated interruption");
+  };
+  const vm = component({ preselect_admissible: true, on_close: () => { closed = true; } });
+  await vm.load_preview("List");
+  await vm.submit();
+  assert.match(message.message, /Unable to add/);
+  assert.equal(closed, false);
+});
+
 test("shared addresses have distinct rows and a single selectable address", async () => {
   frappe.xcall = async () => ({
     results: [

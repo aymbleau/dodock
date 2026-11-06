@@ -116,9 +116,6 @@ function render_card(frm, data) {
 					}</span>`,
 				);
 			}
-			badges.append(
-				` <span class="es-badge">${frappe.utils.escape_html(list.type || "")}</span>`,
-			);
 			// @dokos
 			if (list.type === "Marketing" && list.entries.length) {
 				if (list.can_write) {

@@ -2,8 +2,10 @@
 	<div>
 		<!-- @dokos -->
 		<div class="text-muted small mb-2" aria-live="polite">
-			{{ __("{0} people selected from {1} records", [selectable_checked.length, docnames.length]) }}
+			{{ __("{0} accessible records", [docnames.length]) }}
 			<span v-if="list_loaded"> · {{ __("{0} unique candidate addresses", [candidate_count]) }}</span>
+			<span v-if="list_loaded"> · {{ __("{0} admissible addresses", [admissible_emails.length]) }}</span>
+			<span v-if="list_loaded"> · {{ __("{0} addresses selected", [selectable_checked.length]) }}</span>
 		</div>
 		<div v-if="list_info" class="text-muted small mb-2">
 			<span>{{ list_info.nature }}</span>
@@ -162,6 +164,10 @@ export default {
 		},
 		source_email_group: {
 			type: String,
+			default: null,
+		},
+		filter_context: {
+			type: Object,
 			default: null,
 		},
 		on_submitting: {
@@ -570,7 +576,12 @@ export default {
 					generic_email_field: this.generic_field,
 					allow_generic_fallback: true,
 					source_email_group: this.source_email_group,
+					filter_context: this.filter_context,
 				});
+				if (result.filter_changed) {
+					frappe.msgprint(__("The matching documents have changed. Close this window and preview the filter again."));
+					return;
+				}
 				const summary = result.summary || {};
 				const parts = [
 					__(

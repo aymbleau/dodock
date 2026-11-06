@@ -115,9 +115,10 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 					.map((part) => Array.from(part)[0])
 					.join("") || Array.from(member.email || "?")[0];
 			const avatarImage = member.contact_image || member.user_image;
-			const avatar = `<span class="es-avatar" data-size="md" data-theme="blue"><span class="es-avatar__fallback">${escape(initials)}</span>${
-				avatarImage ? `<img src="${escape(avatarImage)}" alt="" loading="lazy">` : ""
-			}</span>`;
+			const avatarContent = avatarImage
+				? `<img src="${escape(avatarImage)}" alt="${escape(initials)}" loading="lazy">`
+				: `<span class="es-avatar__fallback">${escape(initials)}</span>`;
+			const avatar = `<span class="es-avatar" data-size="md" data-theme="blue">${avatarContent}</span>`;
 
 			const status = member.unsubscribed
 				? `<span class="es-badge" data-size="sm" data-theme="amber"><span class="es-badge__label">${__(

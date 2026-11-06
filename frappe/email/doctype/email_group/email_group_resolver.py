@@ -605,6 +605,51 @@ def get_add_from_sources(email_group: str) -> list[dict[str, Any]]:
 
 # @dokos
 @frappe.whitelist()
+def get_matching_document_names(
+	email_group: str,
+	doctype: str,
+	filters: list | dict | str | None = None,
+	source_email_group: str | None = None,
+) -> list[str]:
+	from frappe.client import get_list
+	from frappe.email.doctype.email_group.email_group_service import get_writable_group
+	from frappe.types.filter import Filters
+
+	get_writable_group(email_group)
+	if source_email_group:
+		if doctype != "Email Group Member" or source_email_group == email_group:
+			frappe.throw(_("Invalid source mailing list."))
+		frappe.has_permission("Email Group", "read", doc=source_email_group, throw=True)
+		filters = {
+			"email_group": source_email_group,
+			"membership_status": "Active",
+			"unsubscribed": 0,
+		}
+	elif not check_doctype_eligibility(doctype)["eligible"]:
+		frappe.throw(_("This document type cannot provide mailing list recipients."))
+
+	filters = frappe.parse_json(filters) if isinstance(filters, str) else filters
+	filters = Filters(filters or [], doctype=doctype)
+	names = []
+	page_size = 500
+	while True:
+		page_filters = list(filters)
+		if names:
+			page_filters.append([doctype, "name", ">", names[-1]])
+		rows = get_list(
+			doctype,
+			fields=["name"],
+			filters=page_filters,
+			order_by="name asc",
+			limit_page_length=page_size,
+		)
+		names.extend(row.name for row in rows)
+		if len(rows) < page_size:
+			return names
+
+
+# @dokos
+@frappe.whitelist()
 def preview_candidates(
 	references: list[dict[str, Any]] | str,
 	email_group: str,
@@ -653,6 +698,7 @@ def add_candidate_selection(
 	allow_generic_fallback: bool = False,
 	legal_basis: str | None = None,
 	source_email_group: str | None = None,
+	filter_context: dict[str, Any] | str | None = None,
 ) -> dict[str, Any]:
 	from frappe.email.doctype.email_group.email_group_service import (
 		PUBLIC_STATUSES,
@@ -661,6 +707,18 @@ def add_candidate_selection(
 	)
 
 	get_writable_group(email_group)
+	# @dokos
+	if filter_context is not None:
+		context = frappe.parse_json(filter_context) if isinstance(filter_context, str) else filter_context
+		normalized = normalize_references(frappe.parse_json(references) if isinstance(references, str) else references)
+		if not isinstance(context, dict) or not isinstance(context.get("doctype"), str):
+			frappe.throw(_("Invalid filter context."))
+		doctype = context["doctype"]
+		if any(reference["reference_doctype"] != doctype for reference in normalized):
+			frappe.throw(_("The selected documents do not match the filter."))
+		current_names = get_matching_document_names(email_group, doctype, context.get("filters"))
+		if set(current_names) != {reference["reference_name"] for reference in normalized}:
+			return {"filter_changed": True}
 	resolved = preview_candidates(
 		references,
 		email_group,

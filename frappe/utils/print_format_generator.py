@@ -884,8 +884,6 @@ class PrintFormatGenerator:
 			body_parts = [self._reserve_top_margin("\n".join(body_parts))]
 		parts.extend(body_parts)
 
-		from bs4 import BeautifulSoup
-
 		# Jinja branches can leave a tag open; unbalanced, the PDF parser folds the body into the overlay.
 		return str(BeautifulSoup("\n".join(parts), "html.parser")) or None
 
@@ -1133,7 +1131,7 @@ class PrintFormatGenerator:
 		self.filter_conditional_rows(df)
 
 	def set_field_renderers(self, layout):
-		eval_locals = {"doc": self.doc, "print_settings": self.print_settings}
+		eval_locals = condition_locals(self.doc, self.print_settings)
 		self.jinja_context = {
 			**global_variables_context(layout.get("global_variables"), self.doc),
 			"doc": self.doc,
@@ -1170,11 +1168,11 @@ class PrintFormatGenerator:
 		df["_rows"] = kept
 
 	def prepare_html(self, df):
-		if df.get("fieldtype") == "HTML" and not df.get("_hidden"):
+		if df.get("renderer") == "HTML" and not df.get("_hidden"):
 			rendered = frappe.render_template(  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-ssti
 				df.get("html") or "", self.jinja_context
 			)
-			df["_html"] = rendered
+			df["_html"] = BeautifulSoup(f"<body>{rendered}</body>", "html5lib").body.decode_contents()
 
 	def prepare_barcode(self, df):
 		"""Resolve JsBarcode options / QR data URI for Barcode layout elements."""

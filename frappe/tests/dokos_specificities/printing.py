@@ -11,6 +11,28 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 
 
+class TestPrintEditorPortIntegrity(FrappeTestCase):
+	def test_section_condition_reads_document_values(self):
+		from frappe.utils.print_format_generator import PrintFormatGenerator
+
+		generator = PrintFormatGenerator.__new__(PrintFormatGenerator)
+		generator.doc = frappe.get_doc({"doctype": "User", "first_name": "Example"})
+		generator.print_settings = frappe.get_doc({"doctype": "Print Settings"})
+		generator._logged_conditions = set()
+		section = {"visible_if": "doc.nonexistent == 'Example'", "columns": []}
+		generator.set_field_renderers({"sections": [section]})
+		self.assertTrue(section["_hidden"])
+
+	def test_html_editor_field_renders_balanced_markup(self):
+		from frappe.utils.print_format_generator import PrintFormatGenerator
+
+		generator = PrintFormatGenerator.__new__(PrintFormatGenerator)
+		generator.jinja_context = {}
+		field = {"fieldtype": "HTML Editor", "renderer": "HTML", "html": "<div>Example"}
+		generator.prepare_html(field)
+		self.assertEqual(field["_html"], "<div>Example</div>")
+
+
 class TestDokosPrintCertificationHook(FrappeTestCase):
 	"""frappe.utils.print_utils must stay importable and keep the @sas fiscal
 	print-certification hook (NF525 / certification_caisse) wrapping get_print.

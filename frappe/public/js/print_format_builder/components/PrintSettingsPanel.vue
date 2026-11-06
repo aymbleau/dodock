@@ -128,6 +128,7 @@
 			</InspectorRow>
 		</InspectorSection>
 
+		<!-- @dokos: keep role restrictions editable in the print format editor. -->
 		<InspectorSection :label="__('Access')">
 			<DeskControl
 				:df="roles_df"

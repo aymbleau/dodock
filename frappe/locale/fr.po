@@ -57531,3 +57531,6 @@ msgstr "Inviter par e-mail"
 #: frappe/desk/page/setup_wizard/setup_wizard.js:603
 msgid "Share usage data to help us improve"
 msgstr "Partager des données d'utilisation pour nous aider à nous améliorer"
+
+msgid "Couldn't load this file: {0}"
+msgstr "Impossible de charger ce fichier : {0}"

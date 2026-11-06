@@ -183,6 +183,12 @@ th.fc-col-header-cell {
 	border-style: solid;
 }
 
+// @dokos: tentative events (calendar settings `is_tentative_event`)
+.fc .fc-event--outlined.fc-event--tentative {
+	border-width: 1px;
+	border-style: dashed;
+}
+
 // the outline already carries the color: no accent bar
 .fc-event--outlined .fc-event-main::before {
 	display: none;

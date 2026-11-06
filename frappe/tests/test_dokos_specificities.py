@@ -1379,6 +1379,8 @@ Printing (NF525 fiscal print certification, cover pages)
   67719c0ee76, so the whitelisted endpoint was unused.
 
 Web Form (submission validation hook)
+- accept() preserves webform_accept_doc redirects, including payment redirects, while       -> HERE (TestDokosWebFormValidateHookDispatch)
+  applying field-level read permissions to document responses.
 - accept() must call the `webform_validate_doc` hook (`# @dokos`) after setting field      -> forktool hotspots: frappe/web-form-validate-hook;
   values and before save/insert. The base hook runs validate_mandatory(doc); the             behavioral hand-off -> HERE
   **payments fork** overrides it (payment_webform.py) to set payment_gateway + run           (TestDokosWebFormValidateHookDispatch)

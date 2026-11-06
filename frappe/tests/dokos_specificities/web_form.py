@@ -156,6 +156,20 @@ class TestDokosWebFormValidateHookDispatch(FrappeTestCase):
 		self.web_form.flags.uploaded_fields = {"description"}
 		self.web_form.webform_validate_doc(doc)
 
+	def test_accept_preserves_hook_redirect(self):
+		from unittest.mock import patch
+
+		from frappe.website.doctype.web_form.web_form import WebForm, accept
+
+		with patch.object(WebForm, "webform_accept_doc", return_value={"redirect": "/payment"}) as hook:
+			result = accept(
+				web_form=self.web_form.name,
+				data={"subject": "Example", "description": "Example", "starts_on": "2014-09-09"},
+			)
+
+		hook.assert_called_once()
+		self.assertEqual(result, {"redirect": "/payment"})
+
 
 class TestDokosWebFormTableMultiSelectLinkFilters(FrappeTestCase):
 	"""@dokos: get_table_multiselect_fields (fork-only, origin b6e4994226/23c318dbf3) builds

@@ -335,7 +335,7 @@ def materialize_recurrence_in_document(
 					d.save()
 
 	# Retrieve the existing Recurrence Group or create a new one
-	rgroup: "RecurrenceGroup"  # noqa: UP037
+	rgroup: "RecurrenceGroup"
 	if the_rgroup:
 		rgroup = frappe.get_doc("Recurrence Group", the_rgroup)  # type: ignore
 	else:
@@ -432,6 +432,12 @@ def event_on_update(doc: "Event", method="", *args, **kwargs):
 		doc.db_set(field_map.recurrence_group, "", update_modified=False)
 		if the_rgroup:
 			_delete_recurrence_group(the_rgroup)
+		return
+
+	if doc.get("sync_with_google_calendar") and doc.get("google_calendar"):
+		# @dokos: Google Calendar owns the recurrence of a synced event. Splitting it here
+		# clears the master's RRULE and pushes every generated occurrence to Google as a new
+		# event, so each pull of an updated series added one more copy of every occurrence.
 		return
 
 	materialize_recurrence_in_document(doc, field_map)

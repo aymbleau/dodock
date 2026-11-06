@@ -27,7 +27,7 @@ def _(msg: str, lang: str | None = None, context: str | None = None) -> str:
 	# msg should always be unicode
 	key = frappe.as_unicode(msg).strip()
 
-	if context and (translated_string := all_translations.get(f"{key}:{context}")):
+	if context and (translated_string := all_translations.get(f"{key}:::{context}")):  # @dokos
 		return translated_string
 
 	return all_translations.get(key) or msg

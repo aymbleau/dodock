@@ -3,6 +3,9 @@
 
 frappe.ui.form.on("Email Group", {
 	refresh: function (frm) {
+		// @dokos
+		frm.fields_dict.auto_update_section.df.depends_on = "eval:doc.membership_mode === 'Dynamic'";
+		frm.layout.refresh_dependency();
 		const types = ["Service", "Marketing"];
 		const def_legal_basis = [
 			"Consent (Opt-In)",

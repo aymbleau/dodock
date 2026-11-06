@@ -10,6 +10,7 @@ import frappe
 # Backward compatbility
 from frappe import _, bold, is_whitelisted, validate_and_sanitize_search_inputs
 from frappe.database.schema import SPECIAL_CHAR_PATTERN
+from frappe.model import get_permitted_fields
 from frappe.model.db_query import get_order_by
 from frappe.permissions import has_permission
 from frappe.utils import cint, cstr, escape_html, sbool, unique
@@ -96,7 +97,9 @@ def search_widget(
 ):
 	if ignore_user_permissions:
 		if reference_doctype and link_fieldname:
-			validate_ignore_user_permissions(reference_doctype, link_fieldname, doctype)
+			ignore_user_permissions = validate_ignore_user_permissions(
+				reference_doctype, link_fieldname, doctype
+			)
 		else:
 			frappe.logger().error(
 				"setting ignore_user_permissions=True requires reference_doctype and link_fieldname to be set. Ignoring flag."
@@ -212,7 +215,9 @@ def search_widget(
 		}
 		search_fields = ["name"]
 		if meta.title_field:
-			search_fields.append(meta.title_field)
+			is_virtual_field = getattr(meta.get_field(meta.title_field), "is_virtual", False)
+			if not is_virtual_field:
+				search_fields.append(meta.title_field)
 
 		if meta.search_fields:
 			search_fields.extend(meta.get_search_fields())
@@ -296,21 +301,19 @@ def search_widget(
 	return values
 
 
-def validate_ignore_user_permissions(form_doctype, link_fieldname, link_doctype):
+def validate_ignore_user_permissions(form_doctype: str, link_fieldname: str, link_doctype: str) -> bool:
+	"""Return whether the search may ignore user permissions; throw if the field does not allow it."""
+
 	def _throw(message):
 		frappe.throw(message, title=_('Error validating "Ignore User Permissions"'))
 
+	def can_search(*fields):
+		# @dokos: hidden or read-only fields must not let crafted requests bypass user permissions.
+		return not any(field.read_only or field.hidden for field in fields)
+
 	meta = frappe.get_meta(form_doctype)
-
-	# special early exit - link_fieldname is not being considered here
-	# to avoid cases like bulk edit which have link_fieldname as "value" from failing
-	if any(
-		(field.fieldtype == "Link" and field.options == link_doctype and field.ignore_user_permissions)
-		for field in meta.fields
-	):
-		return
-
 	matched_child_field = None
+	locked_child_field = False
 	for table_field in meta.get_table_fields():
 		if not frappe.db.exists("DocType", table_field.options):
 			continue
@@ -323,23 +326,45 @@ def validate_ignore_user_permissions(form_doctype, link_fieldname, link_doctype)
 			continue
 
 		if child_field.ignore_user_permissions:
-			return
+			if can_search(table_field, child_field):
+				return True
+			# keep looking, a parent field of the same name may still allow it
+			locked_child_field = True
+			continue
 
 		matched_child_field = child_field
 
 	link_field = meta.get_field(link_fieldname)
+	if link_field and link_field.fieldtype not in ("Link", "Dynamic Link", "Table MultiSelect"):
+		link_field = None  # e.g. a Float named "value", which bulk edit's field name collides with
 	field_doctype = form_doctype
+
+	if locked_child_field and not (link_field and link_field.ignore_user_permissions):
+		return False
 
 	if not link_field and matched_child_field:
 		link_field = matched_child_field
 		field_doctype = matched_child_field.parent
 
 	if not link_field:
+		# bulk edit names its value field "value" instead of the field being set
+		if any(
+			field.fieldtype == "Link"
+			and field.options == link_doctype
+			and field.ignore_user_permissions
+			and can_search(field)
+			for field in meta.fields
+		):
+			return True
+
 		_throw(
 			_("Field <code>{0}</code> not found in {1}").format(
 				escape_html(link_fieldname), bold(_(form_doctype))
 			)
 		)
+
+	if not can_search(link_field):
+		return False
 
 	ignore_user_permissions = link_field.ignore_user_permissions
 	found_doctype = None
@@ -368,10 +393,8 @@ def validate_ignore_user_permissions(form_doctype, link_fieldname, link_doctype)
 		)
 
 	if link_field.fieldtype == "Dynamic Link":
-		return  # skip doctype check for Dynamic Link fields
+		return True  # skip doctype check for Dynamic Link fields
 
-	# all cases of valid Link fields are already covered in the early exit above
-	# the following block only serves to show appropriate error message
 	if link_field.fieldtype == "Link":
 		found_doctype = link_field.options
 
@@ -384,6 +407,8 @@ def validate_ignore_user_permissions(form_doctype, link_fieldname, link_doctype)
 				bold(escape_html(link_doctype)),
 			)
 		)
+
+	return True
 
 
 def get_std_fields_list(meta, key):
@@ -416,7 +441,15 @@ def build_for_autosuggest(res: list[tuple], doctype: str) -> list[LinkSearchResu
 		for item in res:
 			item = list(item)
 			if len(item) == 1:
-				item = [item[0], item[0]]
+				title_field = meta.title_field
+				docfield = meta.get_field(title_field)
+				# @dokos: virtual title fields are computed per row (dodock!9146); any other title
+				# missing from the row (e.g. select-only access to a permlevel title) falls back to name.
+				title_value = None
+				if docfield and docfield.is_virtual:
+					doc = frappe.get_doc(meta.name, item[0])
+					title_value = doc.get_virtual_field_value(docfield)
+				item = [item[0], title_value or item[0]]
 			label = _(item[1]) if meta.translated_doctype else item[1]
 			item[1] = item[0]
 
@@ -507,80 +540,14 @@ def get_user_groups():
 
 
 @frappe.whitelist()
-def awesomebar_search(txt: str) -> list[dict]:
-	"""Collect extra Awesome Bar results from the `awesomebar_search` hook.
-
-	Each hooked method receives `txt` and should return a list of dicts with:
-	- `label` (or `value`): title shown in the dropdown
-	- `description`: optional snippet under the title
-	- `route`: desk route list (`["List", "ToDo"]`), in-app path (`/desk/docs/some/page`),
-	  or URL string (`http://` / `https://` opens in a new tab)
-	- `index`: optional ranking score (higher ranks first; built-in Search is 100)
-	- `route_options`: optional dict passed to `frappe.route_options` on select
-	"""
-	txt = cstr(txt).strip()
-	if not txt:
-		return []
-
-	results = []
-	for method in frappe.get_hooks("awesomebar_search"):
-		try:
-			items = frappe.get_attr(method)(txt) or []
-		except Exception:
-			frappe.logger("awesomebar").error(f"awesomebar_search hook failed: {method}", exc_info=True)
-			continue
-		if not isinstance(items, list | tuple):
-			continue
-		for item in items[:20]:
-			if normalized := _normalize_awesomebar_result(item):
-				results.append(normalized)
-	return results
-
-
-def _normalize_awesomebar_result(item) -> dict | None:
-	if not isinstance(item, dict):
-		return None
-
-	label = cstr(item.get("label") or item.get("value"))
-	if not label:
-		return None
-
-	route = item.get("route")
-	if isinstance(route, str):
-		route = [route]
-	elif route:
-		route = [cstr(part) for part in route]
-	else:
-		return None
-
-	if not route or route[0].startswith("//"):
-		return None
-	if ":" in route[0] and not route[0].startswith(("http://", "https://")):
-		return None
-
-	result = {
-		"label": label,
-		"value": cstr(item.get("value") or label),
-		"index": cint(item.get("index")),
-		"route": route,
-	}
-	if description := item.get("description"):
-		result["description"] = cstr(description)
-	if result_type := item.get("type"):
-		result["type"] = cstr(result_type)
-	if (route_options := item.get("route_options")) and isinstance(route_options, dict):
-		result["route_options"] = route_options
-	return result
-
-
-@frappe.whitelist()
 def get_link_title(doctype: str, docname: str | int):
 	meta = frappe.get_meta(doctype)
 
 	if meta.show_title_field_in_link:
 		try:
 			doc = frappe.get_lazy_doc(doctype, docname)
-			if has_permission(doctype, "read", doc, print_logs=False):
+			is_title_permitted = meta.title_field in get_permitted_fields(doctype)
+			if is_title_permitted and has_permission(doctype, "select", doc, print_logs=False):
 				return doc.get(meta.title_field)
 		except frappe.DoesNotExistError:
 			frappe.clear_last_message()

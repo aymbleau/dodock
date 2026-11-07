@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+from typing import ClassVar
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -382,6 +383,136 @@ class TestCloudSettings(_CloudTestCase):
 			"https://pilot.example.com/api/v1/sites/ravibakes.frappe.cloud/domains/shop.example.com",
 		)
 		self.assertEqual(call.kwargs["json"], {"primary": True})
+
+
+class FakeClient:
+	def __init__(self, responses):
+		self.responses = responses
+		self.posts = []
+		self.deletes = []
+
+	def site_path(self, path):
+		return f"sites/test.localhost/{path.lstrip('/')}"
+
+	def get(self, path):
+		return self.responses[path]
+
+	def post(self, path, data=None):
+		self.posts.append((path, data))
+		return {"ok": True, "task_id": "task-1"}
+
+	def delete(self, path, data=None):
+		self.deletes.append((path, data))
+		return {"ok": True, "task_id": "task-1"}
+
+
+class TestCloudMarketplace(_CloudTestCase):
+	CATALOG: ClassVar[list[dict]] = [
+		{
+			"name": "erpnext",
+			"title": "ERPNext",
+			"category": "Applications",
+			"version": "15.2.0",
+			"is_installable": True,
+			"stars": 50,
+		},
+		{
+			"name": "crm",
+			"title": "Frappe CRM",
+			"category": "Applications",
+			"version": "1.5.0",
+			"is_installable": True,
+			"stars": 80,
+		},
+		{
+			"name": "builder",
+			"title": "Frappe Builder",
+			"category": "Developer Tools",
+			"version": "1.0.0",
+			"is_installable": False,
+			"required_version": "16",
+		},
+	]
+
+	def configure_local(self):
+		frappe.local.site = "test.localhost"
+
+	def _list(self):
+		from frappe.integrations.frappe_providers import cloud_marketplace
+
+		client = FakeClient(
+			{
+				"sites/test.localhost/marketplace": self.CATALOG,
+				"sites/test.localhost/apps": {"apps": [{"name": "erpnext", "version": "15.0.0"}]},
+			}
+		)
+		return cloud_marketplace.list_apps(client)
+
+	def test_list_apps_merges_catalog_with_installed(self):
+		result = self._list()
+		apps = {app["name"]: app for app in result["apps"]}
+
+		self.assertTrue(apps["erpnext"]["installed"])
+		self.assertTrue(apps["erpnext"]["has_update"])
+		self.assertEqual(apps["erpnext"]["installed_version"], "15.0.0")
+		self.assertEqual(apps["erpnext"]["latest_version"], "15.2.0")
+		self.assertFalse(apps["crm"]["installed"])
+		self.assertFalse(apps["builder"]["installable"])
+		self.assertEqual(apps["builder"]["required_version"], "16")
+		self.assertEqual(result["update_count"], 1)
+		self.assertEqual(set(result["categories"]), {"Applications", "Developer Tools"})
+
+	def test_an_installed_app_names_the_installed_apps_that_require_it(self):
+		from frappe.integrations.frappe_providers import cloud_marketplace
+
+		def get_hooks(hook=None, default=None, app_name=None):
+			return ["frappe/erpnext"] if (hook, app_name) == ("required_apps", "hrms") else []
+
+		client = FakeClient(
+			{
+				"sites/test.localhost/marketplace": self.CATALOG,
+				"sites/test.localhost/apps": {"apps": [{"name": "erpnext"}, {"name": "hrms"}]},
+			}
+		)
+		with patch("frappe.get_hooks", side_effect=get_hooks):
+			apps = {app["name"]: app for app in cloud_marketplace.list_apps(client)["apps"]}
+
+		self.assertEqual(apps["erpnext"]["required_by"], ["hrms"])
+		self.assertEqual(apps["crm"]["required_by"], [])
+
+	def test_installed_apps_sort_first(self):
+		self.assertEqual(self._list()["apps"][0]["name"], "erpnext")
+
+	def test_install_posts_to_site_scoped_route(self):
+		from frappe.integrations.frappe_providers import cloud_marketplace
+
+		client = FakeClient({})
+		cloud_marketplace.install(client, " hrms ")
+		self.assertEqual(client.posts[0], ("sites/test.localhost/apps", {"app": "hrms"}))
+
+	def test_uninstall_deletes_site_scoped_app(self):
+		from frappe.integrations.frappe_providers import cloud_marketplace
+
+		client = FakeClient({})
+		cloud_marketplace.uninstall(client, "hrms")
+		self.assertEqual(client.deletes[0], ("sites/test.localhost/apps/hrms", None))
+
+	def test_update_all_posts_to_site_scoped_action(self):
+		from frappe.integrations.frappe_providers import cloud_marketplace
+
+		client = FakeClient({})
+		cloud_marketplace.update(client, None)
+		self.assertEqual(client.posts[0], ("sites/test.localhost/actions/update-apps", {}))
+
+	def test_update_selected_apps_posts_site_scoped_filter(self):
+		from frappe.integrations.frappe_providers import cloud_marketplace
+
+		client = FakeClient({})
+		cloud_marketplace.update(client, '["hrms", "erpnext"]')
+		self.assertEqual(
+			client.posts[0],
+			("sites/test.localhost/actions/update-apps", {"apps": ["hrms", "erpnext"]}),
+		)
 
 
 class TestCloudTask(_CloudTestCase):

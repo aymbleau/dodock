@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+from typing import ClassVar
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -382,6 +383,27 @@ class TestCloudSettings(_CloudTestCase):
 			"https://pilot.example.com/api/v1/sites/ravibakes.frappe.cloud/domains/shop.example.com",
 		)
 		self.assertEqual(call.kwargs["json"], {"primary": True})
+
+
+class FakeClient:
+	def __init__(self, responses):
+		self.responses = responses
+		self.posts = []
+		self.deletes = []
+
+	def site_path(self, path):
+		return f"sites/test.localhost/{path.lstrip('/')}"
+
+	def get(self, path):
+		return self.responses[path]
+
+	def post(self, path, data=None):
+		self.posts.append((path, data))
+		return {"ok": True, "task_id": "task-1"}
+
+	def delete(self, path, data=None):
+		self.deletes.append((path, data))
+		return {"ok": True, "task_id": "task-1"}
 
 
 class TestCloudMarketplace(_CloudTestCase):

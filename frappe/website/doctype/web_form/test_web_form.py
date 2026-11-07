@@ -1256,6 +1256,19 @@ class TestWebForm(IntegrationTestCase):
 		self.addCleanup(frappe.delete_doc, "User Permission", user_permission, force=True)
 		return user
 
+	def create_website_user(self, email):
+		user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": email,
+				"first_name": "Web Form Test",
+				"user_type": "Website User",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		self.addCleanup(frappe.delete_doc, "User", user.name, force=True, ignore_permissions=True)
+		return user.name
+
 	def test_get_link_options_blocked_for_unauthorized_link_on_guest_key_form(self):
 		self.set_web_form_settings(key_required=1, login_required=0)
 

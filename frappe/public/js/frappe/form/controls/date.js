@@ -34,6 +34,11 @@ frappe.ui.form.ControlDate = class ControlDate extends frappe.ui.form.ControlDat
 		super.set_formatted_input(value);
 		if (this.timepicker_only) return;
 		if (!this.datepicker) return;
+		if (!value) {
+			this.clear_datepicker();
+			this.datepicker.setViewDate(this.get_now_date());
+			return;
+		}
 
 		let should_refresh = false;
 
@@ -118,7 +123,6 @@ frappe.ui.form.ControlDate = class ControlDate extends frappe.ui.form.ControlDat
 			true
 		);
 	}
-
 	get_now_date() {
 		return frappe.datetime
 			.convert_to_system_tz(frappe.datetime.now_date(true), false)

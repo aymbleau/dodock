@@ -62,7 +62,6 @@ frappe.ui.form.ControlTime = class ControlTime extends frappe.ui.form.ControlDat
 			});
 		}
 	}
-
 	set_description() {
 		const description = this.df.description
 			? __(this.df.description, null, this.df.parent)

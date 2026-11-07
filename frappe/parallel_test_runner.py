@@ -212,19 +212,6 @@ class ParallelTestRunner:
 		return test_count
 
 
-# @dokos
-def get_test_durations(app) -> dict[str, float]:
-	"""Recorded seconds per test file, keyed by path relative to the app root.
-
-	Read from ``<app>/tests/test_durations.json``; empty when the app ships none.
-	"""
-	path = frappe.get_app_path(app, "tests", "test_durations.json")
-	if not os.path.exists(path):
-		return {}
-	with open(path) as f:
-		return json.load(f)
-
-
 def report_flaky(first_error):
 	"""Show tests that passed only when run again as warnings on the run and in its summary, when on GitHub Actions."""
 	if not os.environ.get("GITHUB_ACTIONS"):

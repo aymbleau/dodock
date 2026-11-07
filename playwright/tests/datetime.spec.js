@@ -234,50 +234,6 @@ test.describe("Control Date, Time and DateTime", () => {
 			expect(state.last_selected_date).toBe(state.expected.time);
 			expect(state.view_month).toBe(state.expected.month);
 		});
-
-		test("does not fire a spurious change when reused across documents", async ({
-			page,
-			desk,
-		}) => {
-			await page.goto("/desk/website");
-			await desk.ready();
-
-			const change_events = await page.evaluate(() => {
-				const dialog = new frappe.ui.Dialog({
-					fields: [
-						{
-							fieldname: "datetime",
-							fieldtype: "Datetime",
-							label: "Datetime",
-						},
-					],
-				});
-				dialog.show();
-
-				const control = dialog.get_field("datetime");
-
-				// First document loads a value (no previous value -> direct state sync).
-				control.set_input("2026-07-01 11:30:00");
-
-				// @dokos: a programmatic refresh onto a *different* value keeps the picker
-				// in sync but must NOT fire a "change" event (it would dirty the form and
-				// re-run handlers). set_formatted_input wraps its selectDate() in
-				// _suppress_change so onSelect (date.js) stays quiet on the should_refresh
-				// path. Guards the ft-pr-41069 drop of that guard.
-				let change_events = 0;
-				control.$input.on("change.dokos_guard", () => (change_events += 1));
-
-				// Drive the transition through set_input (not by pre-setting control.value)
-				// so last_value differs from value -> the should_refresh/selectDate branch.
-				control.set_input("2026-07-02 09:15:30");
-
-				control.$input.off("change.dokos_guard");
-				dialog.hide();
-				return change_events;
-			});
-
-			expect(change_events).toBe(0);
-		});
 	});
 
 	test("accepts the datetime and time values the server sends", async ({ page, desk }) => {

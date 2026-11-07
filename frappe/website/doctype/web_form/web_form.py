@@ -1230,9 +1230,7 @@ def accept(web_form: str, data: str | dict, web_form_request_key: str | None = N
 		frappe.session.user = user
 
 	frappe.flags.web_form_doc = doc
-	# @dokos: payment and document hooks can return a redirect instead of a document.
-	result = web_form.webform_accept_doc(doc=doc) or doc
-	return result.copy_with_fieldlevel_read_permissions() if isinstance(result, Document) else result
+	return doc.copy_with_fieldlevel_read_permissions()
 
 
 @frappe.whitelist(methods=["POST", "DELETE"], allow_guest=True)

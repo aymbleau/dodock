@@ -1155,10 +1155,11 @@ class TestWebForm(IntegrationTestCase):
 			web_form_fields=[
 				{"fieldname": "subject", "fieldtype": "Data", "label": "Title", "reqd": 1},
 				{
-					"fieldname": "event_participants",
+					# @dokos: Event Participants has no Link field in Dokos, so use Event links
+					"fieldname": "links",
 					"fieldtype": "Table",
-					"label": "Event Participants",
-					"options": "Event Participants",
+					"label": "Links",
+					"options": "Dynamic Link",
 				},
 			],
 		)
@@ -1169,9 +1170,7 @@ class TestWebForm(IntegrationTestCase):
 			result = get_form_data(doctype="Event", web_form_name=web_form.name)
 			frappe.set_user("Administrator")
 
-			child_link_field = next(
-				f for f in result.event_participants if f["fieldname"] == "reference_doctype"
-			)
+			child_link_field = next(f for f in result.links if f["fieldname"] == "link_doctype")
 			return [option["value"] for option in child_link_field["options"]]
 
 		self.assertEqual(child_link_options(), [])
@@ -1185,10 +1184,11 @@ class TestWebForm(IntegrationTestCase):
 			web_form_fields=[
 				{"fieldname": "subject", "fieldtype": "Data", "label": "Title", "reqd": 1},
 				{
-					"fieldname": "event_participants",
+					# @dokos: Event Participants has no Link field in Dokos, so use Event links
+					"fieldname": "links",
 					"fieldtype": "Table",
-					"label": "Event Participants",
-					"options": "Event Participants",
+					"label": "Links",
+					"options": "Dynamic Link",
 					"allow_read_on_all_link_options": 1,
 				},
 			],
@@ -1200,9 +1200,7 @@ class TestWebForm(IntegrationTestCase):
 			result = get_form_data(doctype="Event", web_form_name=web_form.name)
 			frappe.set_user("Administrator")
 
-			child_link_field = next(
-				f for f in result.event_participants if f["fieldname"] == "reference_doctype"
-			)
+			child_link_field = next(f for f in result.links if f["fieldname"] == "link_doctype")
 			return [option["value"] for option in child_link_field["options"]]
 
 		self.assertIn("Event", child_link_options())
@@ -1212,7 +1210,7 @@ class TestWebForm(IntegrationTestCase):
 		self.assertEqual(child_link_options(), ["ToDo"])
 
 		property_setter = make_property_setter(
-			"Event Participants", "reference_doctype", "ignore_user_permissions", 1, "Check"
+			"Dynamic Link", "link_doctype", "ignore_user_permissions", 1, "Check"
 		)
 		self.addCleanup(frappe.delete_doc, "Property Setter", property_setter.name, force=True)
 		self.assertIn("Event", child_link_options())

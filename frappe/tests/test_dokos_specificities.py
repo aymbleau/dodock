@@ -17,6 +17,9 @@ Document controllers
   Helpdesk's Assignment Rule override and its MRO conflicted with the mixin, so inbound
   emails failed to create HD Tickets.
 
+File uploader
+- Let the dialog manage its loading state so failed uploads remain retryable.          -> inline // @dokos in frappe/public/js/frappe/file_uploader/FileUploader.vue
+
 Migration manifest (patches.txt — the marker-less clobber)
 - Every entry in frappe/patches.txt must resolve on *this* branch.                  -> HERE (TestDokosPatchesTxtIsResolvable)
   patches.txt carries no @dokos marker, so it is clobbered exactly like DocType JSON:

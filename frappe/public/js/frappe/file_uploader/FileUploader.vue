@@ -533,23 +533,9 @@ function check_restrictions(file) {
 	return is_correct_type && valid_file_size;
 }
 
-function set_loading_state(dialog, loading) {
-	let $btn = dialog?.get_primary_btn();
-	if (loading) {
-		$btn?.css("width", $btn.outerWidth());
-		$btn?.html(`<i class="fa fa-spinner fa-spin"></i>`);
-		$btn?.prop("disabled", true);
-		dialog?.get_secondary_btn().prop("disabled", true);
-	} else {
-		$btn?.css("width", "");
-		$btn?.html(__("Upload"));
-		$btn?.prop("disabled", false);
-		dialog?.get_secondary_btn().prop("disabled", false);
-	}
-}
-function upload_files(dialog) {
+// @dokos: The dialog manages its own loading state and restores it after errors.
+function upload_files() {
 	let promise;
-	set_loading_state(dialog, true);
 	if (show_file_browser.value) {
 		promise = upload_via_file_browser();
 	} else if (show_web_link.value) {

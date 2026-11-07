@@ -113,3 +113,19 @@ class TestDokosGettextExtractors(FrappeTestCase):
 		self.assertNotIn("<b>Commandes</b>", messages)
 		# an empty header must not produce an empty msgid
 		self.assertNotIn("", messages)
+
+	def test_workspace_content_text_has_a_line_number(self):
+		"""@dokos: header/paragraph texts carry the line of the ``content`` key, like every other string."""
+		data = {
+			"doctype": "Workspace",
+			"title": "Ventes",
+			"content": json.dumps([{"type": "header", "data": {"text": "<b>Commandes</b>"}}]),
+		}
+		extracted = {
+			message: lineno
+			for lineno, _funcname, message, _comments in extract_workspace(
+				BytesIO(json.dumps(data, indent=1).encode())
+			)
+		}
+
+		self.assertIsNotNone(extracted["Commandes"])

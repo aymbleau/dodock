@@ -108,7 +108,7 @@ def extract(fileobj, *args, **kwargs):
 		item_type = item.get("type")
 		if item_type in ("header", "paragraph") and strip_html_tags(item.get("data", {}).get("text")):
 			yield (
-				None,
+				content_lineno,
 				"_",
 				strip_html_tags(item.get("data", {}).get("text")),
 				[f"{item_type.title()} text in the {workspace_name} Workspace"],

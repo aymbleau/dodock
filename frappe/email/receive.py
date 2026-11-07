@@ -510,7 +510,7 @@ class Email:
 			return
 
 		if _reply_to and not frappe.db.get_value(
-			"Email Account", {"email_id": extract_email_id(_reply_to), "enable_incoming": 1}, "email_id"
+			"Email Account", {"email_id": _reply_to, "enable_incoming": 1}, "email_id"
 		):
 			self.from_email = extract_email_id(_reply_to)
 		else:
@@ -524,6 +524,7 @@ class Email:
 		if not email:
 			return
 
+		raw_email = email if isinstance(email, str) else email.decode("utf-8", "replace")
 		email = frappe.as_unicode(email)
 		try:
 			parts = decode_header(email)
@@ -535,22 +536,19 @@ class Email:
 		decoded = ""
 		for part, encoding in parts:
 			if encoding:
-				try:
-					decoded += part.decode(encoding, "replace")
-				except LookupError:
-					decoded += part.decode("utf-8", "replace")
+				decoded += part.decode(encoding, "replace")
 			else:
 				decoded += safe_decode(part)
 
 		# Reject malformed address headers where decoding synthesizes a bare addr-spec.
 		# Allow valid encoded display-name forms like "=?utf-8?...?= <user@example.com>".
-		if decoded and "@" in decoded and "@" not in email:
+		if decoded and "@" in decoded and "@" not in raw_email:
 			decoded_addr_spec = parse_addr(decoded)[1]
 			if decoded_addr_spec and decoded.strip() == decoded_addr_spec:
 				frappe.log_error(
 					title=_("Malformed Address Header"),
 					message=_("Rejected malformed encoded address header with synthesized '@': {0}").format(
-						repr(email)
+						repr(raw_email)
 					),
 				)
 				return None

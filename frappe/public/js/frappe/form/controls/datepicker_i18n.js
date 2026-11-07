@@ -27,7 +27,8 @@ function make_locale(lang) {
 }
 
 frappe.ui.form.get_datepicker_locale = (lang) => {
-	lang = lang || frappe.boot?.user?.language || "en";
+	// @dokos: web forms have no frappe.boot.user, use the page language (origin a6e6fb91e2c)
+	lang = lang || frappe.boot?.user?.language || frappe.boot?.lang || "en";
 	if (!locales[lang]) {
 		try {
 			locales[lang] = make_locale(lang);

@@ -337,6 +337,29 @@ def load_desktop_data(bootinfo, desk_views: DeskViews | None = None):
 	bootinfo.studio_apps = get_desktop_apps()
 
 
+def _has_app_screen_permission(has_permission: str, app_info: dict) -> bool:
+	"""Evaluate an ``add_to_apps_screen`` ``has_permission`` callback.
+
+	@dokos: callbacks may optionally accept ``app_info`` for more granular checks, so
+	the argument is passed only when the callback's signature actually accepts one
+	(detected via :mod:`inspect`, instead of catching ``TypeError`` which would also
+	mask genuine ``TypeError``s raised inside the callback).
+
+	A broken callback in a third-party app must never abort the whole desk boot, so any
+	failure is logged and treated as "no permission" for that app only.
+	"""
+	try:
+		method = frappe.get_attr(has_permission)
+		try:
+			accepts_argument = bool(inspect.signature(method).parameters)
+		except (TypeError, ValueError):
+			accepts_argument = False
+		return bool(method(app_info) if accepts_argument else method())
+	except Exception:
+		frappe.log_error(title=f"Failed to evaluate app screen permission: {has_permission}")
+		return False
+
+
 def get_app_data() -> list[dict]:
 	"""Return the apps the desk knows about, each with the ordered set of entries its dock offers.
 
@@ -438,32 +461,6 @@ def get_app_data() -> list[dict]:
 					or None,
 					dock=dock,
 				)
-				or app_name,
-				# Only what the app declares. The third source used to be an arbitrary workspace
-				# picked by `sequence_id`, which was a guess, and a worse one under this model,
-				# because that workspace may sit in a module the app's `Dock` record never names,
-				# so the icon would land somewhere the rail does not show. The rest of the steps
-				# are resolved late on the client, so reordering a rail moves the landing with it
-				# (`Sidebar.app_landing_route`).
-				app_route=app_info.get("route")
-				or (
-					frappe.get_hooks("app_home", app_name=app_name)
-					and frappe.get_hooks("app_home", app_name=app_name)[0]
-				)
-				or "",
-				# A non-desk app's door back into the desk. Configuring such an app -- its roles,
-				# its custom fields, the workspace it ships -- stays a desk job, so the app may
-				# name a desk route here and the apps screen renders it under the app's icon as a
-				# second link. Passed through exactly as `app_route` is: a literal route the app
-				# author owns, neither resolved nor permission-checked here.
-				desk_route=app_info.get("desk_route") or "",
-				module_icons=get_module_icons(app_info),
-				# Only the app's own logo (from add_to_apps_screen or its app_logo_url hook); left
-				# empty when it declares none, so the desk renders an alphabet icon instead.
-				app_logo_url=app_info.get("logo")
-				or frappe.get_hooks("app_logo_url", app_name=app_name)
-				or None,
-				dock=dock,
 			)
 
 	# @dokos: apps are listed alphabetically by title. desktop.js then sorts by `sequence_id` with

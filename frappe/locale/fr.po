@@ -57534,3 +57534,12 @@ msgstr "Partager des données d'utilisation pour nous aider à nous améliorer"
 
 msgid "Couldn't load this file: {0}"
 msgstr "Impossible de charger ce fichier : {0}"
+
+msgid "Convert to Editor Format"
+msgstr "Convertir au format de l'éditeur"
+
+msgid "Converted with changes"
+msgstr "Converti avec des modifications"
+
+msgid "{0} (Editor)"
+msgstr "{0} (Éditeur)"

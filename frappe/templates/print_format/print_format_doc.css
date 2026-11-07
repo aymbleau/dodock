@@ -528,6 +528,8 @@ body.print-format-doc .letter-head,
 	height: auto;
 }
 
+/* Fit images of HTML blocks and barcodes to their column. */
+.print-format-doc .custom-html img,
 .print-format-doc .print-barcode img {
 	max-width: 100%;
 }

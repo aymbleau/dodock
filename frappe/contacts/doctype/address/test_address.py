@@ -141,5 +141,9 @@ class TestAddress(IntegrationTestCase):
 
 		filters = {"link_doctype": "User", "link_name": "Administrator"}
 		with self.set_user(user.name):
+			# The permission changes above are not committed. A background worker can put the
+			# committed Address meta back in the shared cache, and the query then sees only the
+			# owner-only "All" permission. Read the permissions from the database instead.
+			frappe.permissions.get_role_permissions(frappe.get_meta("Address", cached=False))
 			results = address_query("Address", address.name, "name", 0, 10, filters)
 		self.assertEqual(results[0][0], address.name)

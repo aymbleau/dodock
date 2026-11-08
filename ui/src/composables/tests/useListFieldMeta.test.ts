@@ -1,3 +1,4 @@
+// @dokos: portal field metadata behavior.
 import { describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 

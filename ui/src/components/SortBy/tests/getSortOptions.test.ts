@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getSortOptions, resolveSortOptions } from "../getSortOptions";
+import { getSortOptions, resolveSortOptions } from "../getSortOptions"; // @dokos: explicit field options
 
 const STANDARD = [
   { label: "Name", value: "name", fieldname: "name" },
@@ -10,6 +10,7 @@ const STANDARD = [
 ];
 
 describe("getSortOptions", () => {
+  // @dokos: cover portal-provided options and metadata fallback.
   it("uses only explicit options, including an empty list", () => {
     expect(resolveSortOptions([{ label: "Date", fieldname: "posting_date" }], [])).toEqual([
       { label: "Date", value: "posting_date", fieldname: "posting_date" },

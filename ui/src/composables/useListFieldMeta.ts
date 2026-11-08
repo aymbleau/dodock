@@ -1,3 +1,4 @@
+// @dokos: allow list controls to run without Desk metadata.
 import { computed } from "vue";
 import { useDoctypeMeta } from "./useDoctypeMeta";
 

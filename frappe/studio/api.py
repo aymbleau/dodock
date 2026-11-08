@@ -121,9 +121,9 @@ def check_app_permission() -> bool:
 	return False
 
 
-@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
-def get_custom_vue_components(frappe_app: str | None = None) -> list[dict]:
-	"""List custom Vue SFC components exported under a Frappe app.
+@frappe.whitelist(methods=["GET"])
+def get_custom_vue_components(frappe_app: str, studio_app: str) -> list[dict]:
+	"""List the custom Vue SFC components one studio app exports, from the folder the build reads.
 
 	Only a repository app ships them. Require Studio Page read permission, because
 	their metadata includes server file paths.

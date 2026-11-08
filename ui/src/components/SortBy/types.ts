@@ -18,6 +18,8 @@ export interface SortOption {
 export interface SortByProps {
   /** Doctype whose Meta drives the sortable field options. */
   doctype: string;
+  /** Complete options supplied by the host. When set, do not fetch DocType Meta. */
+  fieldOptions?: { label: string; fieldname: string }[];
   /** Hide the "Sort" label/prefix. */
   hideLabel?: boolean;
 }

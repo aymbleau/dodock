@@ -3,4 +3,6 @@
 export interface QuickFilterProps {
   /** Doctype whose Meta drives the default surfaced quick-filter fields. */
   doctype: string;
+  /** Complete options supplied by the host. When set, do not fetch DocType Meta. */
+  fieldOptions?: import("../Filter/types").FilterFieldDeclaration[];
 }

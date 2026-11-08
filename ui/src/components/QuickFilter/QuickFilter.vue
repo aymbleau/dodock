@@ -32,8 +32,8 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { useDoctypeMeta } from "../../composables/useDoctypeMeta";
-import { getFilterableFields } from "../Filter/getFilterableFields";
+import { useListFieldMeta } from "../../composables/useListFieldMeta";
+import { getFilterableFields, pickFilterFields } from "../Filter/getFilterableFields";
 import { getQuickFilterFields } from "./getQuickFilterFields";
 import QuickFilterInputs from "./QuickFilterInputs.vue";
 import QuickFilterCustomize from "./QuickFilterCustomize.vue";
@@ -54,12 +54,14 @@ const filters = defineModel<Filter[]>("filters", { default: () => [] });
 const fields = defineModel<FilterField[] | undefined>("fields", { default: undefined });
 const customizing = defineModel<boolean>("customizing", { default: false });
 
-const { meta } = useDoctypeMeta(props.doctype);
+const meta = useListFieldMeta(props.doctype, props.fieldOptions !== undefined);
 
 // Default surfaced fields from Meta until the host/user customizes (`fields`
 // bound). Mutating in customize mode promotes the default into the model.
 const defaultFields = computed<FilterField[]>(() =>
-	getQuickFilterFields(meta.value?.fields ?? [], props.doctype)
+	props.fieldOptions !== undefined
+		? pickFilterFields([], props.fieldOptions)
+		: getQuickFilterFields(meta.value?.fields ?? [], props.doctype)
 );
 const surfaced = computed<FilterField[]>(() => fields.value ?? defaultFields.value);
 
@@ -67,7 +69,9 @@ const surfaced = computed<FilterField[]>(() => fields.value ?? defaultFields.val
 // module's `getFilterableFields`, so `name` and any labelled field is addable),
 // minus the already-surfaced ones.
 const allFields = computed<FilterField[]>(() =>
-	getFilterableFields(meta.value?.fields ?? [], props.doctype)
+	props.fieldOptions !== undefined
+		? pickFilterFields([], props.fieldOptions)
+		: getFilterableFields(meta.value?.fields ?? [], props.doctype)
 );
 const addableFields = computed<FilterField[]>(() => {
 	const shown = new Set(surfaced.value.map((f) => f.fieldname));

@@ -152,8 +152,8 @@ import { computed } from "vue";
 import { Button, Combobox, Popover } from "frappe-ui";
 // @ts-ignore — vuedraggable ships no bundled types
 import Draggable from "vuedraggable";
-import { useDoctypeMeta } from "../../composables/useDoctypeMeta";
-import { getSortOptions } from "./getSortOptions";
+import { useListFieldMeta } from "../../composables/useListFieldMeta"; // @dokos: explicit portal fields
+import { resolveSortOptions } from "./getSortOptions"; // @dokos
 import type { Sort, SortByProps, SortOption } from "./types";
 
 const props = withDefaults(defineProps<SortByProps>(), {
@@ -164,10 +164,13 @@ const props = withDefaults(defineProps<SortByProps>(), {
 // reads and re-emits this array, never a data resource.
 const model = defineModel<Sort[]>({ default: () => [] });
 
-const { meta } = useDoctypeMeta(props.doctype);
+// @dokos: explicit portal fields avoid Desk metadata requests.
+const meta = useListFieldMeta(props.doctype, props.fieldOptions !== undefined);
 
-// Field Options derived client-side from Meta — no CRM endpoint.
-const allOptions = computed<SortOption[]>(() => getSortOptions(meta.value?.fields ?? []));
+// @dokos: prefer host-provided options; otherwise derive them from Meta.
+const allOptions = computed<SortOption[]>(() =>
+	resolveSortOptions(props.fieldOptions, meta.value?.fields ?? [])
+);
 
 // Options offered by the "add" pickers: every sortable field not already chosen.
 const addableOptions = computed<SortOption[]>(() => {

@@ -50,6 +50,8 @@ export type FilterFieldDeclaration = Omit<FilterField, "value">;
 export interface FilterProps {
   /** Doctype whose Meta drives the filterable fields and per-fieldtype operators. */
   doctype: string;
+  /** @dokos: Complete host options. When set, do not fetch DocType Meta. */
+  fieldOptions?: FilterFieldDeclaration[];
   /** The fields offered, in this order. A string names a Meta field. A
    *  declaration adds a field the host resolves itself when it reads the wire
    *  filters. Omit it to offer every filterable Meta field. */

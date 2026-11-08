@@ -45,6 +45,7 @@ export function getSortOptions(fields: RawMetaField[]): SortOption[] {
   return [...fieldOptions, ...standard];
 }
 
+// @dokos: portal hosts can supply the full set of sortable fields.
 export function resolveSortOptions(
   explicitFields: { label: string; fieldname: string }[] | undefined,
   metaFields: RawMetaField[]

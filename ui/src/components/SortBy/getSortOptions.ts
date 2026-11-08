@@ -44,3 +44,13 @@ export function getSortOptions(fields: RawMetaField[]): SortOption[] {
   const standard = STANDARD_FIELDS.map((f) => toOption(f.label, f.fieldname));
   return [...fieldOptions, ...standard];
 }
+
+// @dokos: portal hosts can supply the full set of sortable fields.
+export function resolveSortOptions(
+  explicitFields: { label: string; fieldname: string }[] | undefined,
+  metaFields: RawMetaField[]
+): SortOption[] {
+  return explicitFields === undefined
+    ? getSortOptions(metaFields)
+    : explicitFields.map((field) => toOption(field.label, field.fieldname));
+}

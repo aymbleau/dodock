@@ -17,9 +17,8 @@ Three rules explain everything else:
 1. **Controlled.** Every control owns only its own state slice via `v-model` and
    takes a `doctype`. It never fetches data and never persists anything. You give it
    state, it gives you back edited state.
-2. **Meta-driven.** Each control derives its **Field Options** (which fields it
-   offers) client-side from the doctype's Meta (via the shared `useDoctypeMeta`),
-   not from a backend endpoint.
+2. **Meta-driven by default.** Controls derive field options from DocType Meta. <!-- @dokos: explicit portal fields -->
+   Filter, QuickFilter and SortBy can instead receive explicit field options.
 3. **Shared state, no event plumbing.** Controls that must agree bind the _same_
    ref. Filter and QuickFilter both `v-model` the same `FilterCondition[]`, so a
    quick input and its matching advanced condition stay in sync with zero wiring.
@@ -52,6 +51,24 @@ const data = useListData(props.doctype, view); // turns wire projections into ro
 > cached per doctype) and resets the controls, with no internal reset watcher.
 
 ---
+
+## Portal field options
+
+<!-- @dokos: portal field options -->
+
+Portal users may not have access to the Desk metadata endpoint. Supply `fieldOptions`
+to Filter, QuickFilter and SortBy to skip that request. An empty array offers no fields.
+Keep the option source fixed for a component instance. Remount it when switching sources.
+
+```vue
+<Filter v-model="filters" doctype="Sales Invoice" :field-options="filterFields" />
+<QuickFilter v-model:filters="filters" doctype="Sales Invoice" :field-options="filterFields" />
+<SortBy v-model="sort" doctype="Sales Invoice" :field-options="sortFields" />
+```
+
+Filter and QuickFilter options have `label`, `fieldname`, `fieldtype` and optional
+`options`. SortBy options have `label` and `fieldname`. These options control the UI
+only. The server must enforce its own field and record permissions.
 
 ## SortBy
 

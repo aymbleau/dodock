@@ -32,8 +32,8 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { useDoctypeMeta } from "../../composables/useDoctypeMeta";
-import { getFilterableFields } from "../Filter/getFilterableFields";
+import { useListFieldMeta } from "../../composables/useListFieldMeta"; // @dokos: explicit portal fields
+import { getFilterableFields, pickFilterFields } from "../Filter/getFilterableFields"; // @dokos
 import { getQuickFilterFields } from "./getQuickFilterFields";
 import QuickFilterInputs from "./QuickFilterInputs.vue";
 import QuickFilterCustomize from "./QuickFilterCustomize.vue";
@@ -54,20 +54,27 @@ const filters = defineModel<Filter[]>("filters", { default: () => [] });
 const fields = defineModel<FilterField[] | undefined>("fields", { default: undefined });
 const customizing = defineModel<boolean>("customizing", { default: false });
 
-const { meta } = useDoctypeMeta(props.doctype);
+// @dokos: explicit portal fields avoid Desk metadata requests.
+const meta = useListFieldMeta(props.doctype, props.fieldOptions !== undefined);
 
+// @dokos: host-provided options also supply the default surfaced fields.
 // Default surfaced fields from Meta until the host/user customizes (`fields`
 // bound). Mutating in customize mode promotes the default into the model.
 const defaultFields = computed<FilterField[]>(() =>
-	getQuickFilterFields(meta.value?.fields ?? [], props.doctype)
+	props.fieldOptions !== undefined
+		? pickFilterFields([], props.fieldOptions)
+		: getQuickFilterFields(meta.value?.fields ?? [], props.doctype)
 );
 const surfaced = computed<FilterField[]>(() => fields.value ?? defaultFields.value);
 
 // Every labelled field offered by the customize/add picker (drawn from the Filter
 // module's `getFilterableFields`, so `name` and any labelled field is addable),
 // minus the already-surfaced ones.
+// @dokos: restrict customizable fields to the supplied portal options.
 const allFields = computed<FilterField[]>(() =>
-	getFilterableFields(meta.value?.fields ?? [], props.doctype)
+	props.fieldOptions !== undefined
+		? pickFilterFields([], props.fieldOptions)
+		: getFilterableFields(meta.value?.fields ?? [], props.doctype)
 );
 const addableFields = computed<FilterField[]>(() => {
 	const shown = new Set(surfaced.value.map((f) => f.fieldname));

@@ -4,7 +4,7 @@ from typing import Any
 
 import frappe
 from frappe import _
-from frappe.contacts.address_and_contact import set_link_title
+from frappe.contacts.address_and_contact import clear_stale_primary_link, set_link_title  # @dokos
 from frappe.core.doctype.access_log.access_log import make_access_log
 from frappe.core.doctype.dynamic_link.dynamic_link import deduplicate_dynamic_links
 from frappe.model.document import Document
@@ -29,6 +29,7 @@ class Contact(Document):
 		company_name: DF.Data | None
 		department: DF.Data | None
 		designation: DF.Data | None
+		disabled: DF.Check
 		email_id: DF.Data | None
 		email_ids: DF.Table[ContactEmail]
 		first_name: DF.Data | None
@@ -75,10 +76,24 @@ class Contact(Document):
 
 		set_link_title(self)
 		deduplicate_dynamic_links(self)
+		# @dokos: a disabled (former) contact is never the primary contact
+		if self.disabled:
+			self.is_primary_contact = 0
 		self.validate_primary_contact()
 
 		if self.get("sync_with_google_contacts") and not self.get("google_contacts"):
 			frappe.throw(_("Select Google Contacts to which contact should be synced."))
+
+	# @dokos: a disabled contact must not stay the primary contact of its linked documents
+	def on_update(self):
+		if self.disabled and self.has_value_changed("disabled"):
+			self.clear_primary_links()
+
+	# @dokos: see on_update
+	def clear_primary_links(self) -> None:
+		for link in self.links:
+			if frappe.has_permission(link.link_doctype, "write", doc=link.link_name):
+				clear_stale_primary_link("Contact", self.name, link.link_doctype, link.link_name)
 
 	def validate_primary_contact(self) -> None:
 		if not self.is_primary_contact:
@@ -366,6 +381,12 @@ def get_default_contact(doctype, name):
 		.where(DynamicLink.link_doctype == doctype)
 		.where(DynamicLink.link_name == name)
 		.where(DynamicLink.parenttype == "Contact")
+		# @dokos: never pick a disabled (former) contact
+		.where(
+			DynamicLink.parent.notin(
+				frappe.qb.from_(Contact).select(Contact.name).where(Contact.disabled == 1)
+			)
+		)
 	)
 
 	out = query.run(as_dict=True)
@@ -440,33 +461,51 @@ def contact_query(
 	if not frappe.get_meta(doctype).get_field(searchfield) and searchfield not in frappe.db.DEFAULT_COLUMNS:
 		return []
 
-	link_doctype = filters.pop("link_doctype", None)
-	link_name = filters.pop("link_name", None)
+	link_doctype = filters.get("link_doctype")
+	link_name = filters.get("link_name")
+	if not (link_doctype and link_name):
+		return []
 
-	return frappe.db.sql(
-		f"""select
-			`tabContact`.name, `tabContact`.full_name, `tabContact`.company_name
-		from
-			`tabContact`, `tabDynamic Link`
-		where
-			`tabDynamic Link`.parent = `tabContact`.name and
-			`tabDynamic Link`.parenttype = 'Contact' and
-			`tabDynamic Link`.link_doctype = %(link_doctype)s and
-			`tabDynamic Link`.link_name = %(link_name)s and
-			`tabContact`.`{searchfield}` like %(txt)s
-			{get_match_cond(doctype)}
-		order by
-			if(locate(%(_txt)s, `tabContact`.full_name), locate(%(_txt)s, `tabContact`.company_name), 99999),
-			`tabContact`.idx desc, `tabContact`.full_name
-		limit %(page_len)s offset %(start)s """,
-		{
-			"txt": "%" + txt + "%",
-			"_txt": txt.replace("%", ""),
-			"start": start,
-			"page_len": page_len,
-			"link_name": link_name,
-			"link_doctype": link_doctype,
-		},
+	Contact = frappe.qb.DocType(doctype)
+	query = frappe.qb.get_query(
+		Contact,
+		fields=[Contact.name, Contact.full_name, Contact.company_name],
+		filters=[
+			[Contact[searchfield], "like", f"%{txt}%"],
+			Contact.name.isin(get_linked_contacts_query(link_doctype, link_name)),
+			Contact.disabled == 0,  # @dokos: don't suggest former contacts
+		],
+		limit=page_len,
+		offset=start,
+		ignore_permissions=False,
+	)
+
+	if txt:
+		# Locate is case-sensitive on Postgres, unlike the LIKE filter
+		search_text = Lower(txt.replace("%", ""))
+		full_name_position = NullIf(Locate(search_text, Lower(Contact.full_name)), 0)
+		company_name_position = NullIf(Locate(search_text, Lower(Contact.company_name)), 0)
+		relevance = (
+			frappe.qb.terms.Case()
+			.when(full_name_position.isnull(), Coalesce(company_name_position, 99999))
+			.when(company_name_position.isnull(), full_name_position)
+			.when(full_name_position <= company_name_position, full_name_position)
+			.else_(company_name_position)
+		)
+		query = query.orderby(relevance)
+
+	return query.orderby(Contact.idx, order=frappe.qb.desc).orderby(Contact.full_name).run()
+
+
+def get_linked_contacts_query(link_doctype: str, link_name: str):
+	"""Return a subquery of Contact names linked to the given document."""
+	DynamicLink = frappe.qb.DocType("Dynamic Link")
+	return (
+		frappe.qb.from_(DynamicLink)
+		.select(DynamicLink.parent)
+		.where(DynamicLink.parenttype == "Contact")
+		.where(DynamicLink.link_doctype == link_doctype)
+		.where(DynamicLink.link_name == link_name)
 	)
 
 
@@ -579,7 +618,7 @@ def get_contact_display_list(doctype: str, name: str) -> list[dict]:
 			["Dynamic Link", "parenttype", "=", "Contact"],
 		],
 		fields=["*"],
-		order_by="is_primary_contact DESC, creation ASC",
+		order_by="disabled ASC, is_primary_contact DESC, creation ASC",  # @dokos: disabled contacts last
 	)
 
 

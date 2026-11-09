@@ -50748,3 +50748,16 @@ msgstr "HT"
 #: frappe/public/js/frappe/ui/document_timeline.js
 msgid "incl. tax"
 msgstr "TTC"
+
+#: frappe/public/js/frappe/form/templates/contact_list.html
+msgid "Show {0} disabled contacts"
+msgstr "Afficher les {0} contacts désactivés"
+
+#: frappe/public/js/frappe/form/templates/contact_list.html
+msgid "Hide disabled contacts"
+msgstr "Masquer les contacts désactivés"
+
+#. Description of the 'Disabled' (Check) field in DocType 'Contact'
+#: frappe/contacts/doctype/contact/contact.json
+msgid "A former contact, for example a person who left the company. It is hidden in the contact list of the linked documents and is not suggested anymore."
+msgstr "Un ancien contact, par exemple une personne qui a quitté l'entreprise. Il est masqué dans la liste des contacts des documents liés et n'est plus proposé."

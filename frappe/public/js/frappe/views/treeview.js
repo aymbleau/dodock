@@ -192,7 +192,10 @@ frappe.views.TreeView = class TreeView {
 								icon: "copy-plus",
 								disabled: !(state === "collapsed" || state === "partial"),
 								onclick: () => {
-									this.tree.load_children(this.tree.root_node, true);
+									this._expanded_labels = []; // @dokos
+									this.tree
+										.load_children(this.tree.root_node, true)
+										.then(() => this.save_expanded_nodes()); // @dokos
 								},
 							},
 							{
@@ -200,7 +203,10 @@ frappe.views.TreeView = class TreeView {
 								icon: "copy-minus",
 								disabled: !(state === "expanded" || state === "partial"),
 								onclick: () => {
-									this.tree.load_children(this.tree.root_node, false);
+									this._expanded_labels = []; // @dokos
+									this.tree
+										.load_children(this.tree.root_node, false)
+										.then(() => this.save_expanded_nodes()); // @dokos
 								},
 							},
 						];
@@ -367,11 +373,12 @@ frappe.views.TreeView = class TreeView {
 		this.before_render(); // @dokos
 
 		// remember open nodes across rebuilds (see restore_expanded_nodes)
+		// @dokos: on the first build, reopen the nodes saved in the user settings
 		this._expanded_labels = this.tree
 			? Object.values(this.tree.nodes)
 					.filter((node) => node.expanded && !node.is_root)
 					.map((node) => node.label)
-			: [];
+			: this.get_saved_expanded_nodes();
 
 		$(this.parent).find(".tree").remove();
 		this.$tree_empty_state && this.$tree_empty_state.remove();
@@ -411,6 +418,7 @@ frappe.views.TreeView = class TreeView {
 			},
 			on_click: (node) => {
 				this.select_node(node);
+				this.queue_save_expanded_nodes(); // @dokos
 			},
 			// @dokos: reparent a node via drag-and-drop
 			on_drop: this.can_write ? (node, target) => this.move_node(node, target) : null,
@@ -443,7 +451,49 @@ frappe.views.TreeView = class TreeView {
 	before_render() {
 		frappe.model.user_settings.save(this.doctype, "last_view", "Tree");
 	}
+	// @dokos: remember the open nodes in the user settings, so the tree opens
+	// the same way on the next visit, also after a page reload.
+	// `expand_all` lets the next visit load the full tree in one call.
+	get_saved_expanded_nodes() {
+		if (this.opts.do_not_make_page) return [];
+		const saved = frappe.get_user_settings(this.doctype, "Tree") || {};
+		this._restore_expand_all = !!saved.expand_all;
+		return saved.expanded_nodes || [];
+	}
+	// @dokos: see get_saved_expanded_nodes
+	queue_save_expanded_nodes() {
+		if (!this._save_expanded_nodes) {
+			this._save_expanded_nodes = frappe.utils.debounce(
+				() => this.save_expanded_nodes(),
+				500
+			);
+		}
+		this._save_expanded_nodes();
+	}
+	// @dokos: see get_saved_expanded_nodes
+	save_expanded_nodes() {
+		if (this.opts.do_not_make_page || !this.tree) return;
+		const expanded = Object.values(this.tree.nodes)
+			.filter(
+				(node) =>
+					node.expanded && !node.is_root && document.body.contains(node.$tree_link[0])
+			)
+			.map((node) => node.label);
+		// keep the saved nodes that are not shown yet (e.g. under another company filter)
+		const pending = this._expanded_labels || [];
+		frappe.model.user_settings.save(this.doctype, "Tree", {
+			expanded_nodes: [...new Set([...expanded, ...pending])],
+			expand_all: this.tree.get_expansion_state() === "expanded",
+		});
+	}
 	restore_expanded_nodes() {
+		// @dokos: the tree was fully expanded on the last visit: load it in one call
+		if (this._restore_expand_all && this.tree?.root_node.loaded) {
+			this._restore_expand_all = false;
+			this._expanded_labels = [];
+			this.tree.load_children(this.tree.root_node, true);
+			return;
+		}
 		if (!this._expanded_labels?.length || !this.tree) return;
 		this._expanded_labels = this._expanded_labels.filter((label) => {
 			const node = this.tree.nodes[label];

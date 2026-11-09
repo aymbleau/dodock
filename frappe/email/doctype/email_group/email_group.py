@@ -523,6 +523,7 @@ def get_dashboard_data(
 					"filter_snapshot": source.filter_snapshot,
 					"import_filename": source.import_filename,
 					"source": source.source,
+					"active": bool(source.active),
 					"started_on": source.started_on if source.origin_type != "Legacy" else None,
 					"started_by": source.started_by if user_readable and source.origin_type != "Legacy" else None,
 				}

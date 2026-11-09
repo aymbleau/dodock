@@ -85,6 +85,8 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 			const sources = member.sources
 				.map((source) => {
 					const theme = sourceTheme[source.origin_type];
+					// @dokos
+					const sourceStatus = source.active ? __("Active origin") : __("Inactive origin");
 					const sourceLink = source.source
 						? `<a href="/desk/${escape(
 								frappe.router.slug("Email Group Source"),
@@ -106,7 +108,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 						__(source.origin_type),
 					)}</span></span>${sourceLink ? `<span>${sourceLink}</span>` : ""}<small>${
 						details || "—"
-					}</small>${source.import_filename ? `<small>${escape(__("File"))}: ${escape(source.import_filename)}</small>` : ""}${filterDetails}</div>`; // @dokos
+					}</small><small>${escape(sourceStatus)}</small>${source.import_filename ? `<small>${escape(__("File"))}: ${escape(source.import_filename)}</small>` : ""}${filterDetails}</div>`;
 				})
 				.join("");
 			const memberLabel =

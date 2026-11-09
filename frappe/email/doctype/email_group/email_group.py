@@ -352,6 +352,7 @@ def _build_csv_import_preview(
 
 		value = str(row[column] or "").strip() if column < len(row) else ""
 		result = {"row": row_number, "email": value, "status": "admissible", "reason": None}
+		valid_email = False
 		if not value:
 			result.update(status="invalid", reason=_("No email address was found in this row."))
 		else:
@@ -362,6 +363,7 @@ def _build_csv_import_preview(
 				result.update(status="invalid", reason=str(error))
 			else:
 				canonical_email = email.casefold()
+				valid_email = True
 				result["email"] = email
 				if canonical_email in seen:
 					result.update(
@@ -396,14 +398,27 @@ def _build_csv_import_preview(
 				result["subscription_status"] = "unsubscribed"
 			else:
 				result.update(status="invalid", reason=_("Unknown subscription status."))
+		if valid_email and result.get("subscription_status") == "unsubscribed" and email_counts.get(value.casefold(), 0) > 1:
+			result.update(status="unsubscribe", reason=_("Repeated email: unsubscribe will be recorded; review conflicting rows."))
 		if result.get("consent_date"):
 			try:
 				date.fromisoformat(result["consent_date"])
 			except ValueError:
-				result.update(status="invalid", reason=_("Consent date must use YYYY-MM-DD."))
+				if result.get("subscription_status") == "unsubscribed" and result["status"] in ("admissible", "already_member", "excluded", "unsubscribe"):
+					result["metadata_warning"] = _("Consent date must use YYYY-MM-DD; it will not be saved.")
+					result["consent_date"] = ""
+				else:
+					result.update(status="invalid", reason=_("Consent date must use YYYY-MM-DD."))
 		if result.get("subscription_status") == "unsubscribed" and result["status"] in ("admissible", "already_member", "excluded"):
 			result["status"] = "unsubscribe"
 
+		if result["status"] in ("already_member", "unsubscribe"):
+			member = get_member(group.name, result["email"].casefold())
+			if member:
+				conflicts = [field for field in ("first_name", "last_name", "consent_date", "consent_origin")
+					if result.get(field) and member.get(field) and str(member.get(field)) != result[field]]
+				if conflicts:
+					result["metadata_conflicts"] = conflicts
 		counts[result["status"]] += 1
 		if include_all_rows or start <= total_rows < start + page_length:
 			results.append(result)
@@ -412,6 +427,7 @@ def _build_csv_import_preview(
 	return {
 		"needs_column_selection": False,
 		"columns": choices,
+		"column_mapping": mapping,
 		"email_column": column,
 		"email_column_label": headers[column] or _("Column {0}").format(column + 1),
 		"start": start,
@@ -431,12 +447,14 @@ def _build_csv_import_preview(
 
 # @dokos
 @frappe.whitelist()
-def add_csv_import(email_group: str, csv_content: str, email_column: int | str | None = None, column_mapping: Any = None):
+def add_csv_import(email_group: str, csv_content: str, email_column: int | str | None = None, column_mapping: Any = None, confirm_missing_status: bool = False):
 	from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition, get_member
 
 	preview = _build_csv_import_preview(email_group, csv_content, email_column, include_all_rows=True, column_mapping=column_mapping)
 	if preview["needs_column_selection"]:
 		frappe.throw(_("Choose the column that contains email addresses."))
+	if "subscription_status" not in preview["column_mapping"] and frappe.utils.cint(confirm_missing_status) != 1:
+		frappe.throw(_("Confirm that the file has no selected subscription status column."))
 
 	candidates = [row for row in preview["rows"] if row["status"] == "admissible"]
 	result = {"results": [], "counts": {"added": 0, "duplicate": 0, "excluded": 0, "error": 0}}

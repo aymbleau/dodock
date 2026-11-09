@@ -266,7 +266,37 @@ class TestEmailGroup(IntegrationTestCase):
 			"duplicate@example.com,unsubscribed,2026-01-01\n")
 		result = preview_csv_import(group.name, content, column_mapping={"subscription_status": 1, "consent_date": 2})
 		self.assertEqual([row["status"] for row in result["rows"]],
-			["admissible", "unsubscribe", "invalid", "invalid", "invalid", "invalid"])
+			["admissible", "unsubscribe", "invalid", "invalid", "invalid", "unsubscribe"])
+
+	# @dokos
+	def test_csv_unsubscribe_survives_bad_date_reimport_and_sync(self):
+		from frappe.email.doctype.email_group.email_group import add_csv_import, preview_csv_import
+		from frappe.email.doctype.email_group.email_group_service import synchronize_members
+
+		group = make_email_group(f"CSV Optout {frappe.generate_hash(length=8)}")
+		email = f"optout.{frappe.generate_hash(length=8)}@example.com"
+		content = f"Email,Status,Date\n{email},unsubscribed,invalid\n"
+		mapping = {"subscription_status": 1, "consent_date": 2}
+		preview = preview_csv_import(group.name, content, column_mapping=mapping)
+		self.assertEqual(preview["rows"][0]["status"], "unsubscribe")
+		self.assertTrue(preview["rows"][0]["metadata_warning"])
+		add_csv_import(group.name, content, column_mapping=mapping)
+		add_csv_import(group.name, f"Email,Status\n{email},subscribed\n", column_mapping={"subscription_status": 1})
+		synchronize_members(group.name, [{"email": email, "reference_name": "Administrator"}], origin_type="Synchronized", reference_doctype="User")
+		member = frappe.get_doc("Email Group Member", {"email_group": group.name, "email": email})
+		self.assertTrue(member.unsubscribed)
+		self.assertFalse(member.consent_date)
+		self.assertTrue(frappe.db.exists("Email Group Unsubscribe", {"email": email, "scope": "List", "email_group": group.name, "status": "Active"}))
+
+	# @dokos
+	def test_csv_import_requires_confirmation_without_status_mapping(self):
+		from frappe.email.doctype.email_group.email_group import add_csv_import
+
+		group = make_email_group(f"CSV Confirmation {frappe.generate_hash(length=8)}")
+		content = f"Email\n{frappe.generate_hash(length=8)}@example.com\n"
+		with self.assertRaises(frappe.ValidationError):
+			add_csv_import(group.name, content)
+		self.assertEqual(add_csv_import(group.name, content, confirm_missing_status=True)["counts"]["imported"], 1)
 
 	# @dokos
 	def test_csv_preview_reports_rows_without_writing_members(self):
@@ -351,7 +381,7 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertEqual(preview["email_column"], 1)
 		self.assertEqual(preview["rows"][0]["email"], email)
 
-		result = add_csv_import(email_group.name, csv_content, email_column=preview["email_column"])
+		result = add_csv_import(email_group.name, csv_content, email_column=preview["email_column"], confirm_missing_status=True)
 
 		self.assertEqual(result["counts"]["imported"], 1)
 		self.assertTrue(
@@ -414,8 +444,8 @@ class TestEmailGroup(IntegrationTestCase):
 
 		with self.set_user(manager.name):
 			with self.assertRaises(frappe.ValidationError):
-				add_csv_import(email_group.name, csv_content)
-			result = add_csv_import(email_group.name, csv_content, email_column=1)
+				add_csv_import(email_group.name, csv_content, confirm_missing_status=True)
+			result = add_csv_import(email_group.name, csv_content, email_column=1, confirm_missing_status=True)
 
 		self.assertEqual(result["counts"]["imported"], 1)
 		self.assertEqual(result["email_column_label"], "Mail")
@@ -467,8 +497,8 @@ class TestEmailGroup(IntegrationTestCase):
 		)
 
 		with self.set_user(manager.name):
-			first_import = add_csv_import(email_group.name, csv_content, import_filename="members.csv")
-			second_import = add_csv_import(email_group.name, csv_content)
+			first_import = add_csv_import(email_group.name, csv_content, confirm_missing_status=True)
+			second_import = add_csv_import(email_group.name, csv_content, confirm_missing_status=True)
 
 		self.assertEqual(first_import["counts"]["imported"], 2)
 		self.assertEqual(first_import["counts"]["internal_duplicate"], 1)
@@ -515,7 +545,7 @@ class TestEmailGroup(IntegrationTestCase):
 		manager.add_roles("Desk User")
 
 		with self.set_user(manager.name):
-			result = add_csv_import(email_group.name, f"Email\n{email}\n")
+			result = add_csv_import(email_group.name, f"Email\n{email}\n", confirm_missing_status=True)
 			synchronize_members(
 				email_group.name,
 				[],

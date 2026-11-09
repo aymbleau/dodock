@@ -582,6 +582,7 @@ def synchronize_source(source, *, check_existing_access: bool = False) -> dict:
 		candidates,
 		origin_type="Dynamic",
 		source=source.name,
+		filter_snapshot=frappe.as_json(filters),
 		preserved_origins=preserved_origins,
 	)
 	if result["counts"]["error"]:

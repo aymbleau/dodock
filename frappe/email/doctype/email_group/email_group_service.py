@@ -189,6 +189,7 @@ def synchronize_members(
 	origin_type: str,
 	source: str | None = None,
 	reference_doctype: str | None = None,
+	filter_snapshot: str | None = None,
 	preserved_origins: set[tuple[str, str]] | None = None,
 ) -> dict[str, Any]:
 	get_writable_group(email_group)
@@ -205,6 +206,7 @@ def synchronize_members(
 				"source": source,
 				"reference_doctype": candidate.get("reference_doctype") or reference_doctype,
 				"reference_name": candidate.get("reference_name"),
+				"filter_snapshot": filter_snapshot,
 				"contact": candidate.get("contact"),
 				"user": candidate.get("user"),
 				"active": 1,

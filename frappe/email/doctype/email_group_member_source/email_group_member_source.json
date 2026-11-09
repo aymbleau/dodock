@@ -9,6 +9,7 @@
   "source",
   "reference_doctype",
   "reference_name",
+  "filter_snapshot",
   "contact",
   "user",
   "active",
@@ -47,6 +48,12 @@
    "fieldtype": "Dynamic Link",
    "label": "Reference Name",
    "options": "reference_doctype"
+  },
+  {
+   "fieldname": "filter_snapshot",
+   "fieldtype": "Long Text",
+   "label": "Filter Snapshot",
+   "read_only": 1
   },
   {
    "fieldname": "contact",

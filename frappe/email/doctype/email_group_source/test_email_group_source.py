@@ -131,9 +131,10 @@ class TestEmailGroupSource(IntegrationTestCase):
 		origins = frappe.get_all(
 			"Email Group Member Source",
 			filters={"parent": member_name, "source": ["in", [first.name, second.name]]},
-			fields=["source", "active"],
+			fields=["source", "active", "filter_snapshot"],
 		)
 		self.assertEqual({row.source: row.active for row in origins}, {first.name: 0, second.name: 1})
+		self.assertTrue(all(frappe.parse_json(row.filter_snapshot) == frappe.parse_json(filters) for row in origins))
 		self.assertTrue(frappe.db.get_value("Email Group Member", member_name, "unsubscribed"))
 		self.assertTrue(
 			frappe.db.exists(

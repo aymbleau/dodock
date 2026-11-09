@@ -27,6 +27,7 @@ class EmailGroupMemberSource(Document):
 		parenttype: DF.Data
 		reference_doctype: DF.Link | None
 		reference_name: DF.DynamicLink | None
+		filter_snapshot: DF.LongText | None
 		source: DF.Link | None
 		started_on: DF.Datetime | None
 		user: DF.Link | None

@@ -613,15 +613,19 @@ frappe.views.Planning = class frappePlanning {
 			d.textColor = frappe.ui.color.get_contrast_color(color);
 		}
 
-		// @dokos: outline the event instead of filling it (see calendar.scss)
-		if (frappe.views.is_outlined_event(this.event_color_style, d)) {
+		// @dokos: outline the event instead of filling it (see calendar.scss). A
+		// tentative event is outlined under either style, so it never passes for a filled one
+		const is_tentative = this.is_tentative_event?.(d);
+		if (is_tentative || frappe.views.is_outlined_event(this.event_color_style, d)) {
 			// the css class branch fills with an extra-light shade: outline with the full color
 			d.borderColor = color_name
 				? frappe.ui.color.get(color_name, "default")
 				: d.backgroundColor;
 			d.backgroundColor = "transparent";
 			d.textColor = "var(--text-color)";
-			d.classNames = (d.classNames || []).concat("fc-event--outlined");
+			d.classNames = (d.classNames || []).concat(
+				is_tentative ? ["fc-event--outlined", "fc-event--tentative"] : "fc-event--outlined"
+			);
 		}
 
 		return d;

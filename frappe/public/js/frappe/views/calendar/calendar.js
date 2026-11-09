@@ -958,12 +958,16 @@ frappe.views.Calendar = class frappeCalendar {
 			apply_family("blue");
 		}
 
-		// @dokos: outline the event instead of filling it (see calendar.scss);
-		// the ink color becomes the border and stays readable as text
-		if (frappe.views.is_outlined_event(this.event_color_style, d)) {
+		// @dokos: outline the event instead of filling it (see calendar.scss); the ink
+		// color becomes the border and stays readable as text. A tentative event is
+		// outlined under either style, so it never passes for a filled one
+		const is_tentative = this.is_tentative_event?.(d);
+		if (is_tentative || frappe.views.is_outlined_event(this.event_color_style, d)) {
 			d.borderColor = d.textColor;
 			d.backgroundColor = "transparent";
-			d.classNames = (d.classNames || []).concat("fc-event--outlined");
+			d.classNames = (d.classNames || []).concat(
+				is_tentative ? ["fc-event--outlined", "fc-event--tentative"] : "fc-event--outlined"
+			);
 		}
 
 		return d;

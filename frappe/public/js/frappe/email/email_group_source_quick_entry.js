@@ -30,7 +30,13 @@ frappe.ui.form.EmailGroupSourceQuickEntryForm = class extends frappe.ui.form.Qui
 		super.attach_doc_and_docfields(refresh);
 		const source_field = this.fields_dict.source_doctype;
 		if (source_field) {
-			source_field.df.change = () => this.update_email_fields(true);
+			source_field.df.change = () => this.update_source_defaults();
+		}
+		const discovery_field = this.fields_dict.contact_discovery;
+		if (discovery_field) {
+			discovery_field.df.change = () => {
+				if (!this.setting_contact_discovery) this.contact_discovery_chosen = true;
+			};
 		}
 		for (const field of this.fields_list) {
 			if (!field.df?.description || !field.label_area || !frappe.ui.tooltip) continue;
@@ -52,6 +58,22 @@ frappe.ui.form.EmailGroupSourceQuickEntryForm = class extends frappe.ui.form.Qui
 	render_dialog() {
 		super.render_dialog();
 		this.update_email_fields(false);
+	}
+
+	// @dokos
+	async update_source_defaults() {
+		const doctype = this.doc.source_doctype;
+		const current = this.get_value("contact_discovery");
+		if (doctype && !this.contact_discovery_chosen && (!current || current === "None" || current === this.suggested_contact_discovery)) {
+			this.suggested_contact_discovery = doctype === "Contact" ? "Contact" : "Dynamic Link";
+			this.setting_contact_discovery = true;
+			try {
+				await this.set_value("contact_discovery", this.suggested_contact_discovery);
+			} finally {
+				this.setting_contact_discovery = false;
+			}
+		}
+		await this.update_email_fields(true);
 	}
 
 	// @dokos

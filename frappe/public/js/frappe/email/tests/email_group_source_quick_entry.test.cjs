@@ -46,12 +46,29 @@ function setup() {
 	] };
 	form.values = {};
 	form.doc = {};
-	form.fields_dict = { source_doctype: { df: {} } };
+	form.fields_dict = { source_doctype: { df: {} }, contact_discovery: { df: {} } };
 	form.fields_list = [];
 	form.set_meta_and_mandatory_fields();
 	form.attach_doc_and_docfields(true);
 	return form;
 }
+
+// @dokos
+test("quick entry suggests discovery based on source and keeps a manual choice", async () => {
+	const form = setup();
+	form.values.contact_discovery = "None";
+	form.doc.source_doctype = "Contact";
+	await form.update_source_defaults();
+	assert.equal(form.values.contact_discovery, "Contact");
+	form.doc.source_doctype = "User";
+	await form.update_source_defaults();
+	assert.equal(form.values.contact_discovery, "Dynamic Link");
+	form.values.contact_discovery = "None";
+	form.fields_dict.contact_discovery.df.change();
+	form.doc.source_doctype = "Contact";
+	await form.update_source_defaults();
+	assert.equal(form.values.contact_discovery, "None");
+});
 
 // @dokos
 test("quick entry defaults a compatible field and preserves a user choice", async () => {

@@ -27,6 +27,25 @@ class TestEmailGroupService(IntegrationTestCase):
 	UNAUTHORIZED_USER = "unauthorized-user@example.com"
 
 	# @dokos
+	def test_duplicate_first_origin_does_not_discard_other_origins(self):
+		group = make_email_group(f"_Test Multiple Origins {frappe.generate_hash(length=8)}")
+		email = f"origins.{frappe.generate_hash(length=8)}@example.com"
+		member_name = add_members(group.name, [email])["results"][0]["member"]
+		origins = [
+			{"origin_type": "Manual"},
+			{"origin_type": "Manual", "reference_doctype": "Email Group", "reference_name": group.name},
+		]
+		result = add_members(group.name, [{"email": email, "origins": origins}])
+		self.assertEqual(result["results"][0]["status"], "duplicate")
+		member = frappe.get_doc("Email Group Member", member_name)
+		self.assertEqual(len(member.sources), 2)
+		self.assertEqual({source.reference_name for source in member.sources}, {None, group.name})
+		create_opposition(email, scope="List", email_group=group.name)
+		result = add_members(group.name, [{"email": email, "origins": origins}])
+		self.assertEqual(result["results"][0]["status"], "excluded")
+		self.assertEqual(len(frappe.get_doc("Email Group Member", member_name).sources), 2)
+
+	# @dokos
 	def setUp(self):
 		super().setUp()
 		frappe.set_user("Administrator")

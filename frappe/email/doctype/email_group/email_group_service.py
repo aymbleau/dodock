@@ -38,7 +38,7 @@ def add_members(
 			for candidate_origin in origins:
 				validate_origin_permission(group.name, candidate_origin)
 			result = add_member(group, data["email"], origin=origins[0], legal_basis=legal_basis)
-			if result["status"] == "added":
+			if len(origins) > 1 and result["status"] in ("added", "duplicate"):
 				member = get_member(group.name, normalize_email(data["email"]).casefold())
 				for candidate_origin in origins[1:]:
 					add_origin_to_member(member, data["email"], candidate_origin, legal_basis)

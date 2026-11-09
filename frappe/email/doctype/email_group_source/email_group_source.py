@@ -114,8 +114,6 @@ class EmailGroupSource(Document):
 			if not self.generic_email_field:
 				frappe.throw(_("Direct Email requires a generic email field."))
 		else:
-			if self.contact_discovery == "None":
-				frappe.throw(_("Contact selection requires a contact discovery method."))
 			if self.contact_discovery == "Contact" and self.source_doctype != "Contact":
 				frappe.throw(_("Contact discovery can only be used with the Contact DocType."))
 			if self.contact_discovery == "Configured Link Fields":
@@ -448,6 +446,10 @@ def mark_source_sync_failed(source, title: str) -> dict:
 def synchronize_source(source, *, check_existing_access: bool = False) -> dict:
 	from frappe.email.doctype.email_group.email_group_resolver import resolve_candidates
 	from frappe.email.doctype.email_group.email_group_service import get_origin_key, synchronize_members
+
+	# @dokos
+	if source.contact_discovery == "None" and not source.generic_email_field:
+		frappe.throw(_("Choose an email field before synchronizing a source without contact discovery."))
 
 	member_names = frappe.get_all(
 		"Email Group Member", filters={"email_group": source.email_group}, pluck="name"

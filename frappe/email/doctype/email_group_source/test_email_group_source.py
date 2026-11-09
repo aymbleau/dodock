@@ -84,9 +84,17 @@ class TestEmailGroupSource(IntegrationTestCase):
 		with self.assertRaises(frappe.ValidationError):
 			self.make_source(generic_email_field=None).insert()
 
-	def test_contact_source_requires_contact_discovery(self):
-		with self.assertRaises(frappe.ValidationError):
-			self.make_source(selection_mode="Primary Contact").insert()
+	# @dokos
+	def test_source_without_contact_discovery_can_be_saved(self):
+		self.make_source(selection_mode="Primary Contact").insert()
+
+	# @dokos
+	def test_source_without_discovery_or_email_cannot_synchronize(self):
+		from frappe.email.doctype.email_group_source.email_group_source import synchronize_source
+
+		source = self.make_source(selection_mode="Primary Contact", generic_email_field=None).insert()
+		with self.assertRaisesRegex(frappe.ValidationError, "Choose an email field"):
+			synchronize_source(source)
 
 	def test_filters_reject_unknown_fields(self):
 		with self.assertRaises(frappe.ValidationError):

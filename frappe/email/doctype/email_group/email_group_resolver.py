@@ -348,6 +348,8 @@ def resolve_direct_email(
 
 # @dokos
 def discover_contacts(doctype: str, name: str, *, discovery: str, contact_fields) -> list[str]:
+	if discovery == "None":
+		return []
 	for handler in get_discovery_handlers(doctype):
 		contacts = frappe.get_attr(handler)(doctype, name) or []
 		return [

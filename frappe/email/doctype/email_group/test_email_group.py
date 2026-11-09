@@ -232,6 +232,43 @@ class TestEmailGroup(IntegrationTestCase):
 		return process_email_group_sync_task(email_group.name, log.name)
 
 	# @dokos
+	def test_csv_import_stores_details_and_list_unsubscribe(self):
+		from frappe.email.doctype.email_group.email_group import add_csv_import
+
+		group = make_email_group(f"CSV Details {frappe.generate_hash(length=8)}")
+		email = f"details.{frappe.generate_hash(length=8)}@example.com"
+		optout = f"optout.{frappe.generate_hash(length=8)}@example.com"
+		content = ("Email,First,Last,Status,Date,Origin\n"
+			f"{email},Ada,Lovelace,subscribed,2026-01-02,Form\n"
+			f"{optout},Grace,Hopper,unsubscribed,2026-01-03,Web\n")
+		mapping = {"first_name": 1, "last_name": 2, "subscription_status": 3, "consent_date": 4, "consent_origin": 5}
+		result = add_csv_import(group.name, content, column_mapping=mapping)
+		self.assertEqual(result["counts"]["imported"], 1)
+		self.assertEqual(result["counts"]["unsubscribed"], 1)
+		member = frappe.get_doc("Email Group Member", {"email_group": group.name, "email": email})
+		self.assertEqual((member.first_name, member.last_name, member.consent_origin), ("Ada", "Lovelace", "Form"))
+		self.assertEqual(str(member.consent_date), "2026-01-02")
+		optout_member = frappe.get_doc("Email Group Member", {"email_group": group.name, "email": optout})
+		self.assertEqual((optout_member.first_name, optout_member.unsubscribed), ("Grace", 1))
+		self.assertTrue(frappe.db.exists("Email Group Unsubscribe", {"email": optout, "scope": "List", "email_group": group.name, "status": "Active"}))
+
+	# @dokos
+	def test_csv_preview_checks_mapped_status_and_date(self):
+		from frappe.email.doctype.email_group.email_group import preview_csv_import
+
+		group = make_email_group(f"CSV Mapping {frappe.generate_hash(length=8)}")
+		content = ("Email,Status,Date\n"
+			"ready@example.com,subscribed,2026-01-02\n"
+			"optout@example.com,unsubscribed,2026-01-03\n"
+			"unknown@example.com,unknown,2026-01-04\n"
+			"bad-date@example.com,subscribed,not-a-date\n"
+			"duplicate@example.com,subscribed,2026-01-01\n"
+			"duplicate@example.com,unsubscribed,2026-01-01\n")
+		result = preview_csv_import(group.name, content, column_mapping={"subscription_status": 1, "consent_date": 2})
+		self.assertEqual([row["status"] for row in result["rows"]],
+			["admissible", "unsubscribe", "invalid", "invalid", "invalid", "invalid"])
+
+	# @dokos
 	def test_csv_preview_reports_rows_without_writing_members(self):
 		from frappe.email.doctype.email_group.email_group import preview_csv_import
 		from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition

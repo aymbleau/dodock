@@ -555,6 +555,8 @@ function open_csv_import_dialog(frm) {
 	const escape = (value) => frappe.utils.escape_html(String(value || ""));
 	const statusLabels = {
 		admissible: __("Ready to add"),
+		unsubscribe: __("To unsubscribe"),
+		unsubscribed: __("Unsubscribed"),
 		imported: __("Imported"),
 		internal_duplicate: __("Repeated in file"),
 		already_member: __("Already in list"),
@@ -563,6 +565,11 @@ function open_csv_import_dialog(frm) {
 		invalid: __("Invalid email address"),
 		error: __("Error"),
 	};
+	// @dokos
+	const mappingFields = ["first_name", "last_name", "subscription_status", "consent_date", "consent_origin"];
+	const getMapping = () => Object.fromEntries(
+		mappingFields.map((field) => [field, dialog.get_value(field)?.split(":")[0]]).filter(([, value]) => value !== "" && value != null),
+	);
 	const renderPreview = (result, imported = false) => {
 		const rowsToShow = imported
 			? result.rows.filter((row) => row.status !== "imported")
@@ -615,6 +622,7 @@ function open_csv_import_dialog(frm) {
 						{
 							email_group: frm.doc.name,
 							csv_content: csvContent,
+							column_mapping: getMapping(),
 							email_column:
 								previewResult?.email_column ??
 								dialog.get_value("email_column") ??
@@ -678,6 +686,23 @@ function open_csv_import_dialog(frm) {
 					dialog.fields_dict.csv_preview.$wrapper.empty();
 				},
 			},
+			...[
+				["first_name", __("First Name")],
+				["last_name", __("Last Name")],
+				["subscription_status", __("Subscription Status")],
+				["consent_date", __("Consent Date (YYYY-MM-DD)")],
+				["consent_origin", __("Consent Origin")],
+			].map(([fieldname, label]) => ({
+				fieldname, label, fieldtype: "Select", hidden: 1,
+				description: fieldname === "subscription_status"
+					? __("Accepted values: subscribed / unsubscribed, inscrit / désinscrit, active / inactive, yes / no, oui / non, 1 / 0.")
+					: undefined,
+				change: () => {
+					previewed = false;
+					previewResult = null;
+					dialog.fields_dict.csv_preview.$wrapper.empty();
+				},
+			})),
 			{
 				fieldname: "csv_preview",
 				fieldtype: "HTML",
@@ -697,6 +722,10 @@ function open_csv_import_dialog(frm) {
 			return;
 		}
 
+		if (action === "import" && !previewed) {
+			frappe.msgprint(__("Preview the file before importing."));
+			return;
+		}
 		const selectedColumn = dialog.get_value("email_column");
 		if (!dialog.fields_dict.email_column.df.hidden && !selectedColumn) {
 			pendingAction = action;
@@ -721,6 +750,7 @@ function open_csv_import_dialog(frm) {
 							{
 								email_group: frm.doc.name,
 								csv_content: csvContent,
+								column_mapping: getMapping(),
 								email_column: emailColumn,
 							},
 						);
@@ -737,6 +767,7 @@ function open_csv_import_dialog(frm) {
 					{
 						email_group: frm.doc.name,
 						csv_content: csvContent,
+						column_mapping: getMapping(),
 						email_column: emailColumn,
 						import_filename: csvFilename,
 					},
@@ -752,6 +783,13 @@ function open_csv_import_dialog(frm) {
 				return;
 			}
 
+			// @dokos
+			for (const field of mappingFields) {
+				if (dialog.fields_dict[field].df.hidden) {
+					dialog.set_df_property(field, "options", ["", ...preview.columns.map((column) => `${column.value}: ${column.label}`)].join("\n"));
+					dialog.set_df_property(field, "hidden", 0);
+				}
+			}
 			renderPreview(preview);
 			previewResult = preview;
 			previewed = true;
@@ -767,7 +805,7 @@ function open_csv_import_dialog(frm) {
 		} finally {
 			actionInProgress = false;
 			setActionButtonsDisabled(false);
-			if (previewed && !previewResult.counts.admissible) {
+			if (previewed && !previewResult.counts.admissible && !previewResult.counts.unsubscribe) {
 				dialog.get_secondary_btn().prop("disabled", true).addClass("disabled");
 			}
 		}
@@ -814,6 +852,10 @@ function open_csv_import_dialog(frm) {
 			previewed = false;
 			previewResult = null;
 			dialog.fields_dict.csv_preview.$wrapper.empty();
+			for (const field of mappingFields) {
+				dialog.set_value(field, "");
+				dialog.set_df_property(field, "hidden", 1);
+			}
 			dialog.set_df_property("email_column", "hidden", 1);
 			dialog.set_df_property("email_column", "options", "");
 			dialog.set_value("email_column", "");

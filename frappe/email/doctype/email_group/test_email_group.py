@@ -412,10 +412,20 @@ class TestEmailGroup(IntegrationTestCase):
 		)
 		# @dokos
 		email_group.db_set("import_doctype", "User")
+		# @dokos
+		self.assertEqual(get_dashboard_data(email_group.name, origin_type="Import")["total"], 0)
 		self.assertEqual(
-			get_dashboard_data(email_group.name, origin_type="Import")["total"], len(all_user_emails)
+			get_dashboard_data(email_group.name, origin_type="Legacy")["total"], len(all_user_emails)
 		)
-		self.assertEqual(get_dashboard_data(email_group.name, origin_type="Legacy")["total"], 0)
+		# @dokos
+		legacy = get_dashboard_data(email_group.name, origin_type="Legacy")
+		self.assertTrue(
+			all(
+				source["origin_type"] == "Legacy" and not source["started_on"] and not source["started_by"]
+				for member in legacy["members"]
+				for source in member["sources"]
+			)
+		)
 		self.assertEqual(get_dashboard_data(email_group.name, origin_type="Synchronized")["total"], 0)
 
 	# @dokos
@@ -485,11 +495,11 @@ class TestEmailGroup(IntegrationTestCase):
 			"origin_type",
 			"Legacy",
 		)
+		# @dokos
+		self.assertEqual(get_dashboard_data(email_group.name, origin_type="Synchronized")["total"], 0)
 		self.assertEqual(
-			get_dashboard_data(email_group.name, origin_type="Synchronized")["total"],
-			len(website_users),
+			get_dashboard_data(email_group.name, origin_type="Legacy")["total"], len(website_users)
 		)
-		self.assertEqual(get_dashboard_data(email_group.name, origin_type="Legacy")["total"], 0)
 		self.assertEqual(get_dashboard_data(email_group.name, origin_type="Import")["total"], 0)
 
 	# @dokos

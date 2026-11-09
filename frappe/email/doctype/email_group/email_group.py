@@ -426,17 +426,6 @@ def _normalize_csv_header(value: str) -> str:
 
 
 # @dokos
-def get_dashboard_origin_type(group, source) -> str:
-	if (
-		source.origin_type == "Legacy"
-		and group.import_doctype
-		and source.reference_doctype == group.import_doctype
-	):
-		return "Synchronized" if group.auto_update else "Import"
-	return source.origin_type
-
-
-# @dokos
 @frappe.whitelist()
 def get_dashboard_data(
 	email_group: str,
@@ -528,14 +517,14 @@ def get_dashboard_data(
 			"canonical_email": member.canonical_email,
 			"sources": [
 				{
-					"origin_type": get_dashboard_origin_type(group, source),
+					"origin_type": source.origin_type,
 					"reference_doctype": source.reference_doctype,
 					"reference_name": source.reference_name,
 					"filter_snapshot": source.filter_snapshot,
 					"import_filename": source.import_filename,
 					"source": source.source,
-					"started_on": source.started_on,
-					"started_by": source.started_by if user_readable else None,
+					"started_on": source.started_on if source.origin_type != "Legacy" else None,
+					"started_by": source.started_by if user_readable and source.origin_type != "Legacy" else None,
 				}
 				for source in member_sources
 			],

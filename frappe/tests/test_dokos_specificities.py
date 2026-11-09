@@ -1603,6 +1603,9 @@ Migrations (patches.txt fork patch block)
   modules on disk and named nowhere — importable, green on migrate, never executed.
   Restored both; the guard is now derived from the tree instead of a literal list, so the
   next overwritten neighbour fails without anyone having to add it here first.
+  Caught again by the S3 blob cache port (#46494, MR !12822): its -Xtheirs resolution
+  replaced mark_flow_embedding_model with set_default_max_cached_file_size, which a later
+  upstream commit removed -> the Flow embedding-model patch was left unlisted. Restored.
 
 Scheduled jobs (the `# @dokos` entries in hooks.py's scheduler_events)
 - Every `# @dokos`-tagged entry in hooks.py's `scheduler_events` must stay registered in a  -> HERE (TestDokosTagged

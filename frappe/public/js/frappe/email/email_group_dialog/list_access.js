@@ -48,7 +48,7 @@ export default class EmailGroupListAccess {
 					true,
 				);
 				const entry = this.item.closest("li");
-				entry.data("menu_icon", "mail");
+				// entry.data("menu_icon", "mail");
 				const deletion = this.listview.page.actions
 					.find(".menu-item-label")
 					.filter((_, el) => $(el).text() === __("Delete"))

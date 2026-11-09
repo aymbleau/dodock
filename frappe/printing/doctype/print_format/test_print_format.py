@@ -921,30 +921,34 @@ class TestClassicConverter(IntegrationTestCase):
 
 
 class TestPrintDesignerConverter(IntegrationTestCase):
-	def test_print_designer_barcode_keeps_its_type(self):
+	def test_print_designer_linked_image_prints_the_linked_document_image(self):
 		from frappe.printing.doctype.print_format.print_designer_converter import (
 			convert_print_designer_format,
 		)
 
+		user_image = frappe.db.get_value("User", "Administrator", "user_image")
+		frappe.db.set_value("User", "Administrator", "user_image", "/files/admin.png")
+		self.addCleanup(frappe.db.set_value, "User", "Administrator", "user_image", user_image)
 		self.addCleanup(frappe.set_user, "Administrator")
 		frappe.set_user("test@example.com")
-		barcodes = [
-			{"type": "barcode", "barcodeFormat": "code39", "value": "{{ doc.name }}"},
-			{"type": "barcode", "barcodeFormat": "ean13", "value": "4006381333931", "startX": 400},
-		]
+		image = {
+			"type": "image",
+			"isDynamic": True,
+			"image": {"doctype": "User", "fieldname": "user_image", "parentField": "allocated_to"},
+		}
 		doc = frappe.get_doc(
 			{
 				"doctype": "Print Format",
-				"doc_type": "Note",
-				"print_designer_body": frappe.as_json([{"childrens": barcodes}]),
+				"doc_type": "ToDo",
+				"print_designer_body": frappe.as_json([{"childrens": [image]}]),
 			}
 		)
 
-		layout, notes = convert_print_designer_format(doc)
+		layout, _notes = convert_print_designer_format(doc)
 
-		columns = layout["sections"][0]["columns"]
-		self.assertEqual([c["fields"][0]["barcode_format"] for c in columns], ["CODE39", "CODE128"])
-		self.assertIn("The EAN13 barcode type was changed to CODE128.", notes)
+		html = layout["sections"][0]["columns"][0]["fields"][0]["html"]
+		todo = frappe.get_doc({"doctype": "ToDo", "allocated_to": "Administrator"})
+		self.assertIn("/files/admin.png", frappe.render_template(html, {"doc": todo}))
 
 
 class TestPrintFormatChildTableVisibility(IntegrationTestCase):

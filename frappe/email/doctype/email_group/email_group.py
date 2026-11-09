@@ -479,7 +479,8 @@ def add_csv_import(email_group: str, csv_content: str, email_column: int | str |
 					"unsubscribed": 1, "sources": [{"origin_type": "Import", "active": 1}],
 				}).insert()
 			row["status"] = "unsubscribed"
-		if row["status"] in ("imported", "unsubscribed"):
+		# @dokos
+		if row["status"] in ("imported", "unsubscribed", "already_member"):
 			member = get_member(email_group, row["email"].casefold())
 			if member:
 				for field in ("first_name", "last_name", "consent_date", "consent_origin"):

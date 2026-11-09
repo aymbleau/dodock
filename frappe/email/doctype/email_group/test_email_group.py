@@ -253,6 +253,31 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertTrue(frappe.db.exists("Email Group Unsubscribe", {"email": optout, "scope": "List", "email_group": group.name, "status": "Active"}))
 
 	# @dokos
+	def test_csv_import_fills_empty_fields_on_existing_member(self):
+		from frappe.email.doctype.email_group.email_group import add_csv_import, preview_csv_import
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		group = make_email_group(f"CSV Existing {frappe.generate_hash(length=8)}")
+		email = f"existing.{frappe.generate_hash(length=8)}@example.com"
+		add_members(group.name, [email])
+		member = frappe.get_doc("Email Group Member", {"email_group": group.name, "email": email})
+		member.first_name = "Existing"
+		member.save()
+		content = f"Email,First,Last,Status,Date,Origin\n{email},Different,Name,subscribed,2026-01-02,Form\n"
+		mapping = {"first_name": 1, "last_name": 2, "subscription_status": 3, "consent_date": 4, "consent_origin": 5}
+		preview = preview_csv_import(group.name, content, column_mapping=mapping)
+		self.assertEqual(preview["rows"][0]["status"], "already_member")
+		self.assertEqual(preview["rows"][0]["metadata_conflicts"], ["first_name"])
+		result = add_csv_import(group.name, content, column_mapping=mapping)
+		self.assertEqual(result["counts"]["already_member"], 1)
+		member.reload()
+		self.assertEqual(member.first_name, "Existing")
+		self.assertEqual(member.last_name, "Name")
+		self.assertEqual(str(member.consent_date), "2026-01-02")
+		self.assertEqual(member.consent_origin, "Form")
+		self.assertFalse(member.unsubscribed)
+
+	# @dokos
 	def test_csv_preview_checks_mapped_status_and_date(self):
 		from frappe.email.doctype.email_group.email_group import preview_csv_import
 

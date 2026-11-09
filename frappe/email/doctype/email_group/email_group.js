@@ -818,7 +818,13 @@ function open_csv_import_dialog(frm) {
 		} finally {
 			actionInProgress = false;
 			setActionButtonsDisabled(false);
-			if (previewed && !previewResult.counts.admissible && !previewResult.counts.unsubscribe) {
+			// @dokos
+			if (
+				previewed &&
+				!previewResult.counts.admissible &&
+				!previewResult.counts.unsubscribe &&
+				!previewResult.counts.already_member
+			) {
 				dialog.get_secondary_btn().prop("disabled", true).addClass("disabled");
 			}
 		}

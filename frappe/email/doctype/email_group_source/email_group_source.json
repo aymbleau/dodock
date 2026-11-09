@@ -34,6 +34,7 @@
    "search_index": 1
   },
   {
+   "description": "After synchronization, documents that no longer match lose this source's origin. Other active origins remain. Unsubscribed people are not resubscribed.",
    "fieldname": "source_doctype",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -71,6 +72,7 @@
   },
   {
    "default": "Primary Contact",
+   "description": "Primary Contact selects one contact per document: the primary contact if available, otherwise the first contact found. All Contacts selects every contact found. Direct Email uses the configured email field on the source document without looking for contacts.",
    "fieldname": "selection_mode",
    "fieldtype": "Select",
    "label": "Selection Mode",

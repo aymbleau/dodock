@@ -1,5 +1,7 @@
 # Agent instructions
 
+<!-- @dokos --> This repository is Dodock, the Dokos fork of Frappe. Read [DOKOS_AGENTS.md](DOKOS_AGENTS.md) first. Its rules win over this file.
+
 Frappe is a web framework: Python backend, JavaScript desk UI, MariaDB or Postgres. ERPNext, HRMS, CRM and other apps are built on it, so every change here affects them.
 
 Maintainers review every pull request against [code_review.md](code_review.md). Follow this file while you work, and check your diff against that one before you open the pull request.

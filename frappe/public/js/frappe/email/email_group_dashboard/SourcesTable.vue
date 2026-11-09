@@ -48,7 +48,7 @@ function formatFilters(value) {
 						.map(part => (Array.isArray(part) ? part.join(", ") : String(part)))
 						.join(" ")
 				)
-				.join("; ") || "—"
+				.join("\n") || "—"
 		);
 	} catch {
 		return __("Unable to display filters");
@@ -102,7 +102,8 @@ function openSource(name) {
 				<tbody>
 					<tr v-for="source in sources" :key="source.name">
 						<td>{{ __(source.source_doctype) }}</td>
-						<td>{{ formatFilters(source.filters) }}</td>
+						<!-- @dokos -->
+						<td style="white-space: pre-line">{{ formatFilters(source.filters) }}</td>
 						<td>{{ source.enabled ? __("Enabled") : __("Disabled") }}</td>
 						<td>{{ source.last_sync_at || "—" }}</td>
 						<td>

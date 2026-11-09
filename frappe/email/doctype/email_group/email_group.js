@@ -570,6 +570,18 @@ function open_csv_import_dialog(frm) {
 	const getMapping = () => Object.fromEntries(
 		mappingFields.map((field) => [field, dialog.get_value(field)?.split(":")[0]]).filter(([, value]) => value !== "" && value != null),
 	);
+	const renderPreviewRow = (row) => {
+		const details = [
+			row.reason,
+			row.metadata_warning,
+			row.metadata_conflicts?.length
+				? __("Existing values kept: {0}", [row.metadata_conflicts.join(", ")])
+				: "",
+		];
+		const reason = details.filter(Boolean).map((detail) => `<small>${escape(detail)}</small>`).join("");
+		const label = escape(statusLabels[row.status] || row.status);
+		return `<tr><td>${row.row}</td><td>${escape(row.email)}</td><td>${label}${reason}</td></tr>`;
+	};
 	const renderPreview = (result, imported = false) => {
 		const rowsToShow = imported
 			? result.rows.filter((row) => row.status !== "imported")
@@ -581,19 +593,7 @@ function open_csv_import_dialog(frm) {
 					`<span><strong>${count}</strong> ${escape(statusLabels[status] || status)}</span>`,
 			)
 			.join(" · ");
-		const rows = rowsToShow
-			.map((row) => {
-				const details = [row.reason, row.metadata_warning,
-					row.metadata_conflicts?.length ? __("Existing values kept: {0}", [row.metadata_conflicts.join(", ")]) : ""];
-				const reason = details.filter(Boolean).map((detail) => `<small>${escape(detail)}</small>`).join("");
-				const label = escape(statusLabels[row.status] || row.status);
-				return `<tr>
-					<td>${row.row}</td>
-					<td>${escape(row.email)}</td>
-					<td>${label}${reason}</td>
-				</tr>`;
-			})
-			.join("");
+		const rows = rowsToShow.map(renderPreviewRow).join("");
 		const totalRows = imported ? rowsToShow.length : (result.total_rows ?? rowsToShow.length);
 		const usedColumns = new Set([result.email_column, ...Object.values(result.column_mapping || {})]);
 		const ignoredColumns = (result.columns || []).filter((column) => !usedColumns.has(column.value));
@@ -637,17 +637,7 @@ function open_csv_import_dialog(frm) {
 						},
 					);
 					const body = dialog.fields_dict.csv_preview.$wrapper.find("tbody");
-					body.append(
-						page.rows
-							.map((row) => {
-								const reason = row.reason
-									? `<small>${escape(row.reason)}</small>`
-									: "";
-								const label = escape(statusLabels[row.status] || row.status);
-								return `<tr><td>${row.row}</td><td>${escape(row.email)}</td><td>${label}${reason}</td></tr>`;
-							})
-							.join(""),
-					);
+					body.append(page.rows.map(renderPreviewRow).join(""));
 					previewRowsLoaded += page.rows.length;
 					button
 						.prop("hidden", previewRowsLoaded >= page.total_rows)

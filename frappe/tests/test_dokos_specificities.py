@@ -1115,6 +1115,10 @@ Mailing list sync cancellation (v5: plain RQ jobs, no Background Task DocType)
 - Every DocType controller ships with its DocType JSON (no orphan <name>.py).             -> HERE (TestDokosEmailGroupSyncCancellationUsesRq)
 - patches.txt only uses sections this branch's patch_handler reads. The same backport    -> HERE (TestDokosEmailGroupSyncCancellationUsesRq)
   pasted develop's [post_fixture_sync] section, which v5 skips without a word.
+SBOM (frappe/utils/sbom/spdx.py)
+- An app's repository purl is "pkg:gitlab/<owner>/<repo>@<commit>", not "pkg:github/":    -> HERE (TestDokosSBOMGitLabPurl)
+  the fork's parse_github_url() matches gitlab.com URLs only. Origin: the SBOM port
+  (PR #46772, dokos/dodock!12839) labelled every GitLab-hosted Dokos app as GitHub.
 """
 
 import inspect
@@ -6628,3 +6632,24 @@ class TestDokosAutosuggestMissingTitle(FrappeTestCase):
 			allowed = search.validate_ignore_user_permissions("Parent", "user", "User")
 
 		self.assertIs(allowed, False)
+
+
+class TestDokosSBOMGitLabPurl(FrappeTestCase):
+	"""The repository purl of a GitLab-hosted app says "gitlab" (see catalog: SBOM)."""
+
+	def test_gitlab_repository_gives_gitlab_purl(self):
+		from frappe.utils.sbom.spdx import _repository_purl
+
+		self.assertEqual(
+			_repository_purl("https://gitlab.com/dokos/dodock.git", "ABC123"),
+			"pkg:gitlab/dokos/dodock@abc123",
+		)
+
+	def test_app_package_uses_gitlab_purl(self):
+		from frappe.utils.sbom.collector import App
+		from frappe.utils.sbom.spdx import _app_package, _SPDXIds
+
+		app = App(name="dodock", repository_url="https://gitlab.com/dokos/dodock", commit="abc123")
+		refs = [ref["referenceLocator"] for ref in _app_package(app, _SPDXIds())["externalRefs"]]
+
+		self.assertEqual(refs, ["pkg:gitlab/dokos/dodock@abc123"])

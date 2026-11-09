@@ -91,7 +91,9 @@ def _dependency_package(package: Package, ids: _SPDXIds) -> dict:
 		),
 		"supplier": _actor("Person", package.author),
 		"primaryPackagePurpose": "LIBRARY",
-		"externalRefs": [_purl_ref(_repository_purl(package.repository_url, package.commit) or _purl(package))],
+		"externalRefs": [
+			_purl_ref(_repository_purl(package.repository_url, package.commit) or _purl(package))
+		],
 		**_common_fields(package.version, package.license),
 	}
 	if checksums := _checksums(package.integrity):

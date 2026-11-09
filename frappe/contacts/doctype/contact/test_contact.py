@@ -260,7 +260,9 @@ class TestContact(IntegrationTestCase):
 		self.assertFalse(former.is_primary_contact)
 		self.assertEqual(get_default_contact("ToDo", todo.name), active.name)
 
-		suggested = [row[0] for row in contact_query("Contact", "", "name", 0, 10, filters)]
+		suggested = [row[0] for row in contact_query("Contact", "", "name", 0, 10, dict(filters))]
+		self.assertEqual(suggested, [active.name])
+		suggested = [row[0] for row in contact_query("Contact", "Contact", "full_name", 0, 10, dict(filters))]
 		self.assertEqual(suggested, [active.name])
 
 		listed = get_contact_display_list("ToDo", todo.name)

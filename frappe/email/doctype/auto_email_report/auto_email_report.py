@@ -4,8 +4,10 @@
 
 import calendar
 import datetime
+import json  # @dokos
 from datetime import timedelta
 from email.utils import formataddr
+from urllib.parse import urlencode  # @dokos
 
 import frappe
 from frappe import _
@@ -22,6 +24,7 @@ from frappe.utils import (
 	get_link_to_form,
 	get_quarter_start,
 	get_url_to_report,
+	get_url_to_report_with_filters,  # @dokos
 	get_year_start,
 	getdate,
 	global_date_format,
@@ -225,11 +228,31 @@ class AutoEmailReport(Document):
 				"date_time": date_time,
 				"columns": columns,
 				"data": data,
-				"report_url": get_url_to_report(self.report, self.report_type, report_doctype),
+				"report_url": self.get_report_url(report_doctype),  # @dokos
 				"report_name": self.report,
 				"edit_report_settings": get_link_to_form("Auto Email Report", self.name),
 			},
 		)
+
+	# @dokos: the report link carries the filters used for the email
+	def get_report_url(self, report_doctype=None):
+		"""Return the URL of the report, with the filters used for this email.
+
+		Report Builder reports open their saved view, so they keep the plain URL.
+		"""
+		filters = frappe.parse_json(self.filters) if self.filters else {}
+		filters = {key: value for key, value in filters.items() if value not in (None, "", [])}
+		if self.report_type == "Report Builder" or not filters:
+			return get_url_to_report(self.report, self.report_type, report_doctype)
+
+		# the query report parses values that start with "[" as JSON (multi-select filters)
+		query_string = urlencode(
+			{
+				key: json.dumps(value, default=str) if isinstance(value, list | tuple) else str(value)
+				for key, value in filters.items()
+			}
+		)
+		return get_url_to_report_with_filters(self.report, query_string, self.report_type, report_doctype)
 
 	def get_file_name(self):
 		return "{}.{}".format(self.report.replace(" ", "-").replace("/", "-"), self.format.lower())

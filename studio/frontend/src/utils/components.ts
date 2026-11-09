@@ -228,12 +228,13 @@ const frameworkUIComponentPaths: Record<string, string> = {
 
 const templateCache = new Map<string, string>()
 
-const customComponentMetas = new Map<string, CustomVueComponentMeta>()
+const customComponentFilePaths = new Map<string, string>()
 
 async function registerCustomComponentPaths(components: CustomVueComponentMeta[]) {
-	customComponentMetas.clear()
+	const previousPaths = new Map(customComponentFilePaths)
+	customComponentFilePaths.clear()
 	for (const comp of components) {
-		customComponentMetas.set(comp.component_name, comp)
+		customComponentFilePaths.set(comp.component_name, comp.file_path)
 	}
 	for (const [name, filePath] of previousPaths) {
 		if (customComponentFilePaths.get(name) !== filePath) invalidateComponentCache(name)
@@ -301,10 +302,9 @@ async function fetchCustomComponentTemplate(componentName: string): Promise<stri
 		return templateCache.get(componentName) || ""
 	}
 
-	const meta = customComponentMetas.get(componentName)
-	if (!meta) return ""
+	const filePath = customComponentFilePaths.get(componentName)
+	if (!filePath) return ""
 
-	const filePath = meta.file_path
 	try {
 		// Use Vite's ?raw import to get unprocessed file content as a string. In dev, a unique
 		// query busts the browser's ES-module cache so a re-fetch after invalidateComponentCache

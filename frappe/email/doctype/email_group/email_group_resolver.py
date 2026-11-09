@@ -710,6 +710,7 @@ def add_candidate_selection(
 
 	get_writable_group(email_group)
 	# @dokos
+	filter_snapshot = None
 	if filter_context is not None:
 		context = frappe.parse_json(filter_context) if isinstance(filter_context, str) else filter_context
 		normalized = normalize_references(frappe.parse_json(references) if isinstance(references, str) else references)
@@ -721,6 +722,8 @@ def add_candidate_selection(
 		current_names = get_matching_document_names(email_group, doctype, context.get("filters"))
 		if set(current_names) != {reference["reference_name"] for reference in normalized}:
 			return {"filter_changed": True}
+		# @dokos
+		filter_snapshot = frappe.as_json(context.get("filters") or [])
 	resolved = preview_candidates(
 		references,
 		email_group,
@@ -761,6 +764,7 @@ def add_candidate_selection(
 							"origin_type": "Generic" if candidate.get("is_fallback") else "Manual",
 							"reference_doctype": candidate.get("reference_doctype"),
 							"reference_name": candidate.get("reference_name"),
+							"filter_snapshot": filter_snapshot,
 							"contact": candidate.get("contact"),
 							"user": candidate.get("user"),
 						}

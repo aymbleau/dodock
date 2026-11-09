@@ -294,6 +294,30 @@ class TestEmailGroup(IntegrationTestCase):
 			["admissible", "unsubscribe", "invalid", "invalid", "invalid", "unsubscribe"])
 
 	# @dokos
+	def test_csv_import_conflicting_duplicate_statuses_preserves_unsubscribe(self):
+		from frappe.email.doctype.email_group.email_group import add_csv_import
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		group = make_email_group(f"CSV Conflicts {frappe.generate_hash(length=8)}")
+		other_group = make_email_group(f"CSV Other {frappe.generate_hash(length=8)}")
+		mapping = {"subscription_status": 1}
+		for statuses in (("subscribed", "unsubscribed"), ("unsubscribed", "subscribed")):
+			with self.subTest(statuses=statuses):
+				email = f"conflict.{frappe.generate_hash(length=8)}@example.com"
+				content = f"Email,Status\n{email},{statuses[0]}\n{email.upper()},{statuses[1]}\n"
+				result = add_csv_import(group.name, content, column_mapping=mapping)
+				self.assertEqual(result["counts"]["invalid"], 1)
+				self.assertEqual(result["counts"]["unsubscribed"], 1)
+				self.assertEqual(result["counts"]["imported"], 0)
+				member = frappe.get_doc("Email Group Member", {"email_group": group.name, "email": email})
+				self.assertTrue(member.unsubscribed)
+				self.assertTrue(frappe.db.exists("Email Group Unsubscribe", {
+					"canonical_email": email, "scope": "List", "email_group": group.name, "status": "Active"
+				}))
+				self.assertEqual(add_members(group.name, [email])["counts"]["excluded"], 1)
+				self.assertEqual(add_members(other_group.name, [email])["counts"]["added"], 1)
+
+	# @dokos
 	def test_csv_unsubscribe_survives_bad_date_reimport_and_sync(self):
 		from frappe.email.doctype.email_group.email_group import add_csv_import, preview_csv_import
 		from frappe.email.doctype.email_group.email_group_service import synchronize_members

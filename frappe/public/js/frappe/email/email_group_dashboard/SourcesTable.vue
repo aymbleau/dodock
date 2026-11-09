@@ -21,7 +21,8 @@ onMounted(async () => {
 		sources.value = await frappe.xcall("frappe.client.get_list", {
 			doctype: "Email Group Source",
 			filters: { email_group: props.emailGroup },
-			fields: ["name", "source_doctype", "filters", "enabled", "last_sync_at"],
+			// @dokos
+			fields: ["name", "source_doctype", "filters", "enabled", "last_sync_at", "responsible_user"],
 			order_by: "modified desc",
 			limit_page_length: 0,
 		});
@@ -31,6 +32,11 @@ onMounted(async () => {
 		loading.value = false;
 	}
 });
+
+// @dokos
+function formatDateTime(value) {
+	return value ? frappe.datetime.str_to_user(value) : "—";
+}
 
 // @dokos
 function formatFilters(value) {
@@ -115,6 +121,7 @@ async function toggleSource(source, event) {
 						<th>{{ __("Filters") }}</th>
 						<th>{{ __("Enabled") }}</th>
 						<th>{{ __("Last Source Update") }}</th>
+						<th>{{ __("Auto Update By") }}</th>
 					</tr>
 				</thead>
 				<!-- Source rows -->
@@ -133,7 +140,8 @@ async function toggleSource(source, event) {
 								<span class="switch-visual" aria-hidden="true"><span class="switch-thumb"></span></span>
 							</label>
 						</td>
-						<td>{{ source.last_sync_at || "—" }}</td>
+						<td>{{ formatDateTime(source.last_sync_at) }}</td>
+						<td>{{ source.responsible_user || "—" }}</td>
 					</tr>
 				</tbody>
 			</table>

@@ -883,6 +883,12 @@ Build / dependency manifest (pyproject.toml)
   (restored by fixes 500337439d and e84c866e20). Faker is no longer fork code
   (upstream is on 40.x since #41257); only its 40.x floor stays guarded.
 
+Build / SBOM (frappe/utils/sbom/vendored_libraries.json)
+- The SBOM's vendored-library list matches Dodock's public/js/lib tree: no vendored      -> HERE (TestDokosSbomVendoredLibraries)
+  fullcalendar (removed in c99b18df8fa, npm @fullcalendar/* 6.x instead) and the
+  fork-vendored rrule (0682cfad79c, calendar recurrence) is listed. The frappe#46771
+  port (!12837) shipped upstream's list.
+
 Repository README
 - README.md stays the Dokos README: "Installation and use" / "How to contribute"        -> HERE (TestDokosReadmeIdentity)
   sections, no upstream feature list. The MCP server port #44431 took upstream's side
@@ -2148,7 +2154,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosPatchesTxt,
                           TestDokosTaggedSchedulerEvents, TestRtlControlDirectives,
                           TestDokosThemeGeneratorSilentLogger, TestDokosUiPackageJson,
-                          TestDokosStudioUpstreamFormat
+                          TestDokosStudioUpstreamFormat, TestDokosSbomVendoredLibraries
   cli_commands.py      -> TestDokosTranslateCommands, TestDokosAppCoverageConfig,
                           TestDokosAutoRepeatTestModuleImports, TestDokosRQJobWorkerPoolStaysSkipped,
                           TestDokosNoFrappeCloudMigrateCommand,
@@ -2235,6 +2241,7 @@ from frappe.tests.dokos_specificities.build_manifests import (
 	TestDokosPatchesTxt,
 	TestDokosPyprojectToml,
 	TestDokosReadmeIdentity,
+	TestDokosSbomVendoredLibraries,
 	TestDokosStudioUpstreamFormat,
 	TestDokosTaggedSchedulerEvents,
 	TestDokosThemeGeneratorSilentLogger,

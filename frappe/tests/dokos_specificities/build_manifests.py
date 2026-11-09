@@ -1053,3 +1053,37 @@ class TestDokosStudioUpstreamFormat(FrappeTestCase):
 				f"@dokos: the {hook_id} pre-commit hook must exclude studio/ — it reformats "
 				"upstream's files and every studio port then conflicts on whole files.",
 			)
+
+
+class TestDokosSbomVendoredLibraries(FrappeTestCase):
+	"""@dokos: the SBOM's vendored-library list matches Dodock's public/js/lib tree.
+
+	The SBOM port (frappe#46771) brought upstream's ``vendored_libraries.json``, written
+	against upstream's tree: it listed a vendored ``fullcalendar`` that Dodock deleted in
+	2019 (c99b18df8fa, it ships ``@fullcalendar/*`` 6.x from npm) and missed ``rrule``,
+	which Dodock vendors for calendar recurrence (0682cfad79c).
+	"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.libraries = json.loads(
+			Path(frappe.get_app_path("frappe", "utils", "sbom", "vendored_libraries.json")).read_text()
+		)
+		cls.app_root = Path(frappe.get_app_path("frappe")).parent
+
+	def test_every_vendored_path_exists(self):
+		missing = [lib["name"] for lib in self.libraries if not (self.app_root / lib["path"]).exists()]
+		self.assertEqual(
+			missing,
+			[],
+			"@dokos: vendored_libraries.json lists libraries that Dodock does not vendor; "
+			"the SBOM would declare files that are not shipped.",
+		)
+
+	def test_rrule_listed(self):
+		self.assertIn(
+			"frappe/public/js/lib/rrule",
+			[lib["path"] for lib in self.libraries],
+			"@dokos: the vendored rrule library (calendar recurrence) is missing from the SBOM.",
+		)

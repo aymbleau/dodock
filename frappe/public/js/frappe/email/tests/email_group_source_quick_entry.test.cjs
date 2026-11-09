@@ -11,6 +11,8 @@ function setup() {
 			this.docfields = this.meta.fields.filter((field) => field.reqd);
 		}
 		get_value(name) { return this.values[name]; }
+		get_values() { return { ...this.values }; }
+		get_primary_btn() { return { prop() {} }; }
 		async set_value(name, value) {
 			await Promise.resolve();
 			this.values[name] = value;
@@ -31,7 +33,10 @@ function setup() {
 		Empty: { fields: [] },
 	};
 	const frappe = {
-		ui: { form: { QuickEntryForm } },
+		ui: { form: { QuickEntryForm }, FilterGroup: class {
+			constructor({ parent }) { this.wrapper = parent; }
+			get_filters() { return [["User", "enabled", "=", 1]]; }
+		} },
 		model: { with_doctype: (doctype, callback) => callback() },
 		get_meta: (doctype) => metadata[doctype],
 	};
@@ -46,7 +51,8 @@ function setup() {
 	] };
 	form.values = {};
 	form.doc = {};
-	form.fields_dict = { source_doctype: { df: {} }, contact_discovery: { df: {} } };
+	const wrapper = { empty() { return this; }, find() { return { hide() {} }; } };
+	form.fields_dict = { source_doctype: { df: {} }, contact_discovery: { df: {} }, source_filter_selector: { $wrapper: wrapper } };
 	form.fields_list = [];
 	form.set_meta_and_mandatory_fields();
 	form.attach_doc_and_docfields(true);
@@ -68,6 +74,14 @@ test("quick entry suggests discovery based on source and keeps a manual choice",
 	form.doc.source_doctype = "Contact";
 	await form.update_source_defaults();
 	assert.equal(form.values.contact_discovery, "None");
+});
+
+// @dokos
+test("quick entry saves filters from the selector", async () => {
+	const form = setup();
+	form.doc.source_doctype = "User";
+	await form.update_source_defaults();
+	assert.equal(form.get_values().filters, JSON.stringify([["User", "enabled", "=", 1]]));
 });
 
 // @dokos

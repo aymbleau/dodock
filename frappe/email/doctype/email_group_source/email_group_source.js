@@ -17,28 +17,30 @@ frappe.ui.form.on("Email Group Source", {
 	},
 
 	// @dokos
-	source_doctype(frm) {
+	async source_doctype(frm) {
+		const doctype = frm.doc.source_doctype;
 		frm.clear_table("contact_fields");
-		frm.set_value("generic_email_field", "");
-		frm.set_value("filters", "[]");
-		set_email_field_options(frm);
+		await frm.set_value("generic_email_field", "");
+		if (frm.doc.source_doctype !== doctype) return;
+		await frm.set_value("filters", "[]");
+		if (frm.doc.source_doctype !== doctype) return;
+		set_email_field_options(frm, true);
 	},
 });
 
 // @dokos
-function set_email_field_options(frm) {
+function set_email_field_options(frm, select_default = false) {
 	const doctype = frm.doc.source_doctype;
 	if (!doctype) {
 		frm.set_df_property("generic_email_field", "options", [""]);
 		return;
 	}
-	frappe.model.with_doctype(doctype, () => {
+	frappe.email_group_source_email_fields(doctype, (fields) => {
 		if (frm.doc.source_doctype !== doctype) return;
-		const types = ["Data", "Small Text", "Text", "Code", "Read Only"];
-		const fields = frappe.get_meta(doctype).fields
-			.filter((field) => types.includes(field.fieldtype) && field.options === "Email")
-			.map((field) => field.fieldname);
 		frm.set_df_property("generic_email_field", "options", ["", ...fields]);
+		if (select_default && !frm.doc.generic_email_field && fields.length) {
+			frm.set_value("generic_email_field", fields[0]);
+		}
 	});
 }
 

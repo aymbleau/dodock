@@ -822,6 +822,10 @@ function open_add_from_dialog(frm) {
 				fieldname: "keep_updated",
 				label: __("Keep this mailing list up to date automatically"),
 				fieldtype: "Check",
+				default: frm.doc.membership_mode === "Dynamic" ? 1 : 0,
+				description: __(
+					"When unchecked, this is a one-time addition and the filters are not saved for synchronization.",
+				),
 			},
 		],
 		primary_action_label: __("Preview"),

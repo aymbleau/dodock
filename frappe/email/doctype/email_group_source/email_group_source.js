@@ -12,16 +12,6 @@ frappe.ui.form.on("Email Group Source", {
 	},
 
 	// @dokos
-	async email_group(frm) {
-		const group = frm.doc.email_group;
-		if (!frm.is_new() || !group || frm.doc.responsible_user) return;
-		const result = await frappe.db.get_value("Email Group", group, "owner");
-		if (frm.doc.email_group === group && !frm.doc.responsible_user && result.message?.owner) {
-			frm.set_value("responsible_user", result.message.owner);
-		}
-	},
-
-	// @dokos
 	async source_doctype(frm) {
 		const doctype = frm.doc.source_doctype;
 		frm.clear_table("contact_fields");

@@ -412,6 +412,11 @@ def _build_csv_import_preview(
 		if result.get("subscription_status") == "unsubscribed" and result["status"] in ("admissible", "already_member", "excluded"):
 			result["status"] = "unsubscribe"
 
+		if result["status"] == "excluded" and any(
+			result.get(field) for field in ("first_name", "last_name", "consent_date", "consent_origin")
+		):
+			result["metadata_warning"] = _("This row is excluded; its member details will not be imported.")
+
 		if result["status"] in ("already_member", "unsubscribe"):
 			member = get_member(group.name, result["email"].casefold())
 			if member:

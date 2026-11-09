@@ -518,7 +518,7 @@ class TestEmailGroup(IntegrationTestCase):
 
 	# @dokos
 	def test_csv_import_adds_stable_import_origins_and_respects_oppositions(self):
-		from frappe.email.doctype.email_group.email_group import add_csv_import
+		from frappe.email.doctype.email_group.email_group import add_csv_import, preview_csv_import
 		from frappe.email.doctype.email_group.email_group_service import create_opposition
 
 		email_group = make_email_group(f"CSV Import {frappe.generate_hash(length=8)}")
@@ -545,9 +545,20 @@ class TestEmailGroup(IntegrationTestCase):
 			"not-an-email;Invalid\n"
 		)
 
+		mapping = {"first_name": 1}
 		with self.set_user(manager.name):
-			first_import = add_csv_import(email_group.name, csv_content, confirm_missing_status=True)
-			second_import = add_csv_import(email_group.name, csv_content, confirm_missing_status=True)
+			preview = preview_csv_import(email_group.name, csv_content, column_mapping=mapping, start=3, page_length=1)
+			first_import = add_csv_import(email_group.name, csv_content, column_mapping=mapping, confirm_missing_status=True)
+			second_import = add_csv_import(email_group.name, csv_content, column_mapping=mapping, confirm_missing_status=True)
+
+		self.assertEqual(preview["rows"][0]["status"], "excluded")
+		self.assertTrue(preview["rows"][0].get("metadata_warning"))
+		excluded_row = next(row for row in first_import["rows"] if row["status"] == "excluded")
+		self.assertEqual(excluded_row["metadata_warning"], preview["rows"][0]["metadata_warning"])
+		self.assertFalse(frappe.db.exists("Email Group Member", {"email_group": email_group.name, "email": excluded_email}))
+		self.assertTrue(frappe.db.exists("Email Group Unsubscribe", {
+			"canonical_email": excluded_email, "scope": "List", "email_group": email_group.name, "status": "Active"
+		}))
 
 		self.assertEqual(first_import["counts"]["imported"], 2)
 		self.assertEqual(first_import["counts"]["internal_duplicate"], 1)

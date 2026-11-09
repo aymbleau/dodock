@@ -50711,3 +50711,32 @@ msgstr "Inviter par e-mail"
 #: frappe/desk/page/setup_wizard/setup_wizard.js:603
 msgid "Share usage data to help us improve"
 msgstr "Partager des données d'utilisation pour nous aider à nous améliorer"
+
+#. Label of the automatic_selection_section (Section Break) field in DocType
+#. 'Print Heading'
+#: frappe/printing/doctype/print_heading/print_heading.json
+msgid "Automatic Selection"
+msgstr "Sélection automatique"
+
+#. Description of the automatic_selection_section (Section Break) field in
+#. DocType 'Print Heading'
+#: frappe/printing/doctype/print_heading/print_heading.json
+msgid "Optional: the heading is set automatically on save when the document matches the condition and has no print heading yet. A heading without a condition can only be selected manually."
+msgstr "Facultatif : l'en-tête est appliqué automatiquement à l'enregistrement lorsque le document remplit la condition et n'a pas encore d'en-tête d'impression. Un en-tête sans condition peut seulement être sélectionné manuellement."
+
+#. Description of the condition (Code) field in DocType 'Print Heading'
+#: frappe/printing/doctype/print_heading/print_heading.json
+msgid "Python expression, e.g. <code>doc.is_return</code>"
+msgstr "Expression Python, par exemple <code>doc.is_return</code>"
+
+#: frappe/printing/doctype/print_heading/print_heading.py
+msgid "Document Type {0} has no print heading field"
+msgstr "Le type de document {0} n'a pas de champ d'en-tête d'impression"
+
+#: frappe/printing/doctype/print_heading/print_heading.py
+msgid "The condition of this print heading is invalid"
+msgstr "La condition de cet en-tête d'impression n'est pas valide"
+
+#: frappe/printing/doctype/print_heading/print_heading.py
+msgid "Print heading condition failed: {0}"
+msgstr "Échec de la condition de l'en-tête d'impression : {0}"

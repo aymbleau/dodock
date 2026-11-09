@@ -98,9 +98,11 @@
    "label": "Synchronization"
   },
   {
+   "default": "__user",
+   "description": "Scheduled synchronization uses this user's permissions to access the mailing list and source documents. Manual synchronization uses the permissions of the user who starts it. This user is not automatically notified of errors.",
    "fieldname": "responsible_user",
    "fieldtype": "Link",
-   "label": "Responsible User",
+   "label": "Scheduled Synchronization User",
    "options": "User",
    "reqd": 1
   },

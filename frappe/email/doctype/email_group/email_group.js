@@ -375,9 +375,11 @@ async function setup_email_group_sources(frm) {
 		return;
 	frm._email_group_sources_app = frappe.email_group_dashboard.mountSources($wrapper[0], {
 		emailGroup: docname,
+		responsibleUser: frm.doc.owner,
 		// @dokos
 		isDynamic: frm.doc.membership_mode === "Dynamic",
 		canAdd: frm.perm[0]?.write && frappe.model.can_create("Email Group Source"),
+		canEdit: Boolean(frm.perm[0]?.write && frappe.model.can_write("Email Group Source")),
 	});
 }
 

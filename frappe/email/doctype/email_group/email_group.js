@@ -239,6 +239,7 @@ function open_add_from_source_dialog(frm, source) {
 				fieldtype: "Select",
 				options: "Primary Contact\nAll Contacts",
 				default: "Primary Contact",
+				description: __("Primary Contact selects one contact per document: the primary contact if available, otherwise the first contact found. All Contacts selects every contact found."),
 			},
 		],
 		primary_action_label: __("Preview"),
@@ -434,6 +435,7 @@ function open_dynamic_sources_preview(frm) {
 				.join("");
 			dialog.fields_dict.summary.$wrapper.html(`
 				<div class="mb-3">
+					<p class="text-muted small">${__("This preview does not change subscriptions. After synchronization, documents that no longer match lose their origin from that source; other active origins remain. Unsubscribed people are not resubscribed.")}</p>
 					<div class="font-weight-bold">${__("Configured sources")}: ${result.sources.length}</div>
 					<ul class="text-muted small mb-2">${source_rows || `<li>${__("No enabled sources")}</li>`}</ul>
 					<div class="d-flex flex-wrap">
@@ -822,6 +824,10 @@ function open_add_from_dialog(frm) {
 				fieldname: "keep_updated",
 				label: __("Keep this mailing list up to date automatically"),
 				fieldtype: "Check",
+				default: frm.doc.membership_mode === "Dynamic" ? 1 : 0,
+				description: __(
+					"When unchecked, this is a one-time addition and the filters are not saved for synchronization.",
+				),
 			},
 		],
 		primary_action_label: __("Preview"),

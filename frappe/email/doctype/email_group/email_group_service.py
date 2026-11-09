@@ -189,6 +189,7 @@ def synchronize_members(
 	origin_type: str,
 	source: str | None = None,
 	reference_doctype: str | None = None,
+	preserved_origins: set[tuple[str, str]] | None = None,
 ) -> dict[str, Any]:
 	get_writable_group(email_group)
 	results = []
@@ -236,6 +237,7 @@ def synchronize_members(
 		source=source,
 		reference_doctype=reference_doctype,
 		active_keys=active_keys,
+		preserved_origins=preserved_origins,
 	)
 	return make_batch_result(results)
 
@@ -248,6 +250,7 @@ def deactivate_missing_origins(
 	source: str | None,
 	reference_doctype: str | None,
 	active_keys: set[str],
+	preserved_origins: set[tuple[str, str]] | None = None,
 ):
 	members = frappe.get_all("Email Group Member", filters={"email_group": email_group}, pluck="name")
 	if not members:
@@ -266,7 +269,7 @@ def deactivate_missing_origins(
 	for row in frappe.get_all(
 		"Email Group Member Source", filters=filters, fields=["name", "parent", "origin_key"]
 	):
-		if row.origin_key not in active_keys:
+		if row.origin_key not in active_keys and (row.parent, row.origin_key) not in (preserved_origins or set()):
 			frappe.db.set_value(
 				"Email Group Member Source",
 				row.name,

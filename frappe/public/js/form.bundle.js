@@ -15,6 +15,8 @@ import "./frappe/views/render_preview.js";
 import "./frappe/form/form.js";
 // @dokos
 import "./frappe/email/email_group_quick_entry.js";
+// @dokos
+import "./frappe/email/email_group_source_quick_entry.js";
 import "./frappe/utils/address_and_contact.js";
 // @dokos
 import "./frappe/email/email_group_dialog/access";

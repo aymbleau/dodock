@@ -447,7 +447,7 @@ def mark_source_sync_failed(source, title: str) -> dict:
 # @dokos
 def synchronize_source(source, *, check_existing_access: bool = False) -> dict:
 	from frappe.email.doctype.email_group.email_group_resolver import resolve_candidates
-	from frappe.email.doctype.email_group.email_group_service import synchronize_members
+	from frappe.email.doctype.email_group.email_group_service import get_origin_key, synchronize_members
 
 	member_names = frappe.get_all(
 		"Email Group Member", filters={"email_group": source.email_group}, pluck="name"
@@ -462,7 +462,7 @@ def synchronize_source(source, *, check_existing_access: bool = False) -> dict:
 				"source": source.name,
 				"active": 1,
 			},
-			fields=["origin_key", "reference_doctype", "reference_name"],
+			fields=["parent", "origin_key", "reference_doctype", "reference_name"],
 		)
 		if member_names
 		else []
@@ -542,11 +542,45 @@ def synchronize_source(source, *, check_existing_access: bool = False) -> dict:
 		for candidate in resolved["results"]
 		if candidate["status"] in ("admissible", "duplicate")
 	]
+	# @dokos
+	member_emails = (
+		{
+			row.name: (row.canonical_email or row.email).casefold()
+			for row in frappe.get_all(
+				"Email Group Member",
+				filters={"name": ["in", member_names]},
+				fields=["name", "email", "canonical_email"],
+			)
+		}
+		if member_names
+		else {}
+	)
+	excluded_origins = {
+		(
+			candidate["canonical_email"],
+			get_origin_key(
+				{
+					"origin_type": "Dynamic",
+					"source": source.name,
+					"reference_doctype": candidate["reference_doctype"],
+					"reference_name": candidate["reference_name"],
+				}
+			),
+		)
+		for candidate in resolved["results"]
+		if candidate["status"] == "excluded" and candidate.get("canonical_email")
+	}
+	preserved_origins = {
+		(row.parent, row.origin_key)
+		for row in previous_rows
+		if (member_emails.get(row.parent), row.origin_key) in excluded_origins
+	}
 	result = synchronize_members(
 		source.email_group,
 		candidates,
 		origin_type="Dynamic",
 		source=source.name,
+		preserved_origins=preserved_origins,
 	)
 	if result["counts"]["error"]:
 		frappe.throw(

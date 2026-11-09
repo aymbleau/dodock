@@ -5,38 +5,37 @@
 frappe.ui.form.on("Email Group Source", {
 	// @dokos
 	refresh(frm) {
-	frm.add_custom_button(__("Configure Filters"), () => open_source_filter_dialog(frm));
+		if (frm.perm[0]?.write || frm.is_new()) {
+			frm.add_custom_button(__("Configure Filters"), () => open_source_filter_dialog(frm));
+		}
 		set_email_field_options(frm);
-		frm.set_df_property(
-			"generic_email_field",
-			"description",
-			__("Optional email field used for direct email selection or when no Contact is found."),
-		);
 	},
 
 	// @dokos
-	source_doctype(frm) {
+	async source_doctype(frm) {
+		const doctype = frm.doc.source_doctype;
 		frm.clear_table("contact_fields");
-		frm.set_value("generic_email_field", "");
-		frm.set_value("filters", "[]");
-		set_email_field_options(frm);
+		await frm.set_value("generic_email_field", "");
+		if (frm.doc.source_doctype !== doctype) return;
+		await frm.set_value("filters", "[]");
+		if (frm.doc.source_doctype !== doctype) return;
+		set_email_field_options(frm, true);
 	},
 });
 
 // @dokos
-function set_email_field_options(frm) {
+function set_email_field_options(frm, select_default = false) {
 	const doctype = frm.doc.source_doctype;
 	if (!doctype) {
 		frm.set_df_property("generic_email_field", "options", [""]);
 		return;
 	}
-	frappe.model.with_doctype(doctype, () => {
+	frappe.email_group_source_email_fields(doctype, (fields) => {
 		if (frm.doc.source_doctype !== doctype) return;
-		const types = ["Data", "Small Text", "Text", "Code", "Read Only"];
-		const fields = frappe.get_meta(doctype).fields
-			.filter((field) => types.includes(field.fieldtype) && field.options === "Email")
-			.map((field) => field.fieldname);
 		frm.set_df_property("generic_email_field", "options", ["", ...fields]);
+		if (select_default && !frm.doc.generic_email_field && fields.length) {
+			frm.set_value("generic_email_field", fields[0]);
+		}
 	});
 }
 
@@ -67,10 +66,20 @@ function open_source_filter_dialog(frm) {
 		});
 		filter_group.wrapper.find(".apply-filters").hide();
 		try {
-			filter_group.add_filters_to_filter_group(JSON.parse(frm.doc.filters || "[]"));
+			const saved_filters = JSON.parse(frm.doc.filters || "[]");
+			const filters = Array.isArray(saved_filters)
+				? saved_filters.map((filter) =>
+						filter.length === 3 ? [frm.doc.source_doctype, ...filter] : filter,
+					)
+				: Object.entries(saved_filters).map(([field, value]) => [
+						frm.doc.source_doctype,
+						field,
+						...(Array.isArray(value) ? value : ["=", value]),
+					]);
+			filter_group.add_filters_to_filter_group(filters);
+			dialog.get_primary_btn().prop("disabled", false);
 		} catch {
 			frappe.msgprint(__("The saved filters could not be loaded."));
 		}
-		dialog.get_primary_btn().prop("disabled", false);
 	});
 }

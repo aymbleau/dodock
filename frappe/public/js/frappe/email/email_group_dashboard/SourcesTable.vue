@@ -48,7 +48,7 @@ function formatFilters(value) {
 						.map(part => (Array.isArray(part) ? part.join(", ") : String(part)))
 						.join(" ")
 				)
-				.join("; ") || "—"
+				.join("\n") || "—"
 		);
 	} catch {
 		return __("Unable to display filters");
@@ -80,11 +80,11 @@ function openSource(name) {
 		<div v-if="loading" class="text-muted">{{ __("Loading…") }}</div>
 		<div v-else-if="error" class="text-muted">{{ error }}</div>
 		<div v-else-if="!sources.length" class="text-muted">
-			{{ isDynamic ? __("This dynamic list has no source. Add one to synchronize.") : __("No sources configured") }}
+			{{ isDynamic ? __("Configuration incomplete: this dynamic list has no source. Add a source to synchronize it.") : __("No sources configured") }}
 		</div>
 		<div v-else class="email-group-sources-table-wrap">
 			<div v-if="isDynamic && !sources.some(source => source.enabled)" class="text-muted">
-				{{ __("This dynamic list has no enabled source. Enable one to synchronize.") }}
+				{{ __("Configuration incomplete: this dynamic list has no enabled source. Enable a source to synchronize it.") }}
 			</div>
 			<!-- Source table -->
 			<table class="email-group-sources-table">
@@ -102,7 +102,8 @@ function openSource(name) {
 				<tbody>
 					<tr v-for="source in sources" :key="source.name">
 						<td>{{ __(source.source_doctype) }}</td>
-						<td>{{ formatFilters(source.filters) }}</td>
+						<!-- @dokos -->
+						<td style="white-space: pre-line">{{ formatFilters(source.filters) }}</td>
 						<td>{{ source.enabled ? __("Enabled") : __("Disabled") }}</td>
 						<td>{{ source.last_sync_at || "—" }}</td>
 						<td>

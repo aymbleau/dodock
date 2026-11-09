@@ -7,12 +7,6 @@
   "path": "frappe/public/js/lib/fingerprintjs.js"
  },
  {
-  "name": "fullcalendar",
-  "license": "MIT",
-  "author": "Adam Shaw",
-  "path": "frappe/public/js/lib/fullcalendar"
- },
- {
   "name": "jquery",
   "version": "2.2.4",
   "license": "MIT",
@@ -50,5 +44,12 @@
   "license": "MIT",
   "author": "Dominik Moritz",
   "path": "frappe/public/js/lib/leaflet_control_locate"
+ },
+ {
+  "name": "rrule",
+  "license": "BSD-3-Clause",
+  "author": "Jakub Roztocil, Lars Schöning",
+  "path": "frappe/public/js/lib/rrule",
+  "@dokos": "vendored by Dodock for calendar recurrence (0682cfad79c)"
  }
 ]

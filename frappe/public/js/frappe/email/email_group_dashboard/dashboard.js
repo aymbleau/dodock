@@ -106,7 +106,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 						__(source.origin_type),
 					)}</span></span>${sourceLink ? `<span>${sourceLink}</span>` : ""}<small>${
 						details || "—"
-					}</small>${filterDetails}</div>`;
+					}</small>${source.import_filename ? `<small>${escape(__("File"))}: ${escape(source.import_filename)}</small>` : ""}${filterDetails}</div>`; // @dokos
 				})
 				.join("");
 			const memberLabel =

@@ -10,6 +10,7 @@
   "reference_doctype",
   "reference_name",
   "filter_snapshot",
+  "import_filename",
   "contact",
   "user",
   "active",
@@ -53,6 +54,12 @@
    "fieldname": "filter_snapshot",
    "fieldtype": "Long Text",
    "label": "Filter Snapshot",
+   "read_only": 1
+  },
+  {
+   "fieldname": "import_filename",
+   "fieldtype": "Data",
+   "label": "Import Filename",
    "read_only": 1
   },
   {

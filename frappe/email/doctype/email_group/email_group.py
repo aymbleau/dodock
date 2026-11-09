@@ -385,7 +385,7 @@ def _build_csv_import_preview(
 
 # @dokos
 @frappe.whitelist()
-def add_csv_import(email_group: str, csv_content: str, email_column: int | str | None = None):
+def add_csv_import(email_group: str, csv_content: str, email_column: int | str | None = None, import_filename: str | None = None):
 	from frappe.email.doctype.email_group.email_group_service import add_members
 
 	preview = _build_csv_import_preview(email_group, csv_content, email_column, include_all_rows=True)
@@ -398,7 +398,7 @@ def add_csv_import(email_group: str, csv_content: str, email_column: int | str |
 		result = add_members(
 			email_group,
 			[row["email"] for row in candidates],
-			origin={"origin_type": "Import", "active": 1},
+			origin={"origin_type": "Import", "active": 1, "import_filename": (import_filename or "")[:140]},
 		)
 
 	for row, outcome in zip(candidates, result["results"], strict=True):
@@ -490,6 +490,7 @@ def get_dashboard_data(
 				"reference_doctype",
 				"reference_name",
 				"filter_snapshot",
+				"import_filename",
 				"active",
 				"started_on",
 				"started_by",
@@ -531,6 +532,7 @@ def get_dashboard_data(
 					"reference_doctype": source.reference_doctype,
 					"reference_name": source.reference_name,
 					"filter_snapshot": source.filter_snapshot,
+					"import_filename": source.import_filename,
 					"source": source.source,
 					"started_on": source.started_on,
 					"started_by": source.started_by if user_readable else None,

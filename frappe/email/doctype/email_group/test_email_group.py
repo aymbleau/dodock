@@ -267,7 +267,7 @@ class TestEmailGroup(IntegrationTestCase):
 		)
 
 		with self.set_user(manager.name):
-			first_import = add_csv_import(email_group.name, csv_content)
+			first_import = add_csv_import(email_group.name, csv_content, import_filename="members.csv")
 			second_import = add_csv_import(email_group.name, csv_content)
 
 		self.assertEqual(first_import["counts"]["imported"], 2)
@@ -286,10 +286,11 @@ class TestEmailGroup(IntegrationTestCase):
 		origins = frappe.get_all(
 			"Email Group Member Source",
 			filters={"parent": ["in", [member.name for member in members]], "origin_type": "Import"},
-			fields=["origin_key", "reference_doctype", "reference_name"],
+			fields=["origin_key", "reference_doctype", "reference_name", "import_filename"],
 		)
 		self.assertEqual(len(origins), 2)
 		self.assertEqual({origin.origin_key for origin in origins}, {"import"})
+		self.assertTrue(all(origin.import_filename == "members.csv" for origin in origins))
 		self.assertTrue(all(not origin.reference_doctype and not origin.reference_name for origin in origins))
 
 	# @dokos

@@ -18,6 +18,7 @@
   "email_id",
   "user",
   "is_primary_contact",
+  "disabled",
   "unsubscribed",
   "sync_with_google_contacts",
   "cb00",
@@ -146,6 +147,13 @@
    "label": "Is Primary Contact",
    "oldfieldname": "is_primary_contact",
    "oldfieldtype": "Select"
+  },
+  {
+   "default": "0",
+   "description": "A former contact, for example a person who left the company. It is hidden in the contact list of the linked documents and is not suggested anymore.",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled"
   },
   {
    "fieldname": "links",
@@ -291,7 +299,7 @@
  "image_field": "image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-07-31 16:01:30.937045",
+ "modified": "2026-11-09 17:31:05.302716",
  "modified_by": "Administrator",
  "module": "Contacts",
  "name": "Contact",

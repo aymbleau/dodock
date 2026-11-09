@@ -3,7 +3,12 @@
 from unittest import skipIf
 
 import frappe
-from frappe.contacts.doctype.contact.contact import contact_query, get_full_name
+from frappe.contacts.doctype.contact.contact import (  # @dokos
+	contact_query,
+	get_contact_display_list,
+	get_default_contact,
+	get_full_name,
+)
 from frappe.email import get_contact_list, get_recipient_avatars
 from frappe.permissions import add_permission, update_permission_property
 from frappe.tests import IntegrationTestCase, timeout
@@ -281,6 +286,37 @@ class TestContact(IntegrationTestCase):
 
 		with self.assertQueryCount(2):
 			contact.validate_primary_contact()
+
+	# @dokos: a disabled (former) contact is listed last, not suggested and never the default
+	def test_disabled_contact(self):
+		todo = frappe.get_doc({"doctype": "ToDo", "description": "Disabled contact link"}).insert()
+		filters = {"link_doctype": "ToDo", "link_name": todo.name}
+
+		def make_contact(name, is_primary_contact=0):
+			contact = create_contact(f"{name} {frappe.generate_hash(length=6)}", "Mr", save=False)
+			contact.is_primary_contact = is_primary_contact
+			contact.append("links", filters)
+			return contact.insert()
+
+		active = make_contact("Active Contact")
+		former = make_contact("Former Contact", is_primary_contact=1)
+		self.assertEqual(get_default_contact("ToDo", todo.name), former.name)
+
+		former.disabled = 1
+		former.save()
+		self.assertFalse(former.is_primary_contact)
+		self.assertEqual(get_default_contact("ToDo", todo.name), active.name)
+
+		suggested = [row[0] for row in contact_query("Contact", "", "name", 0, 10, filters)]
+		self.assertEqual(suggested, [active.name])
+
+		listed = get_contact_display_list("ToDo", todo.name)
+		self.assertEqual([contact.name for contact in listed], [active.name, former.name])
+		self.assertTrue(listed[1].disabled)
+
+		active.disabled = 1
+		active.save()
+		self.assertIsNone(get_default_contact("ToDo", todo.name))
 
 
 def create_contact(name, salutation, emails=None, phones=None, save=True):

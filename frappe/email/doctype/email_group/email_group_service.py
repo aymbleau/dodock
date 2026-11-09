@@ -3,6 +3,7 @@
 
 # @dokos
 from collections import Counter
+from hashlib import sha256
 from typing import Any
 
 import frappe
@@ -113,7 +114,11 @@ def add_origin_to_member(member, email: str, origin: dict, legal_basis: str | No
 		(
 			source
 			for source in member.sources
-			if (source.origin_key or get_origin_key(source.as_dict())) == origin_key
+			if (
+				source.origin_key
+				if source.origin_type == "Dynamic" and not source.source and not source.active
+				else get_origin_key(source.as_dict())
+			) == origin_key
 		),
 		None,
 	)
@@ -689,7 +694,7 @@ def get_origin_key(origin: dict[str, Any]) -> str:
 	# @dokos
 	if origin.get("origin_type") in ("Manual", "Import") and not origin.get("reference_doctype"):
 		return origin["origin_type"].lower()
-	return "|".join(
+	key = "|".join(
 		[
 			(origin.get("origin_type") or "").lower(),
 			origin.get("source") or "",
@@ -697,6 +702,9 @@ def get_origin_key(origin: dict[str, Any]) -> str:
 			origin.get("reference_name") or "",
 		]
 	)
+	if origin.get("origin_type") in ("Manual", "Generic") and origin.get("filter_snapshot"):
+		key += "|" + sha256(origin["filter_snapshot"].encode()).hexdigest()[:16]
+	return key
 
 
 # @dokos

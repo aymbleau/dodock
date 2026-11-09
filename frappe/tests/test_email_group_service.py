@@ -46,6 +46,32 @@ class TestEmailGroupService(IntegrationTestCase):
 		self.assertEqual(len(frappe.get_doc("Email Group Member", member_name).sources), 2)
 
 	# @dokos
+	def test_manual_and_filtered_origins_for_same_document_are_distinct(self):
+		group = make_email_group(f"_Test Filter Origins {frappe.generate_hash(length=8)}")
+		email = f"filter.origins.{frappe.generate_hash(length=8)}@example.com"
+		manual = {"origin_type": "Manual", "reference_doctype": "Email Group", "reference_name": group.name}
+		filtered = {**manual, "filter_snapshot": frappe.as_json([["name", "=", group.name]])}
+		member_name = add_members(group.name, [{"email": email, "origins": [manual, filtered]}])["results"][0]["member"]
+		member = frappe.get_doc("Email Group Member", member_name)
+		self.assertEqual(len(member.sources), 2)
+		self.assertEqual(len({source.origin_key for source in member.sources}), 2)
+		self.assertEqual(sum(bool(source.filter_snapshot) for source in member.sources), 1)
+
+	# @dokos
+	def test_existing_filter_origin_with_old_key_remains_idempotent(self):
+		group = make_email_group(f"_Test Filter Old Key {frappe.generate_hash(length=8)}")
+		email = f"old.filter.{frappe.generate_hash(length=8)}@example.com"
+		origin = {
+			"origin_type": "Manual", "reference_doctype": "Email Group", "reference_name": group.name,
+			"filter_snapshot": frappe.as_json([["name", "=", group.name]]),
+		}
+		member_name = add_members(group.name, [email], origin=origin)["results"][0]["member"]
+		member = frappe.get_doc("Email Group Member", member_name)
+		member.sources[0].db_set("origin_key", f"manual||Email Group|{group.name}")
+		self.assertEqual(add_members(group.name, [email], origin=origin)["results"][0]["status"], "duplicate")
+		self.assertEqual(len(frappe.get_doc("Email Group Member", member_name).sources), 1)
+
+	# @dokos
 	def setUp(self):
 		super().setUp()
 		frappe.set_user("Administrator")

@@ -83,16 +83,9 @@ class EmailGroupMemberSource(Document):
 		# @dokos
 		if self.origin_type == "Dynamic" and not self.source and not self.active and self.origin_key:
 			return self.origin_key
-		if self.origin_type in ("Manual", "Import") and not self.reference_doctype:
-			return self.origin_type.lower()
-		return "|".join(
-			[
-				self.origin_type.lower(),
-				self.source or "",
-				self.reference_doctype or "",
-				self.reference_name or "",
-			]
-		)
+		from frappe.email.doctype.email_group.email_group_service import get_origin_key
+
+		return get_origin_key(self.as_dict())
 
 
 def on_doctype_update():

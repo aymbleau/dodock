@@ -87,6 +87,7 @@
    "options": "Email Group Source Contact Field"
   },
   {
+   "description": "Optional email field used for direct email selection or when no Contact is found.",
    "fieldname": "generic_email_field",
    "fieldtype": "Select",
    "label": "Generic Email Field"

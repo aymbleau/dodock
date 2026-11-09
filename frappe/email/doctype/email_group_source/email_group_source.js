@@ -9,11 +9,6 @@ frappe.ui.form.on("Email Group Source", {
 			frm.add_custom_button(__("Configure Filters"), () => open_source_filter_dialog(frm));
 		}
 		set_email_field_options(frm);
-		frm.set_df_property(
-			"generic_email_field",
-			"description",
-			__("Optional email field used for direct email selection or when no Contact is found."),
-		);
 	},
 
 	// @dokos

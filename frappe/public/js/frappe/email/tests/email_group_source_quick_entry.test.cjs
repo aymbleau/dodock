@@ -36,8 +36,9 @@ function setup() {
 		get_meta: (doctype) => metadata[doctype],
 	};
 	const source = fs.readFileSync("frappe/public/js/frappe/email/email_group_source_quick_entry.js", "utf8");
-	vm.runInNewContext(source, { frappe });
+	vm.runInNewContext(source, { frappe, __: (value) => value });
 	const form = new frappe.ui.form.EmailGroupSourceQuickEntryForm();
+	form.test_frappe = frappe;
 	form.meta = { fields: [
 		{ fieldname: "source_doctype", reqd: 1 },
 		{ fieldname: "selection_mode", reqd: 1 },
@@ -46,6 +47,7 @@ function setup() {
 	form.values = {};
 	form.doc = {};
 	form.fields_dict = { source_doctype: { df: {} } };
+	form.fields_list = [];
 	form.set_meta_and_mandatory_fields();
 	form.attach_doc_and_docfields(true);
 	return form;
@@ -68,6 +70,30 @@ test("quick entry defaults a compatible field and preserves a user choice", asyn
 	form.doc.source_doctype = "Empty";
 	await form.update_email_fields(true);
 	assert.equal(form.values.generic_email_field, "");
+});
+
+// @dokos
+test("quick entry attaches focusable help after fields are refreshed", () => {
+	const form = setup();
+	let tooltip_text;
+	let hidden = false;
+	let tabindex;
+	const field = {
+		df: { description: "Help text" },
+		label_area: { setAttribute: (name, value) => { if (name === "tabindex") tabindex = value; } },
+		$wrapper: { find: () => ({ attr: (name) => { if (name === "hidden") hidden = true; } }) },
+	};
+	form.fields_list = [field];
+	form.attach_doc_and_docfields(true);
+	assert.equal(hidden, false);
+	form.test_frappe.ui.tooltip = (_label, options) => {
+		tooltip_text = options.text;
+		return { data: () => ({ set_text: () => {} }) };
+	};
+	form.attach_doc_and_docfields(true);
+	assert.equal(tooltip_text, "Help text");
+	assert.equal(tabindex, "0");
+	assert.equal(hidden, true);
 });
 
 // @dokos

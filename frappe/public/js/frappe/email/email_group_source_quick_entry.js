@@ -32,6 +32,20 @@ frappe.ui.form.EmailGroupSourceQuickEntryForm = class extends frappe.ui.form.Qui
 		if (source_field) {
 			source_field.df.change = () => this.update_email_fields(true);
 		}
+		for (const field of this.fields_list) {
+			if (!field.df?.description || !field.label_area || !frappe.ui.tooltip) continue;
+			const description = __(field.df.description, null, field.df.parent);
+			if (!field._source_help_tooltip) {
+				field.label_area.setAttribute("tabindex", "0");
+				field._source_help_tooltip = frappe.ui.tooltip(field.label_area, {
+					text: description,
+					text_align: "start",
+				}).data("es-tooltip");
+			} else {
+				field._source_help_tooltip.set_text(description);
+			}
+			field.$wrapper.find(".help-box").attr("hidden", "hidden");
+		}
 	}
 
 	// @dokos

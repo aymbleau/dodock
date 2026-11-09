@@ -79,6 +79,48 @@ class TestEmailGroupSource(IntegrationTestCase):
 			self.make_source(filters='[["missing_field", "=", 1]]').insert()
 
 	# @dokos
+	def test_filter_change_preserves_other_source_and_opposition(self):
+		from frappe.email.doctype.email_group.email_group_service import create_opposition
+		from frappe.email.doctype.email_group_source.email_group_source import synchronize_source
+
+		user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"source.filters.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "Source Filter",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		filters = frappe.as_json([["name", "=", user.name]])
+		first = self.make_source(filters=filters).insert()
+		second = self.make_source(filters=filters).insert()
+		synchronize_source(first)
+		synchronize_source(second)
+		member_name = frappe.db.get_value(
+			"Email Group Member", {"email_group": self.email_group.name, "email": user.email}, "name"
+		)
+		create_opposition(user.email, scope="List", email_group=self.email_group.name)
+
+		first.filters = frappe.as_json([["name", "=", "no-matching-user@example.com"]])
+		first.save()
+		synchronize_source(first)
+		synchronize_source(second)
+
+		origins = frappe.get_all(
+			"Email Group Member Source",
+			filters={"parent": member_name, "source": ["in", [first.name, second.name]]},
+			fields=["source", "active"],
+		)
+		self.assertEqual({row.source: row.active for row in origins}, {first.name: 0, second.name: 1})
+		self.assertTrue(frappe.db.get_value("Email Group Member", member_name, "unsubscribed"))
+		self.assertTrue(
+			frappe.db.exists(
+				"Email Group Unsubscribe",
+				{"email_group": self.email_group.name, "email": user.email, "status": "Active"},
+			)
+		)
+
+	# @dokos
 	def test_newsletter_manager_can_manage_multiple_sources(self):
 		manager = frappe.get_doc(
 			{

@@ -94,13 +94,19 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 						.filter(Boolean)
 						.map(escape)
 						.join(" · ");
+					// @dokos
+					const filterDetails = source.filter_snapshot
+						? `<details><summary>${escape(__("Filter criteria"))}</summary><pre>${escape(source.filter_snapshot)}</pre></details>`
+						: source.origin_type === "Legacy"
+							? `<small>${escape(__("Historical origin details unavailable"))}</small>`
+							: "";
 					return `<div class="email-group-dashboard__source"><span class="es-badge" data-size="sm"${
 						theme ? ` data-theme="${theme}"` : ""
 					}><span class="es-badge__label">${escape(
 						__(source.origin_type),
 					)}</span></span>${sourceLink ? `<span>${sourceLink}</span>` : ""}<small>${
 						details || "—"
-					}</small></div>`;
+					}</small>${filterDetails}</div>`;
 				})
 				.join("");
 			const memberLabel =

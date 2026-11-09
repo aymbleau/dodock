@@ -489,6 +489,7 @@ def get_dashboard_data(
 				"source",
 				"reference_doctype",
 				"reference_name",
+				"filter_snapshot",
 				"active",
 				"started_on",
 				"started_by",
@@ -529,6 +530,7 @@ def get_dashboard_data(
 					"origin_type": get_dashboard_origin_type(group, source),
 					"reference_doctype": source.reference_doctype,
 					"reference_name": source.reference_name,
+					"filter_snapshot": source.filter_snapshot,
 					"source": source.source,
 					"started_on": source.started_on,
 					"started_by": source.started_by if user_readable else None,
@@ -800,6 +802,8 @@ def get_readable_member_sources(email_group: str, member_sources: list) -> dict:
 	group_readable = frappe.has_permission("Email Group", "read", doc=email_group)
 	result = {}
 	for source in member_sources:
+		if source.source and source.source not in readable_source_names:
+			continue
 		if source.reference_doctype and source.reference_name:
 			readable = source.reference_name in readable_references.get(source.reference_doctype, set())
 		elif source.source:

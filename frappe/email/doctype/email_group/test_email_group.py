@@ -25,6 +25,35 @@ def eligible_user_emails(filters=None):
 
 class TestEmailGroup(IntegrationTestCase):
 	# @dokos
+	def test_dashboard_hides_dynamic_origin_when_source_is_not_readable(self):
+		from frappe.email.doctype.email_group.email_group import get_dashboard_data
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		group = make_email_group(f"Dashboard Source {frappe.generate_hash(length=8)}")
+		source = frappe.get_doc({
+			"doctype": "Email Group Source",
+			"email_group": group.name,
+			"source_doctype": "User",
+			"contact_discovery": "None",
+			"selection_mode": "Direct Email",
+			"generic_email_field": "email",
+			"responsible_user": "Administrator",
+		})
+		source.insert(ignore_mandatory=True, ignore_permissions=True)
+		filters = frappe.as_json([["name", "=", group.name]])
+		add_members(group.name, [f"source.{frappe.generate_hash(length=8)}@example.com"], origin={
+			"origin_type": "Dynamic", "source": source.name, "reference_doctype": "User",
+			"reference_name": "Administrator", "filter_snapshot": filters,
+		})
+		data = get_dashboard_data(group.name)
+		self.assertEqual(data["members"][0]["sources"][0]["filter_snapshot"], filters)
+		get_list = frappe.get_list
+		def restricted_list(doctype, *args, **kwargs):
+			return [] if doctype == "Email Group Source" else get_list(doctype, *args, **kwargs)
+		with patch("frappe.get_list", side_effect=restricted_list):
+			self.assertEqual(get_dashboard_data(group.name)["members"], [])
+
+	# @dokos
 	def run_sync(self, email_group):
 		from frappe.email.doctype.email_group.email_group import process_email_group_sync_task
 

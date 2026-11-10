@@ -2,7 +2,9 @@
 # License: MIT. See LICENSE
 
 import base64
+import json
 import unittest
+import unittest.mock
 
 import requests
 
@@ -236,3 +238,22 @@ class TestFrappeClient(IntegrationTestCase):
 		header = {"Authorization": f"token {api_key}:{api_secret}"}
 		res = requests.post(get_url() + "/api/method/frappe.auth.get_logged_user", headers=header)
 		self.assertEqual(res.status_code, 401)
+
+
+class TestFrappeClientPostProcess(unittest.TestCase):
+	"""Remote errors must keep their message outside developer mode (only exc_type is sent)."""
+
+	def _post_process(self, payload):
+		client = FrappeClient.__new__(FrappeClient)
+		response = unittest.mock.Mock()
+		response.json.return_value = payload
+		return client.post_process(response)
+
+	def test_exc_type_keeps_server_message(self):
+		message = json.dumps({"message": "The bank connection session could not be created."})
+		with self.assertRaises(FrappeException) as ctx:
+			self._post_process({"exc_type": "ValidationError", "_server_messages": json.dumps([message])})
+
+		self.assertIn("ValidationError", str(ctx.exception))
+		self.assertIn("The bank connection session could not be created.", str(ctx.exception))
+		self.assertNotIn("None", str(ctx.exception))

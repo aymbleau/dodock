@@ -20,7 +20,10 @@ variables:
   SKIP_INTEGRATION_PUSH_PIPELINES: "true"
 
 tests:
-  image: $DOCLI_IMAGE
+  image:
+    name: $DOCLI_IMAGE
+    docker:
+      user: dokotest
   stage: Test
   parallel: 2
   # Start without waiting for the Semgrep/Lint stages, and let a newer pipeline
@@ -56,7 +59,7 @@ tests:
     # failures there (e.g. GitHub anonymous rate-limiting) instead of failing the
     # whole job.
     - 'retry() { for i in 1 2 3; do "$@" && return 0; echo "retrying: $*" >&2; sleep 5; done; return 1; }'
-    - retry bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-path /builds/dokos/dodock/
+    - retry bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-path "$CI_PROJECT_DIR"
     - /ci-utils/setup-redis.sh v1
     - /ci-utils/patch-procfile.sh v1
     - cp -r apps/frappe/test_sites/test_site sites/
@@ -91,7 +94,10 @@ tests:
     expire_in: 1 week
 
 ui_tests:
-  image: $DOCLI_IMAGE
+  image:
+    name: $DOCLI_IMAGE
+    docker:
+      user: dokotest
   stage: UI
   parallel: 4
   # New suite in this pipeline: surface failures without blocking merge requests.

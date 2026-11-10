@@ -41,17 +41,44 @@ class TestEmailGroup(IntegrationTestCase):
 		})
 		source.insert(ignore_mandatory=True, ignore_permissions=True)
 		filters = frappe.as_json([["name", "=", group.name]])
-		add_members(group.name, [f"source.{frappe.generate_hash(length=8)}@example.com"], origin={
+		email = f"source.{frappe.generate_hash(length=8)}@example.com"
+		add_members(group.name, [email])
+		add_members(group.name, [email], origin={
 			"origin_type": "Dynamic", "source": source.name, "reference_doctype": "User",
 			"reference_name": "Administrator", "filter_snapshot": filters,
 		})
 		data = get_dashboard_data(group.name)
-		self.assertEqual(data["members"][0]["sources"][0]["filter_snapshot"], filters)
+		self.assertEqual(len(data["members"][0]["sources"]), 2)
 		get_list = frappe.get_list
+		# @dokos
 		def restricted_list(doctype, *args, **kwargs):
-			return [] if doctype == "Email Group Source" else get_list(doctype, *args, **kwargs)
-		with patch("frappe.get_list", side_effect=restricted_list):
-			self.assertEqual(get_dashboard_data(group.name)["members"], [])
+			if doctype == restricted_doctype and kwargs.get("fields") == ["name"] and kwargs.get("limit") == 0:
+				return []
+			return get_list(doctype, *args, **kwargs)
+		manager = frappe.get_doc({
+			"doctype": "User", "email": f"origin.reader.{frappe.generate_hash(length=8)}@example.com",
+			"first_name": "Origin Reader", "send_welcome_email": 0,
+		}).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager", "Desk User")
+
+		from frappe.api.v1 import read_doc
+		from frappe.client import get as get_document
+
+		for restricted_doctype in ("Email Group Source", "User"):
+			with self.set_user(manager.name), patch("frappe.get_list", side_effect=restricted_list):
+				dashboard = get_dashboard_data(group.name)
+				self.assertEqual([row["origin_type"] for row in dashboard["members"][0]["sources"]], ["Manual"])
+				member_name = frappe.db.get_value("Email Group Member", {"email_group": group.name}, "name")
+				member_data = get_document("Email Group Member", name=member_name)
+				self.assertEqual([row["origin_type"] for row in member_data["sources"]], ["Manual"])
+				api_data = read_doc("Email Group Member", member_name)
+				self.assertEqual([row.origin_type for row in api_data.sources], ["Manual"])
+				api_copy = frappe.get_doc("Email Group Member", member_name).copy_with_fieldlevel_read_permissions()
+				self.assertEqual([row.origin_type for row in api_copy.sources], ["Manual"])
+				frappe.get_doc(member_data).save()
+		persisted = frappe.get_doc("Email Group Member", member_name)
+		self.assertEqual({row.origin_type for row in persisted.sources}, {"Manual", "Dynamic"})
+		self.assertEqual(next(row.filter_snapshot for row in persisted.sources if row.origin_type == "Dynamic"), filters)
 
 	# @dokos
 	def run_sync(self, email_group):

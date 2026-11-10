@@ -2,6 +2,8 @@
 # License: MIT. See LICENSE
 
 
+import copy  # @dokos
+
 import frappe
 from frappe import _
 from frappe.model.document import Document
@@ -40,10 +42,42 @@ class EmailGroupMember(Document):
 	# @dokos
 	def before_validate(self):
 		self._normalize_email()
+		if not self.is_new():
+			self._preserve_unreadable_sources()
 		if self.is_new():
 			self._set_legal_basis()
 			self._add_manual_source()
 			self._record_initial_subscription()
+
+	# @dokos
+	def _readable_sources(self, sources):
+		from frappe.email.doctype.email_group.email_group import get_readable_member_sources
+
+		return get_readable_member_sources(self.email_group, sources).get(self.name, [])
+
+	# @dokos
+	def _preserve_unreadable_sources(self):
+		previous = self.get_doc_before_save()
+		if not previous or not previous.sources:
+			return
+		readable_names = {source.name for source in self._readable_sources(previous.sources)}
+		unreadable = [source for source in previous.sources if source.name not in readable_names]
+		if unreadable:
+			unreadable_names = {source.name for source in unreadable}
+			visible = [source.as_dict() for source in self.sources if source.name not in unreadable_names]
+			self.set("sources", visible + [source.as_dict() for source in unreadable])
+
+	# @dokos
+	def apply_fieldlevel_read_permissions(self):
+		super().apply_fieldlevel_read_permissions()
+		if self.sources:
+			self.set("sources", [source.as_dict() for source in self._readable_sources(self.sources)])
+
+	# @dokos
+	def copy_with_fieldlevel_read_permissions(self):
+		doc = frappe.get_doc(copy.deepcopy(self.as_dict()))
+		doc.apply_fieldlevel_read_permissions()
+		return doc
 
 	# @dokos
 	def validate(self):

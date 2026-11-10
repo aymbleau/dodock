@@ -26,6 +26,7 @@
     "auto_update_section",
     "auto_update",
     "daily_sync_time",
+    "import_sources_display",
     "import_doctype",
     "import_filters",
     "import_filters_display",
@@ -140,6 +141,7 @@
       "depends_on": "auto_update",
       "fieldname": "import_doctype",
       "fieldtype": "Link",
+      "hidden": 1,
       "label": "Import DocType",
       "options": "DocType"
     },
@@ -153,7 +155,13 @@
       "depends_on": "eval:doc.auto_update && doc.import_doctype",
       "fieldname": "import_filters_display",
       "fieldtype": "HTML",
+      "hidden": 1,
       "label": "Import Filters"
+    },
+    {
+      "depends_on": "eval:doc.membership_mode === 'Dynamic' && !doc.__islocal",
+      "fieldname": "import_sources_display",
+      "fieldtype": "HTML"
     },
     {
       "default": "0",

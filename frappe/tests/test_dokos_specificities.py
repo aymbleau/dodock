@@ -282,6 +282,10 @@ Communication (email relink search, inbound mail)
   only the `content` assignment it needed: the early reload came back, the post-attachment
   one went away with its explanatory comment and all four markers (Mode A). Restored +
   re-tagged; the port's intent (escape_html for non-`text/html` bodies) is kept.
+- frappe/email/receive.py keeps `from typing import TYPE_CHECKING` (# @dokos) for the     -> communication.py (module import)
+  fork's TYPE_CHECKING-only Communication import (be08c61d43b). The port of #45167 merged
+  `Header` into the `email.header` line with -Xtheirs and dropped it: the module died on
+  import with NameError (Mode A). communication.py imports InboundMail at module level.
 
 Email Account (per-folder IMAP sync, outgoing account lookup)
 - Per-folder IMAP sync is now **upstream's** implementation, not the fork's. The fork got   -> HERE (TestDokosImapCursorMigration,

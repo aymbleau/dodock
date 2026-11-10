@@ -9,6 +9,7 @@ const { parse } = require("@vue/compiler-sfc");
 let Dialog;
 let ListAccess;
 let CandidateRow;
+let customer_contact_name;
 
 // @dokos
 async function load(filename) {
@@ -46,6 +47,27 @@ before(async () => {
   Dialog = await load("Dialog.vue");
   ListAccess = await load("list_access.js");
   CandidateRow = await load("CandidateRow.vue");
+  customer_contact_name = await load("customer_contact_name.js");
+});
+
+// @dokos
+test("customer names prefill contact fields without inventing a company person's name", () => {
+  assert.deepEqual(customer_contact_name({ customer_type: "Individual", customer_name: "James Maverick" }), {
+    first_name: "James", last_name: "Maverick",
+  });
+  assert.deepEqual(customer_contact_name({ customer_type: "Individual", customer_name: "  Jean Pierre  Martin " }), {
+    first_name: "Jean Pierre", last_name: "Martin",
+  });
+  assert.deepEqual(customer_contact_name({ customer_type: "Individual", customer_name: "James" }), {
+    first_name: "James", last_name: "",
+  });
+  assert.deepEqual(customer_contact_name({ first_name: "Marie", last_name: "Dupont", customer_name: "Other Name" }), {
+    first_name: "Marie", last_name: "Dupont",
+  });
+  assert.deepEqual(customer_contact_name({ customer_type: "Company", customer_name: "Example SA" }), {
+    first_name: "", last_name: "",
+  });
+  assert.deepEqual(customer_contact_name(null), { first_name: "", last_name: "" });
 });
 
 beforeEach(() => {

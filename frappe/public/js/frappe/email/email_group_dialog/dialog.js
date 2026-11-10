@@ -3,6 +3,7 @@
 
 import { createApp } from "vue";
 import EmailGroupDialog from "./Dialog.vue";
+import customer_contact_name from "./customer_contact_name";
 
 frappe.provide("frappe.email_group_dialog");
 
@@ -186,7 +187,7 @@ async function open_create_contact(row) {
 				null,
 				{
 					doctype: "Contact",
-					first_name: customer?.customer_type === "Individual" ? customer.customer_name : "",
+					...customer_contact_name(customer),
 					contact_email: row.email || customer?.email_id || "",
 					contact_mobile: customer?.mobile_no || "",
 					links: [

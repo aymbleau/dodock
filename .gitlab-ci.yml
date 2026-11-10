@@ -14,7 +14,10 @@ variables:
   SKIP_INTEGRATION_PUSH_PIPELINES: "true"
 
 tests:
-  image: $DOCLI_IMAGE
+  image:
+    name: $DOCLI_IMAGE
+    docker:
+      user: dokotest
   stage: Test
   parallel: 2
   # Start without waiting for the Semgrep/Lint stages, and let a newer pipeline
@@ -44,7 +47,13 @@ tests:
     MYSQL_ROOT_PASSWORD: "test_dodock"
 
   before_script:
-    - bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-path /builds/dokos/dodock/
+    - !reference [.github_auth]
+    # bench init/setup requirements trigger pip/yarn installs that resolve some
+    # git+https dependencies straight from github.com; retry to absorb transient
+    # failures there (e.g. GitHub anonymous rate-limiting) instead of failing the
+    # whole job.
+    - 'retry() { for i in 1 2 3; do "$@" && return 0; echo "retrying: $*" >&2; sleep 5; done; return 1; }'
+    - retry bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-path "$CI_PROJECT_DIR"
     - /ci-utils/setup-redis.sh v1
     - /ci-utils/patch-procfile.sh v1
     - cp -r apps/frappe/test_sites/test_site sites/
@@ -53,6 +62,98 @@ tests:
     - bench build --app frappe &
     - build_pid=$!
     - bench --site test_site reinstall --yes --mariadb-root-password test_dodock
+    - bench --site test_site set-config allow_tests 1 --parse
+    - wait $build_pid
+
+  script:
+    - bench --site test_site run-parallel-tests --app frappe --build-number $CI_NODE_INDEX --total-builds $CI_NODE_TOTAL --with-coverage
+
+  after_script:
+    - sed -i "s#<source>[^<]*</source>#<source>${COBERTURA_SOURCE_PATH:-$CI_PROJECT_DIR}</source>#g" sites/coverage.xml || true
+    - (awk 'NR==2' sites/coverage.xml | sed 's/.*line-rate="\([^"]*\)".*/\1/' | awk '{ print($1 * 100"% coverage") }') || true
+
+  coverage: '/^\d+(\.\d+)?% coverage/'
+
+  artifacts:
+    when: always
+    paths:
+      - bench_start.log
+      - sites/coverage.xml
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: sites/coverage.xml
+    expire_in: 1 week
+
+ui_tests:
+  image:
+    name: $DOCLI_IMAGE
+    docker:
+      user: dokotest
+  stage: UI
+  parallel: 4
+  # New suite in this pipeline: surface failures without blocking merge requests.
+  # Flip to blocking once it has been green for a few days.
+  allow_failure: true
+  interruptible: true
+  timeout: 1h30m
+
+  rules:
+    - if: $SKIP_TESTS == "true"
+      when: never
+    # Opt-in on MRs: nightly, manual runs, the `ui-tests` label, or a front-end change.
+    - if: $CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_MERGE_REQUEST_LABELS =~ /(^|,)ui-tests(,|$)/
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - "**/*.{js,ts,vue,html,css,scss,less}"
+        - "**/package.json"
+        - "**/yarn.lock"
+        - playwright/**/*
+        - playwright.config.js
+        - .gitlab-ci.yml
+
+  services:
+    - name: mariadb:11.8
+      command: ['mariadbd', '--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci', '--character-set-client-handshake=FALSE', '--innodb_read_only_compressed=OFF']
+    - name: redis
+      alias: redis_queue
+    - name: redis
+      alias: redis_cache
+    # UI tests only: the realtime specs need the socketio process
+    - name: redis
+      alias: redis_socketio
+    - name: rnwood/smtp4dev:3.7.1
+      alias: smtp4dev
+
+  variables:
+    MYSQL_DATABASE: "test_dodock"
+    MYSQL_ROOT_PASSWORD: "test_dodock"
+    PLAYWRIGHT_BROWSERS_PATH: "$CI_PROJECT_DIR/.playwright-browsers"
+
+  cache:
+    key:
+      prefix: "playwright"
+      files:
+        - frappe/commands/testing.py
+    paths:
+      - .playwright-browsers/
+
+  before_script:
+    - !reference [.github_auth]
+    # bench init/setup requirements trigger pip/yarn installs that resolve some
+    # git+https dependencies straight from github.com; retry to absorb transient
+    # failures there (e.g. GitHub anonymous rate-limiting) instead of failing the
+    # whole job.
+    - 'retry() { for i in 1 2 3; do "$@" && return 0; echo "retrying: $*" >&2; sleep 5; done; return 1; }'
+    - /ci-utils/section.sh collapsed bench-setup "Setting up bench"
+    - retry bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-path /builds/dokos/dodock/
+    - /ci-utils/setup-redis.sh v1
+    - /ci-utils/patch-procfile.sh v1
+    # keep socketio running: playwright/tests/socket_updates.spec.js exercises realtime
+    - sed -i 's/^# socketio:/socketio:/' Procfile
+    - cp -r apps/frappe/test_sites/test_site sites/
+    - retry bench setup requirements --dev
     - bench --site test_site add-to-hosts
     - wait $build_pid
 

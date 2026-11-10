@@ -898,6 +898,8 @@ function open_add_from_dialog(frm) {
 				email_group: frm.doc.name,
 				selection_read_only: Boolean(values.keep_updated),
 				preselect_admissible: true,
+				// @dokos
+				on_back: () => dialog.show(),
 				on_added: async () => {
 					if (values.keep_updated) {
 						await frappe.xcall(

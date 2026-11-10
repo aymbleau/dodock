@@ -20,6 +20,7 @@ class DialogOpener {
 		selection_read_only,
 		preselect_admissible,
 		filter_context,
+		on_back,
 	} = {}) {
 		const names = [...new Set(docnames ?? (docname ? [docname] : []))];
 		if (!doctype || !names.length) {
@@ -62,6 +63,7 @@ class DialogOpener {
 				selection_read_only,
 				preselect_admissible,
 				filter_context,
+				on_back,
 				...overrides,
 			});
 		const app = createApp(EmailGroupDialog, {
@@ -85,6 +87,12 @@ class DialogOpener {
 			},
 			on_added: (result) => on_added?.(result),
 			on_close: () => dialog.hide(),
+			on_back: on_back
+				? () => {
+					dialog.hide();
+					on_back();
+				}
+				: null,
 			on_submitting: (busy) => dialog.set_df_property("email_group", "read_only", busy),
 		});
 		app.config.globalProperties.__ = window.__;

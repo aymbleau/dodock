@@ -127,9 +127,20 @@
 		</template>
 
 		<div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
-			<div>
-				<div class="font-weight-bold">{{ add_summary }}</div>
-				<div class="text-muted small">{{ exclusion_summary }}</div>
+			<div class="d-flex align-items-center flex-grow-1 mr-3">
+				<button
+					v-if="on_back"
+					type="button"
+					class="es-button email-group-dialog__back mr-3"
+					:disabled="submitting"
+					@click="back_to_filters"
+				>
+					{{ __("Back to filters") }}
+				</button>
+				<div class="email-group-dialog__footer-summary">
+					<div class="font-weight-bold">{{ add_summary }}</div>
+					<div class="text-muted small">{{ exclusion_summary }}</div>
+				</div>
 			</div>
 			<div>
 				<button type="button" class="es-button mr-2" @click="close">
@@ -195,6 +206,10 @@ export default {
 			default: null,
 		},
 		on_submitting: {
+			type: Function,
+			default: null,
+		},
+		on_back: {
 			type: Function,
 			default: null,
 		},
@@ -702,6 +717,9 @@ export default {
 		close() {
 			this.on_close();
 		},
+		back_to_filters() {
+			if (!this.submitting) this.on_back?.();
+		},
 	},
 };
 </script>
@@ -710,6 +728,15 @@ export default {
 /* @dokos */
 .email-group-dialog__show-all {
 	margin-top: var(--spacing-2, 8px);
+}
+
+.email-group-dialog__back {
+	flex: 0 0 auto;
+	white-space: nowrap;
+}
+
+.email-group-dialog__footer-summary {
+	min-width: 0;
 }
 
 .email-group-dialog__missing-email-rows summary {

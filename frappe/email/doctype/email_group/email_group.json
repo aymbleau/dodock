@@ -157,13 +157,14 @@
     },
     {
       "default": "0",
+      "depends_on": "eval:doc.membership_mode === 'Dynamic'",
       "fieldname": "auto_update",
       "fieldtype": "Check",
       "label": "Auto Update Daily"
     },
     {
       "default": "06:00:00",
-      "depends_on": "auto_update",
+      "depends_on": "eval:doc.membership_mode === 'Dynamic' && doc.auto_update",
       "fieldname": "daily_sync_time",
       "fieldtype": "Time",
       "label": "Daily Synchronization Time"

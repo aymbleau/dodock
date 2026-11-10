@@ -2,6 +2,24 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on("Email Group", {
+	// @dokos
+	onload(frm) {
+		return set_default_daily_update(frm);
+	},
+
+	// @dokos
+	membership_mode(frm) {
+		return set_default_daily_update(frm);
+	},
+
+	// @dokos
+	validate(frm) {
+		if (frm.is_new() && frm.doc.membership_mode !== "Dynamic" && frm.doc.auto_update) {
+			frm._daily_update_before_static_save = frm.doc.auto_update;
+			return frm.set_value("auto_update", 0);
+		}
+	},
+
 	refresh: function (frm) {
 		// @dokos
 		frm.fields_dict.auto_update_section.df.depends_on = "eval:doc.membership_mode === 'Dynamic'";
@@ -121,6 +139,19 @@ frappe.ui.form.on("Email Group", {
 		}
 	},
 });
+
+// @dokos
+function set_default_daily_update(frm) {
+	if (!frm.is_new() || frm.doc.membership_mode !== "Dynamic") return;
+	if (frm._daily_update_before_static_save !== undefined) {
+		const choice = frm._daily_update_before_static_save;
+		delete frm._daily_update_before_static_save;
+		return frm.set_value("auto_update", choice);
+	}
+	if (frm._daily_update_initialized) return;
+	frm._daily_update_initialized = true;
+	return frm.set_value("auto_update", 1);
+}
 
 // @dokos
 async function setup_email_group_dashboard(frm, container) {

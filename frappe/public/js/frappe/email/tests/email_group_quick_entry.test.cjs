@@ -11,6 +11,13 @@ function setup() {
 		set_meta_and_mandatory_fields() {
 			this.docfields = this.meta.fields.filter((field) => field.reqd || field.allow_in_quick_entry);
 		}
+		// @dokos
+		render_dialog() {}
+		get_value(name) { return this.values[name]; }
+		set_value(name, value) { this.values[name] = value; return Promise.resolve(); }
+		get_values() { return { ...this.values }; }
+		set_df_property(name, property, value) { this.fields_dict[name].df[property] = value; }
+		refresh_dependency() {}
 		process_after_insert(response) {
 			events.push(["base", response.message.name]);
 		}
@@ -48,7 +55,108 @@ test("quick entry exposes list mode without legacy import fields", () => {
 		{ fieldname: "auto_update", allow_in_quick_entry: 1 },
 	] };
 	form.set_meta_and_mandatory_fields();
-	assert.equal(form.docfields.map((field) => field.fieldname).join(","), "title,membership_mode");
+	assert.ok(form.docfields.some((field) => field.fieldname === "membership_mode"));
+	assert.ok(!form.docfields.some((field) => field.fieldname === "import_doctype"));
+	assert.ok(!form.docfields.some((field) => field.fieldname === "import_filters_display"));
+	const auto_update = form.docfields.find((field) => field.fieldname === "auto_update");
+	assert.ok(auto_update);
+	assert.equal(auto_update.depends_on, "eval:doc.membership_mode === 'Dynamic'");
+});
+
+// @dokos
+test("quick entry defaults daily updates only on first dynamic selection", async () => {
+	const { form } = setup();
+	form.values = { membership_mode: "Static", auto_update: 0 };
+	form.fields_dict = {
+		email_group_type: { df: {}, set_options() {} },
+		default_legal_basis: { df: {}, set_options() {} },
+		membership_mode: { df: {} },
+		auto_update: { df: {} },
+	};
+	form.render_dialog();
+	assert.equal(form.fields_dict.auto_update.df.hidden, 1);
+	form.values.membership_mode = "Dynamic";
+	await form.fields_dict.membership_mode.df.change();
+	assert.equal(form.fields_dict.auto_update.df.hidden, 0);
+	assert.equal(form.values.auto_update, 1);
+	form.values.auto_update = 0;
+	form.values.membership_mode = "Static";
+	form.fields_dict.membership_mode.df.change();
+	assert.equal(form.fields_dict.auto_update.df.hidden, 1);
+	assert.equal(form.get_values().auto_update, 0);
+	form.values.membership_mode = "Dynamic";
+	form.fields_dict.membership_mode.df.change();
+	assert.equal(form.fields_dict.auto_update.df.hidden, 0);
+	assert.equal(form.values.auto_update, 0);
+	form.values.auto_update = 1;
+	form.values.membership_mode = "Static";
+	assert.equal(form.get_values().auto_update, 0);
+
+	const prefilled = setup().form;
+	prefilled.values = { membership_mode: "Dynamic", auto_update: 0 };
+	prefilled.fields_dict = {
+		email_group_type: { df: {}, set_options() {} },
+		default_legal_basis: { df: {}, set_options() {} },
+		membership_mode: { df: {} },
+		auto_update: { df: {} },
+	};
+	prefilled.render_dialog();
+	assert.equal(prefilled.fields_dict.auto_update.df.hidden, 0);
+	assert.equal(prefilled.values.auto_update, 1);
+});
+
+// @dokos
+test("full form metadata shows daily update fields only for dynamic lists", () => {
+	const meta = JSON.parse(fs.readFileSync("frappe/email/doctype/email_group/email_group.json", "utf8"));
+	const auto_update = meta.fields.find((field) => field.fieldname === "auto_update");
+	const sync_time = meta.fields.find((field) => field.fieldname === "daily_sync_time");
+	assert.equal(auto_update.depends_on, "eval:doc.membership_mode === 'Dynamic'");
+	assert.equal(sync_time.depends_on, "eval:doc.membership_mode === 'Dynamic' && doc.auto_update");
+});
+
+// @dokos
+function setup_full_form(mode = "Static", is_new = true) {
+	let handlers;
+	const frappe = { ui: { form: { on: (_doctype, value) => { handlers = value; } } } };
+	vm.runInNewContext(fs.readFileSync("frappe/email/doctype/email_group/email_group.js", "utf8"), { frappe });
+	const frm = {
+		doc: { membership_mode: mode, auto_update: 0 },
+		is_new: () => is_new,
+		set_value: async (field, value) => { frm.doc[field] = value; },
+	};
+	return { frm, handlers };
+}
+
+// @dokos
+test("full form preserves a daily update choice when changing modes", async () => {
+	const { frm, handlers } = setup_full_form();
+	frm.doc.membership_mode = "Dynamic";
+	await handlers.membership_mode(frm);
+	assert.equal(frm.doc.auto_update, 1);
+	frm.doc.auto_update = 0;
+	frm.doc.membership_mode = "Static";
+	await handlers.membership_mode(frm);
+	frm.doc.membership_mode = "Dynamic";
+	await handlers.membership_mode(frm);
+	assert.equal(frm.doc.auto_update, 0);
+	frm.doc.auto_update = 1;
+	frm.doc.membership_mode = "Static";
+	await handlers.validate(frm);
+	assert.equal(frm.doc.auto_update, 0);
+	frm.doc.membership_mode = "Dynamic";
+	await handlers.membership_mode(frm);
+	assert.equal(frm.doc.auto_update, 1);
+});
+
+// @dokos
+test("full form defaults prefilled new lists but leaves saved lists unchanged", async () => {
+	const prefilled = setup_full_form("Dynamic");
+	await prefilled.handlers.onload(prefilled.frm);
+	assert.equal(prefilled.frm.doc.auto_update, 1);
+	const saved = setup_full_form("Dynamic", false);
+	await saved.handlers.onload(saved.frm);
+	await saved.handlers.membership_mode(saved.frm);
+	assert.equal(saved.frm.doc.auto_update, 0);
 });
 
 // @dokos

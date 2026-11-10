@@ -3,6 +3,7 @@
 
 import { createApp } from "vue";
 import EmailGroupDialog from "./Dialog.vue";
+import customer_contact_name from "./customer_contact_name";
 
 frappe.provide("frappe.email_group_dialog");
 
@@ -19,6 +20,7 @@ class DialogOpener {
 		selection_read_only,
 		preselect_admissible,
 		filter_context,
+		on_back,
 	} = {}) {
 		const names = [...new Set(docnames ?? (docname ? [docname] : []))];
 		if (!doctype || !names.length) {
@@ -61,6 +63,7 @@ class DialogOpener {
 				selection_read_only,
 				preselect_admissible,
 				filter_context,
+				on_back,
 				...overrides,
 			});
 		const app = createApp(EmailGroupDialog, {
@@ -74,16 +77,22 @@ class DialogOpener {
 			preselect_admissible: Boolean(preselect_admissible),
 			on_create_list: () => open_create_list(dialog),
 			on_create_contact: (row) => open_create_contact(row),
-			on_complete_contact: ({ contact, list_name, selection_mode: mode }) => {
+			on_complete_record: ({ target, list_name, selection_mode: mode }) => {
 				dialog.hide();
 				// @dokos: forms only run frappe.route_hooks.after_save — a route_options entry is
 				// never called and gets serialised into the URL instead
 				frappe.route_hooks.after_save = () =>
 					resume({ email_group: list_name, selection_mode: mode });
-				frappe.set_route("Form", "Contact", contact);
+				frappe.set_route("Form", target.doctype, target.name);
 			},
 			on_added: (result) => on_added?.(result),
 			on_close: () => dialog.hide(),
+			on_back: on_back
+				? () => {
+					dialog.hide();
+					on_back();
+				}
+				: null,
 			on_submitting: (busy) => dialog.set_df_property("email_group", "read_only", busy),
 		});
 		app.config.globalProperties.__ = window.__;
@@ -164,7 +173,16 @@ function open_create_list(parent_dialog) {
 }
 
 // @dokos
-function open_create_contact(row) {
+async function open_create_contact(row) {
+	let customer = null;
+	if (row.reference_doctype === "Customer" && row.reference_name) {
+		try {
+			customer = await frappe.db.get_doc("Customer", row.reference_name);
+		} catch {
+			frappe.msgprint(__("Unable to load the customer record."));
+			return null;
+		}
+	}
 	return new Promise((resolve) => {
 		let created = false;
 		frappe.ui.form
@@ -172,12 +190,14 @@ function open_create_contact(row) {
 				"Contact",
 				(contact) => {
 					created = true;
-					resolve(contact.email_id || row.email);
+					resolve(contact.email_id || row.email || true);
 				},
 				null,
 				{
 					doctype: "Contact",
-					contact_email: row.email,
+					...customer_contact_name(customer),
+					contact_email: row.email || customer?.email_id || "",
+					contact_mobile: customer?.mobile_no || "",
 					links: [
 						{
 							link_doctype: row.reference_doctype,

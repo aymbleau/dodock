@@ -333,6 +333,7 @@ function open_dialog(frm) {
 		frappe.email_group_dialog.show({
 			doctype: frm.doctype,
 			docname: frm.docname,
+			preselect_admissible: true,
 			on_added: () => setup_form_access(frm),
 		}),
 	).catch(() => {});

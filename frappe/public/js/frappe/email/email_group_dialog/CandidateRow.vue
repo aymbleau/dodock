@@ -77,9 +77,19 @@
 					:data-theme="badge_theme(email)"
 					>{{ badge(email) }}</span
 				>
-				<a v-if="show_complete(email)" @click.prevent="$emit('complete', email)">{{
+				<span v-if="error_reason(email)" class="text-muted small">
+					{{ error_reason(email) }}
+				</span>
+				<a v-if="show_complete(email)" class="email-group-dialog__create-contact" @click.prevent="$emit('complete', email)">{{
 					__("Complete the record")
 				}}</a>
+				<a
+					v-if="show_create_contact(email)"
+					class="email-group-dialog__create-contact"
+					@click.prevent="$emit('create-contact', email)"
+				>
+					{{ __("Create a contact") }}
+				</a>
 			</div>
 		</div>
 	</div>
@@ -100,6 +110,15 @@ const REASON_LABELS = {
 };
 
 // @dokos
+const ERROR_REASON_LABELS = {
+	missing_reference: "The selected record is invalid",
+	missing_document: "The selected record is no longer available",
+	missing_email: "No email address was found",
+	missing_generic_email_field: "No readable email field was found",
+	invalid_email: "Invalid email address",
+};
+
+// @dokos
 export default {
 	name: "CandidateRow",
 	props: {
@@ -115,8 +134,12 @@ export default {
 			type: Boolean,
 			default: false,
 		},
+		canCreateContact: {
+			type: Boolean,
+			default: false,
+		},
 	},
-	emits: ["toggle", "complete", "generic-choice"],
+	emits: ["toggle", "complete", "generic-choice", "create-contact"],
 	computed: {
 		emails() {
 			return this.row.emails || [this.row];
@@ -179,8 +202,20 @@ export default {
 			}
 			return undefined;
 		},
+		error_reason(email) {
+			if (email.status !== "error") return null;
+			return __(ERROR_REASON_LABELS[email.reason] || "Could not be processed");
+		},
 		show_complete(email) {
-			return email.status === "no_email" && Boolean(email.contact);
+			return (
+				email.status === "no_email" &&
+				email.can_complete &&
+				Boolean(email.completion_target)
+			);
+		},
+		show_create_contact(email) {
+			return this.canCreateContact && email.reference_doctype === "Customer" &&
+				!email.contact && ["no_contact", "no_email"].includes(email.status);
 		},
 	},
 };
@@ -221,6 +256,13 @@ export default {
 	align-items: center;
 	gap: var(--margin-xs);
 	margin-top: var(--margin-xs);
+}
+
+/* @dokos */
+.email-group-dialog__create-contact {
+	flex: 0 0 auto;
+	margin-left: auto;
+	white-space: nowrap;
 }
 
 /* @dokos */

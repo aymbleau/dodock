@@ -87,6 +87,7 @@ export default class EmailGroupListAccess {
 			frappe.email_group_dialog.show({
 				doctype: this.listview.doctype,
 				docnames,
+				preselect_admissible: true,
 				on_added: () => this.update(),
 			}),
 		).catch(() => {});

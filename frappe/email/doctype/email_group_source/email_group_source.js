@@ -4,6 +4,13 @@
 // @dokos
 frappe.ui.form.on("Email Group Source", {
 	// @dokos
+	setup(frm) {
+		frm.set_query("source_doctype", () => ({
+			query: "frappe.email.doctype.email_group.email_group_resolver.search_eligible_doctypes",
+		}));
+	},
+
+	// @dokos
 	refresh(frm) {
 		if (frm.perm[0]?.write || frm.is_new()) {
 			frm.add_custom_button(__("Configure Filters"), () => open_source_filter_dialog(frm));

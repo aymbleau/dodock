@@ -223,19 +223,152 @@
 		width: 18%;
 	}
 
+	// @dokos
 	&__member-table th:nth-child(4),
 	&__member-table td:nth-child(4) {
-		width: 19%;
+		width: 24%;
 	}
 
+	// @dokos
 	&__member-table th:nth-child(5),
 	&__member-table td:nth-child(5) {
-		width: 23%;
+		width: 18%;
 	}
 
 	&__member-table th:nth-child(6),
 	&__member-table td:nth-child(6) {
 		width: 12%;
+	}
+
+	// @dokos
+	&__source-details > summary,
+	&__disclosure > summary,
+	&__origin-details > summary,
+	&__criteria-details > summary {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--spacing-1, 4px);
+		cursor: pointer;
+		list-style: none;
+	}
+
+	// @dokos
+	&__source-details > summary::-webkit-details-marker,
+	&__disclosure > summary::-webkit-details-marker,
+	&__origin-details > summary::-webkit-details-marker,
+	&__criteria-details > summary::-webkit-details-marker {
+		display: none;
+	}
+
+	// @dokos
+	&__source-details > summary::marker,
+	&__disclosure > summary::marker,
+	&__origin-details > summary::marker,
+	&__criteria-details > summary::marker {
+		content: "";
+	}
+
+	// @dokos
+	&__source-details > summary::after,
+	&__disclosure > summary::after,
+	&__origin-details > summary::after,
+	&__criteria-details > summary::after {
+		content: none;
+	}
+
+	// @dokos
+	&__source-chevron {
+		display: inline-flex;
+		align-items: center;
+		flex: none;
+		color: var(--ink-gray-5, var(--text-muted));
+		transition: transform 0.15s ease;
+	}
+
+	// @dokos
+	&__source-details[open] > summary &__source-chevron,
+	&__disclosure[open] > summary &__source-chevron,
+	&__origin-details[open] > summary &__source-chevron,
+	&__criteria-details[open] > summary &__source-chevron {
+		transform: rotate(90deg);
+	}
+
+	// @dokos
+	&__source-details[open] > summary,
+	&__disclosure[open] > summary {
+		margin-bottom: var(--spacing-2, 8px);
+	}
+
+	// @dokos
+	&__source-details > summary:focus-visible,
+	&__disclosure > summary:focus-visible,
+	&__origin-details > summary:focus-visible,
+	&__criteria-details > summary:focus-visible {
+		outline: 2px solid var(--primary, #2490ef);
+		outline-offset: 2px;
+		border-radius: var(--radius-sm, 4px);
+	}
+
+	// @dokos
+	&__source pre {
+		max-width: 100%;
+		overflow-x: auto;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+
+	// @dokos
+	&__filter-criteria {
+		margin: var(--spacing-1, 4px) 0 0;
+		padding-left: var(--spacing-4, 16px);
+		color: var(--ink-gray-5, var(--text-muted));
+		font-size: var(--text-sm, 0.875rem);
+		font-weight: var(--font-weight-regular, 400);
+		overflow-wrap: anywhere;
+	}
+
+	// @dokos
+	&__criteria-details > summary {
+		color: var(--ink-gray-9, var(--text-color));
+		font-size: var(--text-sm, 0.875rem);
+		font-weight: var(--font-weight-regular, 400);
+	}
+
+	// @dokos
+	&__origins {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: var(--spacing-2, 8px);
+	}
+
+	// @dokos
+	&__origin-details {
+		min-width: 0;
+		max-width: 100%;
+	}
+
+	// @dokos
+	&__origin-details > summary {
+		flex-wrap: nowrap;
+	}
+
+	// @dokos
+	&__origin-details[open] {
+		flex-basis: 100%;
+	}
+
+	// @dokos
+	&__origin-details[open] > summary {
+		margin-bottom: var(--spacing-2, 8px);
+	}
+
+	// @dokos
+	&__origin-details > summary:focus-visible {
+		outline: 2px solid var(--primary, #2490ef);
+		outline-offset: 2px;
+		border-radius: var(--radius-sm, 4px);
 	}
 
 	&__source {

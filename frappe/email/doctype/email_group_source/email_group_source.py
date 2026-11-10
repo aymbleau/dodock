@@ -24,9 +24,7 @@ class EmailGroupSource(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from frappe.email.doctype.email_group_source_contact_field.email_group_source_contact_field import (
-			EmailGroupSourceContactField,
-		)
+		from frappe.email.doctype.email_group_source_contact_field.email_group_source_contact_field import EmailGroupSourceContactField
 		from frappe.types import DF
 
 		contact_discovery: DF.Literal["Contact", "Dynamic Link", "Configured Link Fields", "None"]
@@ -34,7 +32,7 @@ class EmailGroupSource(Document):
 		email_group: DF.Link
 		enabled: DF.Check
 		filters: DF.Code | None
-		generic_email_field: DF.Data | None
+		generic_email_field: DF.Literal[None]
 		last_sync_at: DF.Datetime | None
 		last_sync_error: DF.LongText | None
 		last_sync_job_id: DF.Data | None

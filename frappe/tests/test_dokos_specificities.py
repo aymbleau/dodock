@@ -968,6 +968,12 @@ Query builder (postgres support)
   query on every database. These guards spy on the call sites, so they are red on
   MariaDB too.
 
+Notifications (recurring "Days After" rules)
+- Notification.repeat / repeat_every / repeat_unit / max_occurrences / stop_after_days:      -> frappe/email/doctype/notification/
+  get_documents_for_today() hands repeated "Days After" rules to                               test_notification_repeat.py
+  get_documents_for_today_with_repeat(); both paths share matches_condition(). An upstream
+  rewrite of get_documents_for_today() that drops the dispatch sends repeated rules only once.
+
 Notifications (generalized external collaboration webhook + Block Editor)
 - Notification channel "Webhook" (was the fork's "External Collaboration Tool"; converged   -> HERE (TestDokosNotificationExternalCollaboration)
   on upstream #44113 with patches/dokos/v5_0/rename_incoming_webhook_url +

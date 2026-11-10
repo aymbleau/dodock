@@ -280,17 +280,20 @@ class TestEmailGroup(IntegrationTestCase):
 		members = frappe.get_all(
 			"Email Group Member",
 			filters={"email_group": email_group.name},
-			fields=["name", "email"],
+			fields=["name", "email", "legal_basis", "legal_basis_source"],
 		)
 		self.assertEqual({member.email for member in members}, {first_email, second_email})
+		self.assertTrue(all(member.legal_basis_source == "List Default" for member in members))
+		self.assertTrue(all(member.legal_basis == email_group.default_legal_basis for member in members))
 		origins = frappe.get_all(
 			"Email Group Member Source",
 			filters={"parent": ["in", [member.name for member in members]], "origin_type": "Import"},
-			fields=["origin_key", "reference_doctype", "reference_name", "import_filename"],
+			fields=["origin_key", "reference_doctype", "reference_name", "import_filename", "started_on", "started_by"],
 		)
 		self.assertEqual(len(origins), 2)
 		self.assertEqual({origin.origin_key for origin in origins}, {"import"})
 		self.assertTrue(all(origin.import_filename == "members.csv" for origin in origins))
+		self.assertTrue(all(origin.started_on and origin.started_by == manager.name for origin in origins))
 		self.assertTrue(all(not origin.reference_doctype and not origin.reference_name for origin in origins))
 
 	# @dokos

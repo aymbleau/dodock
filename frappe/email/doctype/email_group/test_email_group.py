@@ -25,6 +25,91 @@ def eligible_user_emails(filters=None):
 
 class TestEmailGroup(IntegrationTestCase):
 	# @dokos
+	def test_origin_permissions_with_real_restricted_doctype(self):
+		from frappe.api.v1 import read_doc
+		from frappe.client import get as get_document
+		from frappe.client import get_list as get_documents
+		from frappe.email.doctype.email_group.email_group import get_dashboard_data
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		suffix = frappe.generate_hash(length=8)
+		group = make_email_group(f"Origin Rights {suffix}")
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"origin.rights.{suffix}@example.com",
+				"first_name": "Origin Rights",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager", "Desk User")
+		request = frappe.get_doc(
+			{"doctype": "Personal Data Deletion Request", "email": f"private.{suffix}@example.com"}
+		)
+		request.flags.skip_verification_mail = True
+		request.insert(ignore_permissions=True)
+		source = frappe.get_doc(
+			{
+				"doctype": "Email Group Source",
+				"email_group": group.name,
+				"source_doctype": request.doctype,
+				"contact_discovery": "None",
+				"selection_mode": "Direct Email",
+				"generic_email_field": "email",
+				"responsible_user": "Administrator",
+			}
+		).insert()
+		email = f"member.rights.{suffix}@example.com"
+		member_name = add_members(group.name, [email])["results"][0]["member"]
+		add_members(
+			group.name,
+			[email],
+			origin={
+				"origin_type": "Dynamic",
+				"source": source.name,
+				"reference_doctype": request.doctype,
+				"reference_name": request.name,
+				"filter_snapshot": frappe.as_json([["email", "=", request.email]]),
+			},
+		)
+		hidden_name = frappe.db.get_value(
+			"Email Group Member Source", {"parent": member_name, "source": source.name}, "name"
+		)
+		hidden_only_email = f"hidden.only.{suffix}@example.com"
+		hidden_only = add_members(
+			group.name,
+			[hidden_only_email],
+			origin={
+				"origin_type": "Dynamic", "source": source.name,
+				"reference_doctype": request.doctype, "reference_name": request.name,
+			},
+		)["results"][0]["member"]
+		self.assertEqual(read_doc("Email Group Member Source", hidden_name).reference_name, request.name)
+		with self.set_user(manager.name):
+			self.assertFalse(frappe.has_permission(request.doctype, "read", doc=request.name))
+			self.assertTrue(frappe.has_permission("Email Group Source", "read", doc=source.name))
+			visible = get_dashboard_data(group.name)["members"][0]["sources"]
+			self.assertEqual([row["origin_type"] for row in visible], ["Manual"])
+			member_data = get_document("Email Group Member", name=member_name)
+			self.assertEqual([row["origin_type"] for row in member_data["sources"]], ["Manual"])
+			rows = get_documents(
+				"Email Group Member Source",
+				parent="Email Group Member",
+				filters={"parent": member_name},
+				fields=["name", "origin_type"],
+			)
+			self.assertEqual([row["origin_type"] for row in rows], ["Manual"])
+			with self.assertRaises(frappe.PermissionError):
+				read_doc("Email Group Member Source", hidden_name)
+			frappe.get_doc(member_data).save()
+			hidden_only_data = get_document("Email Group Member", name=hidden_only)
+			self.assertEqual(hidden_only_data["sources"], [])
+			frappe.get_doc(hidden_only_data).save()
+		member = frappe.get_doc("Email Group Member", member_name)
+		self.assertEqual({row.origin_type for row in member.sources}, {"Manual", "Dynamic"})
+		self.assertEqual(frappe.get_doc("Email Group Member", hidden_only).sources[0].source, source.name)
+
+	# @dokos
 	def test_dashboard_hides_dynamic_origin_when_source_is_not_readable(self):
 		from frappe.email.doctype.email_group.email_group import get_dashboard_data
 		from frappe.email.doctype.email_group.email_group_service import add_members

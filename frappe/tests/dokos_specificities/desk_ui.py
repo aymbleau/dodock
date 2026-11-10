@@ -2934,3 +2934,40 @@ class TestDokosDatepickerControls(FrappeTestCase):
 			r"\.datepicker\.date\s*=",
 			"air-datepicker v3 has no `date` property; use setViewDate().",
 		)
+
+
+class TestDokosNavbarStandardItems(FrappeTestCase):
+	"""@dokos: Navbar Settings refuses to delete standard items, and migrate drops the
+	standard items no hook declares any more.
+
+	The frappe#46534 port (!12912) replaced validate() with upstream's row checks and
+	dropped validate_standard_navbar_items() and the filter in sync_table().
+	"""
+
+	def test_deleting_a_standard_item_is_refused(self):
+		settings = frappe.get_single("Navbar Settings")
+		if not any(item.is_standard for item in settings.help_dropdown + settings.settings_dropdown):
+			self.skipTest("no standard navbar item on this site")
+		settings._doc_before_save = frappe.copy_doc(settings)
+		settings.help_dropdown = [item for item in settings.help_dropdown if not item.is_standard]
+		settings.settings_dropdown = [item for item in settings.settings_dropdown if not item.is_standard]
+
+		with self.assertRaises(frappe.ValidationError):
+			settings.validate()
+
+	def test_sync_drops_standard_items_no_hook_declares(self):
+		from frappe.core.doctype.navbar_settings.navbar_settings import sync_table
+
+		self.addCleanup(frappe.db.delete, "Navbar Item", {"item_label": "Guard Obsolete Item"})
+		settings = frappe.get_single("Navbar Settings")
+		settings.append(
+			"help_dropdown",
+			{"item_label": "Guard Obsolete Item", "item_type": "Route", "route": "/x", "is_standard": 1},
+		)
+		settings.flags.ignore_validate = True
+		settings.save()
+
+		sync_table("help_dropdown", "standard_help_items")
+
+		labels = [item.item_label for item in frappe.get_single("Navbar Settings").help_dropdown]
+		self.assertNotIn("Guard Obsolete Item", labels)

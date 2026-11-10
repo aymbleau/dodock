@@ -30,6 +30,7 @@ frappe.ui.form.on("Event", {
 	refresh(frm) {
 		frappe.RecurrenceFormHandler.refresh(frm);
 	},
+	// @dokos: recurrence editor and Google Calendar link
 	async before_save(frm) {
 		await frappe.RecurrenceFormHandler.before_save(frm);
 	},
@@ -40,6 +41,7 @@ frappe.ui.form.on("Event", {
 	},
 });
 
+// @dokos: Event form tour
 frappe.tour["Event"] = [
 	{
 		fieldname: "subject",

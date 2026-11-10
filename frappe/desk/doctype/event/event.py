@@ -461,27 +461,6 @@ def update_attending_status(event_name: str, attendee: str, status: str):
 	frappe.throw(_("Attendee not found in this event."))
 
 
-@frappe.whitelist()
-def delete_communication(event: str | dict[str, Any], reference_doctype: str, reference_docname: str | int):
-	event = frappe.parse_json(event)
-
-	deleted_participant = frappe.get_doc(reference_doctype, reference_docname)
-
-	comms = frappe.get_list(
-		"Communication",
-		filters=[
-			["Communication", "reference_doctype", "=", event.get("doctype")],
-			["Communication", "reference_name", "=", event.get("name")],
-			["Communication Link", "link_doctype", "=", deleted_participant.reference_doctype],
-			["Communication Link", "link_name", "=", deleted_participant.reference_docname],
-		],
-		pluck="name",
-	)
-
-	for comm in comms:
-		frappe.delete_doc("Communication", comm)
-
-
 def get_permission_query_conditions(user):
 	if not user:
 		user = frappe.session.user

@@ -28,8 +28,22 @@ class NavbarSettings(Document):
 	# end: auto-generated types
 
 	def validate(self):
-		self.validate_standard_navbar_items()
+		self.validate_standard_navbar_items()  # @dokos
+		for item in (*self.settings_dropdown, *self.help_dropdown):
+			if item.item_type not in ("Route", "Action"):
+				continue
 
+			fieldname = "route" if item.item_type == "Route" else "action"
+			for field in ("item_label", fieldname):
+				if not item.get(field):
+					frappe.throw(
+						_("Row #{0}: {1} is required").format(
+							item.idx, frappe.bold(_(item.meta.get_label(field)))
+						),
+						frappe.MandatoryError,
+					)
+
+	# @dokos: keep the guard against deleting standard navbar items
 	def validate_standard_navbar_items(self):
 		doc_before_save = self.get_doc_before_save()
 
@@ -96,5 +110,6 @@ def sync_table(key, hook):
 		else:
 			return True
 
-	navbar_settings.set(key, filter(fn, navbar_settings.get(key)))
+	navbar_settings.set(key, filter(fn, navbar_settings.get(key)))  # @dokos
+	navbar_settings.flags.ignore_validate = True
 	navbar_settings.save()

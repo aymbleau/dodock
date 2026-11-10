@@ -1010,6 +1010,78 @@ def skip_selection_entry(results: list[dict[str, Any]], canonical: str) -> dict[
 
 # @dokos
 @frappe.whitelist()
+def get_eligible_doctypes() -> list[dict[str, str]]:
+	from frappe.email.doctype.email_group_settings.email_group_settings import is_enabled
+
+	if not is_enabled():
+		return []
+
+	candidates = {"Contact", "User"}
+	for field_doctype, parent_field in (("DocField", "parent"), ("Custom Field", "dt")):
+		for filters in (
+			{"options": "Email"},
+			{"fieldtype": "Link", "options": "Contact"},
+		):
+			candidates.update(frappe.get_all(field_doctype, filters=filters, pluck=parent_field))
+	candidates.update(
+		frappe.get_all("Email Group Source", filters={"enabled": 1}, pluck="source_doctype")
+	)
+	candidates.update(
+		frappe.get_all(
+			"Property Setter", filters={"property": ["in", ["fieldtype", "options"]]}, pluck="doc_type"
+		)
+	)
+	candidates.intersection_update(
+		frappe.get_all("DocType", filters={"istable": 0, "issingle": 0}, pluck="name")
+	)
+	eligible = [
+		name
+		for name in candidates
+		if name and frappe.has_permission(name, "read") and check_doctype_eligibility(name)["eligible"]
+	]
+	labels = {name: _(name) for name in eligible}
+	counts = Counter(labels.values())
+	return [
+		{
+			"doctype": name,
+			"label": f"{labels[name]} ({name})" if counts[labels[name]] > 1 else labels[name],
+		}
+		for name in sorted(eligible, key=lambda item: (labels[item].casefold(), item))
+	]
+
+
+# @dokos
+@frappe.whitelist()
+@frappe.validate_and_sanitize_search_inputs
+def search_eligible_doctypes(
+	doctype: str,
+	txt: str,
+	searchfield: str,
+	start: int,
+	page_len: int,
+	filters: dict | str | list | None = None,
+	as_dict: bool = False,
+	reference_doctype: str | None = None,
+	ignore_user_permissions: bool = False,
+	link_fieldname: str | None = None,
+):
+	if doctype != "DocType":
+		return []
+	search = (txt or "").casefold()
+	rows = [
+		(row["doctype"], row["label"])
+		for row in get_eligible_doctypes()
+		if search in row["doctype"].casefold() or search in row["label"].casefold()
+	]
+	if txt:
+		rows = rows[start : start + page_len]
+	if as_dict:
+		return [frappe._dict(name=name, description=label) for name, label in rows]
+	return rows
+
+
+# @dokos
+@frappe.whitelist()
 def check_doctype_eligibility(
 	doctype: str, docname: str | None = None, docnames: list[str] | str | None = None
 ) -> dict[str, Any]:

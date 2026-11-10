@@ -196,6 +196,27 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertEqual(next(row.filter_snapshot for row in persisted.sources if row.origin_type == "Dynamic"), filters)
 
 	# @dokos
+	def test_eligible_doctype_search_filters_and_pages_results(self):
+		from frappe.desk.search import search_widget
+		from frappe.email.doctype.email_group import email_group_resolver as resolver
+
+		rows = [
+			{"doctype": "Customer", "label": "Client"},
+			{"doctype": "Custom Client", "label": "Client personnalisé"},
+			{"doctype": "Contact", "label": "Contact"},
+		]
+		with patch.object(resolver, "get_eligible_doctypes", return_value=rows):
+			results = resolver.search_eligible_doctypes("DocType", "client", "name", 1, 1)
+			self.assertEqual(results, [("Custom Client", "Client personnalisé")])
+			self.assertEqual(resolver.search_eligible_doctypes("User", "", "name", 0, 10), [])
+			results = search_widget(
+				"DocType",
+				"client",
+				query="frappe.email.doctype.email_group.email_group_resolver.search_eligible_doctypes",
+			)
+			self.assertEqual({row[0] for row in results}, {"Customer", "Custom Client"})
+
+	# @dokos
 	def run_sync(self, email_group):
 		from frappe.email.doctype.email_group.email_group import process_email_group_sync_task
 

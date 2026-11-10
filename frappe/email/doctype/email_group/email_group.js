@@ -819,6 +819,9 @@ function open_add_from_dialog(frm) {
 				fieldtype: "Link",
 				options: "DocType",
 				reqd: 1,
+				get_query: () => ({
+					query: "frappe.email.doctype.email_group.email_group_resolver.search_eligible_doctypes",
+				}),
 				change: () => render_filter_group(),
 			},
 			{

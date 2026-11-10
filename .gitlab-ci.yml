@@ -14,7 +14,10 @@ variables:
   SKIP_INTEGRATION_PUSH_PIPELINES: "true"
 
 tests:
-  image: $DOCLI_IMAGE
+  image:
+    name: $DOCLI_IMAGE
+    docker:
+      user: dokotest
   stage: Test
   parallel: 2
   # Start without waiting for the Semgrep/Lint stages, and let a newer pipeline
@@ -44,7 +47,7 @@ tests:
     MYSQL_ROOT_PASSWORD: "test_dodock"
 
   before_script:
-    - bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-path /builds/dokos/dodock/
+    - bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-path "$CI_PROJECT_DIR"
     - /ci-utils/setup-redis.sh v1
     - /ci-utils/patch-procfile.sh v1
     - cp -r apps/frappe/test_sites/test_site sites/

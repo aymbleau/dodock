@@ -969,7 +969,7 @@ Query builder (postgres support)
   MariaDB too.
 
 Notifications (recurring "Days After" rules)
-- Notification.repeat / repeat_every / repeat_unit / max_occurrences / stop_after_days:      -> frappe/email/doctype/notification/
+- Notification.repeat / repeat_every / repeat_unit / max_occurrences:                       -> frappe/email/doctype/notification/
   get_documents_for_today() hands repeated "Days After" rules to                               test_notification_repeat.py
   get_documents_for_today_with_repeat(); both paths share matches_condition(). An upstream
   rewrite of get_documents_for_today() that drops the dispatch sends repeated rules only once.

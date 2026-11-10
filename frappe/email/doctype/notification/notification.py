@@ -99,7 +99,6 @@ class Notification(Document):
 		sender: DF.Link | None
 		sender_email: DF.Data | None
 		set_property_after_alert: DF.Literal[None]
-		stop_after_days: DF.Int
 		subject: DF.Data | None
 		value_changed: DF.Literal[None]
 	# end: auto-generated types
@@ -316,15 +315,10 @@ def get_context(context):
 		if cint(self.repeat_every) < 1:
 			frappe.throw(_("Repeat Every must be at least 1"))
 
-		if (
-			not self.condition
-			and not self.filters
-			and not cint(self.max_occurrences)
-			and not cint(self.stop_after_days)
-		):
+		if not self.condition and not self.filters and not cint(self.max_occurrences):
 			frappe.msgprint(
 				_(
-					"This notification has no condition, no maximum number of sendings and no end."
+					"This notification has no condition and no maximum number of sendings."
 					" It will be sent again for each document forever."
 				),
 				indicator="orange",
@@ -379,8 +373,8 @@ def get_context(context):
 		"""Return the documents with a sending due today.
 
 		The first sending is `days_in_advance` days after the reference date. The next ones
-		follow every `repeat_every` `repeat_unit`, until the condition is false, the maximum
-		number of sendings is reached or `stop_after_days` have passed since the first sending.
+		follow every `repeat_every` `repeat_unit`, until the condition is false or the maximum
+		number of sendings is reached.
 		"""
 		today = getdate(nowdate())
 		last_first_sending = add_to_date(today, days=-cint(self.days_in_advance))
@@ -402,26 +396,18 @@ def get_context(context):
 
 	def get_earliest_reference_date(self, today):
 		"""Oldest reference date that can still have a sending due today, or None without limit."""
-		bounds = []
-		if cint(self.stop_after_days):
-			bounds.append(add_to_date(today, days=-cint(self.stop_after_days)))
-
-		if cint(self.max_occurrences):
-			span = (cint(self.max_occurrences) - 1) * cint(self.repeat_every)
-			if self.repeat_unit == "Month":
-				bounds.append(getdate(add_months(today, -span)))
-			else:
-				bounds.append(add_to_date(today, days=-span * get_repeat_unit_days(self.repeat_unit)))
-
-		if not bounds:
+		if not cint(self.max_occurrences):
 			return None
 
-		return add_to_date(max(bounds), days=-cint(self.days_in_advance))
+		span = (cint(self.max_occurrences) - 1) * cint(self.repeat_every)
+		if self.repeat_unit == "Month":
+			last_first_sending = getdate(add_months(today, -span))
+		else:
+			last_first_sending = add_to_date(today, days=-span * get_repeat_unit_days(self.repeat_unit))
+
+		return add_to_date(last_first_sending, days=-cint(self.days_in_advance))
 
 	def is_sending_due(self, first_sending, today) -> bool:
-		if cint(self.stop_after_days) and date_diff(today, first_sending) > cint(self.stop_after_days):
-			return False
-
 		index = get_occurrence_index(first_sending, today, cint(self.repeat_every), self.repeat_unit)
 		if index is None:
 			return False

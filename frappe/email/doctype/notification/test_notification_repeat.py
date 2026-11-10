@@ -77,10 +77,6 @@ class TestRepeatedNotification(IntegrationTestCase):
 		self.notification.db_set("max_occurrences", 3)
 		self.assertEqual(self.sending_days(), [2, 5, 8])
 
-	def test_stop_after_days(self):
-		self.notification.db_set("stop_after_days", 9)
-		self.assertEqual(self.sending_days(), [2, 5, 8, 11])
-
 	def test_without_repeat_sends_once(self):
 		self.notification.db_set("repeat", 0)
 		self.assertEqual(self.sending_days(), [2])

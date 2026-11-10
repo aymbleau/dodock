@@ -31,7 +31,6 @@
   "repeat_every",
   "repeat_unit",
   "max_occurrences",
-  "stop_after_days",
   "minutes_offset",
   "datetime_last_run",
   "value_changed",
@@ -199,15 +198,6 @@
    "fieldname": "max_occurrences",
    "fieldtype": "Int",
    "label": "Maximum Number of Sendings",
-   "non_negative": 1
-  },
-  {
-   "default": "0",
-   "depends_on": "eval:doc.document_type && doc.event==\"Days After\" && doc.repeat",
-   "description": "Stop repeating this number of days after the first sending. 0 means no limit.",
-   "fieldname": "stop_after_days",
-   "fieldtype": "Int",
-   "label": "Stop After (Days)",
    "non_negative": 1
   },
   {

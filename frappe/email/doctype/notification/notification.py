@@ -380,6 +380,19 @@ def get_context(context):
 		if self.run_as in ("Administrator", "Guest"):
 			frappe.throw(_("A scheduled notification cannot run as {0}").format(self.run_as))
 
+		# Reading data as another user is reserved to System Managers, whatever the role
+		# permissions of Notification are.
+		if (
+			self.run_as
+			and self.run_as != frappe.session.user
+			and (self.is_new() or self.has_value_changed("run_as"))
+			and not (frappe.flags.in_install or frappe.flags.in_migrate)
+			and "System Manager" not in frappe.get_roles()
+		):
+			frappe.throw(
+				_("Only a System Manager can run a notification as another user"), frappe.PermissionError
+			)
+
 		if self.schedule_frequency == "Monthly" and not 1 <= cint(self.schedule_day_of_month) <= 28:
 			frappe.throw(_("Day of Month must be between 1 and 28"))
 

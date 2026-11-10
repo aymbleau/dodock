@@ -134,6 +134,23 @@ class TestScheduledNotification(ScheduledNotificationTestCase):
 			],
 		)
 
+	def test_only_system_managers_choose_another_user(self):
+		with patch("frappe.get_roles", return_value=["Desk User"]):
+			self.assertRaises(frappe.PermissionError, self.make_notification)
+			frappe.set_user(RUN_AS)
+			try:
+				notification = frappe.get_doc(
+					{
+						"doctype": "Notification",
+						"event": "Scheduled",
+						"run_as": RUN_AS,
+						"schedule_frequency": "Daily",
+					}
+				)
+				notification.validate_schedule()
+			finally:
+				frappe.set_user("Administrator")
+
 	def test_template_message_uses_run_as_permissions(self):
 		self.make_notification()
 		send_scheduled_notification(NOTIFICATION_NAME)

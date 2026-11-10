@@ -163,7 +163,6 @@ class Browser:
 	def prepare_header_footer(self):
 		# code is structured like this to improve performance by running commands in chrome as soon as possible.
 		soup = self.soup
-		options = self.options
 		self._add_page_number(soup)
 		# open header and footer pages
 		self._open_header_footer_pages()
@@ -194,9 +193,6 @@ class Browser:
 			if not self.header_height:
 				self.header_page.close()
 				self.header_page = None
-		if not self.header_page:
-			# bad implicit setting of margin #backwards-compatibility
-			options["margin-top"] = "15mm"
 
 		if self.footer_page:
 			self.footer_page.wait_for_set_content()
@@ -206,9 +202,6 @@ class Browser:
 			if not self.footer_height:
 				self.footer_page.close()
 				self.footer_page = None
-		if not self.footer_page:
-			# bad implicit setting of margin #backwards-compatibility
-			options["margin-bottom"] = "15mm"
 
 		# Remove instances of them from main content for render_template
 		for html_id in ["header-html", "footer-html"]:
@@ -223,7 +216,7 @@ class Browser:
 			return
 		if any(el.find(class_=["page", "topage"]) for el in soup.find_all(id=["header-html", "footer-html"])):
 			return
-		if not frappe.db.exists("Print Format", self.print_format):
+		if not frappe.db.exists("Print Format", self.print_format, cache=True):
 			return
 		print_format = frappe.get_cached_doc("Print Format", self.print_format)
 		position = (print_format.page_number or "").lower().replace(" ", "_")
@@ -285,7 +278,7 @@ class Browser:
 	def _set_page_size_from_print_format(self):
 		if any(self.options.get(key) for key in ("page-size", "page-width", "page-height")):
 			return
-		if not self.print_format or not frappe.db.exists("Print Format", self.print_format):
+		if not self.print_format or not frappe.db.exists("Print Format", self.print_format, cache=True):
 			return
 		paper_size = frappe.get_cached_value("Print Format", self.print_format, "paper_size")
 		if receipt_width := RECEIPT_WIDTHS.get(paper_size):
@@ -407,6 +400,12 @@ class Browser:
 		self.printable_width = 96 * (
 			updated_options["paperWidth"] - updated_options["marginLeft"] - updated_options["marginRight"]
 		)
+		if self.printable_width < 0:
+			frappe.throw(
+				frappe._(
+					"Margins leave no room for content on a {0}px wide page. Reduce them or use a larger page size."
+				).format(options.get("page-width"))
+			)
 		if self.header_page:
 			self.header_page.set_device_metrics(width=int(self.printable_width))
 			self.header_height = self.header_page.get_element_height()

@@ -1042,60 +1042,6 @@ def truncate(content):
 	return (content[:97] + "...") if len(content) > 100 else content
 
 
-# @dokos: recurring "Days After" notifications
-def get_repeat_unit_days(unit: str) -> int:
-	return 7 if unit == "Week" else 1
-
-
-def get_occurrence_index(first_sending, today, every: int, unit: str) -> int | None:
-	"""Return k when `today` is the k-th repetition (0 = first sending) after `first_sending`, else None."""
-	first_sending, today = getdate(first_sending), getdate(today)
-	every = max(cint(every), 1)
-
-	if unit == "Month":
-		months = (today.year - first_sending.year) * 12 + today.month - first_sending.month
-		if months < 0 or months % every or getdate(add_months(first_sending, months)) != today:
-			return None
-		return months // every
-
-	days = date_diff(today, first_sending)
-	step = every * get_repeat_unit_days(unit)
-	if days < 0 or days % step:
-		return None
-	return days // step
-
-
-def get_comments_for_context(doc):
-	"""`{{ comments }}` for notification templates, in the shape the `_comments` cache had."""
-	if not doc.get("name"):
-		return None
-
-	reference = {"reference_doctype": doc.doctype, "reference_name": doc.name}
-	comments = frappe.get_all(
-		"Comment",
-		fields=["name", "content", "comment_email as by", "owner", "creation"],
-		filters=reference | {"comment_type": "Comment"},
-		order_by="creation desc",
-		limit=100,
-	) + frappe.get_all(
-		"Communication",
-		fields=["name", "content", "sender as by", "owner", "creation"],
-		filters=reference,
-		order_by="creation desc",
-		limit=100,
-	)
-	comments.sort(key=lambda c: c.creation)
-	return [
-		{"comment": truncate(c.content), "by": c.by or c.owner, "name": c.name} for c in comments[-100:]
-	] or None
-
-
-def truncate(content):
-	"""Preview length the `_comments` cache used to hand templates."""
-	content = content or ""
-	return (content[:97] + "...") if len(content) > 100 else content
-
-
 def get_context(doc):
 	Frappe = namedtuple("Frappe", ["frappe"])
 	frappe = Frappe(frappe=get_safe_globals().get("frappe"))

@@ -810,6 +810,38 @@ def get_context(context):
 			self.validate_mandatory(doc, uploaded_fields)
 
 		self.validate_data_field_options(doc)
+		self.validate_user_permitted_links(doc)
+
+	def validate_user_permitted_links(self, doc):
+		meta = frappe.get_meta(self.doc_type)
+
+		for field in self.web_form_fields:
+			if not field.apply_user_permissions:
+				continue
+
+			if field.fieldtype == "Link":
+				df = meta.get_field(field.fieldname)
+				self.check_permitted_link(
+					field.options, field.fieldname, df and df.ignore_user_permissions, [doc]
+				)
+
+			elif field.fieldtype in ("Table", "Table MultiSelect"):
+				rows = doc.get(field.fieldname) or []
+				for df in frappe.get_meta(field.options).get_link_fields():
+					self.check_permitted_link(df.options, df.fieldname, df.ignore_user_permissions, rows)
+
+	def check_permitted_link(self, link_doctype, fieldname, ignore_user_permissions, rows):
+		if ignore_user_permissions or not (allowed := set(get_permitted_link_values(self, link_doctype))):
+			return
+
+		for row in rows:
+			value = row.get(fieldname)
+			if value and value not in allowed:
+				frappe.throw(
+					_("You are not allowed to select {0} {1}").format(_(link_doctype), frappe.bold(value)),
+					frappe.PermissionError,
+					title=_("Not Permitted"),
+				)
 
 	def validate_mandatory(self, doc, uploaded_fields=None):
 		"""Validate mandatory web form fields.
@@ -862,7 +894,7 @@ def get_context(context):
 
 			if field.fieldtype == "Phone":
 				if not (df and df.fieldtype == "Phone"):
-					validate_phone_number_with_country_code(value, field.fieldname)
+					validate_phone_number_with_country_code(value, field.fieldname, _(field.label))
 				continue
 
 			if field.fieldtype != "Data" or not field.options:
@@ -965,6 +997,21 @@ def get_context(context):
 
 	def webform_accept_doc(self, doc) -> Document | dict[Literal["redirect"], str]:  # @dokos
 		return doc.run_method("on_webform_save", webform=self)
+
+
+def process_link_field(
+	field,
+	web_form_name,
+	web_form_request_key=None,
+	docname=None,
+	allow_read_on_all_link_options=False,
+	apply_user_permissions=False,
+):
+	ignore_user_permissions = field.get("ignore_user_permissions")
+	if field.get("doctype") == "Web Form Field":
+		web_form_doctype = frappe.get_cached_doc("Web Form", web_form_name).doc_type
+		docfield = frappe.get_meta(web_form_doctype).get_field(field.fieldname)
+		ignore_user_permissions = docfield.ignore_user_permissions if docfield else None
 
 
 def process_link_field(

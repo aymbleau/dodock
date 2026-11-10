@@ -112,13 +112,6 @@ class PrintFormat(Document):
 		):
 			self.pdf_generator = "chrome"
 
-		if (
-			self.print_format_builder_beta
-			and not self.custom_format
-			and self.pdf_generator not in STORED_RENDERERS
-		):
-			self.pdf_generator = "chrome"
-
 	def get_html(self, docname, letterhead=None):
 		return get_html(self.doc_type, docname, self.name, letterhead)
 

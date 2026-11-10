@@ -15,7 +15,6 @@ class WebFormField(Document):
 
 		allow_read_on_all_link_options: DF.Check
 		apply_user_permissions: DF.Check
-		configuration: DF.JSON | None
 		default: DF.Data | None
 		depends_on: DF.Code | None
 		description: DF.Text | None

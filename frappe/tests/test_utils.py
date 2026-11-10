@@ -402,15 +402,11 @@ class TestMoney(IntegrationTestCase):
 				(0, "Ouguiya Zero."),  # @dokos
 				("Fail", ""),
 			],
-			# @dokos: no "only" suffix and the currency's title, which depends on the site's data
 			"USD": [
-				(0.29, "Twenty Nine Cent."),
-				(0.57, "Fifty Seven Cent."),
-				(0.58, "Fifty Eight Cent."),
-				(
-					1.57,
-					f"{frappe.db.get_value('Currency', 'USD', 'title') or 'USD'} One and Fifty Seven Cent.",
-				),
+				(0.29, "Twenty Nine Cent only."),
+				(0.57, "Fifty Seven Cent only."),
+				(0.58, "Fifty Eight Cent only."),
+				(1.57, "USD One and Fifty Seven Cent only."),
 			],
 		}
 
@@ -747,6 +743,32 @@ class TestImage(IntegrationTestCase):
 
 		self.assertEqual(new_image._getexif(), None)
 		self.assertNotEqual(original_image._getexif(), new_image._getexif())
+
+	def test_image_thumbnail_does_not_read_outside_public_or_private(self):
+		sample = frappe.get_app_path("frappe", "tests", "data", "exif_sample_image.jpg")
+		secret = frappe.get_site_path("private", "files", "thumbnail_traversal_secret.jpg")
+		os.makedirs(os.path.dirname(secret), exist_ok=True)
+		with open(sample, "rb") as src, open(secret, "wb") as dst:
+			dst.write(src.read())
+		self.addCleanup(os.remove, secret)
+
+		frappe.local._print_thumbnail_cache = {}
+		url = "/../private/files/thumbnail_traversal_secret.jpg"
+		self.assertEqual(get_image_thumbnail_uri(url), url)
+
+		link = frappe.get_site_path("public", "files", "thumbnail_traversal_link.jpg")
+		os.symlink(os.path.abspath(secret), link)
+		self.addCleanup(os.remove, link)
+		self.assertEqual(
+			get_image_thumbnail_uri("/files/thumbnail_traversal_link.jpg"),
+			"/files/thumbnail_traversal_link.jpg",
+		)
+
+		public = frappe.get_site_path("public", "files", "thumbnail_public.jpg")
+		with open(sample, "rb") as src, open(public, "wb") as dst:
+			dst.write(src.read())
+		self.addCleanup(os.remove, public)
+		self.assertTrue(get_image_thumbnail_uri("/files/thumbnail_public.jpg").startswith("data:image/"))
 
 	def test_image_thumbnail_does_not_read_outside_public_or_private(self):
 		sample = frappe.get_app_path("frappe", "tests", "data", "exif_sample_image.jpg")

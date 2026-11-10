@@ -10,6 +10,8 @@ import shutil
 import zipfile
 from urllib.parse import quote, unquote
 
+import filetype
+
 import frappe
 from frappe import _
 from frappe.database.schema import SPECIAL_CHAR_PATTERN
@@ -926,6 +928,7 @@ class File(Document):
 				and not frappe.db.exists("File", {"file_url": self.file_url, "name": ("!=", self.name)})
 			)
 			if not in_place:
+				self.flags.pop("original_content", None)
 				self.file_name = generate_file_name(
 					name=self.file_name,
 					suffix=self.content_hash[-6:],

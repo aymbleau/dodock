@@ -24,7 +24,7 @@ dependencies = [
     # We depend on internal attributes,
     # do NOT add loose requirements on PyMySQL versions.
     "PyMySQL==1.1.2",
-    "pypdf==6.19.0",
+    "pypdf==6.21.4",
     "PyPika @ git+https://github.com/frappe/pypika@7ef6e40215d46cd531e8c4e58650b84c11abbd04",
     "mysqlclient==2.2.7",
     "PyQRCode~=1.2.1",
@@ -35,6 +35,7 @@ dependencies = [
     "fonttools[woff]>=4.68.0",
     "typst~=0.15.0",
     "pydyf==0.12.1",
+    "packaging>=24.2",
     "Werkzeug==3.1.9",
     "Whoosh~=2.7.4",
     "beautifulsoup4~=4.13.5",
@@ -234,7 +235,7 @@ nixpkgs-deps = [
 
 [tool.uv]
 exclude-newer = "7 days"
-exclude-newer-package = { pypdf = false, sqlparse = false, filelock = false } # drop sqlparse after 2026-08-20, filelock after 2026-11-10
+exclude-newer-package = { pypdf = false, filelock = false } # drop pypdf after 2026-11-04, filelock after 2026-11-10
 
 [tool.mypy]
 strict = false

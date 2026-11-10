@@ -80,12 +80,16 @@
 				<span v-if="error_reason(email)" class="text-muted small">
 					{{ error_reason(email) }}
 				</span>
-				<a v-if="show_complete(email)" @click.prevent="$emit('complete', email)">{{
+				<a v-if="show_complete(email)" class="email-group-dialog__create-contact" @click.prevent="$emit('complete', email)">{{
 					__("Complete the record")
 				}}</a>
-				<a v-if="show_create_contact(email)" @click.prevent="$emit('create-contact', email)">{{
-					__("Create a contact")
-				}}</a>
+				<a
+					v-if="show_create_contact(email)"
+					class="email-group-dialog__create-contact"
+					@click.prevent="$emit('create-contact', email)"
+				>
+					{{ __("Create a contact") }}
+				</a>
 			</div>
 		</div>
 	</div>
@@ -252,6 +256,13 @@ export default {
 	align-items: center;
 	gap: var(--margin-xs);
 	margin-top: var(--margin-xs);
+}
+
+/* @dokos */
+.email-group-dialog__create-contact {
+	flex: 0 0 auto;
+	margin-left: auto;
+	white-space: nowrap;
 }
 
 /* @dokos */

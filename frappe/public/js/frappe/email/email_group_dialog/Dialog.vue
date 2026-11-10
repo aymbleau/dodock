@@ -101,6 +101,7 @@
 				class="email-group-dialog__missing-email-rows"
 			>
 				<summary>
+					<span class="email-group-dialog__chevron" aria-hidden="true"></span>
 					{{ __("Records without an email address ({0})", [missing_email_rows.length]) }}
 				</summary>
 				<candidate-row
@@ -709,5 +710,31 @@ export default {
 /* @dokos */
 .email-group-dialog__show-all {
 	margin-top: var(--spacing-2, 8px);
+}
+
+.email-group-dialog__missing-email-rows summary {
+	display: flex;
+	align-items: center;
+	list-style: none;
+	cursor: pointer;
+}
+
+.email-group-dialog__missing-email-rows summary::-webkit-details-marker {
+	display: none;
+}
+
+.email-group-dialog__chevron {
+	width: 7px;
+	height: 7px;
+	flex: 0 0 7px;
+	margin: 0 var(--margin-sm) 2px 2px;
+	border-right: 1.5px solid currentColor;
+	border-bottom: 1.5px solid currentColor;
+	transform: rotate(-45deg);
+	transition: transform 120ms ease;
+}
+
+.email-group-dialog__missing-email-rows[open] .email-group-dialog__chevron {
+	transform: rotate(45deg);
 }
 </style>

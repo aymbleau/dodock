@@ -850,3 +850,75 @@ class TestDokosEventWebView(FrappeTestCase):
 			"@dokos: Event must stay a WebsiteGenerator — a port that reverts it to "
 			"Document deletes the public event pages.",
 		)
+
+
+class TestDokosEventSharedParticipantCommunication(FrappeTestCase):
+	"""@dokos: an Event keeps one Communication shared by all its participants.
+
+	Event Participants links a Contact through `contact`, and update_communication() adds
+	and removes that Communication's timeline links as participants change. Upstream keeps
+	one Communication per participant and deletes it when the participant goes
+	(frappe#46534). Ported onto the fork, that deletion removes the shared entry from every
+	remaining participant's timeline. The frappe#46534 port (!12912) also dropped
+	after_insert(), which gives an event created on someone's Google Calendar to that user.
+	"""
+
+	def _contact(self, first_name):
+		contact = frappe.get_doc(
+			{
+				"doctype": "Contact",
+				"first_name": first_name,
+				"email_ids": [
+					{"email_id": f"{first_name.lower().replace(' ', '.')}@example.com", "is_primary": 1}
+				],
+			}
+		).insert(ignore_permissions=True)
+		self.addCleanup(frappe.delete_doc, "Contact", contact.name, force=True)
+		return contact.name
+
+	def test_removing_a_participant_keeps_the_shared_communication(self):
+		first, second = self._contact("Alpha Guard"), self._contact("Beta Guard")
+		self.addCleanup(frappe.set_user, "Administrator")
+		frappe.set_user("test@example.com")
+		event = frappe.get_doc(
+			{
+				"doctype": "Event",
+				"subject": "Guard shared communication",
+				"starts_on": frappe.utils.now_datetime(),
+				"event_participants": [{"contact": first}, {"contact": second}],
+			}
+		).insert(ignore_permissions=True)
+		self.addCleanup(frappe.delete_doc, "Event", event.name, force=True)
+		communications = frappe.get_all(
+			"Communication",
+			filters={"reference_doctype": "Event", "reference_name": event.name},
+			pluck="name",
+		)
+		self.assertEqual(len(communications), 1)
+
+		event.event_participants = [p for p in event.event_participants if p.contact == first]
+		event.save(ignore_permissions=True)
+
+		self.assertTrue(
+			frappe.db.exists("Communication", communications[0]),
+			"@dokos: removing one participant must not delete the Communication the other "
+			"participants share.",
+		)
+		links = frappe.get_all(
+			"Communication Link",
+			filters={"parent": communications[0], "link_doctype": "Contact"},
+			pluck="link_name",
+		)
+		self.assertEqual(links, [first])
+
+	def test_after_insert_gives_the_event_to_the_calendar_user(self):
+		from unittest.mock import MagicMock, patch
+
+		from frappe.desk.doctype.event.event import Event
+
+		doc = MagicMock(google_calendar="Guard Calendar", owner="Administrator")
+		calendar = frappe._dict(reference_document="Event", user="calendar.user@example.com")
+		with patch.object(frappe.db, "get_value", return_value=calendar):
+			Event.after_insert(doc)
+
+		doc.db_set.assert_called_once_with("owner", "calendar.user@example.com")

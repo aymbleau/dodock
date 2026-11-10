@@ -184,29 +184,15 @@ class Event(WebsiteGenerator):
 		self.make_participants_unique()
 
 	def on_update(self):
-		self.delete_removed_participant_communications()
 		self.sync_communication()
 
-	def delete_removed_participant_communications(self):
-		before = self.get_doc_before_save()
-		if not before:
-			return
-
-		current = {(p.reference_doctype, p.reference_docname) for p in self.event_participants}
-		for participant in before.event_participants:
-			if (participant.reference_doctype, participant.reference_docname) in current:
-				continue
-			for communication in frappe.get_all(
-				"Communication",
-				filters=[
-					["Communication", "reference_doctype", "=", self.doctype],
-					["Communication", "reference_name", "=", self.name],
-					["Communication Link", "link_doctype", "=", participant.reference_doctype],
-					["Communication Link", "link_name", "=", participant.reference_docname],
-				],
-				pluck="name",
-			):
-				frappe.delete_doc("Communication", communication, force=True, ignore_permissions=True)
+	def after_insert(self):
+		if self.google_calendar:
+			calendar = frappe.db.get_value(
+				"Google Calendar", self.google_calendar, ["reference_document", "user"], as_dict=True
+			)
+			if calendar.reference_document == "Event" and calendar.user != self.owner:
+				self.db_set("owner", calendar.user)
 
 	def on_trash(self):
 		communications = frappe.get_all(

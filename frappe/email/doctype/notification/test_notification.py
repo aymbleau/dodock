@@ -241,10 +241,7 @@ class TestNotification(IntegrationTestCase):
 			notification.event = "New"
 			notification.message = "test"
 
-			recipent = frappe.new_doc("Notification Recipient")
-			recipent.receiver_by_document_field = "owner"
-
-			notification.recipents = recipent
+			notification.append("recipients", {"receiver_by_document_field": "owner"})
 			notification.condition = "if 1 == 1:\n\treturn True\nelse:\n\treturn False"
 
 			notification.save()

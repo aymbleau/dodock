@@ -187,10 +187,9 @@ class Notification(Document):
 		self.remove_invalid_condition()
 
 	def validate(self):
-		if self.channel in ("Email", "Webhook", "System Notification"):
-			validate_template(self.subject)
-
-		validate_template(self.message)
+		# @dokos: keep validate_message_content() — it defaults message_type and skips
+		# Jinja validation of Block Editor messages (upstream inlines a plain check).
+		self.validate_message_content()
 		self.sender_email = (
 			frappe.db.get_value("Email Account", self.sender, "email_id") if self.sender else None
 		)

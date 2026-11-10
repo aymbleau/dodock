@@ -59,6 +59,7 @@ frappe.views.InteractionComposer = class InteractionComposer {
 				fieldtype: "Link",
 				fieldname: "assigned_to",
 				options: "User",
+				get_query: () => ({ filters: { enabled: 1 } }),
 			},
 			{ fieldtype: "Column Break" },
 			{
@@ -88,12 +89,12 @@ frappe.views.InteractionComposer = class InteractionComposer {
 			},
 			{ label: __("Public"), fieldtype: "Check", fieldname: "public", default: "0" },
 			{ fieldtype: "Section Break", fieldname: "participants_section" },
+			// @dokos: Event participants (Contacts) here; Assigned To sits in the first column
 			{
-				label: __("Assigned To"),
-				fieldtype: "Link",
-				fieldname: "assigned_to",
-				options: "User",
-				get_query: () => ({ filters: { enabled: 1 } }),
+				label: __("Participants"),
+				fieldtype: "Table MultiSelect",
+				fieldname: "participants",
+				options: "Event Participants",
 			},
 			{ fieldtype: "Section Break" },
 			{ label: __("Summary"), fieldtype: "Data", fieldname: "summary" },

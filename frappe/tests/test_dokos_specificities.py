@@ -114,6 +114,9 @@ Desk UI
   just cleaned up. Every custom Navbar Settings item rendered twice. ft-pr-41277 (#41277,
   a pure +8 insertion adding "Reload") was ported as a region snapshot rather than the
   delta and incidentally repaired it; the guard keeps the spread/divider counts at one.
+- Navbar Settings refuses to delete a standard item (validate_standard_navbar_items), and    -> desk_ui.py (TestDokosNavbarStandardItems)
+  sync_table() drops standard items no hook declares. The frappe#46534 port (!12912)
+  replaced validate() with upstream's row checks and dropped both. Restored.
 - frappe.request.report_error()'s show_communication() raises the composer above        -> inline // @dokos in
   msg_dialog only when `frappe.msg_dialog` exists (origin a0033b9e7e4): "Report" comes      public/js/frappe/request.js
   from frappe.error_dialog, so msg_dialog is unset when no msgprint ran this session. The
@@ -1271,6 +1274,17 @@ Calendar / Events feed (field_map extra columns)
   get_permission_query_conditions does. The fork's Event Participants row has a mandatory
   `contact` and no reference_doctype/reference_docname, so the upstream test was adapted.
 
+Event participants and Google Calendar owner
+- One Communication per Event, shared by every participant: update_communication() adds and   -> HERE (TestDokosEventSharedParticipantCommunication)
+  removes its timeline links. Upstream's delete_removed_participant_communications()
+  (frappe#46534) deletes a removed participant's Communication; the port (!12912) kept it,
+  which deletes the shared entry. Not ported. after_insert() gives an event created on a
+  Google Calendar to the calendar user; the same port dropped it. Restored.
+- event.js keeps the recurrence before_save, the sync_with_google_calendar handler and the   -> inline // @dokos in
+  Event tour. The !12912 port overwrote the file with upstream's.                               frappe/desk/doctype/event/event.js
+- The interaction composer offers a Participants (Event Participants) multiselect where       -> inline // @dokos in
+  upstream has Assigned To; the fork's Assigned To sits in the first column. !12912 clobbered.   frappe/public/js/frappe/views/interaction.js
+
 Event reminders and Google Calendar deletions
 - The daily digest filters out terminal statuses (INACTIVE_EVENT_STATUSES) before          -> HERE (TestDokosEventReminderGuards)
   mailing. get_events() itself deliberately keeps returning Cancelled/Closed/Completed
@@ -2266,6 +2280,7 @@ from frappe.tests.dokos_specificities.calendar_events import (
 	TestDokosCalendarViewHeaderLegend,
 	TestDokosDoctypeAssetScripts,
 	TestDokosEventReminderGuards,
+	TestDokosEventSharedParticipantCommunication,
 	TestDokosEventWebView,
 	TestDokosGetEventsFieldMap,
 	TestDokosGoogleCalendarSyncGuards,
@@ -2334,6 +2349,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosListLayoutActiveLabel,
 	TestDokosListPagingAreaLayout,
 	TestDokosListViewPeriodFilter,
+	TestDokosNavbarStandardItems,
 	TestDokosOnboardingStepLanguage,
 	TestDokosPageMenuItemDescription,
 	TestDokosSetupWizardSlideApi,
@@ -2559,6 +2575,7 @@ __all__ = [
 	"TestDokosEmailMastheadBranding",
 	"TestDokosEmailTemplatePermissions",
 	"TestDokosEventReminderGuards",
+	"TestDokosEventSharedParticipantCommunication",
 	"TestDokosEventWebView",
 	"TestDokosEventsPortalMenu",
 	"TestDokosExternalLinkDuplicateChildTablePath",
@@ -2600,6 +2617,7 @@ __all__ = [
 	"TestDokosListPagingAreaLayout",
 	"TestDokosLogReadersUseTheLogDatabase",
 	"TestDokosMaskRightSurvivesPermlevelCollapse",
+	"TestDokosNavbarStandardItems",
 	"TestDokosNotificationDefaultCalendar",
 	"TestDokosNotificationExternalCollaboration",
 	"TestDokosNotificationFormEditorSelect",

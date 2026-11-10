@@ -55,12 +55,6 @@ class UserType(Document):
 					frappe.MandatoryError,
 				)
 
-	def clear_cache(self):
-		super().clear_cache()
-
-		if not self.is_standard:
-			frappe.cache.delete_value("non_standard_user_types")
-
 	def on_update(self):
 		if self.is_standard:
 			return

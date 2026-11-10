@@ -3,6 +3,7 @@
 
 # @dokos
 from collections import Counter
+from hashlib import sha256
 from typing import Any
 
 import frappe
@@ -38,7 +39,7 @@ def add_members(
 			for candidate_origin in origins:
 				validate_origin_permission(group.name, candidate_origin)
 			result = add_member(group, data["email"], origin=origins[0], legal_basis=legal_basis)
-			if result["status"] == "added":
+			if len(origins) > 1 and result["status"] in ("added", "duplicate"):
 				member = get_member(group.name, normalize_email(data["email"]).casefold())
 				for candidate_origin in origins[1:]:
 					add_origin_to_member(member, data["email"], candidate_origin, legal_basis)
@@ -113,7 +114,11 @@ def add_origin_to_member(member, email: str, origin: dict, legal_basis: str | No
 		(
 			source
 			for source in member.sources
-			if (source.origin_key or get_origin_key(source.as_dict())) == origin_key
+			if (
+				source.origin_key
+				if source.origin_type == "Dynamic" and not source.source and not source.active
+				else get_origin_key(source.as_dict())
+			) == origin_key
 		),
 		None,
 	)
@@ -189,6 +194,7 @@ def synchronize_members(
 	origin_type: str,
 	source: str | None = None,
 	reference_doctype: str | None = None,
+	filter_snapshot: str | None = None,
 	preserved_origins: set[tuple[str, str]] | None = None,
 ) -> dict[str, Any]:
 	get_writable_group(email_group)
@@ -205,6 +211,7 @@ def synchronize_members(
 				"source": source,
 				"reference_doctype": candidate.get("reference_doctype") or reference_doctype,
 				"reference_name": candidate.get("reference_name"),
+				"filter_snapshot": filter_snapshot,
 				"contact": candidate.get("contact"),
 				"user": candidate.get("user"),
 				"active": 1,
@@ -687,7 +694,7 @@ def get_origin_key(origin: dict[str, Any]) -> str:
 	# @dokos
 	if origin.get("origin_type") in ("Manual", "Import") and not origin.get("reference_doctype"):
 		return origin["origin_type"].lower()
-	return "|".join(
+	key = "|".join(
 		[
 			(origin.get("origin_type") or "").lower(),
 			origin.get("source") or "",
@@ -695,6 +702,9 @@ def get_origin_key(origin: dict[str, Any]) -> str:
 			origin.get("reference_name") or "",
 		]
 	)
+	if origin.get("origin_type") in ("Manual", "Generic") and origin.get("filter_snapshot"):
+		key += "|" + sha256(origin["filter_snapshot"].encode()).hexdigest()[:16]
+	return key
 
 
 # @dokos

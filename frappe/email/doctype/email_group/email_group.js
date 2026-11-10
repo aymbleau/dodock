@@ -515,6 +515,7 @@ async function write_to_list(frm) {
 // @dokos
 function open_csv_import_dialog(frm) {
 	let csvContent = "";
+	let csvFilename = "";
 	let previewed = false;
 	let previewResult = null;
 	let previewRowsLoaded = 0;
@@ -706,6 +707,7 @@ function open_csv_import_dialog(frm) {
 						email_group: frm.doc.name,
 						csv_content: csvContent,
 						email_column: emailColumn,
+						import_filename: csvFilename,
 					},
 				);
 				renderPreview(result, true);
@@ -777,6 +779,7 @@ function open_csv_import_dialog(frm) {
 		.on("change", async function () {
 			const file = this.files?.[0];
 			csvContent = "";
+			csvFilename = "";
 			previewed = false;
 			previewResult = null;
 			dialog.fields_dict.csv_preview.$wrapper.empty();
@@ -795,6 +798,7 @@ function open_csv_import_dialog(frm) {
 			}
 			try {
 				csvContent = await file.text();
+				csvFilename = file.name;
 			} catch (error) {
 				this.value = "";
 				frappe.msgprint(__("Unable to read this CSV file."));

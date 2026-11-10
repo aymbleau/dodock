@@ -266,6 +266,7 @@ class Engine:
 		self.is_sqlite = db_type == "sqlite"
 		self.user = user or frappe.session.user
 		self.parent_doctype = parent_doctype
+		self.child_permission_filters = filters if not or_filters else None
 		self.reference_doctype = reference_doctype
 		self.apply_permissions = not ignore_permissions
 		self.ignore_user_permissions = ignore_user_permissions
@@ -1683,6 +1684,13 @@ class Engine:
 
 		if condition := self.get_permission_conditions(self.permission_doctype, self.permission_table):
 			self.query = self.query.where(condition)
+		# @dokos
+		if self.permission_doctype != self.doctype:
+			for method in frappe.get_hooks("child_permission_query_conditions", {}).get(self.doctype, []):
+				if condition := frappe.call(
+					frappe.get_attr(method), user=self.user, filters=self.child_permission_filters
+				):
+					self.query = self.query.where(RawCriterion(f"({condition})"))
 
 	def get_link_table_alias(self, doctype: str, link_fieldname: str) -> str:
 		"""A stable, unique alias for a linked table joined via a specific link field.

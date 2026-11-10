@@ -385,7 +385,7 @@ def _build_csv_import_preview(
 
 # @dokos
 @frappe.whitelist()
-def add_csv_import(email_group: str, csv_content: str, email_column: int | str | None = None):
+def add_csv_import(email_group: str, csv_content: str, email_column: int | str | None = None, import_filename: str | None = None):
 	from frappe.email.doctype.email_group.email_group_service import add_members
 
 	preview = _build_csv_import_preview(email_group, csv_content, email_column, include_all_rows=True)
@@ -398,7 +398,7 @@ def add_csv_import(email_group: str, csv_content: str, email_column: int | str |
 		result = add_members(
 			email_group,
 			[row["email"] for row in candidates],
-			origin={"origin_type": "Import", "active": 1},
+			origin={"origin_type": "Import", "active": 1, "import_filename": (import_filename or "")[:140]},
 		)
 
 	for row, outcome in zip(candidates, result["results"], strict=True):
@@ -423,17 +423,6 @@ def add_csv_import(email_group: str, csv_content: str, email_column: int | str |
 # @dokos
 def _normalize_csv_header(value: str) -> str:
 	return "".join(character for character in value.casefold() if character.isalnum())
-
-
-# @dokos
-def get_dashboard_origin_type(group, source) -> str:
-	if (
-		source.origin_type == "Legacy"
-		and group.import_doctype
-		and source.reference_doctype == group.import_doctype
-	):
-		return "Synchronized" if group.auto_update else "Import"
-	return source.origin_type
 
 
 # @dokos
@@ -489,6 +478,8 @@ def get_dashboard_data(
 				"source",
 				"reference_doctype",
 				"reference_name",
+				"filter_snapshot",
+				"import_filename",
 				"active",
 				"started_on",
 				"started_by",
@@ -526,12 +517,15 @@ def get_dashboard_data(
 			"canonical_email": member.canonical_email,
 			"sources": [
 				{
-					"origin_type": get_dashboard_origin_type(group, source),
+					"origin_type": source.origin_type,
 					"reference_doctype": source.reference_doctype,
 					"reference_name": source.reference_name,
+					"filter_snapshot": source.filter_snapshot,
+					"import_filename": source.import_filename,
 					"source": source.source,
-					"started_on": source.started_on,
-					"started_by": source.started_by if user_readable else None,
+					"active": bool(source.active),
+					"started_on": source.started_on if source.origin_type != "Legacy" else None,
+					"started_by": source.started_by if user_readable and source.origin_type != "Legacy" else None,
 				}
 				for source in member_sources
 			],
@@ -800,6 +794,8 @@ def get_readable_member_sources(email_group: str, member_sources: list) -> dict:
 	group_readable = frappe.has_permission("Email Group", "read", doc=email_group)
 	result = {}
 	for source in member_sources:
+		if source.source and source.source not in readable_source_names:
+			continue
 		if source.reference_doctype and source.reference_name:
 			readable = source.reference_name in readable_references.get(source.reference_doctype, set())
 		elif source.source:

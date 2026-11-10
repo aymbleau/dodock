@@ -159,6 +159,11 @@ permission_query_conditions = {
 	"Dock": "frappe.desk.doctype.dock.dock.get_permission_query_conditions",
 }
 
+# @dokos
+child_permission_query_conditions = {
+	"Email Group Member Source": "frappe.email.doctype.email_group_member_source.email_group_member_source.get_permission_query_conditions",
+}
+
 has_permission = {
 	# @dokos
 	"Email Group Sync Log": "frappe.email.doctype.email_group_sync_log.email_group_sync_log.has_permission",

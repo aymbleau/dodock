@@ -545,6 +545,12 @@ class TestEmailGroupBulk(IntegrationTestCase):
 			filter_context={"doctype": "Contact", "filters": {"first_name": marker}},
 		)
 		self.assertEqual(result["summary"]["added"], 1)
+		member = frappe.get_doc("Email Group Member", {"email_group": self.group.name, "email": "filter.unchanged@example.com"})
+		self.assertEqual(frappe.parse_json(member.sources[0].filter_snapshot), {"first_name": marker})
+		self.assertEqual(member.sources[0].reference_doctype, "Contact")
+		self.assertTrue(member.sources[0].started_on)
+		self.assertEqual(member.sources[0].started_by, frappe.session.user)
+		self.assertEqual(member.legal_basis_source, "List Default")
 
 	# @dokos
 	def test_source_member_deactivated_after_preview_is_rejected(self):

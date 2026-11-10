@@ -200,6 +200,13 @@ class TestEmailGroupSync(IntegrationTestCase):
 		self.assertTrue(
 			frappe.db.exists("Email Group Member", {"email_group": group.name, "email": contact.email_id})
 		)
+		member = frappe.get_doc("Email Group Member", {"email_group": group.name, "email": contact.email_id})
+		origin = next(row for row in member.sources if row.source == source.name)
+		self.assertEqual(origin.origin_type, "Dynamic")
+		self.assertEqual(origin.started_by, manager.name)
+		self.assertTrue(origin.started_on)
+		self.assertEqual(frappe.parse_json(origin.filter_snapshot), [["name", "=", contact.name]])
+		self.assertEqual(member.legal_basis_source, "List Default")
 		self.assertEqual(frappe.session.user, "Administrator")
 		# @dokos
 		source.db_set("filters", '[["name", "=", "missing"]]')
@@ -215,6 +222,11 @@ class TestEmailGroupSync(IntegrationTestCase):
 			),
 			"Inactive",
 		)
+		member.reload()
+		origin = next(row for row in member.sources if row.source == source.name)
+		self.assertFalse(origin.active)
+		self.assertEqual(origin.started_by, manager.name)
+		self.assertEqual(frappe.parse_json(origin.filter_snapshot), [["name", "=", contact.name]])
 
 	# @dokos
 	def test_scheduled_sync_preserves_members_when_a_source_document_becomes_inaccessible(self):

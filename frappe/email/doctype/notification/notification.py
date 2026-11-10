@@ -17,10 +17,13 @@ from frappe.integrations.doctype.notification_webhook_url.notification_webhook_u
 from frappe.model.document import Document
 from frappe.modules.utils import export_module_json, get_doc_module
 from frappe.utils import (
+	add_months,  # @dokos
 	add_to_date,
 	cast,
 	cint,
+	date_diff,  # @dokos
 	get_email_address,
+	getdate,  # @dokos
 	is_a_noreply_email_address,  # @dokos
 	now_datetime,
 	nowdate,
@@ -78,6 +81,7 @@ class Notification(Document):
 		from_attach_field: DF.Literal[None]
 		is_standard: DF.Check
 		message: DF.Code | None
+		max_occurrences: DF.Int
 		message_type: DF.Literal["Markdown", "HTML", "Plain Text", "Rich Text", "Block Editor"]
 		method: DF.Data | None
 		minutes_offset: DF.Int
@@ -87,6 +91,9 @@ class Notification(Document):
 		print_format: DF.Link | None
 		property_value: DF.Data | None
 		recipients: DF.Table[NotificationRecipient]
+		repeat: DF.Check
+		repeat_every: DF.Int
+		repeat_unit: DF.Literal["Day", "Week", "Month"]
 		send_system_notification: DF.Check
 		send_to_all_assignees: DF.Check
 		sender: DF.Link | None
@@ -193,6 +200,8 @@ class Notification(Document):
 		if self.event in ("Days Before", "Days After") and not self.date_changed:
 			frappe.throw(_("Please specify which date field must be checked"))
 
+		self.validate_repeat()  # @dokos
+
 		if self.event in ("Minutes Before", "Minutes After"):
 			if not self.datetime_changed:
 				frappe.throw(_("Please specify which datetime field must be checked"))
@@ -295,6 +304,27 @@ def get_context(context):
 		dummy_doc = frappe.new_doc(self.document_type)
 		evaluate_filters(dummy_doc, filters)
 
+	# @dokos: recurring "Days After" notifications
+	def validate_repeat(self):
+		if self.event != "Days After":
+			self.repeat = 0
+
+		if not self.repeat:
+			return
+
+		if cint(self.repeat_every) < 1:
+			frappe.throw(_("Repeat Every must be at least 1"))
+
+		if not self.condition and not self.filters and not cint(self.max_occurrences):
+			frappe.msgprint(
+				_(
+					"This notification has no condition and no maximum number of sendings."
+					" It will be sent again for each document forever."
+				),
+				indicator="orange",
+				alert=True,
+			)
+
 	def validate_forbidden_document_types(self):
 		if self.document_type in FORBIDDEN_DOCUMENT_TYPES or (
 			frappe.get_meta(self.document_type).istable and self.event not in DATE_BASED_EVENTS
@@ -308,6 +338,9 @@ def get_context(context):
 
 	def get_documents_for_today(self):
 		"""get list of documents that will be triggered today"""
+		if self.repeat and self.event == "Days After":  # @dokos
+			return self.get_documents_for_today_with_repeat()
+
 		docs = []
 
 		diff_days = self.days_in_advance
@@ -327,23 +360,68 @@ def get_context(context):
 			],
 		)
 
-		filters = json.loads(self.filters) if self.condition_type == "Filters" and self.filters else None
-
+		# @dokos: condition check shared with recurring notifications
 		for d in doc_list:
 			doc = frappe.get_lazy_doc(self.document_type, d.name)
-
-			if (
-				self.condition_type == "Python"
-				and self.condition
-				and not safe_block_eval(self.condition, None, get_context(doc))
-			):
-				continue
-			elif filters and not evaluate_filters(doc, filters):
-				continue
-
-			docs.append(doc)
+			if self.matches_condition(doc):
+				docs.append(doc)
 
 		return docs
+
+	# @dokos: recurring "Days After" notifications
+	def get_documents_for_today_with_repeat(self) -> list[Document]:
+		"""Return the documents with a sending due today.
+
+		The first sending is `days_in_advance` days after the reference date. The next ones
+		follow every `repeat_every` `repeat_unit`, until the condition is false or the maximum
+		number of sendings is reached.
+		"""
+		today = getdate(nowdate())
+		last_first_sending = add_to_date(today, days=-cint(self.days_in_advance))
+		filters = [{self.date_changed: ("<=", f"{last_first_sending} 23:59:59.000000")}]
+		if earliest := self.get_earliest_reference_date(today):
+			filters.append({self.date_changed: (">=", f"{earliest} 00:00:00.000000")})
+
+		docs = []
+		for d in frappe.get_all(self.document_type, fields=["name", self.date_changed], filters=filters):
+			first_sending = add_to_date(getdate(d.get(self.date_changed)), days=cint(self.days_in_advance))
+			if not self.is_sending_due(first_sending, today):
+				continue
+
+			doc = frappe.get_lazy_doc(self.document_type, d.name)
+			if self.matches_condition(doc):
+				docs.append(doc)
+
+		return docs
+
+	def get_earliest_reference_date(self, today):
+		"""Oldest reference date that can still have a sending due today, or None without limit."""
+		if not cint(self.max_occurrences):
+			return None
+
+		span = (cint(self.max_occurrences) - 1) * cint(self.repeat_every)
+		if self.repeat_unit == "Month":
+			last_first_sending = getdate(add_months(today, -span))
+		else:
+			last_first_sending = add_to_date(today, days=-span * get_repeat_unit_days(self.repeat_unit))
+
+		return add_to_date(last_first_sending, days=-cint(self.days_in_advance))
+
+	def is_sending_due(self, first_sending, today) -> bool:
+		index = get_occurrence_index(first_sending, today, cint(self.repeat_every), self.repeat_unit)
+		if index is None:
+			return False
+
+		return not cint(self.max_occurrences) or index < cint(self.max_occurrences)
+
+	def matches_condition(self, doc) -> bool:
+		if self.condition_type == "Python" and self.condition:
+			return bool(safe_block_eval(self.condition, None, get_context(doc)))
+
+		if self.condition_type == "Filters" and self.filters:
+			return evaluate_filters(doc, json.loads(self.filters))
+
+		return True
 
 	def get_documents_for_this_moment(self) -> list[Document]:
 		"""
@@ -1039,6 +1117,29 @@ def truncate(content):
 	"""Preview length the `_comments` cache used to hand templates."""
 	content = content or ""
 	return (content[:97] + "...") if len(content) > 100 else content
+
+
+# @dokos: recurring "Days After" notifications
+def get_repeat_unit_days(unit: str) -> int:
+	return 7 if unit == "Week" else 1
+
+
+def get_occurrence_index(first_sending, today, every: int, unit: str) -> int | None:
+	"""Return k when `today` is the k-th repetition (0 = first sending) after `first_sending`, else None."""
+	first_sending, today = getdate(first_sending), getdate(today)
+	every = max(cint(every), 1)
+
+	if unit == "Month":
+		months = (today.year - first_sending.year) * 12 + today.month - first_sending.month
+		if months < 0 or months % every or getdate(add_months(first_sending, months)) != today:
+			return None
+		return months // every
+
+	days = date_diff(today, first_sending)
+	step = every * get_repeat_unit_days(unit)
+	if days < 0 or days % step:
+		return None
+	return days // step
 
 
 def get_context(doc):

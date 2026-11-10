@@ -334,7 +334,9 @@ export default {
 		add_summary() {
 			const count = this.selectable_checked.length;
 			if (count === 0) {
-				return __("No address can be added");
+				return this.admissible_emails.length
+					? __("No address selected")
+					: __("Nobody can be added from the selected documents.");
 			}
 			return count === 1
 				? __("1 address will be added")

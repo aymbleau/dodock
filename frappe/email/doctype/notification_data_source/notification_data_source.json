@@ -1,0 +1,137 @@
+{
+ "actions": [],
+ "creation": "2026-11-10 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 0,
+ "engine": "InnoDB",
+ "field_order": [
+  "label",
+  "source_type",
+  "report",
+  "reference_doctype",
+  "fields",
+  "group_by",
+  "order_by",
+  "column_break_filters",
+  "filters",
+  "date_range",
+  "from_date_filter",
+  "to_date_filter",
+  "date_field",
+  "row_limit"
+ ],
+ "fields": [
+  {
+   "fieldname": "label",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Label",
+   "reqd": 1,
+   "description": "Name of the data in the message, for example: data.overdue_invoices"
+  },
+  {
+   "default": "Report",
+   "fieldname": "source_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Source Type",
+   "options": "Report\nQuery",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.source_type==\"Report\"",
+   "fieldname": "report",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Report",
+   "mandatory_depends_on": "eval:doc.source_type==\"Report\"",
+   "options": "Report"
+  },
+  {
+   "depends_on": "eval:doc.source_type==\"Query\"",
+   "fieldname": "reference_doctype",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Document Type",
+   "mandatory_depends_on": "eval:doc.source_type==\"Query\"",
+   "options": "DocType"
+  },
+  {
+   "depends_on": "eval:doc.source_type==\"Query\"",
+   "description": "Comma-separated list of fields, or a JSON list. Leave empty for the name only.",
+   "fieldname": "fields",
+   "fieldtype": "Small Text",
+   "label": "Fields"
+  },
+  {
+   "depends_on": "eval:doc.source_type==\"Query\"",
+   "fieldname": "group_by",
+   "fieldtype": "Data",
+   "label": "Group By"
+  },
+  {
+   "depends_on": "eval:doc.source_type==\"Query\"",
+   "fieldname": "order_by",
+   "fieldtype": "Data",
+   "label": "Order By"
+  },
+  {
+   "fieldname": "column_break_filters",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "JSON. Report filters as an object, query filters as an object or a list.",
+   "fieldname": "filters",
+   "fieldtype": "Code",
+   "label": "Filters",
+   "options": "JSON"
+  },
+  {
+   "fieldname": "date_range",
+   "fieldtype": "Select",
+   "label": "Date Range",
+   "options": "\nLast Day\nLast Week\nLast Month\nLast Quarter\nLast Year\nCurrent Week\nCurrent Month\nCurrent Quarter\nCurrent Year",
+   "description": "Period ending today, computed at each sending"
+  },
+  {
+   "depends_on": "eval:doc.date_range && doc.source_type==\"Report\"",
+   "fieldname": "from_date_filter",
+   "fieldtype": "Data",
+   "label": "From Date Filter",
+   "default": "from_date"
+  },
+  {
+   "depends_on": "eval:doc.date_range && doc.source_type==\"Report\"",
+   "fieldname": "to_date_filter",
+   "fieldtype": "Data",
+   "label": "To Date Filter",
+   "default": "to_date"
+  },
+  {
+   "depends_on": "eval:doc.date_range && doc.source_type==\"Query\"",
+   "fieldname": "date_field",
+   "fieldtype": "Data",
+   "label": "Date Field",
+   "mandatory_depends_on": "eval:doc.date_range && doc.source_type==\"Query\""
+  },
+  {
+   "default": "50",
+   "fieldname": "row_limit",
+   "fieldtype": "Int",
+   "label": "Row Limit",
+   "non_negative": 1
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-11-10 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Email",
+ "name": "Notification Data Source",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

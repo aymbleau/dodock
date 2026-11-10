@@ -252,6 +252,21 @@ frappe.ui.form.on("Notification", {
 			});
 		}
 
+		// @dokos: scheduled notifications are not linked to a document
+		if (frm.doc.event === "Scheduled") {
+			if (!frm.is_new()) {
+				frm.page.add_action_item(__("Send now"), async () => {
+					await frm.call("send_scheduled_now");
+					frappe.show_alert({
+						message: __("The notification will be sent in a few moments"),
+						indicator: "green",
+					});
+				});
+			}
+			frm.trigger("set_up_filters_editor");
+			return;
+		}
+
 		frm.page.add_action_item(__("Test this notification"), function () {
 			// @dokos
 			const dialog = new frappe.ui.Dialog({

@@ -3,14 +3,20 @@
 import json
 import os
 from collections import namedtuple
+from contextlib import contextmanager  # @dokos
+from datetime import datetime  # @dokos
 from functools import partial
 from typing import Any
+
+from croniter import CroniterBadCronError, croniter  # @dokos
 
 import frappe
 from frappe import _
 from frappe.core.doctype.role.role import get_info_based_on_role, get_user_info
 from frappe.core.doctype.sms_settings.sms_settings import _send_sms as send_via_sms_gateway
 from frappe.desk.doctype.notification_log.notification_log import enqueue_create_notification
+from frappe.email.doctype.notification.ai import generate_ai_message, is_ai_generator_available  # @dokos
+from frappe.email.doctype.notification.notification_data import collect_data, get_data_key  # @dokos
 from frappe.integrations.doctype.notification_webhook_url.notification_webhook_url import (
 	NotificationWebhookURL,
 )
@@ -22,7 +28,9 @@ from frappe.utils import (
 	cast,
 	cint,
 	date_diff,  # @dokos
+	get_datetime,  # @dokos
 	get_email_address,
+	get_time,  # @dokos
 	getdate,  # @dokos
 	is_a_noreply_email_address,  # @dokos
 	now_datetime,
@@ -38,6 +46,8 @@ from frappe.www.printview import validate_print_for_docstatus
 FORMATS = {"HTML": ".html", "Markdown": ".md", "Plain Text": ".txt"}
 FORBIDDEN_DOCUMENT_TYPES = frozenset(("Email Queue",))
 DATE_BASED_EVENTS = frozenset(("Days Before", "Days After"))
+# @dokos: croniter numbers the days of the week from Sunday (0)
+CRON_DAYS_OF_WEEK = ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
 
 
 class Notification(Document):
@@ -49,19 +59,26 @@ class Notification(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
+		from frappe.email.doctype.notification_data_source.notification_data_source import (
+			NotificationDataSource,
+		)
 		from frappe.email.doctype.notification_recipient.notification_recipient import NotificationRecipient
 		from frappe.types import DF
 
+		ai_fallback: DF.Literal["Skip", "Send Template Message"]
+		ai_prompt: DF.Code | None
 		attach_files: DF.Literal["", "From Field", "All"]
 		attach_print: DF.Check
 		channel: DF.Literal["Email", "Webhook", "System Notification", "SMS"]
 		condition: DF.Code | None
 		condition_type: DF.Literal["Python", "Filters"]
+		cron_format: DF.Data | None
+		data_sources: DF.Table[NotificationDataSource]
 		date_changed: DF.Literal[None]
 		datetime_changed: DF.Literal[None]
 		datetime_last_run: DF.Datetime | None
 		days_in_advance: DF.Int
-		document_type: DF.Link
+		document_type: DF.Link | None
 		email_template: DF.Link | None
 		enabled: DF.Check
 		event: DF.Literal[
@@ -76,11 +93,13 @@ class Notification(Document):
 			"Minutes Before",
 			"Value Change",
 			"Method",
+			"Scheduled",
 		]
 		filters: DF.Code | None
 		from_attach_field: DF.Literal[None]
 		is_standard: DF.Check
 		message: DF.Code | None
+		message_source: DF.Literal["Template", "AI Generated"]
 		max_occurrences: DF.Int
 		message_type: DF.Literal["Markdown", "HTML", "Plain Text", "Rich Text", "Block Editor"]
 		method: DF.Data | None
@@ -94,6 +113,14 @@ class Notification(Document):
 		repeat: DF.Check
 		repeat_every: DF.Int
 		repeat_unit: DF.Literal["Day", "Week", "Month"]
+		run_as: DF.Link | None
+		schedule_day_of_month: DF.Int
+		schedule_day_of_week: DF.Literal[
+			"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"
+		]
+		schedule_frequency: DF.Literal["Daily", "Weekly", "Monthly", "Cron"]
+		schedule_last_run: DF.Datetime | None
+		schedule_time: DF.Time | None
 		send_system_notification: DF.Check
 		send_to_all_assignees: DF.Check
 		sender: DF.Link | None
@@ -120,6 +147,8 @@ class Notification(Document):
 		"""load message"""
 		if self.is_standard:
 			self.load_standard_properties({})  # @dokos
+
+		self.set_onload("ai_generator_available", is_ai_generator_available())  # @dokos
 
 	def autoname(self):
 		if not self.name:
@@ -201,6 +230,8 @@ class Notification(Document):
 			frappe.throw(_("Please specify which date field must be checked"))
 
 		self.validate_repeat()  # @dokos
+		self.validate_schedule()  # @dokos
+		self.validate_ai_message()  # @dokos
 
 		if self.event in ("Minutes Before", "Minutes After"):
 			if not self.datetime_changed:
@@ -290,6 +321,13 @@ def get_context(context):
 		if not self.condition:
 			return
 
+		if not self.document_type:  # @dokos: scheduled notifications, data is read at sending time
+			try:
+				compile(self.condition, "<condition>", "exec")
+			except SyntaxError:
+				frappe.throw(_("The Condition '{0}' is invalid").format(self.condition))
+			return
+
 		temp_doc = frappe.new_doc(self.document_type)
 		try:
 			safe_block_eval(self.condition, None, get_context(temp_doc.as_dict()))
@@ -297,7 +335,7 @@ def get_context(context):
 			frappe.throw(_("The Condition '{0}' is invalid").format(self.condition))
 
 	def validate_filters(self):
-		if not self.filters:
+		if not self.filters or not self.document_type:  # @dokos: scheduled notifications
 			return
 
 		filters = json.loads(self.filters)
@@ -325,7 +363,58 @@ def get_context(context):
 				alert=True,
 			)
 
+	# @dokos: scheduled notifications, not linked to a document
+	def validate_schedule(self):
+		if self.event != "Scheduled":
+			return
+
+		self.document_type = None
+		self.condition_type = "Python"
+		self.send_to_all_assignees = 0
+		self.attach_print = 0
+		self.attach_files = None
+		self.set_property_after_alert = None
+		for recipient in self.recipients:
+			recipient.receiver_by_document_field = None
+
+		if self.run_as in ("Administrator", "Guest"):
+			frappe.throw(_("A scheduled notification cannot run as {0}").format(self.run_as))
+
+		if self.schedule_frequency == "Monthly" and not 1 <= cint(self.schedule_day_of_month) <= 28:
+			frappe.throw(_("Day of Month must be between 1 and 28"))
+
+		try:
+			croniter(self.get_schedule_cron())
+		except (CroniterBadCronError, ValueError, TypeError):
+			frappe.throw(_("{0} is not a valid Cron expression").format(self.cron_format))
+
+		keys = [get_data_key(source.label) for source in self.data_sources]
+		if duplicates := {key for key in keys if keys.count(key) > 1}:
+			frappe.throw(_("Data source labels must be unique: {0}").format(", ".join(sorted(duplicates))))
+
+	# @dokos: AI-generated messages
+	def validate_ai_message(self):
+		if self.message_source != "AI Generated":
+			return
+
+		if self.email_template:
+			frappe.throw(_("An Email Template cannot be used with an AI-generated message"))
+
+		if self.message_type == "Block Editor":
+			self.message_type = "Markdown"
+
+		if not is_ai_generator_available():
+			frappe.throw(_("No installed app can write AI-generated notification messages"))
+
+		validate_template(self.ai_prompt)
+
+		if self.ai_fallback == "Send Template Message" and not self.message:
+			frappe.throw(_("Please write the template message sent when the AI fails"))
+
 	def validate_forbidden_document_types(self):
+		if not self.document_type:  # @dokos: scheduled notifications
+			return
+
 		if self.document_type in FORBIDDEN_DOCUMENT_TYPES or (
 			frappe.get_meta(self.document_type).istable and self.event not in DATE_BASED_EVENTS
 		):
@@ -480,6 +569,61 @@ def get_context(context):
 
 		return docs
 
+	# @dokos: scheduled notifications, not linked to a document
+	def get_schedule_cron(self) -> str:
+		if self.schedule_frequency == "Cron":
+			return (self.cron_format or "").strip()
+
+		time = get_time(self.schedule_time or "08:00:00")
+		day_of_month, day_of_week = "*", "*"
+		if self.schedule_frequency == "Weekly":
+			day_of_week = str(CRON_DAYS_OF_WEEK.index(self.schedule_day_of_week or "Monday"))
+		elif self.schedule_frequency == "Monthly":
+			day_of_month = str(cint(self.schedule_day_of_month) or 1)
+		return f"{time.minute} {time.hour} {day_of_month} * {day_of_week}"
+
+	def get_next_scheduled_run(self):
+		base = get_datetime(self.schedule_last_run or self.creation or now_datetime())
+		return croniter(self.get_schedule_cron(), base).get_next(datetime)
+
+	def is_schedule_due(self, now=None) -> bool:
+		return self.get_next_scheduled_run() <= get_datetime(now or now_datetime())
+
+	@frappe.whitelist()
+	def send_scheduled_now(self):
+		self.check_permission("write")
+		if self.event != "Scheduled":
+			frappe.throw(_("Only scheduled notifications can be sent now"))
+		enqueue_scheduled_notification(self.name)
+
+	def send_scheduled(self):
+		"""Read the data sources as `run_as`, then send the notification."""
+		if frappe.conf.get("mute_notifications"):
+			return
+
+		context = get_scheduled_context(self)
+		with run_as(self.run_as):
+			context["data"] = collect_data(self)
+			if self.condition and not safe_block_eval(self.condition, None, context):
+				return
+			if not self.set_ai_message(context):
+				return
+
+		self.send_notification_by_channel(None, context)
+
+	# @dokos: AI-generated messages
+	def set_ai_message(self, context) -> bool:
+		"""Add the AI message to the context. Return False when the notification must not be sent."""
+		if self.message_source != "AI Generated":
+			return True
+
+		message = generate_ai_message(self, context)
+		if message is not None:
+			context["ai_message"] = message
+			return True
+
+		return self.ai_fallback == "Send Template Message" and bool(self.message)
+
 	def queue_send(self, doc, enqueue_after_commit=True):
 		"""
 		Enqueue the process to build recipients and send notifications.
@@ -525,6 +669,25 @@ def get_context(context):
 
 		if self.is_standard:
 			self.load_standard_properties(context)
+
+		# @dokos: AI messages are written in a background job, not during the user's request
+		if (
+			self.message_source == "AI Generated"
+			and not getattr(frappe.local, "job", None)
+			and not frappe.in_test
+		):
+			frappe.enqueue(
+				"frappe.email.doctype.notification.notification.send_ai_notification",
+				queue="long",
+				enqueue_after_commit=True,
+				notification=self.name,
+				doctype=doc.doctype,
+				name=doc.name,
+			)
+			return
+
+		if not self.set_ai_message(context):  # @dokos
+			return
 
 		self.send_notification_by_channel(doc, context)
 
@@ -586,7 +749,7 @@ def get_context(context):
 			return None
 
 		email_template = frappe.get_cached_doc("Email Template", self.email_template)
-		doc_dict = doc.as_dict()
+		doc_dict = doc.as_dict() if doc else {}  # @dokos: scheduled notifications have no document
 		if email_template.use_html:
 			doc_dict = email_template.inject_email_account(doc_dict, self.sender_email)
 
@@ -620,7 +783,7 @@ def get_context(context):
 			email_content = template_content["message"]
 		else:
 			subject = _render(self.subject)
-			email_content = _render(self.message)
+			email_content = context.get("ai_message") or _render(self.message)  # @dokos
 
 		attachments = self.get_attachment(doc)
 
@@ -642,7 +805,7 @@ def get_context(context):
 			"title": subject,
 			"subject": subject,
 			"email_content": email_content,
-			"from_user": doc.modified_by or doc.owner,
+			"from_user": (doc.modified_by or doc.owner) if doc else self.run_as,  # @dokos
 			"attached_file": json.dumps(attachments) if attachments else None,
 		}
 		enqueue_create_notification(users, notification_doc)
@@ -677,7 +840,8 @@ def get_context(context):
 		communication = None
 		# Add mail notification to communication list
 		# No need to add if it is already a communication.
-		if doc.doctype != "Communication":
+		# @dokos: a scheduled notification has no document to link the communication to
+		if doc and doc.doctype != "Communication":
 			communication = make_communication(
 				doctype=get_reference_doctype(doc),
 				name=get_reference_name(doc),
@@ -756,7 +920,8 @@ def get_context(context):
 		send_via_sms_gateway(
 			receiver_list=self.get_receiver_list(doc, context, "mobile_no", self.get_mobile_no),
 			msg=frappe.utils.strip_html_tags(
-				frappe.render_template(self.message, context, restrict_globals=True)
+				context.get("ai_message")  # @dokos
+				or frappe.render_template(self.message, context, restrict_globals=True)
 			),
 		)
 
@@ -799,7 +964,7 @@ def get_context(context):
 			if recipient.condition:
 				if not safe_block_eval(recipient.condition, None, context):
 					continue
-			if recipient.receiver_by_document_field:
+			if doc and recipient.receiver_by_document_field:  # @dokos: no document when scheduled
 				data_field, child_field = _parse_receiver_by_document_field(
 					recipient.receiver_by_document_field
 				)
@@ -829,7 +994,7 @@ def get_context(context):
 				for email in emails:
 					recipients = recipients + email.split("\n")
 
-		if self.send_to_all_assignees:
+		if doc and self.send_to_all_assignees:  # @dokos: no document when scheduled
 			recipients = recipients + get_assignees(doc)
 
 		# @dokos: never send an automatic notification to a no-reply address
@@ -848,8 +1013,10 @@ def get_context(context):
 				if not safe_block_eval(recipient.condition, None, context):
 					continue
 
+			if not doc:  # @dokos: no document when scheduled
+				pass
 			# For sending messages to the owner's mobile phone number
-			if recipient.receiver_by_document_field == "owner":
+			elif recipient.receiver_by_document_field == "owner":
 				receiver_list += get_user_info([dict(user_name=doc.get("owner"))], field_on_user)
 			# For sending messages to the number specified in the receiver field
 			elif recipient.receiver_by_document_field:
@@ -876,6 +1043,8 @@ def get_context(context):
 	def get_attachment(self, doc) -> list[dict]:
 		"""Check Attachment Settings and return attachments accordingly"""
 		attachments = []
+		if not doc:  # @dokos: no document when scheduled
+			return attachments
 
 		if self.attach_print:
 			attachments.append(self.get_print(doc))
@@ -913,6 +1082,9 @@ def get_context(context):
 		}
 
 	def render(self, context):
+		if context.get("ai_message"):  # @dokos: AI-generated message
+			return context["ai_message"]
+
 		if self.message_type == "Block Editor":
 			from frappe.utils.block_editor import block_editor_json_to_html
 
@@ -990,6 +1162,69 @@ def trigger_offset_alerts():
 
 def trigger_daily_alerts():
 	trigger_notifications(None, "daily")
+
+
+# @dokos: scheduled notifications, not linked to a document
+def trigger_scheduled_notifications():
+	if frappe.flags.in_import or frappe.flags.in_patch:
+		return
+
+	now = now_datetime()
+	for d in get_scheduled_notifications(("Scheduled",)):
+		notification = frappe.get_doc("Notification", d.name)
+		try:
+			if not notification.is_schedule_due(now):
+				continue
+		except Exception:
+			notification.log_error(_("Invalid notification schedule"))
+			continue
+
+		notification.db_set("schedule_last_run", now, update_modified=False)
+		frappe.db.commit()  # nosemgrep: the sending runs in another job
+		enqueue_scheduled_notification(notification.name)
+
+
+def enqueue_scheduled_notification(notification: str):
+	frappe.enqueue(
+		"frappe.email.doctype.notification.notification.send_scheduled_notification",
+		queue="long",
+		job_id=f"scheduled_notification::{notification}",
+		deduplicate=True,
+		enqueue_after_commit=True,
+		notification=notification,
+	)
+
+
+def send_scheduled_notification(notification: str):
+	notification = frappe.get_doc("Notification", notification)
+	try:
+		notification.send_scheduled()
+	except Exception:
+		notification.log_error(_("Failed to send scheduled Notification"))
+
+
+# @dokos: AI-generated messages for documents
+def send_ai_notification(notification: str, doctype: str, name: str):
+	notification = frappe.get_doc("Notification", notification)
+	if not frappe.db.exists(doctype, name):
+		return
+	notification.send(frappe.get_doc(doctype, name))
+
+
+def get_scheduled_context(notification) -> dict:
+	context = get_context(None)
+	context.update({"alert": notification, "data": frappe._dict()})
+	return context
+
+
+@contextmanager
+def run_as(user: str):
+	previous_user = frappe.session.user
+	frappe.set_user(user)
+	try:
+		yield
+	finally:
+		frappe.set_user(previous_user)
 
 
 def get_scheduled_notifications(events: tuple[str, ...]) -> list[dict]:
@@ -1179,10 +1414,14 @@ def get_emails_from_template(template, context):
 
 
 def get_reference_doctype(doc):
+	if not doc:  # @dokos: scheduled notifications
+		return None
 	return doc.parenttype if doc.meta.istable else doc.doctype
 
 
 def get_reference_name(doc):
+	if not doc:  # @dokos: scheduled notifications
+		return None
 	return doc.parent if doc.meta.istable else doc.name
 
 

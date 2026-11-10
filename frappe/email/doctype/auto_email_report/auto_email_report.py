@@ -13,6 +13,8 @@ import frappe
 from frappe import _
 from frappe.desk.query_report import build_xlsx_data, get_reference_report
 from frappe.email.email_body import get_formatted_html
+from frappe.email.report_data import get_half_year_start as _get_half_year_start  # @dokos
+from frappe.email.report_data import get_period_date_range, run_report  # @dokos
 from frappe.model.document import Document
 from frappe.model.naming import append_number_if_name_exists
 from frappe.utils import (
@@ -150,8 +152,6 @@ class AutoEmailReport(Document):
 
 	def get_report_content(self):
 		"""Return file for the report in given format."""
-		report = frappe.get_doc("Report", self.report)
-
 		self.filters = frappe.parse_json(self.filters) if self.filters else {}
 
 		if self.report_type == "Report Builder" and self.data_modified_till:
@@ -163,13 +163,8 @@ class AutoEmailReport(Document):
 		if self.report_type != "Report Builder" and self.dynamic_date_filters_set():
 			self.prepare_dynamic_filters()
 
-		columns, data = report.get_data(
-			limit=self.no_of_rows or 100,
-			user=self.user,
-			filters=self.filters,
-			as_dict=True,
-			ignore_prepared_report=True,
-			are_default_filters=False,
+		columns, data = run_report(  # @dokos: shared with scheduled Notifications
+			self.report, filters=self.filters, user=self.user, limit=self.no_of_rows or 100
 		)
 
 		# add serial numbers
@@ -267,37 +262,11 @@ class AutoEmailReport(Document):
 
 	def prepare_dynamic_filters(self):
 		self.filters = frappe.parse_json(self.filters)
-
-		to_date = today()
-
-		if self.use_first_day_of_period:
-			from_date = to_date
-			if self.dynamic_date_period == "Daily":
-				from_date = add_to_date(to_date, days=-1)
-			elif self.dynamic_date_period == "Weekly":
-				from_date = get_first_day_of_week(from_date, as_str=True)
-			elif self.dynamic_date_period == "Monthly":
-				from_date = get_first_day(from_date, as_str=True)
-			elif self.dynamic_date_period == "Quarterly":
-				from_date = get_quarter_start(from_date, as_str=True)
-			elif self.dynamic_date_period == "Half Yearly":
-				from_date = get_half_year_start(as_str=True)
-			elif self.dynamic_date_period == "Yearly":
-				from_date = get_year_start(from_date, as_str=True)
-
-			self.set_date_filters(from_date, to_date)
-		else:
-			from_date_value = {
-				"Daily": ("days", -1),
-				"Weekly": ("weeks", -1),
-				"Monthly": ("months", -1),
-				"Quarterly": ("months", -3),
-				"Half Yearly": ("months", -6),
-				"Yearly": ("years", -1),
-			}[self.dynamic_date_period]
-
-			from_date = add_to_date(to_date, **{from_date_value[0]: from_date_value[1]})
-			self.set_date_filters(from_date, to_date)
+		# @dokos: shared with scheduled Notifications
+		from_date, to_date = get_period_date_range(
+			self.dynamic_date_period, start_of_period=self.use_first_day_of_period
+		)
+		self.set_date_filters(from_date, to_date)
 
 	def set_date_filters(self, from_date, to_date):
 		self.filters[self.from_date_field] = from_date
@@ -437,18 +406,8 @@ def update_field_types(columns):
 DATE_FORMAT = "%Y-%m-%d"
 
 
+# @dokos: kept for compatibility, see frappe.email.report_data
 def get_half_year_start(as_str=False):
-	"""
-	Returns the first day of the current half-year based on the current date.
-	"""
-	today_date = getdate(today())
-
-	half_year = 1 if today_date.month <= 6 else 2
-
-	year = today_date.year if half_year == 1 else today_date.year + 1
-	month = 1 if half_year == 1 else 7
-	day = 1
-
-	result_date = datetime.date(year, month, day)
-
+	"""Return the first day of the current half-year."""
+	result_date = _get_half_year_start()
 	return result_date if not as_str else result_date.strftime(DATE_FORMAT)

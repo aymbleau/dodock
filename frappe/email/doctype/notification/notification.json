@@ -34,6 +34,13 @@
   "minutes_offset",
   "datetime_last_run",
   "value_changed",
+  "schedule_frequency",
+  "schedule_day_of_week",
+  "schedule_day_of_month",
+  "schedule_time",
+  "cron_format",
+  "run_as",
+  "schedule_last_run",
   "col_break_1",
   "condition_type",
   "condition",
@@ -43,8 +50,13 @@
   "column_break_5",
   "send_to_all_assignees",
   "recipients",
+  "data_sources_section",
+  "data_sources",
   "message_sb",
   "email_template",
+  "message_source",
+  "ai_prompt",
+  "ai_fallback",
   "subject",
   "message_type",
   "message",
@@ -107,8 +119,9 @@
    "in_standard_filter": 1,
    "label": "Document Type",
    "options": "DocType",
-   "reqd": 1,
-   "search_index": 1
+   "search_index": 1,
+   "depends_on": "eval:doc.event!=\"Scheduled\"",
+   "mandatory_depends_on": "eval:doc.event!=\"Scheduled\""
   },
   {
    "default": "0",
@@ -138,7 +151,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Send Alert On",
-   "options": "\nNew\nSave\nSubmit\nCancel\nDays After\nDays Before\nMinutes After\nMinutes Before\nValue Change\nMethod",
+   "options": "\nNew\nSave\nSubmit\nCancel\nDays After\nDays Before\nMinutes After\nMinutes Before\nValue Change\nMethod\nScheduled",
    "reqd": 1,
    "search_index": 1
   },
@@ -255,13 +268,13 @@
   },
   {
    "collapsible": 1,
-   "depends_on": "eval:doc.document_type && doc.event && doc.channel != \"Webhook\"",
+   "depends_on": "eval:(doc.document_type || doc.event==\"Scheduled\") && doc.event && doc.channel != \"Webhook\"",
    "fieldname": "column_break_5",
    "fieldtype": "Section Break",
    "label": "Recipients"
   },
   {
-   "depends_on": "eval:doc.document_type",
+   "depends_on": "eval:doc.document_type || doc.event==\"Scheduled\"",
    "fieldname": "recipients",
    "fieldtype": "Table",
    "label": "Recipients",
@@ -293,7 +306,7 @@
   },
   {
    "default": "Add your message here",
-   "depends_on": "eval: !doc.email_template",
+   "depends_on": "eval:!doc.email_template && (doc.message_source!=\"AI Generated\" || doc.ai_fallback==\"Send Template Message\")",
    "fieldname": "message",
    "fieldtype": "Code",
    "ignore_xss_filter": 1,
@@ -358,7 +371,7 @@
   },
   {
    "default": "0",
-   "depends_on": "eval:doc.channel == 'Email'",
+   "depends_on": "eval:doc.channel == 'Email' && doc.event != 'Scheduled'",
    "fieldname": "send_to_all_assignees",
    "fieldtype": "Check",
    "label": "Send To All Assignees"
@@ -411,7 +424,7 @@
   },
   {
    "default": "Python",
-   "depends_on": "eval:doc.event",
+   "depends_on": "eval:doc.event && doc.event != \"Scheduled\"",
    "fieldname": "condition_type",
    "fieldtype": "Select",
    "label": "Condition Type",
@@ -444,13 +457,109 @@
    "fieldtype": "Select",
    "label": "From Attach Field",
    "mandatory_depends_on": "eval:doc.attach_files === \"From Field\""
+  },
+  {
+   "depends_on": "eval:doc.event==\"Scheduled\"",
+   "fieldname": "schedule_frequency",
+   "fieldtype": "Select",
+   "label": "Frequency",
+   "mandatory_depends_on": "eval:doc.event==\"Scheduled\"",
+   "options": "Daily\nWeekly\nMonthly\nCron",
+   "default": "Weekly"
+  },
+  {
+   "default": "Monday",
+   "depends_on": "eval:doc.event==\"Scheduled\" && doc.schedule_frequency==\"Weekly\"",
+   "fieldname": "schedule_day_of_week",
+   "fieldtype": "Select",
+   "label": "Day of Week",
+   "options": "Monday\nTuesday\nWednesday\nThursday\nFriday\nSaturday\nSunday"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.event==\"Scheduled\" && doc.schedule_frequency==\"Monthly\"",
+   "description": "Between 1 and 28",
+   "fieldname": "schedule_day_of_month",
+   "fieldtype": "Int",
+   "label": "Day of Month"
+  },
+  {
+   "default": "08:00:00",
+   "depends_on": "eval:doc.event==\"Scheduled\" && doc.schedule_frequency!=\"Cron\"",
+   "fieldname": "schedule_time",
+   "fieldtype": "Time",
+   "label": "Time"
+  },
+  {
+   "depends_on": "eval:doc.event==\"Scheduled\" && doc.schedule_frequency==\"Cron\"",
+   "description": "For example: 0 8 * * 1 (every Monday at 8:00)",
+   "fieldname": "cron_format",
+   "fieldtype": "Data",
+   "label": "Cron Format",
+   "mandatory_depends_on": "eval:doc.event==\"Scheduled\" && doc.schedule_frequency==\"Cron\""
+  },
+  {
+   "depends_on": "eval:doc.event==\"Scheduled\"",
+   "description": "The data is read with the permissions of this user",
+   "fieldname": "run_as",
+   "fieldtype": "Link",
+   "label": "Run As",
+   "mandatory_depends_on": "eval:doc.event==\"Scheduled\"",
+   "options": "User"
+  },
+  {
+   "depends_on": "eval:doc.event==\"Scheduled\"",
+   "fieldname": "schedule_last_run",
+   "fieldtype": "Datetime",
+   "label": "Last Sending",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.event==\"Scheduled\"",
+   "fieldname": "data_sources_section",
+   "fieldtype": "Section Break",
+   "label": "Data"
+  },
+  {
+   "description": "Reports and lists read at each sending. In the message, use data.&lt;label&gt;.columns and data.&lt;label&gt;.rows.",
+   "fieldname": "data_sources",
+   "fieldtype": "Table",
+   "label": "Data Sources",
+   "options": "Notification Data Source"
+  },
+  {
+   "default": "Template",
+   "depends_on": "eval:(doc.__onload && doc.__onload.ai_generator_available) || doc.message_source==\"AI Generated\"",
+   "fieldname": "message_source",
+   "fieldtype": "Select",
+   "label": "Message Source",
+   "options": "Template\nAI Generated"
+  },
+  {
+   "depends_on": "eval:doc.message_source==\"AI Generated\"",
+   "description": "Instructions to the AI model. The data of the document or of the data sources is added after them. Jinja is supported.",
+   "fieldname": "ai_prompt",
+   "fieldtype": "Code",
+   "label": "AI Instructions",
+   "mandatory_depends_on": "eval:doc.message_source==\"AI Generated\"",
+   "options": "Jinja"
+  },
+  {
+   "default": "Skip",
+   "depends_on": "eval:doc.message_source==\"AI Generated\"",
+   "description": "What to do when the AI message cannot be generated",
+   "fieldname": "ai_fallback",
+   "fieldtype": "Select",
+   "label": "If AI Fails",
+   "options": "Skip\nSend Template Message"
   }
  ],
  "grid_page_length": 50,
  "icon": "bell-dot",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-10 12:00:00.000000",
+ "modified": "2026-11-10 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Email",
  "name": "Notification",

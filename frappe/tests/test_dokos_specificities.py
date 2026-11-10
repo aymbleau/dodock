@@ -974,6 +974,16 @@ Notifications (recurring "Days After" rules)
   get_documents_for_today_with_repeat(); both paths share matches_condition(). An upstream
   rewrite of get_documents_for_today() that drops the dispatch sends repeated rules only once.
 
+Notifications (scheduled digests + AI-generated messages)
+- Notification event "Scheduled" has no document: trigger_scheduled_notifications (5-minute  -> frappe/email/doctype/notification/
+  cron) sends it from its cron schedule, after reading its "Notification Data Source" rows     test_notification_scheduled.py
+  (report or query) as `run_as`. The channel helpers (get_list_of_recipients,
+  get_attachment, send_an_email, create_system_notification, get_reference_doctype/name)
+  accept doc=None for it. A port that drops a `doc and` guard breaks every scheduled sending.
+- message_source "AI Generated": the text comes from the `notification_ai_generator` hook     -> same file
+  (implemented by dokos_ai) through context["ai_message"], which render(), SMS and system
+  notifications use before the template. Auto Email Report shares frappe/email/report_data.py.
+
 Notifications (generalized external collaboration webhook + Block Editor)
 - Notification channel "Webhook" (was the fork's "External Collaboration Tool"; converged   -> HERE (TestDokosNotificationExternalCollaboration)
   on upstream #44113 with patches/dokos/v5_0/rename_incoming_webhook_url +

@@ -354,6 +354,7 @@ scheduler_events = {
 		# 5 minutes
 		"0/5 * * * *": [
 			"frappe.email.doctype.notification.notification.trigger_offset_alerts",
+			"frappe.email.doctype.notification.notification.trigger_scheduled_notifications",  # @dokos
 			"frappe.search.sqlite_search.index_docs_in_queue",
 			"frappe.integrations.doctype.webhook.webhook.retry_failed_webhooks",
 			"frappe.automation_engine.scheduler.process_cron",

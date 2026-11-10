@@ -1,6 +1,8 @@
 # Copyright (c) 2026, Dokos SAS and contributors
 # For license information, please see license.txt
 
+import copy  # @dokos
+
 import frappe
 from frappe import _
 from frappe.model.document import Document
@@ -34,6 +36,23 @@ class EmailGroupMemberSource(Document):
 		user: DF.Link | None
 		started_by: DF.Link | None
 	# end: auto-generated types
+
+	# @dokos
+	def apply_fieldlevel_read_permissions(self):
+		from frappe.email.doctype.email_group.email_group import get_readable_member_sources
+
+		member = frappe.get_doc("Email Group Member", self.parent)
+		member.check_permission("read")
+		readable = get_readable_member_sources(member.email_group, [self])
+		if not readable.get(self.parent):
+			frappe.throw(_("Not permitted to read this origin."), frappe.PermissionError)
+		super().apply_fieldlevel_read_permissions()
+
+	# @dokos
+	def copy_with_fieldlevel_read_permissions(self):
+		doc = frappe.get_doc(copy.deepcopy(self.as_dict()))
+		doc.apply_fieldlevel_read_permissions()
+		return doc
 
 	def validate(self):
 		# @dokos
@@ -86,6 +105,47 @@ class EmailGroupMemberSource(Document):
 		from frappe.email.doctype.email_group.email_group_service import get_origin_key
 
 		return get_origin_key(self.as_dict())
+
+
+# @dokos
+def get_permission_query_conditions(user=None, filters=None):
+	from frappe.email.doctype.email_group.email_group import get_readable_member_sources
+
+	user = user or frappe.session.user
+	if user == "Administrator":
+		return ""
+	previous_user = frappe.session.user
+	try:
+		if user != previous_user:
+			frappe.set_user(user)
+		parent = filters.get("parent") if isinstance(filters, dict) else None
+		member_filters = {"name": parent} if isinstance(parent, str) and parent else None
+		members = frappe.get_list(
+			"Email Group Member", filters=member_filters, fields=["name", "email_group"], limit=0
+		)
+		if not members:
+			return "1 = 0"
+		groups = {row.name: row.email_group for row in members}
+		origins = frappe.get_all(
+			"Email Group Member Source",
+			filters={"parenttype": "Email Group Member", "parent": ["in", list(groups)]},
+			fields=["name", "parent", "origin_type", "source", "reference_doctype", "reference_name"],
+			limit=0,
+		)
+		by_group = {}
+		for origin in origins:
+			by_group.setdefault(groups[origin.parent], []).append(origin)
+		allowed = []
+		for group, rows in by_group.items():
+			for readable in get_readable_member_sources(group, rows).values():
+				allowed.extend(origin.name for origin in readable)
+		if not allowed:
+			return "1 = 0"
+		values = ", ".join(frappe.db.escape(name) for name in allowed)
+		return f"`tabEmail Group Member Source`.`name` in ({values})"
+	finally:
+		if user != previous_user:
+			frappe.set_user(previous_user)
 
 
 def on_doctype_update():

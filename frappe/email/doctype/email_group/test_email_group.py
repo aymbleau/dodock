@@ -49,6 +49,13 @@ class TestEmailGroup(IntegrationTestCase):
 		})
 		data = get_dashboard_data(group.name)
 		self.assertEqual(len(data["members"][0]["sources"]), 2)
+		member_name = frappe.db.get_value("Email Group Member", {"email_group": group.name}, "name")
+		source_name = frappe.db.get_value(
+			"Email Group Member Source", {"parent": member_name, "origin_type": "Dynamic"}, "name"
+		)
+		manual_name = frappe.db.get_value(
+			"Email Group Member Source", {"parent": member_name, "origin_type": "Manual"}, "name"
+		)
 		get_list = frappe.get_list
 		# @dokos
 		def restricted_list(doctype, *args, **kwargs):
@@ -63,12 +70,35 @@ class TestEmailGroup(IntegrationTestCase):
 
 		from frappe.api.v1 import read_doc
 		from frappe.client import get as get_document
+		from frappe.client import get_list as get_documents
+		from frappe.client import get_value
 
 		for restricted_doctype in ("Email Group Source", "User"):
 			with self.set_user(manager.name), patch("frappe.get_list", side_effect=restricted_list):
 				dashboard = get_dashboard_data(group.name)
 				self.assertEqual([row["origin_type"] for row in dashboard["members"][0]["sources"]], ["Manual"])
 				member_name = frappe.db.get_value("Email Group Member", {"email_group": group.name}, "name")
+
+				child_rows = get_documents(
+					"Email Group Member Source", parent="Email Group Member",
+					filters={"parent": member_name}, fields=["origin_type", "filter_snapshot"],
+				)
+				self.assertEqual([row["origin_type"] for row in child_rows], ["Manual"])
+				page = get_documents(
+					"Email Group Member Source", parent="Email Group Member", filters={"parent": member_name},
+					fields=["origin_type"], order_by="origin_type asc", limit_page_length=1,
+				)
+				self.assertEqual([row["origin_type"] for row in page], ["Manual"])
+				self.assertEqual(
+					get_document("Email Group Member Source", name=manual_name)["origin_type"], "Manual"
+				)
+				self.assertFalse(
+					get_value("Email Group Member Source", "filter_snapshot", source_name, parent="Email Group Member")
+				)
+				with self.assertRaises(frappe.PermissionError):
+					get_document("Email Group Member Source", name=source_name)
+				with self.assertRaises(frappe.PermissionError):
+					read_doc("Email Group Member Source", source_name)
 				member_data = get_document("Email Group Member", name=member_name)
 				self.assertEqual([row["origin_type"] for row in member_data["sources"]], ["Manual"])
 				api_data = read_doc("Email Group Member", member_name)

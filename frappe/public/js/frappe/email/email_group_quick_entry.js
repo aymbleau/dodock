@@ -36,6 +36,8 @@ frappe.ui.form.EmailGroupQuickEntryForm = class extends frappe.ui.form.QuickEntr
 		};
 		for (const [fieldname, values] of Object.entries(options)) {
 			const field = this.fields_dict[fieldname];
+			// @dokos
+			field.df.context = "Email Group";
 			field.df.options = values;
 			field.set_options();
 		}

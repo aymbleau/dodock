@@ -156,8 +156,9 @@ function render_card(frm, data) {
 				}
 			}
 		} else {
+			// @dokos
 			badges.append(
-				` <span class="es-badge" title="${__("Mailing list type")}" data-theme="blue">${frappe.utils.escape_html(list.type || "")}</span>`,
+				` <span class="es-badge" title="${__("Mailing list type")}" data-theme="blue">${frappe.utils.escape_html(__(list.type || "", null, "Email Group"))}</span>`,
 			);
 			badges.append(
 				` <span class="es-badge" title="${__("E-mail address count")}">${list.active_count}</span>`,

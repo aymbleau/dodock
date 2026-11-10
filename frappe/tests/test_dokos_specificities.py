@@ -465,6 +465,12 @@ Query builder (postgres support)
   makes the postgres override look redundant — deleting it would send every non-public
   schema to the wrong table (or to [] -> TableMissingError) with nothing failing on MariaDB.
 
+Notifications (recurring "Days After" rules)
+- Notification.repeat / repeat_every / repeat_unit / max_occurrences / stop_after_days:      -> frappe/email/doctype/notification/
+  get_documents_for_today() hands repeated "Days After" rules to                               test_notification_repeat.py
+  get_documents_for_today_with_repeat(); both paths share matches_condition(). An upstream
+  rewrite of get_documents_for_today() that drops the dispatch sends repeated rules only once.
+
 Notifications (generalized external collaboration webhook + Block Editor)
 - Notification dispatches channel "External Collaboration Tool" to                          -> HERE (TestDokosNotificationExternalCollaboration)
   send_an_external_collaboration_tool_msg(), which posts through the generalized

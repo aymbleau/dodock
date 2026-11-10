@@ -83,6 +83,9 @@
 				<a v-if="show_complete(email)" @click.prevent="$emit('complete', email)">{{
 					__("Complete the record")
 				}}</a>
+				<a v-if="show_create_contact(email)" @click.prevent="$emit('create-contact', email)">{{
+					__("Create a contact")
+				}}</a>
 			</div>
 		</div>
 	</div>
@@ -127,8 +130,12 @@ export default {
 			type: Boolean,
 			default: false,
 		},
+		canCreateContact: {
+			type: Boolean,
+			default: false,
+		},
 	},
-	emits: ["toggle", "complete", "generic-choice"],
+	emits: ["toggle", "complete", "generic-choice", "create-contact"],
 	computed: {
 		emails() {
 			return this.row.emails || [this.row];
@@ -201,6 +208,10 @@ export default {
 				email.can_complete &&
 				Boolean(email.completion_target)
 			);
+		},
+		show_create_contact(email) {
+			return this.canCreateContact && email.reference_doctype === "Customer" &&
+				!email.contact && ["no_contact", "no_email"].includes(email.status);
 		},
 	},
 };

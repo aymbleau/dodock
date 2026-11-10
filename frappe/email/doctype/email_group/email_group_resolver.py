@@ -22,6 +22,24 @@ RESOLVER_STATUSES = (
 
 
 # @dokos
+@frappe.whitelist()
+def can_create_customer_contact(customer: str) -> bool:
+	from frappe.email.doctype.email_group_settings.email_group_settings import ensure_enabled
+
+	ensure_enabled()
+	frappe.has_permission("Customer", "read", doc=customer, throw=True)
+	frappe.has_permission("Contact", "create", throw=True)
+	if frappe.db.get_value("Customer", customer, "customer_primary_contact"):
+		return False
+	return not bool(
+		frappe.db.exists(
+			"Dynamic Link",
+			{"parenttype": "Contact", "link_doctype": "Customer", "link_name": customer},
+		)
+	)
+
+
+# @dokos
 def resolve_candidates(
 	references: list[dict[str, Any] | Any],
 	*,

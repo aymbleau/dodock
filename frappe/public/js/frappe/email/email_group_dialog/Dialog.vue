@@ -76,8 +76,10 @@
 				:row="item.row"
 				:checked-emails="checked"
 				:selection-read-only="selection_read_only"
+				:can-create-contact="can_create_contact && !submitting"
 				@toggle="toggle"
 				@complete="complete_record"
+				@create-contact="create_missing_contact"
 				@generic-choice="set_generic_choice"
 			/>
 
@@ -107,8 +109,10 @@
 					:row="item.row"
 					:checked-emails="checked"
 					:selection-read-only="selection_read_only"
+					:can-create-contact="can_create_contact && !submitting"
 					@toggle="toggle"
 					@complete="complete_record"
+					@create-contact="create_missing_contact"
 					@generic-choice="set_generic_choice"
 				/>
 			</details>
@@ -401,7 +405,30 @@ export default {
 			return __("Nobody can be added from the selected documents.");
 		},
 	},
+	// @dokos
 	methods: {
+		async create_missing_contact(row) {
+			if (this.submitting || !this.can_create_contact || !this.on_create_contact) return;
+			this.submitting = true;
+			try {
+				const available = await frappe.xcall(
+					"frappe.email.doctype.email_group.email_group_resolver.can_create_customer_contact",
+					{ customer: row.reference_name },
+				);
+				if (!available) {
+					frappe.msgprint(__("A contact is already linked to this customer."));
+					return;
+				}
+				const selected = [...this.selectable_checked];
+				const result = await this.on_create_contact(row);
+				if (result) {
+					const emails = typeof result === "string" ? [...selected, result] : selected;
+					await this.load_preview(this.list_name, emails);
+				}
+			} finally {
+				this.submitting = false;
+			}
+		},
 		is_no_email_row(item) {
 			const emails = item.row.emails || [item.row];
 			return emails.length > 0 && emails.every((email) => email.status === "no_email");

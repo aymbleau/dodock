@@ -164,7 +164,16 @@ function open_create_list(parent_dialog) {
 }
 
 // @dokos
-function open_create_contact(row) {
+async function open_create_contact(row) {
+	let customer = null;
+	if (row.reference_doctype === "Customer" && row.reference_name) {
+		try {
+			customer = await frappe.db.get_doc("Customer", row.reference_name);
+		} catch {
+			frappe.msgprint(__("Unable to load the customer record."));
+			return null;
+		}
+	}
 	return new Promise((resolve) => {
 		let created = false;
 		frappe.ui.form
@@ -172,12 +181,14 @@ function open_create_contact(row) {
 				"Contact",
 				(contact) => {
 					created = true;
-					resolve(contact.email_id || row.email);
+					resolve(contact.email_id || row.email || true);
 				},
 				null,
 				{
 					doctype: "Contact",
-					contact_email: row.email,
+					first_name: customer?.customer_type === "Individual" ? customer.customer_name : "",
+					contact_email: row.email || customer?.email_id || "",
+					contact_mobile: customer?.mobile_no || "",
 					links: [
 						{
 							link_doctype: row.reference_doctype,

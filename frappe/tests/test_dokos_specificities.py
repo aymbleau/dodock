@@ -577,6 +577,8 @@ Mailing lists (Email Group service, resolver, oppositions)
   ContactQuickEntryForm to map a contact_email field).
 
 Email Group (distribution lists)
+- Dynamic lists keep the HTML mount for SourcesTable in their settings, while the legacy   -> email_groups.py (TestDokosEmailGroupSourcesDisplay)
+  import DocType and filters stay hidden. The form cannot mount the table without its field.
 - EmailGroup.import_data raises "No Email field found" when the import doctype has no      -> email_groups.py (TestDokosEmailGroupImportSource)
   Email field and no contact source, so auto_update_email_groups logs the broken group.
   The dokos#721 resolver refactor (MR !11402) dropped it: the import silently did nothing.
@@ -1160,6 +1162,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosQueryReportTabulatorAndCsv,
 )
 from frappe.tests.dokos_specificities.document_model import TestDokosDocumentModelMerge
+from frappe.tests.dokos_specificities.email_groups import TestDokosEmailGroupSourcesDisplay  # @dokos
 from frappe.tests.utils import FrappeTestCase
 from frappe.translate import print_language
 from frappe.utils.formatters import format_value

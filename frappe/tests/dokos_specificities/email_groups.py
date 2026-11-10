@@ -17,6 +17,32 @@ from frappe.modules.utils import get_doc_path
 from frappe.tests.utils import FrappeTestCase
 
 
+# @dokos
+class TestDokosEmailGroupSourcesDisplay(FrappeTestCase):
+	"""@dokos: dynamic mailing lists keep their sources table in the settings tab.
+
+	The form mounts SourcesTable in ``import_sources_display``; dropping this HTML field
+	prevents the table from appearing. The legacy import fields must remain hidden while
+	their stored values are retained for migration.
+	"""
+
+	def test_sources_display_and_legacy_fields(self):
+		path = Path(frappe.get_app_path("frappe", "email", "doctype", "email_group", "email_group.json"))
+		definition = json.loads(path.read_text())
+		fields = {field["fieldname"]: field for field in definition["fields"]}
+		self.assertIn("import_sources_display", definition["field_order"])
+		order = definition["field_order"]
+		self.assertLess(order.index("settings_tab"), order.index("import_sources_display"))
+		self.assertLess(order.index("import_sources_display"), order.index("synchronization_tab"))
+		self.assertEqual(fields["import_sources_display"]["fieldtype"], "HTML")
+		self.assertEqual(
+			fields["import_sources_display"]["depends_on"],
+			"eval:doc.membership_mode === 'Dynamic' && !doc.__islocal",
+		)
+		self.assertTrue(fields["import_doctype"]["hidden"])
+		self.assertTrue(fields["import_filters_display"]["hidden"])
+
+
 class TestDokosEmailGroupImportSource(FrappeTestCase):
 	"""@dokos: ``EmailGroup.import_data`` must keep two behaviours of the pre-resolver import.
 

@@ -7,9 +7,10 @@
 			<span v-if="list_loaded"> · {{ __("{0} admissible addresses", [admissible_emails.length]) }}</span>
 			<span v-if="list_loaded"> · {{ __("{0} addresses selected", [selectable_checked.length]) }}</span>
 		</div>
+		<!-- @dokos -->
 		<div v-if="list_info" class="text-muted small mb-2">
-			<span>{{ list_info.nature }}</span>
-			<span class="es-badge ml-2">{{ list_info.mode }}</span>
+			<span>{{ __(list_info.nature, null, "Email Group") }}</span>
+			<span class="es-badge ml-2">{{ __(list_info.mode) }}</span>
 			<span class="ml-2">{{ list_info.active_count }}</span>
 		</div>
 

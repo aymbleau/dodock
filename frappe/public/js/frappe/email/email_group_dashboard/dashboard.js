@@ -92,7 +92,9 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 					// @dokos
 					const sourceStatus = source.active ? __("Active origin") : __("Inactive origin");
 					const theme = sourceTheme[source.origin_type];
-					const label = source.active ? __(source.origin_type) : __("{0} (inactive)", [__(source.origin_type)]);
+					// @dokos
+					const originLabel = __(source.origin_type, null, "Email Group Member Source");
+					const label = source.active ? originLabel : __("{0} (inactive)", [originLabel]);
 					const sourceLink = source.source
 						? `<a href="/desk/${escape(
 								frappe.router.slug("Email Group Source"),
@@ -162,7 +164,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 
 			// @dokos
 			const legalBasis = `<details class="email-group-dashboard__disclosure"><summary>${escape(
-				member.legal_basis ? __(member.legal_basis) : "—",
+				member.legal_basis ? __(member.legal_basis, null, "Email Group") : "—",
 			)}${chevron}<span class="sr-only">${escape(__("Show legal basis details"))}</span></summary><small>${escape(
 				member.legal_basis_source ? __(member.legal_basis_source) : "—",
 			)} · ${escape(formatDateTime(member.legal_basis_recorded_on))}</small></details>`;
@@ -185,6 +187,8 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 				member.generic
 					? `<span class="es-badge" data-size="sm" data-theme="violet"><span class="es-badge__label">${__(
 							"Generic",
+							null,
+							"Email Group Member Source",
 						)}</span></span>`
 					: ""
 			}</td><td>${linkedText}</td><td>${legalBasis}</td><td>${
@@ -476,6 +480,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 					fieldname: "legal_basis",
 					fieldtype: "Select",
 					label: __("Legal Basis"),
+					context: "Email Group",
 					options:
 						"\nConsent (Opt-In)\nLegitimate Interest\nContractual Necessity\nLegacy - Undocumented",
 				},
@@ -489,6 +494,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 					fieldname: "origin_type",
 					fieldtype: "Select",
 					label: __("Origin"),
+					context: "Email Group Member Source",
 					options: "\nDynamic\nGeneric\nImport\nManual\nSynchronized\nLegacy",
 				},
 				{

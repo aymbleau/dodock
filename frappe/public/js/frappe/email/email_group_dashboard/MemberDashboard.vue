@@ -62,8 +62,9 @@
 				<button type="button" class="email-group-dashboard__filter" data-category="Unsubscribed">
 					{{ __("Unsubscribed") }} <span data-count="unsubscribed">—</span>
 				</button>
+				<!-- @dokos -->
 				<button type="button" class="email-group-dashboard__filter" data-category="Generic">
-					{{ __("Generic") }} <span data-count="generic">—</span>
+					{{ __("Generic", null, "Email Group Member Source") }} <span data-count="generic">—</span>
 				</button>
 			</div>
 			<div class="email-group-dashboard__search-tools">

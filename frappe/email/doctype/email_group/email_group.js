@@ -283,7 +283,7 @@ function setup_email_group_title_badges(frm) {
 	titleArea.find(".email-group-title-badges").remove();
 	const badges = $(`
 		<div class="email-group-title-badges">
-			<span class="es-badge" data-size="sm" data-theme="blue"><span class="es-badge__label">${frappe.utils.escape_html(__(frm.doc.email_group_type || ""))}</span></span>
+			<span class="es-badge" data-size="sm" data-theme="blue"><span class="es-badge__label">${frappe.utils.escape_html(__(frm.doc.email_group_type || "", null, "Email Group"))}</span></span>
 			<span class="es-badge" data-size="sm"><span class="es-badge__label">${frappe.utils.escape_html(__(frm.doc.membership_mode || "Static"))}</span></span>
 		</div>
 	`);
@@ -307,9 +307,9 @@ function setup_email_group_sidebar(frm) {
 			<div class="form-sidebar-label">${frappe.utils.icon("mailbox")}<span class="ellipsis">${__("List Settings")}</span></div>
 		</div>
 		<div class="email-group-sidebar-settings__details">
-			<div><span>${__("Type")}</span><strong>${frappe.utils.escape_html(__(frm.doc.email_group_type || "—"))}</strong></div>
+			<div><span>${__("Type")}</span><strong>${frappe.utils.escape_html(__(frm.doc.email_group_type || "—", null, "Email Group"))}</strong></div>
 			<div><span>${__("Mode")}</span><strong>${frappe.utils.escape_html(__(frm.doc.membership_mode || "Static"))}</strong></div>
-			<div><span>${__("Legal Basis")}</span><strong>${frappe.utils.escape_html(__(frm.doc.default_legal_basis || "—"))}</strong></div>
+			<div><span>${__("Legal Basis")}</span><strong>${frappe.utils.escape_html(__(frm.doc.default_legal_basis || "—", null, "Email Group"))}</strong></div>
 			<div><span>${__("Update")}</span><strong>${frm.doc.auto_update ? __("Daily") : __("Manual")}</strong></div>
 		</div>
 		<button type="button" class="btn btn-default btn-xs" data-edit-list-settings>${__("Edit List Settings")}</button>

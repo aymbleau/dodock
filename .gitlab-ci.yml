@@ -16,7 +16,7 @@ variables:
 tests:
   image: $DOCLI_IMAGE
   stage: Test
-  parallel: 3
+  parallel: 4
   # Start without waiting for the Semgrep/Lint stages, and let a newer pipeline
   # on the same MR cancel this one instead of finishing a superseded run.
   needs: []

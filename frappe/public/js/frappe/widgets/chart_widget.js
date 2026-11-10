@@ -772,6 +772,12 @@ export default class ChartWidget extends Widget {
 			options = chart_options.options;
 		}
 
+		// @dokos: chart sources such as Sales Analytics return the fieldtype of their values
+		if (this.chart_doc.chart_type == "Custom" && !fieldtype) {
+			fieldtype = this.data?.fieldtype;
+			options = this.data?.options;
+		}
+
 		if (this.chart_doc.currency) {
 			chart_args.tooltipOptions = {
 				formatTooltipY: (value) => format_currency(value, this.chart_doc.currency),

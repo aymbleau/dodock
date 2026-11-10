@@ -77,6 +77,9 @@
 					:data-theme="badge_theme(email)"
 					>{{ badge(email) }}</span
 				>
+				<span v-if="error_reason(email)" class="text-muted small">
+					{{ error_reason(email) }}
+				</span>
 				<a v-if="show_complete(email)" @click.prevent="$emit('complete', email)">{{
 					__("Complete the record")
 				}}</a>
@@ -97,6 +100,15 @@ const REASON_LABELS = {
 	duplicate_in_batch: "Already listed",
 	doctype_disabled: "Disabled for this document",
 	no_permission: "Not permitted",
+};
+
+// @dokos
+const ERROR_REASON_LABELS = {
+	missing_reference: "The selected record is invalid",
+	missing_document: "The selected record is no longer available",
+	missing_email: "No email address was found",
+	missing_generic_email_field: "No readable email field was found",
+	invalid_email: "Invalid email address",
 };
 
 // @dokos
@@ -179,8 +191,16 @@ export default {
 			}
 			return undefined;
 		},
+		error_reason(email) {
+			if (email.status !== "error") return null;
+			return __(ERROR_REASON_LABELS[email.reason] || "Could not be processed");
+		},
 		show_complete(email) {
-			return email.status === "no_email" && Boolean(email.contact);
+			return (
+				email.status === "no_email" &&
+				email.can_complete &&
+				Boolean(email.completion_target)
+			);
 		},
 	},
 };

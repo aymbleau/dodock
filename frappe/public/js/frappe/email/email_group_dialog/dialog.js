@@ -74,13 +74,13 @@ class DialogOpener {
 			preselect_admissible: Boolean(preselect_admissible),
 			on_create_list: () => open_create_list(dialog),
 			on_create_contact: (row) => open_create_contact(row),
-			on_complete_contact: ({ contact, list_name, selection_mode: mode }) => {
+			on_complete_record: ({ target, list_name, selection_mode: mode }) => {
 				dialog.hide();
 				// @dokos: forms only run frappe.route_hooks.after_save — a route_options entry is
 				// never called and gets serialised into the URL instead
 				frappe.route_hooks.after_save = () =>
 					resume({ email_group: list_name, selection_mode: mode });
-				frappe.set_route("Form", "Contact", contact);
+				frappe.set_route("Form", target.doctype, target.name);
 			},
 			on_added: (result) => on_added?.(result),
 			on_close: () => dialog.hide(),

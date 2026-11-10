@@ -82,7 +82,7 @@
 			/>
 
 			<button
-				v-if="all_candidate_rows.length > preview_row_limit"
+				v-if="displayable_candidate_rows.length > preview_row_limit"
 				type="button"
 				class="es-button email-group-dialog__show-all"
 				@click="show_all_rows = !show_all_rows"
@@ -90,9 +90,28 @@
 				{{
 					show_all_rows
 						? __("Show fewer rows")
-						: __("See all {0} rows", [all_candidate_rows.length])
+						: __("See all {0} rows", [displayable_candidate_rows.length])
 				}}
 			</button>
+
+			<details
+				v-if="missing_email_rows.length"
+				class="email-group-dialog__missing-email-rows"
+			>
+				<summary>
+					{{ __("Records without an email address ({0})", [missing_email_rows.length]) }}
+				</summary>
+				<candidate-row
+					v-for="item in missing_email_rows"
+					:key="item.key"
+					:row="item.row"
+					:checked-emails="checked"
+					:selection-read-only="selection_read_only"
+					@toggle="toggle"
+					@complete="complete_record"
+					@generic-choice="set_generic_choice"
+				/>
+			</details>
 
 			<div
 				v-if="!contact_rows.length && !generic_rows.length && list_loaded"
@@ -186,7 +205,7 @@ export default {
 			type: Function,
 			default: null,
 		},
-		on_complete_contact: {
+		on_complete_record: {
 			type: Function,
 			default: null,
 		},
@@ -263,7 +282,9 @@ export default {
 		},
 		contact_rows() {
 			const groups = new Map();
-			for (const candidate of this.candidates.filter((row) => !row.is_fallback)) {
+			for (const candidate of this.candidates.filter(
+				(row) => !row.is_fallback && row.status !== "no_permission",
+			)) {
 				const key = candidate.contact || candidate.row_key;
 				const group = groups.get(key) || {
 					...candidate,
@@ -285,7 +306,7 @@ export default {
 		},
 		generic_rows() {
 			return this.candidates
-				.filter((row) => row.is_fallback)
+				.filter((row) => row.is_fallback && row.status !== "no_permission")
 				.map((row) => ({
 					...row,
 					show_exclusive_generic_choice: this.is_exclusive_generic_candidate(row),
@@ -298,10 +319,17 @@ export default {
 				...this.generic_rows.map((row) => ({ key: row.row_key, row })),
 			];
 		},
+		missing_email_rows() {
+			return this.all_candidate_rows.filter((item) => this.is_no_email_row(item));
+		},
+		displayable_candidate_rows() {
+			return this.all_candidate_rows.filter((item) => !this.is_no_email_row(item));
+		},
 		visible_candidate_rows() {
+			const rows = this.displayable_candidate_rows;
 			return this.show_all_rows
-				? this.all_candidate_rows
-				: this.all_candidate_rows.slice(0, this.preview_row_limit);
+				? rows
+				: rows.slice(0, this.preview_row_limit);
 		},
 		selected_contact_rows() {
 			return this.generic_rows.filter(
@@ -374,6 +402,10 @@ export default {
 		},
 	},
 	methods: {
+		is_no_email_row(item) {
+			const emails = item.row.emails || [item.row];
+			return emails.length > 0 && emails.every((email) => email.status === "no_email");
+		},
 		display_name(row) {
 			return row.full_name || row.email || row.reference_name || "";
 		},
@@ -524,9 +556,14 @@ export default {
 			const peers = this.candidates.filter(
 				(candidate) =>
 					candidate.reference_doctype === row.reference_doctype &&
-					candidate.reference_name === row.reference_name
+					candidate.reference_name === row.reference_name &&
+					candidate.status !== "no_email",
 			);
-			return peers.length === 1 && peers[0].row_key === row.row_key && Boolean(row.canonical_email);
+			return (
+				peers.length === 1 &&
+				peers[0].row_key === row.row_key &&
+				Boolean(row.canonical_email)
+			);
 		},
 		set_generic_choice({ email, choice }) {
 			if (!email?.show_exclusive_generic_choice || this.selection_read_only) return;
@@ -539,13 +576,24 @@ export default {
 			}
 		},
 		complete_record(row) {
-			if (!row.contact) return;
-			if (!this.on_complete_contact) {
-				frappe.set_route("Form", "Contact", row.contact);
+			const target =
+				row.completion_target ||
+				(row.contact ? { doctype: "Contact", name: row.contact } : null);
+			if (!target) return;
+			if (!this.on_complete_record) {
+				if (this.on_complete_contact && target.doctype === "Contact") {
+					this.on_complete_contact({
+						contact: target.name,
+						list_name: this.list_name,
+						selection_mode: this.selection_mode,
+					});
+					return;
+				}
+				frappe.set_route("Form", target.doctype, target.name);
 				return;
 			}
-			this.on_complete_contact({
-				contact: row.contact,
+			this.on_complete_record({
+				target,
 				list_name: this.list_name,
 				selection_mode: this.selection_mode,
 			});

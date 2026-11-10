@@ -119,16 +119,14 @@ def resolve_reference(
 	name = reference["reference_name"]
 	if not doctype or not name:
 		return [
-			make_status_row(
-				reference, None, None, "error", reason=_("A referenced document name is required.")
-			)
+			make_status_row(reference, None, None, "error", reason="missing_reference")
 		]
 	if not frappe.has_permission(doctype, "read", doc=name):
 		return [make_status_row(reference, None, None, "no_permission", reason="no_permission")]
 	if not is_reference_doctype_enabled(doctype):
 		return [make_status_row(reference, None, None, "excluded", reason="doctype_disabled")]
 	if not frappe.db.exists(doctype, name):
-		return [make_status_row(reference, None, None, "error", reason=_("Referenced document not found."))]
+		return [make_status_row(reference, None, None, "error", reason="missing_document")]
 
 	if doctype == "Contact":
 		return resolve_contact_reference(
@@ -171,7 +169,16 @@ def resolve_contact_reference(
 	else:
 		emails = [primary_email] if primary_email and str(primary_email).strip() else []
 	if not emails:
-		return [make_status_row(reference, None, contact_name, "no_email", reason="no_email")]
+		return [
+			make_status_row(
+				reference,
+				None,
+				contact_name,
+				"no_email",
+				reason="no_email",
+				completion_target=get_completion_target(reference, contact=contact_name),
+			)
+		]
 
 	user = frappe.db.get_value("Contact", contact_name, "user") or None
 	results = []
@@ -218,7 +225,16 @@ def resolve_user_reference(
 	fieldname = generic_email_field or "email"
 	email = frappe.db.get_value("User", user_name, fieldname)
 	if not email or not str(email).strip():
-		return [make_status_row(reference, None, None, "no_email", reason="no_email")]
+		return [
+			make_status_row(
+				reference,
+				None,
+				None,
+				"no_email",
+				reason="no_email",
+				completion_target=get_completion_target(reference, email_field=fieldname),
+			)
+		]
 	return [
 		build_email_candidate(
 			email,
@@ -254,6 +270,33 @@ def is_readable_email_field(doctype: str, fieldname: str) -> bool:
 	if not field or field.options != "Email":
 		return False
 	return not field.permlevel or field.permlevel in meta.get_permlevel_access("read")
+
+
+# @dokos
+def is_writable_email_field(doctype: str, fieldname: str) -> bool:
+	meta = frappe.get_meta(doctype)
+	field = meta.get_field(fieldname)
+	if not field or field.options != "Email" or field.hidden or field.read_only:
+		return False
+	return not field.permlevel or field.permlevel in meta.get_permlevel_access("write")
+
+
+# @dokos
+def get_completion_target(
+	reference: dict, *, contact: str | None = None, email_field: str | None = None
+) -> dict[str, str] | None:
+	if contact and frappe.has_permission("Contact", "write", doc=contact):
+		return {"doctype": "Contact", "name": contact}
+
+	doctype = reference.get("reference_doctype")
+	name = reference.get("reference_name")
+	if not doctype or not name or doctype == "Contact" or not email_field:
+		return None
+	if not frappe.has_permission(doctype, "write", doc=name):
+		return None
+	if not is_writable_email_field(doctype, email_field):
+		return None
+	return {"doctype": doctype, "name": name}
 
 
 # @dokos
@@ -301,7 +344,18 @@ def resolve_generic_reference(
 	for contact_name in selected:
 		email = frappe.db.get_value("Contact", contact_name, "email_id")
 		if not email or not str(email).strip():
-			results.append(make_status_row(reference, None, contact_name, "no_email", reason="no_email"))
+			results.append(
+				make_status_row(
+					reference,
+					None,
+					contact_name,
+					"no_email",
+					reason="no_email",
+					completion_target=get_completion_target(
+						reference, contact=contact_name, email_field=generic_email_field
+					),
+				)
+			)
 			continue
 		if commercial_exclusion := contact_commercial_exclusion(reference, contact_name, email):
 			results.append(commercial_exclusion)
@@ -318,6 +372,21 @@ def resolve_generic_reference(
 				is_primary_email=True,
 			)
 		)
+	if generic_email_field and allow_generic_fallback and any(
+		row["status"] == "no_email" for row in results
+	):
+		generic_email = frappe.db.get_value(doctype, name, generic_email_field)
+		if generic_email and str(generic_email).strip():
+			results.extend(
+				resolve_direct_email(
+					doctype,
+					name,
+					group=group,
+					reference=reference,
+					fieldname=generic_email_field,
+					is_fallback=True,
+				)
+			)
 	return results
 
 
@@ -331,7 +400,16 @@ def resolve_direct_email(
 	if raw is None:
 		return [make_status_row(reference, None, None, "error", reason="missing_generic_email_field")]
 	if not str(raw).strip():
-		return [make_status_row(reference, None, None, "no_email", reason="no_email")]
+		return [
+			make_status_row(
+				reference,
+				None,
+				None,
+				"no_email",
+				reason="no_email",
+				completion_target=get_completion_target(reference, email_field=fieldname),
+			)
+		]
 	return [
 		build_email_candidate(
 			raw,
@@ -429,18 +507,23 @@ def build_email_candidate(
 			None,
 			contact,
 			"error",
-			reason=_("An email address is required."),
+			reason="missing_email",
 		)
+	reason = None
 	try:
 		normalized = validate_email_address(address, throw=True)
-	except Exception as error:
+	except frappe.InvalidEmailAddressError:
+		reason = "invalid_email"
+	except Exception:
+		reason = "validation_failed"
+	if reason:
 		frappe.clear_last_message()
 		return make_status_row(
 			{"reference_doctype": reference_doctype, "reference_name": reference_name},
 			text,
 			contact,
 			"error",
-			reason=str(error),
+			reason=reason,
 		)
 
 	canonical = normalized.casefold()
@@ -499,7 +582,15 @@ def build_email_candidate(
 
 
 # @dokos
-def make_status_row(reference: dict, email, contact, status: str, *, reason=None) -> dict[str, Any]:
+def make_status_row(
+	reference: dict,
+	email,
+	contact,
+	status: str,
+	*,
+	reason=None,
+	completion_target: dict[str, str] | None = None,
+) -> dict[str, Any]:
 	text = str(email).strip() if email else None
 	return {
 		"email": text,
@@ -507,6 +598,8 @@ def make_status_row(reference: dict, email, contact, status: str, *, reason=None
 		"reference_doctype": reference.get("reference_doctype"),
 		"reference_name": reference.get("reference_name"),
 		"contact": contact,
+		"can_complete": bool(completion_target),
+		"completion_target": completion_target,
 		**get_contact_display(contact),
 		"user": None,
 		"origin": "contact" if contact else "direct",

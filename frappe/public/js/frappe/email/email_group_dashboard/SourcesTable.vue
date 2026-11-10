@@ -16,7 +16,9 @@ const __ = window.__;
 const frappe = window.frappe;
 
 // @dokos
-onMounted(async () => {
+async function loadSources() {
+	loading.value = true;
+	error.value = "";
 	try {
 		sources.value = await frappe.xcall("frappe.client.get_list", {
 			doctype: "Email Group Source",
@@ -31,7 +33,10 @@ onMounted(async () => {
 	} finally {
 		loading.value = false;
 	}
-});
+}
+
+// @dokos
+onMounted(loadSources);
 
 // @dokos
 function formatDateTime(value) {
@@ -65,10 +70,19 @@ function formatFilters(value) {
 
 // @dokos
 function addSource() {
-	frappe.new_doc("Email Group Source", {
-		email_group: props.emailGroup,
-		responsible_user: props.responsibleUser,
-	});
+	frappe.new_doc(
+		"Email Group Source",
+		{
+			email_group: props.emailGroup,
+			responsible_user: props.responsibleUser,
+		},
+		(dialog) => {
+			if (dialog instanceof frappe.ui.form.QuickEntryForm) {
+				dialog.after_insert = loadSources;
+				dialog.skip_redirect_on_error = true;
+			}
+		},
+	);
 }
 
 // @dokos

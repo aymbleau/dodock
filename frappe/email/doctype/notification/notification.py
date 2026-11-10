@@ -381,11 +381,10 @@ def get_context(context):
 			frappe.throw(_("A scheduled notification cannot run as {0}").format(self.run_as))
 
 		# Reading data as another user is reserved to System Managers, whatever the role
-		# permissions of Notification are.
+		# permissions of Notification are: any change can alter what is read or who gets it.
 		if (
 			self.run_as
 			and self.run_as != frappe.session.user
-			and (self.is_new() or self.has_value_changed("run_as"))
 			and not (frappe.flags.in_install or frappe.flags.in_migrate)
 			and "System Manager" not in frappe.get_roles()
 		):

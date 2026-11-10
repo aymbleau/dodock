@@ -37,6 +37,9 @@ frappe.ui.form.EmailGroupSourceQuickEntryForm = class extends frappe.ui.form.Qui
 		super.attach_doc_and_docfields(refresh);
 		const source_field = this.fields_dict.source_doctype;
 		if (source_field) {
+			source_field.get_query = () => ({
+				query: "frappe.email.doctype.email_group.email_group_resolver.search_eligible_doctypes",
+			});
 			source_field.df.change = () => this.update_source_defaults();
 		}
 		const discovery_field = this.fields_dict.contact_discovery;

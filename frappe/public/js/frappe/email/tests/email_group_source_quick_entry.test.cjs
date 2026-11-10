@@ -151,3 +151,13 @@ test("the change handler survives a layout refresh replacing the field definitio
 	await Promise.resolve();
 	assert.equal(form.values.generic_email_field, "email");
 });
+
+// @dokos
+test("source quick entry keeps the eligible doctype query after a layout refresh", () => {
+	const form = setup();
+	form.attach_doc_and_docfields(true);
+	assert.equal(
+		form.fields_dict.source_doctype.get_query().query,
+		"frappe.email.doctype.email_group.email_group_resolver.search_eligible_doctypes",
+	);
+});

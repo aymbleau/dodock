@@ -31,7 +31,7 @@ from frappe.utils import (
 from frappe.utils.data import evaluate_filters
 from frappe.utils.jinja import validate_template
 from frappe.utils.safe_block_eval import safe_block_eval
-from frappe.utils.safe_exec import render_safe_globals  # @dokos
+from frappe.utils.safe_exec import SafeDoc, render_safe_globals  # @dokos
 from frappe.www.printview import validate_print_for_docstatus
 
 FORMATS = {"HTML": ".html", "Markdown": ".md", "Plain Text": ".txt"}
@@ -1163,99 +1163,12 @@ def get_occurrence_index(first_sending, today, every: int, unit: str) -> int | N
 	return days // step
 
 
-class ReadOnlyDocument:  # @dokos
-	"""Read access to a document for notification templates and conditions.
-
-	Fields, child rows and the read methods below work as on the document. Every other method
-	(save, db_set, submit, cancel, delete, set, append, controller methods...) is refused, and
-	attributes cannot be set. Documents returned by a read method are wrapped the same way.
-	"""
-
-	READ_METHODS = frozenset(
-		(
-			"as_dict",
-			"as_json",
-			"get",
-			"get_all_children",
-			"get_db_value",
-			"get_doc_before_save",
-			"get_field",
-			"get_formatted",
-			"get_label",
-			"get_label_from_fieldname",
-			"get_table_field_doctype",
-			"get_title",
-			"get_url",
-			"get_value",
-			"get_value_before_save",
-			"getone",
-			"has_field",
-			"has_value_changed",
-			"in_format_data",
-			"is_new",
-			"is_print_hide",
-		)
-	)
-
-	__slots__ = ("_doc",)
-
-	def __init__(self, doc):
-		object.__setattr__(self, "_doc", doc)
-
-	def __getattr__(self, name):
-		value = getattr(self._doc, name)
-		if not callable(value):
-			return read_only(value)
-
-		if name not in self.READ_METHODS:
-			raise frappe.PermissionError(
-				_("{0} cannot be called from a notification template or condition").format(name)
-			)
-
-		return lambda *args, **kwargs: read_only(value(*args, **kwargs))
-
-	def __setattr__(self, name, value):
-		raise frappe.PermissionError(_("A notification template or condition cannot change a document"))
-
-	__delattr__ = __setattr__
-
-	def __getitem__(self, key):
-		return read_only(self._doc.get(key))
-
-	def __contains__(self, key):
-		return key in self._doc.as_dict()
-
-	def __eq__(self, other):
-		return self._doc == (other._doc if isinstance(other, ReadOnlyDocument) else other)
-
-	def __hash__(self):
-		return hash(self._doc)
-
-	def __bool__(self):
-		return bool(self._doc)
-
-	def __str__(self):
-		return str(self._doc)
-
-	def __repr__(self):
-		return f"ReadOnlyDocument({self._doc!r})"
-
-
-def read_only(value):  # @dokos
-	from frappe.model.base_document import BaseDocument
-
-	if isinstance(value, BaseDocument):
-		return ReadOnlyDocument(value)
-	if isinstance(value, list | tuple):
-		return [read_only(v) for v in value]
-	return value
-
-
 def get_context(doc):
 	# @dokos: read-only helpers only. Templates and conditions run as the user who triggers the
-	# event, so they must not write to the database, send mail or enqueue jobs, nor change `doc`.
+	# event, so they must not write to the database, send mail or enqueue jobs, nor change `doc`:
+	# they get a copy of its data (SafeDoc, as `frappe.get_doc` gives in templates).
 	return {
-		"doc": read_only(doc),
+		"doc": SafeDoc(doc if isinstance(doc, dict) else doc.as_dict()),
 		"nowdate": nowdate,
 		"frappe": render_safe_globals().frappe,
 	}

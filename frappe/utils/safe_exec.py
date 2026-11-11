@@ -285,6 +285,17 @@ class SafeDoc(frappe._dict):
 
 		return format_value(val, df=df, doc=doc, currency=currency, format=format)
 
+	# @dokos: the read helpers of Document that notification templates use
+	def get_url(self):
+		from frappe.utils.data import get_absolute_url
+
+		return get_absolute_url(self.get("doctype"), self.get("name"))
+
+	# @dokos
+	def get_title(self):
+		meta = frappe.get_meta(self.get("doctype")) if self.get("doctype") else None
+		return self.get(meta.get_title_field() if meta else "name") or ""
+
 	def get_label_from_fieldname(self, fieldname):
 		meta = frappe.get_meta(self.get("doctype")) if self.get("doctype") else None
 		df = meta.get_field(fieldname) if meta else None

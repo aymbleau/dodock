@@ -218,10 +218,10 @@ class TestNotification(IntegrationTestCase):
 		self.assertEqual(
 			frappe.render_template(
 				"{{ doc.description }}|{{ doc.get('status') }}|{{ doc['status'] }}"
-				"|{{ doc.get_formatted('status') }}|{{ doc.name in doc.get_url() }}",
+				"|{{ doc.get_formatted('status') }}|{{ doc.name in doc.get_url() }}|{{ doc.get_title() }}",
 				context,
 			),
-			"read-only doc|Open|Open|Open|True",
+			f"read-only doc|Open|Open|Open|True|{todo.get_title()}",
 		)
 		self.assertTrue(frappe.safe_eval("doc.status == 'Open' and doc.get('description')", None, context))
 
@@ -235,9 +235,10 @@ class TestNotification(IntegrationTestCase):
 			"doc.set('description', 'changed')",
 			"doc.run_method('on_update')",
 		):
-			with self.assertRaises(frappe.PermissionError, msg=call):
+			# `doc` is a copy of the data (SafeDoc): it has no write method to call.
+			with self.assertRaises(Exception, msg=call):
 				frappe.render_template("{{ %s }}" % call, context)
-			with self.assertRaises(frappe.PermissionError, msg=call):
+			with self.assertRaises(Exception, msg=call):
 				frappe.safe_eval(call, None, context)
 
 		self.assertEqual(todo.description, "read-only doc")
@@ -251,7 +252,7 @@ class TestNotification(IntegrationTestCase):
 			frappe.render_template("{% for r in doc.get('roles') %}{{ r.role }},{% endfor %}", context),
 			"".join(f"{r.role}," for r in user.roles),
 		)
-		with self.assertRaises(frappe.PermissionError):
+		with self.assertRaises(Exception):
 			frappe.render_template("{{ doc.roles[0].db_set('role', 'Guest') }}", context)
 		self.assertEqual(frappe.db.get_value("Has Role", user.roles[0].name, "role"), first_role)
 

@@ -255,6 +255,33 @@ class TestNotification(IntegrationTestCase):
 			frappe.render_template("{{ doc.roles[0].db_set('role', 'Guest') }}", context)
 		self.assertEqual(frappe.db.get_value("Has Role", user.roles[0].name, "role"), first_role)
 
+	def test_notification_writing_from_its_condition_is_logged(self):  # @dokos
+		from .notification import evaluate_alert
+
+		todo = frappe.get_doc(doctype="ToDo", description="logged write").insert()
+		alert = frappe.get_doc(
+			{
+				"doctype": "Notification",
+				"name": "_Test Notification Writes 116",
+				"document_type": "ToDo",
+				"event": "New",
+				"channel": "Email",
+				"subject": "x",
+				"message": "x",
+				"condition_type": "Python",
+				"condition": "doc.db_set('description', 'changed')",
+			}
+		)
+		with (
+			patch.dict(frappe.local.conf, {"mute_notifications": 0}),
+			patch("frappe.log_error") as log_error,
+		):
+			self.assertRaises(frappe.ValidationError, evaluate_alert, todo, alert, "New")
+
+		self.assertEqual(log_error.call_args.kwargs["reference_doctype"], "Notification")
+		self.assertEqual(log_error.call_args.kwargs["reference_name"], alert.name)
+		self.assertEqual(frappe.db.get_value("ToDo", todo.name, "description"), "logged write")
+
 	def test_condition(self):
 		"""Check notification is triggered based on a condition."""
 		event = frappe.new_doc("Event")

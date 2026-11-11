@@ -3,6 +3,7 @@
 
 import json
 from contextlib import contextmanager
+from unittest.mock import patch
 
 import frappe
 import frappe.utils
@@ -156,6 +157,109 @@ class TestNotification(IntegrationTestCase):
 		)
 
 		self.assertEqual(frappe.db.get_value("Communication", communication.name, "subject"), "__testing__")
+
+	def test_context_exposes_read_helpers_only(self):  # @dokos
+		todo = frappe.get_doc(doctype="ToDo", description="read-only context").insert()
+		context = get_context(todo)
+
+		self.assertEqual(
+			frappe.render_template(
+				"{{ frappe.db.get_value('ToDo', doc.name, 'description') }}"
+				"|{{ frappe.get_all('ToDo', filters={'name': doc.name}, pluck='name')[0] }}"
+				"|{{ frappe.utils.flt(2) }}",
+				context,
+			),
+			f"read-only context|{todo.name}|2.0",
+		)
+
+		for name in (
+			"sendmail",
+			"enqueue",
+			"delete_doc",
+			"new_doc",
+			"rename_doc",
+			"make_post_request",
+			"call",
+		):
+			self.assertNotIn(name, context["frappe"])
+		for name in ("set_value", "commit", "rollback"):
+			self.assertNotIn(name, context["frappe"].db)
+
+		with self.assertRaises(Exception):
+			frappe.render_template("{{ frappe.db.set_value('ToDo', doc.name, 'description', 'x') }}", context)
+		self.assertEqual(frappe.db.get_value("ToDo", todo.name, "description"), "read-only context")
+
+	def test_context_document_is_read_only(self):  # @dokos
+		todo = frappe.get_doc(doctype="ToDo", description="read-only doc").insert()
+		context = get_context(todo)
+
+		self.assertEqual(
+			frappe.render_template(
+				"{{ doc.description }}|{{ doc.get('status') }}|{{ doc['status'] }}"
+				"|{{ doc.get_formatted('status') }}|{{ doc.name in doc.get_url() }}|{{ doc.get_title() }}",
+				context,
+			),
+			f"read-only doc|Open|Open|Open|True|{todo.get_title()}",
+		)
+		self.assertTrue(frappe.safe_eval("doc.status == 'Open' and doc.get('description')", None, context))
+
+		for call in (
+			"doc.save()",
+			"doc.db_set('description', 'changed')",
+			"doc.delete()",
+			"doc.submit()",
+			"doc.cancel()",
+			"doc.insert()",
+			"doc.set('description', 'changed')",
+			"doc.run_method('on_update')",
+		):
+			# `doc` is a copy of the data (SafeDoc): it has no write method to call.
+			with self.assertRaises(Exception, msg=call):
+				frappe.render_template("{{ %s }}" % call, context)
+			with self.assertRaises(Exception, msg=call):
+				frappe.safe_eval(call, None, context)
+
+		self.assertEqual(todo.description, "read-only doc")
+		self.assertEqual(frappe.db.get_value("ToDo", todo.name, "description"), "read-only doc")
+
+		user = frappe.get_doc("User", "Administrator")
+		context = get_context(user)
+		first_role = user.roles[0].role
+		self.assertEqual(frappe.render_template("{{ doc.roles[0].role }}", context), first_role)
+		self.assertEqual(
+			frappe.render_template("{% for r in doc.get('roles') %}{{ r.role }},{% endfor %}", context),
+			"".join(f"{r.role}," for r in user.roles),
+		)
+		with self.assertRaises(Exception):
+			frappe.render_template("{{ doc.roles[0].db_set('role', 'Guest') }}", context)
+		self.assertEqual(frappe.db.get_value("Has Role", user.roles[0].name, "role"), first_role)
+
+	def test_notification_writing_from_its_condition_is_logged(self):  # @dokos
+		from .notification import evaluate_alert
+
+		todo = frappe.get_doc(doctype="ToDo", description="logged write").insert()
+		alert = frappe.get_doc(
+			{
+				"doctype": "Notification",
+				"name": "_Test Notification Writes 116",
+				"document_type": "ToDo",
+				"event": "New",
+				"channel": "Email",
+				"subject": "x",
+				"message": "x",
+				"condition_type": "Python",
+				"condition": "doc.db_set('description', 'changed')",
+			}
+		)
+		with (
+			patch.dict(frappe.local.conf, {"mute_notifications": 0}),
+			patch("frappe.log_error") as log_error,
+		):
+			self.assertRaises(frappe.ValidationError, evaluate_alert, todo, alert, "New")
+
+		self.assertEqual(log_error.call_args.kwargs["reference_doctype"], "Notification")
+		self.assertEqual(log_error.call_args.kwargs["reference_name"], alert.name)
+		self.assertEqual(frappe.db.get_value("ToDo", todo.name, "description"), "logged write")
 
 	def test_condition(self):
 		"""Check notification is triggered based on a condition."""

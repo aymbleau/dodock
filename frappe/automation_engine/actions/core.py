@@ -577,7 +577,10 @@ def _compile_script(script):
 		raise AutomationParamError(str(error), fieldname="script")
 
 
+from frappe.automation_engine.actions.notification import TriggerNotification  # @dokos
+
 CORE_ACTIONS = [
+	TriggerNotification,  # @dokos
 	SetFieldValue,
 	IncrementFieldValue,
 	CreateDocument,

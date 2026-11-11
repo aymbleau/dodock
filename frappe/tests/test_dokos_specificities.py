@@ -2031,6 +2031,14 @@ Background jobs
   (dokos fixed upstream's "paramater" typo, f6ad672fc79), the msgid fr.po translates.
   The port of #45840 (!12482) put the typo back, so the French text was lost.
 
+Automation Flow (Date Based repeat rule)
+- Automation Flow.rrule repeats a Date Based trigger: the document's date, shifted by the    -> frappe/automation_engine/tests/
+  offset, starts an RRULE (frappe/automation_engine/recurrence.py). _queue_date_rule()          test_scheduler.py (TestDateBasedRepeat)
+  hands rules with an rrule to _due_repeat_names() and adds "occurrence" to the payload;
+  _date_based_rules() must read the rrule column. The form edits it with the calendar's
+  RecurrenceButton (exposed as frappe.RecurrenceButton, with a field_map). An upstream
+  rewrite of the Date Based sweep that drops the dispatch fires repeated rules only once.
+
 Automation (Auto Repeat)
 - Auto Repeat fills its own title field: the DocType declares                            -> HERE (TestDokosAutoRepeatReferenceTitle)
   `"title_field": "document_title"` and `validate()` calls the fork-only

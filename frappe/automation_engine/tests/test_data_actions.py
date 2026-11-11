@@ -84,6 +84,7 @@ class TestDataActions(IntegrationTestCase):
 			None, {"number_card": card.name, "filters": {"priority": "High"}}, {}
 		)
 		self.assertEqual(output["value"], 2)
+		self.assertEqual(output["formatted_value"], "2")
 		self.assertEqual(output["label"], "_Test todo count")
 
 	def test_flow_sends_a_report(self):

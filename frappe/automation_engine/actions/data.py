@@ -211,10 +211,9 @@ class ReadNumberCard(AutomationAction):
 		if isinstance(extra, list):
 			filters += extra
 		value = get_result(card.as_dict(), filters)
-		df = None
-		if card.function != "Count" and card.aggregate_function_based_on:
-			df = frappe.get_meta(card.document_type).get_field(card.aggregate_function_based_on)
-		return value, df
+		if card.function == "Count":
+			return cint(value), frappe._dict(fieldtype="Int")
+		return value, frappe.get_meta(card.document_type).get_field(card.aggregate_function_based_on)
 
 	def report_value(self, card, extra):
 		report = get_permitted_report(card.report_name)

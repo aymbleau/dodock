@@ -180,6 +180,37 @@ class TestNotification(IntegrationTestCase):
 		todo.add_comment("Comment", "x" * 150)
 		self.assertEqual(get_comments_for_context(todo)[-1]["comment"], "x" * 97 + "...")
 
+	def test_context_exposes_read_helpers_only(self):  # @dokos
+		todo = frappe.get_doc(doctype="ToDo", description="read-only context").insert()
+		context = get_context(todo)
+
+		self.assertEqual(
+			frappe.render_template(
+				"{{ frappe.db.get_value('ToDo', doc.name, 'description') }}"
+				"|{{ frappe.get_all('ToDo', filters={'name': doc.name}, pluck='name')[0] }}"
+				"|{{ frappe.utils.flt(2) }}",
+				context,
+			),
+			f"read-only context|{todo.name}|2.0",
+		)
+
+		for name in (
+			"sendmail",
+			"enqueue",
+			"delete_doc",
+			"new_doc",
+			"rename_doc",
+			"make_post_request",
+			"call",
+		):
+			self.assertNotIn(name, context["frappe"])
+		for name in ("set_value", "commit", "rollback"):
+			self.assertNotIn(name, context["frappe"].db)
+
+		with self.assertRaises(Exception):
+			frappe.render_template("{{ frappe.db.set_value('ToDo', doc.name, 'description', 'x') }}", context)
+		self.assertEqual(frappe.db.get_value("ToDo", todo.name, "description"), "read-only context")
+
 	def test_condition(self):
 		"""Check notification is triggered based on a condition."""
 		event = frappe.new_doc("Event")

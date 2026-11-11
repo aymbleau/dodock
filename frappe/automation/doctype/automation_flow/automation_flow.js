@@ -207,3 +207,16 @@ Object.assign(frappe.automation_flow, {
 		)}</code></div>${read}`;
 	},
 });
+
+// @dokos: edit the repeat rule of a Date Based trigger with the calendar's recurrence editor
+frappe.ui.form.on("Automation Flow", {
+	refresh: (frm) => frappe.automation_flow.setup_repeat(frm),
+	trigger_type: (frm) => frappe.automation_flow.setup_repeat(frm),
+});
+
+Object.assign(frappe.automation_flow, {
+	setup_repeat(frm) {
+		if (frm.doc.trigger_type !== "Date Based") return;
+		new frappe.RecurrenceButton(frm.get_field("rrule").wrapper, frm, { start: null });
+	},
+});

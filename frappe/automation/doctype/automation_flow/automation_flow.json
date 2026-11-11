@@ -23,6 +23,7 @@
   "date_field",
   "date_offset",
   "date_direction",
+  "rrule",
   "cron_expression",
   "next_run",
   "conditions_section",
@@ -140,6 +141,13 @@
    "options": "Before\nAfter"
   },
   {
+   "depends_on": "eval:doc.trigger_type=='Date Based'",
+   "description": "Optional. The first occurrence is the date above; the rule gives the next ones, for example every 7 days, 4 times.",
+   "fieldname": "rrule",
+   "fieldtype": "Small Text",
+   "label": "Repeat"
+  },
+  {
    "depends_on": "eval:doc.trigger_type=='Scheduled'",
    "description": "Standard 5-field cron, for example <code>0 9 * * 1</code>.",
    "fieldname": "cron_expression",
@@ -239,7 +247,7 @@
   }
  ],
  "links": [],
- "modified": "2026-09-29 10:36:36.707327",
+ "modified": "2026-11-11 09:35:20.822134",
  "modified_by": "Administrator",
  "module": "Automation",
  "name": "Automation Flow",

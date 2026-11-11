@@ -44,6 +44,7 @@ class AutomationFlow(Document):
 		next_run: DF.Datetime | None
 		revalidate_on_run: DF.Check
 		relationships: DF.JSON | None
+		rrule: DF.SmallText | None
 		run_as: DF.Literal["Triggering User", "Document Owner", "Automation User"]
 		stop_on_error: DF.Check
 		title: DF.Data
@@ -200,7 +201,26 @@ class AutomationFlow(Document):
 			self.validate_field_exists("date_field", fieldtypes=("Date", "Datetime"))
 		if self.trigger_type == "Scheduled":
 			self.validate_cron()
+		self.validate_repeat_rule()  # @dokos
 		self.set_next_run()
+
+	# @dokos: repeat a Date Based trigger with an RRULE
+	def validate_repeat_rule(self):
+		from frappe.automation_engine.recurrence import is_bounded, validate_repeat_rule
+
+		if self.trigger_type != "Date Based" or not (self.rrule or "").strip():
+			self.rrule = None
+			return
+		self.rrule = validate_repeat_rule(self.rrule)
+		if not (is_bounded(self.rrule) or frappe.parse_json(self.filters or "[]") or self.condition):
+			frappe.msgprint(
+				_(
+					"This flow repeats forever: add a number of occurrences or an end date to the rule,"
+					" or a condition that stops it."
+				),
+				indicator="orange",
+				alert=True,
+			)
 
 	def validate_field_exists(self, fieldname, fieldtypes=None):
 		"""A field left over from another Document Type never matches, and a missing date column

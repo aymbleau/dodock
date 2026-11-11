@@ -403,6 +403,19 @@ class TestSafeDoc(IntegrationTestCase):
 		row = parent.get("rows")[0]
 		self.assertIsInstance(row, SafeDoc)
 
+	def test_field_named_like_a_dict_method_reads_as_the_field(self):  # @dokos
+		doc = SafeDoc({"doctype": "Sales Order", "items": [{"item_code": "A", "qty": 2}], "values": 3})
+
+		self.assertEqual([row.item_code for row in doc.items], ["A"])
+		self.assertEqual(doc.values, 3)
+		self.assertTrue(frappe.safe_eval("any(row.qty for row in doc.items)", None, {"doc": doc}))
+		self.assertEqual(
+			frappe.render_template("{% for row in doc.items %}{{ row.item_code }}{% endfor %}", {"doc": doc}),
+			"A",
+		)
+		self.assertEqual(SafeDoc({"name": "X"}).items(), dict.items({"name": "X"}))
+		self.assertIn('"item_code": "A"', frappe.as_json(doc))
+
 	def test_parent_doc_attr(self):
 		parent = self._make_parent()
 		row = parent.get("rows")[0]

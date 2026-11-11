@@ -2,7 +2,6 @@
 # License: MIT. See LICENSE
 import json
 import os
-from collections import namedtuple
 from functools import partial
 from typing import Any
 
@@ -29,7 +28,7 @@ from frappe.utils import (
 from frappe.utils.data import evaluate_filters
 from frappe.utils.jinja import validate_template
 from frappe.utils.safe_block_eval import safe_block_eval
-from frappe.utils.safe_exec import get_safe_globals
+from frappe.utils.safe_exec import SafeDoc, render_safe_globals  # @dokos
 from frappe.www.printview import validate_print_for_docstatus
 
 FORMATS = {"HTML": ".html", "Markdown": ".md", "Plain Text": ".txt"}
@@ -1025,7 +1024,12 @@ def evaluate_alert(doc: Document, alert, event=None, extra_context=None):
 	except Exception as e:
 		title = str(e) or type(e).__name__
 		message = frappe.get_traceback(with_context=True)
-		frappe.log_error(title=title, message=message)
+		frappe.log_error(
+			title=title,
+			message=message,
+			reference_doctype="Notification",  # @dokos: find the notification to fix
+			reference_name=getattr(alert, "name", alert),  # @dokos
+		)
 		frappe.throw(title, title=_("Error in Notification"))
 
 
@@ -1061,12 +1065,13 @@ def truncate(content):
 
 
 def get_context(doc):
-	Frappe = namedtuple("Frappe", ["frappe"])
-	frappe = Frappe(frappe=get_safe_globals().get("frappe"))
+	# @dokos: read-only helpers only. Templates and conditions run as the user who triggers the
+	# event, so they must not write to the database, send mail or enqueue jobs, nor change `doc`:
+	# they get a copy of its data (SafeDoc, as `frappe.get_doc` gives in templates).
 	return {
-		"doc": doc,
+		"doc": SafeDoc(doc if isinstance(doc, dict) else doc.as_dict()),
 		"nowdate": nowdate,
-		"frappe": frappe.frappe,
+		"frappe": render_safe_globals().frappe,
 	}
 
 

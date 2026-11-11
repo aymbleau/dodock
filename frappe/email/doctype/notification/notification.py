@@ -989,7 +989,12 @@ def evaluate_alert(doc: Document, alert, event=None):
 	except Exception as e:
 		title = str(e)
 		message = frappe.get_traceback(with_context=True)
-		frappe.log_error(title=title, message=message)
+		frappe.log_error(
+			title=title,
+			message=message,
+			reference_doctype="Notification",  # @dokos: find the notification to fix
+			reference_name=getattr(alert, "name", alert),  # @dokos
+		)
 		msg = f"<details><summary>{title}</summary>{message}</details>"
 		frappe.throw(msg, title=_("Error in Notification"))
 

@@ -42,6 +42,7 @@ def render_context(doc, context=None):
 		"trigger": context.get("trigger_doc") or doc,
 		"payload": context.get("payload") or {},
 		"context": context,
+		"steps": context.get("steps") or {},  # @dokos: outputs of the earlier steps, by step key
 	}
 
 
@@ -143,7 +144,9 @@ def get_action(action_type: str) -> AutomationAction:
 
 def _iter_action_classes():
 	from frappe.automation_engine.actions.core import CORE_ACTIONS
+	from frappe.automation_engine.actions.data import DATA_ACTIONS  # @dokos
 
 	yield from CORE_ACTIONS
+	yield from DATA_ACTIONS  # @dokos
 	for path in frappe.get_hooks("automation_actions"):
 		yield frappe.get_attr(path)

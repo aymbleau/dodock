@@ -216,6 +216,8 @@ class SendNotification(AutomationAction):
 	action_type = "SendNotification"
 	label = "Send Notification"
 	description = "Send an email or system notification."
+	# @dokos: an email needs no document, so a Scheduled or Manual flow can send a digest
+	requires_document = False
 	params_schema: ClassVar[list] = [
 		{
 			"fieldname": "channel",
@@ -245,6 +247,9 @@ class SendNotification(AutomationAction):
 	def validate(self, params, doctype):
 		if not _as_list(params.get("recipients")):
 			raise AutomationParamError(_("At least one recipient is required"), fieldname="recipients")
+		# @dokos: a system notification is attached to a document
+		if params.get("channel") == "System" and not doctype:
+			raise AutomationParamError(_("System notifications require a Document Type"), fieldname="channel")
 		if params.get("email_template") and not frappe.db.exists("Email Template", params["email_template"]):
 			raise AutomationParamError(_("Unknown Email Template"), fieldname="email_template")
 

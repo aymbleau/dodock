@@ -2091,6 +2091,16 @@ Automation (Auto Repeat)
   raises NameError/AttributeError and create_documents() disables the Auto Repeat.
   Restored; method re-tagged.
 
+Automation Flow (data actions)
+- Run Report and Read Number Card (frappe/automation_engine/actions/data.py) are core        -> frappe/automation_engine/tests/
+  actions: actions/base.py `_iter_action_classes()` yields DATA_ACTIONS after CORE_ACTIONS.      test_data_actions.py
+  render_context() exposes `steps` (earlier step outputs) to Jinja, so a message can use
+  `{{ steps.<key>.html }}`. SendNotification.requires_document is False: a Scheduled or
+  Manual flow emails a digest; the System channel still needs a Document Type.
+- Auto Email Report's period logic is the module function get_period_date_range(), shared   -> frappe/automation_engine/tests/
+  with Run Report; get_half_year_start() returns 1 July of the current year (upstream adds       test_data_actions.py
+  a year). The auto_email_report.html footer shows the settings link only when one is given.
+
 Log storage (SQLite log database, #43000)
 - Route History, Activity Log, Error Log, Access Log and Web Page View keep their rows in    -> HERE (TestDokosLogReaders
   the SQLite log database since #43000 (ft-pr-43000). Upstream readers were rewritten;         UseTheLogDatabase)

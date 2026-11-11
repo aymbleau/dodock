@@ -211,6 +211,50 @@ class TestNotification(IntegrationTestCase):
 			frappe.render_template("{{ frappe.db.set_value('ToDo', doc.name, 'description', 'x') }}", context)
 		self.assertEqual(frappe.db.get_value("ToDo", todo.name, "description"), "read-only context")
 
+	def test_context_document_is_read_only(self):  # @dokos
+		todo = frappe.get_doc(doctype="ToDo", description="read-only doc").insert()
+		context = get_context(todo)
+
+		self.assertEqual(
+			frappe.render_template(
+				"{{ doc.description }}|{{ doc.get('status') }}|{{ doc['status'] }}"
+				"|{{ doc.get_formatted('status') }}|{{ doc.name in doc.get_url() }}",
+				context,
+			),
+			"read-only doc|Open|Open|Open|True",
+		)
+		self.assertTrue(frappe.safe_eval("doc.status == 'Open' and doc.get('description')", None, context))
+
+		for call in (
+			"doc.save()",
+			"doc.db_set('description', 'changed')",
+			"doc.delete()",
+			"doc.submit()",
+			"doc.cancel()",
+			"doc.insert()",
+			"doc.set('description', 'changed')",
+			"doc.run_method('on_update')",
+		):
+			with self.assertRaises(frappe.PermissionError, msg=call):
+				frappe.render_template("{{ %s }}" % call, context)
+			with self.assertRaises(frappe.PermissionError, msg=call):
+				frappe.safe_eval(call, None, context)
+
+		self.assertEqual(todo.description, "read-only doc")
+		self.assertEqual(frappe.db.get_value("ToDo", todo.name, "description"), "read-only doc")
+
+		user = frappe.get_doc("User", "Administrator")
+		context = get_context(user)
+		first_role = user.roles[0].role
+		self.assertEqual(frappe.render_template("{{ doc.roles[0].role }}", context), first_role)
+		self.assertEqual(
+			frappe.render_template("{% for r in doc.get('roles') %}{{ r.role }},{% endfor %}", context),
+			"".join(f"{r.role}," for r in user.roles),
+		)
+		with self.assertRaises(frappe.PermissionError):
+			frappe.render_template("{{ doc.roles[0].db_set('role', 'Guest') }}", context)
+		self.assertEqual(frappe.db.get_value("Has Role", user.roles[0].name, "role"), first_role)
+
 	def test_condition(self):
 		"""Check notification is triggered based on a condition."""
 		event = frappe.new_doc("Event")

@@ -2,7 +2,6 @@
 # License: MIT. See LICENSE
 import json
 import os
-from collections import namedtuple
 from functools import partial
 from typing import Any
 
@@ -25,7 +24,7 @@ from frappe.utils import (
 from frappe.utils.data import evaluate_filters
 from frappe.utils.jinja import validate_template
 from frappe.utils.safe_block_eval import safe_block_eval
-from frappe.utils.safe_exec import get_safe_globals
+from frappe.utils.safe_exec import render_safe_globals  # @dokos
 
 FORMATS = {"HTML": ".html", "Markdown": ".md", "Plain Text": ".txt"}
 FORBIDDEN_DOCUMENT_TYPES = frozenset(("Email Queue",))
@@ -996,12 +995,12 @@ def evaluate_alert(doc: Document, alert, event=None):
 
 
 def get_context(doc):
-	Frappe = namedtuple("Frappe", ["frappe"])
-	frappe = Frappe(frappe=get_safe_globals().get("frappe"))
+	# @dokos: read-only helpers only. Templates and conditions run as the user who triggers the
+	# event, so they must not write to the database, send mail or enqueue jobs.
 	return {
 		"doc": doc,
 		"nowdate": nowdate,
-		"frappe": frappe.frappe,
+		"frappe": render_safe_globals().frappe,
 	}
 
 

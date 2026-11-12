@@ -252,6 +252,21 @@ class TestNotification(IntegrationTestCase):
 		todo.save()
 		self.assertFalse(frappe.safe_eval(condition, None, get_context(todo)))
 
+		# Child rows before save are read-only copies too.
+		contact = frappe.get_doc(
+			doctype="Contact",
+			first_name="_Test SafeDoc",
+			email_ids=[{"email_id": "safedoc@example.com", "is_primary": 1}],
+		).insert()
+		contact.save()
+		context = get_context(contact)
+		row = "doc.get_value_before_save('email_ids')[0]"
+		self.assertEqual(frappe.safe_eval(f"{row}.email_id", None, context), "safedoc@example.com")
+		with self.assertRaises(Exception):
+			frappe.safe_eval(f"{row}.db_set('email_id', 'x@example.com')", None, context)
+		self.assertEqual(contact.reload().email_ids[0].email_id, "safedoc@example.com")
+		self.assertIsNone(frappe.safe_eval("doc.get_value_before_save('_doc_before_save')", None, context))
+
 		# The source document stays out of reach of conditions and templates.
 		with self.assertRaises(Exception):
 			frappe.safe_eval("doc._source_doc", None, get_context(todo))

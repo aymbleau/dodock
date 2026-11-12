@@ -279,10 +279,11 @@ class SafeDoc(frappe._dict):
 		source = self.__dict__.get("_source_doc")
 		return source.has_value_changed(fieldname) if source else True
 
-	# @dokos
+	# @dokos: read from a SafeDoc copy, so child rows and internal attributes stay out of reach
 	def get_value_before_save(self, fieldname):
 		source = self.__dict__.get("_source_doc")
-		return source.get_value_before_save(fieldname) if source else None
+		previous = source.get_doc_before_save() if source else None
+		return SafeDoc(previous.as_dict()).get(fieldname) if previous else None
 
 	# @dokos: the read helpers of Document that notification templates use
 	def get_url(self):

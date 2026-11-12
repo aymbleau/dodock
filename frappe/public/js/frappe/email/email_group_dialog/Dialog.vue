@@ -674,7 +674,6 @@ export default {
 				});
 				// @dokos
 				if (result.queued) {
-					frappe.show_alert({ message: __("Address addition queued for background processing."), indicator: "blue" });
 					this.track_add_job(this.list_name, result.job_id);
 					this.on_close();
 					return;

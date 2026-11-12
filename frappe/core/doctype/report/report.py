@@ -501,6 +501,71 @@ class Report(Document):
 
 		self.db_set("disabled", cint(disable))
 
+	# @dokos: standard reports are read-only outside developer mode, so the snapshot needs its own switch
+	@frappe.whitelist()
+	def toggle_snapshot(self, enable: bool):
+		if not frappe.has_permission(self.doctype, "write", doc=self):
+			frappe.throw(_("You are not allowed to edit the report."))
+
+		if cint(enable) and not self.supports_snapshot():
+			frappe.throw(_("This report has no snapshot version."))
+
+		self.db_set("snapshot_report", cint(enable))
+
+	def supports_snapshot(self) -> bool:  # @dokos
+		"""Return True if the report is standard, lists the DocTypes to sync and implements execute_snapshot_report."""
+		if self.is_standard != "Yes" or not self.doctype_to_sync:
+			return False
+		try:
+			self.get_module_method("execute_snapshot_report")
+		except (AttributeError, ImportError):
+			return False
+		return True
+
+	def onload(self):  # @dokos
+		self.set_onload("supports_snapshot", self.supports_snapshot())
+		self.set_onload(
+			"snapshot_reports_enabled",
+			cint(frappe.db.get_single_value("System Settings", "enable_snapshot_reports")),
+		)
+
+	def get_validated_filters(self, filters: dict, user: str) -> frappe._dict:
+		"""Return the filter values with defaults applied, checked against the Report Filter rows and cast to their fieldtypes."""
+		if not isinstance(filters, dict):
+			frappe.throw(_("Filters must be an object of field names and values"), title=_("Invalid Filters"))
+
+		rows_by_fieldname = {row.fieldname: row for row in self.filters}
+		allowed_keys = set(rows_by_fieldname) | set(FRAMEWORK_FILTER_KEYS)
+		if unknown_keys := set(filters) - allowed_keys:
+			frappe.throw(
+				_("Unknown filters: {0}").format(", ".join(sorted(unknown_keys))), title=_("Invalid Filters")
+			)
+
+		validated = frappe._dict({key: filters[key] for key in FRAMEWORK_FILTER_KEYS if key in filters})
+		for row in sorted(self.filters, key=lambda row: row.options in rows_by_fieldname):
+			value = filters[row.fieldname] if row.fieldname in filters else get_filter_default(row, user)
+			if value in (None, "", []):
+				if row.mandatory:
+					frappe.throw(
+						_("{0} is mandatory").format(frappe.bold(_(row.label))), title=_("Missing Filters")
+					)
+				continue
+
+			if row.fieldtype == "MultiSelectList" and row.options in rows_by_fieldname:
+				doctype_row = rows_by_fieldname[row.options]
+				if not validated.get(doctype_row.fieldname):
+					frappe.throw(
+						_("{0} needs a value for {1}").format(
+							frappe.bold(_(row.label)), frappe.bold(_(doctype_row.label))
+						),
+						title=_("Missing Filters"),
+					)
+				row = frappe._dict(row.as_dict(), options=validated[doctype_row.fieldname])
+
+			validated[row.fieldname] = get_validated_value(row, value, user)
+
+		return validated
+
 	def get_xlsx_styles_from_module(self, metadata: XLSXMetadata) -> dict:
 		if self.is_standard != "Yes" or self.report_type not in ("Query Report", "Script Report"):
 			return

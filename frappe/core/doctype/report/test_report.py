@@ -377,6 +377,82 @@ result = [
 		# Set user back to administrator
 		frappe.set_user("Administrator")
 
+	# @dokos
+	def test_toggle_snapshot(self):
+		from frappe.core.doctype.report.report import Report
+
+		report_name = frappe.get_all("Report", filters={"is_standard": "Yes"}, pluck="name", limit=1)[0]
+		status = frappe.db.get_value("Report", report_name, "snapshot_report")
+		self.addCleanup(frappe.db.set_value, "Report", report_name, "snapshot_report", status)
+		self.addCleanup(frappe.set_user, "Administrator")
+
+		def get_report():
+			doc = frappe.get_doc("Report", report_name)
+			doc.doctype_to_sync = []
+			doc.append("doctype_to_sync", {"doc_type": "ToDo"})
+			return doc
+
+		frappe.set_user("test@example.com")
+		with patch.object(Report, "get_module_method", side_effect=AttributeError):
+			self.assertRaises(frappe.ValidationError, get_report().toggle_snapshot, 1)
+
+		with patch.object(Report, "get_module_method", return_value=lambda filters: ([], [])):
+			get_report().toggle_snapshot(1)
+		self.assertEqual(frappe.db.get_value("Report", report_name, "snapshot_report"), 1)
+
+		get_report().toggle_snapshot(0)
+		self.assertEqual(frappe.db.get_value("Report", report_name, "snapshot_report"), 0)
+
+		frappe.set_user("test1@example.com")
+		self.assertRaises(frappe.ValidationError, get_report().toggle_snapshot, 0)
+
+	def test_default_print_format_accepts_jinja_and_js(self):
+		"""Report print formats may be authored in either templating language."""
+		report = frappe.get_doc(
+			{
+				"doctype": "Report",
+				"ref_doctype": "User",
+				"report_name": "Test Default Print Format Report",
+				"report_type": "Query Report",
+				"is_standard": "No",
+				"query": "select name from `tabUser` limit 1",
+			}
+		).insert(ignore_permissions=True, ignore_if_duplicate=True)
+
+		for print_format_type in ("Jinja", "JS"):
+			with self.subTest(print_format_type):
+				print_format = frappe.get_doc(
+					{
+						"doctype": "Print Format",
+						"name": f"Test Default {print_format_type} Format",
+						"print_format_for": "Report",
+						"report": report.name,
+						"print_format_type": print_format_type,
+						"standard": "No",
+						"custom_format": 1,
+						"html": "<p>body</p>",
+					}
+				).insert(ignore_permissions=True, ignore_if_duplicate=True)
+
+				report.default_print_format = print_format.name
+				report.save(ignore_permissions=True)
+
+		other_report = frappe.get_doc(
+			{
+				"doctype": "Report",
+				"ref_doctype": "User",
+				"report_name": "Test Default Print Format Other Report",
+				"report_type": "Query Report",
+				"is_standard": "No",
+				"query": "select name from `tabUser` limit 1",
+			}
+		).insert(ignore_permissions=True, ignore_if_duplicate=True)
+
+		other_report.default_print_format = "Test Default Jinja Format"
+		self.assertRaises(frappe.ValidationError, other_report.save, ignore_permissions=True)
+
+		frappe.db.rollback()
+
 	def test_add_total_row_for_tree_reports(self):
 		report_settings = {"tree": True, "parent_field": "parent_value"}
 

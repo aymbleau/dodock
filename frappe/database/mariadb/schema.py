@@ -2,8 +2,8 @@ import click
 
 import frappe
 from frappe import _
-from frappe.database.schema import DbColumn, DBTable
-from frappe.query_builder.functions import Count, Trim
+from frappe.database.schema import NOT_NULL_TYPES, DbColumn, DBTable
+from frappe.query_builder.functions import Trim
 from frappe.utils.defaults import get_not_null_defaults
 
 
@@ -147,46 +147,8 @@ class MariaDBTable(DBTable):
 		# drop each index only once
 		drop_index_query = list(dict.fromkeys(drop_index_query))
 
-		plain_indexes = {}
-		if self.add_unique:
-			statistics = frappe.qb.Schema("information_schema").statistics
-			plain_indexes = {
-				name.lower(): name
-				for name in frappe.qb.from_(statistics)
-				.select(statistics.index_name)
-				.distinct()
-				.where(
-					(statistics.table_schema == frappe.db.cur_db_name)
-					& (statistics.table_name == self.table_name)
-					& (statistics.non_unique == 1)
-				)
-				.run(pluck=True)
-			}
-
-		for col in self.add_unique:
-			name_clash = plain_indexes.get(col.fieldname.lower())
-			drop_name_clash = f"DROP INDEX `{name_clash}`"
-			if name_clash and drop_name_clash not in drop_index_query:
-				if (
-					frappe.flags.in_migrate
-					and col.fieldname.lower() in self.current_columns
-					and self.has_duplicate_values(col.fieldname)
-				):
-					click.secho(
-						f"Kept plain index {name_clash} on {self.table_name}: {col.fieldname} has duplicate values, so it cannot be set as unique",
-						fg="yellow",
-					)
-					continue
-				modify_column_query.append(
-					f"{drop_name_clash}, ADD UNIQUE INDEX `{col.fieldname}` (`{col.fieldname}`)"
-				)
-			else:
-				modify_column_query.append(
-					f"ADD UNIQUE INDEX IF NOT EXISTS `{col.fieldname}` (`{col.fieldname}`)"
-				)
-
-		for col in self.change_nullability:
-			if col.not_nullable:
+		for col in {*self.change_nullability, *self.change_type}:
+			if col.not_nullable or col.fieldtype in NOT_NULL_TYPES:
 				try:
 					table = frappe.qb.DocType(self.doctype)
 					frappe.qb.update(table).set(

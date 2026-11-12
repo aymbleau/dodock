@@ -6,11 +6,14 @@ from unittest.mock import patch
 import frappe
 from frappe.integrations.frappe_providers.cloud_settings import (
 	CloudMigrationConflictError,
+	PilotClient,  # @dokos
 	add_domain,
 	get_boot_context,
+	get_dokos_cloud_token,  # @dokos
 	get_domain_dns_records,
 	get_domains,
 	is_cloud_settings_enabled,
+	is_v2_site,  # @dokos
 	pilot_request,
 	remove_domain,
 	set_primary_domain,
@@ -594,6 +597,202 @@ class TestCloudTask(_CloudTestCase):
 
 		self.assertEqual(result["status"], "failed")
 		self.assertEqual(result["error"], "Install failed.")
+
+
+# @dokos: Dokos Cloud signs pilot calls with a short-lived OAuth token.
+DOKOS_CLOUD_CONF = {
+	"cloud_provider": "dokos_cloud",
+	"pilot_endpoint": "https://cloud-api.example.com",
+	"dokos_connector_token_uri": "https://cloud-api.example.com/api/method/frappe.integrations.oauth2.get_token",
+	"dokos_connector_client_id": "connector-client",
+	"dokos_connector_client_secret": "connector-secret",
+}
+
+
+class FakeCache:
+	"""In-memory stand-in for frappe.cache(), so the tests need no Redis and can
+	expire an entry on demand."""
+
+	def __init__(self):
+		self.values = {}
+		self.expiries = {}
+
+	def get_value(self, key):
+		return self.values.get(key)
+
+	def set_value(self, key, value, expires_in_sec=None):
+		self.values[key] = value
+		self.expiries[key] = expires_in_sec
+
+	def delete_value(self, key):
+		self.values.pop(key, None)
+
+	def expire_all(self):
+		self.values.clear()
+
+
+class HttpResponse:
+	def __init__(self, payload, status_code=200, text=""):
+		self.payload = payload
+		self.status_code = status_code
+		self.ok = status_code < 400
+		self.text = text
+
+	def json(self):
+		return self.payload
+
+
+class TestDokosCloudToken(_CloudTestCase):
+	"""@dokos: PilotClient on Dokos Cloud gets, caches and refreshes its bearer token."""
+
+	def configure_local(self):
+		frappe.local.conf = frappe._dict(DOKOS_CLOUD_CONF)
+		frappe.local.session = frappe._dict(user="Administrator")
+		frappe.local.site = "test.dokos.example"
+		frappe.local.flags = frappe._dict(mute_messages=True, print_messages=False)
+		frappe.local.message_log = []
+		self.cache = FakeCache()
+		self.enterContext(patch("frappe.cache", return_value=self.cache))
+		# Translations read the cache too; keep them out of the fake one.
+		self.enterContext(patch("frappe.translate.get_all_translations", return_value={}))
+		self.issued = []
+		self.token_post = self.enterContext(patch("requests.post", side_effect=self._issue_token))
+		self.pilot = self.enterContext(patch("requests.request", return_value=HttpResponse([])))
+
+	def _issue_token(self, url, data=None, timeout=None):
+		token = f"access-token-{len(self.issued) + 1}"
+		self.issued.append(token)
+		return HttpResponse({"access_token": token, "expires_in": 3600, "token_type": "Bearer"})
+
+	def _call(self):
+		client = PilotClient()
+		return client.get(client.site_path("storage"))
+
+	def _bearer(self, call):
+		return call.kwargs["headers"]["Authorization"]
+
+	def test_token_is_fetched_with_client_credentials_and_cached(self):
+		self._call()
+
+		self.token_post.assert_called_once()
+		args, kwargs = self.token_post.call_args
+		self.assertEqual(args[0], DOKOS_CLOUD_CONF["dokos_connector_token_uri"])
+		self.assertEqual(
+			kwargs["data"],
+			{
+				"grant_type": "client_credentials",
+				"client_id": "connector-client",
+				"client_secret": "connector-secret",
+			},
+		)
+		self.assertEqual(self._bearer(self.pilot.call_args), "Bearer access-token-1")
+		self.assertEqual(
+			self.pilot.call_args.args[1],
+			"https://cloud-api.example.com/api/v1/sites/test.dokos.example/storage",
+		)
+		# Cached until a minute before the token expires.
+		self.assertEqual(list(self.cache.expiries.values()), [3540])
+
+	def test_cached_token_is_reused(self):
+		self._call()
+		self._call()
+
+		self.token_post.assert_called_once()
+		self.assertEqual(
+			[self._bearer(call) for call in self.pilot.call_args_list],
+			["Bearer access-token-1", "Bearer access-token-1"],
+		)
+
+	def test_new_token_after_cache_expiry(self):
+		self._call()
+		self.cache.expire_all()
+		self._call()
+
+		self.assertEqual(self.token_post.call_count, 2)
+		self.assertEqual(self._bearer(self.pilot.call_args), "Bearer access-token-2")
+
+	def test_short_token_lifetime_is_not_cached_past_expiry(self):
+		self.token_post.side_effect = None
+		self.token_post.return_value = HttpResponse({"access_token": "short", "expires_in": 30})
+
+		get_dokos_cloud_token()
+
+		self.assertEqual(list(self.cache.expiries.values()), [15])
+
+	def test_unauthorized_refreshes_token_and_retries_once(self):
+		self.pilot.side_effect = [HttpResponse({}, 401), HttpResponse([])]
+
+		self._call()
+
+		self.assertEqual(self.token_post.call_count, 2)
+		self.assertEqual(
+			[self._bearer(call) for call in self.pilot.call_args_list],
+			["Bearer access-token-1", "Bearer access-token-2"],
+		)
+		self.assertEqual(self.cache.values, {"cloud_settings_dokos_connector_token": "access-token-2"})
+
+	def test_unauthorized_twice_fails_without_leaking_the_token(self):
+		self.pilot.return_value = HttpResponse(
+			{"error": {"code": "unauthorized", "message": "The token is not valid."}}, 401
+		)
+
+		with self.assertRaises(frappe.ValidationError) as raised:
+			self._call()
+
+		self.assertEqual(self.pilot.call_count, 2)
+		self.assertEqual(str(raised.exception), "The token is not valid.")
+		self._assert_no_secret(raised.exception)
+
+	def test_refused_credentials_do_not_leak_secrets(self):
+		self.token_post.side_effect = None
+		self.token_post.return_value = HttpResponse(
+			{"error": "invalid_client", "client_secret": "connector-secret"},
+			401,
+			text='{"error": "invalid_client", "client_secret": "connector-secret"}',
+		)
+
+		with self.assertRaises(frappe.ValidationError) as raised:
+			self._call()
+
+		self.pilot.assert_not_called()
+		self.assertIn("HTTP 401", str(raised.exception))
+		self._assert_no_secret(raised.exception)
+
+	def _assert_no_secret(self, exception):
+		logged = " ".join(str(message) for message in frappe.local.message_log)
+		for secret in ("connector-secret", "access-token-1", "access-token-2"):
+			self.assertNotIn(secret, str(exception))
+			self.assertNotIn(secret, logged)
+
+	def test_panel_is_enabled_without_pilot_auth_token(self):
+		with patch("frappe.get_roles", return_value=["System Manager"]):
+			self.assertTrue(is_cloud_settings_enabled())
+			self.assertEqual(get_boot_context()["provider"], "dokos_cloud")
+		# One-click mailbox sign-in stays off: Dokos Cloud does not serve it.
+		self.assertFalse(is_v2_site())
+
+	def test_frappe_cloud_keeps_the_fixed_token(self):
+		frappe.local.conf = frappe._dict(PILOT_CONF)
+
+		self._call()
+		self.pilot.return_value = HttpResponse({}, 401, text="unauthorized")
+		with self.assertRaises(frappe.ValidationError):
+			self._call()
+
+		self.token_post.assert_not_called()
+		self.assertEqual(self.pilot.call_count, 2)
+		self.assertEqual(
+			[self._bearer(call) for call in self.pilot.call_args_list],
+			["Bearer secret-token", "Bearer secret-token"],
+		)
+
+	def test_dokos_cloud_without_connector_keeps_the_fixed_token(self):
+		frappe.local.conf = frappe._dict(PILOT_CONF, cloud_provider="dokos_cloud")
+
+		self._call()
+
+		self.token_post.assert_not_called()
+		self.assertEqual(self._bearer(self.pilot.call_args), "Bearer secret-token")
 
 
 class Response:

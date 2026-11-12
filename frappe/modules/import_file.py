@@ -26,7 +26,7 @@ def calculate_hash(path: str) -> str:
 
 
 ignore_values = {
-	"Report": ["disabled", "prepared_report", "add_total_row"],
+	"Report": ["disabled", "prepared_report", "add_total_row", "snapshot_report"],  # @dokos
 	"Print Format": ["disabled"],
 	"Notification": ["enabled"],
 	"Print Style": ["disabled"],

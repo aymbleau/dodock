@@ -558,19 +558,26 @@ function render_communication_preferences(frm) {
 		wrapper.text(__("Add an email address to manage communication preferences."));
 		return;
 	}
-	const select = $("<select class='form-control'></select>").appendTo(wrapper);
+	const card = $("<div class='border rounded p-3 mb-3'></div>").appendTo(wrapper);
+	const select = $("<select class='form-control'></select>").appendTo(card);
 	emails.forEach((email) => $("<option></option>").val(email).text(email).appendTo(select));
 	if (emails.includes(frm.doc.email_id)) select.val(frm.doc.email_id);
-	const content = $("<div class='mt-3'></div>").appendTo(wrapper);
+	const content = $("<div class='mt-3'></div>").appendTo(card);
 	const load = async () => {
 		const email = select.val();
 		const response = await frappe.call({ method: "frappe.contacts.doctype.contact.contact.get_communication_preferences", args: { contact: frm.doc.name, email } });
 		if (select.val() !== email) return;
 		content.empty();
-		const label = $("<label class='d-flex align-items-center'></label>").appendTo(content);
-		const toggle = $("<input type='checkbox' class='mr-2'>").prop("checked", response.message.opposed).appendTo(label);
-		$("<strong></strong>").text(__("Opposed to all commercial communications")).appendTo(label);
-		$("<p class='text-muted'></p>").text(__("All current and future commercial mailing lists. Service messages are still sent.")).appendTo(content);
+		const setting = $("<label class='switch-control bg-light rounded p-3'></label>").appendTo(content);
+		const description = $("<span class='switch-text'></span>").appendTo(setting);
+		$("<strong></strong>").text(__("Opposed to all commercial communications")).appendTo(description);
+		$("<span class='text-muted small mt-1'></span>").text(__("All current and future commercial mailing lists. Service messages are still sent.")).appendTo(description);
+		const toggle = $("<input type='checkbox' role='switch'>")
+			.attr("aria-label", __("Opposed to all commercial communications"))
+			.prop("checked", response.message.opposed)
+			.appendTo($("<span class='input-area'></span>").appendTo(setting));
+		$("<span class='switch-visual' aria-hidden='true'><span class='switch-thumb'></span></span>").appendTo(setting);
+		setting.wrap("<div class='mb-3'></div>");
 		toggle.on("change", async () => {
 			toggle.prop("disabled", true);
 			try {

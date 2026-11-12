@@ -157,15 +157,7 @@ class DuckDBRelation:
 
 
 def start_duckdb_sync():
-	_dt = qb.DocType("Doctype To Sync")
-	to_sync = (
-		qb.from_(_dt)
-		.select(_dt.doc_type)
-		.distinct()
-		.where(_dt.parenttype.eq("Report") & _dt.parentfield.eq("doctype_to_sync"))
-		.run(pluck="doc_type")
-	)
-	for x in to_sync:
+	for x in get_doctypes_to_sync():  # @dokos
 		doc = frappe.get_doc(
 			{
 				"doctype": "DuckDB Sync",
@@ -173,3 +165,19 @@ def start_duckdb_sync():
 			}
 		).insert()
 		doc.submit()
+
+
+# @dokos: only the reports that use the snapshot need their tables copied
+def get_doctypes_to_sync() -> list[str]:
+	_dt = qb.DocType("Doctype To Sync")
+	report = qb.DocType("Report")
+	return (
+		qb.from_(_dt)
+		.join(report)
+		.on(report.name == _dt.parent)
+		.select(_dt.doc_type)
+		.distinct()
+		.where(_dt.parenttype.eq("Report") & _dt.parentfield.eq("doctype_to_sync"))
+		.where((report.snapshot_report == 1) & (report.disabled == 0))
+		.run(pluck="doc_type")
+	)

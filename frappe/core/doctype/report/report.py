@@ -524,47 +524,10 @@ class Report(Document):
 
 	@frappe.whitelist()
 	def toggle_disable(self, disable: bool):
-		if not frappe.has_permission(self.doctype, "write", doc=self):
+		if not self.has_permission("write"):
 			frappe.throw(_("You are not allowed to edit the report."))
 
 		self.db_set("disabled", cint(disable))
-
-	def get_validated_filters(self, filters: dict, user: str) -> frappe._dict:
-		"""Return the filter values with defaults applied, checked against the Report Filter rows and cast to their fieldtypes."""
-		if not isinstance(filters, dict):
-			frappe.throw(_("Filters must be an object of field names and values"), title=_("Invalid Filters"))
-
-		rows_by_fieldname = {row.fieldname: row for row in self.filters}
-		allowed_keys = set(rows_by_fieldname) | set(FRAMEWORK_FILTER_KEYS)
-		if unknown_keys := set(filters) - allowed_keys:
-			frappe.throw(
-				_("Unknown filters: {0}").format(", ".join(sorted(unknown_keys))), title=_("Invalid Filters")
-			)
-
-		validated = frappe._dict({key: filters[key] for key in FRAMEWORK_FILTER_KEYS if key in filters})
-		for row in sorted(self.filters, key=lambda row: row.options in rows_by_fieldname):
-			value = filters[row.fieldname] if row.fieldname in filters else get_filter_default(row, user)
-			if value in (None, "", []):
-				if row.mandatory:
-					frappe.throw(
-						_("{0} is mandatory").format(frappe.bold(_(row.label))), title=_("Missing Filters")
-					)
-				continue
-
-			if row.fieldtype == "MultiSelectList" and row.options in rows_by_fieldname:
-				doctype_row = rows_by_fieldname[row.options]
-				if not validated.get(doctype_row.fieldname):
-					frappe.throw(
-						_("{0} needs a value for {1}").format(
-							frappe.bold(_(row.label)), frappe.bold(_(doctype_row.label))
-						),
-						title=_("Missing Filters"),
-					)
-				row = frappe._dict(row.as_dict(), options=validated[doctype_row.fieldname])
-
-			validated[row.fieldname] = get_validated_value(row, value, user)
-
-		return validated
 
 	def get_xlsx_styles_from_module(self, metadata: XLSXMetadata) -> dict:
 		if self.is_standard != "Yes" or self.report_type not in ("Query Report", "Script Report"):

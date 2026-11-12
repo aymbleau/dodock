@@ -118,7 +118,10 @@ frappe.ui.FieldSelect = class FieldSelect {
 	build_options() {
 		const me = this;
 		me.table_fields = [];
-		let std_filters = $.map(frappe.model.std_fields, function (d) {
+		const std_fields = frappe.model.std_fields.concat(
+			frappe.model.get_tracking_fields(me.doctype) // @dokos
+		);
+		let std_filters = $.map(std_fields, function (d) {
 			const opts = { parent: me.doctype };
 			if (d.fieldname == "name") opts.options = me.doctype;
 			return $.extend(copy_dict(d), opts);

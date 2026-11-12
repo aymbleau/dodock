@@ -16,7 +16,13 @@ import frappe.permissions
 from frappe import _
 from frappe.core.doctype.access_log.access_log import make_access_log
 from frappe.desk.link_title import get_report_link_titles, send_link_titles
-from frappe.model import child_table_fields, default_fields, get_permitted_fields, optional_fields
+from frappe.model import (  # @dokos
+	TRACKING_FIELDS,
+	child_table_fields,
+	default_fields,
+	get_permitted_fields,
+	optional_fields,
+)
 from frappe.model.document import get_controller
 from frappe.model.qb_query import DatabaseQuery
 from frappe.model.utils import is_virtual_doctype
@@ -334,7 +340,12 @@ def _validate_group_by_args(group_by: dict, doctype: str):
 def is_standard(fieldname):
 	if "." in fieldname:
 		fieldname = fieldname.split(".")[1].strip("`")
-	return fieldname in default_fields or fieldname in optional_fields or fieldname in child_table_fields
+	return (
+		fieldname in default_fields
+		or fieldname in optional_fields
+		or fieldname in child_table_fields
+		or fieldname in TRACKING_FIELDS  # @dokos: checked against the DocType by the query engine
+	)
 
 
 @lru_cache(maxsize=1024)

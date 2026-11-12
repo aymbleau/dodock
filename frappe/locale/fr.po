@@ -57600,3 +57600,11 @@ msgstr "Activez le flux avant de l'exécuter"
 #: frappe/automation_engine/api.py
 msgid "Select a {0} to run this flow on"
 msgstr "Sélectionnez un(e) {0} sur lequel exécuter ce flux"
+
+#: frappe/public/js/frappe/model/model.js
+msgid "Submitted On"
+msgstr "Validé le"
+
+#: frappe/public/js/frappe/model/model.js
+msgid "First Printed On"
+msgstr "Imprimé pour la première fois le"

@@ -262,6 +262,9 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 	validate_filters(filters) {
 		let valid_fields = this.meta.fields.map((df) => df.fieldname);
 		valid_fields = valid_fields.concat(frappe.model.std_fields_list);
+		valid_fields = valid_fields.concat(
+			frappe.model.get_tracking_fields(this.doctype).map((df) => df.fieldname) // @dokos
+		);
 		const table_doctypes = frappe.meta.get_table_fields(this.doctype).map((df) => df.options);
 		return filters
 			.filter(
@@ -3255,6 +3258,10 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 				fieldname: "tags",
 			},
 		];
+		// @dokos: filter the list by the user who submitted the document
+		if (frappe.model.is_tracking_field(this.doctype, "_submitted_by")) {
+			default_fields_dict.push({ label: "Submitted By", fieldname: "_submitted_by" });
+		}
 		fields = fields.concat(default_fields_dict);
 
 		group_by_fields.push({

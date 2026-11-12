@@ -526,6 +526,34 @@ class Report(Document):
 				)
 			)
 
+	# @dokos: standard reports are read-only outside developer mode, so the snapshot needs its own switch
+	@frappe.whitelist()
+	def toggle_snapshot(self, enable: bool):
+		if not frappe.has_permission(self.doctype, "write", doc=self):
+			frappe.throw(_("You are not allowed to edit the report."))
+
+		if cint(enable) and not self.supports_snapshot():
+			frappe.throw(_("This report has no snapshot version."))
+
+		self.db_set("snapshot_report", cint(enable))
+
+	def supports_snapshot(self) -> bool:  # @dokos
+		"""Return True if the report is standard, lists the DocTypes to sync and implements execute_snapshot_report."""
+		if self.is_standard != "Yes" or not self.doctype_to_sync:
+			return False
+		try:
+			self.get_module_method("execute_snapshot_report")
+		except (AttributeError, ImportError):
+			return False
+		return True
+
+	def onload(self):  # @dokos
+		self.set_onload("supports_snapshot", self.supports_snapshot())
+		self.set_onload(
+			"snapshot_reports_enabled",
+			cint(frappe.db.get_single_value("System Settings", "enable_snapshot_reports")),
+		)
+
 	@frappe.whitelist()
 	def toggle_disable(self, disable: bool):
 		if not frappe.has_permission(self.doctype, "write", doc=self):

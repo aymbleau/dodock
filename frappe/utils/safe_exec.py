@@ -193,6 +193,15 @@ def safe_exec_flags(script=None):  # @dokos
 			frappe.flags.in_safe_exec = False
 
 
+# @dokos: on a Document, `doc.items` is the child table. On a SafeDoc it would be dict.items.
+_DICT_METHOD_NAMES = frozenset(name for name in dir(frappe._dict) if not name.startswith("_"))  # @dokos
+
+
+def is_safe_doc_field(obj, name) -> bool:  # @dokos
+	"""True when scripts and templates must read `obj.<name>` as a field of the SafeDoc."""
+	return isinstance(obj, SafeDoc) and name in _DICT_METHOD_NAMES and dict.__contains__(obj, name)
+
+
 class SafeDoc(frappe._dict):
 	"""An extension of frappe._dict that exposes safer subset of methods."""
 
@@ -983,6 +992,8 @@ def _getattr_for_safe_exec(object, name, default=None):
 	# 1. it does not start with an underscore (safer_getattr)
 	# 2. it is not an UNSAFE_ATTRIBUTES
 	_validate_attribute_read(object, name)
+	if is_safe_doc_field(object, name):  # @dokos
+		return object[name]  # @dokos
 
 	ret = RestrictedPython.Guards.safer_getattr(object, name, default=default)
 	if isinstance(ret, types.ModuleType | types.CodeType | types.TracebackType | types.FrameType):
@@ -993,6 +1004,8 @@ def _getattr_for_safe_exec(object, name, default=None):
 
 def _get_attr_for_eval(object, name, default=ARGUMENT_NOT_SET):
 	_validate_attribute_read(object, name)
+	if is_safe_doc_field(object, name):  # @dokos
+		return object[name]  # @dokos
 
 	# Use vanilla getattr to raise correct attribute error. Safe exec has been supressing attribute
 	# error which is bad for DX/UX in general.

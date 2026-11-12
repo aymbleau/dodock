@@ -51,7 +51,7 @@ def _get_jenv():
 	from jinja2 import DebugUndefined
 	from jinja2.sandbox import SandboxedEnvironment
 
-	from frappe.utils.safe_exec import UNSAFE_ATTRIBUTES
+	from frappe.utils.safe_exec import UNSAFE_ATTRIBUTES, is_safe_doc_field  # @dokos
 
 	UNSAFE_ATTRIBUTES = UNSAFE_ATTRIBUTES - {"format", "format_map"}
 
@@ -61,6 +61,11 @@ def _get_jenv():
 				return False
 
 			return super().is_safe_attribute(obj, attr, *args, **kwargs)
+
+		def getattr(self, obj, attribute):  # @dokos
+			if is_safe_doc_field(obj, attribute):  # @dokos
+				return obj[attribute]  # @dokos
+			return super().getattr(obj, attribute)  # @dokos
 
 	# frappe will be loaded last, so app templates will get precedence
 	jenv = FrappeSandboxedEnvironment(loader=get_jloader(), undefined=DebugUndefined, cache_size=32)
@@ -221,6 +226,8 @@ def set_filters(jenv):
 
 
 def transform_template_blot(template, context):
+	from bs4 import BeautifulSoup  # @dokos
+
 	import frappe
 
 	soup = BeautifulSoup(template, "html.parser")

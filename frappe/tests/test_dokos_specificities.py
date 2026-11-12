@@ -465,11 +465,14 @@ Query builder (postgres support)
   makes the postgres override look redundant — deleting it would send every non-public
   schema to the wrong table (or to [] -> TableMissingError) with nothing failing on MariaDB.
 
-Notifications (recurring "Days After" rules)
-- Notification.repeat / repeat_every / repeat_unit / max_occurrences:                       -> frappe/email/doctype/notification/
-  get_documents_for_today() hands repeated "Days After" rules to                               test_notification_repeat.py
-  get_documents_for_today_with_repeat(); both paths share matches_condition(). An upstream
-  rewrite of get_documents_for_today() that drops the dispatch sends repeated rules only once.
+Automation Flow (Trigger Notification)
+- Trigger Notification (frappe/automation_engine/actions/notification.py) is in            -> frappe/automation_engine/tests/
+  CORE_ACTIONS. It calls evaluate_alert(doc, notification, "Automation", extra_context=...),     test_trigger_notification.py
+  which passes `extra_context` to Notification.send(); send() adds it to the template
+  context as `automation` (payload, steps). Notification.event has the option "Automation"
+  (sent only by flows). A port of evaluate_alert()/send() that drops the kwarg breaks every
+  flow-sent notification. The patch move_repeating_notifications_to_automation_flows
+  replaced the former Notification.repeat fields with Date Based flows.
 
 Notifications (generalized external collaboration webhook + Block Editor)
 - Notification dispatches channel "External Collaboration Tool" to                          -> HERE (TestDokosNotificationExternalCollaboration)

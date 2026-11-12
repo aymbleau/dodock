@@ -25,16 +25,27 @@ function write_jobs(jobs) {
 }
 
 // @dokos
-function show_result(result) {
+function show_result(result, fallback = {}) {
 	if (result.filter_changed) {
 		frappe.msgprint(__("The matching documents have changed. Preview the filter again."));
 		return;
 	}
 	const summary = result.summary || {};
-	frappe.msgprint(__(
+	const parts = [__(
 		"{0} documents analyzed, {1} unique candidate addresses, {2} addresses selected, {3} addresses added, {4} selected addresses not added",
-		[summary.documents ?? 0, summary.candidates ?? 0, summary.selected ?? 0, summary.added ?? 0, summary.not_added ?? 0]
-	));
+		[summary.documents ?? fallback.documents ?? 0, summary.candidates ?? fallback.candidates ?? 0,
+			summary.selected ?? fallback.selected ?? 0, summary.added ?? 0, summary.not_added ?? 0]
+	)];
+	if (summary.no_permission) parts.push(__("{0} documents not permitted", [summary.no_permission]));
+	if (summary.excluded) parts.push(__("{0} excluded addresses", [summary.excluded]));
+	if (summary.no_contact) parts.push(__("{0} without a contact", [summary.no_contact]));
+	if (summary.no_email) parts.push(__("{0} without an email address", [summary.no_email]));
+	frappe.ui.toast({
+		message: __("Mailing list update"),
+		description: parts.join(" · "),
+		type: summary.not_added ? "warning" : "success",
+		duration: 25000,
+	});
 }
 
 // @dokos
@@ -76,6 +87,7 @@ async function track(job, on_result) {
 
 // @dokos
 frappe.email_group_background_add = {
+	show_result,
 	start(email_group, job_id, on_result) {
 		const job = { email_group, job_id, user: frappe.session.user };
 		write_jobs([...read_jobs().filter((item) => item.job_id !== job_id), job]);

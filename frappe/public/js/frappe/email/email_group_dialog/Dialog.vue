@@ -700,32 +700,11 @@ export default {
 				frappe.msgprint(__("The matching documents have changed. Preview the filter again."));
 				return;
 			}
-			const summary = result.summary || {};
-			const parts = [
-				__(
-					"{0} documents analyzed, {1} unique candidate addresses, {2} addresses selected, {3} addresses added, {4} selected addresses not added",
-					[
-						summary.documents ?? this.docnames.length,
-						summary.candidates ?? this.candidate_count,
-						summary.selected ?? this.selectable_checked.length,
-						summary.added ?? 0,
-						summary.not_added ?? 0,
-					]
-				),
-			];
-			if (summary.no_permission) {
-				parts.push(__("{0} documents not permitted", [summary.no_permission]));
-			}
-			if (summary.excluded) {
-				parts.push(__("{0} excluded addresses", [summary.excluded]));
-			}
-			if (summary.no_contact) {
-				parts.push(__("{0} without a contact", [summary.no_contact]));
-			}
-			if (summary.no_email) {
-				parts.push(__("{0} without an email address", [summary.no_email]));
-			}
-			frappe.msgprint(parts.join("<br>"));
+			frappe.email_group_background_add.show_result(result, {
+				documents: this.docnames.length,
+				candidates: this.candidate_count,
+				selected: this.selectable_checked.length,
+			});
 			if (this.on_added) {
 				this.on_added(result);
 			}

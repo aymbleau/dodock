@@ -847,7 +847,21 @@ def add_candidate_selection(
 
 # @dokos
 def run_background_candidate_selection(arguments: dict[str, Any]) -> dict[str, Any]:
-	return _add_candidate_selection(**arguments)
+	from redis.exceptions import RedisError
+	from rq import get_current_job
+
+	job = get_current_job()
+
+	def report_progress(phase, processed=0, total=0):
+		if job:
+			try:
+				job.meta["email_group_add_progress"] = {"phase": phase, "processed": processed, "total": total}
+				job.save_meta()
+			except RedisError:
+				pass
+
+	report_progress("resolving")
+	return _add_candidate_selection(**arguments, progress_callback=report_progress if job else None)
 
 
 # @dokos
@@ -878,7 +892,10 @@ def get_candidate_selection_job(email_group: str, job_id: str) -> dict[str, Any]
 		return {"status": "finished", "result": job.return_value()}
 	if status in ("failed", "stopped", "canceled"):
 		return {"status": "failed"}
-	return {"status": str(status.value if hasattr(status, "value") else status)}
+	response = {"status": str(status.value if hasattr(status, "value") else status)}
+	if status == "started":
+		response["progress"] = job.meta.get("email_group_add_progress")
+	return response
 
 
 # @dokos
@@ -916,6 +933,7 @@ def _add_candidate_selection(
 	legal_basis=None,
 	source_email_group=None,
 	filter_context=None,
+	progress_callback=None,
 ) -> dict[str, Any]:
 	from frappe.email.doctype.email_group.email_group_service import (
 		PUBLIC_STATUSES,
@@ -1001,8 +1019,20 @@ def _add_candidate_selection(
 			}
 		)
 
+	# @dokos
+	if progress_callback:
+		progress_callback("adding", 0, len(candidates_to_add))
 	added = (
-		add_members(email_group, candidates_to_add, legal_basis=legal_basis) if candidates_to_add else None
+		add_members(
+			email_group,
+			candidates_to_add,
+			legal_basis=legal_basis,
+			progress_callback=(lambda done, total: progress_callback("adding", done, total))
+			if progress_callback
+			else None,
+		)
+		if candidates_to_add
+		else None
 	)
 	results = (added["results"] if added else []) + skipped
 	counts = Counter(result["status"] for result in results)

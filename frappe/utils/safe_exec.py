@@ -294,6 +294,17 @@ class SafeDoc(frappe._dict):
 
 		return format_value(val, df=df, doc=doc, currency=currency, format=format)
 
+	# @dokos: notification conditions test what the save changed. The answer comes from the
+	# source Document, which scripts cannot reach (attributes that start with "_" are refused).
+	def has_value_changed(self, fieldname):
+		source = self.__dict__.get("_source_doc")
+		return source.has_value_changed(fieldname) if source else True
+
+	# @dokos
+	def get_value_before_save(self, fieldname):
+		source = self.__dict__.get("_source_doc")
+		return source.get_value_before_save(fieldname) if source else None
+
 	# @dokos: the read helpers of Document that notification templates use
 	def get_url(self):
 		from frappe.utils.data import get_absolute_url

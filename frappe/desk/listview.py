@@ -5,7 +5,7 @@ from typing import Any
 
 import frappe
 from frappe.database.query import _cast_autoincrement_name
-from frappe.model import is_default_field
+from frappe.model import get_tracking_fields, is_default_field  # @dokos
 from frappe.query_builder import Order
 from frappe.query_builder.functions import Count
 from frappe.query_builder.terms import SubQuery
@@ -66,7 +66,8 @@ def get_group_by_count(doctype: str, current_filters: str | list, field: str) ->
 
 	meta = frappe.get_meta(doctype)
 
-	if not meta.has_field(field) and not is_default_field(field):
+	# @dokos: tracking columns (_submitted_by...) can be grouped on too
+	if not meta.has_field(field) and not is_default_field(field) and field not in get_tracking_fields(meta):
 		raise ValueError("Field does not belong to doctype")
 
 	data = frappe.get_list(

@@ -65,6 +65,10 @@ $.extend(frappe.meta, {
 				}
 			});
 		}
+		if (!out) {
+			// @dokos
+			out = frappe.model.get_tracking_fields(doctype).find((d) => d.fieldname === fieldname);
+		}
 		return out;
 	},
 
@@ -165,7 +169,10 @@ $.extend(frappe.meta, {
 
 	get_doctype_for_field: function (doctype, key) {
 		var out = null;
-		if (frappe.model.std_fields_list.includes(key)) {
+		if (
+			frappe.model.std_fields_list.includes(key) ||
+			frappe.model.is_tracking_field(doctype, key) // @dokos
+		) {
 			// standard
 			out = doctype;
 		} else if (frappe.meta.has_field(doctype, key)) {

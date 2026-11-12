@@ -1085,6 +1085,7 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 		let std_fields = frappe.model.std_fields.filter(
 			(df) => !["docstatus", "_comments"].includes(df.fieldname)
 		);
+		std_fields = std_fields.concat(frappe.model.get_tracking_fields(this.doctype)); // @dokos
 
 		// add status field derived from docstatus, if status is not a standard field
 		if (!frappe.meta.has_field(this.doctype, "status") && frappe.has_indicator(this.doctype)) {

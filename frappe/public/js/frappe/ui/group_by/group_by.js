@@ -592,9 +592,9 @@ frappe.ui.GroupBy = class {
 		this.all_fields = {};
 
 		let excluded_fields = ["_liked_by", "idx", "name"];
-		const standard_fields = frappe.model.std_fields.filter(
-			(df) => !excluded_fields.includes(df.fieldname)
-		);
+		const standard_fields = frappe.model.std_fields
+			.filter((df) => !excluded_fields.includes(df.fieldname))
+			.concat(frappe.model.get_tracking_fields(this.doctype)); // @dokos
 
 		const fields = this.report_view.meta.fields
 			.concat(standard_fields)

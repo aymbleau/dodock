@@ -28,6 +28,7 @@ from frappe.model import (
 	OPTIONAL_FIELDS,
 	child_table_fields,
 	get_permitted_fields,
+	get_tracking_fields,  # @dokos
 	numeric_fieldtypes,
 )
 from frappe.model.document import DOCTYPES_FOR_DOCTYPE, Document
@@ -1090,6 +1091,7 @@ class Engine:
 			not meta.has_field(fieldname)
 			and fieldname not in meta.get_valid_columns()
 			and fieldname not in frappe.db.OPTIONAL_COLUMNS
+			and fieldname not in get_tracking_fields(meta)  # @dokos
 		):
 			frappe.throw(
 				_("Field not found: {0}").format(frappe.bold(f"{doctype}.{fieldname}")),

@@ -159,6 +159,7 @@ frappe.views.BaseList = class BaseList {
 		const is_valid_field =
 			frappe.model.std_fields_list.includes(fieldname) ||
 			frappe.meta.has_field(doctype, fieldname) ||
+			frappe.model.is_tracking_field(doctype, fieldname) || // @dokos
 			fieldname === "_seen";
 
 		const is_virtual = frappe.meta.get_docfield(doctype, fieldname)?.is_virtual;
@@ -805,7 +806,8 @@ class FilterArea {
 		this.user_setting_fields =
 			frappe.get_user_settings(this.list_view.doctype)?.group_by_fields || [];
 
-		if (["assigned_to", "owner", "tags"].some((v) => this.user_setting_fields.includes(v))) {
+		const non_standard_fields = ["assigned_to", "owner", "tags", "_submitted_by"]; // @dokos
+		if (non_standard_fields.some((v) => this.user_setting_fields.includes(v))) {
 			this.render_non_standard_fields_filter();
 		}
 	}
@@ -976,6 +978,8 @@ class FilterArea {
 				label = __("Created By");
 			} else if (fieldname === "tags") {
 				label = __("Tags");
+			} else if (fieldname === "_submitted_by") {
+				label = __("Submitted By"); // @dokos
 			}
 
 			return `<div class="group-by-field list-link form-group frappe-control input-max-width">
@@ -1003,6 +1007,14 @@ class FilterArea {
 
 		if (this.user_setting_fields.includes("tags")) {
 			filtes_to_add.push("tags");
+		}
+
+		// @dokos
+		if (
+			this.user_setting_fields.includes("_submitted_by") &&
+			frappe.model.is_tracking_field(this.list_view.doctype, "_submitted_by")
+		) {
+			filtes_to_add.push("_submitted_by");
 		}
 
 		let html = filtes_to_add.map(get_item_html).join("");

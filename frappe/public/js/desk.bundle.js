@@ -41,6 +41,7 @@ import "./frappe/ui/link_preview.js";
 import "./frappe/ui/list_dashboard.js"; // @dokos
 
 import "./frappe/request.js";
+import "./frappe/email/email_group_dialog/background_add.js"; // @dokos
 import "./frappe/socketio_client.js";
 import "./frappe/broadcast.js";
 import "./frappe/utils/utils.js";

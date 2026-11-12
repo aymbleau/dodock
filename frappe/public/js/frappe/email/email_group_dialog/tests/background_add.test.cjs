@@ -1,0 +1,41 @@
+// @dokos
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+// @dokos
+test("reloading resumes only the current user's tasks and displays the result", async () => {
+	const key = "email_group_background_adds";
+	const saved = new Map([[key, JSON.stringify([
+		{ user: "alice", email_group: "List", job_id: "email_group_add_one" },
+		{ user: "bob", email_group: "Other", job_id: "email_group_add_two" },
+	])]]);
+	const calls = [];
+	const messages = [];
+	let ready;
+	const context = {
+		frappe: {
+			session: { user: "alice" },
+			xcall: async (_method, args) => {
+				calls.push(args);
+				return { status: "finished", result: { summary: { documents: 100, selected: 1, added: 1 } } };
+			},
+			msgprint: (message) => messages.push(message),
+			show_alert() {},
+		},
+		sessionStorage: { getItem: (key) => saved.get(key), setItem: (key, value) => saved.set(key, value) },
+		__: (text, values = []) => text.replace(/\{(\d+)\}/g, (_, i) => values[i]),
+		$: () => ({ on: (_event, callback) => { ready = callback; } }),
+		document: {},
+		setTimeout: (callback) => callback(),
+	};
+	vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../background_add.js"), "utf8"), context);
+	ready();
+	await new Promise(setImmediate);
+	assert.equal(calls.length, 1);
+	assert.equal(calls[0].job_id, "email_group_add_one");
+	assert.match(messages[0], /100 documents analyzed/);
+	assert.deepEqual(JSON.parse(saved.get(key)).map((job) => job.user), ["bob"]);
+});

@@ -166,7 +166,6 @@ import CandidateRow from "./CandidateRow.vue";
 
 const PREVIEW_METHOD = "frappe.email.doctype.email_group.email_group_resolver.preview_candidates";
 const ADD_METHOD = "frappe.email.doctype.email_group.email_group_resolver.add_candidate_selection";
-const ADD_JOB_METHOD = "frappe.email.doctype.email_group.email_group_resolver.get_candidate_selection_job";
 const GENERIC_EMAIL_PREFIXES = new Set([
 	"accueil",
 	"admin",
@@ -693,27 +692,7 @@ export default {
 		},
 		// @dokos
 		async track_add_job(email_group, job_id) {
-			try {
-				let last_status = "queued";
-				while (true) {
-					await new Promise((resolve) => setTimeout(resolve, 3000));
-					const job = await frappe.xcall(ADD_JOB_METHOD, { email_group, job_id });
-					if (job.status === "started" && job.status !== last_status) {
-						frappe.show_alert({ message: __("Adding addresses in the background."), indicator: "blue" });
-					}
-					last_status = job.status;
-					if (job.status === "finished" && job.result) {
-						this.show_add_result(job.result, false);
-						return;
-					}
-					if (["failed", "unavailable", "finished"].includes(job.status)) {
-						frappe.msgprint({ message: __("The background add failed or its result is no longer available. Check the list before trying again."), indicator: "red" });
-						return;
-					}
-				}
-			} catch {
-				frappe.msgprint({ message: __("Unable to check the background add. Check the list before trying again."), indicator: "red" });
-			}
+			frappe.email_group_background_add.start(email_group, job_id, (result) => this.show_add_result(result, false));
 		},
 		// @dokos
 		show_add_result(result, close = true) {

@@ -589,3 +589,37 @@ result = [
 
 		finally:
 			frappe.db.rollback()
+
+
+# @dokos
+class TestSnapshotReportSync(IntegrationTestCase):
+	def make_report(self, doc_type, snapshot_report, disabled=0):
+		return frappe.get_doc(
+			{
+				"doctype": "Report",
+				"report_name": f"_Test Snapshot Sync {frappe.generate_hash(length=8)}",
+				"ref_doctype": "ToDo",
+				"report_type": "Report Builder",
+				"is_standard": "No",
+				"snapshot_report": snapshot_report,
+				"disabled": disabled,
+				"doctype_to_sync": [{"doc_type": doc_type}],
+			}
+		).insert(ignore_permissions=True)
+
+	def test_sync_skips_reports_without_snapshot(self):
+		from frappe.database.duckdb.database import get_doctypes_to_sync
+
+		self.make_report("Note", snapshot_report=1)
+		self.make_report("ToDo", snapshot_report=0)
+		self.make_report("Event", snapshot_report=1, disabled=1)
+
+		to_sync = get_doctypes_to_sync()
+		self.assertIn("Note", to_sync)
+		self.assertNotIn("ToDo", to_sync)
+		self.assertNotIn("Event", to_sync)
+
+	def test_migrate_keeps_snapshot_flag(self):
+		from frappe.modules.import_file import ignore_values
+
+		self.assertIn("snapshot_report", ignore_values["Report"])

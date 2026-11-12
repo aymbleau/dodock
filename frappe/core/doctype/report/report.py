@@ -494,13 +494,6 @@ class Report(Document):
 				)
 			)
 
-	@frappe.whitelist()
-	def toggle_disable(self, disable: bool):
-		if not self.has_permission("write"):
-			frappe.throw(_("You are not allowed to edit the report."))
-
-		self.db_set("disabled", cint(disable))
-
 	# @dokos: standard reports are read-only outside developer mode, so the snapshot needs its own switch
 	@frappe.whitelist()
 	def toggle_snapshot(self, enable: bool):
@@ -528,6 +521,13 @@ class Report(Document):
 			"snapshot_reports_enabled",
 			cint(frappe.db.get_single_value("System Settings", "enable_snapshot_reports")),
 		)
+
+	@frappe.whitelist()
+	def toggle_disable(self, disable: bool):
+		if not frappe.has_permission(self.doctype, "write", doc=self):
+			frappe.throw(_("You are not allowed to edit the report."))
+
+		self.db_set("disabled", cint(disable))
 
 	def get_validated_filters(self, filters: dict, user: str) -> frappe._dict:
 		"""Return the filter values with defaults applied, checked against the Report Filter rows and cast to their fieldtypes."""

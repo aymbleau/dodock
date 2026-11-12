@@ -225,3 +225,29 @@ class TestDokosEmailGroupComposerRecipients(FrappeTestCase):
 			with self.assertRaises(frappe.ValidationError):
 				make(doctype="Email Group", name=group.name, send_email=1, recipients=email)
 			_make.assert_not_called()
+
+
+class TestDokosContactCommunicationPreferences(FrappeTestCase):
+	"""Guard the Contact form integration for mailing-list communication preferences."""
+
+	def test_contact_communication_preferences_keep_their_integration(self):
+		from frappe.contacts.doctype.contact import contact as contact_module
+
+		app_path = Path(frappe.get_app_path("frappe"))
+		contact_dir = app_path / "contacts/doctype/contact"
+		contact_js = (contact_dir / "contact.js").read_text(encoding="utf-8")
+		fields = {
+			field["fieldname"]: field
+			for field in json.loads((contact_dir / "contact.json").read_text(encoding="utf-8"))["fields"]
+		}
+		for name, fieldtype in (("email_groups_section", "Section Break"), ("email_groups_html", "HTML")):
+			self.assertEqual(
+				fields.get(name, {}).get("fieldtype"),
+				fieldtype,
+				f"@dokos: Contact requires {name} as {fieldtype} to display communication preferences.",
+			)
+		for name in ("get_communication_preferences", "set_commercial_opposition"):
+			method = getattr(contact_module, name, None)
+			self.assertTrue(callable(method), f"@dokos: Contact is missing the {name} endpoint.")
+			self.assertIn(method, frappe.whitelisted, f"@dokos: Contact.{name} must be callable from the form.")
+			self.assertIn(name, contact_js, f"@dokos: the Contact form must call {name}.")

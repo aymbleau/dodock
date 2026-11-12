@@ -93,8 +93,9 @@ Contacts <-> Email Groups (fork-only distribution lists on the Contact form)
 - get_email_groups_for_contact / add_to_email_group / remove_from_email_group are       -> HERE (TestDokosContactEmailGroupBinding)
   fork-only (origin dokos/dodock!9146); the "Distribution lists" form-sidebar card
   (email_group_dialog/access.js, dokos/dodock!11375) replaced the old contact.js card,
-  and contact.js keeps the legacy email_groups_section hidden. Upstream has none of it,
+  and contact.js renders communication preferences. Upstream has none of it,
   so a verbatim upstream port of contact.py or contact.js drops the feature silently.
+- Contact communication preferences retain their fields, endpoints and form integration.  -> email_groups.py (TestDokosContactCommunicationPreferences)
 - Contact.validate() calls normalize_email_ids() BEFORE set_primary_email().            -> HERE (TestDokosContactEmailGroupBinding)
   The three endpoints compare Contact Email.email_id against Email Group Member.email
   verbatim and MariaDB ignores trailing spaces but not leading ones, so an untrimmed
@@ -1183,7 +1184,10 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosQueryReportTabulatorAndCsv,
 )
 from frappe.tests.dokos_specificities.document_model import TestDokosDocumentModelMerge
-from frappe.tests.dokos_specificities.email_groups import TestDokosEmailGroupSourcesDisplay  # @dokos
+from frappe.tests.dokos_specificities.email_groups import (
+	TestDokosContactCommunicationPreferences,
+	TestDokosEmailGroupSourcesDisplay,
+)
 from frappe.tests.utils import FrappeTestCase
 from frappe.translate import print_language
 from frappe.utils.formatters import format_value
@@ -4677,11 +4681,16 @@ class TestDokosContactEmailGroupBinding(FrappeTestCase):
 
 		contact_js = (app_path / "contacts/doctype/contact/contact.js").read_text(encoding="utf-8")
 		self.assertIn(
-			'frm.toggle_display("email_groups_section", false);',
+			"render_communication_preferences(frm)",
 			contact_js,
-			"@dokos: contact.js must keep the legacy email_groups_section hidden now that the "
-			"Distribution lists sidebar card replaces it.",
+			"@dokos: the Contact form must render its communication preferences section.",
 		)
+		self.assertIn(
+			"function render_contact_card",
+			access_js,
+			"@dokos: the Contact form must retain its dedicated mailing lists sidebar card.",
+		)
+
 
 	def test_normalize_email_ids_runs_before_set_primary_email(self):
 		"""The ordering is the contract — `set_primary_email` no longer strips on its own."""

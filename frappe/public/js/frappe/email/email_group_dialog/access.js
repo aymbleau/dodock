@@ -32,6 +32,12 @@ function render_card(frm, data) {
 	}
 	sidebar.find(".email-group-lists").remove();
 
+	// @dokos
+	if (frm.doctype === "Contact") {
+		render_contact_card(frm, data, sidebar);
+		return;
+	}
+
 	const lists = data.lists || [];
 	// Card header and toggle
 	const card = $(`
@@ -208,22 +214,6 @@ function render_card(frm, data) {
 			withdraw_wrapper.append(withdraw);
 			card.find(".email-group-lists-content").append(withdraw_wrapper);
 		}
-	} else if (
-		frappe.model.can_write("Email Group") &&
-		frappe.model.can_create("Email Group Unsubscribe")
-	) {
-		const withdraw = $(
-			frappe.ui.button.html({
-				label: __("Block all marketing lists"),
-				variant: "outline",
-				theme: "gray",
-				css_class: "email-group-withdraw-all",
-			}),
-		);
-		withdraw.on("click", () => unsubscribe_from_commercial_lists(frm, data.emails || []));
-		const withdraw_wrapper = $('<div class="email-group-withdraw-all-wrapper"></div>');
-		withdraw_wrapper.append(withdraw);
-		card.find(".email-group-lists-content").append(withdraw_wrapper);
 	}
 
 	const anchor = sidebar.find(".form-shared");
@@ -232,6 +222,101 @@ function render_card(frm, data) {
 	} else {
 		sidebar.append(card);
 	}
+}
+
+// @dokos
+function render_contact_card(frm, data, sidebar) {
+	const card = $('<div class="sidebar-section email-group-lists border rounded p-3"></div>');
+	const header = $('<div class="d-flex justify-content-between align-items-center mb-2"></div>').appendTo(card);
+	// @dokos
+	const toggle = $('<button type="button" class="btn btn-link p-0 text-left" aria-expanded="false"></button>')
+		.appendTo(header);
+	$('<strong></strong>').text(__("Mailing lists")).appendTo(toggle);
+	const chevron = $('<span class="ml-2"></span>').html(frappe.utils.icon("chevron-right", "sm")).appendTo(toggle);
+	const content = $('<div class="hide"></div>').appendTo(card);
+	toggle.on("click", () => {
+		const expanded = toggle.attr("aria-expanded") === "true";
+		toggle.attr("aria-expanded", String(!expanded));
+		content.toggleClass("hide", expanded);
+		chevron.html(frappe.utils.icon(expanded ? "chevron-right" : "chevron-down", "sm"));
+	});
+	if (frappe.model.can_write("Email Group")) {
+		$('<button type="button" class="btn btn-link btn-xs"></button>')
+			.text(__("+ Add"))
+			.on("click", () => open_dialog(frm))
+			.appendTo(header);
+	}
+
+	const lists = data.lists || [];
+	if (!lists.length) {
+		$('<div class="text-muted small"></div>').text(__("No subscriptions")).appendTo(content);
+	}
+	for (const list of lists) {
+		const row = $('<div class="border-top py-2"></div>').appendTo(content);
+		const heading = $('<div class="d-flex justify-content-between align-items-center"></div>').appendTo(row);
+		const name = list.can_read
+			? $('<a></a>').attr("href", frappe.utils.get_form_link("Email Group", list.email_group))
+			: $('<span></span>');
+		name.text(list.email_group).appendTo(heading);
+		// @dokos
+		const active_entries = list.entries.filter((entry) => entry.status === "Active" && !entry.unsubscribed);
+		if (list.type === "Marketing" && active_entries.length && list.can_write) {
+			$(frappe.ui.button.html({ icon: "minus", variant: "ghost", size: "sm", title: __("Unsubscribe") }))
+				.on("click", () => withdraw_from_list(frm, { ...list, entries: active_entries }))
+				.appendTo(heading);
+		}
+		for (const entry of list.entries) {
+			const details = $('<div class="d-flex align-items-center small mt-1"></div>').appendTo(row);
+			const active = entry.status === "Active" && !entry.unsubscribed;
+			$('<span class="es-badge"></span>')
+				.attr("data-theme", active ? "green" : "amber")
+				.text(active ? __("Subscribed") : __("Unsubscribed"))
+				.appendTo(details);
+			$('<span class="text-muted ml-2"></span>')
+				.text(__(list.type || "", null, "Email Group"))
+				.appendTo(details);
+			if (list.entries.length > 1) {
+				$('<span class="text-muted ml-2"></span>').text(entry.email).appendTo(details);
+			}
+			if (list.type === "Marketing" && !list.can_write && list.self_service && active) {
+				$(frappe.ui.button.html({ icon: "minus", variant: "ghost", size: "sm", title: __("Unsubscribe {0}", [entry.email]) }))
+					.on("click", () => open_self_service_unsubscribe(entry.email, list.email_group))
+					.appendTo(details);
+			}
+		}
+	}
+	// @dokos
+	if (
+		data.account_email ||
+		lists.some((list) => list.type === "Marketing" && list.self_service)
+	) {
+		const marketing_emails = [
+			...new Set([
+				...(data.account_email ? [data.account_email] : []),
+				...lists
+					.filter((list) => list.type === "Marketing" && list.self_service)
+					.flatMap((list) => list.entries.map((entry) => entry.email)),
+			]),
+		];
+		for (const email of marketing_emails) {
+			const withdraw = $(
+				frappe.ui.button.html({
+					label: __("Opt out of all commercial email for {0}", [email]),
+					variant: "subtil",
+					css_class: "email-group-withdraw-all",
+				}),
+			);
+			withdraw.on("click", () => open_self_service_unsubscribe(email));
+			const withdraw_wrapper = $('<div class="email-group-withdraw-all-wrapper"></div>');
+			withdraw_wrapper.append(withdraw);
+			content.append(withdraw_wrapper);
+		}
+	}
+
+
+	const anchor = sidebar.find(".form-shared");
+	if (anchor.length) anchor.after(card);
+	else sidebar.append(card);
 }
 
 // Mailing list actions
@@ -255,32 +340,6 @@ async function open_self_service_unsubscribe(email, email_group = null) {
 		tab?.close();
 		frappe.msgprint(error.message || __("Could not open email preferences."));
 	}
-}
-
-// @dokos
-function unsubscribe_from_commercial_lists(frm, emails) {
-	frappe.confirm(
-		__("Block all marketing mailing lists, past and future, for these email addresses?"),
-		async () => {
-			try {
-				const result = await withdraw_emails(emails);
-				frappe.msgprint({
-					title: __("Commercial mailing lists"),
-					message: __("{0} new opposition(s) created; {1} already existed.", [
-						result.created,
-						result.existing,
-					]),
-					indicator: "green",
-				});
-				setup_form_access(frm);
-			} catch (error) {
-				frappe.msgprint(
-					error.message ||
-						__("Could not remove email addresses from marketing mailing lists."),
-				);
-			}
-		},
-	);
 }
 
 // @dokos

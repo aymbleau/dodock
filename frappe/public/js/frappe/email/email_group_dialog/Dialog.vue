@@ -166,6 +166,7 @@ import CandidateRow from "./CandidateRow.vue";
 
 const PREVIEW_METHOD = "frappe.email.doctype.email_group.email_group_resolver.preview_candidates";
 const ADD_METHOD = "frappe.email.doctype.email_group.email_group_resolver.add_candidate_selection";
+const ADD_JOB_METHOD = "frappe.email.doctype.email_group.email_group_resolver.get_candidate_selection_job";
 const GENERIC_EMAIL_PREFIXES = new Set([
 	"accueil",
 	"admin",
@@ -672,39 +673,14 @@ export default {
 					source_email_group: this.source_email_group,
 					filter_context: this.filter_context,
 				});
-				if (result.filter_changed) {
-					frappe.msgprint(__("The matching documents have changed. Close this window and preview the filter again."));
+				// @dokos
+				if (result.queued) {
+					frappe.show_alert({ message: __("Address addition queued for background processing."), indicator: "blue" });
+					this.track_add_job(this.list_name, result.job_id);
+					this.on_close();
 					return;
 				}
-				const summary = result.summary || {};
-				const parts = [
-					__(
-						"{0} documents selected, {1} unique candidate addresses, {2} addresses added, {3} selected addresses not added",
-						[
-							summary.documents ?? this.docnames.length,
-							summary.candidates ?? this.candidate_count,
-							summary.added ?? 0,
-							summary.not_added ?? 0,
-						]
-					),
-				];
-				if (summary.no_permission) {
-					parts.push(__("{0} documents not permitted", [summary.no_permission]));
-				}
-				if (summary.excluded) {
-					parts.push(__("{0} excluded addresses", [summary.excluded]));
-				}
-				if (summary.no_contact) {
-					parts.push(__("{0} without a contact", [summary.no_contact]));
-				}
-				if (summary.no_email) {
-					parts.push(__("{0} without an email address", [summary.no_email]));
-				}
-				frappe.msgprint(parts.join("<br>"));
-				if (this.on_added) {
-					this.on_added(result);
-				}
-				this.on_close();
+				this.show_add_result(result);
 			} catch {
 				frappe.msgprint({
 					message: __("Unable to add the selected addresses. Please try again."),
@@ -714,6 +690,67 @@ export default {
 				this.submitting = false;
 				this.on_submitting?.(false);
 			}
+		},
+		// @dokos
+		async track_add_job(email_group, job_id) {
+			try {
+				let last_status = "queued";
+				while (true) {
+					await new Promise((resolve) => setTimeout(resolve, 3000));
+					const job = await frappe.xcall(ADD_JOB_METHOD, { email_group, job_id });
+					if (job.status === "started" && job.status !== last_status) {
+						frappe.show_alert({ message: __("Adding addresses in the background."), indicator: "blue" });
+					}
+					last_status = job.status;
+					if (job.status === "finished" && job.result) {
+						this.show_add_result(job.result, false);
+						return;
+					}
+					if (["failed", "unavailable", "finished"].includes(job.status)) {
+						frappe.msgprint({ message: __("The background add failed or its result is no longer available. Check the list before trying again."), indicator: "red" });
+						return;
+					}
+				}
+			} catch {
+				frappe.msgprint({ message: __("Unable to check the background add. Check the list before trying again."), indicator: "red" });
+			}
+		},
+		// @dokos
+		show_add_result(result, close = true) {
+			if (result.filter_changed) {
+				frappe.msgprint(__("The matching documents have changed. Preview the filter again."));
+				return;
+			}
+			const summary = result.summary || {};
+			const parts = [
+				__(
+					"{0} documents analyzed, {1} unique candidate addresses, {2} addresses selected, {3} addresses added, {4} selected addresses not added",
+					[
+						summary.documents ?? this.docnames.length,
+						summary.candidates ?? this.candidate_count,
+						summary.selected ?? this.selectable_checked.length,
+						summary.added ?? 0,
+						summary.not_added ?? 0,
+					]
+				),
+			];
+			if (summary.no_permission) {
+				parts.push(__("{0} documents not permitted", [summary.no_permission]));
+			}
+			if (summary.excluded) {
+				parts.push(__("{0} excluded addresses", [summary.excluded]));
+			}
+			if (summary.no_contact) {
+				parts.push(__("{0} without a contact", [summary.no_contact]));
+			}
+			if (summary.no_email) {
+				parts.push(__("{0} without an email address", [summary.no_email]));
+			}
+			frappe.msgprint(parts.join("<br>"));
+			if (this.on_added) {
+				this.on_added(result);
+			}
+			if (close) this.on_close();
 		},
 		close() {
 			this.on_close();

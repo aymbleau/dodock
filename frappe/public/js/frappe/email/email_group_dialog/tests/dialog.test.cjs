@@ -155,7 +155,7 @@ test("changed filter keeps the dialog open and asks for a new preview", async ()
   await vm.load_preview("List");
   await vm.submit();
   assert.deepEqual(submittedContext, filter_context);
-  assert.match(message, /preview the filter again/);
+  assert.match(message, /preview the filter again/i);
   assert.equal(closed, false);
   assert.equal(added, false);
 });
@@ -171,6 +171,24 @@ test("partial addition reports both added and not added addresses", async () => 
   await vm.load_preview("List");
   await vm.submit();
   assert.match(message, /1 addresses added, 1 selected addresses not added/);
+});
+
+// @dokos
+test("queued addition starts tracking without reporting success", async () => {
+  let tracked;
+  let closed = false;
+  let added = false;
+  frappe.show_alert = () => {};
+  frappe.xcall = async (method) => method.endsWith("preview_candidates")
+    ? { results: [candidate("One")] }
+    : { queued: true, job_id: "email_group_add_test" };
+  const vm = component({ preselect_admissible: true, on_close: () => { closed = true; }, on_added: () => { added = true; } });
+  vm.track_add_job = (group, job) => { tracked = { group, job }; };
+  await vm.load_preview("List");
+  await vm.submit();
+  assert.deepEqual(tracked, { group: "List", job: "email_group_add_test" });
+  assert.equal(closed, true);
+  assert.equal(added, false);
 });
 
 // @dokos
@@ -642,7 +660,7 @@ test("submission sends only the snapshot and reports server counts once", async 
     },
   });
   await new Promise(setImmediate);
-  assert.match(messages[0], /2 documents selected/);
+  assert.match(messages[0], /2 documents analyzed/);
   assert.match(messages[0], /1 addresses added/);
   assert.match(messages[0], /1 documents not permitted/);
 });

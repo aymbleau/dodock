@@ -19,6 +19,9 @@ from frappe.tests import IntegrationTestCase
 class TestEmailGroupBulk(IntegrationTestCase):
 	def setUp(self):
 		super().setUp()
+		self.enterContext(
+			patch("frappe.email.doctype.email_group.email_group_resolver.BULK_ADD_BACKGROUND_THRESHOLD", 100000)
+		)
 		frappe.set_user("Administrator")
 		self.addCleanup(frappe.set_user, "Administrator")
 		self.group = make_email_group(f"_Test Bulk {frappe.generate_hash(length=8)}")
@@ -49,6 +52,38 @@ class TestEmailGroupBulk(IntegrationTestCase):
 
 	def references(self, *docs):
 		return [{"reference_doctype": doc.doctype, "reference_name": doc.name} for doc in docs]
+
+	# @dokos
+	def test_large_selection_is_queued_and_rechecks_access(self):
+		from frappe.email.doctype.email_group import email_group_resolver as resolver
+
+		contacts = [self.contact(f"queue-{frappe.generate_hash(length=8)}@example.com") for _ in range(2)]
+		with patch.object(resolver, "BULK_ADD_BACKGROUND_THRESHOLD", 2), patch("frappe.enqueue") as enqueue:
+			result = add_candidate_selection(self.references(*contacts), self.group.name, [])
+		self.assertTrue(result["queued"])
+		self.assertEqual(enqueue.call_args.kwargs["arguments"]["email_group"], self.group.name)
+		with patch("frappe.utils.background_jobs.get_job") as get_job:
+			get_job.return_value.kwargs = {
+				"method": resolver.BULK_ADD_JOB_METHOD,
+				"user": "another@example.com",
+				"kwargs": {"arguments": {"email_group": self.group.name}},
+			}
+			with self.assertRaises(frappe.PermissionError):
+				resolver.get_candidate_selection_job(self.group.name, result["job_id"])
+			get_job.return_value.kwargs["user"] = self.reader
+			get_job.return_value.get_status.return_value = "finished"
+			get_job.return_value.return_value.return_value = {"summary": {"added": 0}}
+			self.assertEqual(
+				resolver.get_candidate_selection_job(self.group.name, result["job_id"])["status"], "finished"
+			)
+			get_job.return_value.get_status.return_value = "failed"
+			self.assertEqual(
+				resolver.get_candidate_selection_job(self.group.name, result["job_id"])["status"], "failed"
+			)
+		with patch.object(resolver, "BULK_ADD_BACKGROUND_THRESHOLD", 2), patch("frappe.enqueue") as enqueue:
+			result = add_candidate_selection([], self.group.name, ["one@example.com", "two@example.com"])
+		self.assertTrue(result["queued"])
+		enqueue.assert_called_once()
 
 	# @dokos
 	def test_matching_document_names_reads_every_page_and_propagates_errors(self):

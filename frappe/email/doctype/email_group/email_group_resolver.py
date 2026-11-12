@@ -20,6 +20,9 @@ RESOLVER_STATUSES = (
 	"error",
 )
 
+BULK_ADD_BACKGROUND_THRESHOLD = 100
+BULK_ADD_JOB_METHOD = "frappe.email.doctype.email_group.email_group_resolver.run_background_candidate_selection"
+
 
 # @dokos
 @frappe.whitelist()
@@ -812,6 +815,81 @@ def add_candidate_selection(
 	legal_basis: str | None = None,
 	source_email_group: str | None = None,
 	filter_context: dict[str, Any] | str | None = None,
+) -> dict[str, Any]:
+	# @dokos
+	from frappe.email.doctype.email_group.email_group_service import get_writable_group
+
+	get_writable_group(email_group)
+	arguments = {
+		"references": frappe.parse_json(references) if isinstance(references, str) else references,
+		"email_group": email_group,
+		"selection": frappe.parse_json(selection) if isinstance(selection, str) else selection,
+		"selection_mode": selection_mode,
+		"contact_discovery": contact_discovery,
+		"contact_fields": contact_fields,
+		"generic_email_field": generic_email_field,
+		"explicit_generic_emails": explicit_generic_emails,
+		"allow_generic_fallback": allow_generic_fallback,
+		"legal_basis": legal_basis,
+		"source_email_group": source_email_group,
+		"filter_context": filter_context,
+	}
+	requested, invalid = normalize_selection(arguments["selection"])
+	if max(
+		len(normalize_references(arguments["references"])), len(set(requested)) + len(set(invalid))
+	) >= BULK_ADD_BACKGROUND_THRESHOLD:
+		job_id = f"email_group_add_{frappe.generate_hash(length=32)}"
+		frappe.enqueue(BULK_ADD_JOB_METHOD, queue="long", job_id=job_id, arguments=arguments)
+		return {"queued": True, "job_id": job_id}
+	return run_background_candidate_selection(arguments)
+
+
+# @dokos
+def run_background_candidate_selection(arguments: dict[str, Any]) -> dict[str, Any]:
+	return _add_candidate_selection(**arguments)
+
+
+# @dokos
+@frappe.whitelist()
+def get_candidate_selection_job(email_group: str, job_id: str) -> dict[str, Any]:
+	from frappe.email.doctype.email_group.email_group_service import get_writable_group
+	from frappe.utils.background_jobs import get_job
+
+	get_writable_group(email_group)
+	if not job_id.startswith("email_group_add_"):
+		frappe.throw(_("Invalid background task."), frappe.PermissionError)
+	job = get_job(job_id)
+	if not job:
+		return {"status": "unavailable"}
+	job_kwargs = job.kwargs
+	if (
+		job_kwargs.get("method") != BULK_ADD_JOB_METHOD
+		or job_kwargs.get("user") != frappe.session.user
+		or job_kwargs.get("kwargs", {}).get("arguments", {}).get("email_group") != email_group
+	):
+		frappe.throw(_("Not permitted to view this background task."), frappe.PermissionError)
+	status = job.get_status()
+	if status == "finished":
+		return {"status": "finished", "result": job.return_value()}
+	if status in ("failed", "stopped", "canceled"):
+		return {"status": "failed"}
+	return {"status": str(status.value if hasattr(status, "value") else status)}
+
+
+# @dokos
+def _add_candidate_selection(
+	references,
+	email_group,
+	selection,
+	selection_mode="Primary Contact",
+	contact_discovery="Dynamic Link",
+	contact_fields=None,
+	generic_email_field=None,
+	explicit_generic_emails=None,
+	allow_generic_fallback=False,
+	legal_basis=None,
+	source_email_group=None,
+	filter_context=None,
 ) -> dict[str, Any]:
 	from frappe.email.doctype.email_group.email_group_service import (
 		PUBLIC_STATUSES,

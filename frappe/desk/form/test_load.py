@@ -86,6 +86,23 @@ class TestLoad(IntegrationTestCase):
 				endpoint()
 		self.assertEqual(frappe.response.docs[0]["name"], "Role")
 
+	# @dokos
+	def test_docinfo_keeps_share_logs_apart_from_current_shares(self):
+		from frappe.desk.form.load import get_docinfo
+		from frappe.share import add as add_share
+		from frappe.share import remove as remove_share
+
+		todo = frappe.get_doc(doctype="ToDo", description="share log test " + frappe.generate_hash()).insert()
+		add_share("ToDo", todo.name, "test1@example.com", read=1, notify=0)
+		add_share("ToDo", todo.name, "test2@example.com", read=1, notify=0)
+		remove_share("ToDo", todo.name, "test2@example.com")
+
+		get_docinfo(doctype="ToDo", name=todo.name)
+		docinfo = frappe.response.docinfo
+
+		self.assertEqual({s.user for s in docinfo.shared}, {"test1@example.com"})
+		self.assertEqual(sorted(c.comment_type for c in docinfo.share_logs), ["Shared", "Shared", "Unshared"])
+
 	def test_add_comments_hides_attachment_activity_for_restricted_fields(self):
 		doctype = new_doctype(
 			fields=[

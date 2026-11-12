@@ -3,6 +3,7 @@
 
 # Resolves documents to email candidates without writes.
 from collections import Counter
+from datetime import datetime, timezone
 from typing import Any
 
 import frappe
@@ -869,11 +870,36 @@ def get_candidate_selection_job(email_group: str, job_id: str) -> dict[str, Any]
 	):
 		frappe.throw(_("Not permitted to view this background task."), frappe.PermissionError)
 	status = job.get_status()
+	if status == "started" and not candidate_selection_job_has_live_execution(job):
+		status = job.get_status()
+		if status == "started":
+			return {"status": "uncertain"}
 	if status == "finished":
 		return {"status": "finished", "result": job.return_value()}
 	if status in ("failed", "stopped", "canceled"):
 		return {"status": "failed"}
 	return {"status": str(status.value if hasattr(status, "value") else status)}
+
+
+# @dokos
+def candidate_selection_job_has_live_execution(job) -> bool:
+	connection = job.connection
+	execution_registry = job.execution_registry
+	started_registry = job.started_job_registry
+	now = datetime.now(timezone.utc).timestamp()
+	execution_ids = connection.zrange(execution_registry.key, 0, -1)
+	for execution_id in execution_ids:
+		if isinstance(execution_id, bytes):
+			execution_id = execution_id.decode()
+		expires_at = connection.zscore(started_registry.key, f"{job.id}:{execution_id}")
+		if expires_at is not None and expires_at > now:
+			return True
+	if not execution_ids and job.started_at:
+		started_at = job.started_at
+		if started_at.tzinfo is None:
+			started_at = started_at.replace(tzinfo=timezone.utc)
+		return now - started_at.timestamp() < 30
+	return False
 
 
 # @dokos

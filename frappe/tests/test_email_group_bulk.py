@@ -1,6 +1,7 @@
 # Copyright (c) 2026, Dokos SAS and contributors
 # License: MIT. See LICENSE
 
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
 import frappe
@@ -84,6 +85,61 @@ class TestEmailGroupBulk(IntegrationTestCase):
 			result = add_candidate_selection([], self.group.name, ["one@example.com", "two@example.com"])
 		self.assertTrue(result["queued"])
 		enqueue.assert_called_once()
+
+	# @dokos
+	def test_background_status_distinguishes_live_and_uncertain_execution(self):
+		from frappe.email.doctype.email_group import email_group_resolver as resolver
+
+		with patch("frappe.utils.background_jobs.get_job") as get_job:
+			job = get_job.return_value
+			job.id = "site||email_group_add_test"
+			job.kwargs = {
+				"method": resolver.BULK_ADD_JOB_METHOD,
+				"user": self.reader,
+				"kwargs": {"arguments": {"email_group": self.group.name}},
+			}
+			job.get_status.return_value = "started"
+			job.execution_registry.key = "executions"
+			job.started_job_registry.key = "started"
+			job.connection.zrange.return_value = [b"execution"]
+			job.connection.zscore.return_value = datetime.now(timezone.utc).timestamp() + 90
+			get_status = lambda: resolver.get_candidate_selection_job(self.group.name, "email_group_add_test")
+			self.assertEqual(get_status()["status"], "started")
+			job.connection.zscore.return_value = datetime.now(timezone.utc).timestamp() - 1
+			self.assertEqual(get_status()["status"], "uncertain")
+			job.connection.zrange.return_value = []
+			job.started_at = datetime.now(timezone.utc)
+			self.assertEqual(get_status()["status"], "started")
+			job.started_at -= timedelta(seconds=31)
+			self.assertEqual(get_status()["status"], "uncertain")
+			job.started_at = None
+			self.assertEqual(get_status()["status"], "uncertain")
+			job.get_status.side_effect = ["started", "finished"]
+			job.return_value.return_value = {"summary": {"added": 1}}
+			self.assertEqual(get_status()["status"], "finished")
+
+	# @dokos
+	def test_background_execution_uses_rq_registry_expiry(self):
+		from rq.job import Job
+
+		from frappe.email.doctype.email_group.email_group_resolver import candidate_selection_job_has_live_execution
+		from frappe.utils.background_jobs import get_redis_conn
+
+		connection = get_redis_conn()
+		job = Job.create("frappe.utils.background_jobs.execute_job", connection=connection)
+		job.origin = f"email-group-test-{frappe.generate_hash(length=12)}"
+		executions = job.execution_registry.key
+		started = job.started_job_registry.key
+		execution_key = f"{job.id}:execution"
+		now = datetime.now(timezone.utc).timestamp()
+		try:
+			connection.zadd(executions, {"execution": now + 150})
+			connection.zadd(started, {execution_key: now + 90})
+			self.assertTrue(candidate_selection_job_has_live_execution(job))
+			connection.zadd(started, {execution_key: now - 1})
+			self.assertFalse(candidate_selection_job_has_live_execution(job))
+		finally:
+			connection.delete(executions, started)
 
 	# @dokos
 	def test_matching_document_names_reads_every_page_and_propagates_errors(self):

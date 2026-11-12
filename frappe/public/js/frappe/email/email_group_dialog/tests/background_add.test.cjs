@@ -39,3 +39,29 @@ test("reloading resumes only the current user's tasks and displays the result", 
 	assert.match(messages[0], /100 documents analyzed/);
 	assert.deepEqual(JSON.parse(saved.get(key)).map((job) => job.user), ["bob"]);
 });
+
+// @dokos
+test("uncertain activity warns once and continues checking until the result arrives", async () => {
+	const messages = [];
+	const statuses = ["uncertain", "uncertain", "finished"];
+	const saved = new Map();
+	const context = {
+		frappe: {
+			session: { user: "alice" },
+			xcall: async () => ({ status: statuses.shift(), result: { summary: { added: 1 } } }),
+			msgprint: (message) => messages.push(message),
+			show_alert() {},
+		},
+		sessionStorage: { getItem: (key) => saved.get(key), setItem: (key, value) => saved.set(key, value) },
+		__: (text) => text,
+		$: () => ({ on() {} }),
+		document: {},
+		setTimeout: (callback) => callback(),
+	};
+	vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../background_add.js"), "utf8"), context);
+	context.frappe.email_group_background_add.start("List", "email_group_add_one");
+	await new Promise(setImmediate);
+	assert.equal(messages.length, 2);
+	assert.match(messages[0].message, /uncertain.*may still be running/);
+	assert.equal(JSON.parse(saved.get("email_group_background_adds")).length, 0);
+});

@@ -49,6 +49,12 @@ async function track(job, on_result) {
 			if (response.status === "started" && response.status !== last_status) {
 				frappe.show_alert({ message: __("Adding addresses in the background."), indicator: "blue" });
 			}
+			if (response.status === "uncertain" && response.status !== last_status) {
+				frappe.msgprint({
+					message: __("The background task's result is uncertain and it may still be running. Check the list before trying again."),
+					indicator: "orange",
+				});
+			}
 			last_status = response.status;
 			if (response.status === "finished" && response.result) {
 				write_jobs(read_jobs().filter((item) => item.job_id !== job.job_id));

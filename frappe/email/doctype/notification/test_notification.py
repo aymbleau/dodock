@@ -234,6 +234,29 @@ class TestNotification(IntegrationTestCase):
 			frappe.render_template("{{ doc.roles[0].db_set('role', 'Guest') }}", context)
 		self.assertEqual(frappe.db.get_value("Has Role", user.roles[0].name, "role"), first_role)
 
+	def test_condition_can_test_what_the_save_changed(self):  # @dokos
+		todo = frappe.get_doc(doctype="ToDo", description="value change", priority="Low").insert()
+		condition = "doc.has_value_changed('priority')"
+		before = "doc.get_value_before_save('priority')"
+
+		# A new document has nothing before save: every value counts as changed.
+		self.assertTrue(frappe.safe_eval(condition, None, get_context(todo)))
+
+		todo.priority = "High"
+		todo.save()
+		self.assertTrue(frappe.safe_eval(condition, None, get_context(todo)))
+		self.assertEqual(frappe.safe_eval(before, None, get_context(todo)), "Low")
+		self.assertEqual(frappe.render_template("{{ %s }}" % before, get_context(todo)), "Low")
+
+		todo.status = "Closed"
+		todo.save()
+		self.assertFalse(frappe.safe_eval(condition, None, get_context(todo)))
+
+		# The source document stays out of reach of conditions and templates.
+		with self.assertRaises(Exception):
+			frappe.safe_eval("doc._source_doc", None, get_context(todo))
+		self.assertNotIn("ToDo", frappe.render_template("{{ doc._source_doc }}", get_context(todo)))
+
 	def test_notification_writing_from_its_condition_is_logged(self):  # @dokos
 		from .notification import evaluate_alert
 

@@ -17,7 +17,8 @@ export class RecurrenceButton {
 	field_map: { repeat_text: string; repeat_this_event: string; repeat_till: string; rrule_group: string; rrule: string; start: string; };
 	editor?: RecurrenceEditor
 
-	constructor(wrapper: HTMLElement, frm: any) {
+	// @dokos: `field_map` lets other doctypes (Automation Flow) store only the fields they have
+	constructor(wrapper: HTMLElement, frm: any, field_map?: Partial<RecurrenceButton["field_map"]>) {
 		this.wrapper = wrapper;
 		this.frm = frm;
 
@@ -43,6 +44,7 @@ export class RecurrenceButton {
 		if (fm?.rrule) {
 			this.field_map.rrule = fm.rrule;
 		}
+		Object.assign(this.field_map, field_map);
 
 		this.refresh();
 	}
@@ -54,8 +56,8 @@ export class RecurrenceButton {
 			this.editor = editor;
 		}
 
-		let rrule = this.frm.doc.rrule;
-		let starts_on = this.frm.doc.starts_on;
+		let rrule = this.frm.doc[this.field_map.rrule];
+		let starts_on = this.frm.doc[this.field_map.start];
 
 		if (!rrule && this.frm.doc.rrule_group) {
 			const res = await frappe.db.get_value("Recurrence Group", this.frm.doc.rrule_group, "rrule");
@@ -74,11 +76,18 @@ export class RecurrenceButton {
 	async click() {
 		const editor = await this.getEditor();
 		editor.show((values) => {
-			this.frm.set_value(this.field_map.repeat_this_event, values.repeat_this_event);
-			this.frm.set_value(this.field_map.repeat_till, values.repeat_till);
-			this.frm.set_value(this.field_map.rrule, values.rrule);
+			this.set_value("repeat_this_event", values.repeat_this_event);
+			this.set_value("repeat_till", values.repeat_till);
+			this.set_value("rrule", values.rrule);
 			this.buttonText.textContent = values.repeat_text;
 		});
+	}
+
+	set_value(key: keyof RecurrenceButton["field_map"], value: any) {
+		const fieldname = this.field_map[key];
+		if (fieldname && this.frm.fields_dict[fieldname]) {
+			this.frm.set_value(fieldname, value);
+		}
 	}
 
 	get template() {

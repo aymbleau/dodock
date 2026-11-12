@@ -981,6 +981,14 @@ DocType JSON permission grants (link-target `select` port, upstream #42018/#4201
   the modified timestamp). Fixed by re-applying only that additive diff onto the fork's
   pre-port file state.
 
+Automation Flow (Date Based repeat rule)
+- Automation Flow.rrule repeats a Date Based trigger: the document's date, shifted by the    -> frappe/automation_engine/tests/
+  offset, starts an RRULE (frappe/automation_engine/recurrence.py). _queue_date_rule()          test_scheduler.py (TestDateBasedRepeat)
+  hands rules with an rrule to _due_repeat_names() and adds "occurrence" to the payload;
+  _date_based_rules() must read the rrule column. The form edits it with the calendar's
+  RecurrenceButton (exposed as frappe.RecurrenceButton, with a field_map). An upstream
+  rewrite of the Date Based sweep that drops the dispatch fires repeated rules only once.
+
 Auto Repeat (fork-only title sync, `submit_after_creation` field name, repeat log)
 - AutoRepeat.validate() keeps calling get_reference_title(), and the method exists.        -> HERE (TestDokosAutoRepeatSpecificities)
   `document_title` is the Auto Repeat DocType's `title_field` and is fork-only: upstream

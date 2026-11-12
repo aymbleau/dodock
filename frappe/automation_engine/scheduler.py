@@ -8,6 +8,7 @@ from frappe.automation_engine import settings
 from frappe.automation_engine.conditions import condition_fieldnames
 from frappe.automation_engine.dispatch import kick_drainer, matches_rule, queue_trigger
 from frappe.automation_engine.queue import QUEUE, WAITING_STATES
+from frappe.automation_engine.recurrence import get_earliest_start, get_occurrence_index, has_ended
 from frappe.automation_engine.runner import RUN
 from frappe.core.doctype.scheduled_job_type.scheduled_job_type import parse_cron
 from frappe.utils import add_days, cint, get_datetime, getdate, now_datetime
@@ -201,6 +202,7 @@ def _date_based_rules() -> list:
 			"date_direction",
 			"filters",
 			"condition",
+			"rrule",  # @dokos
 		],
 	)
 
@@ -208,12 +210,20 @@ def _date_based_rules() -> list:
 def _queue_date_rule(rule, today) -> int:
 	if not (rule.document_type and rule.date_field):
 		return 0
-	handled = _handled_names(rule.name, get_datetime(f"{today} 00:00:00"))
+	# @dokos: a repeat rule gives each document several occurrences, numbered from 0
+	if rule.rrule:
+		due = _due_repeat_names(rule, today)
+	else:
+		due = dict.fromkeys(_due_names(rule, _target_date(rule, today)))
+	handled = _handled_names(rule.name, get_datetime(f"{today} 00:00:00")) if due else set()
 	queued = 0
-	for name in _due_names(rule, _target_date(rule, today)):
+	for name, occurrence in due.items():
 		if name in handled:
 			continue
-		queue_trigger(rule.name, rule.document_type, name, payload=_date_payload(rule, today))
+		payload = _date_payload(rule, today)
+		if occurrence is not None:
+			payload["occurrence"] = occurrence
+		queue_trigger(rule.name, rule.document_type, name, payload=payload)
 		queued += 1
 	return queued
 
@@ -234,6 +244,38 @@ def _due_names(rule, target) -> list[str]:
 	]
 	names = frappe.get_all(rule.document_type, filters=filters, pluck="name")
 	return _condition_filtered(rule, names)
+
+
+# @dokos: repeat a Date Based trigger with an RRULE
+def _due_repeat_names(rule, today) -> dict[str, int]:
+	"""Documents with an occurrence of the repeat rule today, with the occurrence number.
+
+	The first occurrence is on the document's date shifted by the offset, as without a rule.
+	"""
+	if has_ended(rule.rrule, today):
+		return {}
+	# A document's date plus `shift` is the start of its rule.
+	latest = getdate(_target_date(rule, today))
+	shift = getdate(today) - latest
+	earliest_start = get_earliest_start(rule.rrule, getdate(today))
+	earliest = earliest_start - shift if earliest_start else getdate("1900-01-01")
+	# "between" widens date bounds to the whole day for Datetime fields, as in _due_names.
+	rows = frappe.get_all(
+		rule.document_type,
+		filters=[
+			*_normalize_filters(frappe.parse_json(rule.filters) if rule.filters else None),
+			[rule.date_field, "between", [earliest, latest]],
+		],
+		fields=["name", rule.date_field],
+	)
+	due = {}
+	for row in rows:
+		start = getdate(row.get(rule.date_field)) + shift
+		occurrence = get_occurrence_index(rule.rrule, start, getdate(today))
+		if occurrence is not None:
+			due[row.name] = occurrence
+	matching = set(_condition_filtered(rule, list(due)))
+	return {name: occurrence for name, occurrence in due.items() if name in matching}
 
 
 def _normalize_filters(stored) -> list:

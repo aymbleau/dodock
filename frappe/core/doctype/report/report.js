@@ -44,6 +44,23 @@ frappe.ui.form.on("Report", {
 			);
 		}
 
+		// @dokos
+		const onload = frm.doc.__onload || {};
+		const can_toggle_snapshot =
+			doc.snapshot_report || (onload.supports_snapshot && onload.snapshot_reports_enabled);
+		if (doc.is_standard === "Yes" && can_write && can_toggle_snapshot) {
+			frm.add_custom_button(
+				doc.snapshot_report ? __("Disable Snapshot") : __("Enable Snapshot"),
+				function () {
+					frm.call("toggle_snapshot", {
+						enable: doc.snapshot_report ? 0 : 1,
+					}).then(() => {
+						frm.reload_doc();
+					});
+				}
+			);
+		}
+
 		frm.set_query("ref_doctype", () => {
 			return {
 				filters: {

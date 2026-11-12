@@ -50761,3 +50761,15 @@ msgstr "Masquer les contacts désactivés"
 #: frappe/contacts/doctype/contact/contact.json
 msgid "A former contact, for example a person who left the company. It is hidden in the contact list of the linked documents and is not suggested anymore."
 msgstr "Un ancien contact, par exemple une personne qui a quitté l'entreprise. Il est masqué dans la liste des contacts des documents liés et n'est plus proposé."
+
+#: frappe/core/doctype/report/report.js
+msgid "Disable Snapshot"
+msgstr "Désactiver l'instantané"
+
+#: frappe/core/doctype/report/report.js
+msgid "Enable Snapshot"
+msgstr "Activer l'instantané"
+
+#: frappe/core/doctype/report/report.py
+msgid "This report has no snapshot version."
+msgstr "Ce rapport n'a pas de version instantanée."

@@ -7,6 +7,7 @@ import frappe
 from frappe.automation_engine import api
 from frappe.automation_engine.registry import clear_automation_cache
 from frappe.automation_engine.runner import RUN
+from frappe.share import add as add_share  # @dokos
 from frappe.tests import IntegrationTestCase
 
 
@@ -97,6 +98,25 @@ class TestApi(IntegrationTestCase):
 		)
 		payload = frappe.db.get_value("Automation Trigger Queue", {"automation": auto}, "event_payload")
 		self.assertTrue(json.loads(payload)["manual"])
+
+	# @dokos
+	def test_run_manually_checks_flow_and_document(self):
+		auto = make_automation()
+		self.assertRaises(frappe.ValidationError, api.run_manually, auto)
+		self.assertRaises(frappe.DoesNotExistError, api.run_manually, auto, "no-such-todo")
+
+		todo = frappe.get_doc({"doctype": "ToDo", "description": "disabled flow"}).insert()
+		frappe.db.set_value("Automation Flow", auto, "enabled", 0)
+		self.assertRaises(frappe.ValidationError, api.run_manually, auto, todo.name)
+
+	# @dokos
+	def test_run_manually_requires_write_on_the_flow(self):
+		auto = make_automation()
+		todo = frappe.get_doc({"doctype": "ToDo", "description": "not a flow editor"}).insert()
+		add_share("ToDo", todo.name, "test1@example.com", read=1, notify=0)
+		frappe.set_user("test1@example.com")
+		self.assertRaises(frappe.PermissionError, api.run_manually, auto, todo.name)
+		self.assertFalse(frappe.db.exists("Automation Trigger Queue", {"automation": auto}))
 
 	def test_get_runs_returns_history(self):
 		todo = frappe.get_doc({"doctype": "ToDo", "description": "history"}).insert()

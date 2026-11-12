@@ -208,6 +208,65 @@ Object.assign(frappe.automation_flow, {
 	},
 });
 
+// @dokos: start a Manual flow for real from its form (flow editors only, checked again on the server)
+frappe.ui.form.on("Automation Flow", {
+	refresh(frm) {
+		const doc = frm.doc;
+		if (frm.is_new() || frm.is_dirty() || !frm.perm[0]?.write) return;
+		if (doc.trigger_type !== "Manual" || !doc.enabled) return;
+		frm.add_custom_button(__("Run now"), () => frappe.automation_flow.run_now(frm));
+	},
+});
+
+Object.assign(frappe.automation_flow, {
+	run_now(frm) {
+		if (!frm.doc.document_type) return this.queue_manual_run(frm, null);
+		const dialog = new frappe.ui.Dialog({
+			title: __("Run now"),
+			fields: [
+				{
+					fieldname: "docname",
+					label: __("Run on"),
+					fieldtype: "Link",
+					options: frm.doc.document_type,
+					reqd: 1,
+					description: __("The flow runs for real against this document."),
+				},
+			],
+			primary_action_label: __("Run"),
+			primary_action: ({ docname }) => {
+				dialog.hide();
+				this.queue_manual_run(frm, docname);
+			},
+		});
+		dialog.show();
+	},
+
+	queue_manual_run(frm, docname) {
+		frappe.call({
+			method: "frappe.automation_engine.api.run_manually",
+			args: { automation: frm.doc.name, docname },
+			freeze: true,
+			callback: () => {
+				const filters = { automation: frm.doc.name };
+				if (docname) filters.reference_name = docname;
+				frappe.msgprint({
+					title: __("Flow queued"),
+					indicator: "green",
+					message: __("The flow will run in a moment."),
+					primary_action: {
+						label: __("See the runs"),
+						action: () => {
+							frappe.msg_dialog.hide();
+							frappe.set_route("List", "Automation Run", filters);
+						},
+					},
+				});
+			},
+		});
+	},
+});
+
 // @dokos: edit the repeat rule of a Date Based trigger with the calendar's recurrence editor
 frappe.ui.form.on("Automation Flow", {
 	refresh: (frm) => frappe.automation_flow.setup_repeat(frm),

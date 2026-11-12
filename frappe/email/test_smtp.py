@@ -46,6 +46,42 @@ class TestSMTP(IntegrationTestCase):
 		for port in [None, 0, 587, "587"]:
 			make_server(port, 0, 1)
 
+	# @dokos
+	def test_secure_session_skips_starttls_on_ssl(self):
+		conn = Mock()
+		SMTPServer(server="smtp.example.com", use_ssl=1, use_tls=1).secure_session(conn)
+		conn.starttls.assert_not_called()
+
+		SMTPServer(server="smtp.example.com", use_ssl=0, use_tls=1).secure_session(conn)
+		conn.starttls.assert_called_once()
+
+	# @dokos
+	def test_account_details_from_site_config(self):
+		conf = {
+			"mail_server": "smtp.example.com",
+			"mail_login": "user@example.com",
+			"use_ssl": 1,
+			"auth_method": "OAuth",
+		}
+		with self.patch_conf(conf):
+			details = EmailAccount.get_account_details_from_site_config()
+		self.assertFalse(details["use_tls"])
+		self.assertEqual(details["use_ssl_for_outgoing"], 1)
+		self.assertEqual(details["auth_method"], "OAuth")
+		self.assertEqual(details["login_id"], "user@example.com")
+
+		with self.patch_conf({**conf, "use_ssl": 0, "use_tls": 1, "auth_method": None}):
+			details = EmailAccount.get_account_details_from_site_config()
+		self.assertEqual(details["use_tls"], 1)
+		self.assertEqual(details["auth_method"], "Basic")
+
+	def patch_conf(self, values):  # @dokos
+		from unittest.mock import patch
+
+		conf = frappe._dict(frappe.conf)
+		conf.update(values)
+		return patch.object(frappe.local, "conf", conf)
+
 	def test_get_email_account(self):
 		existing_email_accounts = frappe.get_all(
 			"Email Account",

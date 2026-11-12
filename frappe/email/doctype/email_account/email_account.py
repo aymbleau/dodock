@@ -601,7 +601,7 @@ class EmailAccount(Document):
 		field_to_conf_name_map = {
 			"smtp_server": {"conf_names": ("mail_server",)},
 			"smtp_port": {"conf_names": ("mail_port",)},
-			"use_tls": {"conf_names": ("use_tls", "mail_login")},
+			"use_tls": {"conf_names": ("use_tls",)},  # @dokos: mail_login is not a TLS flag
 			"use_ssl_for_outgoing": {"conf_names": ("use_ssl",)},
 			"login_id": {"conf_names": ("mail_login",)},
 			"email_id": {
@@ -618,7 +618,7 @@ class EmailAccount(Document):
 				"default": 0,
 			},
 			"name": {"conf_names": ("email_sender_name",), "default": "Dodock"},
-			"auth_method": {"conf_names": ("auth_method"), "default": "Basic"},
+			"auth_method": {"conf_names": ("auth_method",), "default": "Basic"},  # @dokos
 			"from_site_config": {"default": True},
 			"no_smtp_authentication": {
 				"conf_names": ("disable_mail_smtp_authentication",),

@@ -47,7 +47,14 @@ frappe.ui.form.on("Email Group", {
 			setup_email_group_title_badges(frm);
 			frm.add_custom_button(__("DocType"), () => open_add_from_dialog(frm), __("Add From"));
 			setup_email_group_add_from_sources(frm);
-			frm.add_custom_button(__("CSV"), () => open_csv_import_dialog(frm), __("Add From"));
+			frm.add_custom_button(__("CSV"), () => {}, __("Add From"))
+				?.addClass("disabled")
+				.attr({ "aria-disabled": "true", tabindex: "-1", title: __("Coming soon") });
+			frm.page.menu
+				.find(`[data-label="${encodeURIComponent(`${__("Add From")} > ${__("CSV")}`)}"]`)
+				.closest("a")
+				.addClass("disabled")
+				.attr("aria-disabled", "true");
 			frm.add_custom_button(
 				__("Mailing List"),
 				() => open_add_from_mailing_list_dialog(frm),
@@ -552,16 +559,36 @@ function open_csv_import_dialog(frm) {
 	let previewRowsLoaded = 0;
 	let pendingAction = null;
 	let actionInProgress = false;
+	let importCompleted = false;
 	const escape = (value) => frappe.utils.escape_html(String(value || ""));
 	const statusLabels = {
 		admissible: __("Ready to add"),
+		unsubscribe: __("To unsubscribe"),
+		unsubscribed: __("Unsubscribed"),
 		imported: __("Imported"),
 		internal_duplicate: __("Repeated in file"),
 		already_member: __("Already in list"),
 		duplicate: __("Already imported"),
 		excluded: __("Excluded"),
-		invalid: __("Invalid email address"),
+		invalid: __("Needs correction"),
 		error: __("Error"),
+	};
+	// @dokos
+	const mappingFields = ["first_name", "last_name", "subscription_status", "consent_date", "consent_origin"];
+	const getMapping = () => Object.fromEntries(
+		mappingFields.map((field) => [field, dialog.get_value(field)?.split(":")[0]]).filter(([, value]) => value !== "" && value != null),
+	);
+	const renderPreviewRow = (row) => {
+		const details = [
+			row.reason,
+			row.metadata_warning,
+			row.metadata_conflicts?.length
+				? __("Existing values kept: {0}", [row.metadata_conflicts.join(", ")])
+				: "",
+		];
+		const reason = details.filter(Boolean).map((detail) => `<small>${escape(detail)}</small>`).join("");
+		const label = escape(statusLabels[row.status] || row.status);
+		return `<tr><td>${row.row}</td><td>${escape(row.email)}</td><td>${label}${reason}</td></tr>`;
 	};
 	const renderPreview = (result, imported = false) => {
 		const rowsToShow = imported
@@ -574,23 +601,16 @@ function open_csv_import_dialog(frm) {
 					`<span><strong>${count}</strong> ${escape(statusLabels[status] || status)}</span>`,
 			)
 			.join(" · ");
-		const rows = rowsToShow
-			.map((row) => {
-				const reason = row.reason ? `<small>${escape(row.reason)}</small>` : "";
-				const label = escape(statusLabels[row.status] || row.status);
-				return `<tr>
-					<td>${row.row}</td>
-					<td>${escape(row.email)}</td>
-					<td>${label}${reason}</td>
-				</tr>`;
-			})
-			.join("");
+		const rows = rowsToShow.map(renderPreviewRow).join("");
 		const totalRows = imported ? rowsToShow.length : (result.total_rows ?? rowsToShow.length);
+		const usedColumns = new Set([result.email_column, ...Object.values(result.column_mapping || {})]);
+		const ignoredColumns = (result.columns || []).filter((column) => !usedColumns.has(column.value));
 		dialog.fields_dict.csv_preview.$wrapper.html(`
 			<div class="email-group-csv-preview">
 				<p>${__("Email column")}: <strong>${escape(result.email_column_label)}</strong></p>
+				${!imported ? `<p>${__("Ignored columns")}: ${escape(ignoredColumns.map((column) => column.label).join(", ") || __("None"))}</p><p>${__("Unsubscribes apply only to this mailing list.")}</p>` : ""}
 				<p>${summary || __("No email addresses to import.")}</p>
-				${imported ? `<p>${__("Addresses not imported")}</p>` : ""}
+				${imported ? `<p>${__("Other results")}</p>` : ""}
 				<p data-csv-preview-count>${__("Showing {0} of {1} rows", [rowsToShow.length, totalRows])}</p>
 				<div class="email-group-dashboard__table-wrap">
 					<table class="table email-group-dashboard__table">
@@ -615,6 +635,7 @@ function open_csv_import_dialog(frm) {
 						{
 							email_group: frm.doc.name,
 							csv_content: csvContent,
+							column_mapping: getMapping(),
 							email_column:
 								previewResult?.email_column ??
 								dialog.get_value("email_column") ??
@@ -624,17 +645,7 @@ function open_csv_import_dialog(frm) {
 						},
 					);
 					const body = dialog.fields_dict.csv_preview.$wrapper.find("tbody");
-					body.append(
-						page.rows
-							.map((row) => {
-								const reason = row.reason
-									? `<small>${escape(row.reason)}</small>`
-									: "";
-								const label = escape(statusLabels[row.status] || row.status);
-								return `<tr><td>${row.row}</td><td>${escape(row.email)}</td><td>${label}${reason}</td></tr>`;
-							})
-							.join(""),
-					);
+					body.append(page.rows.map(renderPreviewRow).join(""));
 					previewRowsLoaded += page.rows.length;
 					button
 						.prop("hidden", previewRowsLoaded >= page.total_rows)
@@ -678,6 +689,23 @@ function open_csv_import_dialog(frm) {
 					dialog.fields_dict.csv_preview.$wrapper.empty();
 				},
 			},
+			...[
+				["first_name", __("First Name")],
+				["last_name", __("Last Name")],
+				["subscription_status", __("Subscription Status")],
+				["consent_date", __("Consent Date (YYYY-MM-DD)")],
+				["consent_origin", __("Consent Origin")],
+			].map(([fieldname, label]) => ({
+				fieldname, label, fieldtype: "Select", hidden: 1,
+				description: fieldname === "subscription_status"
+					? __("Accepted values: subscribed / unsubscribed, inscrit / désinscrit, active / inactive, yes / no, oui / non, 1 / 0.")
+					: undefined,
+				change: () => {
+					previewed = false;
+					previewResult = null;
+					dialog.fields_dict.csv_preview.$wrapper.empty();
+				},
+			})),
 			{
 				fieldname: "csv_preview",
 				fieldtype: "HTML",
@@ -697,6 +725,10 @@ function open_csv_import_dialog(frm) {
 			return;
 		}
 
+		if (action === "import" && !previewed) {
+			frappe.msgprint(__("Preview the file before importing."));
+			return;
+		}
 		const selectedColumn = dialog.get_value("email_column");
 		if (!dialog.fields_dict.email_column.df.hidden && !selectedColumn) {
 			pendingAction = action;
@@ -721,6 +753,7 @@ function open_csv_import_dialog(frm) {
 							{
 								email_group: frm.doc.name,
 								csv_content: csvContent,
+								column_mapping: getMapping(),
 								email_column: emailColumn,
 							},
 						);
@@ -731,27 +764,48 @@ function open_csv_import_dialog(frm) {
 			}
 
 			if (action === "import") {
+				if (!("subscription_status" in getMapping())) {
+					const confirmed = await new Promise((resolve) => frappe.confirm(
+						__("No subscription status column is selected. Unsubscribed addresses in the file cannot be identified. Continue?"),
+						() => resolve(true), () => resolve(false),
+					));
+					if (!confirmed) return;
+				}
 				emailColumn = emailColumn ?? preview.email_column;
 				const result = await frappe.xcall(
 					"frappe.email.doctype.email_group.email_group.add_csv_import",
 					{
 						email_group: frm.doc.name,
 						csv_content: csvContent,
+						column_mapping: getMapping(),
+						confirm_missing_status: !("subscription_status" in getMapping()),
 						email_column: emailColumn,
 						import_filename: csvFilename,
 					},
 				);
+				importCompleted = true;
+				if (!dialog.$wrapper.is(":visible")) {
+					importCompleted = false;
+					frm.reload_doc();
+					return;
+				}
 				renderPreview(result, true);
 				previewed = false;
 				previewResult = null;
 				dialog.set_primary_action(__("Done"), () => {
 					dialog.hide();
-					frm.reload_doc();
 				});
 				dialog.get_secondary_btn().addClass("hide");
 				return;
 			}
 
+			// @dokos
+			for (const field of mappingFields) {
+				if (dialog.fields_dict[field].df.hidden) {
+					dialog.set_df_property(field, "options", ["", ...preview.columns.map((column) => `${column.value}: ${column.label}`)].join("\n"));
+					dialog.set_df_property(field, "hidden", 0);
+				}
+			}
 			renderPreview(preview);
 			previewResult = preview;
 			previewed = true;
@@ -767,7 +821,13 @@ function open_csv_import_dialog(frm) {
 		} finally {
 			actionInProgress = false;
 			setActionButtonsDisabled(false);
-			if (previewed && !previewResult.counts.admissible) {
+			// @dokos
+			if (
+				previewed &&
+				!previewResult.counts.admissible &&
+				!previewResult.counts.unsubscribe &&
+				!previewResult.counts.already_member
+			) {
 				dialog.get_secondary_btn().prop("disabled", true).addClass("disabled");
 			}
 		}
@@ -804,6 +864,12 @@ function open_csv_import_dialog(frm) {
 		<input type="file" class="form-control email-group-input-file" accept=".csv,text/csv" data-csv-file>
 		<p class="text-muted small">${__("Use a UTF-8 CSV file with a header row. Commas and semicolons are supported.")}</p>
 	`);
+	dialog.$wrapper.on("hide.bs.modal", () => {
+		if (importCompleted) {
+			importCompleted = false;
+			frm.reload_doc();
+		}
+	});
 	dialog.show();
 	dialog.fields_dict.file_picker.$wrapper
 		.find("[data-csv-file]")
@@ -814,6 +880,10 @@ function open_csv_import_dialog(frm) {
 			previewed = false;
 			previewResult = null;
 			dialog.fields_dict.csv_preview.$wrapper.empty();
+			for (const field of mappingFields) {
+				dialog.set_value(field, "");
+				dialog.set_df_property(field, "hidden", 1);
+			}
 			dialog.set_df_property("email_column", "hidden", 1);
 			dialog.set_df_property("email_column", "options", "");
 			dialog.set_value("email_column", "");

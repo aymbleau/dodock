@@ -10,6 +10,10 @@
  "field_order": [
   "email_group",
   "email",
+  "first_name",
+  "last_name",
+  "consent_date",
+  "consent_origin",
   "canonical_email",
   "contact",
   "user",
@@ -43,6 +47,26 @@
    "label": "Email",
    "options": "Email",
    "reqd": 1
+  },
+  {
+   "fieldname": "first_name",
+   "fieldtype": "Data",
+   "label": "First Name"
+  },
+  {
+   "fieldname": "last_name",
+   "fieldtype": "Data",
+   "label": "Last Name"
+  },
+  {
+   "fieldname": "consent_date",
+   "fieldtype": "Date",
+   "label": "Consent Date"
+  },
+  {
+   "fieldname": "consent_origin",
+   "fieldtype": "Data",
+   "label": "Consent Origin"
   },
   {
    "fieldname": "canonical_email",

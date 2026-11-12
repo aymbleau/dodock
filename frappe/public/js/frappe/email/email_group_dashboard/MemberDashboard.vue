@@ -42,9 +42,10 @@
 					<strong>{{ __("From a custom filter") }}</strong>
 					<span>{{ __("Choose a document type and define who to include.") }}</span>
 				</button>
-				<button type="button" class="email-group-dashboard__source-card" data-empty-source="csv">
+				<button type="button" class="email-group-dashboard__source-card" data-empty-source="csv" disabled>
 					<strong>{{ __("From a CSV file") }}</strong>
 					<span>{{ __("Preview email addresses from a CSV file.") }}</span>
+					<small>{{ __("Coming soon") }}</small>
 				</button>
 			</div>
 			<span v-html="addButton"></span>

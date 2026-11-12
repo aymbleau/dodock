@@ -28,6 +28,10 @@ class EmailGroupMember(Document):
 		canonical_email: DF.Data | None
 		contact: DF.Link | None
 		email: DF.Data
+		first_name: DF.Data | None
+		last_name: DF.Data | None
+		consent_date: DF.Date | None
+		consent_origin: DF.Data | None
 		email_group: DF.Link
 		events: DF.Table[EmailGroupMemberEvent]
 		legal_basis: DF.Data | None
@@ -125,7 +129,7 @@ class EmailGroupMember(Document):
 
 	# @dokos
 	def _record_initial_subscription(self):
-		record_member_event(self, "Subscribed")
+		record_member_event(self, "Unsubscribed" if self.unsubscribed else "Subscribed")
 
 	# @dokos
 	def _validate_event_history(self):

@@ -18,6 +18,7 @@ export default class EmailGroupListAccess {
 		this.version++;
 		clearTimeout(this.timer);
 		this.item?.closest("li").hide();
+		this.dividers?.remove();
 		const header = this.listview.$checkbox_actions?.find(".list-header-meta");
 		if (header?.find(".email-group-selection-summary").length) {
 			header.text(__("{0} items selected", [this.listview.get_checked_items(true).length]));
@@ -48,13 +49,17 @@ export default class EmailGroupListAccess {
 					true,
 				);
 				const entry = this.item.closest("li");
-				// entry.data("menu_icon", "mail");
+				entry.data("menu_icon", "mail");
 				const deletion = this.listview.page.actions
 					.find(".menu-item-label")
 					.filter((_, el) => $(el).text() === __("Delete"))
 					.closest("li");
 				if (deletion.length) entry.insertBefore(deletion);
 			}
+			const entry = this.item.closest("li");
+			const before = $('<li class="dropdown-divider"></li>').insertBefore(entry);
+			const after = $('<li class="dropdown-divider"></li>').insertAfter(entry);
+			this.dividers = before.add(after);
 			this.item
 				.closest("li")
 				.data("menu_description", __("From {0} selected documents", [names.length]))

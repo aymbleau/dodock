@@ -57568,3 +57568,35 @@ msgstr "Activer l'instantané"
 #: frappe/core/doctype/report/report.py
 msgid "This report has no snapshot version."
 msgstr "Ce rapport n'a pas de version instantanée."
+
+#: frappe/automation/doctype/automation_flow/automation_flow.js
+msgid "Run now"
+msgstr "Exécuter maintenant"
+
+#: frappe/automation/doctype/automation_flow/automation_flow.js
+msgid "Run on"
+msgstr "Exécuter sur"
+
+#: frappe/automation/doctype/automation_flow/automation_flow.js
+msgid "The flow runs for real against this document."
+msgstr "Le flux s'exécute réellement sur ce document."
+
+#: frappe/automation/doctype/automation_flow/automation_flow.js
+msgid "Flow queued"
+msgstr "Flux mis en file d'attente"
+
+#: frappe/automation/doctype/automation_flow/automation_flow.js
+msgid "The flow will run in a moment."
+msgstr "Le flux va s'exécuter dans quelques instants."
+
+#: frappe/automation/doctype/automation_flow/automation_flow.js
+msgid "See the runs"
+msgstr "Voir les exécutions"
+
+#: frappe/automation_engine/api.py
+msgid "Enable the flow before you run it"
+msgstr "Activez le flux avant de l'exécuter"
+
+#: frappe/automation_engine/api.py
+msgid "Select a {0} to run this flow on"
+msgstr "Sélectionnez un(e) {0} sur lequel exécuter ce flux"

@@ -96,6 +96,9 @@ frappe.ui.toast = function (opts = {}) {
 
 	const $el = $('<div class="es-toast"></div>');
 	let timer = null;
+	// @dokos
+	let hovered = false;
+	let focused = false;
 
 	const dismiss = () => {
 		clearTimeout(timer);
@@ -106,7 +109,8 @@ frappe.ui.toast = function (opts = {}) {
 
 	const start_timer = (duration) => {
 		clearTimeout(timer);
-		if (duration > 0) timer = setTimeout(dismiss, duration);
+		// @dokos
+		if (duration > 0 && !hovered && !focused) timer = setTimeout(dismiss, duration);
 	};
 
 	const set = (new_opts) => {
@@ -119,8 +123,23 @@ frappe.ui.toast = function (opts = {}) {
 	// button is reachable by tab); leaving restarts it in full
 	let current_opts = opts;
 	const current_duration = () => (current_opts.duration == null ? 5000 : current_opts.duration);
-	$el.on("mouseenter focusin", () => clearTimeout(timer));
-	$el.on("mouseleave focusout", () => start_timer(current_duration()));
+	// @dokos
+	$el.on("mouseenter", () => {
+		hovered = true;
+		clearTimeout(timer);
+	});
+	$el.on("mouseleave", () => {
+		hovered = false;
+		start_timer(current_duration());
+	});
+	$el.on("focusin", () => {
+		focused = true;
+		clearTimeout(timer);
+	});
+	$el.on("focusout", (event) => {
+		focused = Boolean(event.relatedTarget && $el[0].contains(event.relatedTarget));
+		start_timer(current_duration());
+	});
 
 	const handle = {
 		id,

@@ -22,6 +22,7 @@ def add_members(
 	*,
 	origin: dict[str, Any] | None = None,
 	legal_basis: str | None = None,
+	progress_callback=None,
 ) -> dict[str, Any]:
 	group = get_writable_group(email_group)
 	# @dokos
@@ -29,7 +30,9 @@ def add_members(
 	validate_origin_permission(group.name, origin)
 	results = []
 
-	for candidate in candidates:
+	for index, candidate in enumerate(candidates):
+		if progress_callback and index % 10 == 0:
+			progress_callback(index, len(candidates))
 		data = {"email": candidate} if isinstance(candidate, str) else candidate
 		if not data.get("email"):
 			results.append(make_result("error", "", reason=_("An email address is required.")))
@@ -48,6 +51,8 @@ def add_members(
 			frappe.clear_last_message()
 			results.append(make_result("error", data.get("email") or "", reason=str(error)))
 
+	if progress_callback:
+		progress_callback(len(candidates), len(candidates))
 	return make_batch_result(results)
 
 

@@ -1,6 +1,7 @@
 # Copyright (c) 2026, Dokos SAS and contributors
 # License: MIT. See LICENSE
 
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
 import frappe
@@ -19,6 +20,9 @@ from frappe.tests import IntegrationTestCase
 class TestEmailGroupBulk(IntegrationTestCase):
 	def setUp(self):
 		super().setUp()
+		self.enterContext(
+			patch("frappe.email.doctype.email_group.email_group_resolver.BULK_ADD_BACKGROUND_THRESHOLD", 100000)
+		)
 		frappe.set_user("Administrator")
 		self.addCleanup(frappe.set_user, "Administrator")
 		self.group = make_email_group(f"_Test Bulk {frappe.generate_hash(length=8)}")
@@ -49,6 +53,129 @@ class TestEmailGroupBulk(IntegrationTestCase):
 
 	def references(self, *docs):
 		return [{"reference_doctype": doc.doctype, "reference_name": doc.name} for doc in docs]
+
+	# @dokos
+	def test_large_selection_is_queued_and_rechecks_access(self):
+		from frappe.email.doctype.email_group import email_group_resolver as resolver
+
+		contacts = [self.contact(f"queue-{frappe.generate_hash(length=8)}@example.com") for _ in range(2)]
+		with patch.object(resolver, "BULK_ADD_BACKGROUND_THRESHOLD", 2), patch("frappe.enqueue") as enqueue:
+			result = add_candidate_selection(self.references(*contacts), self.group.name, [])
+		self.assertTrue(result["queued"])
+		self.assertEqual(enqueue.call_args.kwargs["arguments"]["email_group"], self.group.name)
+		with patch("frappe.utils.background_jobs.get_job") as get_job:
+			get_job.return_value.kwargs = {
+				"method": resolver.BULK_ADD_JOB_METHOD,
+				"user": "another@example.com",
+				"kwargs": {"arguments": {"email_group": self.group.name}},
+			}
+			with self.assertRaises(frappe.PermissionError):
+				resolver.get_candidate_selection_job(self.group.name, result["job_id"])
+			get_job.return_value.kwargs["user"] = self.reader
+			get_job.return_value.get_status.return_value = "finished"
+			get_job.return_value.return_value.return_value = {"summary": {"added": 0}}
+			self.assertEqual(
+				resolver.get_candidate_selection_job(self.group.name, result["job_id"])["status"], "finished"
+			)
+			get_job.return_value.get_status.return_value = "failed"
+			self.assertEqual(
+				resolver.get_candidate_selection_job(self.group.name, result["job_id"])["status"], "failed"
+			)
+		with patch.object(resolver, "BULK_ADD_BACKGROUND_THRESHOLD", 2), patch("frappe.enqueue") as enqueue:
+			result = add_candidate_selection([], self.group.name, ["one@example.com", "two@example.com"])
+		self.assertTrue(result["queued"])
+		enqueue.assert_called_once()
+
+	# @dokos
+	def test_background_status_distinguishes_live_and_uncertain_execution(self):
+		from frappe.email.doctype.email_group import email_group_resolver as resolver
+
+		with patch("frappe.utils.background_jobs.get_job") as get_job:
+			job = get_job.return_value
+			job.id = "site||email_group_add_test"
+			job.kwargs = {
+				"method": resolver.BULK_ADD_JOB_METHOD,
+				"user": self.reader,
+				"kwargs": {"arguments": {"email_group": self.group.name}},
+			}
+			job.get_status.return_value = "started"
+			job.execution_registry.key = "executions"
+			job.started_job_registry.key = "started"
+			job.connection.zrange.return_value = [b"execution"]
+			job.connection.zscore.return_value = datetime.now(timezone.utc).timestamp() + 90
+			get_status = lambda: resolver.get_candidate_selection_job(self.group.name, "email_group_add_test")
+			self.assertEqual(get_status()["status"], "started")
+			job.connection.zscore.return_value = datetime.now(timezone.utc).timestamp() - 1
+			self.assertEqual(get_status()["status"], "uncertain")
+			job.connection.zrange.return_value = []
+			job.started_at = datetime.now(timezone.utc)
+			self.assertEqual(get_status()["status"], "started")
+			job.started_at -= timedelta(seconds=31)
+			self.assertEqual(get_status()["status"], "uncertain")
+			job.started_at = None
+			self.assertEqual(get_status()["status"], "uncertain")
+			job.get_status.side_effect = ["started", "finished"]
+			job.return_value.return_value = {"summary": {"added": 1}}
+			self.assertEqual(get_status()["status"], "finished")
+
+	# @dokos
+	def test_background_execution_uses_rq_registry_expiry(self):
+		from rq.job import Job
+
+		from frappe.email.doctype.email_group.email_group_resolver import candidate_selection_job_has_live_execution
+		from frappe.utils.background_jobs import get_redis_conn
+
+		connection = get_redis_conn()
+		job = Job.create("frappe.utils.background_jobs.execute_job", connection=connection)
+		job.origin = f"email-group-test-{frappe.generate_hash(length=12)}"
+		executions = job.execution_registry.key
+		started = job.started_job_registry.key
+		execution_key = f"{job.id}:execution"
+		now = datetime.now(timezone.utc).timestamp()
+		try:
+			connection.zadd(executions, {"execution": now + 150})
+			connection.zadd(started, {execution_key: now + 90})
+			self.assertTrue(candidate_selection_job_has_live_execution(job))
+			connection.zadd(started, {execution_key: now - 1})
+			self.assertFalse(candidate_selection_job_has_live_execution(job))
+		finally:
+			connection.delete(executions, started)
+
+	# @dokos
+	def test_add_members_reports_processed_candidates(self):
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		progress = []
+		result = add_members(
+			self.group.name,
+			["progress-one@example.com", "progress-two@example.com"],
+			progress_callback=lambda processed, total: progress.append((processed, total)),
+		)
+		self.assertEqual(progress, [(0, 2), (2, 2)])
+		self.assertEqual(result["counts"]["added"], 2)
+
+	# @dokos
+	def test_background_progress_is_available_to_authorized_user(self):
+		from frappe.email.doctype.email_group import email_group_resolver as resolver
+
+		with patch("rq.get_current_job") as current_job, patch.object(resolver, "_add_candidate_selection") as add:
+			job = current_job.return_value
+			job.meta = {}
+			add.side_effect = lambda **kwargs: kwargs["progress_callback"]("adding", 1, 2)
+			resolver.run_background_candidate_selection({"email_group": self.group.name})
+			self.assertEqual(job.meta["email_group_add_progress"], {"phase": "adding", "processed": 1, "total": 2})
+			self.assertEqual(job.save_meta.call_count, 2)
+		with patch("frappe.utils.background_jobs.get_job", return_value=job), patch.object(
+			resolver, "candidate_selection_job_has_live_execution", return_value=True
+		):
+			job.kwargs = {
+				"method": resolver.BULK_ADD_JOB_METHOD,
+				"user": self.reader,
+				"kwargs": {"arguments": {"email_group": self.group.name}},
+			}
+			job.get_status.return_value = "started"
+			status = resolver.get_candidate_selection_job(self.group.name, "email_group_add_test")
+			self.assertEqual(status["progress"], {"phase": "adding", "processed": 1, "total": 2})
 
 	# @dokos
 	def test_matching_document_names_reads_every_page_and_propagates_errors(self):

@@ -85,6 +85,7 @@ beforeEach(() => {
       }),
     },
     email_group_dialog: {},
+	email_group_background_add: { show_result() {} },
   };
 });
 
@@ -155,22 +156,41 @@ test("changed filter keeps the dialog open and asks for a new preview", async ()
   await vm.load_preview("List");
   await vm.submit();
   assert.deepEqual(submittedContext, filter_context);
-  assert.match(message, /preview the filter again/);
+  assert.match(message, /preview the filter again/i);
   assert.equal(closed, false);
   assert.equal(added, false);
 });
 
 // @dokos
 test("partial addition reports both added and not added addresses", async () => {
-  let message;
-  frappe.msgprint = (value) => { message = value; };
+  let result;
+  frappe.email_group_background_add = { show_result: (value) => { result = value; } };
   frappe.xcall = async (method) => method.endsWith("preview_candidates")
     ? { results: [candidate("One")] }
     : { summary: { documents: 2, candidates: 2, added: 1, not_added: 1 } };
   const vm = component({ preselect_admissible: true });
   await vm.load_preview("List");
   await vm.submit();
-  assert.match(message, /1 addresses added, 1 selected addresses not added/);
+  assert.equal(result.summary.added, 1);
+  assert.equal(result.summary.not_added, 1);
+});
+
+// @dokos
+test("queued addition starts tracking without reporting success", async () => {
+  let tracked;
+  let closed = false;
+  let added = false;
+  frappe.show_alert = () => {};
+  frappe.xcall = async (method) => method.endsWith("preview_candidates")
+    ? { results: [candidate("One")] }
+    : { queued: true, job_id: "email_group_add_test" };
+  const vm = component({ preselect_admissible: true, on_close: () => { closed = true; }, on_added: () => { added = true; } });
+  vm.track_add_job = (group, job) => { tracked = { group, job }; };
+  await vm.load_preview("List");
+  await vm.submit();
+  assert.deepEqual(tracked, { group: "List", job: "email_group_add_test" });
+  assert.equal(closed, true);
+  assert.equal(added, false);
 });
 
 // @dokos
@@ -624,7 +644,7 @@ test("submission sends only the snapshot and reports server counts once", async 
     calls.push(args);
     return pending.promise;
   };
-  frappe.msgprint = (message) => messages.push(message);
+  frappe.email_group_background_add = { show_result: (result) => messages.push(result) };
   vm.submit();
   vm.submit();
   assert.equal(calls.length, 1);
@@ -642,9 +662,9 @@ test("submission sends only the snapshot and reports server counts once", async 
     },
   });
   await new Promise(setImmediate);
-  assert.match(messages[0], /2 documents selected/);
-  assert.match(messages[0], /1 addresses added/);
-  assert.match(messages[0], /1 documents not permitted/);
+  assert.equal(messages[0].summary.documents, 2);
+  assert.equal(messages[0].summary.added, 1);
+  assert.equal(messages[0].summary.no_permission, 1);
 });
 
 // @dokos

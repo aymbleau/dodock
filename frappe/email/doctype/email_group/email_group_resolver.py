@@ -851,6 +851,13 @@ def add_candidate_selection(
 		for candidate in resolved["results"]
 		if candidate["status"] == "admissible"
 	}
+	candidates_by_email = {}
+	for candidate in resolved["results"]:
+		if candidate["status"] in ("admissible", "duplicate") and candidate.get("reason") in (
+			None,
+			"duplicate_in_batch",
+		):
+			candidates_by_email.setdefault(candidate.get("canonical_email"), []).append(candidate)
 	requested, invalid = normalize_selection(selection)
 	seen: set[str] = set()
 	candidates_to_add = []
@@ -860,13 +867,7 @@ def add_candidate_selection(
 			continue
 		seen.add(canonical)
 		if canonical in admissible:
-			candidates = [
-				candidate
-				for candidate in resolved["results"]
-				if candidate.get("canonical_email") == canonical
-				and candidate["status"] in ("admissible", "duplicate")
-				and candidate.get("reason") in (None, "duplicate_in_batch")
-			]
+			candidates = candidates_by_email[canonical]
 			candidates_to_add.append(
 				{
 					"email": candidates[0]["email"],

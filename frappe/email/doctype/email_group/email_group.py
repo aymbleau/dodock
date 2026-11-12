@@ -452,7 +452,7 @@ def _build_csv_import_preview(
 
 # @dokos
 @frappe.whitelist()
-def add_csv_import(email_group: str, csv_content: str, email_column: int | str | None = None, column_mapping: Any = None, confirm_missing_status: bool = False):
+def add_csv_import(email_group: str, csv_content: str, email_column: int | str | None = None, column_mapping: Any = None, confirm_missing_status: bool = False, import_filename: str | None = None):
 	from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition, get_member
 
 	preview = _build_csv_import_preview(email_group, csv_content, email_column, include_all_rows=True, column_mapping=column_mapping)
@@ -538,6 +538,8 @@ def get_dashboard_data(
 		fields=[
 			"name",
 			"email",
+			"first_name",
+			"last_name",
 			"canonical_email",
 			"contact",
 			"user",
@@ -592,6 +594,7 @@ def get_dashboard_data(
 		row = {
 			"name": member.name,
 			"email": member.email,
+			"member_label": " ".join(filter(None, (member.first_name, member.last_name))) if not member.contact else "",
 			"contact_label": (contact_details.get(member.contact) or {}).get("label"),
 			"contact_image": (contact_details.get(member.contact) or {}).get("image"),
 			"user_label": (user_details.get(member.user) or {}).get("label"),
@@ -640,6 +643,7 @@ def get_dashboard_data(
 			row
 			for row in filtered_rows
 			if needle in (row["email"] or "").casefold()
+			or needle in row["member_label"].casefold()
 			or needle in (row["contact_label"] or "").casefold()
 			or needle in (row["user_label"] or "").casefold()
 			or any(

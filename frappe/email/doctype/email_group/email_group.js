@@ -47,7 +47,14 @@ frappe.ui.form.on("Email Group", {
 			setup_email_group_title_badges(frm);
 			frm.add_custom_button(__("DocType"), () => open_add_from_dialog(frm), __("Add From"));
 			setup_email_group_add_from_sources(frm);
-			frm.add_custom_button(__("CSV"), () => open_csv_import_dialog(frm), __("Add From"));
+			frm.add_custom_button(__("CSV"), () => {}, __("Add From"))
+				?.addClass("disabled")
+				.attr({ "aria-disabled": "true", tabindex: "-1", title: __("Coming soon") });
+			frm.page.menu
+				.find(`[data-label="${encodeURIComponent(`${__("Add From")} > ${__("CSV")}`)}"]`)
+				.closest("a")
+				.addClass("disabled")
+				.attr("aria-disabled", "true");
 			frm.add_custom_button(
 				__("Mailing List"),
 				() => open_add_from_mailing_list_dialog(frm),
@@ -552,6 +559,7 @@ function open_csv_import_dialog(frm) {
 	let previewRowsLoaded = 0;
 	let pendingAction = null;
 	let actionInProgress = false;
+	let importCompleted = false;
 	const escape = (value) => frappe.utils.escape_html(String(value || ""));
 	const statusLabels = {
 		admissible: __("Ready to add"),
@@ -775,12 +783,17 @@ function open_csv_import_dialog(frm) {
 						import_filename: csvFilename,
 					},
 				);
+				importCompleted = true;
+				if (!dialog.$wrapper.is(":visible")) {
+					importCompleted = false;
+					frm.reload_doc();
+					return;
+				}
 				renderPreview(result, true);
 				previewed = false;
 				previewResult = null;
 				dialog.set_primary_action(__("Done"), () => {
 					dialog.hide();
-					frm.reload_doc();
 				});
 				dialog.get_secondary_btn().addClass("hide");
 				return;
@@ -851,6 +864,12 @@ function open_csv_import_dialog(frm) {
 		<input type="file" class="form-control email-group-input-file" accept=".csv,text/csv" data-csv-file>
 		<p class="text-muted small">${__("Use a UTF-8 CSV file with a header row. Commas and semicolons are supported.")}</p>
 	`);
+	dialog.$wrapper.on("hide.bs.modal", () => {
+		if (importCompleted) {
+			importCompleted = false;
+			frm.reload_doc();
+		}
+	});
 	dialog.show();
 	dialog.fields_dict.file_picker.$wrapper
 		.find("[data-csv-file]")

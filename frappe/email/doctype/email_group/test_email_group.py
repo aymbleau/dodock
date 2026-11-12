@@ -548,7 +548,7 @@ class TestEmailGroup(IntegrationTestCase):
 		mapping = {"first_name": 1}
 		with self.set_user(manager.name):
 			preview = preview_csv_import(email_group.name, csv_content, column_mapping=mapping, start=3, page_length=1)
-			first_import = add_csv_import(email_group.name, csv_content, column_mapping=mapping, confirm_missing_status=True)
+			first_import = add_csv_import(email_group.name, csv_content, column_mapping=mapping, confirm_missing_status=True, import_filename="members.csv")
 			second_import = add_csv_import(email_group.name, csv_content, column_mapping=mapping, confirm_missing_status=True)
 
 		self.assertEqual(preview["rows"][0]["status"], "excluded")
@@ -1361,6 +1361,10 @@ class TestEmailGroup(IntegrationTestCase):
 		active_email = f"active.{frappe.generate_hash(length=8)}@example.com"
 		generic_email = f"generic.{frappe.generate_hash(length=8)}@example.com"
 		add_members(email_group.name, [active_email], origin={"origin_type": "Manual", "active": 1})
+		member = frappe.get_doc("Email Group Member", {"email_group": email_group.name, "email": active_email})
+		member.first_name = "Ada"
+		member.last_name = "Lovelace"
+		member.save()
 		generic_result = add_members(
 			email_group.name,
 			[generic_email],
@@ -1410,11 +1414,14 @@ class TestEmailGroup(IntegrationTestCase):
 			generic_origin_data = get_dashboard_data(email_group.name, origin_type="Generic")
 			unlinked_data = get_dashboard_data(email_group.name, relationship="Unlinked")
 			search_data = get_dashboard_data(email_group.name, search=active_email)
+			name_search_data = get_dashboard_data(email_group.name, search="Ada Lovelace")
 			page_data = get_dashboard_data(email_group.name, start=1, page_length=1)
 			active_row = next(member for member in data["members"] if member["email"] == active_email)
 			member_details = get_document("Email Group Member", name=active_row["name"])
 
 		self.assertEqual(data["counts"]["all"], 2)
+		self.assertEqual(active_row["member_label"], "Ada Lovelace")
+		self.assertEqual([member["email"] for member in name_search_data["members"]], [active_email])
 		self.assertEqual(data["counts"]["active"], 1)
 		self.assertEqual(data["counts"]["unsubscribed"], 1)
 		self.assertEqual(data["counts"]["generic"], 1)

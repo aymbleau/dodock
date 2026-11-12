@@ -131,6 +131,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 				: "—";
 			const memberLabel =
 				member.contact_label ||
+				member.member_label ||
 				member.user_label ||
 				(member.generic ? __("Generic Address") : "");
 			const initials =

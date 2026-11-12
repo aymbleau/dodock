@@ -350,8 +350,5 @@ frappe.patches.dokos.v5_0.set_email_group_sync_log_cancelled_status
 frappe.patches.dokos.v5_0.add_email_group_import_source_field
 frappe.patches.v16_0.add_core_pdf_generators_to_option_overrides
 frappe.patches.dokos.v5_0.remove_google_analytics_settings
+frappe.patches.v15_0.set_snapshot_report_frequency_to_weekly
 frappe.patches.dokos.v5_0.move_repeating_notifications_to_automation_flows
-
-[post_fixture_sync]
-frappe.patches.v17_0.add_core_pdf_generators_to_option_overrides
-frappe.patches.v17_0.migrate_s3_blob_keys

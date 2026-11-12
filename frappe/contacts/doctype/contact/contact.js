@@ -113,7 +113,8 @@ frappe.ui.form.on("Contact", {
 		frm._links_table?.trigger();
 		frm._emails_table?.trigger();
 		frm._phones_table?.trigger();
-		frm.toggle_display("email_groups_section", false);
+		// @dokos
+		render_communication_preferences(frm);
 	},
 	validate: function (frm) {
 		// clear linked customer / supplier / sales partner on saving...
@@ -544,4 +545,45 @@ class PhoneCard {
 
 		return col;
 	}
+}
+
+// @dokos
+function render_communication_preferences(frm) {
+	frm.toggle_display("email_groups_section", !frm.is_new());
+	if (frm.is_new()) return;
+	const wrapper = frm.fields_dict.email_groups_html.$wrapper;
+	const emails = (frm.doc.email_ids || []).map((row) => row.email_id).filter(Boolean);
+	wrapper.empty();
+	if (!emails.length) {
+		wrapper.text(__("Add an email address to manage communication preferences."));
+		return;
+	}
+	const select = $("<select class='form-control'></select>").appendTo(wrapper);
+	emails.forEach((email) => $("<option></option>").val(email).text(email).appendTo(select));
+	if (emails.includes(frm.doc.email_id)) select.val(frm.doc.email_id);
+	const content = $("<div class='mt-3'></div>").appendTo(wrapper);
+	const load = async () => {
+		const email = select.val();
+		const response = await frappe.call({ method: "frappe.contacts.doctype.contact.contact.get_communication_preferences", args: { contact: frm.doc.name, email } });
+		if (select.val() !== email) return;
+		content.empty();
+		const label = $("<label class='d-flex align-items-center'></label>").appendTo(content);
+		const toggle = $("<input type='checkbox' class='mr-2'>").prop("checked", response.message.opposed).appendTo(label);
+		$("<strong></strong>").text(__("Opposed to all commercial communications")).appendTo(label);
+		$("<p class='text-muted'></p>").text(__("All current and future commercial mailing lists. Service messages are still sent.")).appendTo(content);
+		toggle.on("change", async () => {
+			toggle.prop("disabled", true);
+			try {
+				await frappe.call({ method: "frappe.contacts.doctype.contact.contact.set_commercial_opposition", args: { contact: frm.doc.name, email, opposed: toggle.prop("checked") ? 1 : 0 } });
+			} finally {
+				await load();
+			}
+		});
+		$("<strong></strong>").text(__("Journal")).appendTo(content);
+		response.message.events.forEach((event) => {
+			$("<div></div>").text(`${frappe.datetime.str_to_user(event.date)} · ${__(event.event)} · ${event.group}${event.reason ? " · " + event.reason : ""}`).appendTo(content);
+		});
+	};
+	select.on("change", load);
+	load();
 }

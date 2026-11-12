@@ -225,12 +225,12 @@
   {
    "fieldname": "email_groups_section",
    "fieldtype": "Section Break",
-   "label": "Email Groups"
+   "label": "Communication Preferences"
   },
   {
    "fieldname": "email_groups_html",
    "fieldtype": "HTML",
-   "label": "Email Groups"
+   "label": "Communication Preferences"
   },
   {
    "fieldname": "mobile_no",

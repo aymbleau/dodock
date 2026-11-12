@@ -665,3 +665,45 @@ def remove_from_email_group(member_name: str, contact: str):  # @dokos
 	if not match_contact_email(contact, member.email):
 		frappe.throw(_("This member does not belong to this contact"))
 	member.delete()
+
+
+# @dokos
+@frappe.whitelist()
+def get_communication_preferences(contact: str, email: str):
+	frappe.get_doc("Contact", contact).check_permission("read")
+	frappe.has_permission("Email Group Unsubscribe", "read", throw=True)
+	matched_email = match_contact_email(contact, email)
+	if not matched_email:
+		frappe.throw(_("Email does not belong to this contact"))
+	canonical_email = matched_email.casefold()
+	opposition = frappe.db.exists(
+		"Email Group Unsubscribe",
+		{"canonical_email": canonical_email, "scope": "Type", "email_group_type": "Marketing", "status": "Active"},
+	)
+	members = frappe.get_list("Email Group Member", filters={"canonical_email": canonical_email}, fields=["name", "email_group"])
+	events = []
+	for member in members:
+		for event in frappe.get_doc("Email Group Member", member.name).events:
+			events.append({"date": event.occurred_on, "event": event.event_type, "group": member.email_group, "reason": event.reason})
+	events.sort(key=lambda event: event["date"], reverse=True)
+	return {"opposed": bool(opposition), "events": events}
+
+
+# @dokos
+@frappe.whitelist(methods=["POST"])
+def set_commercial_opposition(contact: str, email: str, opposed: int):
+	frappe.get_doc("Contact", contact).check_permission("write")
+	matched_email = match_contact_email(contact, email)
+	if not matched_email:
+		frappe.throw(_("Email does not belong to this contact"))
+	from frappe.email.doctype.email_group.email_group_service import (
+		revoke_opposition,
+		unsubscribe_email_from_commercial_groups,
+	)
+
+	if frappe.utils.cint(opposed):
+		unsubscribe_email_from_commercial_groups(matched_email)
+	else:
+		name = frappe.db.exists("Email Group Unsubscribe", {"canonical_email": matched_email.casefold(), "scope": "Type", "email_group_type": "Marketing", "status": "Active"})
+		if name:
+			revoke_opposition(name, _("Changed from the contact form."))

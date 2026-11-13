@@ -1,6 +1,10 @@
 """Cloud Settings: in-app billing, marketplace and domain controls for sites
 created on Frappe Cloud / Atlas. The site talks to its bench's pilot admin over
-HTTP using a site-scoped token both written into site_config on site creation."""
+HTTP using a site-scoped token both written into site_config on site creation.
+
+@dokos: on Dokos Cloud (`cloud_provider: dokos_cloud`) the token is not written into
+site_config. The site gets a short-lived OAuth token for its `dokos_connector_*`
+client instead (see `get_dokos_cloud_token`)."""
 
 import re
 from urllib.parse import parse_qs, quote, urlsplit
@@ -10,6 +14,16 @@ from frappe import _
 from frappe.utils import cint
 
 CLOUD_SETTINGS_ROLE = "System Manager"
+
+# @dokos: Dokos Cloud signs pilot calls with an OAuth token of the site's
+# `dokos_connector_*` client (the identity Bridge, Esalink and Dokos AI use).
+DOKOS_CLOUD_PROVIDER = "dokos_cloud"
+DOKOS_CLOUD_TOKEN_CACHE_KEY = "cloud_settings_dokos_connector_token"
+DOKOS_CONNECTOR_KEYS = (
+	"dokos_connector_token_uri",
+	"dokos_connector_client_id",
+	"dokos_connector_client_secret",
+)
 
 # Site-scoped pilot routes the embed may reach through `pilot_request`.
 PILOT_PASSTHROUGH_ROUTES = {
@@ -42,7 +56,9 @@ class PilotClient:
 
 	def __init__(self):
 		self.endpoint = (frappe.conf.get("pilot_endpoint") or "").rstrip("/")
-		self.token = frappe.conf.get("pilot_auth_token")
+		self.dokos_cloud = is_dokos_cloud_site()  # @dokos
+		# @dokos: on Dokos Cloud the token comes from `get_dokos_cloud_token` per request.
+		self.token = None if self.dokos_cloud else frappe.conf.get("pilot_auth_token")
 		# The site-scoped token and the bench's routes are both keyed by the real
 		# site name, so this must be frappe.local.site (not a config override).
 		self.site = frappe.local.site
@@ -68,19 +84,11 @@ class PilotClient:
 		return self.site_path(f"{path}/{suffix.lstrip('/')}" if suffix else path)
 
 	def _request(self, method: str, path: str, data: dict | None = None):
-		import requests
-
-		try:
-			response = requests.request(
-				method,
-				# Pilot's admin API is versioned under /api/v1.
-				f"{self.endpoint}/api/v1/{path.lstrip('/')}",
-				json=data,
-				headers={"Authorization": f"Bearer {self.token}"},
-				timeout=cint(frappe.conf.get("cloud_settings_timeout")) or 30,
-			)
-		except requests.RequestException as exc:
-			frappe.throw(_("Could not reach your server: {0}").format(str(exc)), frappe.ValidationError)
+		response = self._send(method, path, data, self._bearer_token())
+		# @dokos: a Dokos Cloud token can be revoked or expire before its cache entry.
+		# Get a new one and retry once.
+		if self.dokos_cloud and response.status_code == 401:
+			response = self._send(method, path, data, self._bearer_token(refresh=True))
 
 		payload = self._parse(response)
 		if response.ok:
@@ -93,6 +101,28 @@ class PilotClient:
 			if self._error_code(payload) == "migration_conflict"
 			else frappe.ValidationError,
 		)
+
+	# @dokos: split out of `_request` so a Dokos Cloud call can retry with a new token.
+	def _send(self, method: str, path: str, data: dict | None, token: str | None):
+		import requests
+
+		try:
+			return requests.request(
+				method,
+				# Pilot's admin API is versioned under /api/v1.
+				f"{self.endpoint}/api/v1/{path.lstrip('/')}",
+				json=data,
+				headers={"Authorization": f"Bearer {token}"},
+				timeout=cint(frappe.conf.get("cloud_settings_timeout")) or 30,
+			)
+		except requests.RequestException as exc:
+			frappe.throw(_("Could not reach your server: {0}").format(exc), frappe.ValidationError)
+
+	# @dokos
+	def _bearer_token(self, refresh: bool = False) -> str | None:
+		if self.dokos_cloud:
+			return get_dokos_cloud_token(refresh=refresh)
+		return self.token
 
 	@staticmethod
 	def _error_code(payload) -> str:
@@ -119,6 +149,63 @@ class PilotClient:
 		return str(error) if error else ""
 
 
+# @dokos: Dokos Cloud authentication ----------------------------------------
+
+
+def is_dokos_cloud_site() -> bool:
+	"""The site is hosted on Dokos Cloud and has the OAuth client it signs pilot calls with."""
+	return bool(
+		frappe.conf.get("cloud_provider") == DOKOS_CLOUD_PROVIDER
+		and frappe.conf.get("pilot_endpoint")
+		and all(frappe.conf.get(key) for key in DOKOS_CONNECTOR_KEYS)
+	)
+
+
+def get_dokos_cloud_token(refresh: bool = False) -> str:
+	"""A short-lived access token for the site's `dokos_connector_*` OAuth client.
+
+	Same `client_credentials` grant as `dokos_ai.dokos_connector.get_access_token`.
+	The token is cached until a minute before it expires. `refresh` ignores the cache.
+	Error messages never include the token or the token response."""
+	import requests
+
+	cache = frappe.cache()
+	if refresh:
+		cache.delete_value(DOKOS_CLOUD_TOKEN_CACHE_KEY)
+	elif token := cache.get_value(DOKOS_CLOUD_TOKEN_CACHE_KEY):
+		return token
+
+	try:
+		response = requests.post(
+			frappe.conf.get("dokos_connector_token_uri"),
+			data={
+				"grant_type": "client_credentials",
+				"client_id": frappe.conf.get("dokos_connector_client_id"),
+				"client_secret": frappe.conf.get("dokos_connector_client_secret"),
+			},
+			timeout=cint(frappe.conf.get("cloud_settings_timeout")) or 30,
+		)
+	except requests.RequestException:
+		frappe.throw(_("Could not reach Dokos Cloud to sign in."), frappe.ValidationError)
+
+	payload = PilotClient._parse(response)
+	token = payload.get("access_token") if isinstance(payload, dict) else None
+	if not response.ok or not token:
+		frappe.throw(
+			_("Dokos Cloud did not accept this site's credentials (HTTP {0}).").format(response.status_code),
+			frappe.ValidationError,
+		)
+
+	expires_in = cint(payload.get("expires_in")) or 3600
+	# Expire the cache entry a minute early, or halfway for very short tokens.
+	cache.set_value(
+		DOKOS_CLOUD_TOKEN_CACHE_KEY,
+		token,
+		expires_in_sec=max(1, expires_in - min(60, expires_in // 2)),
+	)
+	return token
+
+
 # --- access control -------------------------------------------------------
 
 
@@ -130,7 +217,9 @@ def is_v2_site() -> bool:
 
 def is_cloud_settings_enabled() -> bool:
 	"""Self-hosted sites aren't V2 sites, so the modal stays hidden."""
-	if not is_v2_site():
+	# @dokos: Dokos Cloud sites have no `pilot_auth_token`. Leave `is_v2_site` alone:
+	# it also turns on one-click mailbox sign-in, which Dokos Cloud does not serve.
+	if not (is_v2_site() or is_dokos_cloud_site()):
 		return False
 	if frappe.session.user == "Guest":
 		return False

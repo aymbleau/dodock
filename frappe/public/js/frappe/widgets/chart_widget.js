@@ -150,6 +150,23 @@ export default class ChartWidget extends Widget {
 		});
 	}
 
+	// @dokos: the filter dropdowns used to save the string "[object Object]", which
+	// makes the chart fail server side. Ignore such a value so the chart falls back
+	// to its own defaults, and let the next saved filter overwrite it.
+	clear_unsupported_filter_values() {
+		const supported_values = {
+			time_interval: TIME_INTERVAL_OPTIONS,
+			timespan: TIMESPAN_OPTIONS,
+		};
+
+		for (let [setting, values] of Object.entries(supported_values)) {
+			let saved_value = this.chart_settings[setting];
+			if (saved_value && !values.includes(saved_value)) {
+				this.chart_settings[setting] = null;
+			}
+		}
+	}
+
 	/**
 	 * Draws a chart an app owns. Desk keeps the frame, which is the title, the
 	 * actions and the error state. The island owns the body alone, so a workspace

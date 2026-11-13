@@ -529,6 +529,15 @@ Chart custom options (array merge)
   merged index by index (origin 953beb236c). The __proto__ port (#45945,
   dokos/dodock!12477) resolved its conflict to upstream's Object.assign loop.
 
+Dashboard widgets (chart / number card — the Insights islands port)
+- ChartWidget keeps clear_unsupported_filter_values(), called from make_chart() to       -> HERE (TestDokosDashboardWidgets)
+  drop a saved "[object Object]" time_interval/timespan. The Insights dashboards port
+  (PR #45046, dokos/dodock!13060) replaced the method with make_island() but kept the
+  @dokos call: every classic chart threw a TypeError. Every `this.<method>(` on a
+  `// @dokos` line of a widget must resolve to a method of the same file.
+- NumberCardWidget sets the card colour as the `--card-color` CSS variable, read by      -> HERE (TestDokosDashboardWidgets)
+  the top-bar inset shadow in desktop.scss. The same port dropped the block.
+
 Gantt view (Today button, result height)
 - The Today button reads __("Today") and carries `btn btn-default` (origin e39a5d7b90).   -> desk_ui.py (TestDokosGanttViewSpecificities)
   frappe-gantt rebuilds it in English on every render(); #44781 (port #45383,
@@ -4691,7 +4700,6 @@ class TestDokosContactEmailGroupBinding(FrappeTestCase):
 			"@dokos: the Contact form must retain its dedicated mailing lists sidebar card.",
 		)
 
-
 	def test_normalize_email_ids_runs_before_set_primary_email(self):
 		"""The ordering is the contract — `set_primary_email` no longer strips on its own."""
 		source = inspect.getsource(frappe.get_doc({"doctype": "Contact"}).__class__.validate)
@@ -6649,12 +6657,16 @@ class TestDokosAutosuggestMissingTitle(FrappeTestCase):
 
 		field = frappe._dict(fieldname="title", is_virtual=1)
 		meta = frappe._dict(
-			name="Dokos Titled", show_title_field_in_link=1, title_field="title", translated_doctype=0,
+			name="Dokos Titled",
+			show_title_field_in_link=1,
+			title_field="title",
+			translated_doctype=0,
 			get_field=lambda fieldname: field,
 		)
 		doc = frappe._dict(get_virtual_field_value=lambda docfield: "Computed title")
-		with patch.object(search.frappe, "get_meta", return_value=meta), patch.object(
-			search.frappe, "get_doc", return_value=doc
+		with (
+			patch.object(search.frappe, "get_meta", return_value=meta),
+			patch.object(search.frappe, "get_doc", return_value=doc),
 		):
 			rows = search.build_for_autosuggest([("DOC-0001",)], "Dokos Titled")
 
@@ -6692,3 +6704,40 @@ class TestDokosSBOMGitLabPurl(FrappeTestCase):
 		refs = [ref["referenceLocator"] for ref in _app_package(app, _SPDXIds())["externalRefs"]]
 
 		self.assertEqual(refs, ["pkg:gitlab/dokos/dodock@abc123"])
+
+
+class TestDokosDashboardWidgets(FrappeTestCase):
+	"""@dokos: the chart and number card widgets keep their fork code through the islands port.
+
+	The Insights dashboards port (PR #45046, dokos/dodock!13060) rewrote both widgets
+	to mount islands. It removed ChartWidget.clear_unsupported_filter_values() but kept
+	its `// @dokos` call in make_chart(), and dropped the number card's `--card-color`.
+	"""
+
+	WIDGETS = ("chart_widget.js", "number_card_widget.js")
+
+	def _source(self, name):
+		return (Path(frappe.get_app_path("frappe")) / "public/js/frappe/widgets" / name).read_text()
+
+	def test_dokos_method_calls_resolve(self):
+		for name in self.WIDGETS:
+			source = self._source(name)
+			defined = set(re.findall(r"^\t(?:async )?(\w+)\([^)]*\) \{$", source, re.M))
+			called = {
+				method
+				for line in source.splitlines()
+				if "@dokos" in line
+				for method in re.findall(r"\bthis\.(\w+)\(", line)
+			}
+			with self.subTest(widget=name):
+				self.assertFalse(
+					called - defined,
+					f"@dokos: {name} calls methods it no longer defines: {sorted(called - defined)}",
+				)
+
+	def test_number_card_exposes_card_color(self):
+		self.assertIn(
+			'style.setProperty("--card-color", this.card_doc.color)',
+			self._source("number_card_widget.js"),
+			"@dokos: the number card must expose its colour as --card-color for desktop.scss.",
+		)

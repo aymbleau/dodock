@@ -261,7 +261,7 @@ class Dashboard {
 		this.dashboard_name = doc.name;
 		this.set_breadcrumbs(doc.name);
 
-		let title = this.dashboard_name;
+		let title = __(this.dashboard_name); // @dokos
 		if (!this.dashboard_name.toLowerCase().includes(__("dashboard"))) {
 			// ensure dashboard title has "dashboard"
 			title = __("{0} Dashboard", [__(title)]);

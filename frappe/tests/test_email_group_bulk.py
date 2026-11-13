@@ -638,6 +638,14 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		self.assertFalse(frappe.db.exists("Email Group Member", {"email_group": self.group.name}))
 
 	# @dokos
+	def test_empty_filter_context_allows_addition(self):
+		contact = self.contact("empty.filter@example.com")
+		result = add_candidate_selection(
+			self.references(contact), self.group.name, ["empty.filter@example.com"], filter_context=""
+		)
+		self.assertEqual(result["summary"]["added"], 1)
+
+	# @dokos
 	def test_changed_filter_results_stop_addition(self):
 		marker = f"Filter Change {frappe.generate_hash(length=8)}"
 		contact = make_contact(marker, email="filter.change@example.com")

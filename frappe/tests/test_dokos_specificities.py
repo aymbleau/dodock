@@ -1984,7 +1984,9 @@ class TestDokosUiPackageJson(FrappeTestCase):
 			if "*" in subpath:
 				# The "./*" catch-all points at a directory glob, not a file.
 				continue
-			for kind, target in entry.items():
+			# An export is a conditions object or, like the desk islands' "./island/Island.vue", a bare path.
+			targets = entry.items() if isinstance(entry, dict) else [("default", entry)]
+			for kind, target in targets:
 				self.assertTrue(
 					(ui_dir / target).exists(),
 					f"@dokos: ui/package.json export '{subpath}' ({kind}) points at "

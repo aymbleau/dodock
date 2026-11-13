@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
 "POT-Creation-Date: 2026-10-25 09:36+0000\n"
-"PO-Revision-Date: 2026-11-02 04:13\n"
+"PO-Revision-Date: 2026-10-26 04:19\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Bosnian\n"
 "MIME-Version: 1.0\n"
@@ -312,7 +312,7 @@ msgstr "prije 1 sekundu"
 
 #: frappe/public/js/frappe/data_import/import_tree_preview.js:138
 msgid "1 warning found."
-msgstr "1 upozorenje pronađeno."
+msgstr "Pronađeno je 1 upozorenje."
 
 #: frappe/public/js/frappe/utils/pretty_date.js:64
 #: frappe/tests/test_utils.py:979
@@ -949,12 +949,12 @@ msgstr "Novo područje za smještaj polja"
 #. Description of a DocType
 #: frappe/contacts/doctype/contact/contact.json:7
 msgid "A person you deal with, at a customer, supplier or anywhere else."
-msgstr "Osoba s kojom poslujete, kod klijenta, dobavljača ili bilo gdje drugdje."
+msgstr "Osoba s kojom poslujete, kod kupca, dobavljača ili bilo gdje drugdje."
 
 #. Description of a DocType
 #: frappe/contacts/doctype/address/address.json:6
 msgid "A postal address of a customer, supplier, company or contact."
-msgstr "Poštanska adresa klijenta, dobavljača, preduzeća ili kontakta."
+msgstr "Poštanska adresa kupca, dobavljača, preduzeća ili kontakta."
 
 #: frappe/public/js/frappe/views/workspace/workspace.js:249
 msgid "A private workspace is yours alone. Only you can see it."
@@ -1120,7 +1120,7 @@ msgstr "A9"
 #. Label of the ai_agents_tab (Tab Break) field in DocType 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json:866
 msgid "AI Agents"
-msgstr "AI Agenti"
+msgstr ""
 
 #. Option for the 'Email Sync Option' (Select) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json:265
@@ -1563,7 +1563,7 @@ msgstr "Dodaj Novo Pravilo"
 
 #: ui/src/components/GroupBy/GroupBy.vue:102
 msgid "Add Aggregate"
-msgstr "Dodaj Zbir"
+msgstr "Dodaj Agregiraj"
 
 #: frappe/public/js/frappe/views/interaction.js:159
 msgid "Add Attachment"
@@ -2273,7 +2273,7 @@ msgstr "Upute Agenta"
 
 #: ui/src/components/GroupBy/GroupBy.vue:70
 msgid "Aggregate"
-msgstr "Zbira"
+msgstr "Skupi"
 
 #: frappe/desk/doctype/number_card/number_card.py:66
 msgid "Aggregate Field is required to create a number card"
@@ -6919,7 +6919,7 @@ msgstr "Završeno Do"
 #. Option for the 'Action' (Select) field in DocType 'Onboarding Step'
 #: frappe/desk/doctype/onboarding_step/onboarding_step.json:67
 msgid "Complete Onboarding"
-msgstr "Završi Introdukciju"
+msgstr "Završi Uvođenje"
 
 #: frappe/core/doctype/user/user.py:567
 msgid "Complete Registration"
@@ -13984,7 +13984,7 @@ msgstr "Polja prikazana na svakoj kartici, po redu. Postavite ikonu da se prikaz
 #. Description of the 'Swimlanes' (Table) field in DocType 'Kanban Board'
 #: frappe/desk/doctype/kanban_board/kanban_board.json:83
 msgid "Fields the board can group cards by (swimlanes). New boards are pre-filled with the doctype's Select fields (except the column field). Add Link fields to offer more groupings; leave empty to hide the Group button."
-msgstr "Polja po kojima tabla može grupirati kartice (trake za plivanje). Nove ploče su unaprijed popunjene poljima za odabir tipa dokumenta (osim polja za kolonu). Dodajte polja za povezivanje kako biste ponudili više grupiranja; ostavite prazno da biste sakrili dugme za grupiranje."
+msgstr "Polja po kojima ploča može grupirati kartice (trake za plivanje). Nove ploče su unaprijed popunjene poljima za odabir tipa dokumenta (osim polja za kolonu). Dodajte polja za povezivanje kako biste ponudili više grupiranja; ostavite prazno da biste sakrili dugme za grupiranje."
 
 #: frappe/public/js/frappe/views/kanban_v2/kanban_settings.bundle.js:293
 msgid "Fields the board can group cards into swimlanes by."
@@ -14769,7 +14769,7 @@ msgstr "Za pomoć pogledaj <a href=\"https://frappeframework.com/docs/user/en/gu
 #: frappe/core/doctype/system_settings/system_settings.js:130
 #, python-brace-format
 msgid "For more information, see {0}."
-msgstr "Za više informacija pogledaj {0}."
+msgstr ""
 
 #: frappe/integrations/doctype/google_settings/google_settings.js:7
 #, python-brace-format
@@ -16542,6 +16542,10 @@ msgstr "Kako treba formatirati ovu valutu? Ako nije postavljeno, koristit će se
 msgid "How this entry reads on the rail. Required when the row adds and optional when it references, exactly as `icon` is -- and outside the row's identity, so re-labelling can never detach a row from itself."
 msgstr "Kako se ovaj unos čita na šini. Obavezno kada red dodaje i neobavezno kada referencira, tačno kao što je `icon` -- i izvan identiteta reda, tako da ponovno označavanje nikada ne može odvojiti red od njega samog."
 
+#: frappe/email/doctype/email_account/email_account_list.js:183
+msgid "How to turn it on"
+msgstr "Kako uključiti"
+
 #. Description of the 'Resource Name' (Data) field in DocType 'OAuth Settings'
 #: frappe/integrations/doctype/oauth_settings/oauth_settings.json:39
 msgid "Human-readable name intended for display to the end user."
@@ -17797,7 +17801,7 @@ msgstr "Umetnuto"
 
 #: frappe/core/doctype/system_settings/system_settings.js:122
 msgid "Install it:"
-msgstr "Instaliraj:"
+msgstr ""
 
 #. Name of a DocType
 #: frappe/core/doctype/installed_application/installed_application.json:62
@@ -18651,7 +18655,7 @@ msgstr "Je Obavezno Polje"
 #. Label of the is_optional (Check) field in DocType 'Onboarding Step Map'
 #: frappe/desk/doctype/onboarding_step_map/onboarding_step_map.json:25
 msgid "Is Optional"
-msgstr "Je Neobavezno"
+msgstr "Je Opciono"
 
 #. Label of the is_optional_state (Check) field in DocType 'Workflow Document
 #. State'
@@ -21606,6 +21610,14 @@ msgstr "Srednje Ime"
 msgid "Middle Name (Optional)"
 msgstr "Srednje Ime (Neobavezno)"
 
+#: frappe/desk/doctype/workspace_sidebar/workspace_sidebar.js:21
+msgid "Migrate to Workspace"
+msgstr ""
+
+#: frappe/desk/doctype/workspace_sidebar/workspace_sidebar.js:28
+msgid "Migrated to Workspace {0}"
+msgstr ""
+
 #. Name of a DocType
 #. Label of a Sidebar Item
 #: frappe/automation/doctype/milestone/milestone.json:62
@@ -21891,7 +21903,7 @@ msgstr "Modul je obavezan za standardni Predložak Ispisa"
 
 #: frappe/public/js/frappe/list/list_filter/layout_dialog.js:271
 msgid "Module is required for a standard layout"
-msgstr "Modul je potreban za standardni raspored"
+msgstr "Modul je obavezan za standardni izgled."
 
 #: frappe/desk/doctype/module_onboarding/module_onboarding.py:78
 msgid "Module onboarding progress reset"
@@ -23237,7 +23249,7 @@ msgstr "Nema adresa e-pošte za pozivnicu"
 
 #: frappe/core/doctype/data_import/data_import.js:2781
 msgid "No failed log entries"
-msgstr "Nema neuspjelih zapisa dnevnika"
+msgstr "Nema neuspjelih unosa"
 
 #: frappe/public/js/frappe/views/kanban/kanban_view.js:672
 msgid "No fields found that can be used as a Kanban Column. Use the Customize Form to add a Custom Field of type \"Select\"."
@@ -24589,7 +24601,7 @@ msgstr "Samo nova Oglasna Tabla može biti standardna"
 
 #: frappe/desk/doctype/list_filter/list_filter.py:78
 msgid "Only a new list layout can be made standard"
-msgstr "Samo novi raspored liste može biti postavljen kao standardni"
+msgstr "Samo novi izgled liste može biti postavljen kao standardni."
 
 #. Label of the only_allow_system_managers_to_upload_public_files (Check) field
 #. in DocType 'System Settings'
@@ -24988,7 +25000,7 @@ msgstr "Neobavezno. Korak se izvršava samo ako je ovaj izraz istinit."
 #. Description of the 'Icon' (Icon) field in DocType 'Kanban Board Field'
 #: frappe/desk/doctype/kanban_board_field/kanban_board_field.json:24
 msgid "Optional. When set, the card shows this icon and the label on hover; when empty, the label is shown directly."
-msgstr "Neobavezno. Kada je postavljeno, kartica prikazuje ovu ikonu i oznaku prilikom zadržavanja pokazivača miša; kada je prazno, oznaka se prikazuje direktno."
+msgstr "Opcionalno. Kada je postavljeno, kartica prikazuje ovu ikonu i oznaku prilikom zadržavanja pokazivača miša; kada je prazno, oznaka se prikazuje direktno."
 
 #. Description of the 'CC' (Code) field in DocType 'Notification Recipient'
 #: frappe/email/doctype/notification_recipient/notification_recipient.json:17
@@ -29927,7 +29939,7 @@ msgstr "Vraćanje dužine na {0} za '{1}' u '{2}'. Postavljanje dužine kao {3} 
 
 #: frappe/public/js/data_import_wizard.bundle.js:593
 msgid "Review pending imports"
-msgstr "Pregled uvoza u čekanju"
+msgstr "Pregled uvoze u čekanju"
 
 #: frappe/core/page/component_explorer/component_explorer.js:822
 msgid "Revisiting a finished flow (factual completion)"
@@ -33463,7 +33475,7 @@ msgstr "Prijava je onemogućena"
 
 #: frappe/core/doctype/system_settings/system_settings.js:124
 msgid "Sign in to this site:"
-msgstr "Prijavite se na ovu stranicu:"
+msgstr ""
 
 #: frappe/www/login.html:116 frappe/www/login.html:132
 #: frappe/www/login.html:209
@@ -35703,7 +35715,7 @@ msgstr "Telemetrija"
 #. Settings'
 #: frappe/core/doctype/system_settings/system_settings.json:886
 msgid "Tell AI agents what this site is for and how your team uses it. Agents receive this text when they connect."
-msgstr "Recite AI agentima čemu služi ova stranica i kako je vaš tim koristi. Agenti primaju ovu poruku kada se povežu."
+msgstr ""
 
 #. Label of the template (Link) field in DocType 'Auto Repeat'
 #. Label of the template (Code) field in DocType 'Address Template'
@@ -35938,7 +35950,7 @@ msgstr "Sljedeći zakazani datum ne može biti kasniji od datuma završetka."
 
 #: frappe/printing/doctype/print_format/print_format_list.js:63
 msgid "The Print Format Editor is visual. HTML is hand-written."
-msgstr "Uređivač Formata Ispisa je vizualan. HTML je napisan rukom."
+msgstr "Uređivač formata ispisa je vizualan. HTML se piše ručno."
 
 #: frappe/integrations/doctype/push_notification_settings/push_notification_settings.py:29
 msgid "The Push Relay Server URL key (`push_relay_server_url`) is missing in your site config"
@@ -36135,7 +36147,7 @@ msgstr "Tok se zaista pokreće protiv ovog dokumenta, a zatim se sve što je ura
 #. Run'
 #: frappe/automation/doctype/automation_run/automation_run.json:138
 msgid "The flow's steps as they were when the run started. A resumed run executes these, not the current flow."
-msgstr "Koraci radnog toka su onakvi kakvi su bili kada je izvršavanje započelo. Nastavljeno izvršavanje ih izvršava, a ne trenutni radni tok."
+msgstr "Koraci radnig toka su onakvi kakvi su bili kada je izvršavanje započelo. Nastavljeno izvršavanje ih izvršava, a ne trenutni radni tok."
 
 #: frappe/automation/doctype/assignment_rule/assignment_rule.py:62
 #, python-brace-format
@@ -36424,7 +36436,7 @@ msgstr "Teme"
 
 #: frappe/core/doctype/system_settings/system_settings.js:126
 msgid "Then use it:"
-msgstr "Zatim ga koristi:"
+msgstr ""
 
 #: frappe/workflow/doctype/workflow/workflow.js:157
 msgid "There are documents which have workflow states that do not exist in this Workflow. It is recommended that you add these states to the Workflow and change their states before removing these states."
@@ -37936,7 +37948,7 @@ msgstr "Metoda Okidača"
 #. Label of the queue_row (Data) field in DocType 'Automation Run'
 #: frappe/automation/doctype/automation_run/automation_run.json:89
 msgid "Trigger Queue Row"
-msgstr "Okidač reda Reda Ćekanja"
+msgstr "Red čekanja za okidanje"
 
 #. Label of the trigger_type (Select) field in DocType 'Automation Flow'
 #: frappe/automation/doctype/automation_flow/automation_flow.json:88
@@ -38930,7 +38942,7 @@ msgstr "Koristi 'Preuzmi Neuspjele Redove' na metrici Neuspjeli, ispravite greš
 
 #: frappe/core/doctype/data_import/data_import.js:1504
 msgid "Use 'Download Skipped Rows' on the Skipped metric to export the skipped rows."
-msgstr "Koristi 'Preuzmi Preskočene Redove' na metrici Preskočeno da biste izvezli preskočene redove."
+msgstr "Koristit 'Preuzmi Preskočene Redove' na metrici Preskočeno da biste izvezli preskočene redove."
 
 #. Label of the ascii_encode_password (Check) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json:152
@@ -41425,7 +41437,7 @@ msgstr "Nije vam dozvoljeno da ispišete ovaj izveštaj"
 
 #: frappe/desk/doctype/onboarding_step/onboarding_step.py:169
 msgid "You are not allowed to see this onboarding step"
-msgstr "Nije vam dozvoljeno da vidite ovaj korak introdukcije."
+msgstr "Nije vam dozvoljeno da vidite ovaj korak uvođenja."
 
 #: frappe/public/js/frappe/views/communication.js:1717
 msgid "You are not allowed to send emails related to this document"
@@ -41450,7 +41462,7 @@ msgstr "Nije vam dozvoljeno ažuriranje ovog rasporeda"
 
 #: frappe/desk/desktop.py:728
 msgid "You are not allowed to update this onboarding step"
-msgstr "Nije vam dozvoljeno ažurirati ovaj korak introdukcije."
+msgstr "Nije vam dozvoljeno ažurirati ovaj korak uvođenja."
 
 #: frappe/core/doctype/communication/email.py:360
 msgid "You are not authorized to undo this email"
@@ -42605,11 +42617,11 @@ msgstr "pronađeno"
 #. Settings'
 #: frappe/core/doctype/system_settings/system_settings.json:894
 msgid "frappectl"
-msgstr "frappectl"
+msgstr ""
 
 #: frappe/core/doctype/system_settings/system_settings.js:119
 msgid "frappectl is a command-line client for Frappe sites, built for people and AI agents."
-msgstr "frappectl je klijent za komandnu liniju za Frappe sajtove, napravljen za ljude i AI agente."
+msgstr ""
 
 #. Option for the 'Indicator Color' (Select) field in DocType 'Custom
 #. Workspace'

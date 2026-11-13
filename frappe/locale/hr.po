@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
 "POT-Creation-Date: 2026-10-25 09:36+0000\n"
-"PO-Revision-Date: 2026-11-02 04:13\n"
+"PO-Revision-Date: 2026-10-26 04:19\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Croatian\n"
 "MIME-Version: 1.0\n"
@@ -1120,7 +1120,7 @@ msgstr "A9"
 #. Label of the ai_agents_tab (Tab Break) field in DocType 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json:866
 msgid "AI Agents"
-msgstr "AI Agenti"
+msgstr ""
 
 #. Option for the 'Email Sync Option' (Select) field in DocType 'Email Account'
 #: frappe/email/doctype/email_account/email_account.json:265
@@ -2269,7 +2269,7 @@ msgstr "Nakon Podnošenja"
 #. Settings'
 #: frappe/core/doctype/system_settings/system_settings.json:889
 msgid "Agent Instructions"
-msgstr "Upute Agenta"
+msgstr ""
 
 #: ui/src/components/GroupBy/GroupBy.vue:70
 msgid "Aggregate"
@@ -5356,7 +5356,7 @@ msgstr "Opis Kampanje (Opcija)"
 #. Label of the can_create (Check) field in DocType 'Data Import Value Mapping'
 #: frappe/core/doctype/data_import_value_mapping/data_import_value_mapping.json:71
 msgid "Can Create"
-msgstr "Može Izraditi"
+msgstr ""
 
 #: frappe/custom/doctype/custom_field/custom_field.py:418
 #, python-brace-format
@@ -6436,7 +6436,7 @@ msgstr "Metode rješavanja koje je naveo klijent nisu dopuštene"
 #: frappe/core/doctype/system_settings/system_settings.js:107
 #, python-brace-format
 msgid "Clients sign in with OAuth: they open this site's login and ask you to allow access. Configure this in {0}."
-msgstr "Klijenti se prijavljuju putem OAuth-a: otvaraju prijavu ove stranice i traže od vas da dopustite pristup. Konfiguriraj u {0}."
+msgstr ""
 
 #: frappe/core/doctype/communication/communication.js:39
 #: frappe/desk/doctype/todo/todo.js:23 frappe/public/js/frappe/dom.js:360
@@ -7213,7 +7213,7 @@ msgstr "Potvrđeno"
 #: frappe/core/doctype/system_settings/system_settings.js:103
 #, python-brace-format
 msgid "Connect MCP clients to {0}."
-msgstr "Poveži MCP klijente sa {0}."
+msgstr ""
 
 #: frappe/integrations/doctype/connected_app/connected_app.js:20
 #, python-brace-format
@@ -7925,7 +7925,7 @@ msgstr "Izradite format ispisa kako biste prilagodili način ispisa {0}."
 #. Mapping'
 #: frappe/core/doctype/data_import_value_mapping/data_import_value_mapping.json:60
 msgid "Create a record named after the file's value when the import runs."
-msgstr "Izradi zapis nazvan po vrijednosti datoteke kada se uvoz izvršava."
+msgstr ""
 
 #: frappe/public/js/frappe/form/doctype_settings/tabs/email_template.js:73
 #, python-brace-format
@@ -12293,7 +12293,7 @@ msgstr "Omogući Dolaznu"
 #. Label of the enable_mcp (Check) field in DocType 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json:877
 msgid "Enable MCP"
-msgstr "Omogući MCP"
+msgstr ""
 
 #. Label of the enable_onboarding (Check) field in DocType 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json:457
@@ -14765,7 +14765,7 @@ msgstr "Za pomoć pogledajte <a href=\"https://frappeframework.com/docs/user/en/
 #: frappe/core/doctype/system_settings/system_settings.js:130
 #, python-brace-format
 msgid "For more information, see {0}."
-msgstr "Za više informacija pogledaj {0}."
+msgstr ""
 
 #: frappe/integrations/doctype/google_settings/google_settings.js:7
 #, python-brace-format
@@ -17794,6 +17794,10 @@ msgstr "Umetnuto"
 msgid "Install it:"
 msgstr "Instaliraj:"
 
+#: frappe/core/doctype/system_settings/system_settings.js:122
+msgid "Install it:"
+msgstr ""
+
 #. Name of a DocType
 #: frappe/core/doctype/installed_application/installed_application.json:62
 msgid "Installed Application"
@@ -20497,6 +20501,10 @@ msgstr "Učitavanje pregleda..."
 msgid "Loading tree preview..."
 msgstr "Učitavanje pregleda stabla..."
 
+#: frappe/public/js/frappe/form/sidebar/attachments.js:197
+msgid "Loading preview..."
+msgstr "Učitavanje pregleda..."
+
 #: frappe/public/js/frappe/file_uploader/TreeNode.vue:45
 #: frappe/public/js/frappe/form/sidebar/share.js:62
 #: frappe/public/js/frappe/list/base_list.js:1100
@@ -20809,7 +20817,7 @@ msgstr "M"
 #. Label of the mcp_section (Section Break) field in DocType 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json:871
 msgid "MCP Settings"
-msgstr "MCP Postavke"
+msgstr ""
 
 #. Option for the 'License Type' (Select) field in DocType 'Package'
 #: frappe/core/doctype/package/package.json:34
@@ -22300,7 +22308,7 @@ msgstr "Naziv {0} ne može biti {1}"
 #. Description of the 'Server Name' (Data) field in DocType 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json:880
 msgid "Name shown to AI clients. Defaults to the site's host name."
-msgstr "Naziv prikazan AI klijentima. Po standardu je to naziv domaćina stranice."
+msgstr ""
 
 #. Description of the 'Target' (Data) field in DocType 'Automation Action'
 #: frappe/automation/doctype/automation_action/automation_action.json:42
@@ -29341,12 +29349,12 @@ msgstr "Izvještaj se ne može postaviti za pojedinačne vrste"
 
 #: frappe/public/js/frappe/views/reports/query_report.js:2518
 msgid "Report generation failed"
-msgstr "Izrada izvješća nije uspjela"
+msgstr ""
 
 #: frappe/public/js/frappe/views/reports/query_report.js:2517
 #, python-brace-format
 msgid "Report generation failed {0}"
-msgstr "Izrada izvješća nije uspjela {0}"
+msgstr ""
 
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.js:208
 #: frappe/desk/doctype/number_card/number_card.js:189
@@ -29396,7 +29404,7 @@ msgstr "Izvještaj {0} izbrisan"
 #: frappe/core/doctype/prepared_report/prepared_report.py:157
 #, python-brace-format
 msgid "Report {0} failed to generate."
-msgstr "Izrada izvješća {0} nije uspjelo."
+msgstr ""
 
 #: frappe/desk/query_report.py:61
 #, python-brace-format
@@ -29406,7 +29414,7 @@ msgstr "Izvještaj {0} je onemogućen"
 #: frappe/core/doctype/prepared_report/prepared_report.py:155
 #, python-brace-format
 msgid "Report {0} is ready."
-msgstr "Izvješće {0} je spremno."
+msgstr ""
 
 #: frappe/desk/reportview.py:415
 #, python-brace-format
@@ -32203,7 +32211,7 @@ msgstr "IP Servera"
 #. Label of the server_name (Data) field in DocType 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json:883
 msgid "Server Name"
-msgstr "Naziv Poslužitelja"
+msgstr ""
 
 #. Label of a Sidebar Item
 #. Label of a Link in the Build Workspace
@@ -32505,7 +32513,7 @@ msgstr "Postavi veličinu u MB"
 
 #: frappe/public/js/frappe/views/reports/query_report.js:2500
 msgid "Set the filters and generate a new one."
-msgstr "Postavi filtere i izradi novi."
+msgstr ""
 
 #. Description of the 'Filters Configuration' (Code) field in DocType 'Number
 #. Card'
@@ -32572,6 +32580,11 @@ msgstr "Postavi put do funkcije s popisa dozvoljenih koja će vratiti podatke za
 #: frappe/desk/doctype/list_filter/list_filter.json:98
 msgid "Set this to decide which position a layout appears in the dropdown"
 msgstr "Postavite ovo kako biste odredili na kojoj će se poziciji izgled prikazivati u padajućem izborniku"
+
+#: frappe/email/doctype/email_account/email_account_list.js:85
+#: frappe/email/doctype/email_account/email_account_list.js:101
+msgid "Set up manually"
+msgstr "Postavi ručno"
 
 #: frappe/templates/emails/two_factor_setup.html:2
 msgid "Set up your authenticator app"
@@ -33458,7 +33471,7 @@ msgstr "Prijava je onemogućena"
 
 #: frappe/core/doctype/system_settings/system_settings.js:124
 msgid "Sign in to this site:"
-msgstr "Prijavite se na ovu stranicu:"
+msgstr ""
 
 #: frappe/www/login.html:116 frappe/www/login.html:132
 #: frappe/www/login.html:209
@@ -33887,7 +33900,7 @@ msgstr "Nešto je pošlo po zlu."
 
 #: frappe/public/js/frappe/views/reports/query_report.js:2522
 msgid "Something went wrong. Contact your System Manager."
-msgstr "Nešto nije u redu. Obratite se svom upravitelju sustava."
+msgstr ""
 
 #: frappe/public/js/frappe/views/pageview.js:116
 msgid "Sorry! I could not find what you were looking for."
@@ -35698,7 +35711,7 @@ msgstr "Telemetrija"
 #. Settings'
 #: frappe/core/doctype/system_settings/system_settings.json:886
 msgid "Tell AI agents what this site is for and how your team uses it. Agents receive this text when they connect."
-msgstr "Recite AI agentima čemu služi ova stranica i kako je vaš tim koristi. Agenti primaju ovu poruku kada se povežu."
+msgstr ""
 
 #. Label of the template (Link) field in DocType 'Auto Repeat'
 #. Label of the template (Code) field in DocType 'Address Template'
@@ -35934,6 +35947,11 @@ msgstr "Sljedeći zakazani datum ne može biti kasniji od datuma završetka."
 #: frappe/printing/doctype/print_format/print_format_list.js:63
 msgid "The Print Format Editor is visual. HTML is hand-written."
 msgstr "Uređivač Formata Ispisa je vizualan. HTML je napisan rukom."
+
+#. Description of the 'Print the PDF' (Check) field in DocType 'Print Settings'
+#: frappe/printing/doctype/print_settings/print_settings.json:59
+msgid "The Print button prints the generated PDF instead of the page preview, so the printout matches the downloaded PDF."
+msgstr "Gumb Ispis ispisuje izrađeni PDF umjesto pregleda stranice, tako da ispis odgovara preuzetom PDF-u."
 
 #: frappe/integrations/doctype/push_notification_settings/push_notification_settings.py:29
 msgid "The Push Relay Server URL key (`push_relay_server_url`) is missing in your site config"
@@ -36419,7 +36437,7 @@ msgstr "Teme"
 
 #: frappe/core/doctype/system_settings/system_settings.js:126
 msgid "Then use it:"
-msgstr "Zatim koristi:"
+msgstr ""
 
 #: frappe/workflow/doctype/workflow/workflow.js:157
 msgid "There are documents which have workflow states that do not exist in this Workflow. It is recommended that you add these states to the Workflow and change their states before removing these states."
@@ -36819,7 +36837,7 @@ msgstr "Ova je pozivnica istekla"
 
 #: frappe/public/js/frappe/views/reports/query_report.js:2499
 msgid "This is a background report"
-msgstr "Ovo je pozadinsko izvješće"
+msgstr ""
 
 #: frappe/public/js/frappe/views/reports/query_report.js:883
 #, python-brace-format
@@ -39860,7 +39878,7 @@ msgstr "Prikaži Povijest Izmjena"
 
 #: frappe/public/js/frappe/views/reports/query_report.js:2509
 msgid "View Details"
-msgstr "Prikaži Detalje"
+msgstr ""
 
 #. Option for the 'Action' (Select) field in DocType 'Onboarding Step'
 #: frappe/desk/doctype/onboarding_step/onboarding_step.json:67
@@ -42597,11 +42615,11 @@ msgstr "pronađeno"
 #. Settings'
 #: frappe/core/doctype/system_settings/system_settings.json:894
 msgid "frappectl"
-msgstr "frappectl"
+msgstr ""
 
 #: frappe/core/doctype/system_settings/system_settings.js:119
 msgid "frappectl is a command-line client for Frappe sites, built for people and AI agents."
-msgstr "frappectl je klijent naredbenog reda za Frappe stranice, izgrađen za ljude i AI agente."
+msgstr ""
 
 #. Option for the 'Indicator Color' (Select) field in DocType 'Custom
 #. Workspace'
@@ -43365,7 +43383,7 @@ msgstr "{0} Nadzorna Tabla"
 #, python-brace-format
 msgctxt "Prepared Report Notification"
 msgid "{0} Error: {1}"
-msgstr "{0} Pogreška: {1}"
+msgstr ""
 
 #: frappe/public/js/frappe/form/grid_row.js:469
 #: frappe/public/js/frappe/list/list_filter/layout_field_selector.js:248

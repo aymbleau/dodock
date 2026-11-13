@@ -34,6 +34,7 @@ otherwise the existing test file that exercises it, or "inline // @dokos in <pat
 JS/Vue/HTML behaviour that has no runtime Python test.
 
 Desk UI
+- Attach control renders filenames as text to prevent HTML injection -> inline // @dokos in frappe/public/js/frappe/form/controls/attach.js
 - The awesome bar records each pick in frappe.search.memory and re-pins it after the        -> desk_ui.py (TestDokosAwesomeBarSearchMemory)
   awesomebar_search hook results. The mobile-shell port (frappe#44070, !11869) moved both
   paths into open_option / merge_hook_results and dropped the two calls; the phone search

@@ -1,12 +1,14 @@
 import json
-import typing
+import unittest  # @dokos: used by the @dokos skip below
 from random import choice
+from typing import ClassVar
 from unittest.mock import MagicMock, patch
 
 import requests
 
 import frappe
 from frappe.api import discovery
+from frappe.api.v2 import run_doc_method
 from frappe.core.doctype.doctype.test_doctype import new_doctype
 from frappe.core.doctype.user.user import generate_keys
 from frappe.installer import update_site_config

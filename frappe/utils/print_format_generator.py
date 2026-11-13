@@ -716,7 +716,6 @@ class PrintFormatGenerator:
 
 		import typst
 
-		from frappe.utils.pdf import encrypt_pdf
 		from frappe.utils.typst_emitter import (
 			TypstEmitter,
 			ensure_typst_fonts,
@@ -781,7 +780,7 @@ class PrintFormatGenerator:
 			write_assets(assets)
 			# root pins file access to the tempdir — matters once formats can
 			# carry raw Typst markup (Typst blocks)
-			pdf = typst.compile(path, root=tmp, font_paths=typst_font_paths())
+			pdf = typst.compile(path, root=tmp, font_paths=typst_fonts())
 		if password:
 			pdf = encrypt_pdf(pdf, password)
 		return pdf

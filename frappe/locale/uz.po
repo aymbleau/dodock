@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: developers@frappe.io\n"
-"POT-Creation-Date: 2026-10-25 09:36+0000\n"
-"PO-Revision-Date: 2026-10-26 04:19\n"
+"POT-Creation-Date: 2026-11-03 18:36+0000\n"
+"PO-Revision-Date: 2026-11-09 04:13\n"
 "Last-Translator: developers@frappe.io\n"
 "Language-Team: Uzbek\n"
 "MIME-Version: 1.0\n"
@@ -249,7 +249,7 @@ msgstr "1 kun"
 msgid "1 Google Calendar Event synced."
 msgstr "1 ta Google Taqvim tadbiri sinxronlashtirildi."
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1093
+#: frappe/public/js/frappe/views/reports/query_report.js:1095
 msgid "1 Report"
 msgstr "1 ta hisobot"
 
@@ -843,12 +843,12 @@ msgstr ""
 msgid "A field with the name {0} already exists in {1}"
 msgstr "{0} nomli maydon {1} da allaqachon mavjud"
 
-#: frappe/core/doctype/file/file.py:365
+#: frappe/core/doctype/file/file.py:394
 #, python-brace-format
 msgid "A file with same name {} already exists"
 msgstr "{} nomli fayl allaqachon mavjud"
 
-#: frappe/core/doctype/file/file.py:118 frappe/core/doctype/file/file.py:173
+#: frappe/core/doctype/file/file.py:120 frappe/core/doctype/file/file.py:175
 msgid "A folder cannot have a File URL"
 msgstr ""
 
@@ -1132,8 +1132,8 @@ msgstr "API so'rovlar jurnali"
 msgid "API Secret"
 msgstr "API siri"
 
-#: frappe/api/discovery.py:231
-msgid "API discovery cache is being generated. Please try again in a few seconds."
+#: frappe/api/discovery.py:224
+msgid "API discovery cache is being generated. Please try again in 10 seconds."
 msgstr ""
 
 #. Option for the 'Default Sort Order' (Select) field in DocType 'DocType'
@@ -1300,7 +1300,7 @@ msgstr "Harakat"
 msgid "Action / Route"
 msgstr "Harakat / Marshrut"
 
-#: frappe/model/document.py:3644
+#: frappe/model/document.py:3669
 msgid "Action Failed"
 msgstr "Harakat bajarilmadi"
 
@@ -1522,8 +1522,8 @@ msgid "Add Child"
 msgstr "Bola qo'shish"
 
 #: frappe/public/js/frappe/views/kanban/kanban_board.html:4
-#: frappe/public/js/frappe/views/reports/query_report.js:2098
-#: frappe/public/js/frappe/views/reports/query_report.js:2101
+#: frappe/public/js/frappe/views/reports/query_report.js:2103
+#: frappe/public/js/frappe/views/reports/query_report.js:2106
 #: frappe/public/js/frappe/views/reports/report_view.js:338
 #: frappe/public/js/frappe/views/reports/report_view.js:363
 msgid "Add Column"
@@ -2321,8 +2321,8 @@ msgstr ""
 msgid "All Submissions"
 msgstr "Barcha taqdimotlar"
 
-#: frappe/public/js/frappe/ui/sidebar/dock.js:294
-#: frappe/public/js/frappe/ui/sidebar/dock.js:297
+#: frappe/public/js/frappe/ui/sidebar/dock.js:299
+#: frappe/public/js/frappe/ui/sidebar/dock.js:302
 #: frappe/public/js/frappe/ui/sidebar/sidebar_header.js:238
 msgid "All apps"
 msgstr ""
@@ -2467,7 +2467,7 @@ msgstr "Chop etish bekor qilinganda ruxsat berish"
 
 #. Label of the allow_print_for_draft (Check) field in DocType 'Print Settings'
 #: frappe/automation/doctype/auto_repeat/auto_repeat.py:453
-#: frappe/printing/doctype/print_settings/print_settings.json:82
+#: frappe/printing/doctype/print_settings/print_settings.json:90
 msgid "Allow Print for Draft"
 msgstr "Qoralama uchun chop etishga ruxsat berish"
 
@@ -2939,7 +2939,7 @@ msgstr "O'zgartirish kiritish"
 msgid "Amendment Naming Override"
 msgstr "O'zgartirishni nomlashni bekor qilish"
 
-#: frappe/model/document.py:862
+#: frappe/model/document.py:863
 msgid "Amendment Not Allowed"
 msgstr "Tuzatishga ruxsat berilmagan"
 
@@ -3305,8 +3305,8 @@ msgstr "Tasdiqlash talab qilinadi"
 #: frappe/core/doctype/recorder_event/recorder_event.json:47
 #: frappe/desk/doctype/desktop_settings/desktop_settings.json:25
 #: frappe/public/js/frappe/new_navigation_nudge.js:50
-#: frappe/public/js/frappe/ui/sidebar/dock.js:22
-#: frappe/public/js/frappe/ui/sidebar/dock.js:312
+#: frappe/public/js/frappe/ui/sidebar/dock.js:23
+#: frappe/public/js/frappe/ui/sidebar/dock.js:317
 #: frappe/public/js/frappe/ui/sidebar/sidebar_header.js:194
 #: frappe/templates/includes/navbar/navbar_login.html:18
 #: frappe/website/js/website.js:636
@@ -3389,7 +3389,7 @@ msgstr "Haqiqatan ham ushbu yozuvni o'chirmoqchimisiz?"
 msgid "Are you sure you want to discard the changes?"
 msgstr "O'zgarishlarni bekor qilmoqchimisiz?"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1109
+#: frappe/public/js/frappe/views/reports/query_report.js:1111
 msgid "Are you sure you want to generate a new report?"
 msgstr "Haqiqatan ham yangi hisobot yaratmoqchimisiz?"
 
@@ -3774,7 +3774,7 @@ msgstr "Maydonga biriktirilgan"
 msgid "Attached To Name"
 msgstr "Ismga biriktirilgan"
 
-#: frappe/core/doctype/file/file.py:198
+#: frappe/core/doctype/file/file.py:204
 msgid "Attached To Name must be a string or an integer"
 msgstr "Ismga biriktirilgan satr yoki butun son bo'lishi kerak"
 
@@ -3806,7 +3806,7 @@ msgstr ""
 msgid "Attachment Limit (MB)"
 msgstr "Ilova limiti (MB)"
 
-#: frappe/core/doctype/file/file.py:434
+#: frappe/core/doctype/file/file.py:473
 #: frappe/public/js/frappe/form/sidebar/attachments.js:40
 msgid "Attachment Limit Reached"
 msgstr "Qo'shimchalar limiti tugadi"
@@ -4588,8 +4588,8 @@ msgstr "Asosiy URL"
 #. Label of the based_on (Link) field in DocType 'DocType Layout'
 #. Label of the based_on (Link) field in DocType 'Language'
 #: frappe/core/doctype/language/language.json:48
-#: frappe/printing/page/print/print.js:510
-#: frappe/printing/page/print/print.js:564
+#: frappe/printing/page/print/print.js:511
+#: frappe/printing/page/print/print.js:565
 msgid "Based On"
 msgstr "Asoslangan"
 
@@ -5278,7 +5278,7 @@ msgstr "Kampaniya tavsifi (ixtiyoriy)"
 msgid "Can Create"
 msgstr ""
 
-#: frappe/custom/doctype/custom_field/custom_field.py:418
+#: frappe/custom/doctype/custom_field/custom_field.py:420
 #, python-brace-format
 msgid "Can not rename as column {0} is already present on DocType."
 msgstr "DocType’da {0} ustuni allaqachon mavjud bo‘lgani uchun nomini o‘zgartirib bo‘lmadi."
@@ -5418,16 +5418,16 @@ msgstr "Qiymatlarni olib bo'lmayapti"
 msgid "Cannot Remove"
 msgstr "Olib bo'lmaydi"
 
-#: frappe/model/document.py:3319
+#: frappe/model/document.py:3344
 msgid "Cannot Update After Submit"
 msgstr "Yuborgandan keyin yangilab bo'lmaydi"
 
-#: frappe/core/doctype/file/file.py:779 frappe/utils/file_manager.py:385
+#: frappe/core/doctype/file/file.py:818 frappe/utils/file_manager.py:385
 #, python-brace-format
 msgid "Cannot access file path {0}"
 msgstr "Fayl yo'liga kirish imkoni yo'q {0}"
 
-#: frappe/core/doctype/file/file.py:156
+#: frappe/core/doctype/file/file.py:158
 msgid "Cannot attach a folder to a document"
 msgstr "Jildni hujjatga biriktirib bo'lmadi"
 
@@ -5446,11 +5446,11 @@ msgstr "Yuborishdan oldin bekor qilib bo'lmaydi. O'tish davriga qarang {0}"
 msgid "Cannot cancel {0}."
 msgstr "{0} ni bekor qilib bo'lmaydi."
 
-#: frappe/model/document.py:1381
+#: frappe/model/document.py:1406
 msgid "Cannot change docstatus from 0 (Draft) to 2 (Cancelled)"
 msgstr "docstatus parametrini 0 (Qoralama) dan 2 (Bekor qilingan) ga o'zgartirib bo'lmadi."
 
-#: frappe/model/document.py:1395
+#: frappe/model/document.py:1420
 msgid "Cannot change docstatus from 1 (Submitted) to 0 (Draft)"
 msgstr "Docstatus parametrini 1 (Yuborilgan) dan 0 (Qoralama) ga o'zgartirib bo'lmadi."
 
@@ -5468,6 +5468,14 @@ msgstr "Bekor qilingan hujjatning holatini o'zgartirib bo'lmadi <b>({0} Holat)</
 #, python-brace-format
 msgid "Cannot change state of Cancelled Document. Transition row {0}"
 msgstr "Bekor qilingan hujjatning holatini o'zgartirib bo'lmaydi. O'tish qatori {0}"
+
+#: frappe/core/doctype/user_social_login/user_social_login.py:44
+msgid "Cannot change the provider of this sign-in identifier."
+msgstr ""
+
+#: frappe/core/doctype/user_social_login/user_social_login.py:48
+msgid "Cannot change the sign-in identifier for the frappe provider."
+msgstr ""
 
 #: frappe/core/doctype/doctype/doctype.py:1224
 msgid "Cannot change to/from autoincrement autoname in Customize Form"
@@ -5491,7 +5499,7 @@ msgstr "Boshqa foydalanuvchilarning shaxsiy ish maydonini yaratib bo'lmaydi"
 msgid "Cannot delete Desktop Icon '{0}' as it is restricted"
 msgstr "Ish stoli belgisi '{0}' cheklangan bo'lgani uchun uni o'chirib bo'lmaydi."
 
-#: frappe/core/doctype/file/file.py:257
+#: frappe/core/doctype/file/file.py:286
 msgid "Cannot delete Home and Attachments folders"
 msgstr "\"Uy\" va \"Qo'shimchalar\" papkalarini o'chirib bo'lmaydi"
 
@@ -5555,7 +5563,7 @@ msgstr "Standart jadvallarni tahrirlab bo'lmaydi"
 msgid "Cannot edit a standard report. Please duplicate and create a new report"
 msgstr "Standart hisobotni tahrirlab bo'lmaydi. Iltimos, nusxasini oling va yangi hisobot yarating"
 
-#: frappe/model/document.py:1401
+#: frappe/model/document.py:1426
 msgid "Cannot edit cancelled document"
 msgstr "Bekor qilingan hujjatni tahrirlab bo'lmadi"
 
@@ -5586,21 +5594,21 @@ msgstr "Yuborilmaydigan hujjat turi uchun {0} ni yoqib bo'lmadi"
 msgid "Cannot fetch image from {0}: {1}"
 msgstr "{0} dan rasmni olib bo'lmadi: {1}"
 
-#: frappe/core/doctype/file/file.py:360
+#: frappe/core/doctype/file/file.py:389
 #, python-brace-format
 msgid "Cannot find file {} on disk"
 msgstr "Diskda {} faylini topib bo'lmadi"
 
-#: frappe/utils/print_format.py:79 frappe/utils/print_format.py:101
+#: frappe/utils/print_format.py:81 frappe/utils/print_format.py:103
 #, python-brace-format
 msgid "Cannot generate PDF for more than {0} documents at a time"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:717
+#: frappe/core/doctype/file/file.py:756
 msgid "Cannot get file contents of a Folder"
 msgstr "Papkaning fayl mazmunini olib bo'lmadi"
 
-#: frappe/printing/page/print/print.js:1388
+#: frappe/printing/page/print/print.js:1464
 msgid "Cannot have multiple printers mapped to a single print format."
 msgstr "Bir nechta printerlarni bitta chop etish formatiga bog'lab bo'lmaydi."
 
@@ -5608,7 +5616,7 @@ msgstr "Bir nechta printerlarni bitta chop etish formatiga bog'lab bo'lmaydi."
 msgid "Cannot import table with more than 5000 rows."
 msgstr "5000 dan ortiq qatorli jadvalni import qilib bo'lmaydi."
 
-#: frappe/model/document.py:1469
+#: frappe/model/document.py:1494
 #, python-brace-format
 msgid "Cannot link cancelled document: {0}"
 msgstr "Bekor qilingan hujjatni bog'lab bo'lmadi: {0}"
@@ -6008,12 +6016,12 @@ msgstr "{1} maydoni uchun {0} bolalar jadvali virtual bo'lishi kerak"
 msgid "Child Tables are shown as a Grid in other DocTypes"
 msgstr "Bolalar jadvallari boshqa DocTypes formatlarida panjara sifatida ko'rsatiladi"
 
-#: frappe/database/query.py:1245
+#: frappe/database/query.py:1246
 #, python-brace-format
 msgid "Child query fields for '{0}' must be a list or tuple."
 msgstr "'{0}' uchun bolalar so'rov maydonlari ro'yxat yoki juftlik bo'lishi kerak."
 
-#: frappe/database/query.py:363
+#: frappe/database/query.py:364
 msgid "Child table fields need 'name' in `fields` when using distinct or aggregate queries."
 msgstr ""
 
@@ -6453,7 +6461,7 @@ msgctxt "Shrink code field."
 msgid "Collapse"
 msgstr "Yig'ish"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2407
+#: frappe/public/js/frappe/views/reports/query_report.js:2417
 #: frappe/public/js/frappe/views/treeview.js:199
 msgid "Collapse All"
 msgstr "Hammasini yig'ish"
@@ -6527,7 +6535,7 @@ msgstr ""
 #: frappe/desk/doctype/number_card/number_card.json:80
 #: frappe/desk/doctype/todo/todo.json:64
 #: frappe/desk/doctype/workspace_shortcut/workspace_shortcut.json:93
-#: frappe/public/js/frappe/views/reports/query_report.js:1406
+#: frappe/public/js/frappe/views/reports/query_report.js:1411
 #: frappe/public/js/frappe/widgets/widget_dialog.js:639
 #: frappe/public/js/frappe/widgets/widget_dialog.js:787
 #: frappe/website/doctype/color/color.json:16
@@ -7146,6 +7154,10 @@ msgstr "Tasdiqlangan"
 msgid "Connect MCP clients to {0}."
 msgstr ""
 
+#: frappe/email/doctype/email_account/email_account_list.js:238
+msgid "Connect mailbox"
+msgstr ""
+
 #: frappe/integrations/doctype/connected_app/connected_app.js:20
 #, python-brace-format
 msgid "Connect to {}"
@@ -7481,7 +7493,7 @@ msgstr "Core DocTypes ni sozlab bo'lmaydi."
 msgid "Core Modules {0} cannot be searched in Global Search."
 msgstr "{0} asosiy modullarini global qidiruvda qidirib bo'lmaydi."
 
-#: frappe/printing/page/print/print.js:1126
+#: frappe/printing/page/print/print.js:1129
 msgid "Correct version :"
 msgstr "To'g'ri versiya:"
 
@@ -7504,7 +7516,12 @@ msgstr "Chiquvchi elektron pochta serveriga ulanib bo'lmadi"
 msgid "Could not convert this print format"
 msgstr ""
 
-#: frappe/model/document.py:1465
+#: frappe/desk/form/linked_with.py:646
+#, python-brace-format
+msgid "Could not delete {0} linked documents: {1}"
+msgstr ""
+
+#: frappe/model/document.py:1490 frappe/share.py:57
 #, python-brace-format
 msgid "Could not find {0}"
 msgstr "{0} topilmadi"
@@ -7577,7 +7594,7 @@ msgstr ""
 msgid "Could not open the sidebar editor. Please refresh the page."
 msgstr ""
 
-#: frappe/database/query.py:1148
+#: frappe/database/query.py:1149
 #, python-brace-format
 msgid "Could not parse field: {0}"
 msgstr "Maydonni tahlil qilib bo'lmadi: {0}"
@@ -7737,7 +7754,7 @@ msgstr "Cr"
 #: frappe/public/js/frappe/list/list_view.js:737
 #: frappe/public/js/frappe/views/file/file_view.js:106
 #: frappe/public/js/frappe/views/interaction.js:18
-#: frappe/public/js/frappe/views/reports/query_report.js:1438
+#: frappe/public/js/frappe/views/reports/query_report.js:1443
 #: frappe/public/js/frappe/views/workspace/workspace.js:1222
 #: frappe/workflow/page/workflow_builder/workflow_builder.js:46
 msgid "Create"
@@ -7766,7 +7783,7 @@ msgid "Create Card"
 msgstr "Karta yaratish"
 
 #: frappe/public/js/frappe/views/reports/query_report.js:358
-#: frappe/public/js/frappe/views/reports/query_report.js:1365
+#: frappe/public/js/frappe/views/reports/query_report.js:1370
 msgid "Create Chart"
 msgstr "Grafik yaratish"
 
@@ -8028,7 +8045,7 @@ msgstr "Izoh qo'shish uchun Ctrl+Enter tugmalarini bosing"
 #: frappe/core/doctype/report_column/report_column.json:34
 #: frappe/core/doctype/report_filter/report_filter.json:40
 #: frappe/core/doctype/system_settings/system_settings.json:718
-#: frappe/custom/doctype/custom_field/custom_field.json:139
+#: frappe/custom/doctype/custom_field/custom_field.json:141
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json:99
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json:301
 #: frappe/desk/doctype/number_card/number_card.json:211
@@ -9362,7 +9379,7 @@ msgstr "Hammasini o'chirish"
 msgid "Delete all {0} rows"
 msgstr "Barcha {0} qatorlarni o'chirish"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1076
+#: frappe/public/js/frappe/views/reports/query_report.js:1077
 msgid "Delete and Generate New"
 msgstr "O'chirish va yangisini yaratish"
 
@@ -10442,7 +10459,7 @@ msgstr "DocType talab qilinadi"
 msgid "DocType {0} does not exist."
 msgstr "DocType {0} mavjud emas."
 
-#: frappe/api/discovery.py:387
+#: frappe/api/discovery.py:397
 #, python-brace-format
 msgid "DocType {0} is not available for discovery"
 msgstr ""
@@ -10652,7 +10669,7 @@ msgstr ""
 msgid "Document Permissions"
 msgstr "Hujjat ruxsatnomalari"
 
-#: frappe/model/document.py:787
+#: frappe/model/document.py:788
 msgid "Document Queued"
 msgstr "Hujjat navbatga qo'yildi"
 
@@ -10820,11 +10837,11 @@ msgid "Document Types and Permissions"
 msgstr "Hujjat turlari va ruxsatnomalar"
 
 #: frappe/core/doctype/submission_queue/submission_queue.py:163
-#: frappe/model/document.py:3715
+#: frappe/model/document.py:3740
 msgid "Document Unlocked"
 msgstr "Hujjat qulfdan chiqarildi"
 
-#: frappe/database/query.py:623
+#: frappe/database/query.py:624
 msgid "Document cannot be used as a filter value"
 msgstr "Hujjatni filtr qiymati sifatida ishlatib bo'lmaydi"
 
@@ -10888,7 +10905,7 @@ msgstr ""
 #: frappe/public/js/frappe/list/base_list.js:271
 #: frappe/public/js/frappe/list/list_view.js:754
 #: frappe/public/js/frappe/views/kanban_v2/kanban_page.js:615
-#: frappe/public/js/frappe/views/reports/query_report.js:2043
+#: frappe/public/js/frappe/views/reports/query_report.js:2048
 msgid "Documentation"
 msgstr "Hujjatlar"
 
@@ -11051,7 +11068,7 @@ msgid "Download Link"
 msgstr "Yuklab olish havolasi"
 
 #: frappe/printing/page/print/print.js:127
-#: frappe/printing/page/print/print.js:743
+#: frappe/printing/page/print/print.js:744
 #: frappe/public/js/frappe/list/bulk_operations.js:144
 msgid "Download PDF"
 msgstr "PDF yuklab olish"
@@ -11254,7 +11271,7 @@ msgstr ""
 msgid "Duplicate Label"
 msgstr ""
 
-#: frappe/model/document.py:2802 frappe/model/rename_doc.py:100
+#: frappe/model/document.py:2827 frappe/model/rename_doc.py:100
 msgid "Duplicate Name"
 msgstr "Takroriy ism"
 
@@ -11419,7 +11436,7 @@ msgstr ""
 #: frappe/public/js/frappe/utils/address_and_contact.js:173
 #: frappe/public/js/frappe/views/kanban_v2/kanban_page.js:136
 #: frappe/public/js/frappe/views/reports/query_report.js:1011
-#: frappe/public/js/frappe/views/reports/query_report.js:2037
+#: frappe/public/js/frappe/views/reports/query_report.js:2042
 #: frappe/public/js/frappe/views/workspace/workspace.js:295
 #: frappe/public/js/frappe/widgets/base_widget.js:65
 #: frappe/public/js/frappe/widgets/chart_widget.js:317
@@ -11665,6 +11682,10 @@ msgstr "Masalan, smsgateway.com/api/send_sms.cgi"
 msgid "Either key, IP flag, or User flag is required."
 msgstr ""
 
+#: frappe/desk/form/linked_with.py:575
+msgid "Either the documents to process or a root document is required"
+msgstr ""
+
 #. Label of the element_selector (Data) field in DocType 'Form Tour Step'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json:144
 msgid "Element Selector"
@@ -11726,7 +11747,7 @@ msgstr ""
 #: frappe/email/workspace/email/email.json:14
 #: frappe/printing/page/print/print.js:118
 #: frappe/printing/page/print/print.js:129
-#: frappe/printing/page/print/print.js:744
+#: frappe/printing/page/print/print.js:745
 #: frappe/public/js/frappe/form/success_action.js:95
 #: frappe/public/js/frappe/form/toolbar.js:407
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:283
@@ -12715,12 +12736,12 @@ msgstr "{0}qatoridagi chop etish formatida xatolik: {1}"
 msgid "Error in {0}.get_list: {1}"
 msgstr "{0}.get_list: {1} da xatolik"
 
-#: frappe/database/query.py:509
+#: frappe/database/query.py:510
 #, python-brace-format
 msgid "Error parsing nested filters: {0}. {1}"
 msgstr "Ichki filtrlarni tahlil qilishda xatolik: {0}. {1}"
 
-#: frappe/desk/search.py:306
+#: frappe/desk/search.py:307
 msgid "Error validating \"Ignore User Permissions\""
 msgstr "\"Foydalanuvchi ruxsatlarini e'tiborsiz qoldirish\" xatosini tasdiqlashda xatolik yuz berdi"
 
@@ -12739,17 +12760,17 @@ msgstr "Bildirishnomani baholashda xatolik yuz berdi {0}. Iltimos, shabloningizn
 msgid "Error {0}: {1}"
 msgstr "Xato {0}: {1}"
 
-#: frappe/model/document.py:2956
+#: frappe/model/document.py:2981
 #, python-brace-format
 msgid "Error: Data missing in table {0}"
 msgstr "Xato: {0} jadvalida ma'lumotlar yo'q"
 
-#: frappe/model/document.py:2966
+#: frappe/model/document.py:2991
 #, python-brace-format
 msgid "Error: Value missing for {0}: {1}"
 msgstr "Xato: {0}uchun qiymat yetishmayapti: {1}"
 
-#: frappe/model/document.py:2960
+#: frappe/model/document.py:2985
 #, python-brace-format
 msgid "Error: {0} Row #{1}: Value missing for: {2}"
 msgstr "Xato: {0} Qator #{1}: Quyidagi qiymat yo'q: {2}"
@@ -12947,7 +12968,7 @@ msgstr "Kodni bajarish"
 msgid "Executing..."
 msgstr "Bajarilmoqda..."
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2423
+#: frappe/public/js/frappe/views/reports/query_report.js:2433
 #, python-brace-format
 msgid "Execution Time: {0} sec"
 msgstr "Bajarilish vaqti: {0} soniya"
@@ -12978,7 +12999,7 @@ msgctxt "Enlarge code field."
 msgid "Expand"
 msgstr "Kengaytirish"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2405
+#: frappe/public/js/frappe/views/reports/query_report.js:2415
 #: frappe/public/js/frappe/views/treeview.js:191
 msgid "Expand All"
 msgstr "Barchasini kengaytirish"
@@ -12995,7 +13016,7 @@ msgstr ""
 msgid "Expand/Collapse"
 msgstr ""
 
-#: frappe/database/query.py:788
+#: frappe/database/query.py:789
 #, python-brace-format
 msgid "Expected 'and' or 'or' operator, found: {0}"
 msgstr "Kutilgan 'va' yoki 'or' operatori, topildi: {0}"
@@ -13079,7 +13100,7 @@ msgstr "QR kod tasviri sahifasining amal qilish muddati"
 #: frappe/core/page/permission_manager/permission_manager_help.html:66
 #: frappe/public/js/frappe/data_import/data_exporter.js:97
 #: frappe/public/js/frappe/data_import/data_exporter.js:257
-#: frappe/public/js/frappe/views/reports/query_report.js:2086
+#: frappe/public/js/frappe/views/reports/query_report.js:2091
 #: frappe/public/js/frappe/views/reports/report_view.js:1719
 #: frappe/public/js/frappe/widgets/chart_widget.js:333
 msgid "Export"
@@ -13600,7 +13621,7 @@ msgstr ""
 #: frappe/public/js/frappe/list/list_view_permission_restrictions.html:3
 #: frappe/public/js/frappe/views/kanban_v2/kanban_settings.bundle.js:317
 #: frappe/public/js/frappe/views/reports/query_report.js:309
-#: frappe/public/js/frappe/views/reports/query_report.js:2146
+#: frappe/public/js/frappe/views/reports/query_report.js:2156
 #: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:705
 #: frappe/public/js/print_format_builder/components/inspector/FieldInspector.vue:143
 #: frappe/public/js/print_format_builder/components/inspector/LinkedFieldRows.vue:11
@@ -13622,7 +13643,7 @@ msgstr "Agar \"Veb-sayt qidiruv maydoni\" o'rnatilgan bo'lsa, \"sarlavha\" maydo
 msgid "Field \"value\" is mandatory. Please specify value to be updated"
 msgstr "\"Qiymat\" maydonini to'ldirish shart. Iltimos, yangilanadigan qiymatni ko'rsating"
 
-#: frappe/desk/search.py:359
+#: frappe/desk/search.py:360
 #, python-brace-format
 msgid "Field <code>{0}</code> not found in {1}"
 msgstr "<code>{0}</code> maydoni {1} da topilmadi"
@@ -13683,7 +13704,7 @@ msgstr ""
 msgid "Field label"
 msgstr "Maydon yorlig'i"
 
-#: frappe/desk/reportview.py:229
+#: frappe/desk/reportview.py:232
 msgid "Field not permitted in query"
 msgstr "So'rovda maydonga ruxsat berilmagan"
 
@@ -13847,7 +13868,7 @@ msgstr "Maydonlar"
 msgid "Fields Multicheck"
 msgstr "Maydonlarni ko'p marta tekshirish"
 
-#: frappe/core/doctype/file/file.py:530
+#: frappe/core/doctype/file/file.py:569
 msgid "Fields `file_name` or `file_url` must be set for File"
 msgstr "Fayl uchun `file_name` yoki `file_url` maydonlari o'rnatilishi kerak"
 
@@ -13855,7 +13876,7 @@ msgstr "Fayl uchun `file_name` yoki `file_url` maydonlari o'rnatilishi kerak"
 msgid "Fields must be a list or tuple when as_list is enabled"
 msgstr "as_list yoqilgan bo'lsa, maydonlar ro'yxat yoki tuple bo'lishi kerak"
 
-#: frappe/database/query.py:1194
+#: frappe/database/query.py:1195
 msgid "Fields must be a string, list, tuple, pypika Field, or pypika Function"
 msgstr "Maydonlar satr, ro'yxat, juftlik, pypika maydoni yoki pypika funksiyasi bo'lishi kerak"
 
@@ -13975,7 +13996,7 @@ msgstr "Fayl turi"
 msgid "File URL"
 msgstr "Fayl URL manzili"
 
-#: frappe/core/doctype/file/file.py:126
+#: frappe/core/doctype/file/file.py:128
 msgid "File URL is required when copying an existing attachment."
 msgstr "Mavjud qo'shimchani nusxalashda fayl URL manzili talab qilinadi."
 
@@ -13983,7 +14004,7 @@ msgstr "Mavjud qo'shimchani nusxalashda fayl URL manzili talab qilinadi."
 msgid "File backup is ready"
 msgstr "Fayl zaxira nusxasi tayyor"
 
-#: frappe/core/doctype/file/file.py:782
+#: frappe/core/doctype/file/file.py:821
 #, python-brace-format
 msgid "File name cannot have {0}"
 msgstr "Fayl nomida {0} bo'lmasligi kerak"
@@ -14002,7 +14023,7 @@ msgstr "Fayl hajmi ruxsat etilgan maksimal {0} MB hajmidan oshib ketdi"
 msgid "File too big"
 msgstr "Fayl juda katta"
 
-#: frappe/core/doctype/file/file.py:487
+#: frappe/core/doctype/file/file.py:526
 #, python-brace-format
 msgid "File type of {0} is not allowed"
 msgstr "{0} fayl turiga ruxsat berilmaydi"
@@ -14015,7 +14036,7 @@ msgstr ""
 msgid "File upload failed."
 msgstr "Fayl yuklash amalga oshmadi."
 
-#: frappe/core/doctype/file/file.py:473 frappe/core/doctype/file/file.py:547
+#: frappe/core/doctype/file/file.py:512 frappe/core/doctype/file/file.py:586
 #, python-brace-format
 msgid "File {0} does not exist"
 msgstr "{0} fayli mavjud emas"
@@ -14081,12 +14102,12 @@ msgstr ""
 msgid "Filter Values"
 msgstr "Filtr qiymatlari"
 
-#: frappe/database/query.py:794
+#: frappe/database/query.py:795
 #, python-brace-format
 msgid "Filter condition missing after operator: {0}"
 msgstr "Operatordan keyin filtr sharti yo'q: {0}"
 
-#: frappe/database/query.py:881
+#: frappe/database/query.py:882
 #, python-brace-format
 msgid "Filter fields have invalid backtick notation: {0}"
 msgstr "Filtr maydonlarida noto'g'ri orqaga qaytish belgisi mavjud: {0}"
@@ -14404,7 +14425,7 @@ msgstr "Papka nomi"
 msgid "Folder name should not include '/' (slash)"
 msgstr "Jild nomida '/' (qiyalik) bo'lmasligi kerak"
 
-#: frappe/core/doctype/file/file.py:595
+#: frappe/core/doctype/file/file.py:634
 #, python-brace-format
 msgid "Folder {0} is not empty"
 msgstr "{0} papkasi bo'sh emas"
@@ -14633,7 +14654,7 @@ msgid "For comparison, use >5, <10 or =324.\n"
 msgstr "Taqqoslash uchun >5, <10 yoki =324 dan foydalaning.\n"
 "Diapazonlar uchun 5:10 dan foydalaning (5 va 10 orasidagi qiymatlar uchun)."
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2420
+#: frappe/public/js/frappe/views/reports/query_report.js:2430
 msgid "For comparison, use >5, <10 or =324. For ranges, use 5:10 (for values between 5 & 10)."
 msgstr "Taqqoslash uchun >5, <10 yoki =324 dan foydalaning. Diapazonlar uchun 5:10 dan foydalaning (5 va 10 orasidagi qiymatlar uchun)."
 
@@ -14661,11 +14682,6 @@ msgstr "Masalan: {} Ochiq"
 #. Description of the 'Client script' (Code) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json:199
 msgid "For help see <a href=\"https://frappeframework.com/docs/user/en/guides/portal-development/web-forms\" target=\"_blank\" rel=\"noopener noreferrer\">Client Script API and Examples</a>"
-msgstr ""
-
-#: frappe/core/doctype/system_settings/system_settings.js:130
-#, python-brace-format
-msgid "For more information, see {0}."
 msgstr ""
 
 #: frappe/core/doctype/system_settings/system_settings.js:130
@@ -14977,7 +14993,7 @@ msgstr "Boshlanish sanasi"
 msgid "From Date Field"
 msgstr "Sana maydonidan"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2106
+#: frappe/public/js/frappe/views/reports/query_report.js:2111
 msgid "From Document Type"
 msgstr "Hujjat turidan"
 
@@ -15713,7 +15729,7 @@ msgstr "Turi bo'yicha guruhlash"
 msgid "Group By field is required to create a dashboard chart"
 msgstr "Boshqaruv paneli diagrammasini yaratish uchun \"Guruhlash bo'yicha\" maydoni talab qilinadi"
 
-#: frappe/database/query.py:1382
+#: frappe/database/query.py:1383
 msgid "Group By must be a string"
 msgstr "Guruhlash qator bo'lishi kerak"
 
@@ -16133,7 +16149,7 @@ msgstr "Yashirin maydonlar"
 msgid "Hidden by its visibility condition"
 msgstr "Ko'rinish sharti bilan yashirilgan"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1879
+#: frappe/public/js/frappe/views/reports/query_report.js:1884
 #, python-brace-format
 msgid "Hidden columns include: <br> {0}"
 msgstr "Yashirin ustunlar quyidagilarni o'z ichiga oladi: <br> {0}"
@@ -17403,11 +17419,11 @@ msgid "Include Web View Link in Email"
 msgstr "Elektron pochtaga veb-ko'rinish havolasini qo'shing"
 
 #: frappe/public/js/frappe/form/print_utils.js:70
-#: frappe/public/js/frappe/views/reports/query_report.js:1853
+#: frappe/public/js/frappe/views/reports/query_report.js:1858
 msgid "Include filters"
 msgstr "Filtrlarni qo'shing"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1875
+#: frappe/public/js/frappe/views/reports/query_report.js:1880
 msgid "Include hidden columns"
 msgstr "Yashirin ustunlarni qo'shish"
 
@@ -17421,7 +17437,7 @@ msgstr "Yashirin ustunlarni qo'shish"
 msgid "Include in Import Template"
 msgstr "Import shabloniga qo'shish"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1845
+#: frappe/public/js/frappe/views/reports/query_report.js:1850
 msgid "Include indentation"
 msgstr "Chetga qo'shish"
 
@@ -17501,12 +17517,12 @@ msgstr "Noto'g'ri tasdiqlash kodi"
 msgid "Incorrect configuration"
 msgstr "Noto'g'ri konfiguratsiya"
 
-#: frappe/model/document.py:1933
+#: frappe/model/document.py:1958
 #, python-brace-format
 msgid "Incorrect value in row {0}:"
 msgstr "{0} qatoridagi qiymat noto'g'ri:"
 
-#: frappe/model/document.py:1935
+#: frappe/model/document.py:1960
 msgid "Incorrect value:"
 msgstr "Noto'g'ri qiymat:"
 
@@ -17531,7 +17547,7 @@ msgstr "Xatcho'p"
 #. Label of the search_index (Check) field in DocType 'Custom Field'
 #: frappe/core/doctype/docfield/docfield.json:162
 #: frappe/core/doctype/recorder_query/recorder_query.json:95
-#: frappe/custom/doctype/custom_field/custom_field.json:371
+#: frappe/custom/doctype/custom_field/custom_field.json:373
 #: frappe/model/meta.py:52 frappe/public/js/frappe/model/meta.js:211
 #: frappe/public/js/frappe/model/model.js:125
 #: frappe/public/js/frappe/views/reports/report_view.js:1081
@@ -17622,8 +17638,8 @@ msgid "Insert Above"
 msgstr "Yuqoriga joylashtiring"
 
 #. Label of the insert_after (Select) field in DocType 'Custom Field'
-#: frappe/custom/doctype/custom_field/custom_field.json:120
-#: frappe/public/js/frappe/views/reports/query_report.js:2153
+#: frappe/custom/doctype/custom_field/custom_field.json:122
+#: frappe/public/js/frappe/views/reports/query_report.js:2163
 msgid "Insert After"
 msgstr "Keyin qo'shish"
 
@@ -17735,7 +17751,7 @@ msgstr "Ko'rsatmalar"
 msgid "Insufficient Permission Level for {0}"
 msgstr "{0} uchun ruxsat darajasi yetarli emas"
 
-#: frappe/database/query.py:1442
+#: frappe/database/query.py:1443
 #, python-brace-format
 msgid "Insufficient Permission for {0}"
 msgstr "{0} uchun ruxsat yetarli emas"
@@ -17959,12 +17975,13 @@ msgstr "Noto'g'ri elektron pochta."
 msgid "Invalid Fieldname"
 msgstr "Maydon nomi noto'g'ri"
 
-#: frappe/core/doctype/file/file.py:310 frappe/core/doctype/file/file.py:317
+#: frappe/core/doctype/file/file.py:239 frappe/core/doctype/file/file.py:246
+#: frappe/core/doctype/file/file.py:339 frappe/core/doctype/file/file.py:346
 msgid "Invalid File URL"
 msgstr "Fayl URL manzili noto'g'ri"
 
-#: frappe/database/query.py:883 frappe/database/query.py:910
-#: frappe/database/query.py:920
+#: frappe/database/query.py:884 frappe/database/query.py:911
+#: frappe/database/query.py:921
 msgid "Invalid Filter"
 msgstr "Noto'g'ri filtr"
 
@@ -18040,7 +18057,7 @@ msgstr "Chiquvchi pochta serveri yoki porti noto'g'ri: {0}"
 msgid "Invalid Output Format"
 msgstr "Noto'g'ri chiqish formati"
 
-#: frappe/model/document.py:152
+#: frappe/model/document.py:153
 msgid "Invalid Override"
 msgstr "Noto'g'ri bekor qilish"
 
@@ -18088,7 +18105,7 @@ msgstr ""
 msgid "Invalid Typst markup"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:328
+#: frappe/core/doctype/file/file.py:357
 #: frappe/public/js/frappe/widgets/widget_dialog.js:695
 #: frappe/utils/csvutils.py:261 frappe/utils/csvutils.py:282
 msgid "Invalid URL"
@@ -18127,11 +18144,11 @@ msgstr ""
 msgid "Invalid action"
 msgstr "Noto'g'ri harakat"
 
-#: frappe/desk/reportview.py:215
+#: frappe/desk/reportview.py:218
 msgid "Invalid aggregate function"
 msgstr "Agregat funksiyasi noto'g'ri"
 
-#: frappe/desk/reportview.py:254 frappe/desk/reportview.py:257
+#: frappe/desk/reportview.py:257 frappe/desk/reportview.py:260
 #, python-brace-format
 msgid "Invalid aggregate function: {0}"
 msgstr ""
@@ -18167,7 +18184,7 @@ msgstr ""
 msgid "Invalid backup path"
 msgstr "Zaxira yo'li noto'g'ri"
 
-#: frappe/database/query.py:917
+#: frappe/database/query.py:918
 #, python-brace-format
 msgid "Invalid characters in fieldname: {0}. Only letters, numbers, and underscores are allowed."
 msgstr "Fieldname maydonida noto'g'ri belgilar mavjud: {0}. Faqat harflar, raqamlar va pastki chiziqlarga ruxsat beriladi."
@@ -18178,7 +18195,7 @@ msgstr "Fieldname maydonida noto'g'ri belgilar mavjud: {0}. Faqat harflar, raqam
 msgid "Invalid column"
 msgstr "Noto'g'ri ustun"
 
-#: frappe/database/query.py:817
+#: frappe/database/query.py:818
 #, python-brace-format
 msgid "Invalid condition type in nested filters: {0}"
 msgstr "Ichki filtrlarda noto'g'ri shart turi: {0}"
@@ -18192,12 +18209,12 @@ msgstr "Hisob ma'lumotlari noto'g'ri, qaytadan urinib ko'ring."
 msgid "Invalid cron expression: {0}"
 msgstr ""
 
-#: frappe/database/query.py:1426
+#: frappe/database/query.py:1427
 #, python-brace-format
 msgid "Invalid direction in Order By: {0}. Must be 'ASC' or 'DESC'."
 msgstr "\"Buyurtma bo'yicha: {0}\" bo'limida noto'g'ri yo'nalish ko'rsatilgan. 'ASC' yoki 'DESC' bo'lishi kerak."
 
-#: frappe/model/document.py:1384 frappe/model/document.py:1398
+#: frappe/model/document.py:1409 frappe/model/document.py:1423
 msgid "Invalid docstatus"
 msgstr "Noto'g'ri hujjat holati"
 
@@ -18226,7 +18243,7 @@ msgstr "{0} ({1} ) filtrida noto'g'ri ifoda o'rnatilgan"
 msgid "Invalid field format for SELECT: {0}. Field names must be simple, backticked, table-qualified, aliased, or '*'."
 msgstr "SELECT uchun maydon formati noto'g'ri: {0}. Maydon nomlari oddiy, orqaga qaytarilgan, jadvalga moslashtirilgan, taxallusli yoki '*' bo'lishi kerak."
 
-#: frappe/database/query.py:1368
+#: frappe/database/query.py:1369
 #, python-brace-format
 msgid "Invalid field format in {0}: {1}. Use 'field', 'link_field.field', or 'child_table.field'."
 msgstr "{0}maydonidagi maydon formati noto'g'ri: {1}. 'field', 'link_field.field' yoki 'child_table.field' dan foydalaning."
@@ -18236,7 +18253,7 @@ msgstr "{0}maydonidagi maydon formati noto'g'ri: {1}. 'field', 'link_field.field
 msgid "Invalid field name {0}"
 msgstr "Maydon nomi noto'g'ri {0}"
 
-#: frappe/database/query.py:1253
+#: frappe/database/query.py:1254
 #, python-brace-format
 msgid "Invalid field type: {0}"
 msgstr "Maydon turi noto'g'ri: {0}"
@@ -18255,12 +18272,12 @@ msgstr "Noto'g'ri fayl nomi"
 msgid "Invalid file path: {0}"
 msgstr "Fayl yo'li noto'g'ri: {0}"
 
-#: frappe/database/query.py:800
+#: frappe/database/query.py:801
 #, python-brace-format
 msgid "Invalid filter condition: {0}. Expected a list or tuple."
 msgstr "Noto'g'ri filtr sharti: {0}. Ro'yxat yoki katakcha kutilmoqda."
 
-#: frappe/database/query.py:907
+#: frappe/database/query.py:908
 #, python-brace-format
 msgid "Invalid filter field format: {0}. Use 'fieldname' or 'link_fieldname.target_fieldname'."
 msgstr "Filtr maydoni formati noto'g'ri: {0}. 'fieldname' yoki 'link_fieldname.target_fieldname' dan foydalaning."
@@ -18338,12 +18355,12 @@ msgstr "So'rov matni noto'g'ri"
 msgid "Invalid role"
 msgstr "Noto'g'ri rol"
 
-#: frappe/database/query.py:857
+#: frappe/database/query.py:858
 #, python-brace-format
 msgid "Invalid simple filter format: {0}"
 msgstr "Noto'g'ri oddiy filtr formati: {0}"
 
-#: frappe/database/query.py:777
+#: frappe/database/query.py:778
 #, python-brace-format
 msgid "Invalid start for filter condition: {0}. Expected a list or tuple."
 msgstr "Filtr holati uchun noto'g'ri boshlanish: {0}. Ro'yxat yoki juftlik kutilmoqda."
@@ -18376,7 +18393,7 @@ msgctxt "Error message in web form"
 msgid "Invalid values for fields:"
 msgstr "Maydonlar uchun noto'g'ri qiymatlar:"
 
-#: frappe/printing/page/print/print.js:1120
+#: frappe/printing/page/print/print.js:1123
 msgid "Invalid wkhtmltopdf version"
 msgstr "wkhtmltopdf versiyasi noto'g'ri"
 
@@ -19377,7 +19394,7 @@ msgstr "Yorliq tomoni"
 msgid "Landing Page"
 msgstr "Qo'nish sahifasi"
 
-#: frappe/printing/page/print/print.js:235
+#: frappe/printing/page/print/print.js:236
 #: frappe/public/js/frappe/form/print_utils.js:26
 #: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:58
 msgid "Landscape"
@@ -20001,7 +20018,7 @@ msgstr "Yoqtirishlar"
 msgid "Limit"
 msgstr "Limit"
 
-#: frappe/database/query.py:312
+#: frappe/database/query.py:313
 msgid "Limit must be a non-negative integer"
 msgstr "Limit manfiy bo'lmagan butun son bo'lishi kerak"
 
@@ -20369,7 +20386,7 @@ msgstr ""
 #: frappe/public/js/frappe/list/list_view.js:487
 #: frappe/public/js/frappe/ui/listing.html:16
 #: frappe/public/js/frappe/ui/notifications/notifications.js:242
-#: frappe/public/js/frappe/views/reports/query_report.js:1266
+#: frappe/public/js/frappe/views/reports/query_report.js:1271
 #: frappe/public/js/frappe/views/treeview.js:323
 msgid "Loading"
 msgstr "Yuklanmoqda"
@@ -21172,7 +21189,7 @@ msgstr "Valyuta turi uchun maksimal kenglik {0} qatorida 100 piksel"
 msgid "Maximum"
 msgstr "Maksimal"
 
-#: frappe/core/doctype/file/file.py:428
+#: frappe/core/doctype/file/file.py:467
 #, python-brace-format
 msgid "Maximum Attachment Limit of {0} has been reached for {1} {2}."
 msgstr "{1} {2} uchun {0} maksimal biriktirish chegarasiga erishildi."
@@ -21485,14 +21502,18 @@ msgstr "Usulga ruxsat berilmagan"
 msgid "Method is required to create a number card"
 msgstr "Raqamli karta yaratish uchun usul talab qilinadi"
 
-#: frappe/api/discovery.py:80 frappe/api/discovery.py:94
+#: frappe/api/discovery.py:87
 #, python-brace-format
 msgid "Method {0} is not available for discovery"
 msgstr ""
 
-#: frappe/api/discovery.py:115
+#: frappe/api/discovery.py:108
 #, python-brace-format
 msgid "Method {0} is not available for discovery on DocType {1}"
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account_list.js:186
+msgid "Microsoft doesn't let this Outlook.com mailbox send email from other apps. Please use a Microsoft 365 work mailbox."
 msgstr ""
 
 #. Option for the 'Position' (Select) field in DocType 'Form Tour Step'
@@ -22101,7 +22122,7 @@ msgstr "'()' ichiga qo'shilishi va foydalanuvchi/login nomi uchun joy egallovchi
 msgid "Must be of type \"Attach Image\""
 msgstr "\"Rasm biriktirish\" turida bo'lishi kerak"
 
-#: frappe/desk/query_report.py:296
+#: frappe/desk/query_report.py:290
 msgid "Must have report permission to access this report."
 msgstr "Ushbu hisobotga kirish uchun hisobot ruxsatnomasi bo'lishi kerak."
 
@@ -22348,11 +22369,11 @@ msgstr "Boshqa foydalanuvchilarning shaxsiy ish maydonini tahrirlash uchun Works
 msgid "Need Workspace Manager role to edit public workspaces."
 msgstr "Umumiy ish joylarini tahrirlash uchun ish maydoni menejeri lavozimi kerak."
 
-#: frappe/model/document.py:1117
+#: frappe/model/document.py:1118
 msgid "Negative Value"
 msgstr "Salbiy qiymat"
 
-#: frappe/database/query.py:769
+#: frappe/database/query.py:770
 msgid "Nested filters must be provided as a list or tuple."
 msgstr "Ichki filtrlar ro'yxat yoki katakcha sifatida taqdim etilishi kerak."
 
@@ -22412,8 +22433,8 @@ msgstr "Yangi kontakt"
 msgid "New Custom Block"
 msgstr "Yangi maxsus blok"
 
-#: frappe/printing/page/print/print.js:532
-#: frappe/printing/page/print/print.js:585
+#: frappe/printing/page/print/print.js:533
+#: frappe/printing/page/print/print.js:586
 msgid "New Custom Print Format"
 msgstr "Yangi maxsus chop etish formati"
 
@@ -22506,8 +22527,8 @@ msgstr "Yangi parol"
 msgid "New Print Format"
 msgstr ""
 
-#: frappe/printing/page/print/print.js:504
-#: frappe/printing/page/print/print.js:558
+#: frappe/printing/page/print/print.js:505
+#: frappe/printing/page/print/print.js:559
 #: frappe/public/js/frappe/form/doctype_settings/tabs/print_format.js:16
 msgid "New Print Format Name"
 msgstr "Yangi chop etish formati nomi"
@@ -22804,13 +22825,13 @@ msgstr ""
 #: frappe/email/doctype/notification/notification.py:107
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.json:156
 #: frappe/integrations/doctype/webhook/webhook.py:135
-#: frappe/printing/doctype/print_format/print_format.json:91
+#: frappe/printing/doctype/print_format/print_format.json:92
 #: frappe/public/js/form_builder/utils.js:338
 #: frappe/public/js/frappe/form/controls/link.js:610
 #: frappe/public/js/frappe/form/form.js:1170
 #: frappe/public/js/frappe/list/base_list.js:984
 #: frappe/public/js/frappe/list/list_sidebar_group_by.js:170
-#: frappe/public/js/frappe/list/list_view.js:2943
+#: frappe/public/js/frappe/list/list_view.js:2945
 #: frappe/public/js/frappe/views/reports/query_report.js:49
 #: frappe/public/js/print_format_builder/composables/useFieldFormat.js:14
 #: frappe/public/js/print_format_builder/composables/useFieldFormat.js:130
@@ -22924,8 +22945,8 @@ msgstr "{0} elektron pochta manzili uchun LDAP foydalanuvchisi topilmadi"
 msgid "No Label"
 msgstr "Yorliq yo'q"
 
-#: frappe/printing/page/print/print.js:1240
-#: frappe/printing/page/print/print.js:1328
+#: frappe/printing/page/print/print.js:1299
+#: frappe/printing/page/print/print.js:1404
 #: frappe/public/js/frappe/list/bulk_operations.js:98
 #: frappe/public/js/frappe/list/bulk_operations.js:178
 #: frappe/utils/print_format_generator.py:467
@@ -22954,7 +22975,7 @@ msgstr "Ushbu mezon uchun hech qanday ruxsatnomalar o'rnatilmagan."
 msgid "No Preview"
 msgstr "Oldindan ko'rish yo'q"
 
-#: frappe/printing/page/print/print.js:1245
+#: frappe/printing/page/print/print.js:1304
 msgid "No Preview Available"
 msgstr "Oldindan ko'rish imkoniyati yo'q"
 
@@ -22962,7 +22983,7 @@ msgstr "Oldindan ko'rish imkoniyati yo'q"
 msgid "No Print Formats found"
 msgstr ""
 
-#: frappe/printing/page/print/print.js:1406
+#: frappe/printing/page/print/print.js:1482
 msgid "No Printer is Available."
 msgstr "Hech qanday printer mavjud emas."
 
@@ -23097,11 +23118,11 @@ msgstr "Hujjatga bog'langan kontaktlar yo'q"
 msgid "No currency fields in {0}"
 msgstr "{0} da valyuta maydonlari yo'q"
 
-#: frappe/desk/query_report.py:518
+#: frappe/desk/query_report.py:512
 msgid "No data to export"
 msgstr "Eksport qilish uchun ma'lumotlar yo'q"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1663
+#: frappe/public/js/frappe/views/reports/query_report.js:1668
 msgid "No data to perform this action"
 msgstr "Bu amalni bajarish uchun ma'lumot yo'q"
 
@@ -23381,7 +23402,7 @@ msgid "No rows"
 msgstr "Qatorlar yo'q"
 
 #: frappe/public/js/frappe/form/grid.js:1283
-#: frappe/public/js/frappe/list/list_view.js:3048
+#: frappe/public/js/frappe/list/list_view.js:3050
 msgid "No rows selected"
 msgstr "Hech qanday qator tanlanmagan"
 
@@ -23631,7 +23652,7 @@ msgstr "Null qilib bo'lmaydi"
 msgid "Not Permitted"
 msgstr "Ruxsat berilmagan"
 
-#: frappe/desk/query_report.py:896
+#: frappe/desk/query_report.py:890
 #, python-brace-format
 msgid "Not Permitted to read {0}"
 msgstr "{0} ni o'qishga ruxsat berilmagan"
@@ -23744,6 +23765,7 @@ msgid "Not made in the Print Format Editor"
 msgstr ""
 
 #: frappe/core/doctype/system_settings/system_settings.py:252
+#: frappe/integrations/doctype/connected_app/connected_app.py:263
 #: frappe/public/js/frappe/data_import/data_import_dialog.js:58
 #: frappe/public/js/frappe/request.js:151
 #: frappe/public/js/frappe/request.js:162
@@ -23970,7 +23992,7 @@ msgstr "Bildirishnoma: {0} foydalanuvchisining mobil raqami o'rnatilmagan"
 #: frappe/public/js/frappe/ui/notifications/notifications.js:38
 #: frappe/public/js/frappe/ui/notifications/notifications.js:54
 #: frappe/public/js/frappe/ui/notifications/notifications.js:273
-#: frappe/public/js/frappe/ui/sidebar/dock.js:129
+#: frappe/public/js/frappe/ui/sidebar/dock.js:130
 msgid "Notifications"
 msgstr "Bildirishnomalar"
 
@@ -24296,7 +24318,7 @@ msgstr "Ofset X"
 msgid "Offset Y"
 msgstr "Y ofseti"
 
-#: frappe/database/query.py:317
+#: frappe/database/query.py:318
 msgid "Offset must be a non-negative integer"
 msgstr "Ofset manfiy bo'lmagan butun son bo'lishi kerak"
 
@@ -24479,7 +24501,7 @@ msgstr "Faqat administrator Yozuvchidan foydalanishi mumkin"
 msgid "Only Allow Edit For"
 msgstr "Faqat tahrirlashga ruxsat berish"
 
-#: frappe/desk/query_report.py:567
+#: frappe/desk/query_report.py:561
 msgid "Only CSV and Excel formats are supported for export"
 msgstr "Eksport qilish uchun faqat CSV va Excel formatlari qo'llab-quvvatlanadi"
 
@@ -24496,7 +24518,7 @@ msgstr "Ma'lumotlar maydoni uchun faqat quyidagi variantlarga ruxsat beriladi:"
 msgid "Only Send Records Updated in Last X Hours"
 msgstr "Faqat oxirgi X soat ichida yangilangan yozuvlarni yuboring"
 
-#: frappe/core/doctype/file/file.py:219
+#: frappe/core/doctype/file/file.py:225
 msgid "Only System Managers can make this file public."
 msgstr "Ushbu faylni faqat tizim menejerlari ommaga oshkor qilishi mumkin."
 
@@ -24531,7 +24553,7 @@ msgstr "Faqat ishlab chiquvchi rejimida sozlashlarni eksport qilishga ruxsat ber
 msgid "Only an {0} Server Script can be run from a flow"
 msgstr ""
 
-#: frappe/model/document.py:1611
+#: frappe/model/document.py:1636
 msgid "Only draft documents can be discarded"
 msgstr "Faqat qoralama hujjatlar bekor qilinishi mumkin"
 
@@ -24773,7 +24795,7 @@ msgstr "Ro'yxat elementini ochish"
 msgid "Open reference document"
 msgstr "Malumotnoma hujjatini oching"
 
-#: frappe/public/js/frappe/ui/sidebar/dock.js:202
+#: frappe/public/js/frappe/ui/sidebar/dock.js:207
 msgid "Open the app dock"
 msgstr ""
 
@@ -24979,7 +25001,7 @@ msgstr "Standart qiymatni o'rnatishdan oldin {0} parametrlari o'rnatilishi kerak
 msgid "Options is required for field {0} of type {1}"
 msgstr "{1} turidagi {0} maydoni uchun parametrlar talab qilinadi"
 
-#: frappe/model/document.py:3022
+#: frappe/model/document.py:3047
 #, python-brace-format
 msgid "Options not set for link field {0}"
 msgstr "Havola maydoni uchun parametrlar o'rnatilmagan {0}"
@@ -25007,7 +25029,7 @@ msgstr "To'q sariq"
 msgid "Order"
 msgstr "Buyurtma"
 
-#: frappe/database/query.py:1398
+#: frappe/database/query.py:1399
 msgid "Order By must be a string"
 msgstr "Buyurtma bo'yicha qator bo'lishi kerak"
 
@@ -25028,7 +25050,7 @@ msgstr "Tashkilot tarixi"
 msgid "Org History Heading"
 msgstr "Tashkilot tarixi sarlavhasi"
 
-#: frappe/printing/page/print/print.js:231
+#: frappe/printing/page/print/print.js:232
 #: frappe/public/js/frappe/form/print_utils.js:24
 #: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:51
 msgid "Orientation"
@@ -25162,11 +25184,11 @@ msgstr "YAMOQ"
 #: frappe/email/doctype/auto_email_report/auto_email_report.json:186
 #: frappe/printing/page/print/print.js:114
 #: frappe/public/js/frappe/form/templates/print_layout.html:44
-#: frappe/public/js/frappe/views/reports/query_report.js:2067
+#: frappe/public/js/frappe/views/reports/query_report.js:2072
 msgid "PDF"
 msgstr "PDF"
 
-#: frappe/utils/print_format.py:292 frappe/utils/print_format.py:331
+#: frappe/utils/print_format.py:304 frappe/utils/print_format.py:340
 msgid "PDF Generation in Progress"
 msgstr "PDF yaratish jarayoni davom etmoqda"
 
@@ -25202,15 +25224,11 @@ msgstr "PDF sahifa kengligi (mm)"
 msgid "PDF Settings"
 msgstr "PDF sozlamalari"
 
-#: frappe/utils/print_format_generator.py:703
-msgid "PDF encryption is not supported by the Typst renderer"
-msgstr ""
-
 #: frappe/utils/pdf.py:134
 msgid "PDF generation failed because of broken image links"
 msgstr "PDF yaratishda xatolik yuz berdi, chunki rasm havolalari buzilgan"
 
-#: frappe/printing/page/print/print.js:1122
+#: frappe/printing/page/print/print.js:1125
 msgid "PDF generation may not work as expected."
 msgstr "PDF yaratish kutilganidek ishlamasligi mumkin."
 
@@ -25438,7 +25456,7 @@ msgstr ""
 msgid "Page to show on the website\n"
 msgstr "Veb-saytda ko'rsatiladigan sahifa\n"
 
-#: frappe/printing/page/print/print.js:664
+#: frappe/printing/page/print/print.js:665
 #: frappe/public/html/print_template.html:38
 #: frappe/public/js/frappe/views/reports/print_tree.html:148
 #: frappe/public/js/frappe/web_form/web_form.js:297
@@ -25637,9 +25655,9 @@ msgstr "Passiv"
 #. Option for the 'Fieldtype' (Select) field in DocType 'Web Form Field'
 #: frappe/core/doctype/docfield/docfield.json:116
 #: frappe/core/doctype/system_settings/system_settings.json:296
-#: frappe/core/doctype/user/user.js:176 frappe/core/doctype/user/user.js:190
-#: frappe/core/doctype/user/user.js:237 frappe/core/doctype/user/user.js:257
-#: frappe/custom/doctype/custom_field/custom_field.json:139
+#: frappe/core/doctype/user/user.js:171 frappe/core/doctype/user/user.js:185
+#: frappe/core/doctype/user/user.js:232 frappe/core/doctype/user/user.js:252
+#: frappe/custom/doctype/custom_field/custom_field.json:141
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json:99
 #: frappe/desk/page/setup_wizard/setup_wizard.js:635
 #: frappe/email/doctype/email_account/email_account.json:134
@@ -25896,7 +25914,7 @@ msgstr "{0} butunlay o'chirib tashlansinmi?"
 msgid "Permission"
 msgstr "Ruxsat"
 
-#: frappe/database/query.py:1055 frappe/database/query.py:1441
+#: frappe/database/query.py:1056 frappe/database/query.py:1442
 #: frappe/desk/doctype/workspace/workspace.py:253
 msgid "Permission Error"
 msgstr "Ruxsat xatosi"
@@ -25987,8 +26005,8 @@ msgstr "Ruxsat yangilandi."
 #: frappe/core/doctype/docperm/docperm.json:78
 #: frappe/core/doctype/doctype/doctype.json:401
 #: frappe/core/doctype/system_settings/system_settings.json:246
-#: frappe/core/doctype/user/user.js:145 frappe/core/doctype/user/user.js:154
-#: frappe/core/doctype/user/user.js:163
+#: frappe/core/doctype/user/user.js:140 frappe/core/doctype/user/user.js:149
+#: frappe/core/doctype/user/user.js:158
 #: frappe/core/page/permission_manager/permission_manager.js:220
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json:217
 #: frappe/public/js/frappe/form/doctype_settings/registry.js:205
@@ -26261,7 +26279,7 @@ msgstr "Iltimos, to'g'ri izoh qo'shing."
 msgid "Please add at least one naming series."
 msgstr "Iltimos, kamida bitta nomlash seriyasini qo'shing."
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1664
+#: frappe/public/js/frappe/views/reports/query_report.js:1669
 msgid "Please adjust filters to include some data"
 msgstr "Iltimos, ba'zi ma'lumotlarni kiritish uchun filtrlarni sozlang"
 
@@ -26295,7 +26313,7 @@ msgstr "Iltimos, paketni ilova qiling"
 msgid "Please check the filter values set for Dashboard Chart: {}"
 msgstr "Iltimos, boshqaruv paneli diagrammasi uchun o'rnatilgan filtr qiymatlarini tekshiring: {}"
 
-#: frappe/model/document.py:3102
+#: frappe/model/document.py:3127
 #, python-brace-format
 msgid "Please check the value of \"Fetch From\" set for field {0}"
 msgstr "Iltimos, {0} maydoni uchun \"Fetch From\" qiymatini tekshiring"
@@ -26330,7 +26348,7 @@ msgstr "Iltimos, ushbu Doctype uchun boshqaruvchi faylida boshlash maydonini soz
 msgid "Please confirm your action to {0} this document."
 msgstr "Iltimos, ushbu hujjatni {0} bajarish uchun harakatlaringizni tasdiqlang."
 
-#: frappe/printing/page/print/print.js:1124
+#: frappe/printing/page/print/print.js:1127
 msgid "Please contact your system manager to install correct version."
 msgstr "To'g'ri versiyani o'rnatish uchun tizim menejeringizga murojaat qiling."
 
@@ -26361,8 +26379,8 @@ msgstr "Foydalanuvchi nomi/parol asosida kirishni o'chirishdan oldin kamida bitt
 
 #: frappe/desk/doctype/notification_log/notification_log.js:56
 #: frappe/email/doctype/auto_email_report/auto_email_report.js:17
-#: frappe/printing/page/print/print.js:1156
-#: frappe/printing/page/print/print.js:1204
+#: frappe/printing/page/print/print.js:1146
+#: frappe/printing/page/print/print.js:1237
 #: frappe/public/js/frappe/list/bulk_operations.js:169
 #: frappe/public/js/frappe/utils/utils.js:1821
 msgid "Please enable pop-ups"
@@ -26465,7 +26483,7 @@ msgstr "Fikr qoldirish uchun tizimga kiring."
 msgid "Please make sure the Reference Communication Docs are not circularly linked."
 msgstr "Iltimos, ma'lumotnoma aloqa hujjatlari aylana shaklida bog'lanmaganligiga ishonch hosil qiling."
 
-#: frappe/model/document.py:1356
+#: frappe/model/document.py:1381
 msgid "Please refresh to get the latest document."
 msgstr "Eng so'nggi hujjatni olish uchun yangilang."
 
@@ -26517,7 +26535,7 @@ msgstr "Avval obyekt turini tanlang"
 msgid "Please select Minimum Password Score"
 msgstr "Iltimos, minimal parol balini tanlang"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1359
+#: frappe/public/js/frappe/views/reports/query_report.js:1364
 msgid "Please select X and Y fields"
 msgstr "Iltimos, X va Y maydonlarini tanlang"
 
@@ -26599,7 +26617,7 @@ msgstr "Iltimos, printer sozlamalarida ushbu chop etish formati uchun printer xa
 msgid "Please set at least one filter: User or DocType"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1581
+#: frappe/public/js/frappe/views/reports/query_report.js:1586
 msgid "Please set filters"
 msgstr "Iltimos, filtrlarni o'rnating"
 
@@ -26781,7 +26799,7 @@ msgstr "Portal menyusi elementi"
 msgid "Portal Settings"
 msgstr "Portal sozlamalari"
 
-#: frappe/printing/page/print/print.js:234
+#: frappe/printing/page/print/print.js:235
 #: frappe/public/js/frappe/form/print_utils.js:27
 #: frappe/public/js/print_format_builder/components/PrintSettingsPanel.vue:57
 msgid "Portrait"
@@ -26907,9 +26925,13 @@ msgstr "Tayyorlangan hisobot tahlili"
 msgid "Prepared Report User"
 msgstr "Tayyorlangan hisobot foydalanuvchisi"
 
-#: frappe/desk/query_report.py:435
+#: frappe/desk/query_report.py:429
 msgid "Prepared report render failed"
 msgstr "Tayyorlangan hisobotni ko'rsatishda xatolik yuz berdi"
+
+#: frappe/printing/page/print/print.js:1199
+msgid "Preparing PDF..."
+msgstr ""
 
 #: frappe/public/js/frappe/views/reports/query_report.js:550
 msgid "Preparing Report"
@@ -27076,14 +27098,14 @@ msgstr "Mavjud qiymatlar mavjudligi sababli, {0} doctype ning asosiy kalitini o'
 #: frappe/core/doctype/user_document_type/user_document_type.json:126
 #: frappe/core/page/permission_manager/permission_manager_help.html:51
 #: frappe/printing/page/print/print.js:111
-#: frappe/printing/page/print/print.js:429
-#: frappe/printing/page/print/print.js:742
+#: frappe/printing/page/print/print.js:430
+#: frappe/printing/page/print/print.js:743
 #: frappe/public/js/frappe/form/sidebar/form_sidebar.js:97
 #: frappe/public/js/frappe/form/success_action.js:91
 #: frappe/public/js/frappe/form/templates/print_layout.html:46
 #: frappe/public/js/frappe/form/toolbar.js:472
 #: frappe/public/js/frappe/list/bulk_operations.js:95
-#: frappe/public/js/frappe/views/reports/query_report.js:2049
+#: frappe/public/js/frappe/views/reports/query_report.js:2054
 #: frappe/public/js/frappe/views/reports/report_view.js:1607
 #: frappe/public/js/frappe/views/treeview.js:855
 #: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:94
@@ -27111,7 +27133,7 @@ msgstr "Hujjatlarni chop etish"
 #: frappe/email/doctype/notification/notification.json:290
 #: frappe/printing/doctype/print_format/print_format.json:366
 #: frappe/printing/page/print/print.js:142
-#: frappe/printing/page/print/print.js:1365
+#: frappe/printing/page/print/print.js:1441
 #: frappe/printing/page/print_format_builder/print_format_builder.js:53
 #: frappe/printing/page/print_format_builder_beta/print_format_builder_beta.js:58
 #: frappe/printing/sidebar/printing/printing.json:18
@@ -27168,7 +27190,7 @@ msgstr ""
 msgid "Print Format Type"
 msgstr "Chop etish formati turi"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1783
+#: frappe/public/js/frappe/views/reports/query_report.js:1788
 msgid "Print Format not found"
 msgstr "Chop etish formati topilmadi"
 
@@ -27297,11 +27319,11 @@ msgstr ""
 msgid "Print with letterhead"
 msgstr "Xat qog'ozi bilan chop eting"
 
-#: frappe/printing/page/print/print.js:1374
+#: frappe/printing/page/print/print.js:1450
 msgid "Printer"
 msgstr "Printer"
 
-#: frappe/printing/page/print/print.js:1351
+#: frappe/printing/page/print/print.js:1427
 msgid "Printer Mapping"
 msgstr "Printer xaritalash"
 
@@ -27311,7 +27333,7 @@ msgstr "Printer xaritalash"
 msgid "Printer Name"
 msgstr "Printer nomi"
 
-#: frappe/printing/page/print/print.js:1343
+#: frappe/printing/page/print/print.js:1419
 msgid "Printer Settings"
 msgstr "Printer sozlamalari"
 
@@ -27328,7 +27350,7 @@ msgstr "Printer xaritasi o'rnatilmagan."
 msgid "Printing"
 msgstr "Chop etish"
 
-#: frappe/utils/print_format.py:548
+#: frappe/utils/print_format.py:566
 msgid "Printing failed"
 msgstr "Chop etishda xatolik yuz berdi"
 
@@ -27490,7 +27512,7 @@ msgstr "Himoya qilish"
 msgid "Protect Attached Files"
 msgstr "Ilova qilingan fayllarni himoya qiling"
 
-#: frappe/core/doctype/file/file.py:624
+#: frappe/core/doctype/file/file.py:663
 msgid "Protected File"
 msgstr "Himoyalangan fayl"
 
@@ -28594,7 +28616,7 @@ msgstr "Yo'naltiruvchi"
 #: frappe/public/js/frappe/form/templates/print_layout.html:6
 #: frappe/public/js/frappe/list/base_list.js:70
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:101
-#: frappe/public/js/frappe/views/reports/query_report.js:2032
+#: frappe/public/js/frappe/views/reports/query_report.js:2037
 #: frappe/public/js/frappe/widgets/chart_widget.js:309
 #: frappe/public/js/frappe/widgets/number_card_widget.js:358
 msgid "Refresh"
@@ -28634,7 +28656,7 @@ msgid "Refreshing"
 msgstr "Tetiklashtiruvchi"
 
 #: frappe/core/doctype/system_settings/system_settings.js:58
-#: frappe/core/doctype/user/user.js:389
+#: frappe/core/doctype/user/user.js:384
 msgid "Refreshing..."
 msgstr "Tetiklantiruvchi..."
 
@@ -29221,7 +29243,7 @@ msgstr "Hisobot menejeri"
 #: frappe/core/report/prepared_report_analytics/prepared_report_analytics.py:39
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json:217
 #: frappe/desk/doctype/number_card/number_card.json:160
-#: frappe/public/js/frappe/views/reports/query_report.js:2240
+#: frappe/public/js/frappe/views/reports/query_report.js:2250
 msgid "Report Name"
 msgstr "Hisobot nomi"
 
@@ -29268,11 +29290,11 @@ msgstr "Xato haqida xabar berish"
 msgid "Report cannot be set for Single types"
 msgstr "Hisobotni bitta tur uchun o'rnatib bo'lmaydi"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2518
+#: frappe/public/js/frappe/views/reports/query_report.js:2528
 msgid "Report generation failed"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2517
+#: frappe/public/js/frappe/views/reports/query_report.js:2527
 #, python-brace-format
 msgid "Report generation failed {0}"
 msgstr ""
@@ -29287,7 +29309,7 @@ msgstr "Hisobotda ma'lumotlar yo'q, iltimos, filtrlarni o'zgartiring yoki hisobo
 msgid "Report has no numeric fields, please change the Report Name"
 msgstr "Hisobotda raqamli maydonlar yo'q, iltimos, hisobot nomini o'zgartiring"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1151
+#: frappe/public/js/frappe/views/reports/query_report.js:1155
 msgid "Report initiated, click to view status"
 msgstr "Hisobot boshlandi, holatini ko'rish uchun bosing"
 
@@ -29299,7 +29321,7 @@ msgstr "Hisobot limitiga yetdi"
 msgid "Report timed out."
 msgstr "Hisobot vaqti tugadi."
 
-#: frappe/desk/query_report.py:955
+#: frappe/desk/query_report.py:949
 msgid "Report updated successfully"
 msgstr "Hisobot muvaffaqiyatli yangilandi"
 
@@ -29307,7 +29329,7 @@ msgstr "Hisobot muvaffaqiyatli yangilandi"
 msgid "Report was not saved (there were errors)"
 msgstr "Hisobot saqlanmadi (xatoliklar mavjud edi)"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2278
+#: frappe/public/js/frappe/views/reports/query_report.js:2288
 msgid "Report with more than 10 columns looks better in Landscape mode."
 msgstr "10 dan ortiq ustunli hisobot Landshaft rejimida yaxshiroq ko'rinadi."
 
@@ -29327,7 +29349,7 @@ msgstr "{0} hisoboti o'chirildi"
 msgid "Report {0} failed to generate."
 msgstr ""
 
-#: frappe/desk/query_report.py:61
+#: frappe/desk/query_report.py:62
 #, python-brace-format
 msgid "Report {0} is disabled"
 msgstr "{0} haqida xabar berish o'chirilgan"
@@ -29337,7 +29359,7 @@ msgstr "{0} haqida xabar berish o'chirilgan"
 msgid "Report {0} is ready."
 msgstr ""
 
-#: frappe/desk/reportview.py:415
+#: frappe/desk/reportview.py:425
 #, python-brace-format
 msgid "Report {0} saved"
 msgstr "{0} saqlanganligini xabar qilish"
@@ -30196,7 +30218,7 @@ msgid "Route: Example \"/desk\""
 msgstr "Yo'nalish: Misol \"/desk\""
 
 #: frappe/core/doctype/data_import/data_import.js:2896
-#: frappe/model/document.py:1102 frappe/model/document.py:3005
+#: frappe/model/document.py:1103 frappe/model/document.py:3030
 msgid "Row"
 msgstr "Qator"
 
@@ -30215,7 +30237,7 @@ msgstr "Qator raqami {0}: Administrator bo'lmagan foydalanuvchi {1} rolini maxsu
 msgid "Row #{0}"
 msgstr "Qator #{0}"
 
-#: frappe/model/document.py:3133
+#: frappe/model/document.py:3158
 #, python-brace-format
 msgid "Row #{0}:"
 msgstr "#{0} qatori:"
@@ -30682,7 +30704,7 @@ msgstr "Shanba"
 #: frappe/desk/page/desktop/desktop.html:59
 #: frappe/desk/page/desktop/desktop_icons.html:49
 #: frappe/email/doctype/notification/notification.json:141
-#: frappe/printing/page/print/print.js:1402
+#: frappe/printing/page/print/print.js:1478
 #: frappe/printing/page/print_format_builder/print_format_builder.js:89
 #: frappe/public/js/data_import_wizard.bundle.js:1129
 #: frappe/public/js/frappe/form/doctype_settings/tabs/global_search.js:52
@@ -30706,7 +30728,7 @@ msgstr "Shanba"
 #: frappe/public/js/frappe/views/kanban/kanban_settings.js:189
 #: frappe/public/js/frappe/views/kanban/kanban_view.js:641
 #: frappe/public/js/frappe/views/kanban_v2/kanban_settings.bundle.js:125
-#: frappe/public/js/frappe/views/reports/query_report.js:2232
+#: frappe/public/js/frappe/views/reports/query_report.js:2242
 #: frappe/public/js/frappe/views/reports/report_view.js:1872
 #: frappe/public/js/frappe/views/workspace/workspace.js:768
 #: frappe/public/js/frappe/views/workspace/workspace.js:1028
@@ -30754,7 +30776,7 @@ msgstr ""
 msgid "Save Layout"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2235
+#: frappe/public/js/frappe/views/reports/query_report.js:2245
 msgid "Save Report"
 msgstr "Hisobotni saqlash"
 
@@ -31097,7 +31119,7 @@ msgstr "Skriptlar"
 #: frappe/public/js/frappe/ui/address_autocomplete/autocomplete_dialog.js:20
 #: frappe/public/js/frappe/ui/embedded_list.js:74
 #: frappe/public/js/frappe/ui/page.html:28
-#: frappe/public/js/frappe/ui/sidebar/dock.js:119
+#: frappe/public/js/frappe/ui/sidebar/dock.js:120
 #: frappe/public/js/frappe/ui/sidebar/sidebar.js:646
 #: frappe/public/js/frappe/ui/toolbar/search.js:96
 #: frappe/public/js/frappe/ui/toolbar/search.js:106
@@ -31395,7 +31417,7 @@ msgstr "Jadval tomonidan ko'rilgan"
 #: frappe/core/page/permission_manager/permission_manager_help.html:26
 #: frappe/custom/doctype/custom_field/custom_field.json:141
 #: frappe/custom/doctype/customize_form_field/customize_form_field.json:99
-#: frappe/printing/page/print/print.js:1108
+#: frappe/printing/page/print/print.js:1111
 #: frappe/website/doctype/web_form_field/web_form_field.json:44
 #: frappe/website/doctype/web_template_field/web_template_field.json:35
 msgid "Select"
@@ -31546,8 +31568,8 @@ msgstr "Majburiy tanlang"
 msgid "Select Module"
 msgstr "Modulni tanlang"
 
-#: frappe/printing/page/print/print.js:400
-#: frappe/printing/page/print/print.js:1091
+#: frappe/printing/page/print/print.js:401
+#: frappe/printing/page/print/print.js:1094
 msgid "Select Network Printer"
 msgstr "Tarmoq printerini tanlang"
 
@@ -32119,7 +32141,7 @@ msgstr "{0} seriyasi allaqachon {1} da ishlatilgan"
 msgid "Server Action"
 msgstr "Server harakati"
 
-#: frappe/app.py:421 frappe/public/js/frappe/request.js:630
+#: frappe/app.py:421 frappe/public/js/frappe/request.js:628
 #: frappe/www/error.html:44 frappe/www/error.py:15
 msgid "Server Error"
 msgstr "Serverda xatolik"
@@ -32280,7 +32302,7 @@ msgstr "Filtrlarni o'rnatish"
 msgid "Set Filters for {0}"
 msgstr "{0} uchun filtrlarni o'rnating"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2403
+#: frappe/public/js/frappe/views/reports/query_report.js:2413
 msgid "Set Level"
 msgstr "Darajani o'rnatish"
 
@@ -32428,7 +32450,7 @@ msgstr "Faqat bir marta o'rnating"
 msgid "Set size in MB"
 msgstr "Hajmi MB da o'rnating"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2500
+#: frappe/public/js/frappe/views/reports/query_report.js:2510
 msgid "Set the filters and generate a new one."
 msgstr ""
 
@@ -32628,7 +32650,7 @@ msgstr "Sozlash > Foydalanuvchi"
 msgid "Setup > User Permissions"
 msgstr "Sozlash > Foydalanuvchi ruxsatnomalari"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2092
+#: frappe/public/js/frappe/views/reports/query_report.js:2097
 #: frappe/public/js/frappe/views/reports/report_view.js:1850
 msgid "Setup Auto Email"
 msgstr "Avtomatik elektron pochtani sozlash"
@@ -33816,7 +33838,7 @@ msgstr "Token yaratish paytida nimadir noto'g'ri ketdi. Yangisini yaratish uchun
 msgid "Something went wrong."
 msgstr "Nimadir noto'g'ri ketdi."
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2522
+#: frappe/public/js/frappe/views/reports/query_report.js:2532
 msgid "Something went wrong. Contact your System Manager."
 msgstr ""
 
@@ -34168,8 +34190,8 @@ msgstr ""
 
 #: frappe/core/doctype/recorder/recorder_list.js:87
 #: frappe/core/report/prepared_report_analytics/prepared_report_analytics.py:45
-#: frappe/printing/page/print/print.js:533
-#: frappe/printing/page/print/print.js:586
+#: frappe/printing/page/print/print.js:534
+#: frappe/printing/page/print/print.js:587
 msgid "Start"
 msgstr "Boshlash"
 
@@ -35509,7 +35531,7 @@ msgstr "HTML jadvali"
 msgid "Table MultiSelect"
 msgstr "Jadvalni ko'p tanlash"
 
-#: frappe/desk/search.py:376
+#: frappe/desk/search.py:377
 #, python-brace-format
 msgid "Table MultiSelect requires a table with at least one Link field, but none was found in {0}"
 msgstr "MultiSelect jadvali kamida bitta Havola maydoniga ega jadvalni talab qiladi, ammo {0} da hech biri topilmadi"
@@ -35536,7 +35558,7 @@ msgstr "Jadval sarlavhasi"
 msgid "Table updated"
 msgstr "Jadval yangilandi"
 
-#: frappe/model/document.py:1956
+#: frappe/model/document.py:1981
 #, python-brace-format
 msgid "Table {0} cannot be empty"
 msgstr "{0} jadvali bo'sh bo'lmasligi kerak"
@@ -35860,7 +35882,8 @@ msgstr ""
 msgid "The File URL does not belong to this File record"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:310 frappe/core/doctype/file/file.py:316
+#: frappe/core/doctype/file/file.py:239 frappe/core/doctype/file/file.py:246
+#: frappe/core/doctype/file/file.py:339 frappe/core/doctype/file/file.py:345
 msgid "The File URL you've entered is incorrect"
 msgstr "Siz kiritgan fayl URL manzili noto'g'ri"
 
@@ -36050,17 +36073,17 @@ msgstr "Hujjatdagi foydalanuvchi uchun elektron pochta tugmasi yoqilgan."
 msgid "The field cards are grouped into columns by, and the column list."
 msgstr ""
 
-#: frappe/desk/search.py:388
+#: frappe/desk/search.py:389
 #, python-brace-format
 msgid "The field {0} in {1} does not allow ignoring user permissions"
 msgstr "{1} dagi {0} maydoni foydalanuvchi ruxsatlarini e'tiborsiz qoldirishga ruxsat bermaydi"
 
-#: frappe/desk/search.py:401
+#: frappe/desk/search.py:402
 #, python-brace-format
 msgid "The field {0} in {1} links to {2} and not {3}"
 msgstr "{1} dagi {0} maydoni {2} ga bog'laydi, {3} ga bog'lamaydi"
 
-#: frappe/core/doctype/file/file.py:203
+#: frappe/core/doctype/file/file.py:209
 msgid "The fieldname you've specified in Attached To Field is invalid"
 msgstr "\"Qo'shimcha maydon\"da ko'rsatgan maydon nomi noto'g'ri"
 
@@ -36129,6 +36152,16 @@ msgstr "Siz kirishga urinayotgan havola yaroqsiz yoki muddati tugagan."
 #, python-brace-format
 msgid "The link {0} was added to a shipped card and cannot be carried by a customization."
 msgstr "{0} havolasi yetkazib berilgan kartaga qo‘shilgan va maxsus sozlama orqali o‘tkazilishi mumkin emas."
+
+#: frappe/public/js/frappe/form/form.js:1121
+#, python-brace-format
+msgid "The linked documents will be cancelled in the background along with {0}. You will be notified when it completes."
+msgstr ""
+
+#: frappe/public/js/frappe/form/form.js:1291
+#, python-brace-format
+msgid "The linked documents will be deleted in the background along with {0}. You will be notified when it completes."
+msgstr ""
 
 #: frappe/website/doctype/web_page/web_page.js:125
 msgid "The meta description is an HTML attribute that provides a brief summary of a web page. Search engines such as Google often display the meta description in search results, which can influence click-through rates."
@@ -36288,7 +36321,7 @@ msgstr "Foydalanuvchi mavjud Savdo Buyurtmasidagi mijozni yoki boshqa maydonlarn
 msgid "The user can view Sales Invoices but cannot modify any field values in them."
 msgstr "Foydalanuvchi savdo fakturalarini ko'rishi mumkin, ammo ulardagi biron bir maydon qiymatlarini o'zgartira olmaydi."
 
-#: frappe/model/document.py:2851
+#: frappe/model/document.py:2876
 #, python-brace-format
 msgid "The value of the field {0} is too long in the {1} document. To resolve this issue, please reduce the value length or change the {0} field Type to Long Text using customize form, and then try again."
 msgstr "{0} maydonining qiymati {1} hujjatida juda uzun. Ushbu muammoni hal qilish uchun, iltimos, qiymat uzunligini kamaytiring yoki {0} maydonini \"Type\" ga o'zgartiring. Sozlash formasidan foydalanib, \"Long Text\" ga o'zgartiring va keyin qayta urinib ko'ring."
@@ -36372,7 +36405,7 @@ msgstr "Siz uchun yaqinlashib kelayotgan tadbirlar yo'q."
 msgid "There are no {0} for this {1}, why don't you start one!"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1103
+#: frappe/public/js/frappe/views/reports/query_report.js:1105
 #, python-brace-format
 msgid "There are {0} with the same filters already in the queue:"
 msgstr "Navbatda allaqachon bir xil filtrlarga ega {0} mavjud:"
@@ -36414,12 +36447,12 @@ msgstr ""
 msgid "There is nothing to export for {0}. Put some entries on its dock first."
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:776 frappe/utils/file_manager.py:381
+#: frappe/core/doctype/file/file.py:815 frappe/utils/file_manager.py:381
 #, python-brace-format
 msgid "There is some problem with the file url: {0}"
 msgstr "Fayl URL manzili bilan bog'liq muammo bor: {0}"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1100
+#: frappe/public/js/frappe/views/reports/query_report.js:1102
 #, python-brace-format
 msgid "There is {0} with the same filters already in the queue:"
 msgstr "Navbatda allaqachon bir xil filtrlarga ega {0} mavjud:"
@@ -36510,7 +36543,7 @@ msgstr "Ushbu Kanban kengashi xususiy bo'ladi"
 msgid "This Month"
 msgstr "Bu oy"
 
-#: frappe/core/doctype/file/file.py:495
+#: frappe/core/doctype/file/file.py:534
 msgid "This PDF cannot be uploaded as it contains unsafe content."
 msgstr "Ushbu PDF faylini yuklab bo'lmaydi, chunki unda xavfli kontent mavjud."
 
@@ -36629,7 +36662,7 @@ msgstr "Ushbu hujjat allaqachon o'zgartirilgan, siz uni qayta o'zgartira olmaysi
 msgid "This document is cancelled and cannot be printed."
 msgstr ""
 
-#: frappe/model/document.py:785
+#: frappe/model/document.py:786
 msgid "This document is currently locked and queued for execution. Please try again after some time."
 msgstr "Ushbu hujjat hozirda qulflangan va ijro etish uchun navbatga qo'yilgan. Biroz vaqtdan keyin qayta urinib ko'ring."
 
@@ -36672,7 +36705,7 @@ msgstr "Bu maydon faqat bu yerda belgilangan maydon nomi qiymatga ega bo'lsa YOK
 "eval:doc.myfield=='My Value'\n"
 "eval:doc.age&gt;18"
 
-#: frappe/core/doctype/file/file.py:623
+#: frappe/core/doctype/file/file.py:662
 msgid "This file is attached to a protected document and cannot be deleted."
 msgstr "Ushbu fayl himoyalangan hujjatga biriktirilgan va uni o'chirib bo'lmaydi."
 
@@ -36755,7 +36788,7 @@ msgstr ""
 msgid "This invitation has expired"
 msgstr ""
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2499
+#: frappe/public/js/frappe/views/reports/query_report.js:2509
 msgid "This is a background report"
 msgstr ""
 
@@ -36841,7 +36874,7 @@ msgstr ""
 msgid "This month"
 msgstr "Bu oy"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1179
+#: frappe/public/js/frappe/views/reports/query_report.js:1184
 #, python-brace-format
 msgid "This report contains {0} rows and is too big to display in browser, you can {1} this report instead."
 msgstr "Ushbu hisobotda {0} qator mavjud va brauzerda ko'rsatish uchun juda katta, buning o'rniga ushbu hisobotni {1} qilishingiz mumkin."
@@ -37590,9 +37623,9 @@ msgstr ""
 msgid "Topic"
 msgstr "Mavzu"
 
-#: frappe/desk/query_report.py:887
+#: frappe/desk/query_report.py:881
 #: frappe/public/js/frappe/views/reports/print_grid.html:50
-#: frappe/public/js/frappe/views/reports/query_report.js:1497
+#: frappe/public/js/frappe/views/reports/query_report.js:1502
 #: frappe/public/js/frappe/views/reports/report_view.js:1622
 #: ui/src/components/GroupBy/GroupByTable.vue:242
 msgid "Total"
@@ -37761,7 +37794,7 @@ msgstr "O'tishlar"
 msgid "Translatable"
 msgstr "Tarjima qilinadigan"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2580
+#: frappe/public/js/frappe/views/reports/query_report.js:2590
 msgid "Translate Data"
 msgstr "Ma'lumotlarni tarjima qilish"
 
@@ -38207,7 +38240,7 @@ msgstr ""
 msgid "URL must be http or https"
 msgstr ""
 
-#: frappe/core/doctype/file/file.py:327
+#: frappe/core/doctype/file/file.py:356
 msgid "URL must start with http:// or https://"
 msgstr "URL http:// yoki https:// bilan boshlanishi kerak"
 
@@ -38318,7 +38351,7 @@ msgstr "Elektron pochta hisobi yo'qligi sababli pochta xabarlarini yuborib bo'lm
 msgid "Unable to update event"
 msgstr "Tadbirni yangilab bo‘lmadi"
 
-#: frappe/core/doctype/file/file.py:587
+#: frappe/core/doctype/file/file.py:626
 #, python-brace-format
 msgid "Unable to write file format for {0}"
 msgstr "{0} uchun fayl formatini yozib bo'lmadi"
@@ -38571,12 +38604,12 @@ msgstr ""
 msgid "Unsupported count comparison: {0}"
 msgstr ""
 
-#: frappe/desk/query_report.py:566
+#: frappe/desk/query_report.py:560
 #, python-brace-format
 msgid "Unsupported file format: {0}"
 msgstr "Qo'llab-quvvatlanmaydigan fayl formati: {0}"
 
-#: frappe/database/query.py:1238
+#: frappe/database/query.py:1239
 #, python-brace-format
 msgid "Unsupported function or operator: {0}"
 msgstr "Qo'llab-quvvatlanmaydigan funksiya yoki operator: {0}"
@@ -39200,7 +39233,7 @@ msgstr "Foydalanuvchi tasviri"
 msgid "User Invitation"
 msgstr "Foydalanuvchi taklifi"
 
-#: frappe/public/js/frappe/ui/sidebar/dock.js:36
+#: frappe/public/js/frappe/ui/sidebar/dock.js:37
 #: frappe/public/js/frappe/ui/sidebar/sidebar.html:20
 msgid "User Menu"
 msgstr "Foydalanuvchi menyusi"
@@ -39222,7 +39255,7 @@ msgstr "Foydalanuvchi ruxsati"
 #: frappe/core/page/permission_manager/permission_manager_help.html:97
 #: frappe/public/js/frappe/form/doctype_settings/registry.js:215
 #: frappe/public/js/frappe/form/doctype_settings/tabs/user_permissions.js:4
-#: frappe/public/js/frappe/views/reports/query_report.js:2219
+#: frappe/public/js/frappe/views/reports/query_report.js:2229
 #: frappe/public/js/frappe/views/reports/report_view.js:1898
 #: frappe/users/workspace/users/users.json:57
 msgid "User Permissions"
@@ -39582,20 +39615,20 @@ msgstr "Qiymatlarni xaritalash"
 msgid "Value To Be Set"
 msgstr "O'rnatiladigan qiymat"
 
-#: frappe/model/document.py:2853
+#: frappe/model/document.py:2878
 msgid "Value Too Long"
 msgstr "Qiymat juda uzun"
 
-#: frappe/model/document.py:1162 frappe/model/document.py:3209
+#: frappe/model/document.py:1163 frappe/model/document.py:3234
 #, python-brace-format
 msgid "Value cannot be changed for {0}"
 msgstr "{0} uchun qiymatni o'zgartirib bo'lmaydi"
 
-#: frappe/model/document.py:1104
+#: frappe/model/document.py:1105
 msgid "Value cannot be negative for"
 msgstr "Qiymat manfiy bo'lishi mumkin emas"
 
-#: frappe/model/document.py:1108
+#: frappe/model/document.py:1109
 #, python-brace-format
 msgid "Value cannot be negative for {0}: {1}"
 msgstr "{0}uchun qiymat manfiy bo'lishi mumkin emas: {1}"
@@ -39609,7 +39642,7 @@ msgstr "Tekshirish maydonining qiymati 0 yoki 1 bo'lishi mumkin"
 msgid "Value for field {0} is too long in {1}. Length should be lesser than {2} characters"
 msgstr "{0} maydoni uchun qiymat {1}da juda uzun. Uzunlik {2} belgidan kam bo'lishi kerak"
 
-#: frappe/model/document.py:2561
+#: frappe/model/document.py:2586
 #, python-brace-format
 msgid "Value for {0} cannot be a list"
 msgstr "{0} qiymati ro'yxat bo'la olmaydi"
@@ -39651,7 +39684,7 @@ msgstr "Tekshirish uchun qiymat"
 msgid "Value to set when this workflow state is applied. Use plain text (e.g. Approved) or an expression if “Evaluate as Expression” is enabled."
 msgstr "Ushbu ish jarayoni holati qo'llanilganda o'rnatiladigan qiymat. Agar \"Ifoda sifatida baholash\" yoqilgan bo'lsa, oddiy matndan (masalan, Tasdiqlangan) yoki ifodadan foydalaning."
 
-#: frappe/model/document.py:3282
+#: frappe/model/document.py:3307
 msgid "Value too big"
 msgstr "Qiymat juda katta"
 
@@ -39793,7 +39826,7 @@ msgstr "Barchasini ko'rish"
 msgid "View Audit Trail"
 msgstr "Audit izini ko'rish"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:2509
+#: frappe/public/js/frappe/views/reports/query_report.js:2519
 msgid "View Details"
 msgstr ""
 
@@ -41120,7 +41153,7 @@ msgstr ""
 msgid "Write {0} into {1} so the app ships it?"
 msgstr ""
 
-#: frappe/model/document.py:3105
+#: frappe/model/document.py:3130
 msgid "Wrong Fetch From value"
 msgstr "Noto'g'ri From qiymatini olish"
 
@@ -41153,7 +41186,7 @@ msgstr "Y o'qi maydonlari"
 
 #. Label of the y_field (Select) field in DocType 'Dashboard Chart Field'
 #: frappe/desk/doctype/dashboard_chart_field/dashboard_chart_field.json:16
-#: frappe/public/js/frappe/views/reports/query_report.js:1398
+#: frappe/public/js/frappe/views/reports/query_report.js:1403
 msgid "Y Field"
 msgstr "Y maydoni"
 
@@ -41227,13 +41260,13 @@ msgstr "Sariq"
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.json:156
 #: frappe/integrations/doctype/webhook/webhook.py:128
 #: frappe/integrations/doctype/webhook/webhook.py:135
-#: frappe/printing/doctype/print_format/print_format.json:91
+#: frappe/printing/doctype/print_format/print_format.json:92
 #: frappe/public/js/form_builder/utils.js:333
 #: frappe/public/js/frappe/form/controls/link.js:610
 #: frappe/public/js/frappe/form/form.js:1168
 #: frappe/public/js/frappe/list/base_list.js:984
 #: frappe/public/js/frappe/list/list_sidebar_group_by.js:170
-#: frappe/public/js/frappe/list/list_view.js:2941
+#: frappe/public/js/frappe/list/list_view.js:2943
 #: frappe/public/js/frappe/views/reports/query_report.js:49
 #: frappe/public/js/print_format_builder/composables/useFieldFormat.js:14
 #: frappe/public/js/print_format_builder/composables/useFieldFormat.js:130
@@ -41277,7 +41310,7 @@ msgstr "Siz {0} ga 1 ta qator qo'shdingiz"
 msgid "You added {0} rows to {1}"
 msgstr "Siz {1} ga {0} qator qo'shdingiz"
 
-#: frappe/utils/print_format.py:127
+#: frappe/utils/print_format.py:129
 msgid "You already have the maximum number of bulk PDF exports in progress. Please wait for one to finish."
 msgstr ""
 
@@ -41416,7 +41449,7 @@ msgstr ""
 msgid "You are not permitted to change Print Settings"
 msgstr ""
 
-#: frappe/utils/print_format.py:165
+#: frappe/utils/print_format.py:167
 msgid "You are not permitted to print one of the selected documents"
 msgstr ""
 
@@ -41527,7 +41560,7 @@ msgstr "Quyidagilardan birini tanlashingiz mumkin,"
 msgid "You can set a high value here if multiple users will be logging in from the same network."
 msgstr "Agar bir nechta foydalanuvchi bitta tarmoqdan tizimga kirsa, bu yerda yuqori qiymatni o'rnatishingiz mumkin."
 
-#: frappe/desk/query_report.py:519
+#: frappe/desk/query_report.py:513
 msgid "You can try changing the filters of your report."
 msgstr "Hisobotingiz filtrlarini o'zgartirishga urinib ko'rishingiz mumkin."
 
@@ -41632,21 +41665,21 @@ msgstr "Sizda amalni bajarish uchun yetarli ruxsat yo'q"
 msgid "You do not have import permission for {0}"
 msgstr "Sizda {0} uchun import qilish uchun ruxsat yo'q"
 
-#: frappe/database/query.py:1038
+#: frappe/database/query.py:1039
 #, python-brace-format
 msgid "You do not have permission to access child table field: {0}"
 msgstr "Sizda quyidagi kichik jadval maydoniga kirish uchun ruxsat yo'q: {0}"
 
-#: frappe/database/query.py:1051
+#: frappe/database/query.py:1052
 #, python-brace-format
 msgid "You do not have permission to access field: {0}"
 msgstr "Sizda quyidagi maydonga kirish uchun ruxsat yo'q: {0}"
 
-#: frappe/core/doctype/file/file.py:247
+#: frappe/core/doctype/file/file.py:276
 msgid "You do not have permission to access this file"
 msgstr "Sizda bu faylga kirish uchun ruxsat yo'q"
 
-#: frappe/desk/query_report.py:1238
+#: frappe/desk/query_report.py:1232
 #, python-brace-format
 msgid "You do not have permission to access {0}: {1}."
 msgstr "Sizda {0}: {1} ga kirish uchun ruxsat yo'q."
@@ -41664,7 +41697,7 @@ msgstr "Sizda ushbu hujjatni tiklash uchun ruxsat yo'q."
 msgid "You do not have permissions to cancel all linked documents."
 msgstr "Sizda barcha bog'langan hujjatlarni bekor qilish huquqi yo'q."
 
-#: frappe/desk/query_report.py:50
+#: frappe/desk/query_report.py:51
 #, python-brace-format
 msgid "You don't have access to Report: {0}"
 msgstr "Sizda \"Hisobot\"ga kirish huquqi yo'q: {0}"
@@ -41688,12 +41721,12 @@ msgstr "Sizda hisobot yozuvlarini yaratishga ruxsat yo'q."
 msgid "You don't have permission to create report for {0}"
 msgstr "Sizda {0} uchun hisobot yaratishga ruxsat yo'q."
 
-#: frappe/desk/query_report.py:56
+#: frappe/desk/query_report.py:57
 #, python-brace-format
 msgid "You don't have permission to get a report on: {0}"
 msgstr "Sizda {0} haqida hisobot olish uchun ruxsat yo'q."
 
-#: frappe/desk/query_report.py:85
+#: frappe/desk/query_report.py:86
 #, python-brace-format
 msgid "You don't have permission to print: {0}"
 msgstr "Sizda chop etish uchun ruxsat yo'q: {0}"
@@ -41757,7 +41790,7 @@ msgstr "Sizda {0} ko'rilmagan"
 msgid "You have {0} pending {1} imports with files attached."
 msgstr ""
 
-#: frappe/rate_limiter.py:185 frappe/utils/print_format.py:54
+#: frappe/rate_limiter.py:185 frappe/utils/print_format.py:55
 msgid "You hit the rate limit because of too many requests. Please try after sometime."
 msgstr "Juda ko'p so'rovlar tufayli tezlik chegarasiga yetdingiz. Iltimos, birozdan keyin urinib ko'ring."
 
@@ -41782,7 +41815,7 @@ msgstr "Ushbu shakldan foydalanish uchun tizimga kirishingiz kerak."
 msgid "You must login to use this form"
 msgstr ""
 
-#: frappe/model/document.py:667
+#: frappe/model/document.py:668
 #, python-brace-format
 msgid "You need the '{0}' permission on {1} {2} to perform this action."
 msgstr "Ushbu amalni bajarish uchun sizga {1} {2} faylida '{0}' ruxsatnomasi kerak."
@@ -41895,7 +41928,7 @@ msgstr "Ilovangiz ishlashi uchun JavaScript-ni yoqishingiz kerak."
 msgid "You need to have \"Share\" permission"
 msgstr "Sizda \"Ulashish\" ruxsati bo'lishi kerak"
 
-#: frappe/utils/print_format.py:520
+#: frappe/utils/print_format.py:538
 msgid "You need to install pycups to use this feature!"
 msgstr "Ushbu funksiyadan foydalanish uchun siz pycups ni o'rnatishingiz kerak!"
 
@@ -42146,7 +42179,7 @@ msgstr ""
 msgid "Your query has been received. We will reply back shortly. If you have any additional information, please reply to this mail."
 msgstr "Sizning so'rovingiz qabul qilindi. Tez orada javob beramiz. Agar sizda qo'shimcha ma'lumot bo'lsa, iltimos, ushbu xatga javob bering."
 
-#: frappe/desk/query_report.py:470 frappe/desk/reportview.py:473
+#: frappe/desk/query_report.py:464 frappe/desk/reportview.py:483
 #, python-brace-format
 msgid "Your report is being generated in the background. You will receive an email on {0} with a download link once it is ready."
 msgstr "Hisobotingiz fonda yaratilmoqda. Tayyor bo'lgach, sizga yuklab olish havolasi bilan {0} manziliga elektron pochta xabari yuboriladi."
@@ -42173,7 +42206,7 @@ msgstr "Nol"
 msgid "Zero means send records updated at anytime"
 msgstr "Nol degani istalgan vaqtda yangilangan yozuvlarni yuborishni anglatadi"
 
-#: frappe/core/doctype/file/file.py:672 frappe/core/doctype/file/file.py:690
+#: frappe/core/doctype/file/file.py:711 frappe/core/doctype/file/file.py:729
 #, python-brace-format
 msgid "Zip file extracts to more than the maximum allowed size of {0} MB"
 msgstr "ZIP fayl ochilganda ruxsat etilgan maksimal hajm {0} MB dan oshib ketadi"
@@ -42494,7 +42527,7 @@ msgstr "tadbir"
 #. Option for the 'Permission Type' (Select) field in DocType 'Permission
 #. Inspector'
 #: frappe/core/doctype/permission_inspector/permission_inspector.json:67
-#: frappe/public/js/frappe/views/reports/query_report.js:1179
+#: frappe/public/js/frappe/views/reports/query_report.js:1184
 msgid "export"
 msgstr "eksport qilish"
 
@@ -42621,9 +42654,9 @@ msgstr "jane@example.com"
 msgid "just now"
 msgstr "hozirgina"
 
-#: frappe/desk/desktop.py:267 frappe/desk/query_report.py:412
-#: frappe/utils/typst_emitter.py:666 frappe/utils/typst_emitter.py:933
-#: frappe/utils/typst_emitter.py:1189
+#: frappe/desk/desktop.py:267 frappe/desk/query_report.py:406
+#: frappe/utils/typst_emitter.py:699 frappe/utils/typst_emitter.py:991
+#: frappe/utils/typst_emitter.py:1281
 msgid "label"
 msgstr "yorliq"
 
@@ -42872,7 +42905,7 @@ msgid "results"
 msgstr "natijalar"
 
 #: frappe/public/js/frappe/form/grid.js:1388
-#: frappe/public/js/frappe/list/list_view.js:3159
+#: frappe/public/js/frappe/list/list_view.js:3161
 msgid "row"
 msgstr "qator"
 
@@ -42882,7 +42915,7 @@ msgid "row {0}"
 msgstr "qator {0}"
 
 #: frappe/public/js/frappe/form/grid.js:1388
-#: frappe/public/js/frappe/list/list_view.js:3159
+#: frappe/public/js/frappe/list/list_view.js:3161
 msgid "rows"
 msgstr "qatorlar"
 
@@ -43171,7 +43204,7 @@ msgstr ""
 msgid "wkhtmltopdf"
 msgstr "whtmltopdf"
 
-#: frappe/printing/page/print/print.js:1128
+#: frappe/printing/page/print/print.js:1131
 msgid "wkhtmltopdf 0.12.x (with patched qt)."
 msgstr "wkhtmltopdf 0.12.x (yamalgan qt bilan)."
 
@@ -43348,7 +43381,7 @@ msgstr "{0} Ism"
 msgid "{0} Naming Series"
 msgstr "{0} Nomlash seriyasi"
 
-#: frappe/model/document.py:3312
+#: frappe/model/document.py:3337
 #, python-brace-format
 msgid "{0} Not allowed to change {1} after submission from {2} to {3}"
 msgstr "{0} Yuborilgandan so'ng {1} ni {2} dan {3} ga o'zgartirishga ruxsat berilmaydi"
@@ -43363,7 +43396,7 @@ msgstr "{0} {1} uchun ruxsatnoma"
 msgid "{0} Report"
 msgstr "{0} Hisobot"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1094
+#: frappe/public/js/frappe/views/reports/query_report.js:1095
 #, python-brace-format
 msgid "{0} Reports"
 msgstr "{0} Hisobotlar"
@@ -43492,7 +43525,7 @@ msgctxt "Form timeline"
 msgid "{0} cancelled this document {1}"
 msgstr "{0} ushbu hujjatni bekor qildi {1}"
 
-#: frappe/model/document.py:860
+#: frappe/model/document.py:861
 #, python-brace-format
 msgid "{0} cannot be amended because it is not cancelled. Please cancel the document before creating an amendment."
 msgstr "{0} bekor qilinmaganligi sababli uni o'zgartirib bo'lmaydi. Iltimos, o'zgartirish kiritishdan oldin hujjatni bekor qiling."
@@ -43655,7 +43688,7 @@ msgstr ""
 msgid "{0} has children but Is Group is 0 — parent must be a group node"
 msgstr "{0} ning bolalari bor, lekin Is Group 0 ga teng — ota-ona guruh tuguni bo'lishi kerak"
 
-#: frappe/database/query.py:1342
+#: frappe/database/query.py:1343
 #, python-brace-format
 msgid "{0} has invalid backtick notation: {1}"
 msgstr "{0} ning orqaga qaytish belgisi noto'g'ri: {1}"
@@ -43721,7 +43754,7 @@ msgstr "{0} {1} ning avlodidir"
 msgid "{0} is a mandatory field"
 msgstr "{0} maydonni to'ldirish shart"
 
-#: frappe/core/doctype/file/file.py:685
+#: frappe/core/doctype/file/file.py:724
 #, python-brace-format
 msgid "{0} is a not a valid zip file"
 msgstr "{0} yaroqsiz zip fayli"
@@ -43967,7 +44000,7 @@ msgstr "{0} {1} uchun yaroqli ota-maydon emas"
 msgid "{0} is not a valid report format. Report format should one of the following {1}"
 msgstr "{0} yaroqli hisobot formati emas. Hisobot formati quyidagi {1} dan biri bo'lishi kerak."
 
-#: frappe/core/doctype/file/file.py:649
+#: frappe/core/doctype/file/file.py:688
 #, python-brace-format
 msgid "{0} is not a zip file"
 msgstr "{0} zip fayli emas"
@@ -43987,7 +44020,7 @@ msgstr "{0} {1} ning ajdodi emas"
 msgid "{0} is not an app on this site."
 msgstr ""
 
-#: frappe/desk/query_report.py:76
+#: frappe/desk/query_report.py:77
 #, python-brace-format
 msgid "{0} is not an enabled Print Format for a Report"
 msgstr "{0} hisobot uchun yoqilgan Chop etish formati emas."
@@ -44063,8 +44096,8 @@ msgstr ""
 
 #: frappe/email/doctype/email_account/email_account.py:400
 #: frappe/model/naming.py:224
-#: frappe/printing/doctype/print_format/print_format.py:147
-#: frappe/printing/doctype/print_format/print_format.py:150
+#: frappe/printing/doctype/print_format/print_format.py:148
+#: frappe/printing/doctype/print_format/print_format.py:151
 #: frappe/utils/csvutils.py:189
 #, python-brace-format
 msgid "{0} is required"
@@ -44142,7 +44175,7 @@ msgstr "{0} tizimdan chiqdi: {1}"
 msgid "{0} m"
 msgstr "{0} m"
 
-#: frappe/desk/notifications.py:480
+#: frappe/desk/notifications.py:479
 #, python-brace-format
 msgid "{0} mentioned you in a comment in {1} {2}"
 msgstr "{0} sizni {1} {2} dagi izohda tilga oldi"
@@ -44182,32 +44215,32 @@ msgstr ""
 msgid "{0} must be a hex color code like #1a5fb4"
 msgstr ""
 
-#: frappe/model/document.py:2193
+#: frappe/model/document.py:2218
 #, python-brace-format
 msgid "{0} must be after {1}"
 msgstr "{0} {1} dan keyin kelishi kerak"
 
-#: frappe/model/document.py:1942
+#: frappe/model/document.py:1967
 #, python-brace-format
 msgid "{0} must be beginning with '{1}'"
 msgstr "{0} '{1} ' bilan boshlanishi kerak"
 
-#: frappe/model/document.py:1944
+#: frappe/model/document.py:1969
 #, python-brace-format
 msgid "{0} must be equal to '{1}'"
 msgstr "{0} qiymati '{1} ' ga teng bo'lishi kerak"
 
-#: frappe/model/document.py:1940
+#: frappe/model/document.py:1965
 #, python-brace-format
 msgid "{0} must be none of {1}"
 msgstr "{0} {1} ning hech biri bo'lmasligi kerak"
 
-#: frappe/model/document.py:1938 frappe/utils/csvutils.py:194
+#: frappe/model/document.py:1963 frappe/utils/csvutils.py:194
 #, python-brace-format
 msgid "{0} must be one of {1}"
 msgstr "{0} {1} dan biri bo'lishi kerak"
 
-#: frappe/model/document.py:3027
+#: frappe/model/document.py:3052
 #, python-brace-format
 msgid "{0} must be set first"
 msgstr "Avval {0} sozlanishi kerak"
@@ -44217,12 +44250,12 @@ msgstr "Avval {0} sozlanishi kerak"
 msgid "{0} must be text"
 msgstr ""
 
-#: frappe/model/document.py:2882
+#: frappe/model/document.py:2907
 #, python-brace-format
 msgid "{0} must be unique"
 msgstr "{0} noyob bo'lishi kerak"
 
-#: frappe/model/document.py:1946
+#: frappe/model/document.py:1971
 #, python-brace-format
 msgid "{0} must be {1} {2}"
 msgstr "{0} {1} {2} bo'lishi kerak"
@@ -44391,7 +44424,7 @@ msgstr "{0} ta rol o'zgarishi"
 msgid "{0} role does not have permission on any doctype"
 msgstr "{0} roli hech qanday hujjat turida ruxsatga ega emas"
 
-#: frappe/model/document.py:2184
+#: frappe/model/document.py:2209
 #, python-brace-format
 msgid "{0} row #{1}:"
 msgstr "{0} qator #{1}:"
@@ -44419,7 +44452,7 @@ msgstr "{0} qatorlarni {1} gacha"
 msgid "{0} saved section(s) already exist by name and were not imported"
 msgstr ""
 
-#: frappe/desk/query_report.py:970
+#: frappe/desk/query_report.py:964
 #, python-brace-format
 msgid "{0} saved successfully"
 msgstr "{0} muvaffaqiyatli saqlandi"
@@ -44620,12 +44653,12 @@ msgstr "{0} {1} qo'shildi"
 msgid "{0} {1} added to Dashboard {2}"
 msgstr "{0} {1} Boshqaruv paneliga qo'shildi {2}"
 
-#: frappe/model/document.py:2801 frappe/model/rename_doc.py:99
+#: frappe/model/document.py:2826 frappe/model/rename_doc.py:99
 #, python-brace-format
 msgid "{0} {1} already exists"
 msgstr "{0} {1} allaqachon mavjud"
 
-#: frappe/model/document.py:3138
+#: frappe/model/document.py:3163
 #, python-brace-format
 msgid "{0} {1} cannot be \"{2}\". It should be one of \"{3}\""
 msgstr "{0} {1} \"{2}\" bo'lishi mumkin emas. Bu \"{3} \" dan biri bo'lishi kerak."
@@ -44650,7 +44683,17 @@ msgstr ""
 msgid "{0} {1} is linked with the following submitted documents: {2}"
 msgstr "{0} {1} quyidagi taqdim etilgan hujjatlar bilan bog'langan: {2}"
 
-#: frappe/model/document.py:533 frappe/permissions.py:616
+#: frappe/public/js/frappe/form/form.js:1264
+#, python-brace-format
+msgid "{0} {1} is linked with too many documents to list. Delete all of them in the background along with {1}? You will be notified when it completes."
+msgstr ""
+
+#: frappe/public/js/frappe/form/form.js:1032
+#, python-brace-format
+msgid "{0} {1} is linked with too many submitted documents to list. Cancel all of them in the background along with {1}? You will be notified when it completes."
+msgstr ""
+
+#: frappe/model/document.py:534 frappe/permissions.py:616
 #, python-brace-format
 msgid "{0} {1} not found"
 msgstr "{0} {1} topilmadi"
@@ -44685,7 +44728,7 @@ msgstr ""
 msgid "{0}'s roles come from the Role Profile {1}. Edit that to change this."
 msgstr ""
 
-#: frappe/model/document.py:3273
+#: frappe/model/document.py:3298
 #, python-brace-format
 msgid "{0}, Row {1}"
 msgstr "{0}, Qator {1}"
@@ -44701,12 +44744,12 @@ msgctxt "Money in words"
 msgid "{0}."
 msgstr "{0}."
 
-#: frappe/utils/print_format.py:293 frappe/utils/print_format.py:333
+#: frappe/utils/print_format.py:305 frappe/utils/print_format.py:342
 #, python-brace-format
 msgid "{0}/{1} complete | Please leave this tab open until completion."
 msgstr "{0}/{1} tugallandi | Iltimos, tugallanguncha ushbu yorliqni ochiq qoldiring."
 
-#: frappe/model/document.py:3278
+#: frappe/model/document.py:3303
 #, python-brace-format
 msgid "{0}: '{1}' ({3}) will get truncated, as max characters allowed is {2}"
 msgstr "{0}: '{1}' ({3}) qisqartiriladi, chunki ruxsat etilgan maksimal belgilar {2} dir."
@@ -44898,7 +44941,7 @@ msgstr "{0}: {1} {2} da yaroqli maydon emas"
 msgid "{0}: {1} is set to state {2}"
 msgstr "{0}: {1} {2} holatiga o'rnatilgan"
 
-#: frappe/public/js/frappe/views/reports/query_report.js:1456
+#: frappe/public/js/frappe/views/reports/query_report.js:1461
 #, python-brace-format
 msgid "{0}: {1} vs {2}"
 msgstr "{0}: {1} va {2}"

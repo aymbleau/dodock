@@ -28,7 +28,8 @@ from frappe.integrations.frappe_providers.cloud_settings import (
 from frappe.integrations.frappe_providers.cloud_settings import (
 	is_v2_site,
 )
-from frappe.integrations.frappe_providers.frappecloud_billing import current_site_info, is_fc_site
+
+# from frappe.integrations.frappe_providers.frappecloud_billing import current_site_info, is_fc_site @dokos
 from frappe.model.document import get_controller
 from frappe.utils import add_user_info, get_system_timezone
 from frappe.utils.caching import redis_cache
@@ -150,6 +151,11 @@ def get_bootinfo():
 	# bootinfo.subscription_conf = add_subscription_conf() # @dokos
 	# bootinfo.is_fc_site = is_fc_site() # @dokos
 	bootinfo.cloud_settings = get_cloud_settings_boot_context()
+	# @dokos: bool() so the Google API key itself is never sent to the client
+	bootinfo.is_google_maps_enabled = bool(
+		frappe.db.get_single_value("Google Settings", "enable")
+		and frappe.db.get_single_value("Google Settings", "api_key")
+	)
 	bootinfo.is_v2_site = is_v2_site()
 	bootinfo.enable_address_autocompletion = frappe.db.get_single_value(
 		"Geolocation Settings", "enable_address_autocompletion"

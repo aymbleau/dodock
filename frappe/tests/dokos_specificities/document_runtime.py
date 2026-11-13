@@ -20,6 +20,17 @@ from frappe.tests.utils import FrappeTestCase
 from frappe.utils.formatters import format_value
 
 
+class TestDokosCachedLinkFields(FrappeTestCase):
+	"""@dokos: link-field metadata survives conflicting upstream ports."""
+
+	def test_link_fields_are_returned_as_independent_lists(self):
+		meta = frappe.get_meta("ToDo")
+		fields = meta.get_link_fields()
+		self.assertTrue(fields)
+		fields.clear()
+		self.assertTrue(meta.get_link_fields())
+
+
 class TestDokosFormatValueResilience(FrappeTestCase):
 	"""@dokos: format_value() must coerce Text/Small Text/Long Text values to str.
 

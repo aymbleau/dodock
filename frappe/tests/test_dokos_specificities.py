@@ -29,6 +29,7 @@ Where a class is still named, it still exists but may now guard less than the
 row implies — check the class before relying on the row.
 
 Coverage catalog — every identified specificity and where it is guarded.
+- Cached link fields remain available after conflicting metadata ports -> document_runtime.py (TestDokosCachedLinkFields)
 "HERE" = a test in the suite (see the file manifest below for which module);
 otherwise the existing test file that exercises it, or "inline // @dokos in <path>" for
 JS/Vue/HTML behaviour that has no runtime Python test.
@@ -2180,7 +2181,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosAutoRepeatRuntimeBindings
   background_jobs.py   -> TestDokosSchedulerLazyImports, TestDokosStopTaskHelper,
                           TestDokosDeduplicationJobIdMessage
-  document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
+  document_runtime.py  -> TestDokosCachedLinkFields, TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
                           TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled,
                           TestDokosBootGoogleMapsEnabled,
                           TestDokosDeskSaveEmitsNoTelemetry, TestDokosTelemetryOptOut,
@@ -2395,6 +2396,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosAppScreenPermissionCallback,
 	TestDokosBootFCFeaturesDisabled,
 	TestDokosBootGoogleMapsEnabled,
+	TestDokosCachedLinkFields,
 	TestDokosDashboardClearsSidebarBase,
 	TestDokosDeskSaveEmitsNoTelemetry,
 	TestDokosDesktopPageDefaultsToApps,
@@ -2554,6 +2556,7 @@ __all__ = [
 	"TestDokosBlockableModulesFromWorkspaces",
 	"TestDokosBootFCFeaturesDisabled",
 	"TestDokosBootGoogleMapsEnabled",
+	"TestDokosCachedLinkFields",
 	"TestDokosCalendarEventColorStyle",
 	"TestDokosCalendarPyForkSurface",
 	"TestDokosCalendarSortingPortGuards",

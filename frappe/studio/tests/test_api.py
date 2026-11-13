@@ -138,7 +138,7 @@ class TestApi(IntegrationTestCase):
 
 	def test_only_an_editor_can_enumerate_components_on_disk(self):
 		with self.set_user("Guest"):
-			self.assertRaises(frappe.PermissionError, get_custom_vue_components, "frappe")
+			self.assertRaises(frappe.PermissionError, get_custom_vue_components, "frappe", "any-app")
 
 	def test_a_repository_app_serves_no_files_to_the_browser(self):
 		with exports_in_tempdir():

@@ -18,6 +18,7 @@ from frappe.desk.form.grid_import import (
 	stringify,
 	validate_rows,
 )
+from frappe.permissions import update_permission_property  # @dokos
 from frappe.tests import IntegrationTestCase
 from frappe.utils import format_datetime
 from frappe.utils.xlsxutils import make_xlsx
@@ -63,6 +64,15 @@ class TestGridImport(IntegrationTestCase):
 	def tearDown(self):
 		frappe.set_user("Administrator")
 		super().tearDown()
+
+	# @dokos: every desk user gets "Desk User", which dokos grants full Contact read and write
+	def revoke_desk_user_contact_permission(self, ptype):
+		frappe.set_user("Administrator")
+		frappe.db.savepoint("grid_import_perms")
+		self.addCleanup(frappe.clear_cache, doctype="Contact")
+		self.addCleanup(frappe.db.rollback, save_point="grid_import_perms")
+		update_permission_property("Contact", "Desk User", 0, ptype, 0, validate=False)
+		frappe.set_user(USER)
 
 	def test_download_returns_an_xlsx_binary(self):
 		rows = [HEADER, ["", "+91-9876543210"]]
@@ -121,6 +131,7 @@ class TestGridImport(IntegrationTestCase):
 		rows = parse_file("Contact", docname=self.contact, library_file_name=self.library_file.name)
 		self.assertEqual(rows, [["phone"], ["123"]])
 
+		self.revoke_desk_user_contact_permission("read")  # @dokos
 		with self.assertRaises(frappe.PermissionError):
 			parse_file("Contact", docname=self.contact, library_file_name=self.other_library_file.name)
 
@@ -282,6 +293,7 @@ class TestGridImport(IntegrationTestCase):
 				parse_google_sheet("Contact", url, docname=self.contact)
 
 	def test_owner_can_import_into_their_own_or_a_new_document_only(self):
+		self.revoke_desk_user_contact_permission("write")  # @dokos
 		headers = json.dumps(["Number (phone)"])
 		for docname in (self.contact, "new-contact-1"):
 			with self.subTest(docname=docname):

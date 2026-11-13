@@ -944,7 +944,7 @@ def _add_candidate_selection(
 	get_writable_group(email_group)
 	# @dokos
 	filter_snapshot = None
-	if filter_context is not None:
+	if filter_context is not None and filter_context != "":
 		context = frappe.parse_json(filter_context) if isinstance(filter_context, str) else filter_context
 		normalized = normalize_references(frappe.parse_json(references) if isinstance(references, str) else references)
 		if not isinstance(context, dict) or not isinstance(context.get("doctype"), str):

@@ -28,7 +28,7 @@ class TestEmailGroupSource(IntegrationTestCase):
 		source.reload()
 		self.assertEqual(results[0]["status"], "Failed")
 		self.assertEqual(source.last_sync_status, "Failed")
-		self.assertIn("Source synchronization failed", source.last_sync_error)
+		self.assertIn("See the error log", source.last_sync_error)
 		self.assertEqual(
 			frappe.db.get_value("Email Group", self.email_group.name, "title"), self.email_group.title
 		)
@@ -105,7 +105,7 @@ class TestEmailGroupSource(IntegrationTestCase):
 		from unittest.mock import patch
 
 		from frappe.email.doctype.email_group import email_group_resolver as resolver
-		from frappe.email.doctype.email_group_source.email_group_source import synchronize_source
+		from frappe.email.doctype.email_group_source.email_group_source import preview_sources, synchronize_source
 
 		users = []
 		for label in ("existing", "new"):
@@ -128,8 +128,14 @@ class TestEmailGroupSource(IntegrationTestCase):
 
 		with patch.object(resolver, "resolve_reference", side_effect=resolve_with_error):
 			result = synchronize_source(source)
+			preview = preview_sources(self.email_group.name)
 
 		self.assertEqual(result["resolution_counts"]["error"], 1)
+		expected = {"reference_doctype": "User", "reference_name": users[0].name, "reason": "invalid_email"}
+		self.assertEqual(result["resolution_errors"], [expected])
+		self.assertEqual(preview["resolution_errors"], [expected])
+		self.assertEqual(preview["counts"]["errors"], 1)
+		self.assertIn("1 error", result["summary"])
 		for user in users:
 			member = frappe.db.get_value("Email Group Member", {"email_group": self.email_group.name, "email": user.email}, "name")
 			self.assertTrue(member)

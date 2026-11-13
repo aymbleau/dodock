@@ -158,6 +158,7 @@ def preview_sources(email_group: str, start: int = 0, page_length: int = 50) -> 
 		limit=0,
 	)
 	aggregated = {}
+	resolution_errors = []
 	source_summaries = []
 	resolution_counts = Counter()
 	page_size = 250
@@ -207,6 +208,12 @@ def preview_sources(email_group: str, start: int = 0, page_length: int = 50) -> 
 			source_counts.update(resolved["counts"])
 			resolution_counts.update(resolved["counts"])
 			for candidate in resolved["results"]:
+				if candidate["status"] in ("error", "no_permission"):
+					resolution_errors.append({
+						"reference_doctype": candidate["reference_doctype"],
+						"reference_name": candidate["reference_name"],
+						"reason": candidate.get("reason"),
+					})
 				canonical_email = candidate.get("canonical_email")
 				if not canonical_email:
 					continue
@@ -320,6 +327,7 @@ def preview_sources(email_group: str, start: int = 0, page_length: int = 50) -> 
 	counts = Counter(row["status"] for row in rows)
 	return {
 		"sources": source_summaries,
+		"resolution_errors": resolution_errors,
 		"rows": rows[start : start + page_length],
 		"start": start,
 		"page_length": page_length,
@@ -334,7 +342,7 @@ def preview_sources(email_group: str, start: int = 0, page_length: int = 50) -> 
 			),
 			"no_contact": resolution_counts.get("no_contact", 0),
 			"no_email": resolution_counts.get("no_email", 0),
-			"errors": resolution_counts.get("error", 0),
+			"errors": resolution_counts.get("error", 0) + resolution_counts.get("no_permission", 0),
 		},
 	}
 
@@ -422,7 +430,8 @@ def source_execution_user(source, run_as_responsible: bool):
 
 # @dokos
 def mark_source_sync_failed(source, title: str) -> dict:
-	error = frappe.get_traceback()
+	traceback = frappe.get_traceback()
+	error = _("Synchronization failed. See the error log for technical details.")
 	source.db_set(
 		{
 			"last_sync_status": "Failed",
@@ -434,6 +443,7 @@ def mark_source_sync_failed(source, title: str) -> dict:
 	)
 	frappe.log_error(
 		title=_("Email Group Source {0}: {1}").format(source.name, _(title)),
+		message=traceback,
 		reference_doctype="Email Group Source",
 		reference_name=source.name,
 	)
@@ -620,14 +630,24 @@ def synchronize_source(source, *, check_existing_access: bool = False) -> dict:
 		if member_names
 		else set()
 	)
+	error_count = result_counts["error"] + counts["error"] + counts["no_permission"]
 	return {
 		"source": source.name,
 		"status": "Failed" if failed_references else "Succeeded",
 		"counts": result_counts,
 		"resolution_counts": dict(counts),
+		"resolution_errors": [
+			{
+				"reference_doctype": candidate["reference_doctype"],
+				"reference_name": candidate["reference_name"],
+				"reason": candidate.get("reason"),
+			}
+			for candidate in resolved["results"]
+			if candidate["status"] in ("error", "no_permission")
+		],
 		"new_active_addresses": new_active_addresses,
 		"summary": _(
-			"{0} records, {1} addresses resolved, {2} added, {3} unchanged, {4} origins removed, {5} excluded, {6} without email, {7} without Contact, {8} errors"
+			"{0} records, {1} addresses resolved, {2} added, {3} unchanged, {4} origins removed, {5} excluded, {6} without email, {7} without Contact, {8}"
 		).format(
 			len(references),
 			sum(counts[status] for status in ("admissible", "duplicate", "excluded")),
@@ -637,6 +657,6 @@ def synchronize_source(source, *, check_existing_access: bool = False) -> dict:
 			result_counts["excluded"] + counts["excluded"],
 			counts["no_email"],
 			counts["no_contact"],
-			result_counts["error"] + counts["error"] + counts["no_permission"],
+			(_("{0} error") if error_count == 1 else _("{0} errors")).format(error_count),
 		),
 	}

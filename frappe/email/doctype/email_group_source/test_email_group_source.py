@@ -101,6 +101,41 @@ class TestEmailGroupSource(IntegrationTestCase):
 			self.make_source(filters='[["missing_field", "=", 1]]').insert()
 
 	# @dokos
+	def test_resolution_error_preserves_existing_origin_and_adds_valid_member(self):
+		from unittest.mock import patch
+
+		from frappe.email.doctype.email_group import email_group_resolver as resolver
+		from frappe.email.doctype.email_group_source.email_group_source import synchronize_source
+
+		users = []
+		for label in ("existing", "new"):
+			users.append(frappe.get_doc({
+				"doctype": "User",
+				"email": f"{label}.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": label,
+				"send_welcome_email": 0,
+			}).insert(ignore_permissions=True))
+		source = self.make_source(filters=frappe.as_json([["name", "=", users[0].name]])).insert()
+		synchronize_source(source)
+		source.filters = frappe.as_json([["name", "in", [user.name for user in users]]])
+		source.save()
+		original = resolver.resolve_reference
+
+		def resolve_with_error(reference, **kwargs):
+			if reference["reference_name"] == users[0].name:
+				return [resolver.make_status_row(reference, None, None, "error", reason="invalid_email")]
+			return original(reference, **kwargs)
+
+		with patch.object(resolver, "resolve_reference", side_effect=resolve_with_error):
+			result = synchronize_source(source)
+
+		self.assertEqual(result["resolution_counts"]["error"], 1)
+		for user in users:
+			member = frappe.db.get_value("Email Group Member", {"email_group": self.email_group.name, "email": user.email}, "name")
+			self.assertTrue(member)
+			self.assertTrue(frappe.db.exists("Email Group Member Source", {"parent": member, "source": source.name, "active": 1}))
+
+	# @dokos
 	def test_filter_change_preserves_other_source_and_opposition(self):
 		from frappe.email.doctype.email_group.email_group import get_dashboard_data
 		from frappe.email.doctype.email_group.email_group_service import create_opposition

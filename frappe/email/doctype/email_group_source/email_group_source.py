@@ -384,7 +384,7 @@ def synchronize_sources(email_group: str, *, run_as_responsible: bool = False) -
 				)
 			source.db_set(
 				{
-					"last_sync_status": "Succeeded",
+					"last_sync_status": result["status"],
 					"last_sync_at": frappe.utils.now_datetime(),
 					"last_sync_summary": result["summary"],
 					"last_sync_error": None,
@@ -525,11 +525,11 @@ def synchronize_source(source, *, check_existing_access: bool = False) -> dict:
 		allow_generic_fallback=bool(source.generic_email_field and source.selection_mode != "Direct Email"),
 	)
 	counts = resolved["counts"]
-	if counts["no_permission"] or counts["error"]:
-		frappe.throw(
-			_("The source contains {0} resolution errors.").format(counts["no_permission"] + counts["error"]),
-			title=_("Source synchronization failed"),
-		)
+	failed_references = {
+		(candidate["reference_doctype"], candidate["reference_name"])
+		for candidate in resolved["results"]
+		if candidate["status"] in ("error", "no_permission")
+	}
 	candidates = [
 		{
 			"email": candidate["email"],
@@ -574,6 +574,7 @@ def synchronize_source(source, *, check_existing_access: bool = False) -> dict:
 		(row.parent, row.origin_key)
 		for row in previous_rows
 		if (member_emails.get(row.parent), row.origin_key) in excluded_origins
+		or (row.reference_doctype, row.reference_name) in failed_references
 	}
 	result = synchronize_members(
 		source.email_group,
@@ -621,7 +622,7 @@ def synchronize_source(source, *, check_existing_access: bool = False) -> dict:
 	)
 	return {
 		"source": source.name,
-		"status": "Succeeded",
+		"status": "Failed" if failed_references else "Succeeded",
 		"counts": result_counts,
 		"resolution_counts": dict(counts),
 		"new_active_addresses": new_active_addresses,

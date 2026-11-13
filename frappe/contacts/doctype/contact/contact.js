@@ -549,8 +549,12 @@ class PhoneCard {
 
 // @dokos
 function render_communication_preferences(frm) {
-	frm.toggle_display("email_groups_section", !frm.is_new());
-	if (frm.is_new()) return;
+	const can_view_preferences =
+		!frm.is_new() &&
+		frappe.model.can_read("Email Group Unsubscribe") &&
+		frappe.model.can_read("Email Group Member");
+	frm.toggle_display("email_groups_section", can_view_preferences);
+	if (!can_view_preferences) return;
 	const wrapper = frm.fields_dict.email_groups_html.$wrapper;
 	const emails = (frm.doc.email_ids || []).map((row) => row.email_id).filter(Boolean);
 	wrapper.empty();

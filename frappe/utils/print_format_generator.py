@@ -64,6 +64,7 @@ def global_variables_context(template: str | None, doc) -> dict:
 
 
 @frappe.whitelist()
+@frappe.concurrent_limit()
 def download_pdf(
 	doctype: str,
 	name: str | int,
@@ -72,6 +73,8 @@ def download_pdf(
 	settings: str | dict | None = None,
 	style: str | None = None,
 ):
+	from frappe.core.doctype.access_log.access_log import make_access_log
+	from frappe.utils.print_utils import _run_print_pdf_hooks, _track_print  # @dokos
 	from frappe.www.printview import resolve_print_format, validate_print
 
 	doc = frappe.get_doc(doctype, name)
@@ -83,10 +86,21 @@ def download_pdf(
 		from frappe.utils.print_format import download_pdf as download_jinja_pdf
 
 		return download_jinja_pdf(doctype, name, format=print_format.name, letterhead=letterhead)
+	_run_print_pdf_hooks(doctype, name, print_format.name)
 	generator = PrintFormatGenerator(
 		print_format, doc, letterhead, style=style, settings=frappe.parse_json(settings)
 	)
 	pdf = generator.render_pdf()
+	make_access_log(
+		doctype=doc.doctype,
+		document=doc.name,
+		file_type="PDF",
+		method="Print",
+		page=f"Print Format: {print_format.name}",
+	)
+	# @dokos: every PDF render stamps `_printed` on track_print doctypes, as get_print does.
+	# #47109 gave this download the access log and print hooks, not the fork's stamp.
+	_track_print(doc.doctype, doc.name)
 
 	frappe.local.response.filename = "{name}.pdf".format(name=name.replace(" ", "-").replace("/", "-"))
 	frappe.local.response.filecontent = pdf

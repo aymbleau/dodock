@@ -36,6 +36,8 @@ JS/Vue/HTML behaviour that has no runtime Python test.
 
 Desk UI
 - Web-form uploads and table controls retain Vue and Sortable globals -> inline // @dokos in frappe/public/js/web_form.bundle.js
+- Studio repository builds include only published page scripts -> frappe/studio/doctype/studio_app/test_studio_app.py (TestStudioAppBuilder)
+- Studio custom component discovery is scoped to the active app -> inline // @dokos in studio/frontend/src/renderer.ts and src/data/vueComponents.ts
 - Attach control renders filenames as text to prevent HTML injection -> inline // @dokos in frappe/public/js/frappe/form/controls/attach.js
 - The awesome bar records each pick in frappe.search.memory and re-pins it after the        -> desk_ui.py (TestDokosAwesomeBarSearchMemory)
   awesomebar_search hook results. The mobile-shell port (frappe#44070, !11869) moved both

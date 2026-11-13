@@ -46,7 +46,11 @@ async function prepareApp(): Promise<RouterConfig | undefined> {
 		return loadAppRouterConfig()
 	}
 	if (frappeApp) {
-		await Promise.all([registerCustomVueComponents(frappeApp), registerStudioPageScripts(frappeApp)])
+		// @dokos: component discovery is scoped to the active Studio app.
+		await Promise.all([
+			registerCustomVueComponents(frappeApp, window.app_name),
+			registerStudioPageScripts(frappeApp),
+		])
 	}
 	return undefined
 }

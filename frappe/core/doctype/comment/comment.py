@@ -92,6 +92,8 @@ class Comment(Document):
 			"Comment": "comments",
 			"Attachment": "attachment_logs",
 			"Attachment Removed": "attachment_logs",
+			"Shared": "share_logs",  # @dokos
+			"Unshared": "share_logs",  # @dokos
 		}
 		key = key_map.get(self.comment_type)
 		if not key:

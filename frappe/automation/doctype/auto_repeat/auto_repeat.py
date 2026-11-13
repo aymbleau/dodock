@@ -90,7 +90,8 @@ class AutoRepeat(Document):
 		self.update_status()
 		self.validate_reference_doctype()
 		self.validate_reference_permission()
-		self.validate_submit_on_creation()
+		self.validate_submit_after_creation()
+		self.get_reference_title()  # @dokos
 		self.validate_attach_print()
 		self.validate_dates()
 		self.validate_email_id()
@@ -187,7 +188,7 @@ class AutoRepeat(Document):
 			self.status == "Active"
 			and self.notify_by_email
 			and self.attach_print
-			and not self.submit_on_creation
+			and not self.submit_after_creation  # @dokos
 			and frappe.get_meta(self.reference_doctype).is_submittable
 			and not frappe.get_single_value("Print Settings", "allow_print_for_draft")
 		):

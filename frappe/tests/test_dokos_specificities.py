@@ -2057,7 +2057,8 @@ Automation (Auto Repeat)
   rewrote the head of validate() against upstream's copy and, in the hunk that inserted
   `validate_reference_permission()`, dropped both the call and the method definition
   (Mode A, untagged). Nothing crashes — every Auto Repeat just renders untitled in list
-  views, link fields and breadcrumbs. Restored + tagged.
+  views, link fields and breadcrumbs. Restored + tagged. The PR #47228 port (MR !13068)
+  dropped the call again; restored.
 - Auto Repeat's Check field is `submit_after_creation`; upstream renamed it to           -> HERE (TestDokosAutoRepeatSubmitAfterCreation)
   `submit_on_creation` and the fork did not follow. The JSON, auto_repeat.js
   (toggle_submit_after_creation), the generated DF.Check annotation and
@@ -2066,6 +2067,12 @@ Automation (Auto Repeat)
   validate_submit_on_creation together with its field read (Mode B). `Document` has no
   `__getattr__`, so `self.submit_on_creation` raises AttributeError — and validate()
   calls it unconditionally, so *every* Auto Repeat save breaks. Restored + tagged.
+  The PR #47228 port (ft-pr-47228 / MR !13068) did it again, and its new
+  validate_attach_print() read `self.submit_on_creation` too; now every method is checked.
+- auto_repeat.json keeps the definition of every field in field_order, `repeat_on_days`  -> HERE (TestDokosAutoRepeatFieldDefinitions)
+  (Table of Auto Repeat Day) included. The PR #47228 port (MR !13068, `-Xtheirs`)
+  replaced that last field definition with upstream's `attach_print`; field_order and
+  AutoRepeatScheduler still used it (Mode A, untagged JSON). Restored.
 - create_documents() records an `Auto Repeat Log` (a fork-only DocType) on both          -> HERE (TestDokosAutoRepeatLog)
   notification branches — the per-assignee loop and the single-document `else` — each
   line tagged `# @dokos`. The same port added upstream's owner-permission guard at the

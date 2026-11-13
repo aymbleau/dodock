@@ -15,6 +15,9 @@ Plus the runtime bindings the invoice-period port (PR #44189, ft-pr-44189 / MR !
 deleted: the ``add_auto_repeat_log()`` method and the date helpers ``AutoRepeatScheduler``
 calls.
 
+Plus the ``repeat_on_days`` field definition the attach-print port (PR #47228,
+ft-pr-47228 / MR !13068) replaced in auto_repeat.json.
+
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
@@ -131,6 +134,24 @@ class TestDokosAutoRepeatSubmitAfterCreation(AutoRepeatFixture):
 			"reading it raises AttributeError on every validate().",
 		)
 
+	def test_no_auto_repeat_method_reads_the_upstream_fieldname(self):
+		reads = sorted(
+			{
+				node.lineno
+				for node in ast.walk(ast.parse(inspect.getsource(AutoRepeat)))
+				if isinstance(node, ast.Attribute)
+				and node.attr == "submit_on_creation"
+				and isinstance(node.value, ast.Name)
+				and node.value.id == "self"
+			}
+		)
+		self.assertEqual(
+			reads,
+			[],
+			"@dokos: AutoRepeat reads `self.submit_on_creation`; the fork's field is "
+			"`submit_after_creation` (upstream validate_attach_print, PR #47228).",
+		)
+
 	def test_non_submittable_reference_raises_validation_error_not_attribute_error(self):
 		todo = self._make_todo("dokos guard — submit after creation")
 		self.assertFalse(frappe.get_meta("ToDo").is_submittable)
@@ -145,6 +166,33 @@ class TestDokosAutoRepeatSubmitAfterCreation(AutoRepeatFixture):
 		)
 		# with the upstream fieldname in place this is an AttributeError, not a throw
 		self.assertRaises(frappe.ValidationError, auto_repeat.insert, ignore_permissions=True)
+
+
+class TestDokosAutoRepeatFieldDefinitions(FrappeTestCase):
+	"""@dokos: every fieldname in Auto Repeat's ``field_order`` keeps its field definition.
+
+	The fork's ``repeat_on_days`` Table (Auto Repeat Day) is the last entry of ``fields``.
+	The PR #47228 port (attach print, ft-pr-47228 / MR !13068) appended upstream's
+	``attach_print`` at the same place and ``-Xtheirs`` replaced the fork's definition with
+	it, while ``field_order`` and ``AutoRepeatScheduler`` kept using ``repeat_on_days``.
+	The weekly schedule then loses its days field on migrate.
+	"""
+
+	def test_field_order_entries_are_all_defined(self):
+		path = frappe.get_app_path("frappe", "automation", "doctype", "auto_repeat", "auto_repeat.json")
+		with open(path) as f:
+			doctype = json.load(f)
+		defined = {df["fieldname"] for df in doctype["fields"]}
+		self.assertEqual(
+			[fieldname for fieldname in doctype["field_order"] if fieldname not in defined],
+			[],
+			"@dokos: auto_repeat.json lists fields in field_order with no definition.",
+		)
+
+	def test_repeat_on_days_is_a_table_of_auto_repeat_days(self):
+		field = frappe.get_meta("Auto Repeat").get_field("repeat_on_days")
+		self.assertIsNotNone(field, "@dokos: Auto Repeat lost its `repeat_on_days` field.")
+		self.assertEqual((field.fieldtype, field.options), ("Table", "Auto Repeat Day"))
 
 
 class TestDokosAutoRepeatLog(FrappeTestCase):

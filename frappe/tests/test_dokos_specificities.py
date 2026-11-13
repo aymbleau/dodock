@@ -47,6 +47,11 @@ DocType layout integrity (field_order — the other marker-less clobber)
   Origin: PR #41513 dropped default_calendar from Notification Settings and, on
   Notification, swapped col_break_1 for an undefined section_break_9 while listing
   sender / sender_email / send_system_notification twice.
+- Web Form keeps the fork-only `footer_text` (rendered under the form by web_form.html)  -> HERE (TestDokosDocTypeFieldOrderIntegrity)
+  in `field_order`. Origin: the Web Form redesign port (PR #45519, dokos/dodock!13056,
+  -Xtheirs) replaced `web_form_fields, footer_text` with upstream's form-builder tab.
+- Form Builder canvas keeps no grey background (`.form-container`, origin 21e13503ffe). -> inline // @dokos in
+                                                                                          frappe/public/js/form_builder/FormBuilder.vue
 - Notification Settings keeps `default_calendar` (fed by the @dokos                     -> HERE (TestDokosNotificationSettingsDefaultCalendar)
   get_calendar_options endpoint); the desk bell reads it to choose which calendar
   doctype the Events panel lists — the fork ships several, upstream only "Event".
@@ -4444,6 +4449,8 @@ class TestDokosDocTypeFieldOrderIntegrity(FrappeTestCase):
 		"email/doctype/notification/notification.json",
 		"desk/doctype/notification_settings/notification_settings.json",
 		"desk/doctype/notification_log/notification_log.json",
+		# @dokos: footer_text is fork-only; the Web Form redesign port (PR #45519) dropped it
+		"website/doctype/web_form/web_form.json",
 	]
 
 	# `filters_section` predates this guard: it is defined but deliberately unordered.
@@ -4690,7 +4697,6 @@ class TestDokosContactEmailGroupBinding(FrappeTestCase):
 			access_js,
 			"@dokos: the Contact form must retain its dedicated mailing lists sidebar card.",
 		)
-
 
 	def test_normalize_email_ids_runs_before_set_primary_email(self):
 		"""The ordering is the contract — `set_primary_email` no longer strips on its own."""
@@ -6649,12 +6655,16 @@ class TestDokosAutosuggestMissingTitle(FrappeTestCase):
 
 		field = frappe._dict(fieldname="title", is_virtual=1)
 		meta = frappe._dict(
-			name="Dokos Titled", show_title_field_in_link=1, title_field="title", translated_doctype=0,
+			name="Dokos Titled",
+			show_title_field_in_link=1,
+			title_field="title",
+			translated_doctype=0,
 			get_field=lambda fieldname: field,
 		)
 		doc = frappe._dict(get_virtual_field_value=lambda docfield: "Computed title")
-		with patch.object(search.frappe, "get_meta", return_value=meta), patch.object(
-			search.frappe, "get_doc", return_value=doc
+		with (
+			patch.object(search.frappe, "get_meta", return_value=meta),
+			patch.object(search.frappe, "get_doc", return_value=doc),
 		):
 			rows = search.build_for_autosuggest([("DOC-0001",)], "Dokos Titled")
 

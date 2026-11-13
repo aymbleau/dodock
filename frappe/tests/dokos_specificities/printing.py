@@ -320,7 +320,8 @@ class TestDokosGetPrintSpecificities(FrappeTestCase):
 	through a `pdf_generator` hook (`get_chrome_pdf`), so the hook has to carry `cover` too.
 
 	#44232 (print style picker) sends Standard PDFs through the builder renderer and returns
-	before the HTML render, so the stamp has to happen on that early return too. Cover pages
+	before the HTML render, so the stamp has to happen on that early return too. #47109 gave
+	the print view's builder `download_pdf` the access log and print hooks: it stamps too. Cover pages
 	are read from the formats that still leave through the `pdf_generator` hooks (custom
 	Jinja formats), which is the case the cover guard renders.
 
@@ -401,6 +402,43 @@ class TestDokosGetPrintSpecificities(FrappeTestCase):
 			"_printed",
 			"@dokos: a Standard PDF returns from the builder renderer before the HTML render, "
 			"and must stamp `_printed` there.",
+		)
+
+	def test_builder_pdf_download_is_tracked(self):
+		"""#47109 gave the print view's builder `download_pdf` get_print's access log and
+		print hooks, but not the fork's `_printed` stamp."""
+		from types import SimpleNamespace
+		from unittest.mock import MagicMock, patch
+
+		from frappe.utils import print_format_generator
+
+		tracked = SimpleNamespace(
+			doctype="User",
+			name="Administrator",
+			meta=frappe._dict(track_print=1),
+			_printed=None,
+			db_set=MagicMock(),
+		)
+		generator = MagicMock()
+		generator.return_value.render_pdf.return_value = b"%PDF"
+		with (
+			patch.object(frappe, "get_doc", return_value=tracked),
+			patch("frappe.www.printview.validate_print"),
+			patch(
+				"frappe.www.printview.resolve_print_format",
+				return_value=(frappe._dict(name="Standard"), True),
+			),
+			patch("frappe.core.doctype.access_log.access_log.make_access_log"),
+			patch.object(print_format_generator, "PrintFormatGenerator", generator),
+		):
+			print_format_generator.download_pdf("User", "Administrator")
+
+		generator.return_value.render_pdf.assert_called_once()
+		tracked.db_set.assert_called_once()
+		self.assertEqual(
+			tracked.db_set.call_args.args[0],
+			"_printed",
+			"@dokos: the print view's builder PDF download must stamp `_printed` too.",
 		)
 
 	def test_print_tracking_is_committed_with_the_request(self):

@@ -1374,6 +1374,8 @@ Printing (NF525 fiscal print certification, cover pages)
   doctypes) and passes `cover=dict(front=..., back=...)` to get_pdf. #43337 (commit
   73cdba628f) moved the PDF pipeline inside get_print's try/finally, rewrote the tail
   upstream-shaped and dropped both blocks (Mode A, silent: no call site left to crash).
+  #47109 gave the print view's builder `download_pdf` the access log and print hooks
+  but not the stamp: it calls `_track_print` too (Mode B).
   #44253 (wkhtmltopdf removal) dropped the cover block again and made get_pdf
   Chromium-only with no `cover`: get_print now hands `cover` to the `pdf_generator` hooks
   (get_chrome_pdf) as well, and get_pdf applies it with `CoverPages.apply_to` / `.wrap`.

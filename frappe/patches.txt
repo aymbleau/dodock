@@ -352,4 +352,3 @@ frappe.patches.dokos.v5_0.add_email_group_import_source_field
 frappe.patches.v16_0.add_core_pdf_generators_to_option_overrides
 frappe.patches.dokos.v5_0.remove_google_analytics_settings
 frappe.patches.v15_0.set_snapshot_report_frequency_to_weekly
-execute:frappe.db.get_single_value("System Settings", "submission_queue_timeout") or frappe.db.set_single_value("System Settings", "submission_queue_timeout", 600)

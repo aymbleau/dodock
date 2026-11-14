@@ -107,6 +107,40 @@ class TestDocument(IntegrationTestCase):
 		doc.save()
 		self.assertEqual(doc.child_table[-1].some_fieldname, default)
 
+	# @dokos: a child row saved through its parent must not leave a stale link value behind
+	def test_fetch_from_child_row_after_parent_save(self):
+		child_table = new_doctype(istable=1).insert().name
+		parent = (
+			new_doctype(fields=[{"fieldtype": "Table", "options": child_table, "fieldname": "child_table"}])
+			.insert()
+			.name
+		)
+		linking = (
+			new_doctype(
+				fields=[
+					{"fieldtype": "Link", "options": child_table, "fieldname": "row"},
+					{
+						"fieldtype": "Data",
+						"fieldname": "fetched",
+						"fetch_from": "row.some_fieldname",
+						"read_only": 1,
+					},
+				]
+			)
+			.insert()
+			.name
+		)
+
+		parent_doc = frappe.get_doc({"doctype": parent, "child_table": [{"some_fieldname": "old"}]}).insert()
+		row = parent_doc.child_table[0]
+		linking_doc = frappe.get_doc({"doctype": linking, "row": row.name}).insert()
+		self.assertEqual(linking_doc.fetched, "old")
+
+		row.some_fieldname = "new"
+		parent_doc.save()
+		linking_doc.save()
+		self.assertEqual(linking_doc.fetched, "new")
+
 	def test_insert_with_child(self):
 		d = frappe.get_doc(
 			{

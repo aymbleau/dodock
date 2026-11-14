@@ -3320,6 +3320,8 @@ class Document(_DocumentBase):
 			else:
 				raise
 
+		frappe.db.value_cache.pop(self.doctype, None)  # @dokos: link validation reads it
+
 	def db_update_all(self):
 		"""Raw update parent + children
 		DOES NOT VALIDATE AND CALL TRIGGERS"""

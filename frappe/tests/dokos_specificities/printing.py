@@ -110,6 +110,20 @@ class TestDokosCoverPages(FrappeTestCase):
 				"to prepend/append cover pages to generated PDFs.",
 			)
 
+	def test_print_format_type_hints_keep_cover_page_fields(self):
+		import ast
+		import inspect
+
+		from frappe.printing.doctype.print_format.print_format import PrintFormat
+
+		tree = ast.parse(inspect.getsource(PrintFormat))
+		annotations = {
+			node.target.id
+			for node in ast.walk(tree)
+			if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
+		}
+		self.assertTrue({"cover_page", "cover_page_back"}.issubset(annotations))
+
 	def test_get_pdf_accepts_cover_argument(self):
 		"""ft-pr-41867's lazy-import pass dropped `cover` from get_pdf's signature while the
 		body still built ``CoverPages(cover)`` unconditionally — every caller (print_utils'

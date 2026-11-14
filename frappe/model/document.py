@@ -3543,7 +3543,8 @@ class Document(_DocumentBase):
 			else:
 				raise
 
-		frappe.db.value_cache.pop(self.doctype, None)  # @dokos: link validation reads it
+		# link validation reads rows from this cache, so drop the stale ones
+		frappe.db.value_cache.pop(self.doctype, None)
 
 	def db_update_all(self):
 		"""Raw update parent + children

@@ -1325,6 +1325,10 @@ Query report
   sitting immediately above the `# @dokos` binding and the conflict resolution swallowed the
   binding with it, leaving both consumers in place -> NameError on *every* query-report
   export (caught as F821 by pre-commit and as 3 red tests in CI). Restored + re-tagged.
+- Standard reports keep the site's snapshot switch on migrate: `snapshot_report` is in      -> HERE (TestDokosReportPrintDefaultsPort)
+  import_file.ignore_values["Report"] (4161fe78675). The frappe#45229 port (!13074) replaced
+  the list with upstream's and dropped it, and dropped FRAMEWORK_FILTER_KEYS from report.py
+  (NameError in get_validated_filters). Both restored.
 
 Report view (List dashboards feature)
 - frappe.desk.reportview.get_list_dashboard_data is the whitelisted endpoint of the dokos     -> HERE (TestDokosListDashboardData)
@@ -2224,7 +2228,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   log_storage.py       -> TestDokosLogReadersUseTheLogDatabase, TestDokosWebsiteAnalyticsLabels
   route_history.py     -> TestDokosFrecencyScoreVisits, TestDokosFrecencyVisitKey,
                           TestDokosFrecencyIsPermittedLink, TestDokosFrequentlyVisitedLinks
-  query_report.py      -> TestDokosRunCustomColumnsParsing, TestDokosCustomExportFileName
+  query_report.py      -> TestDokosRunCustomColumnsParsing, TestDokosCustomExportFileName,
+                          TestDokosReportPrintDefaultsPort
   permissions.py       -> TestDokosMaskRightSurvivesPermlevelCollapse,
                           TestDokosDisabledAppQueryConditions,
                           TestDokosAdministrationSurfaceRoles,
@@ -2511,6 +2516,7 @@ from frappe.tests.dokos_specificities.query_builder import (
 )
 from frappe.tests.dokos_specificities.query_report import (
 	TestDokosCustomExportFileName,
+	TestDokosReportPrintDefaultsPort,
 	TestDokosRunCustomColumnsParsing,
 )
 from frappe.tests.dokos_specificities.reportview import (
@@ -2682,6 +2688,7 @@ __all__ = [
 	"TestDokosPyprojectToml",
 	"TestDokosRQJobWorkerPoolStaysSkipped",
 	"TestDokosRegionalJsHookCountry",
+	"TestDokosReportPrintDefaultsPort",
 	"TestDokosResolverGenericEmailField",
 	"TestDokosRevokeApiKeys",
 	"TestDokosRunCustomColumnsParsing",

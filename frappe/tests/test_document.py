@@ -138,39 +138,32 @@ class TestDocument(IntegrationTestCase):
 		doc.save()
 		self.assertEqual(doc.child_table[-1].some_fieldname, default)
 
-	# @dokos: a child row saved through its parent must not leave a stale link value behind
-	def test_fetch_from_child_row_after_parent_save(self):
+	def test_fetch_from_a_child_row_updated_in_the_same_transaction(self):
 		child_table = new_doctype(istable=1).insert().name
-		parent = (
-			new_doctype(fields=[{"fieldtype": "Table", "options": child_table, "fieldname": "child_table"}])
-			.insert()
-			.name
-		)
-		linking = (
-			new_doctype(
-				fields=[
-					{"fieldtype": "Link", "options": child_table, "fieldname": "row"},
-					{
-						"fieldtype": "Data",
-						"fieldname": "fetched",
-						"fetch_from": "row.some_fieldname",
-						"read_only": 1,
-					},
-				]
-			)
-			.insert()
-			.name
-		)
+		parent = new_doctype(
+			fields=[{"fieldtype": "Table", "options": child_table, "fieldname": "child_table"}]
+		).insert()
+		linked = new_doctype(
+			fields=[
+				{"fieldtype": "Link", "options": child_table, "fieldname": "row", "label": "Row"},
+				{
+					"fieldtype": "Data",
+					"fieldname": "row_value",
+					"label": "Row Value",
+					"fetch_from": "row.some_fieldname",
+					"read_only": 1,
+				},
+			]
+		).insert()
 
-		parent_doc = frappe.get_doc({"doctype": parent, "child_table": [{"some_fieldname": "old"}]}).insert()
-		row = parent_doc.child_table[0]
-		linking_doc = frappe.get_doc({"doctype": linking, "row": row.name}).insert()
-		self.assertEqual(linking_doc.fetched, "old")
+		doc = frappe.get_doc({"doctype": parent.name, "child_table": [{"some_fieldname": "old"}]}).insert()
+		link = frappe.get_doc({"doctype": linked.name, "row": doc.child_table[0].name}).insert()
+		self.assertEqual(link.row_value, "old")
 
-		row.some_fieldname = "new"
-		parent_doc.save()
-		linking_doc.save()
-		self.assertEqual(linking_doc.fetched, "new")
+		doc.child_table[0].some_fieldname = "new"
+		doc.save()
+		link.save()
+		self.assertEqual(link.row_value, "new")
 
 	def test_insert_with_child(self):
 		d = frappe.get_doc(

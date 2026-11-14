@@ -110,3 +110,34 @@ class TestDokosCustomExportFileName(FrappeTestCase):
 			"@dokos: without form_params.file_name the export falls back to the *translated* "
 			"report name, matching what upstream passes to provide_binary_file.",
 		)
+
+
+class TestDokosReportPrintDefaultsPort(FrappeTestCase):
+	"""The frappe#45229 port (!13074, print defaults on standard reports) was resolved with
+	``-Xtheirs`` against an intermediate upstream revision. It dropped two lines that the final
+	upstream PR keeps:
+
+	- ``FRAMEWORK_FILTER_KEYS`` in report.py, still read by ``get_validated_filters()``:
+	  every run of a report with "Validate Filters" set raised ``NameError``.
+	- ``snapshot_report`` in ``import_file.ignore_values["Report"]`` (``# @dokos``, 4161fe78675):
+	  a migrate reset the site's snapshot switch on every standard report.
+	"""
+
+	def test_validated_filters_keep_framework_keys(self):
+		from frappe.core.doctype.report.report import Report
+
+		report = frappe._dict(filters=[])
+		validated = Report.get_validated_filters(
+			report, {"translate_data": 1, "prepared_report_name": "x"}, "Administrator"
+		)
+		self.assertEqual(validated, {"translate_data": 1, "prepared_report_name": "x"})
+
+	def test_migrate_keeps_site_snapshot_switch(self):
+		from frappe.modules.import_file import ignore_values
+
+		self.assertIn(
+			"snapshot_report",
+			ignore_values["Report"],
+			"@dokos: a migrate must not reset the snapshot switch the site set on a standard report.",
+		)
+		self.assertIn("site_print_defaults", ignore_values["Report"])

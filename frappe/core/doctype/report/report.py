@@ -25,6 +25,8 @@ from frappe.utils import cast, cint, cstr, get_datetime, get_timedelta, now, now
 from frappe.utils.safe_exec import check_safe_sql_query, safe_exec
 from frappe.utils.xlsxutils import XLSXMetadata
 
+FRAMEWORK_FILTER_KEYS = ("translate_data", "prepared_report_name")
+
 
 class Report(Document):
 	_DOCTYPE_NAME = "Report"

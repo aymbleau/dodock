@@ -173,15 +173,12 @@ frappe.search.AwesomeBar = class AwesomeBar {
 					me.fetch_hook_results(txt, me._hook_search_seq);
 				}
 
-				awesomplete.list = options;
-
 				// hide footer and remove spacing when there are no results
 				$(this.awesomplete.ul).toggleClass("p-0 m-0", cint(me.options?.length) == 0);
 				me.search_modal
 					.find(".cool-awesomebar-modal-footer")
 					.toggleClass("hide", cint(me.options?.length) == 0);
 
-				let options = me.deduplicate(me.options);
 				awesomplete.options_with_desc = me.create_options_with_descriptions(options);
 				Awesomplete.prototype._itemCursor = 0;
 				awesomplete.list = options;

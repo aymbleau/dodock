@@ -13,7 +13,7 @@
 // migration (#40139) switched to; restore the dokos code-highlight theme.
 // tomorrow.css does NOT ship in highlight.js v11 — importing it breaks the
 // production build (fixed in 542adb754d, re-broken by #40755). Do not revert.
-@import "frappe/public/node_modules/highlight.js/styles/tomorrow-night-blue.css"; // @dokos
+@import "~highlight.js/styles/tomorrow-night-blue"; // @dokos
 
 // @dokos: dokos desk theme (dodock/* partials). Overlays the upstream/Espresso desk
 // styles where dokos diverges, so it must come AFTER ./desk/index and

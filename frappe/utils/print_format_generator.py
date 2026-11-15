@@ -74,7 +74,7 @@ def download_pdf(
 	style: str | None = None,
 ):
 	from frappe.core.doctype.access_log.access_log import make_access_log
-	from frappe.utils.print_utils import _run_print_pdf_hooks, _track_print  # @dokos
+	from frappe.utils.print_utils import _run_print_pdf_hooks
 	from frappe.www.printview import resolve_print_format, validate_print
 
 	doc = frappe.get_doc(doctype, name)
@@ -98,9 +98,6 @@ def download_pdf(
 		method="Print",
 		page=f"Print Format: {print_format.name}",
 	)
-	# @dokos: every PDF render stamps `_printed` on track_print doctypes, as get_print does.
-	# #47109 gave this download the access log and print hooks, not the fork's stamp.
-	_track_print(doc.doctype, doc.name)
 
 	frappe.local.response.filename = "{name}.pdf".format(name=cstr(name).replace(" ", "-").replace("/", "-"))
 	frappe.local.response.filecontent = pdf

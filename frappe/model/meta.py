@@ -215,7 +215,11 @@ class Meta(Document):
 
 		return masked_fields
 
-	@cached_property  # @dokos: preserve the cached link fields used by get_link_fields
+	@cached_property
+	def _has_mask_fields(self) -> bool:
+		return any(df.get("mask") for df in self.fields)
+
+	@cached_property
 	def _link_fields(self):
 		return self.get("fields", {"fieldtype": "Link", "options": ["!=", "[Select]"]})
 

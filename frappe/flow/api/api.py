@@ -86,6 +86,7 @@ def boot() -> dict[str, Any]:
 		),
 		"file_types": sorted(FILE_EXTENSIONS),
 		"prefs": _user_prefs(),
+		"unavailable_tools": unavailable_tools(),
 		"user": frappe.db.get_value(
 			"User", frappe.session.user, ["name", "full_name", "email", "user_image"], as_dict=True
 		),
@@ -352,7 +353,7 @@ def _user_prefs() -> dict[str, Any]:
 	return {key: value for key, value in saved.items() if key in USER_PREFS}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def delete_session(session: str) -> dict[str, str]:
 	_load_session(session, "delete").delete()
 	return {"status": "deleted"}

@@ -150,7 +150,7 @@ frappe.ui.form.ControlAttach = class ControlAttach extends frappe.ui.form.Contro
 				this.$value
 					.toggle(true)
 					.find(".attached-file-link")
-					.text(filename || this.value) // @dokos: render filenames as text to prevent HTML injection
+					.text(filename || this.value)
 					.attr("href", href);
 			} else {
 				this.$wrapper.html(`

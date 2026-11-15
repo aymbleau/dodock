@@ -54,8 +54,6 @@ class PrintFormat(Document):
 		align_labels_right: DF.Check
 		classic_format_data: DF.Code | None
 		converted_from: DF.Data | None
-		cover_page: DF.Link | None  # @dokos
-		cover_page_back: DF.Link | None  # @dokos
 		css: DF.Code | None
 		custom_format: DF.Check
 		default_print_language: DF.Link | None

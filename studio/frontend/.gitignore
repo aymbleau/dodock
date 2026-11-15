@@ -1,6 +1,5 @@
 node_modules
 .DS_Store
-cypress/screenshots
 dist
 dist-ssr
 *.local

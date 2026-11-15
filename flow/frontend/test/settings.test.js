@@ -25,7 +25,7 @@ const changes = [];
 const renames = [];
 const newRecords = new Set(); // the tabs asked to open on a blank record, each taken once
 // shadowDialog: mount in a dialog inside a shadow root, as in Flow's island
-function mount(t, component, props, { can = () => true, shadowDialog = false } = {}) {
+function mount(t, component, props, { can = () => true, boot = {}, shadowDialog = false } = {}) {
 	const host = document.createElement("div");
 	document.body.append(host);
 	let el = host;

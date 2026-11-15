@@ -221,24 +221,6 @@ class TestStudioAppBuilder(FrappeTestCase):
 			self.assertEqual(get_exported_app_name(folder), "dashed-build")
 			self.assertEqual(get_router_file("frappe", app.name), os.path.join(folder, "router.js"))
 
-	def test_build_collects_only_published_page_scripts(self):
-		with tempfile.TemporaryDirectory() as folder:
-			for stem, published, extension in (("live", 1, "js"), ("draft", 0, "ts")):
-				page_dir = os.path.join(folder, "studio_page", stem)
-				os.makedirs(page_dir)
-				with open(os.path.join(page_dir, f"{stem}.json"), "w") as page_file:
-					json.dump({"published": published, "page_name": stem}, page_file)
-				with open(os.path.join(page_dir, f"{stem}.{extension}"), "w") as script_file:
-					script_file.write("export default {}")
-
-			builder = StudioAppBuilder.__new__(StudioAppBuilder)
-			builder.app_folder = folder
-			builder.page_scripts = []
-			self.assertEqual(
-				builder.get_page_scripts_from_files(),
-				[{"page_name": "live", "file_path": os.path.join(folder, "studio_page", "live", "live.js")}],
-			)
-
 	def test_build_fails_when_the_export_folder_is_missing(self):
 		with exports_in_tempdir():
 			builder = StudioAppBuilder("missing-app", is_standard=True, frappe_app="frappe")

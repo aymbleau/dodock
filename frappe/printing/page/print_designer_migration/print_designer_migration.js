@@ -99,8 +99,10 @@ class PrintDesignerMigration {
 		if (row.converted && row.usage?.length) {
 			add(__("Use Copy"), () => this.use_copy(row));
 		} else if (row.converted) {
-			if (row.editor_format === row.name) add(__("Delete"), () => this.delete_design(row));
+			if (row.editor_format === row.name)
+				add(__("Delete Design"), () => this.delete_design(row));
 		} else {
+			if (row.standard !== "Yes") add(__("Delete"), () => this.delete_format(row));
 			add(__("Convert"), () => (row.sample ? this.preview(row) : this.convert(row)));
 		}
 		return $row;
@@ -185,6 +187,12 @@ class PrintDesignerMigration {
 				});
 				this.refresh();
 			});
+	}
+
+	delete_format(row) {
+		frappe.model.with_doctype("Print Format", () =>
+			frappe.model.delete_doc("Print Format", row.name, () => this.refresh())
+		);
 	}
 
 	delete_design(row) {

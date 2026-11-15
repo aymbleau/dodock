@@ -2290,6 +2290,7 @@ from frappe.tests.dokos_specificities.auth import (
 	TestDokosUpdatePasswordExpiredLink,
 )
 from frappe.tests.dokos_specificities.automation import (
+	TestDokosAutoRepeatFieldDefinitions,
 	TestDokosAutoRepeatLog,
 	TestDokosAutoRepeatReferenceTitle,
 	TestDokosAutoRepeatRuntimeBindings,
@@ -2563,6 +2564,7 @@ __all__ = [
 	"TestDokosAppDataRowIntegrity",
 	"TestDokosAppScreenPermissionCallback",
 	"TestDokosAttachmentsFolderUpload",
+	"TestDokosAutoRepeatFieldDefinitions",
 	"TestDokosAutoRepeatLog",
 	"TestDokosAutoRepeatReferenceTitle",
 	"TestDokosAutoRepeatRuntimeBindings",

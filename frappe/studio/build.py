@@ -142,8 +142,8 @@ class StudioAppBuilder:
 					page_data = json.load(f)
 			except (OSError, json.JSONDecodeError):
 				continue
-			if page_data.get("published") and page_data.get("page_name"):
-				scripts.append({"page_name": page_data["page_name"], "file_path": script_path})
+			if page_data.get("published") and page_data.get("page_name"):  # @dokos
+				scripts.append({"page_name": page_data["page_name"], "file_path": script_path})  # @dokos
 
 		self.page_scripts = scripts
 		return scripts

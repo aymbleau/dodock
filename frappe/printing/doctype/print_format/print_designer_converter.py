@@ -227,17 +227,6 @@ def converted_font(doc) -> str | None:
 	return text.get("fontFamily") or None
 
 
-def custom_page_size(width_mm: float, height_mm: float, sizes: list[str]) -> dict:
-	from frappe.utils.pdf_generator.browser import PageSize
-
-	short, long = sorted((width_mm, height_mm))
-	for name in sizes:
-		w, h = PageSize.page_sizes.get(name) or (0, 0)
-		if abs(w - short) < 1 and abs(h - long) < 1:
-			return {"size": name, **({"orientation": "Landscape"} if width_mm > height_mm else {})}
-	return {"size": "Custom", "width": round(width_mm, 1), "height": round(height_mm, 1)}
-
-
 def has_side_by_side_overlap(elements: list[dict]) -> bool:
 	"""Two elements share some height but sit next to each other, like text beside a tall image."""
 	for i, a in enumerate(elements):
@@ -252,6 +241,17 @@ def has_side_by_side_overlap(elements: list[dict]) -> bool:
 			):
 				return True
 	return False
+
+
+def custom_page_size(width_mm: float, height_mm: float, sizes: list[str]) -> dict:
+	from frappe.utils.pdf_generator.browser import PageSize
+
+	short, long = sorted((width_mm, height_mm))
+	for name in sizes:
+		w, h = PageSize.page_sizes.get(name) or (0, 0)
+		if abs(w - short) < 1 and abs(h - long) < 1:
+			return {"size": name, **({"orientation": "Landscape"} if width_mm > height_mm else {})}
+	return {"size": "Custom", "width": round(width_mm, 1), "height": round(height_mm, 1)}
 
 
 def load_json(value):

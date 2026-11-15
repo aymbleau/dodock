@@ -2,6 +2,7 @@
 # License: MIT. See LICENSE
 
 import copy
+import functools
 import json
 import os
 import re
@@ -119,6 +120,7 @@ class DocType(Document):
 		documentation: DF.Data | None
 		editable_grid: DF.Check
 		email_append_to: DF.Check
+		enable_upload_first_workflow: DF.Check
 		engine: DF.Literal["InnoDB", "MyISAM"]
 		fields: DF.Table[DocField]
 		force_re_route_to_default_view: DF.Check
@@ -137,6 +139,7 @@ class DocType(Document):
 		is_virtual: DF.Check
 		issingle: DF.Check
 		istable: DF.Check
+		link_display_mode: DF.Literal["Search", "Select"]
 		links: DF.Table[DocTypeLink]
 		make_attachments_public: DF.Check
 		max_attachments: DF.Int
@@ -169,6 +172,7 @@ class DocType(Document):
 		search_fields: DF.Data | None
 		sender_field: DF.Data | None
 		sender_name_field: DF.Data | None
+		show_image_in_link: DF.Check
 		show_name_in_global_search: DF.Check
 		show_preview_popup: DF.Check
 		show_title_field_in_link: DF.Check
@@ -1793,6 +1797,34 @@ def validate_fields(meta: Meta):
 		if getattr(docfield, "max_height", None) and (docfield.max_height[-2:] not in ("px", "em")):
 			frappe.throw(f"Max for {frappe.bold(docfield.fieldname)} height must be in px, em, rem")
 
+	@functools.cache
+	def get_islands_on_site():
+		from frappe.utils.island import get_ui_islands
+
+		return set(get_ui_islands())
+
+	def check_vue_component_options(docfield):
+		if (
+			docfield.fieldtype != "Vue Component"
+			or frappe.flags.in_patch
+			or frappe.flags.in_fixtures
+			or frappe.flags.in_install
+		):
+			return
+
+		if not docfield.options:
+			frappe.throw(
+				_("Options required for Vue Component field {0}").format(
+					frappe.bold(docfield.label or docfield.fieldname)
+				),
+				title=_("Missing Island"),
+			)
+		if docfield.options not in get_islands_on_site():
+			frappe.throw(
+				_('Island "{0}" is not on this site.').format(docfield.options),
+				title=_("Missing Island"),
+			)
+
 	def check_no_of_ratings(docfield):
 		if docfield.fieldtype == "Rating":
 			if docfield.options and (int(docfield.options) > 10 or int(docfield.options) < 3):
@@ -1809,6 +1841,34 @@ def validate_fields(meta: Meta):
 						docfield.precision, frappe.bold(docfield.label), docfield.length
 					)
 				)
+
+	def validate_link_filters(docfield):
+		link_filters_value = docfield.get("link_filters")
+		if not link_filters_value:
+			return
+
+		try:
+			link_filters = json.loads(link_filters_value)
+		except (TypeError, ValueError):
+			frappe.throw(
+				_("Invalid Filters for field {0}. Filters must be valid JSON.").format(
+					frappe.bold(docfield.label or docfield.fieldname)
+				)
+			)
+
+		if not isinstance(link_filters, list) or any(
+			not isinstance(filter_row, list) or len(filter_row) != 4 for filter_row in link_filters
+		):
+			frappe.throw(
+				_(
+					"Invalid Filters for field {0}. Filters must be a list of filters, where each filter is a list with four values: doctype, fieldname, operator, and value."
+				).format(frappe.bold(docfield.label or docfield.fieldname))
+			)
+
+		if docfield.fieldtype == "Attachment Gallery" and any(
+			filter_row[0] != "File" for filter_row in link_filters
+		):
+			frappe.throw(_("Attachment Gallery filters must target File."))
 
 	fields = meta.get("fields")
 	fieldname_list = [d.fieldname for d in fields]
@@ -1833,6 +1893,7 @@ def validate_fields(meta: Meta):
 		validate_fetch_from(d)
 		validate_data_field_type(d)
 		check_decimal_config(d)
+		validate_link_filters(d)
 
 		if not frappe.flags.in_migrate or in_ci:
 			check_unique_fieldname(meta.get("name"), d.fieldname)
@@ -1846,6 +1907,7 @@ def validate_fields(meta: Meta):
 			check_child_table_option(d)
 			check_max_height(d)
 			check_no_of_ratings(d)
+			check_vue_component_options(d)
 
 	if not frappe.flags.in_migrate or in_ci:
 		check_fold(fields)

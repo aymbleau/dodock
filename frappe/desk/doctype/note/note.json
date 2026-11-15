@@ -80,7 +80,7 @@
    "fieldtype": "Table",
    "label": "Seen By Table",
    "options": "Note Seen By",
-   "permlevel": 1
+   "permlevel": 2
   }
  ],
  "grid_page_length": 50,

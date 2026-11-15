@@ -18,6 +18,7 @@ from frappe.core.doctype.doctype.doctype import (
 	InvalidFieldNameError,
 	UniqueFieldnameError,
 	WrongOptionsDoctypeLinkError,
+	validate_fields,
 	validate_links_table_fieldnames,
 )
 from frappe.core.doctype.rq_job.test_rq_job import wait_for_completion

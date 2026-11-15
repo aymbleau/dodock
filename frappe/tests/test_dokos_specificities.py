@@ -5664,7 +5664,7 @@ class TestDokosPageToolbar(FrappeTestCase):
 		return self.source[start : self.source.index(f"\t{next_name}(", start)]
 
 	def test_action_icon_customizations(self):
-		method = self._method("add_action_icon", "setup_main_sidebar_toggle")
+		method = self._method("add_action_icon", "clear_indicator")
 		self.assertIn(
 			'<button class="btn btn-default ${css_class} icon-btn">',
 			method,

@@ -83,6 +83,7 @@ website_route_rules = [
 	{"from_route": "/kb/<category>", "to_route": "Help Article"},
 	{"from_route": "/profile", "to_route": "me"},
 	{"from_route": "/desk/<path:app_path>", "to_route": "desk"},
+	{"from_route": "/events", "to_route": "Event"},
 	{"from_route": "/studio/<path:app_path>", "to_route": "studio"},
 	{"from_route": "/flow/<path:app_path>", "to_route": "flow"},
 ]
@@ -175,7 +176,6 @@ permission_query_conditions = {
 	"Prepared Report": "frappe.core.doctype.prepared_report.prepared_report.get_permission_query_condition",
 	"File": "frappe.core.doctype.file.file.get_permission_query_conditions",
 	"User Invitation": "frappe.core.doctype.user_invitation.user_invitation.get_permission_query_conditions",
-	"Tag Link": "frappe.desk.doctype.tag_link.tag_link.get_permission_query_conditions",
 	"Attachment Queue": "frappe.core.doctype.attachment_queue.attachment_queue.get_permission_query_conditions",
 	"Document Follow": "frappe.email.doctype.document_follow.document_follow.get_permission_query_conditions",
 	"Custom Sidebar": "frappe.desk.doctype.custom_sidebar.custom_sidebar.get_permission_query_conditions",
@@ -256,6 +256,7 @@ standard_queries = {"User": "frappe.core.doctype.user.user.user_query"}
 
 doc_events = {
 	"*": {
+		"validate": "frappe.printing.doctype.print_heading.print_heading.set_print_heading",  # @dokos
 		"after_insert": "frappe.flow.triggers.dispatch",
 		"on_update": [
 			"frappe.desk.notifications.clear_doctype_notifications",
@@ -322,6 +323,9 @@ doc_events = {
 	},
 	"Page": {
 		"on_update": "frappe.cache_manager.build_domain_restricted_page_cache",
+	},
+	"Report": {
+		"on_update": "frappe.cache_manager.build_domain_restricted_report_cache",
 	},
 	"DocShare": {"on_trash": "frappe.flow.doctype.flow_session.flow_session.on_share_removed"},
 }

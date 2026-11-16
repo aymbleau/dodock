@@ -8,6 +8,7 @@ from unittest.mock import patch
 import frappe
 from frappe.flow import ToolContext
 from frappe.flow.assistant.assistant import ASSISTANT_AGENT_NAME, sync_builtin_assistant
+from frappe.flow.daemon import lifecycle
 from frappe.flow.daemon.client import DaemonClient, DaemonError
 from frappe.flow.doctype.flow_agent.flow_agent import MAX_SKILLS
 from frappe.flow.doctype.flow_skill.flow_skill import sync_skills
@@ -276,6 +277,8 @@ class TestFlowAgentClientTools(IntegrationTestCase):
 	def setUp(self):
 		sync_builtin_tools()
 		self.enterContext(patch("frappe.utils.safe_exec.is_safe_exec_enabled", return_value=True))
+		# @dokos: app sources are read only where the bench allows it
+		self.enterContext(patch.object(lifecycle, "app_sources_readable", return_value=True))
 		self.model_doc = frappe.get_doc(_model()).insert()
 		self.agent_doc = frappe.get_doc(
 			_agent(self.model_doc.name, tools=[{"tool": "frappe/read_records"}, {"tool": "frappe/execute"}])
@@ -408,6 +411,8 @@ class TestFlowAgentSubAgents(IntegrationTestCase):
 	def setUp(self):
 		sync_builtin_tools()
 		self.enterContext(patch("frappe.utils.safe_exec.is_safe_exec_enabled", return_value=True))
+		# @dokos: app sources are read only where the bench allows it
+		self.enterContext(patch.object(lifecycle, "app_sources_readable", return_value=True))
 		self.enterContext(patch("frappe.flow.lib.model.resolve_provider_credentials", return_value={}))
 		self.model_doc = frappe.get_doc(_model()).insert()
 		self.child = frappe.get_doc(

@@ -57,6 +57,47 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		return [{"reference_doctype": doc.doctype, "reference_name": doc.name} for doc in docs]
 
 	# @dokos
+	def test_large_preview_is_queued_and_job_is_restricted(self):
+		from frappe.email.doctype.email_group import email_group_resolver as resolver
+
+		contact = self.contact(f"preview-{frappe.generate_hash(length=8)}@example.com")
+		with patch.object(resolver, "BULK_PREVIEW_BACKGROUND_THRESHOLD", 1), patch("frappe.enqueue") as enqueue:
+			result = resolver.start_candidate_preview(self.references(contact), self.group.name)
+		self.assertTrue(result["queued"])
+		arguments = enqueue.call_args.kwargs["arguments"]
+		self.assertEqual(arguments["email_group"], self.group.name)
+		with patch("frappe.utils.background_jobs.get_job") as get_job:
+			job = get_job.return_value
+			job.kwargs = {"method": resolver.BULK_PREVIEW_JOB_METHOD, "user": self.reader,
+				"kwargs": {"arguments": arguments}}
+			job.get_status.return_value = "finished"
+			job.return_value.return_value = {"results": [{"email": "test@example.com"}]}
+			self.assertEqual(resolver.get_candidate_preview_job(self.group.name, result["job_id"])["status"], "finished")
+			job.kwargs["user"] = "another@example.com"
+			with self.assertRaises(frappe.PermissionError):
+				resolver.get_candidate_preview_job(self.group.name, result["job_id"])
+			job.kwargs["user"] = self.reader
+			job.kwargs["kwargs"]["arguments"]["email_group"] = "another group"
+			with self.assertRaises(frappe.PermissionError):
+				resolver.get_candidate_preview_job(self.group.name, result["job_id"])
+
+	# @dokos
+	def test_background_preview_matches_regular_preview_and_reports_progress(self):
+		from frappe.email.doctype.email_group import email_group_resolver as resolver
+
+		email = f"preview-{frappe.generate_hash(length=8)}@example.com"
+		contacts = [self.contact(email), self.contact(email)]
+		arguments = {"references": self.references(*contacts), "email_group": self.group.name}
+		expected = resolver.preview_candidates(**arguments)
+		with patch("rq.get_current_job") as current_job:
+			current_job.return_value.meta = {}
+			result = resolver.run_background_candidate_preview(arguments)
+		self.assertEqual(result, expected)
+		self.assertEqual(current_job.return_value.meta["preview_progress"], {"processed": 2, "total": 2})
+		self.assertEqual(result["counts"]["admissible"], 1)
+		self.assertEqual(result["counts"]["duplicate"], 1)
+
+	# @dokos
 	def test_large_selection_is_queued_and_rechecks_access(self):
 		from frappe.email.doctype.email_group import email_group_resolver as resolver
 

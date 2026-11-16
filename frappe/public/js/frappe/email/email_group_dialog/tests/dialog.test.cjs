@@ -705,6 +705,21 @@ test("a failed preview can be retried", async () => {
   assert.equal(vm.list_loaded, true);
 });
 
+// @dokos
+test("large previews wait for the background result", async () => {
+  const calls = [];
+  frappe.xcall = async (method) => {
+    calls.push(method);
+    if (method.endsWith("start_candidate_preview")) return { queued: true, job_id: "job" };
+    return { status: "finished", result: { results: [candidate("One")] } };
+  };
+  const vm = component({ docnames: Array.from({ length: 100 }, (_, i) => `Contact ${i}`) });
+  await vm.load_preview("First");
+  assert.equal(vm.list_loaded, true);
+  assert.equal(vm.candidates.length, 1);
+  assert.ok(calls.some((method) => method.endsWith("get_candidate_preview_job")));
+});
+
 test("submission sends only the snapshot and reports server counts once", async () => {
   const vm = component();
   frappe.xcall = async () => ({ results: [candidate("One")] });

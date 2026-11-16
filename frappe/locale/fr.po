@@ -27689,7 +27689,7 @@ msgstr "Les règles avec une priorité plus élevée seront appliquées en premi
 
 #: frappe/email/doctype/email_group/email_group.js:38
 msgid "Run Import Now"
-msgstr "Lancer l'import maintenant"
+msgstr "Synchroniser maintenant"
 
 #. Label of the dormant_days (Int) field in DocType 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json
@@ -41476,7 +41476,7 @@ msgstr "Voulez-vous vraiment lier à nouveau cette communication ?"
 #: frappe/core/doctype/communication/mixins.py:237
 #: frappe/email/queue.py:480
 msgid "Unsubscribe from this mailing list"
-msgstr "Se désabonner de cette liste de diffusion"
+msgstr "Se désinscrire de cette liste de diffusion"
 
 #: frappe/core/doctype/data_import/data_import.js:44
 #: ui/src/components/DataImport/steps/ImportStep.vue:476
@@ -44014,7 +44014,7 @@ msgstr "Cette adresse e-mail a été désinscrite de toutes les communications c
 
 #: frappe/email/queue.py:216
 msgid "Preference links are only available for Marketing mailing lists."
-msgstr "Les liens de préférences ne sont disponibles que pour les listes de diffusion Marketing."
+msgstr "Les liens de préférences ne sont disponibles que pour les listes de diffusion commerciales."
 
 #: frappe/email/queue.py:237
 msgid "If this address can receive preferences for {0}, we have sent a verification link. Check your inbox to continue."
@@ -44402,11 +44402,11 @@ msgstr "Ajout manuel conservé"
 
 #: frappe/email/doctype/email_group/email_group.js:448
 msgid "Opted out of all mailing lists"
-msgstr "Désabonné de toutes les listes de diffusion"
+msgstr "Désinscrit de toutes les listes de diffusion"
 
 #: frappe/email/doctype/email_group/email_group.js:449
 msgid "Contact has unsubscribed"
-msgstr "Le contact s'est désabonné"
+msgstr "Le contact s'est désinscrit"
 
 #: frappe/email/doctype/email_group/email_group.js:450
 msgid "Unsubscribed from this mailing list"
@@ -44418,7 +44418,7 @@ msgstr "Exclu de ce type de liste de diffusion"
 
 #: frappe/email/doctype/email_group/email_group.js:452
 msgid "Global email unsubscribe"
-msgstr "Désabonnement global des e-mails"
+msgstr "Désinscription globale des e-mails"
 
 #: frappe/email/doctype/email_group/email_group.js:453
 msgid "Inactive membership"
@@ -44614,8 +44614,8 @@ msgid ""
 "Service: messages necessary for the customer relationship, contract, or operation of the service, including administrative, operational, and contractual information.\n"
 "Marketing: offers, campaigns, and newsletters. Recipients can opt out at any time."
 msgstr ""
-"Service : messages nécessaires à la relation client, au contrat ou au fonctionnement du service, y compris les informations administratives, opérationnelles et contractuelles.\n"
-"Marketing : offres, campagnes et newsletters. Les destinataires peuvent se désinscrire à tout moment."
+"Information de service : messages nécessaires à la relation client, au contrat ou au fonctionnement du service, y compris les informations administratives, opérationnelles et contractuelles.\n"
+"Commerciale : offres, campagnes et newsletters. Les destinataires peuvent se désinscrire à tout moment."
 
 #. Option for the 'Mailing List Type' (Select) field in DocType 'Email Group'
 #. Default value of the email_group_type (Select) field in DocType 'Email
@@ -44627,6 +44627,26 @@ msgstr ""
 #: frappe/email/doctype/email_group_unsubscribe/email_group_unsubscribe.json
 msgid "Marketing"
 msgstr "Marketing"
+
+#: frappe/email/doctype/email_group/email_group.json
+msgctxt "Email Group"
+msgid "Marketing"
+msgstr "Commerciale"
+
+#: frappe/email/doctype/email_group/email_group.json
+msgctxt "Email Group"
+msgid "Service"
+msgstr "Information de service"
+
+#: frappe/email/doctype/email_group_unsubscribe/email_group_unsubscribe.json
+msgctxt "Email Group Unsubscribe"
+msgid "Marketing"
+msgstr "Commerciale"
+
+#: frappe/email/doctype/email_group_unsubscribe/email_group_unsubscribe.json
+msgctxt "Email Group Unsubscribe"
+msgid "Service"
+msgstr "Information de service"
 
 #. Option for the 'Mailing List Type' (Select) field in DocType 'Email Group'
 #. Option for the 'Origin Type' (Select) field in DocType 'Email Group Member
@@ -44656,7 +44676,7 @@ msgstr "La base légale d'une liste de diffusion est la justification valable ex
 #: frappe/email/doctype/email_group/email_group.json
 #: frappe/email/doctype/email_group/email_group.json
 msgid "Consent (Opt-In)"
-msgstr "Consentement (opt-in)"
+msgstr "Consentement"
 
 #. Option for the 'Default Legal Basis' (Select) field in DocType 'Email Group'
 #: frappe/email/doctype/email_group/email_group.json
@@ -44666,7 +44686,7 @@ msgstr "Intérêt légitime"
 #. Option for the 'Default Legal Basis' (Select) field in DocType 'Email Group'
 #: frappe/email/doctype/email_group/email_group.json
 msgid "Contractual Necessity"
-msgstr "Nécessité contractuelle"
+msgstr "Exécution du contrat"
 
 #. Option for the 'Default Legal Basis' (Select) field in DocType 'Email Group'
 #: frappe/email/doctype/email_group/email_group.json
@@ -44801,7 +44821,7 @@ msgstr "{0} non valides"
 
 #: frappe/email/doctype/email_group/email_group.py:994
 msgid "A reason is required to remove members from a Service mailing list."
-msgstr "Un motif est requis pour retirer des membres d'une liste de diffusion de type Service."
+msgstr "Un motif est requis pour retirer des membres d'une liste de diffusion d'information de service."
 
 #: frappe/email/doctype/email_group/email_group.py:997
 msgid "Removed by a mailing list manager."
@@ -44876,7 +44896,7 @@ msgstr "Membre de la liste de diffusion introuvable."
 #: frappe/email/doctype/email_group/email_group_service.py:370
 #: frappe/email/doctype/email_group/email_group_service.py:423
 msgid "Only Marketing mailing lists can be targeted."
-msgstr "Seules les listes de diffusion Marketing peuvent être ciblées."
+msgstr "Seules les listes de diffusion commerciales peuvent être ciblées."
 
 #: frappe/email/doctype/email_group/email_group_service.py:381
 msgid "Removed from a commercial mailing list.Removed from all commercial mailing lists."
@@ -44894,7 +44914,7 @@ msgstr "Vous ne pouvez modifier les préférences que de vos propres inscription
 
 #: frappe/email/doctype/email_group/email_group_service.py:430
 msgid "You have no Marketing mailing list memberships."
-msgstr "Vous n'êtes inscrit à aucune liste de diffusion Marketing."
+msgstr "Vous n'êtes inscrit à aucune liste de diffusion commerciale."
 
 #: frappe/email/doctype/email_group/email_group_service.py:553
 msgid "Unsubscribed outside the mailing list service"
@@ -45044,6 +45064,13 @@ msgstr ""
 #: frappe/public/js/frappe/email/email_group_dashboard/dashboard.js:147
 msgid "Generic"
 msgstr "Générique"
+
+#: frappe/email/doctype/email_group_member_source/email_group_member_source.json
+#: frappe/public/js/frappe/email/email_group_dashboard/MemberDashboard.vue
+#: frappe/public/js/frappe/email/email_group_dashboard/dashboard.js
+msgctxt "Email Group Member Source"
+msgid "Generic"
+msgstr "Adresse générique"
 
 #. Option for the 'Origin Type' (Select) field in DocType 'Email Group Member
 #. Source'
@@ -46907,7 +46934,7 @@ msgstr "Se désinscrire de tous les e-mails commerciaux pour {0}"
 
 #: frappe/public/js/frappe/email/email_group_dialog/access.js:219
 msgid "Block all marketing lists"
-msgstr "Bloquer toutes les listes marketing"
+msgstr "Bloquer toutes les listes commerciales"
 
 #: frappe/public/js/frappe/email/email_group_dialog/access.js:251
 msgid "Continue to confirm your email preference"
@@ -46919,7 +46946,7 @@ msgstr "Impossible d'ouvrir les préférences d'e-mail."
 
 #: frappe/public/js/frappe/email/email_group_dialog/access.js:265
 msgid "Block all marketing mailing lists, past and future, for these email addresses?"
-msgstr "Bloquer toutes les listes de diffusion marketing, passées et futures, pour ces adresses e-mail ?"
+msgstr "Bloquer toutes les listes de diffusion commerciales, passées et futures, pour ces adresses e-mail ?"
 
 #: frappe/public/js/frappe/email/email_group_dialog/access.js:270
 #: frappe/public/js/frappe/email/email_group_dialog/access.js:313
@@ -46933,7 +46960,7 @@ msgstr "{0} nouvelle(s) opposition(s) créée(s) ; {1} existai(en)t déjà."
 
 #: frappe/public/js/frappe/email/email_group_dialog/access.js:281
 msgid "Could not remove email addresses from marketing mailing lists."
-msgstr "Impossible de retirer les adresses e-mail des listes de diffusion marketing."
+msgstr "Impossible de retirer les adresses e-mail des listes de diffusion commerciales."
 
 #: frappe/public/js/frappe/email/email_group_dialog/access.js:306
 msgid "Remove all email addresses from {0}?"

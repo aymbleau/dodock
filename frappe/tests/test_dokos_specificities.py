@@ -22,6 +22,9 @@ User / password
   frappe.utils.password.is_password_reused (fork backport, dokos/dodock!9146). The
   setup-flow port (PR #47520, dokos/dodock!13125, -Xtheirs) deleted the helper and its
   import while the call in user.update_password stayed: NameError on every change.
+- set_first_password() refuses an oversized password with the message that              -> HERE (TestDokosFirstPasswordSizeMessage)
+  update_password() uses, which fr.po translates. The PR #47641 port swapped it for
+  upstream's "{0} size exceeded the maximum allowed size.", which has no French entry.
 
 File uploader
 - Let the dialog manage its loading state so failed uploads remain retryable.          -> inline // @dokos in frappe/public/js/frappe/file_uploader/FileUploader.vue
@@ -6783,3 +6786,19 @@ class TestDokosPasswordReuseCheck(FrappeTestCase):
 
 		self.assertTrue(is_password_reused(user, current))
 		self.assertFalse(is_password_reused(user, frappe.generate_hash()))
+
+
+class TestDokosFirstPasswordSizeMessage(FrappeTestCase):
+	"""@dokos: the oversize error of set_first_password stays translated (PR #47641 port)."""
+
+	def test_oversized_first_password_message_is_translated(self):
+		from frappe.auth import MAX_PASSWORD_SIZE
+		from frappe.core.doctype.user.user import set_first_password
+
+		with print_language("fr"), self.assertRaises(frappe.ValidationError) as raised:
+			set_first_password("x" * (MAX_PASSWORD_SIZE + 1))
+
+		self.assertEqual(
+			str(raised.exception),
+			"La taille du mot de passe dépasse la taille maximum autorisée.",
+		)

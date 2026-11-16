@@ -10,7 +10,7 @@ from frappe.flow import ToolContext
 from frappe.flow.assistant.assistant import ASSISTANT_AGENT_NAME, sync_builtin_assistant
 from frappe.flow.daemon import lifecycle
 from frappe.flow.daemon.client import DaemonClient, DaemonError
-from frappe.flow.doctype.flow_agent.flow_agent import MAX_SKILLS
+from frappe.flow.doctype.flow_agent.flow_agent import MAX_ITERATIONS_LIMIT, MAX_SKILLS, max_turns
 from frappe.flow.doctype.flow_skill.flow_skill import sync_skills
 from frappe.flow.doctype.flow_skill.test_flow_skill import AppSkills
 from frappe.flow.tests.test_fake_daemon import FakeDaemon
@@ -75,6 +75,29 @@ class TestFlowAgentValidation(IntegrationTestCase):
 			agent.set(field, value)
 			with self.subTest(field=field), self.assertRaisesRegex(frappe.ValidationError, error):
 				agent.save()
+
+
+# @dokos
+class TestFlowAgentIterationCap(IntegrationTestCase):
+	def setUp(self):
+		self.model_doc = frappe.get_doc(_model()).insert()
+
+	def tearDown(self):
+		frappe.db.rollback()
+
+	def test_max_iterations_is_held_to_the_benchs_cap(self):
+		agent = frappe.get_doc(_agent(self.model_doc.name, max_iterations=MAX_ITERATIONS_LIMIT)).insert()
+		agent.max_iterations = MAX_ITERATIONS_LIMIT + 1
+		with self.assertRaisesRegex(frappe.ValidationError, "at most 500"):
+			agent.save()
+		with patch.dict(frappe.local.conf, {"flow_max_iterations": 20}):
+			agent.reload()
+			agent.max_iterations = 21
+			with self.assertRaisesRegex(frappe.ValidationError, "at most 20"):
+				agent.save()
+			# a row saved before, or an agent defined in code, is held to the cap when it runs
+			self.assertEqual((max_turns(500), max_turns(None), max_turns(5)), (20, 20, 5))
+		self.assertEqual((max_turns(None), max_turns(10_000)), (100, MAX_ITERATIONS_LIMIT))
 
 
 class TestFlowAgentKnowledgeSearch(IntegrationTestCase):

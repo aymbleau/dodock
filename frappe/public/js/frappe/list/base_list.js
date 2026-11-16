@@ -845,6 +845,9 @@ class FilterArea {
 	// @dokos: feeds get_applied_filter_labels(); no upstream counterpart.
 	get_standard_filter_value(field) {
 		if (field.df.fieldtype === "Check") return __("Yes");
+		if (field.df.fieldtype === "Select") {
+			return field.$input.find(":selected").text() || String(field.get_value());
+		}
 
 		// text filters store their wildcards in the value; they are noise in a description
 		return String(field.get_value()).replace(/^%+|%+$/g, "");

@@ -594,11 +594,11 @@ frappe.ui.Filter = class {
 	// @dokos: feeds the list filter banner (FilterArea.get_applied_filter_labels in
 	// base_list.js). Upstream #44063 dropped it along with the filter tags it served.
 	get_filter_button_text() {
-		let value = this.utils.get_formatted_value(
-			this.field,
-			this.get_selected_label() || this.get_selected_value()
-		);
-		return `${__(this.field.df.label)} ${__(this.get_condition())} ${__(value)}`;
+		const field_label =
+			this.fieldselect.selected_label() ||
+			__(this.field.df.label, null, this.field.df.parent);
+		const condition = this.get_condition_label(this.get_condition());
+		return `${field_label} ${condition} ${this.get_filter_group().get_sheet_value(this)}`;
 	}
 
 	get_filter_group() {

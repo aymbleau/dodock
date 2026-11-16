@@ -270,6 +270,23 @@ class ApiCase(IntegrationTestCase):
 	"""A model, an agent and a scripted flow server behind the endpoints."""
 
 	def setUp(self):
+		# @dokos: the test hosts do not resolve, so the bench allows them like a private model server
+		self.enterContext(
+			patch.dict(
+				frappe.local.conf,
+				{
+					"flow_allow_private_model_hosts": [
+						"llm.example.com",
+						"provider.example.com",
+						"other.example.com",
+						"gateway.local",
+						"models.example.com",
+						"gw.example.com",
+						"api.example.com",
+					]
+				},
+			)
+		)
 		sync_builtin_tools()
 		self.enterContext(patch.dict(frappe.local.conf, {"flow_server_secret": "site-token"}))
 		self.enterContext(patch("frappe.flow.lib.model.resolve_provider_credentials", return_value={}))

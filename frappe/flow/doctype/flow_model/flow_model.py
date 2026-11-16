@@ -143,6 +143,9 @@ class FlowModel(Document):
 				_("Base URL must be an absolute http(s) URL."),
 				title=_("Invalid Base URL"),
 			)
+		from frappe.flow.lib.model import validate_model_base_url
+
+		validate_model_base_url(self.base_url)  # @dokos
 
 	def _validate_extra_params(self):
 		self.extra_params = self.extra_params or None  # a JSON column rejects ""
@@ -187,9 +190,17 @@ class FlowModel(Document):
 				title=_("Missing Dependency"),
 			)
 
-		from frappe.flow.lib.model import litellm_route, resolve_provider_credentials
+		from frappe.flow.lib.model import (
+			SITE_PROVIDER,
+			connection_error,
+			litellm_route,
+			resolve_provider_credentials,
+			validate_model_base_url,
+		)
 
 		provider_creds = resolve_provider_credentials(self.model_id, self.provider)
+		if self.provider != SITE_PROVIDER:  # @dokos
+			validate_model_base_url(self.base_url or provider_creds.get("base_url"))
 		api_key = self.get_password("api_key", raise_exception=False) or provider_creds.get("api_key") or None
 		model, base_url = litellm_route(self.model_id, self.base_url or provider_creds.get("base_url"))
 
@@ -207,7 +218,7 @@ class FlowModel(Document):
 		try:
 			litellm.completion(**kwargs)
 		except Exception as e:
-			frappe.throw(str(e)[:500] or type(e).__name__, title=_(type(e).__name__))
+			connection_error(e, _("Connection Failed"))  # @dokos: never echo the remote answer
 
 		return {"ok": True, "message": _("Connection OK")}
 
@@ -281,6 +292,8 @@ def _live_models(provider: str) -> list[str]:
 	"""The provider's /models list for its key and Base URL, like the harness's model picker."""
 	from flow_harness.model.discovery import MODEL_ENDPOINTS
 
+	from frappe.flow.lib.model import validate_model_base_url
+
 	doc = frappe.get_doc("Flow Provider", provider)
 	api_key = doc.get_password("api_key", raise_exception=False) or ""
 	base = (doc.base_url or "").rstrip("/")
@@ -299,7 +312,9 @@ def _live_models(provider: str) -> list[str]:
 		headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
 	if provider == "openrouter":
 		params = {"output_modalities": "text,embeddings"}  # its list is chat models alone by default
-	response = requests.get(url, headers=headers, params=params, timeout=10)
+	validate_model_base_url(url)  # @dokos
+	# @dokos: a redirect could lead the checked URL to a private address
+	response = requests.get(url, headers=headers, params=params, timeout=10, allow_redirects=False)
 	response.raise_for_status()
 	data = response.json()
 	ids = (row.get("id") or row.get("name") for row in data.get("data", data.get("models")))

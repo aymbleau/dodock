@@ -389,6 +389,25 @@ class TestGoogleCalendarSyncControllerBase(FrappeTestCase):
 		self.sync.push_delete(doc)
 		mock_gcal.events.return_value.update.assert_called_once()
 
+	@patch("frappe.integrations.doctype.google_calendar.google_calendar_sync.frappe.msgprint")
+	@patch("frappe.integrations.doctype.google_calendar.google_calendar_sync.frappe.log_error")
+	@patch.object(frappe.db, "exists", return_value="test-cal")
+	@patch("frappe.integrations.doctype.google_calendar.google_calendar_sync.get_google_calendar_object")
+	def test_push_delete_survives_expired_authorization(self, mock_get_cal, mock_exists, mock_log, mock_msg):
+		# @dokos: RefreshError (invalid_grant) must be logged, not raised
+		from google.auth.exceptions import RefreshError
+
+		mock_get_cal.side_effect = RefreshError("invalid_grant: Bad Request")
+		doc = _MockDoc(
+			google_calendar_event_id="evt_001",
+			sync_with_google_calendar=1,
+			google_calendar="test-cal",
+			google_calendar_id="cal@example.com",
+		)
+		self.sync.push_delete(doc)
+		mock_log.assert_called_once()
+		mock_msg.assert_called_once()
+
 	@patch.object(frappe.db, "exists")
 	@patch("frappe.integrations.doctype.google_calendar.google_calendar_sync.get_google_calendar_object")
 	def test_push_delete_skips_when_calendar_has_no_push_enabled(self, mock_get_cal, mock_exists):

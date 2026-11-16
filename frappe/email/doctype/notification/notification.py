@@ -1003,8 +1003,12 @@ def get_context(doc):
 	# @dokos: read-only helpers only. Templates and conditions run as the user who triggers the
 	# event, so they must not write to the database, send mail or enqueue jobs, nor change `doc`:
 	# they get a copy of its data (SafeDoc, as `frappe.get_doc` gives in templates).
+	safe_doc = SafeDoc(doc if isinstance(doc, dict) else doc.as_dict())
+	if not isinstance(doc, dict):
+		# @dokos: keeps `doc.has_value_changed(...)` working in conditions
+		object.__setattr__(safe_doc, "_source_doc", doc)
 	return {
-		"doc": SafeDoc(doc if isinstance(doc, dict) else doc.as_dict()),
+		"doc": safe_doc,
 		"nowdate": nowdate,
 		"frappe": render_safe_globals().frappe,
 	}

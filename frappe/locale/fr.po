@@ -26938,7 +26938,7 @@ msgstr "Structure de la requête"
 
 #: frappe/public/js/frappe/request.js:232
 msgid "Request Timed Out"
-msgstr "La Requête a Expirée"
+msgstr "La requête a expiré"
 
 #. Label of the timeout (Int) field in DocType 'Webhook'
 #: frappe/integrations/doctype/webhook/webhook.json
@@ -46803,6 +46803,18 @@ msgstr "Voir les {0} lignes"
 #: frappe/public/js/frappe/email/email_group_dialog/Dialog.vue:326
 msgid "Add ({0})"
 msgstr "Ajouter ({0})"
+
+#: frappe/public/js/frappe/email/email_group_dialog/Dialog.vue
+msgid "Add all"
+msgstr "Tout ajouter"
+
+#: frappe/public/js/frappe/email/email_group_dialog/Dialog.vue
+msgid "All eligible addresses will be added"
+msgstr "Toutes les adresses éligibles seront ajoutées"
+
+#: frappe/public/js/frappe/email/email_group_dialog/Dialog.vue
+msgid "Preview of the first {0} of {1} documents. All {1} documents will be processed when you add; to choose addresses one by one, add a filter to narrow the selection."
+msgstr "Aperçu des {0} premiers documents sur {1}. Les {1} documents seront traités à l'ajout ; pour choisir les adresses une à une, ajoutez un filtre afin de réduire la sélection."
 
 #: frappe/public/js/frappe/email/email_group_dialog/Dialog.vue:331
 msgid "No address can be added"

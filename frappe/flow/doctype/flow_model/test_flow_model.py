@@ -74,6 +74,36 @@ class TestFlowModelValidation(IntegrationTestCase):
 		doc.save()
 		self.assertIsNone(frappe.db.get_value("Flow Model", doc.name, "extra_params"))
 
+	# @dokos
+	def test_extra_params_take_only_sampling_options(self):
+		doc = frappe.get_doc(_model(extra_params='{"temperature": 0.2, "thinking": {"type": "enabled"}}'))
+		doc.insert()
+		self.assertEqual(doc.model_params(), {"temperature": 0.2, "thinking": {"type": "enabled"}})
+		for bad in (
+			'{"vertex_credentials": {"type": "external_account"}}',
+			'{"api_base": "http://127.0.0.1"}',
+			'{"aws_web_identity_token": "x"}',
+			'{"temperature": 0.2, "headers": {}}',
+			'{"thinking": {"budget": "os.environ/OPENAI_API_KEY"}}',
+			'{"stop": ["os.environ/SECRET"]}',
+		):
+			with self.subTest(bad), self.assertRaisesRegex(frappe.ValidationError, "Extra Params"):
+				frappe.get_doc(_model(title="Refused", extra_params=bad)).insert()
+
+	def test_a_row_saved_before_the_check_reaches_no_caller(self):
+		from frappe.flow.knowledge.embedder import _model_config
+		from frappe.flow.lib.model import model_config
+
+		doc = frappe.get_doc(_model()).insert()
+		doc.db_set("extra_params", '{"vertex_credentials": "{}"}')
+		doc.reload()
+		with patch("litellm.completion") as completion, self.assertRaises(frappe.ValidationError):
+			doc.test_connection()
+		completion.assert_not_called()
+		for build in (model_config, _model_config):
+			with self.subTest(build.__module__), self.assertRaises(frappe.ValidationError):
+				build(doc.name)
+
 
 class TestFlowModelProvider(IntegrationTestCase):
 	def setUp(self):

@@ -4322,6 +4322,8 @@ class TestDokosPatchesTxtIsResolvable(FrappeTestCase):
 		patches — they simply never run on an upgrading site, silently leaving the data they
 		fix unmigrated. Nothing errors, so only this guard notices. The MCP port (PR #44449,
 		dokos/dodock!12099) dropped the Contact Us Settings acknowledgement-email patch the same way.
+		The submission-queue-timeout port (PR #47312, dokos/dodock!13127, -Xtheirs) cut the
+		last 30 entries, classic charts/dashboards included.
 		"""
 		entries = set(self._patch_entries())
 		required = [
@@ -4329,6 +4331,8 @@ class TestDokosPatchesTxtIsResolvable(FrappeTestCase):
 			"frappe.patches.v16_0.remove_empty_navbar_settings",
 			"frappe.patches.v16_0.trim_contact_email_ids",
 			'execute:frappe.db.set_single_value("Contact Us Settings", "send_acknowledgement_email", 1)',
+			"frappe.patches.v16_0.set_classic_dashboards",
+			"frappe.patches.v17_0.keep_existing_sites_on_classic_charts",
 		]
 
 		missing = [p for p in required if p not in entries]

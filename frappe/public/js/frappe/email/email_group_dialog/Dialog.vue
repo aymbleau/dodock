@@ -65,13 +65,15 @@
 					type="checkbox"
 					:checked="select_all_checked"
 					:indeterminate="select_all_indeterminate"
-					:disabled="
-						!list_loaded || !admissible_emails.length || is_read_only || submitting
-					"
+					:disabled="!list_loaded || !admissible_emails.length || is_read_only || selection_read_only || submitting"
+					:aria-describedby="selection_read_only ? 'email-group-auto-selection-help' : null"
 					@change="toggle_all($event.target.checked)"
 				/>
 				{{ __("Select all admissible addresses") }}
 			</label>
+			<p v-if="selection_read_only" id="email-group-auto-selection-help" class="text-muted small mt-2">
+				{{ __("Individual selection is disabled because this list updates automatically from the filter criteria. All eligible addresses are selected.") }}
+			</p>
 		</div>
 
 		<!-- @dokos -->

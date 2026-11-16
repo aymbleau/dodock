@@ -1982,7 +1982,7 @@ frappe.ui.form.Form = class FrappeForm {
 		this.footnote_area = frappe.utils.set_footnote(this.footnote_area, this.body, txt);
 	}
 
-	add_custom_button(label, fn, group) {
+	add_custom_button(label, fn, group, type) {
 		// temp! old parameter used to be icon
 		if (
 			group &&
@@ -1992,7 +1992,7 @@ frappe.ui.form.Form = class FrappeForm {
 		)
 			group = null; // @dokos
 
-		let btn = this.page.add_inner_button(label, fn, group);
+		let btn = this.page.add_inner_button(label, fn, group, type);
 		if (btn) {
 			this.custom_buttons[label] = btn;
 		}

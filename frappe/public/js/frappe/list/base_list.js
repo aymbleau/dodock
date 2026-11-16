@@ -819,10 +819,18 @@ class FilterArea {
 	 * @dokos: feeds the filter banner above; no upstream Frappe counterpart.
 	 */
 	get_applied_filter_labels() {
+		// @dokos
 		const from_filter_popover = this.filter_list.filters
 			.filter((filter) => filter.field)
 			.filter((filter) => filter.get_selected_value() != null)
-			.map((filter) => filter.get_filter_button_text());
+			.map((filter) => {
+				const label =
+					filter.fieldselect.selected_label() ||
+					__(filter.field.df.label, null, filter.field.df.parent);
+				const condition = filter.get_condition_label(filter.get_condition());
+				const value = this.filter_list.get_sheet_value(filter);
+				return [label, condition, value].filter(Boolean).join(" ");
+			});
 
 		const fields_dict = this.list_view.page.fields_dict;
 		const from_standard_filters = Object.keys(fields_dict)

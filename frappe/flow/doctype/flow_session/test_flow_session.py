@@ -543,6 +543,7 @@ class TestFlowSessionServerConfig(IntegrationTestCase):
 		return self.session(**fields).server_config()
 
 	def test_the_config_is_valid_for_the_server(self):
+		self.enterContext(patch.object(lifecycle, "app_sources_readable", return_value=True))  # @dokos
 		frappe.get_doc(
 			{
 				"doctype": "Flow Skill",
@@ -676,6 +677,8 @@ class TestFlowSessionServerConfig(IntegrationTestCase):
 		self.assertEqual(config["subagents"][0]["model_params"], {"route": "fallback"})
 
 	def test_the_prompt_notes_the_app_source_only_for_enabled_code_tools(self):
+		# @dokos: app sources are read only where the bench allows it
+		self.enterContext(patch.object(lifecycle, "app_sources_readable", return_value=True))
 		frappe.db.set_value("Flow Agent", self.agent.name, "instructions", "")
 		# an empty prompt is still verbatim
 		self.assertEqual(self.config()["system_prompt"], lifecycle.app_source_prompt(["read", "grep"]))

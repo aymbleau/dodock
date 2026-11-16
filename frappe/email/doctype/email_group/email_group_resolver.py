@@ -3,12 +3,12 @@
 
 # Resolves documents to email candidates without writes.
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timezone
 from typing import Any
 
 import frappe
 from frappe import _
-from frappe.utils import parse_addr, validate_email_address
+from frappe.utils import cint, parse_addr, validate_email_address
 
 # @dokos
 RESOLVER_STATUSES = (
@@ -22,7 +22,11 @@ RESOLVER_STATUSES = (
 )
 
 BULK_ADD_BACKGROUND_THRESHOLD = 100
-BULK_ADD_JOB_METHOD = "frappe.email.doctype.email_group.email_group_resolver.run_background_candidate_selection"
+# @dokos: the Desk preview only resolves a sample of a large selection; the rest is resolved on add.
+PREVIEW_MAX_SAMPLE = 200
+BULK_ADD_JOB_METHOD = (
+	"frappe.email.doctype.email_group.email_group_resolver.run_background_candidate_selection"
+)
 
 
 # @dokos
@@ -140,9 +144,7 @@ def resolve_reference(
 	doctype = reference["reference_doctype"]
 	name = reference["reference_name"]
 	if not doctype or not name:
-		return [
-			make_status_row(reference, None, None, "error", reason="missing_reference")
-		]
+		return [make_status_row(reference, None, None, "error", reason="missing_reference")]
 	if not frappe.has_permission(doctype, "read", doc=name):
 		return [make_status_row(reference, None, None, "no_permission", reason="no_permission")]
 	if not is_reference_doctype_enabled(doctype):
@@ -394,9 +396,7 @@ def resolve_generic_reference(
 				is_primary_email=True,
 			)
 		)
-	if generic_email_field and allow_generic_fallback and any(
-		row["status"] == "no_email" for row in results
-	):
+	if generic_email_field and allow_generic_fallback and any(row["status"] == "no_email" for row in results):
 		generic_email = frappe.db.get_value(doctype, name, generic_email_field)
 		if generic_email and str(generic_email).strip():
 			results.extend(
@@ -777,7 +777,14 @@ def preview_candidates(
 	explicit_generic_emails: list[str] | str | None = None,
 	allow_generic_fallback: bool = False,
 	source_email_group: str | None = None,
+	sample_limit: int | str | None = None,
 ) -> dict[str, Any]:
+	"""Preview candidates without writes.
+
+	With `sample_limit`, only the first documents are resolved, so a large selection
+	does not time out the request. The result then carries a `preview` entry with the
+	number of documents in the selection and in the sample.
+	"""
 	from frappe.email.doctype.email_group.email_group_service import get_writable_group
 
 	get_writable_group(email_group)
@@ -785,7 +792,12 @@ def preview_candidates(
 		frappe.parse_json(references) if isinstance(references, str) else (references or [])
 	)
 	validate_source_email_group(email_group, normalized_references, source_email_group)
-	return resolve_candidates(
+	total_documents = len(normalize_references(normalized_references))
+	sample_limit = min(cint(sample_limit), PREVIEW_MAX_SAMPLE) if sample_limit else 0
+	truncated = bool(sample_limit) and total_documents > sample_limit
+	if truncated:
+		normalized_references = normalize_references(normalized_references)[:sample_limit]
+	result = resolve_candidates(
 		normalized_references,
 		email_group=email_group,
 		selection_mode=selection_mode,
@@ -799,6 +811,13 @@ def preview_candidates(
 		else explicit_generic_emails,
 		allow_generic_fallback=bool(allow_generic_fallback),
 	)
+	if sample_limit:
+		result["preview"] = {
+			"truncated": truncated,
+			"total_documents": total_documents,
+			"sampled_documents": min(total_documents, sample_limit),
+		}
+	return result
 
 
 # @dokos
@@ -816,6 +835,7 @@ def add_candidate_selection(
 	legal_basis: str | None = None,
 	source_email_group: str | None = None,
 	filter_context: dict[str, Any] | str | None = None,
+	select_all: bool = False,
 ) -> dict[str, Any]:
 	# @dokos
 	from frappe.email.doctype.email_group.email_group_service import get_writable_group
@@ -834,11 +854,14 @@ def add_candidate_selection(
 		"legal_basis": legal_basis,
 		"source_email_group": source_email_group,
 		"filter_context": filter_context,
+		"select_all": bool(cint(select_all)),
 	}
 	requested, invalid = normalize_selection(arguments["selection"])
-	if max(
-		len(normalize_references(arguments["references"])), len(set(requested)) + len(set(invalid))
-	) >= BULK_ADD_BACKGROUND_THRESHOLD:
+	if (
+		arguments["select_all"]
+		or max(len(normalize_references(arguments["references"])), len(set(requested)) + len(set(invalid)))
+		>= BULK_ADD_BACKGROUND_THRESHOLD
+	):
 		job_id = f"email_group_add_{frappe.generate_hash(length=32)}"
 		frappe.enqueue(BULK_ADD_JOB_METHOD, queue="long", job_id=job_id, arguments=arguments)
 		return {"queued": True, "job_id": job_id}
@@ -855,7 +878,11 @@ def run_background_candidate_selection(arguments: dict[str, Any]) -> dict[str, A
 	def report_progress(phase, processed=0, total=0):
 		if job:
 			try:
-				job.meta["email_group_add_progress"] = {"phase": phase, "processed": processed, "total": total}
+				job.meta["email_group_add_progress"] = {
+					"phase": phase,
+					"processed": processed,
+					"total": total,
+				}
 				job.save_meta()
 			except RedisError:
 				pass
@@ -903,7 +930,7 @@ def candidate_selection_job_has_live_execution(job) -> bool:
 	connection = job.connection
 	execution_registry = job.execution_registry
 	started_registry = job.started_job_registry
-	now = datetime.now(timezone.utc).timestamp()
+	now = datetime.now(UTC).timestamp()
 	execution_ids = connection.zrange(execution_registry.key, 0, -1)
 	for execution_id in execution_ids:
 		if isinstance(execution_id, bytes):
@@ -914,7 +941,7 @@ def candidate_selection_job_has_live_execution(job) -> bool:
 	if not execution_ids and job.started_at:
 		started_at = job.started_at
 		if started_at.tzinfo is None:
-			started_at = started_at.replace(tzinfo=timezone.utc)
+			started_at = started_at.replace(tzinfo=UTC)
 		return now - started_at.timestamp() < 30
 	return False
 
@@ -934,6 +961,7 @@ def _add_candidate_selection(
 	source_email_group=None,
 	filter_context=None,
 	progress_callback=None,
+	select_all=False,
 ) -> dict[str, Any]:
 	from frappe.email.doctype.email_group.email_group_service import (
 		PUBLIC_STATUSES,
@@ -946,7 +974,9 @@ def _add_candidate_selection(
 	filter_snapshot = None
 	if filter_context is not None and filter_context != "":
 		context = frappe.parse_json(filter_context) if isinstance(filter_context, str) else filter_context
-		normalized = normalize_references(frappe.parse_json(references) if isinstance(references, str) else references)
+		normalized = normalize_references(
+			frappe.parse_json(references) if isinstance(references, str) else references
+		)
 		if not isinstance(context, dict) or not isinstance(context.get("doctype"), str):
 			frappe.throw(_("Invalid filter context."))
 		doctype = context["doctype"]
@@ -980,7 +1010,8 @@ def _add_candidate_selection(
 			"duplicate_in_batch",
 		):
 			candidates_by_email.setdefault(candidate.get("canonical_email"), []).append(candidate)
-	requested, invalid = normalize_selection(selection)
+	# @dokos: `select_all` adds every admissible address, for previews that only showed a sample.
+	requested, invalid = normalize_selection(sorted(admissible) if select_all else selection)
 	seen: set[str] = set()
 	candidates_to_add = []
 	skipped = []
@@ -1158,9 +1189,7 @@ def get_eligible_doctypes() -> list[dict[str, str]]:
 			{"fieldtype": "Link", "options": "Contact"},
 		):
 			candidates.update(frappe.get_all(field_doctype, filters=filters, pluck=parent_field))
-	candidates.update(
-		frappe.get_all("Email Group Source", filters={"enabled": 1}, pluck="source_doctype")
-	)
+	candidates.update(frappe.get_all("Email Group Source", filters={"enabled": 1}, pluck="source_doctype"))
 	candidates.update(
 		frappe.get_all(
 			"Property Setter", filters={"property": ["in", ["fieldtype", "options"]]}, pluck="doc_type"

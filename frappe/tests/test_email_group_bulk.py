@@ -1,7 +1,7 @@
 # Copyright (c) 2026, Dokos SAS and contributors
 # License: MIT. See LICENSE
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from unittest.mock import patch
 
 import frappe
@@ -21,7 +21,9 @@ class TestEmailGroupBulk(IntegrationTestCase):
 	def setUp(self):
 		super().setUp()
 		self.enterContext(
-			patch("frappe.email.doctype.email_group.email_group_resolver.BULK_ADD_BACKGROUND_THRESHOLD", 100000)
+			patch(
+				"frappe.email.doctype.email_group.email_group_resolver.BULK_ADD_BACKGROUND_THRESHOLD", 100000
+			)
 		)
 		frappe.set_user("Administrator")
 		self.addCleanup(frappe.set_user, "Administrator")
@@ -102,13 +104,16 @@ class TestEmailGroupBulk(IntegrationTestCase):
 			job.execution_registry.key = "executions"
 			job.started_job_registry.key = "started"
 			job.connection.zrange.return_value = [b"execution"]
-			job.connection.zscore.return_value = datetime.now(timezone.utc).timestamp() + 90
-			get_status = lambda: resolver.get_candidate_selection_job(self.group.name, "email_group_add_test")
+			job.connection.zscore.return_value = datetime.now(UTC).timestamp() + 90
+
+			def get_status():
+				return resolver.get_candidate_selection_job(self.group.name, "email_group_add_test")
+
 			self.assertEqual(get_status()["status"], "started")
-			job.connection.zscore.return_value = datetime.now(timezone.utc).timestamp() - 1
+			job.connection.zscore.return_value = datetime.now(UTC).timestamp() - 1
 			self.assertEqual(get_status()["status"], "uncertain")
 			job.connection.zrange.return_value = []
-			job.started_at = datetime.now(timezone.utc)
+			job.started_at = datetime.now(UTC)
 			self.assertEqual(get_status()["status"], "started")
 			job.started_at -= timedelta(seconds=31)
 			self.assertEqual(get_status()["status"], "uncertain")
@@ -122,7 +127,9 @@ class TestEmailGroupBulk(IntegrationTestCase):
 	def test_background_execution_uses_rq_registry_expiry(self):
 		from rq.job import Job
 
-		from frappe.email.doctype.email_group.email_group_resolver import candidate_selection_job_has_live_execution
+		from frappe.email.doctype.email_group.email_group_resolver import (
+			candidate_selection_job_has_live_execution,
+		)
 		from frappe.utils.background_jobs import get_redis_conn
 
 		connection = get_redis_conn()
@@ -131,7 +138,7 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		executions = job.execution_registry.key
 		started = job.started_job_registry.key
 		execution_key = f"{job.id}:execution"
-		now = datetime.now(timezone.utc).timestamp()
+		now = datetime.now(UTC).timestamp()
 		try:
 			connection.zadd(executions, {"execution": now + 150})
 			connection.zadd(started, {execution_key: now + 90})
@@ -158,15 +165,21 @@ class TestEmailGroupBulk(IntegrationTestCase):
 	def test_background_progress_is_available_to_authorized_user(self):
 		from frappe.email.doctype.email_group import email_group_resolver as resolver
 
-		with patch("rq.get_current_job") as current_job, patch.object(resolver, "_add_candidate_selection") as add:
+		with (
+			patch("rq.get_current_job") as current_job,
+			patch.object(resolver, "_add_candidate_selection") as add,
+		):
 			job = current_job.return_value
 			job.meta = {}
 			add.side_effect = lambda **kwargs: kwargs["progress_callback"]("adding", 1, 2)
 			resolver.run_background_candidate_selection({"email_group": self.group.name})
-			self.assertEqual(job.meta["email_group_add_progress"], {"phase": "adding", "processed": 1, "total": 2})
+			self.assertEqual(
+				job.meta["email_group_add_progress"], {"phase": "adding", "processed": 1, "total": 2}
+			)
 			self.assertEqual(job.save_meta.call_count, 2)
-		with patch("frappe.utils.background_jobs.get_job", return_value=job), patch.object(
-			resolver, "candidate_selection_job_has_live_execution", return_value=True
+		with (
+			patch("frappe.utils.background_jobs.get_job", return_value=job),
+			patch.object(resolver, "candidate_selection_job_has_live_execution", return_value=True),
 		):
 			job.kwargs = {
 				"method": resolver.BULK_ADD_JOB_METHOD,
@@ -253,8 +266,7 @@ class TestEmailGroupBulk(IntegrationTestCase):
 			with writer.cursor() as cursor:
 				cursor.executemany(
 					"DELETE FROM `tabContact` WHERE name = %s AND first_name = %s",
-					[(f"{marker}-{index:04}", marker) for index in range(501)]
-					+ [(f"{marker}-new", marker)],
+					[(f"{marker}-{index:04}", marker) for index in range(501)] + [(f"{marker}-new", marker)],
 				)
 			writer.commit()
 			writer.close()
@@ -680,7 +692,9 @@ class TestEmailGroupBulk(IntegrationTestCase):
 			filter_context={"doctype": "Contact", "filters": {"first_name": marker}},
 		)
 		self.assertEqual(result["summary"]["added"], 1)
-		member = frappe.get_doc("Email Group Member", {"email_group": self.group.name, "email": "filter.unchanged@example.com"})
+		member = frappe.get_doc(
+			"Email Group Member", {"email_group": self.group.name, "email": "filter.unchanged@example.com"}
+		)
 		self.assertEqual(frappe.parse_json(member.sources[0].filter_snapshot), {"first_name": marker})
 		self.assertEqual(member.sources[0].reference_doctype, "Contact")
 		self.assertTrue(member.sources[0].started_on)
@@ -691,7 +705,11 @@ class TestEmailGroupBulk(IntegrationTestCase):
 	def test_source_member_deactivated_after_preview_is_rejected(self):
 		source = make_email_group(f"_Test Source Changed {frappe.generate_hash(length=8)}")
 		member = frappe.get_doc(
-			{"doctype": "Email Group Member", "email_group": source.name, "email": "changed.source@example.com"}
+			{
+				"doctype": "Email Group Member",
+				"email_group": source.name,
+				"email": "changed.source@example.com",
+			}
 		).insert()
 		references = self.references(member)
 		preview_candidates(
@@ -768,3 +786,37 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		self.assertEqual(result["summary"]["with_email"], 1)
 		self.assertEqual(result["summary"]["candidates"], 1)
 		self.assertEqual(result["summary"]["no_contact"], 1)
+
+	# @dokos
+	def test_preview_sample_limit_resolves_only_the_first_documents(self):
+		contacts = [
+			make_contact("Bulk sample", email=f"sample.{i}.{frappe.generate_hash(length=6)}@example.com")
+			for i in range(5)
+		]
+		names = sorted(contact.name for contact in contacts)
+		references = [{"reference_doctype": "Contact", "reference_name": name} for name in names]
+		preview = preview_candidates(references, self.group.name, sample_limit=2)
+		self.assertEqual(
+			preview["preview"], {"truncated": True, "total_documents": 5, "sampled_documents": 2}
+		)
+		self.assertEqual(preview["summary"]["documents"], 2)
+		small = preview_candidates(references, self.group.name, sample_limit=10)
+		self.assertEqual(small["preview"], {"truncated": False, "total_documents": 5, "sampled_documents": 5})
+		self.assertEqual(small["summary"]["documents"], 5)
+		self.assertNotIn("preview", preview_candidates(references, self.group.name))
+
+	# @dokos
+	def test_select_all_adds_every_admissible_address_without_listing_them(self):
+		emails = [f"all.{i}.{frappe.generate_hash(length=6)}@example.com" for i in range(3)]
+		contacts = [make_contact("Bulk all", email=email) for email in emails]
+		references = [{"reference_doctype": "Contact", "reference_name": c.name} for c in contacts]
+		with patch("frappe.enqueue") as enqueue:
+			result = add_candidate_selection(references, self.group.name, [], select_all=True)
+		self.assertTrue(result["queued"])
+		arguments = enqueue.call_args.kwargs["arguments"]
+		self.assertTrue(arguments["select_all"])
+		from frappe.email.doctype.email_group.email_group_resolver import run_background_candidate_selection
+
+		added = run_background_candidate_selection(arguments)
+		self.assertEqual(added["summary"]["added"], 3)
+		self.assertEqual(added["summary"]["selected"], 3)

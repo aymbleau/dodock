@@ -48,13 +48,20 @@ def _embedding_config() -> dict[str, Any]:
 
 
 def _model_config(model: str) -> dict[str, Any]:
-	from frappe.flow.lib.model import litellm_route, resolve_provider_credentials
+	from frappe.flow.lib.model import (
+		SITE_PROVIDER,
+		litellm_route,
+		resolve_provider_credentials,
+		validate_model_base_url,
+	)
 
 	doc = frappe.get_doc("Flow Model", model)
 	if not doc.enabled:
 		frappe.throw(_("Flow Model {0} is disabled.").format(model), title=_("Model Disabled"))
 
 	provider_creds = resolve_provider_credentials(doc.model_id, doc.provider)
+	if doc.provider != SITE_PROVIDER:  # @dokos
+		validate_model_base_url(doc.base_url or provider_creds.get("base_url"))
 	model_id, base_url = litellm_route(doc.model_id, doc.base_url or provider_creds.get("base_url"))
 	config: dict[str, Any] = {
 		**doc.model_params(),
@@ -73,7 +80,9 @@ def _embed_batch(texts: list[str], config: dict[str, Any], *, timeout: int) -> l
 		# @dokos: Extra Params may set a timeout too; the call's own wins
 		response = litellm.embedding(**{**config, "input": texts, "timeout": timeout})
 	except Exception as e:
-		frappe.throw(str(e)[:500] or type(e).__name__, title=_("Embedding Failed"))
+		from frappe.flow.lib.model import connection_error
+
+		connection_error(e, _("Embedding Failed"))  # @dokos: never echo the remote answer
 
 	entries = sorted(response.data, key=lambda entry: _get(entry, "index") or 0)
 	vectors = [[float(value) for value in _get(entry, "embedding")] for entry in entries]

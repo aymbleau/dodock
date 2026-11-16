@@ -40,6 +40,17 @@ CSS_PROPERTIES = {
 	"whiteSpace": "white-space",
 }
 PAGE_NUMBER_FIELDS = {"page": '<span class="page"></span>', "topage": '<span class="topage"></span>'}
+# @dokos: retained designs must remain removable after conversion
+PRINT_DESIGNER_FIELDS = (
+	"print_designer_print_format",
+	"print_designer_body",
+	"print_designer_header",
+	"print_designer_footer",
+	"print_designer_after_table",
+	"print_designer_settings",
+	"print_designer_preview_img",
+	"print_designer_template_app",
+)
 BARCODE_FORMATS = {
 	"qrcode": "QR",
 	"qr": "QR",

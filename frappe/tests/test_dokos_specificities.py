@@ -1359,6 +1359,7 @@ Report view (List dashboards feature)
   both with upstream's `btn-sm` and markup-in-msgid label: Mode B. Restored + tagged.
 
 Printing (NF525 fiscal print certification, cover pages)
+- Print Designer cleanup clears retained design fields -> printing.py (TestDokosPrintDesignerCleanup)
 - Print editor preserves role controls, document-value conditions, and HTML field markup -> printing.py (TestPrintEditorPortIntegrity); inline @dokos in PrintSettingsPanel.vue
 - frappe.utils.print_utils wraps get_print with the @sas certification hook                 -> HERE (TestDokosPrintCertificationHook)
   (sas_hook_get_print, resolved from the optional `certification_caisse` app inside a
@@ -2510,6 +2511,7 @@ from frappe.tests.dokos_specificities.printing import (
 	TestDokosGetPrintSpecificities,
 	TestDokosLetterToPdfStaysRemoved,
 	TestDokosPrintCertificationHook,
+	TestDokosPrintDesignerCleanup,
 	TestDokosPrintFormatListDropsStandard,
 	TestDokosPrintPreviewPageMargin,
 	TestDokosSaferGetVisibleColumnsRehydration,
@@ -2691,6 +2693,7 @@ __all__ = [
 	"TestDokosPostgresDatePartFunctions",
 	"TestDokosPostgresQueryEngineCasts",
 	"TestDokosPrintCertificationHook",
+	"TestDokosPrintDesignerCleanup",
 	"TestDokosPyprojectToml",
 	"TestDokosRQJobWorkerPoolStaysSkipped",
 	"TestDokosRegionalJsHookCountry",

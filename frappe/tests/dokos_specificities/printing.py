@@ -11,6 +11,27 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 
 
+class TestDokosPrintDesignerCleanup(FrappeTestCase):
+	def test_cleanup_removes_retained_design_fields(self):
+		from unittest.mock import patch
+
+		from frappe.printing.doctype.print_format.print_designer_converter import delete_print_designer_design
+
+		doc = frappe._dict(name="Example", print_designer=0, print_format_builder_beta=1, standard="No")
+		meta = frappe._dict(has_field=lambda field: field in {"print_designer_body", "print_designer_header"})
+		with (
+			patch.object(frappe, "only_for"),
+			patch.object(frappe, "get_doc", return_value=doc),
+			patch.object(frappe, "get_meta", return_value=meta),
+			patch.object(frappe.db, "set_value") as set_value,
+		):
+			delete_print_designer_design("Example")
+
+		set_value.assert_called_once_with(
+			"Print Format", "Example", {"print_designer_body": None, "print_designer_header": None}
+		)
+
+
 class TestPrintEditorPortIntegrity(FrappeTestCase):
 	def test_section_condition_reads_document_values(self):
 		from frappe.utils.print_format_generator import PrintFormatGenerator

@@ -1378,7 +1378,9 @@ def set_first_password(new_password: str) -> None:
 	if not new_password or not new_password.strip():
 		frappe.throw(_("Enter a password."), title=_("Invalid Password"))
 	if len(new_password) > MAX_PASSWORD_SIZE:
-		frappe.throw(_("{0} size exceeded the maximum allowed size.").format(_("New Password")))
+		# @dokos: keep the message update_password() uses: it is translated in fr.po, while
+		# upstream's "{0} size exceeded the maximum allowed size." is not (PR #47641 port).
+		frappe.throw(_("Password size exceeded the maximum allowed size."))
 	if not needs_password_setup():
 		frappe.throw(_("You already have a password. Change it from your settings."), frappe.PermissionError)
 	user = frappe.get_doc("User", frappe.session.user)

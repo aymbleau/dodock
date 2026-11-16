@@ -79,6 +79,25 @@ def remove_encrypted_password(doctype, name, fieldname="password"):
 	frappe.db.delete("__Auth", {"doctype": doctype, "name": name, "fieldname": fieldname})
 
 
+def has_password(user: str) -> bool:
+	"""Whether a password is stored for the user. Passwords are hashed rows, which
+	`get_decrypted_password` does not read."""
+	return bool(
+		frappe.qb.from_(Auth)
+		.select(Auth.name)
+		.where(
+			(Auth.doctype == "User")
+			& (Auth.name == user)
+			& (Auth.fieldname == "password")
+			& (Auth.encrypted == 0)
+		)
+		.limit(1)
+		.run()
+	)
+
+
+# @dokos: fork backport (dokos/dodock!9146) — update_password() refuses a new password equal to
+# the current one. Untagged at first, so the #47520 port (-Xtheirs) deleted it while the call stayed.
 def is_password_reused(user, pwd, doctype="User", fieldname="password"):
 	"""Return True if pwd matches the stored password for user, else False."""
 	result = (

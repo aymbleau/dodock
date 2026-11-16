@@ -17,6 +17,12 @@ Document controllers
   Helpdesk's Assignment Rule override and its MRO conflicted with the mixin, so inbound
   emails failed to create HD Tickets.
 
+User / password
+- update_password() refuses a new password equal to the current one through            -> HERE (TestDokosPasswordReuseCheck)
+  frappe.utils.password.is_password_reused (fork backport, dokos/dodock!9146). The
+  setup-flow port (PR #47520, dokos/dodock!13125, -Xtheirs) deleted the helper and its
+  import while the call in user.update_password stayed: NameError on every change.
+
 File uploader
 - Let the dialog manage its loading state so failed uploads remain retryable.          -> inline // @dokos in frappe/public/js/frappe/file_uploader/FileUploader.vue
 
@@ -6754,3 +6760,26 @@ class TestDokosDashboardWidgets(FrappeTestCase):
 			self._source("number_card_widget.js"),
 			"@dokos: the number card must expose its colour as --card-color for desktop.scss.",
 		)
+
+
+class TestDokosPasswordReuseCheck(FrappeTestCase):
+	"""@dokos: a new password equal to the current one is refused (dokos/dodock!9146)."""
+
+	def test_update_password_resolves_the_reuse_check(self):
+		from frappe.core.doctype.user import user as user_module
+
+		self.assertTrue(
+			callable(getattr(user_module, "is_password_reused", None)),
+			"@dokos: frappe/core/doctype/user/user.py must import is_password_reused; "
+			"update_password() calls it.",
+		)
+
+	def test_is_password_reused_matches_only_the_current_password(self):
+		from frappe.utils.password import is_password_reused, update_password
+
+		user = "test@example.com"
+		current = frappe.generate_hash()
+		update_password(user, current)
+
+		self.assertTrue(is_password_reused(user, current))
+		self.assertFalse(is_password_reused(user, frappe.generate_hash()))

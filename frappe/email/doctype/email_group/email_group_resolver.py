@@ -913,8 +913,11 @@ def get_candidate_preview_job(email_group: str, job_id: str):
 # @dokos
 @frappe.whitelist()
 def start_candidate_preview(
-	references, email_group: str, selection_mode: str = "Primary Contact",
-	generic_email_field: str | None = None, allow_generic_fallback: bool = False,
+	references: list[dict[str, Any]] | str,
+	email_group: str,
+	selection_mode: str = "Primary Contact",
+	generic_email_field: str | None = None,
+	allow_generic_fallback: bool = False,
 	source_email_group: str | None = None,
 ):
 	from frappe.email.doctype.email_group.email_group_service import get_writable_group

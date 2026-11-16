@@ -70,6 +70,11 @@ class TestEmailGroupBulk(IntegrationTestCase):
 			job = get_job.return_value
 			job.kwargs = {"method": resolver.BULK_PREVIEW_JOB_METHOD, "user": self.reader,
 				"kwargs": {"arguments": arguments}}
+			job.get_status.return_value = "started"
+			job.meta = {"preview_progress": {"processed": 25, "total": 100}}
+			with patch.object(resolver, "candidate_selection_job_has_live_execution", return_value=True):
+				status = resolver.get_candidate_preview_job(self.group.name, result["job_id"])
+			self.assertEqual(status["progress"], {"processed": 25, "total": 100})
 			job.get_status.return_value = "finished"
 			job.return_value.return_value = {"results": [{"email": "test@example.com"}]}
 			self.assertEqual(resolver.get_candidate_preview_job(self.group.name, result["job_id"])["status"], "finished")
@@ -379,6 +384,8 @@ class TestEmailGroupBulk(IntegrationTestCase):
 
 	# @dokos
 	def test_matching_1504_contacts_preserves_duplicates_and_oppositions_across_pages(self):
+		from frappe.email.doctype.email_group.email_group_resolver import run_background_candidate_preview
+
 		marker = f"Bulk 1504 {frappe.generate_hash(length=8)}"
 		for _ in range(1504):
 			make_contact(marker)
@@ -398,7 +405,10 @@ class TestEmailGroupBulk(IntegrationTestCase):
 			contact.save()
 		create_opposition("opposed.1504@example.com", scope="List", email_group=self.group.name)
 		references = [{"reference_doctype": "Contact", "reference_name": name} for name in names]
-		preview = preview_candidates(references, self.group.name)
+		with patch("rq.get_current_job") as current_job:
+			current_job.return_value.meta = {}
+			preview = run_background_candidate_preview({"references": references, "email_group": self.group.name})
+		self.assertEqual(current_job.return_value.meta["preview_progress"], {"processed": 1504, "total": 1504})
 		self.assertEqual(preview["summary"]["documents"], 1504)
 		self.assertEqual(preview["summary"]["candidates"], 4)
 		self.assertEqual(preview["counts"]["admissible"], 3)

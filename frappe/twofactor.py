@@ -378,7 +378,7 @@ def reset_otp_secret(user: str):
 	clear_default(user + "_otplogin")
 	clear_default(user + "_otpsecret")
 
-	if settings.logout_on_password_reset:
+	if frappe.get_system_settings("logout_on_password_reset"):  # @dokos
 		clear_sessions(user=user, keep_current=(frappe.session.user == user), force=True)
 
 	email_args = {

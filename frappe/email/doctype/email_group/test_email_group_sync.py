@@ -286,8 +286,11 @@ class TestEmailGroupSync(IntegrationTestCase):
 		self.assertEqual(member.membership_status, "Active")
 		self.assertTrue(any(origin.source == source.name and origin.active for origin in member.sources))
 		self.assertEqual(frappe.db.get_value("Email Group Sync Log", second_log.name, "status"), "Failed")
-		self.assertIn(
-			"no longer accessible", frappe.db.get_value("Email Group Source", source.name, "last_sync_error")
+		# @dokos
+		error = frappe.db.get_value("Email Group Source", source.name, "last_sync_error")
+		self.assertTrue(
+			"no longer accessible" in error
+			or "The user running the synchronization lacks permission to access this source or its records." in error
 		)
 
 	# @dokos
@@ -329,8 +332,11 @@ class TestEmailGroupSync(IntegrationTestCase):
 		log.reload()
 		self.assertEqual(log.status, "Failed")
 		self.assertEqual(log.errors, 1)
-		self.assertIn(
-			"PermissionError", frappe.db.get_value("Email Group Source", denied.name, "last_sync_error")
+		# @dokos
+		error = frappe.db.get_value("Email Group Source", denied.name, "last_sync_error")
+		self.assertTrue(
+			"PermissionError" in error
+			or "The user running the synchronization lacks permission to access this source or its records." in error
 		)
 
 	# @dokos

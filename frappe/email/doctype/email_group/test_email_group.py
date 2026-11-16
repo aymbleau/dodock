@@ -25,6 +25,25 @@ def eligible_user_emails(filters=None):
 
 class TestEmailGroup(IntegrationTestCase):
 	# @dokos
+	def test_saving_stale_group_preserves_current_subscriber_total(self):
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		group = make_email_group(f"Stale Total {frappe.generate_hash(length=8)}")
+		stale_group = frappe.get_doc("Email Group", group.name)
+		add_members(group.name, ["stale-total@example.com"])
+		stale_group.auto_update = 1
+		stale_group.save()
+		self.assertEqual(frappe.db.get_value("Email Group", group.name, "total_subscribers"), 1)
+
+	# @dokos
+	def test_updating_subscriber_total_does_not_overwrite_group_settings(self):
+		group = make_email_group(f"Stale Settings {frappe.generate_hash(length=8)}")
+		stale_group = frappe.get_doc("Email Group", group.name)
+		frappe.db.set_value("Email Group", group.name, "auto_update", 1, update_modified=False)
+		stale_group.update_total_subscribers()
+		self.assertEqual(frappe.db.get_value("Email Group", group.name, "auto_update"), 1)
+
+	# @dokos
 	def test_origin_permissions_with_real_restricted_doctype(self):
 		from frappe.api.v1 import read_doc
 		from frappe.client import get as get_document

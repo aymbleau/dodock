@@ -4,6 +4,7 @@
 import { startEmailGroupSync } from "./sync.js";
 // @dokos
 import { formatFilterSnapshot } from "./filter_format.mjs";
+import { sourceSyncMessage, syncLogMessage } from "./sync_messages.mjs";
 
 export function setupEmailGroupDashboard(frm, container, actions) {
 	const escape = (value) => frappe.utils.escape_html(String(value || ""));
@@ -324,19 +325,36 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 			"frappe.email.doctype.email_group.email_group.get_email_group_sync_log",
 			{ log_name: logName },
 		);
-		let details = log.details || "{}";
+		let details = {};
 		try {
-			details = JSON.stringify(JSON.parse(details), null, 2);
+			details = JSON.parse(log.details || "{}");
 		} catch (error) {
-			details = log.details || "{}";
+			details = {};
 		}
-		const errors = log.error_details
-			? `<h5>${__("Errors")}</h5><pre>${escape(log.error_details)}</pre>`
-			: "";
+		const reasons = {
+			invalid_email: __("Invalid email address"),
+			missing_email: __("No email address was found"),
+			missing_document: __("The selected record is no longer available"),
+			missing_reference: __("The selected record is invalid"),
+			missing_generic_email_field: __("No readable email field was found"),
+			no_permission: __("Not permitted"),
+			validation_failed: __("Email validation failed"),
+		};
+		const sources = (details.sources || []).map((source) => {
+			const errors = (source.resolution_errors || []).map((error) => {
+				const name = escape(error.reference_name);
+				const url = `/desk/${encodeURIComponent(frappe.router.slug(error.reference_doctype))}/${encodeURIComponent(error.reference_name)}`;
+				const record = error.reason === "no_permission" ? name : `<a href="${escape(url)}">${name}</a>`;
+				return `<li>${escape(__(error.reference_doctype))} · ${record} · ${escape(reasons[error.reason] || __("Unable to resolve this record"))}</li>`;
+			}).join("");
+			return `<div class="mb-3"><strong>${escape(source.source)}</strong><p>${escape(sourceSyncMessage(source, __))}</p>${errors ? `<ul>${errors}</ul>` : ""}</div>`;
+		}).join("");
+		const logMessage = syncLogMessage(log, details, __);
+		const errors = logMessage ? `<p>${escape(logMessage)}</p>` : "";
 		frappe.msgprint({
 			title: __("Synchronization Log"),
 			wide: true,
-			message: `<pre>${escape(details)}</pre>${errors}`,
+			message: `${sources || `<p>${__("No source details available.")}</p>`}${errors}`,
 		});
 	}
 

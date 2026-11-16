@@ -431,6 +431,13 @@ function open_dynamic_sources_preview(frm) {
 		manual_retained: __("Manual addition retained"),
 	};
 	const reason_labels = {
+		invalid_email: __("Invalid email address"),
+		missing_email: __("Missing email address"),
+		missing_document: __("The selected record is no longer available"),
+		missing_reference: __("Missing record reference"),
+		missing_generic_email_field: __("No readable email field was found"),
+		no_permission: __("No permission to read this record"),
+		validation_failed: __("Email validation failed"),
 		all_email_groups: __("Opted out of all mailing lists"),
 		contact_unsubscribed: __("Contact has unsubscribed"),
 		email_group: __("Unsubscribed from this mailing list"),
@@ -461,6 +468,12 @@ function open_dynamic_sources_preview(frm) {
 			);
 			if (current_request !== request_id) return;
 			const counts = result.counts;
+			const errors = (result.resolution_errors || []).map((error) => {
+				const name = escape(error.reference_name);
+				const url = `/desk/${encodeURIComponent(frappe.router.slug(error.reference_doctype))}/${encodeURIComponent(error.reference_name)}`;
+				const record = error.reason === "no_permission" ? name : `<a href="${escape(url)}">${name}</a>`;
+				return `<li>${escape(__(error.reference_doctype))} · ${record} · ${escape(reason_labels[error.reason] || __("Unable to resolve this record"))}</li>`;
+			}).join("");
 			const source_labels = new Map(
 				(result.sources || []).map((source, index) => [
 					source.name,
@@ -485,6 +498,7 @@ function open_dynamic_sources_preview(frm) {
 						<span>${__("Manual additions retained")}: <strong>${counts.manual_retained}</strong></span>
 					</div>
 					<div class="text-muted small">${__("No Contact")}: ${counts.no_contact} · ${__("No email")}: ${counts.no_email} · ${__("Errors")}: ${counts.errors}</div>
+					${errors ? `<h5 class="mt-3">${__("Records with errors")}</h5><ul>${errors}</ul>` : ""}
 				</div>
 			`);
 			const rows = (result.rows || [])

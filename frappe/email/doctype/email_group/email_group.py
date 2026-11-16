@@ -43,6 +43,9 @@ class EmailGroup(Document):
 
 	# @dokos
 	def validate(self):
+		if not self.is_new():
+			self.total_subscribers = self.get_total_subscribers()
+
 		# @dokos
 		if self.email_group_type == "Legacy":
 			previous = self.get_doc_before_save()
@@ -172,9 +175,10 @@ class EmailGroup(Document):
 			)
 		return result["counts"]["added"]
 
+	# @dokos
 	def update_total_subscribers(self):
 		self.total_subscribers = self.get_total_subscribers()
-		self.db_update()
+		self.db_set("total_subscribers", self.total_subscribers, update_modified=False)
 		return self.total_subscribers
 
 	def get_total_subscribers(self):

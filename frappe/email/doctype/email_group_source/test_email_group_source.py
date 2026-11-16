@@ -8,6 +8,41 @@ from frappe.tests import IntegrationTestCase
 
 class TestEmailGroupSource(IntegrationTestCase):
 	# @dokos
+	def test_sync_failure_reports_permission_and_validation_errors(self):
+		from unittest.mock import patch
+
+		from frappe.email.doctype.email_group_source.email_group_source import synchronize_sources
+
+		source = self.make_source().insert()
+		cases = [
+			(frappe.PermissionError("internal details"), "lacks permission"),
+			(frappe.ValidationError("Choose an email field"), "Choose an email field"),
+		]
+		for error, expected in cases:
+			with self.subTest(error=error), patch(
+				"frappe.email.doctype.email_group_source.email_group_source.synchronize_source",
+				side_effect=error,
+			):
+				result = synchronize_sources(self.email_group.name)[0]
+			self.assertIn(expected, result["error"])
+			self.assertEqual(frappe.db.get_value("Email Group Source", source.name, "last_sync_error"), result["error"])
+
+	# @dokos
+	def test_disabled_source_cleanup_failure_has_specific_message(self):
+		from unittest.mock import patch
+
+		from frappe.email.doctype.email_group_source.email_group_source import synchronize_sources
+
+		self.make_source(enabled=0).insert()
+		with patch(
+			"frappe.email.doctype.email_group.email_group_service.deactivate_source_origins",
+			side_effect=RuntimeError("internal details"),
+		):
+			result = synchronize_sources(self.email_group.name)[0]
+		self.assertIn("disabled source", result["error"])
+		self.assertNotIn("internal details", result["error"])
+
+	# @dokos
 	def test_failed_source_rolls_back_partial_changes_and_records_failure(self):
 		from unittest.mock import patch
 
@@ -28,7 +63,7 @@ class TestEmailGroupSource(IntegrationTestCase):
 		source.reload()
 		self.assertEqual(results[0]["status"], "Failed")
 		self.assertEqual(source.last_sync_status, "Failed")
-		self.assertIn("Source synchronization failed", source.last_sync_error)
+		self.assertIn("See the error log", source.last_sync_error)
 		self.assertEqual(
 			frappe.db.get_value("Email Group", self.email_group.name, "title"), self.email_group.title
 		)
@@ -99,6 +134,47 @@ class TestEmailGroupSource(IntegrationTestCase):
 	def test_filters_reject_unknown_fields(self):
 		with self.assertRaises(frappe.ValidationError):
 			self.make_source(filters='[["missing_field", "=", 1]]').insert()
+
+	# @dokos
+	def test_resolution_error_preserves_existing_origin_and_adds_valid_member(self):
+		from unittest.mock import patch
+
+		from frappe.email.doctype.email_group import email_group_resolver as resolver
+		from frappe.email.doctype.email_group_source.email_group_source import preview_sources, synchronize_source
+
+		users = []
+		for label in ("existing", "new"):
+			users.append(frappe.get_doc({
+				"doctype": "User",
+				"email": f"{label}.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": label,
+				"send_welcome_email": 0,
+			}).insert(ignore_permissions=True))
+		source = self.make_source(filters=frappe.as_json([["name", "=", users[0].name]])).insert()
+		synchronize_source(source)
+		source.filters = frappe.as_json([["name", "in", [user.name for user in users]]])
+		source.save()
+		original = resolver.resolve_reference
+
+		def resolve_with_error(reference, **kwargs):
+			if reference["reference_name"] == users[0].name:
+				return [resolver.make_status_row(reference, None, None, "error", reason="invalid_email")]
+			return original(reference, **kwargs)
+
+		with patch.object(resolver, "resolve_reference", side_effect=resolve_with_error):
+			result = synchronize_source(source)
+			preview = preview_sources(self.email_group.name)
+
+		self.assertEqual(result["resolution_counts"]["error"], 1)
+		expected = {"reference_doctype": "User", "reference_name": users[0].name, "reason": "invalid_email"}
+		self.assertEqual(result["resolution_errors"], [expected])
+		self.assertEqual(preview["resolution_errors"], [expected])
+		self.assertEqual(preview["counts"]["errors"], 1)
+		self.assertIn("1 error", result["summary"])
+		for user in users:
+			member = frappe.db.get_value("Email Group Member", {"email_group": self.email_group.name, "email": user.email}, "name")
+			self.assertTrue(member)
+			self.assertTrue(frappe.db.exists("Email Group Member Source", {"parent": member, "source": source.name, "active": 1}))
 
 	# @dokos
 	def test_filter_change_preserves_other_source_and_opposition(self):

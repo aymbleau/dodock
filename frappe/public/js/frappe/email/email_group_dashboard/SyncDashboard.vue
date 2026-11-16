@@ -41,7 +41,7 @@
 						<td>{{ __(source.source_doctype) }}</td>
 						<td>{{ __(source.last_sync_status || "Never Synced") }}</td>
 						<td>{{ formatDateTime(source.last_sync_at) }}</td>
-						<td>{{ [source.last_sync_summary, source.last_sync_error].filter(Boolean).join(" · ") || "—" }}</td>
+						<td>{{ [source.last_sync_summary, readableError(source.last_sync_error)].filter(Boolean).join(" · ") || "—" }}</td>
 					</tr>
 				</tbody>
 			</table>
@@ -121,6 +121,9 @@
 defineProps({ state: { type: Object, required: true } });
 const emit = defineEmits(["refresh", "run", "view-log", "retry-log", "cancel-log"]);
 const formatDateTime = (value) => value ? window.frappe.datetime.str_to_user(value) : window.__("—");
+const readableError = (value) => value?.includes("Traceback (most recent call last)")
+	? window.__("Synchronization failed. See the error log for technical details.")
+	: value;
 const runIcon = window.frappe.utils.icon("refresh-cw");
 const refreshIcon = window.frappe.utils.icon("rotate-cw");
 </script>

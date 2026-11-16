@@ -57608,3 +57608,139 @@ msgstr "Validé le"
 #: frappe/public/js/frappe/model/model.js
 msgid "First Printed On"
 msgstr "Imprimé pour la première fois le"
+
+#: frappe/automation/doctype/automation_flow/automation_flow.json
+msgid "Optional. The first occurrence is the date above; the rule gives the next ones, for example every 7 days, 4 times."
+msgstr "Facultatif. La première occurrence est la date ci-dessus ; la règle donne les suivantes, par exemple tous les 7 jours, 4 fois."
+
+#: frappe/automation/doctype/automation_flow/automation_flow.py
+msgid "This flow repeats forever: add a number of occurrences or an end date to the rule, or a condition that stops it."
+msgstr "Ce flux se répète indéfiniment : ajoutez un nombre d'occurrences ou une date de fin à la règle, ou une condition qui l'arrête."
+
+#: frappe/automation_engine/recurrence.py
+msgid "Invalid repeat rule {0}: {1}"
+msgstr "Règle de répétition {0} non valide : {1}"
+
+#: frappe/automation_engine/recurrence.py
+msgid "A repeat rule must be daily, weekly, monthly or yearly"
+msgstr "Une règle de répétition doit être quotidienne, hebdomadaire, mensuelle ou annuelle"
+
+#: frappe/automation_engine/actions/core.py
+msgid "Set Field Value"
+msgstr "Définir la valeur d'un champ"
+
+#: frappe/automation_engine/actions/core.py
+msgid "Create Document"
+msgstr "Créer un document"
+
+#: frappe/automation_engine/actions/core.py
+msgid "Increment Field Value"
+msgstr "Incrémenter la valeur d'un champ"
+
+#: frappe/automation_engine/actions/core.py
+msgid "Send Notification"
+msgstr "Envoyer une notification"
+
+#: frappe/automation_engine/actions/core.py
+msgid "Assign to User"
+msgstr "Assigner à un utilisateur"
+
+#: frappe/automation_engine/actions/core.py
+msgid "Call Webhook"
+msgstr "Appeler un webhook"
+
+#: frappe/automation_engine/actions/core.py
+msgid "Run Script"
+msgstr "Exécuter un script"
+
+#: frappe/automation_engine/actions/core.py
+msgid "System notifications require a Document Type"
+msgstr "Les notifications système nécessitent un type de document"
+
+#: frappe/automation_engine/actions/data.py
+msgid "Run Report"
+msgstr "Exécuter un rapport"
+
+#: frappe/automation_engine/actions/data.py
+msgid "Run a report and give its rows to the next steps."
+msgstr "Exécute un rapport et transmet ses lignes aux étapes suivantes."
+
+#: frappe/automation_engine/actions/data.py
+msgid "From the first day of the period"
+msgstr "Depuis le premier jour de la période"
+
+#: frappe/automation_engine/actions/data.py
+msgid "From Date Filter"
+msgstr "Filtre de date de début"
+
+#: frappe/automation_engine/actions/data.py
+msgid "To Date Filter"
+msgstr "Filtre de date de fin"
+
+#: frappe/automation_engine/actions/data.py
+msgid "Row Limit"
+msgstr "Nombre maximum de lignes"
+
+#: frappe/automation_engine/actions/data.py
+msgid "Filters must be a JSON object or list"
+msgstr "Les filtres doivent être un objet ou une liste JSON"
+
+#: frappe/automation_engine/actions/data.py
+msgid "Unknown Report"
+msgstr "Rapport inconnu"
+
+#: frappe/automation_engine/actions/data.py
+msgid "Unknown period"
+msgstr "Période inconnue"
+
+#: frappe/automation_engine/actions/data.py
+msgid "A step can read {0} rows at most"
+msgstr "Une étape peut lire {0} lignes au maximum"
+
+#: frappe/automation_engine/actions/data.py
+msgid "{0}: {1} rows"
+msgstr "{0} : {1} lignes"
+
+#: frappe/automation_engine/actions/data.py
+msgid "Read Number Card"
+msgstr "Lire une carte statistique"
+
+#: frappe/automation_engine/actions/data.py
+msgid "Read the value of a number card."
+msgstr "Lit la valeur d'une carte statistique."
+
+#: frappe/automation_engine/actions/data.py
+msgid "Extra Filters"
+msgstr "Filtres supplémentaires"
+
+#: frappe/automation_engine/actions/data.py
+msgid "Unknown Number Card"
+msgstr "Carte statistique inconnue"
+
+#: frappe/automation_engine/actions/data.py
+msgid "Custom number cards cannot be read by a flow"
+msgstr "Un flux ne peut pas lire les cartes statistiques personnalisées"
+
+#: frappe/automation_engine/actions/notification.py
+msgid "Trigger Notification"
+msgstr "Déclencher une notification"
+
+#: frappe/automation_engine/actions/notification.py
+msgid "Send a Notification for the document."
+msgstr "Envoie une notification pour le document."
+
+#: frappe/automation_engine/actions/notification.py
+msgid "Unknown Notification"
+msgstr "Notification inconnue"
+
+#: frappe/automation_engine/actions/notification.py
+msgid "The Notification {0} is for {1}, not {2}"
+msgstr "La notification {0} concerne {1}, pas {2}"
+
+#: frappe/automation_engine/actions/notification.py
+msgid "Notification {0} is disabled"
+msgstr "La notification {0} est désactivée"
+
+#: frappe/automation_engine/actions/notification.py
+msgid "Notification {0} triggered"
+msgstr "Notification {0} déclenchée"

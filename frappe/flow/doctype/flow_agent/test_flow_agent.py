@@ -375,7 +375,7 @@ class TestFlowAgentClientTools(IntegrationTestCase):
 				"description": "Another app's.",
 				"is_system_generated": 1,
 			}
-		).insert()
+		).insert(ignore_permissions=True)  # @dokos: as the app writes it
 		self.agent_doc.append("tools", {"tool": "other_app/read_records"})
 		self.agent_doc.save()
 		names = [tool.name for tool in self.agent_doc.client_tools()]

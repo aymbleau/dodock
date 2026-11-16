@@ -14,6 +14,14 @@ from frappe.model.document import Document
 SLUG_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
 IMPORT_PATH_PATTERN = re.compile(r"^[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)+$")
 MAIN_FUNCTION_NAME = "main"
+# @dokos: an Imported tool runs any function of the bench's apps, also the apps other sites
+# use. Only the apps' own tools (the flow_tools hook and Flow's builtins, written with
+# ignore_permissions) are Imported, unless the bench sets this key in common_site_config.json.
+ALLOW_IMPORTED_TOOLS_KEY = "flow_allow_imported_tools"
+
+
+def imported_tools_allowed() -> bool:  # @dokos
+	return bool(frappe.get_common_site_config(cached=True).get(ALLOW_IMPORTED_TOOLS_KEY))
 
 
 class FlowTool(Document):
@@ -111,6 +119,22 @@ class FlowTool(Document):
 				title=_("Reserved Function Name"),
 			)
 
+	def _validate_imported_by_code(self):  # @dokos
+		"""Desk and the API cannot point a tool at a function of the bench's apps."""
+		if self.flags.ignore_permissions or imported_tools_allowed():
+			return
+		# an app's saved row: validate_immutable refuses the change, by the saved flag
+		if not self.is_new() and frappe.db.get_value(self.doctype, self.name, "is_system_generated"):
+			return
+		if self.is_new() or self.has_value_changed("type") or self.has_value_changed("import_path"):
+			frappe.throw(
+				_(
+					"Imported tools come from the apps' code only. Create a Script tool instead, or ask the system administrator to set {0} in the bench configuration."
+				).format(f"<code>{ALLOW_IMPORTED_TOOLS_KEY}</code>"),
+				frappe.PermissionError,
+				title=_("Imported Tool Not Allowed"),
+			)
+
 	def _validate_type_fields(self):
 		if self.type == "Imported":
 			if not self.import_path:
@@ -124,6 +148,7 @@ class FlowTool(Document):
 				)
 			if self.code:
 				frappe.throw(_("Imported tools must not define inline code."), title=_("Unexpected Code"))
+			self._validate_imported_by_code()
 		elif self.type == "Script":
 			if not self.code:
 				frappe.throw(_("Code is required for Script tools."), title=_("Missing Code"))

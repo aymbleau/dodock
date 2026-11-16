@@ -1642,6 +1642,9 @@ Migrations (patches.txt fork patch block)
   Caught again by the S3 blob cache port (#46494, MR !12822): its -Xtheirs resolution
   replaced mark_flow_embedding_model with set_default_max_cached_file_size, which a later
   upstream commit removed -> the Flow embedding-model patch was left unlisted. Restored.
+  And again by the submission queue timeout port (#47311, MR !13140): its -Xtheirs
+  resolution replaced drop_flow_lancedb with a System Settings default `execute:` line,
+  which a later upstream commit removed -> the Flow LanceDB cleanup was left unlisted. Restored.
 
 Scheduled jobs (the `# @dokos` entries in hooks.py's scheduler_events)
 - Every `# @dokos`-tagged entry in hooks.py's `scheduler_events` must stay registered in a  -> HERE (TestDokosTagged

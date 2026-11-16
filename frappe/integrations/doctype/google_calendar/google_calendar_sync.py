@@ -4,6 +4,7 @@
 import json
 from typing import TYPE_CHECKING
 
+from google.auth.exceptions import RefreshError
 from googleapiclient.errors import HttpError
 
 import frappe
@@ -388,9 +389,8 @@ class GoogleCalendarSyncController:
 		):
 			return
 
-		google_calendar, _account = get_google_calendar_object(doc.google_calendar)
-
 		try:
+			google_calendar, _account = get_google_calendar_object(doc.google_calendar)
 			event = (
 				google_calendar.events()
 				.get(calendarId=doc.google_calendar_id, eventId=doc.google_calendar_event_id)
@@ -404,6 +404,15 @@ class GoogleCalendarSyncController:
 			).execute()
 		except HttpError as err:
 			frappe.msgprint(f"{_('Google Error')}: {json.loads(err.content)['error']['message']}")
+		except RefreshError:
+			# @dokos: an expired or revoked authorization must never block the deletion of the document
+			frappe.log_error(title=_("Google Calendar - Authorization is no longer valid"))
+			frappe.msgprint(
+				_(
+					"The Google Calendar authorization is no longer valid. The event was not cancelled in Google Calendar: reconnect Google Calendar and remove it manually."
+				),
+				indicator="orange",
+			)
 
 	# ------------------------------------------------------------------
 	# Private helpers

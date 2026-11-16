@@ -390,16 +390,14 @@ frappe.ui.Filter = class {
 		return this.utils.get_selected_label(this.field);
 	}
 
-	add_condition_help(condition) {
-		const description = ["in", "not in"].includes(condition)
-			? __("values separated by commas")
-			: __("use % as wildcard");
-
-		this.filter_edit_area.find(".filter-description").html(description);
-	}
-
-	get_condition() {
-		return this.filter_edit_area.find(".condition").val();
+	// @dokos: feeds the list filter banner (FilterArea.get_applied_filter_labels in
+	// base_list.js). Upstream #44063 dropped it along with the filter tags it served.
+	get_filter_button_text() {
+		const field_label =
+			this.fieldselect.selected_label() ||
+			__(this.field.df.label, null, this.field.df.parent);
+		const condition = this.get_condition_label(this.get_condition());
+		return `${field_label} ${condition} ${this.get_filter_group().get_sheet_value(this)}`;
 	}
 
 	set_condition(condition, trigger_change = false) {

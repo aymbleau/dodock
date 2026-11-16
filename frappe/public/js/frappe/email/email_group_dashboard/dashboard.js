@@ -4,6 +4,7 @@
 import { startEmailGroupSync } from "./sync.js";
 // @dokos
 import { formatFilterSnapshot } from "./filter_format.mjs";
+import { sourceSyncMessage, syncLogMessage } from "./sync_messages.mjs";
 
 export function setupEmailGroupDashboard(frm, container, actions) {
 	const escape = (value) => frappe.utils.escape_html(String(value || ""));
@@ -346,11 +347,10 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 				const record = error.reason === "no_permission" ? name : `<a href="${escape(url)}">${name}</a>`;
 				return `<li>${escape(__(error.reference_doctype))} · ${record} · ${escape(reasons[error.reason] || __("Unable to resolve this record"))}</li>`;
 			}).join("");
-			return `<div class="mb-3"><strong>${escape(source.source)}</strong><p>${escape(source.summary || __("Synchronization failed."))}</p>${errors ? `<ul>${errors}</ul>` : ""}</div>`;
+			return `<div class="mb-3"><strong>${escape(source.source)}</strong><p>${escape(sourceSyncMessage(source, __))}</p>${errors ? `<ul>${errors}</ul>` : ""}</div>`;
 		}).join("");
-		const errors = log.error_details || details.configuration_error
-			? `<p>${escape(details.configuration_error || __("Synchronization failed. See the error log for technical details."))}</p>`
-			: "";
+		const logMessage = syncLogMessage(log, details, __);
+		const errors = logMessage ? `<p>${escape(logMessage)}</p>` : "";
 		frappe.msgprint({
 			title: __("Synchronization Log"),
 			wide: true,

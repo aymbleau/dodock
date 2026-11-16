@@ -378,9 +378,9 @@ def synchronize_sources(email_group: str, *, run_as_responsible: bool = False) -
 					update_modified=False,
 				)
 				results.append({"source": source.name, "status": "Succeeded", "origins_removed": deactivated})
-			except Exception:
+			except Exception as exc:
 				frappe.db.rollback(save_point="email_group_sync_source")
-				results.append(mark_source_sync_failed(source, "cleanup failed"))
+				results.append(mark_source_sync_failed(source, "cleanup failed", exc))
 			continue
 		try:
 			# @dokos
@@ -400,9 +400,9 @@ def synchronize_sources(email_group: str, *, run_as_responsible: bool = False) -
 				update_modified=False,
 			)
 			results.append(result)
-		except Exception:
+		except Exception as exc:
 			frappe.db.rollback(save_point="email_group_sync_source")
-			results.append(mark_source_sync_failed(source, "synchronization failed"))
+			results.append(mark_source_sync_failed(source, "synchronization failed", exc))
 	return results
 
 
@@ -429,9 +429,16 @@ def source_execution_user(source, run_as_responsible: bool):
 
 
 # @dokos
-def mark_source_sync_failed(source, title: str) -> dict:
+def mark_source_sync_failed(source, title: str, exc: Exception) -> dict:
 	traceback = frappe.get_traceback()
-	error = _("Synchronization failed. See the error log for technical details.")
+	if isinstance(exc, frappe.PermissionError):
+		error = _("The user running the synchronization lacks permission to access this source or its records.")
+	elif isinstance(exc, frappe.ValidationError) and str(exc):
+		error = str(exc)
+	elif title == "cleanup failed":
+		error = _("Could not remove origins from the disabled source. See the error log for technical details.")
+	else:
+		error = _("Synchronization failed. See the error log for technical details.")
 	source.db_set(
 		{
 			"last_sync_status": "Failed",

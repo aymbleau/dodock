@@ -8,6 +8,41 @@ from frappe.tests import IntegrationTestCase
 
 class TestEmailGroupSource(IntegrationTestCase):
 	# @dokos
+	def test_sync_failure_reports_permission_and_validation_errors(self):
+		from unittest.mock import patch
+
+		from frappe.email.doctype.email_group_source.email_group_source import synchronize_sources
+
+		source = self.make_source().insert()
+		cases = [
+			(frappe.PermissionError("internal details"), "lacks permission"),
+			(frappe.ValidationError("Choose an email field"), "Choose an email field"),
+		]
+		for error, expected in cases:
+			with self.subTest(error=error), patch(
+				"frappe.email.doctype.email_group_source.email_group_source.synchronize_source",
+				side_effect=error,
+			):
+				result = synchronize_sources(self.email_group.name)[0]
+			self.assertIn(expected, result["error"])
+			self.assertEqual(frappe.db.get_value("Email Group Source", source.name, "last_sync_error"), result["error"])
+
+	# @dokos
+	def test_disabled_source_cleanup_failure_has_specific_message(self):
+		from unittest.mock import patch
+
+		from frappe.email.doctype.email_group_source.email_group_source import synchronize_sources
+
+		self.make_source(enabled=0).insert()
+		with patch(
+			"frappe.email.doctype.email_group.email_group_service.deactivate_source_origins",
+			side_effect=RuntimeError("internal details"),
+		):
+			result = synchronize_sources(self.email_group.name)[0]
+		self.assertIn("disabled source", result["error"])
+		self.assertNotIn("internal details", result["error"])
+
+	# @dokos
 	def test_failed_source_rolls_back_partial_changes_and_records_failure(self):
 		from unittest.mock import patch
 

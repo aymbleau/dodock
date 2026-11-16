@@ -182,13 +182,9 @@ export default class GridRow {
 			"Update"
 		);
 	}
-	sync_doc_from_locals() {
-		// re-point to the latest copy of this row in `locals`.
-		// unnamed (unsaved) rows aren't addressable by name there, so they keep
-		// the doc they were rendered with instead of getting dropped or
-		// cross-linked to another unnamed row.
-		if (this.frm && this.doc?.name) {
-			this.doc = locals[this.doc.doctype]?.[this.doc.name] || this.doc;
+	refresh() {
+		if (this.frm && this.doc && this.doc.name) {
+			this.doc = locals[this.doc.doctype][this.doc.name] || this.doc;
 		}
 	}
 	refresh() {

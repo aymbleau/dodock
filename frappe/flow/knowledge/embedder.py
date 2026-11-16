@@ -70,7 +70,8 @@ def _embed_batch(texts: list[str], config: dict[str, Any], *, timeout: int) -> l
 	import litellm
 
 	try:
-		response = litellm.embedding(input=texts, timeout=timeout, **config)
+		# @dokos: Extra Params may set a timeout too; the call's own wins
+		response = litellm.embedding(**{**config, "input": texts, "timeout": timeout})
 	except Exception as e:
 		frappe.throw(str(e)[:500] or type(e).__name__, title=_("Embedding Failed"))
 

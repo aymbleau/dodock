@@ -724,6 +724,7 @@ test("submission sends only the snapshot and reports server counts once", async 
   const vm = component();
   frappe.xcall = async () => ({ results: [candidate("One")] });
   await vm.load_preview("First");
+	vm.legal_basis = "Consent (Opt-In)";
   vm.toggle(vm.candidates[0]);
   const pending = deferred();
   const calls = [];
@@ -738,6 +739,7 @@ test("submission sends only the snapshot and reports server counts once", async 
   vm.submit();
   vm.submit();
   assert.equal(calls.length, 1);
+	assert.equal(calls[0].legal_basis, "Consent (Opt-In)");
   assert.deepEqual(
     calls[0].references.map((row) => row.reference_name),
     ["One", "Two"]
@@ -797,10 +799,18 @@ function listview() {
       this.value = value;
       return this;
     },
-    insertBefore() { return this; },
-    insertAfter() { return this; },
-    add() { return this; },
-    remove() { return this; },
+    insertBefore() {
+      return this;
+    },
+    insertAfter() {
+      return this;
+    },
+    add() {
+      return this;
+    },
+    remove() { 
+      return this; 
+    },
   });
   const view = {
     doctype: "Contact",

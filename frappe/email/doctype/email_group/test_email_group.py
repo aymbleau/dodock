@@ -901,10 +901,17 @@ class TestEmailGroup(IntegrationTestCase):
 		email_group = make_email_group("Duplicate Subscriber")
 		email = "duplicate.subscriber@example.com"
 
-		self.assertEqual(add_subscribers(email_group.name, [email]), 1)
+		self.assertEqual(add_subscribers(email_group.name, [email], legal_basis="Consent (Opt-In)"), 1)
+		member = frappe.get_doc("Email Group Member", {"email_group": email_group.name, "email": email})
+		self.assertEqual(member.legal_basis, "Consent (Opt-In)")
+		self.assertEqual(member.legal_basis_source, "Explicit")
+		with self.assertRaises(frappe.ValidationError):
+			add_subscribers(email_group.name, [email], legal_basis="invalid")
 
 		frappe.clear_messages()
-		self.assertEqual(add_subscribers(email_group.name, [email]), 1)
+		self.assertEqual(add_subscribers(email_group.name, [email], legal_basis="Legitimate Interest"), 1)
+		member.reload()
+		self.assertEqual(member.legal_basis, "Consent (Opt-In)")
 
 		messages = " ".join(msg.get("message", "") for msg in frappe.get_message_log())
 		self.assertIn("0 subscribers added", messages)

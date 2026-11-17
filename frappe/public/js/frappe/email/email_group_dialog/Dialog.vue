@@ -3,13 +3,14 @@
 		<!-- @dokos -->
 		<div class="text-muted small mb-2" aria-live="polite">
 			{{ __("{0} accessible records", [docnames.length]) }}
+			<span v-if="list_loaded && is_sample"> · {{ __("Counts below apply to the preview only.") }}</span>
 			<span v-if="list_loaded">
 				· {{ __("{0} unique candidate addresses", [candidate_count]) }}</span
 			>
 			<span v-if="list_loaded">
 				· {{ __("{0} admissible addresses", [admissible_emails.length]) }}</span
 			>
-			<span v-if="list_loaded">
+			<span v-if="list_loaded && !is_sample">
 				· {{ __("{0} addresses selected", [selectable_checked.length]) }}</span
 			>
 		</div>
@@ -65,19 +66,20 @@
 					type="checkbox"
 					:checked="select_all_checked"
 					:indeterminate="select_all_indeterminate"
-					:disabled="
-						!list_loaded || !admissible_emails.length || is_read_only || submitting
-					"
+					:disabled="!list_loaded || !admissible_emails.length || is_read_only || selection_read_only || submitting"
+					:aria-describedby="sample_notice ? 'email-group-selection-help' : null"
 					@change="toggle_all($event.target.checked)"
 				/>
 				{{ __("Select all admissible addresses") }}
 			</label>
+			<p v-if="sample_notice" id="email-group-selection-help" class="text-muted small mt-2" role="status">
+				{{ sample_notice }}
+			</p>
 		</div>
 
-		<!-- @dokos -->
-		<div v-if="sample_notice" class="text-muted mb-2" role="status">{{ sample_notice }}</div>
-
-		<div v-if="loading" class="text-muted p-3 text-center">{{ __("Loading…") }}</div>
+		<div v-if="loading" class="text-muted p-3 text-center" role="status" aria-live="polite">
+			{{ preview_progress || __("Loading…") }}
+		</div>
 
 		<div v-else-if="load_error" class="text-muted p-3" role="alert">{{ load_error }}</div>
 
@@ -178,6 +180,9 @@ import CandidateRow from "./CandidateRow.vue";
 // @dokos: large selections are previewed on a sample so the request does not time out.
 const PREVIEW_SAMPLE_LIMIT = 200;
 const PREVIEW_METHOD = "frappe.email.doctype.email_group.email_group_resolver.preview_candidates";
+const BACKGROUND_PREVIEW_METHOD = "frappe.email.doctype.email_group.email_group_resolver.start_candidate_preview";
+const PREVIEW_STATUS_METHOD = "frappe.email.doctype.email_group.email_group_resolver.get_candidate_preview_job";
+const BACKGROUND_PREVIEW_THRESHOLD = 100;
 const ADD_METHOD = "frappe.email.doctype.email_group.email_group_resolver.add_candidate_selection";
 const GENERIC_EMAIL_PREFIXES = new Set([
 	"accueil",
@@ -280,6 +285,7 @@ export default {
 			list_loaded: false,
 			load_error: null,
 			preview_version: 0,
+			preview_progress: "",
 			preview_info: null,
 		};
 	},
@@ -297,11 +303,16 @@ export default {
 		},
 		// @dokos
 		sample_notice() {
-			if (!this.is_sample) return "";
-			return __(
-				"Preview of the first {0} of {1} documents. All {1} documents will be processed when you add; to choose addresses one by one, add a filter to narrow the selection.",
-				[this.preview_info.sampled_documents, this.preview_info.total_documents]
-			);
+			if (this.is_sample && this.selection_read_only) {
+				return __("Preview limited to the first 200 records. All eligible addresses will be added. To select addresses individually, use filters to reduce the selection to 200 records or fewer and turn off automatic updates.");
+			}
+			if (this.is_sample) {
+				return __("Preview limited to the first 200 records. All eligible addresses will be added. To select addresses individually, use filters to reduce the selection to 200 records or fewer.");
+			}
+			if (this.selection_read_only) {
+				return __("Automatic updates are enabled. All eligible addresses are selected automatically.");
+			}
+			return "";
 		},
 		references() {
 			return this.docnames.map((name) => ({
@@ -399,7 +410,7 @@ export default {
 		can_submit() {
 			return (
 				Boolean(this.list_name) &&
-				this.selectable_checked.length > 0 &&
+				(this.is_sample || this.selectable_checked.length > 0) &&
 				!this.submitting &&
 				!this.loading &&
 				this.list_loaded
@@ -454,6 +465,9 @@ export default {
 				.join(" · ");
 		},
 		empty_message() {
+			if (this.is_sample) {
+				return __("No eligible addresses were found in the preview. The remaining records will be checked when adding.");
+			}
 			return __("Nobody can be added from the selected documents.");
 		},
 	},
@@ -511,6 +525,7 @@ export default {
 			this.preview_info = null;
 			this.list_loaded = false;
 			this.load_error = null;
+			this.preview_progress = "";
 			if (!list_name) return;
 			try {
 				const [doc] = await Promise.all([
@@ -518,7 +533,8 @@ export default {
 					this.load_generic_field(),
 				]);
 				if (version !== this.preview_version) return;
-				const result = await frappe.xcall(PREVIEW_METHOD, {
+				let result = await frappe.xcall(
+					this.references.length >= BACKGROUND_PREVIEW_THRESHOLD ? BACKGROUND_PREVIEW_METHOD : PREVIEW_METHOD, {
 					references: this.references,
 					email_group: list_name,
 					selection_mode,
@@ -527,6 +543,9 @@ export default {
 					source_email_group: this.source_email_group,
 					sample_limit: PREVIEW_SAMPLE_LIMIT,
 				});
+				if (result.queued) {
+					result = await this.wait_for_preview(list_name, result.job_id, version);
+				}
 				if (version !== this.preview_version) return;
 				this.preview_info = result.preview || null;
 				this.candidates = (result.results || []).map((row, index) => ({
@@ -595,13 +614,30 @@ export default {
 				this.list_loaded = true;
 			} catch (error) {
 				if (version === this.preview_version) {
-					this.load_error = __(
-						"Unable to load the candidates. Select the mailing list again to retry."
-					);
+					this.load_error = __("Unable to load the candidates. Try again or add a filter to reduce the number of records.");
 				}
 			} finally {
 				if (version === this.preview_version) this.loading = false;
 			}
+		},
+		async wait_for_preview(email_group, job_id, version) {
+			this.preview_progress = __("Waiting for the preview to start…");
+			while (version === this.preview_version) {
+				await new Promise((resolve) => setTimeout(resolve, 2000));
+				if (version !== this.preview_version) return null;
+				const response = await frappe.xcall(PREVIEW_STATUS_METHOD, { email_group, job_id });
+				if (version !== this.preview_version) return null;
+				if (response.status === "finished" && response.result) return response.result;
+				if (["failed", "unavailable", "uncertain", "finished"].includes(response.status)) {
+					throw new Error("Preview task unavailable");
+				}
+				if (response.status === "started") {
+					this.preview_progress = response.progress
+						? __("Checking records: {0} of {1}", [response.progress.processed, response.progress.total])
+						: __("Checking records…");
+				}
+			}
+			return null;
 		},
 		load_generic_field() {
 			if (this.doctype === "Contact" || this.doctype === "User" || this.generic_field) {

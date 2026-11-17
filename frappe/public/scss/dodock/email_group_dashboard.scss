@@ -206,6 +206,7 @@
 		width: 100%;
 		min-width: 980px;
 		table-layout: fixed;
+		overflow: visible; // @dokos
 	}
 
 	&__member-table th:nth-child(1),
@@ -215,7 +216,7 @@
 
 	&__member-table th:nth-child(2),
 	&__member-table td:nth-child(2) {
-		width: 24%;
+		width: 22%; // @dokos
 	}
 
 	&__member-table th:nth-child(3),
@@ -226,7 +227,7 @@
 	// @dokos
 	&__member-table th:nth-child(4),
 	&__member-table td:nth-child(4) {
-		width: 24%;
+		width: 22%; // @dokos
 	}
 
 	// @dokos
@@ -237,7 +238,57 @@
 
 	&__member-table th:nth-child(6),
 	&__member-table td:nth-child(6) {
-		width: 12%;
+		width: 10%; // @dokos
+	}
+
+	// @dokos
+	&__member-table th:nth-child(7),
+	&__member-table td:nth-child(7) {
+		width: 6%;
+	}
+
+	// @dokos
+	&__member-actions-menu {
+		position: relative;
+
+		summary {
+			cursor: pointer;
+			list-style: none;
+			padding: var(--spacing-2, 8px);
+		}
+
+		summary:focus-visible {
+			outline: 2px solid var(--primary);
+			outline-offset: 2px;
+		}
+
+		> div {
+			position: absolute;
+			right: 0;
+			z-index: 10;
+			min-width: 200px;
+			padding: var(--spacing-1, 4px);
+			background: var(--card-bg);
+			border: 1px solid var(--border-color);
+			border-radius: var(--radius-md, 8px);
+			box-shadow: var(--shadow-md);
+		}
+
+		button {
+			display: block;
+			width: 100%;
+			padding: var(--spacing-2, 8px);
+			border: 0;
+			background: transparent;
+			color: var(--text-color);
+			text-align: left;
+			white-space: nowrap;
+		}
+
+		button:hover,
+		button:focus-visible {
+			background: var(--control-bg);
+		}
 	}
 
 	// @dokos

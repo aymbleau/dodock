@@ -199,7 +199,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 					: ""
 			}</td><td>${linkedText}</td><td>${legalBasis}</td><td>${
 				sources || "—"
-			}</td><td>${status}</td></tr>`;
+			}</td><td>${status}</td><td>${frm.perm[0]?.write ? `<details class="email-group-dashboard__member-actions-menu"><summary aria-label="${__("Actions for {0}", [escape(member.email)])}">···</summary><div><button type="button" data-withdraw-member="${escape(member.name)}">${__("Remove from list")}</button><button type="button" data-unsubscribe-member="${escape(member.name)}">${__("Unsubscribe")}</button></div></details>` : ""}</td></tr>`;
 		});
 		const tbody = root.find("[data-members]");
 		if (append) tbody.append(rows.join(""));
@@ -207,7 +207,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 			tbody.html(
 				rows.length
 					? rows.join("")
-					: `<tr><td colspan="6" class="text-muted text-center">${__(
+					: `<tr><td colspan="7" class="text-muted text-center">${__(
 							"No members found",
 						)}</td></tr>`,
 			);
@@ -434,7 +434,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 		} catch (error) {
 			if (currentRequest !== requestId) return;
 			root.find("[data-members]").html(
-				`<tr><td colspan="6" class="text-danger text-center">${__("Could not load mailing list data")}</td></tr>`,
+				`<tr><td colspan="7" class="text-danger text-center">${__("Could not load mailing list data")}</td></tr>`,
 			);
 			root.find("[data-load-more]").prop("hidden", true);
 			frappe.show_alert({
@@ -585,6 +585,30 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 
 	// @dokos
 	root.on("click.emailGroupDashboard", "[data-add-members]", () => actions.openAddFromMenu());
+
+	// @dokos
+	root.on("click.emailGroupDashboard", "[data-withdraw-member]", function () {
+		const member_name = $(this).data("withdraw-member");
+		frappe.confirm(__("Remove this member from the mailing list?"), async () => {
+			try {
+				await frappe.xcall("frappe.email.doctype.email_group.email_group.remove_email_group_members", {
+					email_group: frm.doc.name, member_names: [member_name], action: "remove",
+				});
+				selectedMembers.delete(member_name);
+				loadMembers(false);
+			} catch (error) {
+				frappe.msgprint(error.message || __("Could not remove this member."));
+			}
+		});
+	});
+
+	// @dokos
+	root.on("click.emailGroupDashboard", "[data-unsubscribe-member]", function () {
+		selectedMembers.clear();
+		selectedMembers.add($(this).data("unsubscribe-member"));
+		updateSelectionSummary();
+		root.find("[data-remove-members]").trigger("click");
+	});
 
 	// @dokos
 	root.on("click.emailGroupDashboard", "[data-remove-members]", () => {

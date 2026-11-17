@@ -919,7 +919,7 @@ frappe.ui.Sidebar = class Sidebar {
 
 		// A workspace route is answered by the shell that stores it.
 		if (route[0] === "Workspaces" && route.length >= 2) {
-			return this.module_for_workspace(route[route.length - 1]);
+			return this.shell_for_workspace(route[route.length - 1]); // @dokos
 		}
 
 		const stated = this.shell_from_url(route);
@@ -1172,6 +1172,22 @@ frappe.ui.Sidebar = class Sidebar {
 		if (!shell || !name) return false;
 
 		return this.get_modules_linking(name, "Workspace").includes(shell);
+	}
+
+	// @dokos: the shell a workspace opens in. Several shells can share a module (Accounts holds
+	// Accounts, Invoicing, Payments and Financial Reports), and each of them carries every
+	// workspace of the module, so `module_for_workspace` alone answers with whichever comes first:
+	// the Invoicing dock entry landed in the Accounts shell. A shell whose own rows link the
+	// workspace is the better answer: the one the URL names, then the one on screen, then the
+	// first that links it. A workspace no shell links still falls back to its module.
+	shell_for_workspace(name) {
+		if (!name) return null;
+
+		const linking = this.get_modules_linking(name, "Workspace");
+		const held = [frappe.router.current_shell, this.current_module].find(
+			(shell) => shell && linking.includes(shell)
+		);
+		return held || linking[0] || this.module_for_workspace(name);
 	}
 
 	module_for_workspace(name) {

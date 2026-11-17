@@ -11,12 +11,13 @@ frappe.ui.form.on("Background Task", {
 			[
 				"frappe.email.doctype.email_group.email_group.process_csv_import_task",
 				"frappe.email.doctype.email_group.email_group.process_csv_preview_task",
-			].includes(frm.doc.method)
-			&& frm.doc.result
+			].includes(frm.doc.method) &&
+			frm.doc.result
 		) {
 			const is_preview = frm.doc.method.endsWith("process_csv_preview_task");
-			frm.add_custom_button(is_preview ? __("View CSV Preview") : __("View Import Report"), () =>
-				open_email_group_csv_import_report(frm.doc.task_id),
+			frm.add_custom_button(
+				is_preview ? __("View CSV Preview") : __("View Import Report"),
+				() => open_email_group_csv_import_report(frm.doc.task_id)
 			);
 		}
 
@@ -38,17 +39,20 @@ frappe.ui.form.on("Background Task", {
 				return;
 			}
 			if (frm.doc.allow_user_retry) {
-				frm.add_custom_button(__("Retry Task"), () => {
-					frappe.call({
-						method: "frappe.core.doctype.background_task.background_task.retry_task",
-						args: { task_id: frm.doc.task_id },
-						callback: () => {
-							frm.reload_doc();
-						},
-					});
-				})
-					.removeClass("btn-default")
-					.addClass("btn-primary");
+				frm.add_custom_button(
+					__("Retry Task"),
+					() => {
+						frappe.call({
+							method: "frappe.core.doctype.background_task.background_task.retry_task",
+							args: { task_id: frm.doc.task_id },
+							callback: () => {
+								frm.reload_doc();
+							},
+						});
+					},
+					null,
+					"primary"
+				);
 			}
 			return;
 		}
@@ -132,7 +136,6 @@ frappe.ui.form.on("Background Task", {
 	},
 });
 
-
 // @dokos
 function open_email_group_csv_import_report(task_id) {
 	const dialog = new frappe.ui.Dialog({
@@ -161,13 +164,15 @@ function open_email_group_csv_import_report(task_id) {
 		try {
 			const result = await frappe.xcall(
 				"frappe.email.doctype.email_group.email_group.get_csv_import_report",
-				{ task_id, start: page_start, page_length: 50 },
+				{ task_id, start: page_start, page_length: 50 }
 			);
 			start = result.start;
 			const summary = Object.entries(result.counts)
 				.map(
 					([status, count]) =>
-						`<span><strong>${count}</strong> ${escape(status_labels[status] || __(status))}</span>`,
+						`<span><strong>${count}</strong> ${escape(
+							status_labels[status] || __(status)
+						)}</span>`
 				)
 				.join(" · ");
 			const rows = result.rows
@@ -177,7 +182,7 @@ function open_email_group_csv_import_report(task_id) {
 						<td>${escape(row.email)}</td>
 						<td>${escape(status_labels[row.status] || __(row.status))}</td>
 						<td>${escape(row.reason)}</td>
-					</tr>`,
+					</tr>`
 				)
 				.join("");
 			const previous = start > 0;
@@ -187,18 +192,43 @@ function open_email_group_csv_import_report(task_id) {
 				${result.is_import ? `<p>${__("Addresses not imported")}</p>` : ""}
 				<div class="email-group-dashboard__table-wrap">
 					<table class="table email-group-dashboard__table">
-						<thead><tr><th>${__("Row")}</th><th>${__("Email")}</th><th>${__("Result")}</th><th>${__("Details")}</th></tr></thead>
-						<tbody>${rows || (result.is_import ? `<tr><td colspan="4">${__("All addresses were imported.")}</td></tr>` : "")}</tbody>
+						<thead><tr><th>${__("Row")}</th><th>${__("Email")}</th><th>${__("Result")}</th><th>${__(
+				"Details"
+			)}</th></tr></thead>
+						<tbody>${
+							rows ||
+							(result.is_import
+								? `<tr><td colspan="4">${__(
+										"All addresses were imported."
+								  )}</td></tr>`
+								: "")
+						}</tbody>
 					</table>
 				</div>
-				${result.total_rows ? `<p>${__("Showing {0}–{1} of {2} rows", [start + 1, start + result.rows.length, result.total_rows])}</p>` : ""}
+				${
+					result.total_rows
+						? `<p>${__("Showing {0}–{1} of {2} rows", [
+								start + 1,
+								start + result.rows.length,
+								result.total_rows,
+						  ])}</p>`
+						: ""
+				}
 				<div class="btn-group">
-					<button type="button" class="btn btn-default btn-sm" data-report-page="previous" ${previous ? "" : "disabled"}>${__("Previous")}</button>
-					<button type="button" class="btn btn-default btn-sm" data-report-page="next" ${next ? "" : "disabled"}>${__("Next")}</button>
+					<button type="button" class="btn btn-default btn-sm" data-report-page="previous" ${
+						previous ? "" : "disabled"
+					}>${__("Previous")}</button>
+					<button type="button" class="btn btn-default btn-sm" data-report-page="next" ${
+						next ? "" : "disabled"
+					}>${__("Next")}</button>
 				</div>
 			`);
 		} catch (error) {
-			wrapper.html(`<p class="text-danger">${escape(error.message || __("Unable to load the import report."))}</p>`);
+			wrapper.html(
+				`<p class="text-danger">${escape(
+					error.message || __("Unable to load the import report.")
+				)}</p>`
+			);
 		}
 	};
 

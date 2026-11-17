@@ -1038,7 +1038,8 @@ Object.assign(frappe.utils, {
 		// @dokos: the label is rendered as HTML, so the user-supplied name must be escaped.
 		if (route[0] === "Form" && route[1]) {
 			const doctype =
-				frappe.search.utils.make_icon("sticky-note") + frappe.utils.bold(__(route[1]));
+				frappe.search.utils.make_icon("sticky-note") +
+				frappe.utils.escape_html(__(route[1])).bold();
 			return route[1] === route[2]
 				? doctype
 				: doctype + " " + frappe.utils.escape_html(route[2]);

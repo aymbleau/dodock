@@ -229,7 +229,7 @@
 	// @dokos
 	&__member-table th:nth-child(4),
 	&__member-table td:nth-child(4) {
-		width: 22%; // @dokos
+		width: 20%; // @dokos
 	}
 
 	// @dokos
@@ -240,7 +240,12 @@
 
 	&__member-table th:nth-child(6),
 	&__member-table td:nth-child(6) {
-		width: 10%; // @dokos
+		width: 12%; // @dokos
+	}
+
+	// @dokos
+	&__member-table td:nth-child(6) &__disclosure > summary {
+		flex-wrap: nowrap;
 	}
 
 	// @dokos

@@ -273,7 +273,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 			tbody.html(
 				rows.length
 					? rows.join("")
-					: `<tr><td colspan="6" class="text-muted text-center">${__(
+					: `<tr><td colspan="7" class="text-muted text-center">${__(
 							"No members found"
 					  )}</td></tr>`
 			);
@@ -526,7 +526,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 		} catch (error) {
 			if (currentRequest !== requestId) return;
 			root.find("[data-members]").html(
-				`<tr><td colspan="6" class="text-danger text-center">${__(
+				`<tr><td colspan="7" class="text-danger text-center">${__(
 					"Could not load mailing list data"
 				)}</td></tr>`
 			);

@@ -2,6 +2,10 @@ import { test, expect } from "../support";
 
 // Asks a question of a sidebar against a synthetic `module_sidebars` world, then puts the real
 // one back. `question` is `[method, ...args]` on `frappe.ui.Sidebar.prototype`.
+//
+// A sidebar is a list of DocType links, or an object that may also name its `module` (the shell
+// by default), the `workspaces` the boot carries for that module, and the `workspace_links` its
+// own rows open.
 function ask(page, world, question) {
 	return page.evaluate(
 		([world, [method, ...args]]) => {
@@ -15,25 +19,40 @@ function ask(page, world, question) {
 			const real = {
 				module_sidebars: frappe.boot.module_sidebars,
 				canonical_shell: frappe.boot.canonical_shell,
+				entity_module: frappe.boot.entity_module,
 				app_rail_host: frappe.boot.app_rail_host,
 				current_shell: frappe.router.current_shell,
 			};
 
 			frappe.boot.module_sidebars = Object.fromEntries(
 				Object.entries(sidebars).map(([shell, value]) => {
-					const { links = [], app } = Array.isArray(value) ? { links: value } : value;
+					const {
+						links = [],
+						app,
+						module = shell,
+						workspaces = [],
+						workspace_links = [],
+					} = Array.isArray(value) ? { links: value } : value;
 					return [
 						shell,
 						{
 							name: shell,
-							module: shell,
+							module,
 							app,
-							items: links.map((link_to) => ({ link_type: "DocType", link_to })),
+							workspaces,
+							items: [
+								...links.map((link_to) => ({ link_type: "DocType", link_to })),
+								...workspace_links.map((link_to) => ({
+									link_type: "Workspace",
+									link_to,
+								})),
+							],
 						},
 					];
 				})
 			);
 			frappe.boot.canonical_shell = { DocType: canonical };
+			frappe.boot.entity_module = {};
 			frappe.boot.app_rail_host = rail_hosts;
 			frappe.router.current_shell = url_shell;
 
@@ -45,6 +64,7 @@ function ask(page, world, question) {
 			} finally {
 				frappe.boot.module_sidebars = real.module_sidebars;
 				frappe.boot.canonical_shell = real.canonical_shell;
+				frappe.boot.entity_module = real.entity_module;
 				frappe.boot.app_rail_host = real.app_rail_host;
 				frappe.router.current_shell = real.current_shell;
 			}
@@ -185,6 +205,60 @@ test.describe("Sidebar resolution", () => {
 			expect(await shell_for_route(page, { url_shell: null, on_screen: null })).toBe(
 				"Stock"
 			);
+		});
+	});
+
+	// @dokos: several shells in one module each carry all of the module's workspaces.
+	test.describe("which shell a workspace opens in", () => {
+		const module_workspaces = ["Accounting", "Invoicing", "Payments"];
+		const world = {
+			sidebars: {
+				Accounts: {
+					module: "Accounts",
+					workspaces: module_workspaces,
+					workspace_links: ["Accounting"],
+				},
+				Invoicing: {
+					module: "Accounts",
+					workspaces: module_workspaces,
+					workspace_links: ["Invoicing"],
+				},
+				Selling: {
+					module: "Selling",
+					workspaces: ["Selling"],
+					workspace_links: ["Invoicing"],
+				},
+			},
+		};
+		const shell_for_workspace = (page, workspace, shells = {}) =>
+			ask(page, { ...world, ...shells }, ["shell_for_route", ["Workspaces", workspace]]);
+
+		test("opens in the shell that links it, not the first of its module", async ({ page }) => {
+			expect(await shell_for_workspace(page, "Invoicing")).toBe("Invoicing");
+		});
+
+		test("ignores a URL shell that only shares the module", async ({ page }) => {
+			expect(await shell_for_workspace(page, "Invoicing", { url_shell: "Accounts" })).toBe(
+				"Invoicing"
+			);
+		});
+
+		test("takes the shell the URL names when it links the workspace", async ({ page }) => {
+			const result = await shell_for_workspace(page, "Invoicing", {
+				url_shell: "Selling",
+				on_screen: "Invoicing",
+			});
+			expect(result).toBe("Selling");
+		});
+
+		test("keeps the shell on screen when it links the workspace", async ({ page }) => {
+			expect(await shell_for_workspace(page, "Invoicing", { on_screen: "Selling" })).toBe(
+				"Selling"
+			);
+		});
+
+		test("falls back to its module when no shell links it", async ({ page }) => {
+			expect(await shell_for_workspace(page, "Payments")).toBe("Accounts");
 		});
 	});
 

@@ -1010,7 +1010,7 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertEqual(
 			included["counts"],
 			{
-				"active": 7,
+				"active": 4,
 				"inactive": 1,
 				"unsubscribed": 3,
 				"invalid": 1,
@@ -1576,6 +1576,7 @@ class TestEmailGroup(IntegrationTestCase):
 		opposition = frappe.get_doc("Email Group Unsubscribe", opposition_name)
 		self.assertEqual(opposition.reason, "Removed by a mailing list manager.")
 		member_doc = frappe.get_doc("Email Group Member", member)
+		self.assertEqual(member_doc.membership_status, "Inactive")
 		event = next(event for event in member_doc.events if event.reference_name == opposition.name)
 		self.assertEqual(event.event_type, "Commercial Opposition")
 		self.assertEqual(event.reason, opposition.reason)

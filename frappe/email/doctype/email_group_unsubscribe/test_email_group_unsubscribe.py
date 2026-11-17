@@ -29,10 +29,20 @@ class TestEmailGroupUnsubscribe(IntegrationTestCase):
 		with self.assertRaises((frappe.DuplicateEntryError, frappe.UniqueValidationError)):
 			self.make_unsubscribe(email=opposition.email, email_group=opposition.email_group).insert()
 
+	# @dokos
 	def test_revocation_releases_active_key(self):
+		from frappe.email.doctype.email_group.email_group_service import (
+			add_members,
+			create_opposition,
+			revoke_opposition,
+		)
+
 		opposition = self.make_unsubscribe()
-		opposition.insert()
-		opposition.revoke("Subscription renewed")
+		member = add_members(opposition.email_group, [opposition.email])["results"][0]["member"]
+		opposition = create_opposition(opposition.email, scope="List", email_group=opposition.email_group)
+		self.assertEqual(frappe.db.get_value("Email Group Member", member, "membership_status"), "Inactive")
+		revoke_opposition(opposition.name, "Subscription renewed")
+		self.assertEqual(frappe.db.get_value("Email Group Member", member, "membership_status"), "Active")
 		self.make_unsubscribe(email=opposition.email, email_group=opposition.email_group).insert()
 
 	def test_list_scope_rejects_type_target(self):

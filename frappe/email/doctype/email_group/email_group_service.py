@@ -472,6 +472,7 @@ def revoke_opposition(name: str, reason: str):
 	)
 	preserve_legacy_unsubscribes(doc.canonical_email)  # @dokos
 	doc.revoke(reason)
+	refresh_legacy_unsubscribed(doc.canonical_email)
 	return doc
 
 
@@ -593,7 +594,17 @@ def refresh_legacy_unsubscribed(
 		member = frappe.get_doc("Email Group Member", member_name)
 		group = frappe.get_doc("Email Group", member.email_group)
 		blocked = bool(get_exclusion(group, canonical_email, member=None, include_inactive=False))
-		frappe.db.set_value("Email Group Member", member.name, "unsubscribed", blocked, update_modified=False)
+		frappe.db.set_value(
+			"Email Group Member",
+			member.name,
+			{
+				"unsubscribed": blocked,
+				"membership_status": "Active"
+				if not blocked and any(source.active for source in member.sources)
+				else "Inactive",
+			},
+			update_modified=False,
+		)
 
 
 # @dokos

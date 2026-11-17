@@ -50988,3 +50988,11 @@ msgstr "La notification {0} est désactivée"
 #: frappe/automation_engine/actions/notification.py
 msgid "Notification {0} triggered"
 msgstr "Notification {0} déclenchée"
+
+#: frappe/integrations/doctype/google_calendar/google_calendar_sync.py
+msgid "Google Calendar - Authorization is no longer valid"
+msgstr "Google Agenda - L'autorisation n'est plus valide"
+
+#: frappe/integrations/doctype/google_calendar/google_calendar_sync.py
+msgid "The Google Calendar authorization is no longer valid. The event was not cancelled in Google Calendar: reconnect Google Calendar and remove it manually."
+msgstr "L'autorisation Google Agenda n'est plus valide. L'événement n'a pas été annulé dans Google Agenda : reconnectez Google Agenda et supprimez-le manuellement."

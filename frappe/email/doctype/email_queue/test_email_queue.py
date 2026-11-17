@@ -98,6 +98,22 @@ class TestEmailQueue(IntegrationTestCase):
 		finally:
 			frappe.flags.testing_email = False
 
+		new_builder = QueueBuilder(
+			recipients=[], bcc=[allowed_email, blocked_email], reference_doctype="Email Group",
+			reference_name=email_group.name, communication=communication.name,
+		)
+		self.assertEqual(new_builder.final_bcc(), [])
+		self.assertEqual(queue.get_current_email_group_recipients(), set())
+		from frappe.email.doctype.email_group.email_group import get_copy_addresses_data
+
+		with self.assertRaises(frappe.ValidationError):
+			get_copy_addresses_data(email_group.name, selected_emails=[allowed_email], for_sending=True)
+		with patch.object(queue, "update_status"), patch(
+			"frappe.email.doctype.email_queue.email_queue.notify_email_group_delivery_result"
+		), patch("frappe.email.doctype.email_queue.email_queue.SendMailContext") as context:
+			queue.send(force_send=True)
+			context.assert_not_called()
+
 	# @dokos
 	def test_email_group_delivery_notification_waits_for_all_queues_and_summarizes(self):
 		from frappe.email.doctype.email_group.email_group_service import add_members

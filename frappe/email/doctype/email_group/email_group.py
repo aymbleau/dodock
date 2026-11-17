@@ -802,7 +802,7 @@ def get_copy_addresses_data(
 	members = frappe.get_list(
 		"Email Group Member",
 		filters={"email_group": email_group},
-		fields=["name", "email", "canonical_email", "membership_status", "unsubscribed"],
+		fields=["name", "email", "canonical_email", "membership_status", "unsubscribed", "mailbox_not_found"],
 		limit=0,
 		order_by="email asc",
 	)
@@ -867,6 +867,9 @@ def get_copy_addresses_data(
 			counts["inactive"] += 1
 			continue
 		counts["active"] += 1
+		# @dokos
+		if member.mailbox_not_found:
+			continue
 		address = (member.email or "").strip()
 		validated = validate_email_address(address, throw=False)
 		valid_address = (

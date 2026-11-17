@@ -4656,7 +4656,7 @@
  "Rules for configuring series": "Règles de configuration des séries",
  "Rules for how states are transitions, like next state and which role is allowed to change state etc.": "Règles pour la manière dont les états effectuent des transitions, comme état suivant et quel rôle est autorisé à changer d'état, etc",
  "Rules with higher priority number will be applied first.": "Les règles avec une priorité plus élevée seront appliquées en premier.",
- "Run Import Now": "Lancer l'import maintenant",
+ "Run Import Now": "Synchroniser maintenant",
  "Run Jobs only Daily if Inactive For (Days)": "Ne lancer les tâches qu'une fois par jour si inactif depuis (jours)",
  "Run scheduled jobs only if checked": "Les tâches planifiées ne sont exécutées que si la case est cochée.",
  "Runtime in Minutes": "Durée d'exécution en minutes",

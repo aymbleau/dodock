@@ -1179,15 +1179,17 @@ def add_subscribers(  # @dokos
 # @dokos
 @frappe.whitelist()
 def remove_email_group_members(
-	email_group: str, member_names: list[str] | str, reason: str | None = None
+	email_group: str, member_names: list[str] | str, reason: str | None = None, action: str = "unsubscribe"
 ) -> dict:
 	group = frappe.get_doc("Email Group", email_group)
 	group.check_permission("write")
-	if group.email_group_type == "Service":
+	if action not in ("remove", "unsubscribe"):
+		frappe.throw(_("Invalid member action."))
+	if action == "unsubscribe" and group.email_group_type == "Service":
 		if not isinstance(reason, str) or not reason.strip():
 			frappe.throw(_("A reason is required to remove members from a Service mailing list."))
 		reason = reason.strip()
-	else:
+	elif action == "unsubscribe":
 		reason = _("Removed by a mailing list manager.")
 	if isinstance(member_names, str):
 		member_names = frappe.parse_json(member_names)
@@ -1210,6 +1212,19 @@ def remove_email_group_members(
 	from frappe.email.doctype.email_group.email_group_service import create_opposition
 
 	for member in members:
+		if action == "remove":
+			member_doc = frappe.get_doc("Email Group Member", member.name)
+			member_doc.manually_removed = 1
+			for source in member_doc.sources:
+				if source.active:
+					source.active = 0
+					source.ended_on = frappe.utils.now_datetime()
+					frappe.db.set_value(
+						"Email Group Member Source", source.name,
+						{"active": 0, "ended_on": source.ended_on}, update_modified=False,
+					)
+			member_doc.save()
+			continue
 		create_opposition(
 			member.email,
 			scope="List",
@@ -1217,6 +1232,8 @@ def remove_email_group_members(
 			source="Manual",
 			reason=reason,
 		)
+	if action == "remove":
+		group.update_total_subscribers()
 	return {"removed": len(members)}
 
 

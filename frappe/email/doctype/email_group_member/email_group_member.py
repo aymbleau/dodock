@@ -38,6 +38,7 @@ class EmailGroupMember(Document):
 		legal_basis_recorded_on: DF.Datetime | None
 		legal_basis_source: DF.Literal["List Default", "Explicit", "Historical"]
 		membership_status: DF.Literal["Active", "Inactive"]
+		manually_removed: DF.Check
 		sources: DF.Table[EmailGroupMemberSource]
 		unsubscribed: DF.Check
 		user: DF.Link | None

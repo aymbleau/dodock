@@ -96,11 +96,12 @@
 						<th>{{ __("Legal Basis") }}</th>
 						<th>{{ __("Sources") }}</th>
 						<th>{{ __("Status") }}</th>
+						<th><span class="sr-only">{{ __("Actions") }}</span></th>
 					</tr>
 				</thead>
 				<tbody data-members>
 					<tr>
-						<td colspan="6" class="text-muted text-center">{{ __("Loading…") }}</td>
+						<td colspan="7" class="text-muted text-center">{{ __("Loading…") }}</td>
 					</tr>
 				</tbody>
 			</table>

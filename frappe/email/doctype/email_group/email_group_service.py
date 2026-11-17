@@ -86,6 +86,10 @@ def add_member(group, email: str, *, origin: dict[str, Any], legal_basis: str | 
 		)
 
 	if member:
+		if member.manually_removed:
+			if origin.get("origin_type") in ("Dynamic", "Synchronized"):
+				return make_result("excluded", normalized_email, member=member.name, reason="manually_removed")
+			member.manually_removed = 0
 		return add_origin_to_member(member, normalized_email, origin, legal_basis)
 
 	values = {

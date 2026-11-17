@@ -80,6 +80,10 @@ DocType layout integrity (field_order — the other marker-less clobber)
   (PR #43590) dropped the whole `# @dokos` block of patches.txt.
   The MCP port (PR #44449, dokos/dodock!12099, -Xtheirs) dropped it again, together
   with the Contact Us Settings send_acknowledgement_email patch, now also required.
+- Every patch module shipped under frappe/patches/v16_0, v17_0 and the studio         -> HERE (TestDokosPatchesTxtIsResolvable)
+  `patches/` packages stays listed. Origin: the indexing refresh token port (PR #44854,
+  dokos/dodock!13210, -Xtheirs) cut the last 32 entries (Studio, Flow, hashed sessions)
+  to append its own patch, the third tail-clobber after #47312 and #44449.
 
 MCP server (opt-in)
 - System Settings.enable_mcp defaults to 0 and no patch in frappe/patches.txt turns    -> HERE (TestDokosMcpIsOptIn)
@@ -4379,6 +4383,37 @@ class TestDokosPatchesTxtIsResolvable(FrappeTestCase):
 			any('"legal_basis_source": "Legacy"' in p for p in self._patch_entries()),
 			"@dokos: the Email Group Member Legacy -> Historical legal_basis_source rename was "
 			"dropped from frappe/patches.txt.",
+		)
+
+	def test_shipped_patch_modules_are_listed(self):
+		"""Every patch module this branch ships must stay listed in frappe/patches.txt.
+
+		A -Xtheirs port resolves the patches.txt conflict to upstream's tail and drops every
+		fork entry after it. The indexing refresh token port (PR #44854, dokos/dodock!13210)
+		cut 32 entries (Studio, Flow, hashed sessions) to append its own patch.
+		"""
+		# helper modules imported by patches or tests, not patches themselves
+		helpers = {"frappe.patches.v16_0.sidebar_archive"}
+		app_dir = Path(frappe.get_app_path("frappe")).parent
+		patch_files = [
+			*Path(frappe.get_app_path("frappe", "patches", "v16_0")).rglob("*.py"),
+			*Path(frappe.get_app_path("frappe", "patches", "v17_0")).rglob("*.py"),
+			*Path(frappe.get_app_path("frappe", "studio")).rglob("patches/*.py"),
+		]
+		shipped = {
+			".".join(path.relative_to(app_dir).with_suffix("").parts)
+			for path in patch_files
+			if path.name != "__init__.py"
+		} - helpers
+		self.assertTrue(shipped)
+
+		entries = {p.split(maxsplit=1)[0] for p in self._patch_entries()}
+		missing = sorted(shipped - entries)
+		self.assertEqual(
+			missing,
+			[],
+			"@dokos: these patch modules ship on this branch but are no longer listed in "
+			f"frappe/patches.txt, so they never run on an upgrading site: {missing}",
 		)
 
 

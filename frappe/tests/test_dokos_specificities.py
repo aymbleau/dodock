@@ -136,6 +136,13 @@ Contacts <-> Email Groups (fork-only distribution lists on the Contact form)
   create-permission tests, and the insert failed with "Could not find Role: Sales User".
 
 Desk UI
+- Query report "Save" works with the fork's Tabulator renderer (use_tabulator):     -> inline // @dokos in frappe/public/js/frappe/views/reports/tabulator.js
+  TabulatorDataTable exposes getResizedColumnWidths(), as frappe-datatable does.
+  The port of PR #46150 (dokos/dodock!13226) read the resized widths from
+  this.datatable, so Save Report threw a TypeError on Tabulator reports.
+- The Save Report primary_action returns the frappe.call, so the fork dialog keeps   -> inline // @dokos in frappe/public/js/frappe/views/reports/query_report.js
+  the button busy (aria-busy) until the save resolves. PR #46150 (-Xtheirs) dropped
+  the `return` (fork side came from dokos/dodock!9146).
 - Interaction composer "Add Attachment" rendered as a button (btn btn-default),     -> HERE (TestDokosInteractionComposer)
   not a plain text-muted link (origin d3260d1bf0; survived the Octicons rewrite
   #39836 but the marker was stripped and re-added).

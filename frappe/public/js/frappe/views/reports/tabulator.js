@@ -39,6 +39,13 @@ export default class TabulatorDataTable {
 
 		this.table = new Tabulator(this.wrapper[0], tabulator_options);
 
+		// @dokos: Save Report reads the resized widths, as it does from frappe-datatable
+		this.resized_column_widths = new Map();
+		this.table.on("columnResized", (column) => {
+			const id = column.getDefinition().id;
+			if (id) this.resized_column_widths.set(id, column.getWidth());
+		});
+
 		/* Frappe Datatable parameters */
 		this.bodyScrollable = {
 			style: {
@@ -126,6 +133,11 @@ export default class TabulatorDataTable {
 		);
 	}
 
+	getResizedColumnWidths() {
+		// @dokos: same contract as frappe-datatable, used by Save Report
+		return new Map(this.resized_column_widths);
+	}
+
 	destroy() {
 		// Frappe parameter
 	}
@@ -150,6 +162,8 @@ export default class TabulatorDataTable {
 			this.set_data_idx_by_id();
 		});
 
+		// @dokos: refresh resets the widths, so forget the resized ones to save what is shown
+		this.resized_column_widths.clear();
 		this.table.getColumns().forEach((column) => {
 			column.setWidth(true);
 		});

@@ -1548,6 +1548,12 @@ class TestEmailGroup(IntegrationTestCase):
 		manager.add_roles("Desk User")
 
 		with self.set_user(manager.name):
+			removed = remove_email_group_members(email_group.name, [member], action="remove")
+			sync_after_removal = synchronize_members(email_group.name, [{"email": email}], origin_type="Dynamic")
+			self.assertEqual(removed, {"removed": 1})
+			self.assertEqual(sync_after_removal["counts"]["excluded"], 1)
+			self.assertFalse(frappe.db.exists("Email Group Unsubscribe", {"email": email, "email_group": email_group.name}))
+			self.assertEqual(add_members(email_group.name, [email])["counts"]["added"], 1)
 			result = remove_email_group_members(email_group.name, [member])
 			data = get_dashboard_data(email_group.name)
 			added = add_members(email_group.name, [email])

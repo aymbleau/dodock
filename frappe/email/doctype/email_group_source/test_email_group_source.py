@@ -178,8 +178,8 @@ class TestEmailGroupSource(IntegrationTestCase):
 
 	# @dokos
 	def test_filter_change_preserves_other_source_and_opposition(self):
-		from frappe.email.doctype.email_group.email_group import get_dashboard_data
-		from frappe.email.doctype.email_group.email_group_service import create_opposition
+		from frappe.email.doctype.email_group.email_group import get_dashboard_data, remove_email_group_members
+		from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition
 		from frappe.email.doctype.email_group_source.email_group_source import synchronize_source
 
 		user = frappe.get_doc(
@@ -198,6 +198,12 @@ class TestEmailGroupSource(IntegrationTestCase):
 		member_name = frappe.db.get_value(
 			"Email Group Member", {"email_group": self.email_group.name, "email": user.email}, "name"
 		)
+		remove_email_group_members(self.email_group.name, [member_name], action="remove")
+		synchronize_source(first)
+		self.assertEqual(frappe.db.get_value("Email Group Member", member_name, "membership_status"), "Inactive")
+		self.assertEqual(add_members(self.email_group.name, [user.email])["counts"]["added"], 1)
+		synchronize_source(first)
+		synchronize_source(second)
 		create_opposition(user.email, scope="List", email_group=self.email_group.name)
 
 		first.filters = frappe.as_json([["name", "=", "no-matching-user@example.com"]])
@@ -215,7 +221,7 @@ class TestEmailGroupSource(IntegrationTestCase):
 			row for row in get_dashboard_data(self.email_group.name)["members"] if row["name"] == member_name
 		)
 		self.assertEqual(
-			{row["source"]: row["active"] for row in member["sources"]},
+			{row["source"]: row["active"] for row in member["sources"] if row["source"]},
 			{first.name: False, second.name: True},
 		)
 		self.assertTrue(all(frappe.parse_json(row.filter_snapshot) == frappe.parse_json(filters) for row in origins))

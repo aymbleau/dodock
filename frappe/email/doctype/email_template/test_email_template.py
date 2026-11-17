@@ -3,6 +3,7 @@
 import json
 
 import frappe
+from frappe.core.doctype.user.test_user import test_user
 from frappe.core.doctype.user_permission.test_user_permission import create_user
 from frappe.custom.doctype.custom_field.custom_field import create_custom_field
 from frappe.email.doctype.email_template.email_template import get_email_template, get_email_templates
@@ -53,6 +54,18 @@ class TestEmailTemplate(IntegrationTestCase):
 		self.assertEqual(html["message"], '<div style="border: 1px solid red">Hi test@example.com</div>')
 		self.assertEqual(text["use_html"], 0)
 		self.assertEqual(text["subject"], "Hello test@example.com")
+
+	def test_get_email_templates_requires_read_permission(self):
+		template = frappe.get_doc(
+			doctype="Email Template", subject="Hi", response="Hi", reference_doctype="ToDo"
+		).insert(set_name="_Test Search Email Template")
+		args = ("Email Template", template.name, "name", 0, 20, {"reference_doctype": "ToDo"})
+
+		with test_user(roles=[]) as user, self.set_user(user.name):
+			self.assertRaises(frappe.PermissionError, get_email_templates, *args)
+
+		with test_user(roles=["Desk User"]) as user, self.set_user(user.name):
+			self.assertEqual(get_email_templates(*args), ((template.name, "ToDo"),))
 
 
 class TestEmailTemplatePermissions(IntegrationTestCase):

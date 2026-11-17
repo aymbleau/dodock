@@ -708,7 +708,15 @@ def get_dashboard_data(
 		filtered_rows = [
 			row
 			for row in filtered_rows
-			if any(source["origin_type"] == origin_type for source in row["sources"])
+			if any(
+				(
+					"Filter"
+					if source["origin_type"] in ("Manual", "Generic") and source["filter_snapshot"]
+					else source["origin_type"]
+				)
+				== origin_type
+				for source in row["sources"]
+			)
 		]
 	if relationship:
 		filtered_rows = [row for row in filtered_rows if row["relationship"] == relationship]

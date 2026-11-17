@@ -81,6 +81,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 			// @dokos
 			const sourceTheme = {
 				Dynamic: "violet",
+				Filter: "blue",
 				Generic: "gray",
 				Import: "cyan",
 				Manual: "blue",
@@ -92,9 +93,12 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 				.map((source) => {
 					// @dokos
 					const sourceStatus = source.active ? __("Active origin") : __("Inactive origin");
-					const theme = sourceTheme[source.origin_type];
+					const displayOrigin = ["Manual", "Generic"].includes(source.origin_type) && source.filter_snapshot
+						? "Filter"
+						: source.origin_type;
+					const theme = sourceTheme[displayOrigin];
 					// @dokos
-					const originLabel = __(source.origin_type, null, "Email Group Member Source");
+					const originLabel = displayOrigin === "Filter" ? __("Filter") : __(displayOrigin, null, "Email Group Member Source");
 					const label = source.active ? originLabel : __("{0} (inactive)", [originLabel]);
 					const sourceLink = source.source
 						? `<a href="/desk/${escape(
@@ -514,7 +518,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 					fieldtype: "Select",
 					label: __("Origin"),
 					context: "Email Group Member Source",
-					options: "\nDynamic\nGeneric\nImport\nManual\nSynchronized\nLegacy",
+					options: "\nDynamic\nFilter\nGeneric\nImport\nManual\nSynchronized\nLegacy",
 				},
 				{
 					fieldname: "relationship",

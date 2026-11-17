@@ -797,10 +797,18 @@ function listview() {
       this.value = value;
       return this;
     },
-    insertBefore() { return this; },
-    insertAfter() { return this; },
-    add() { return this; },
-    remove() { return this; },
+    insertBefore() {
+      return this;
+    },
+    insertAfter() {
+      return this;
+    },
+    add() {
+      return this;
+    },
+    remove() { 
+      return this; 
+    },
   });
   const view = {
     doctype: "Contact",

@@ -751,6 +751,10 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		self.assertEqual(member.sources[0].started_by, frappe.session.user)
 		self.assertEqual(member.legal_basis_source, "List Default")
 		self.assertEqual(member.sources[0].origin_type, "Manual")
+		from frappe.email.doctype.email_group.email_group import get_dashboard_data
+
+		self.assertEqual(get_dashboard_data(self.group.name, origin_type="Filter")["total"], 1)
+		self.assertEqual(get_dashboard_data(self.group.name, origin_type="Manual")["total"], 0)
 
 		member.delete()
 		result = add_candidate_selection(

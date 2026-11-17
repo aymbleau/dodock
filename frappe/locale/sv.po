@@ -29603,11 +29603,6 @@ msgstr "Begäran till interna nätverksadresser är inte tillåtna"
 msgid "Require Trusted Certificate"
 msgstr "Erfodra Betrodd Intyg"
 
-#. Label of the reqd (Check) field in DocType 'DocType Layout Field'
-#: frappe/core/doctype/doctype_layout_field/doctype_layout_field.json
-msgid "Required"
-msgstr "Erfordras"
-
 #. Description of the 'LDAP search path for Groups' (Data) field in DocType
 #. 'LDAP Settings'
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.json:272

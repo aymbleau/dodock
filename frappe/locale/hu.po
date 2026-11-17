@@ -12185,6 +12185,12 @@ msgstr "Email Várólista rekordok."
 msgid "Email Read Tracker URL"
 msgstr ""
 
+#. Label of the email_read_tracker_url (Small Text) field in DocType 'Email
+#. Queue'
+#: frappe/email/doctype/email_queue/email_queue.json:128
+msgid "Email Read Tracker URL"
+msgstr ""
+
 #. Label of the email_reply_help (HTML) field in DocType 'Email Template'
 #: frappe/email/doctype/email_template/email_template.json:49
 msgid "Email Reply Help"
@@ -25057,6 +25063,12 @@ msgstr "Csak a Jelentés Készítő típusú jelentések törölhetők"
 #: frappe/desk/reportview.py:401
 msgid "Only reports of type Report Builder can be edited"
 msgstr "Csak a Jelentés Készítő típusú jelentések szerkeszthetők"
+
+#. Description of the 'Apply User Permissions' (Check) field in DocType 'Web
+#. Form Field'
+#: frappe/website/doctype/web_form_field/web_form_field.json:64
+msgid "Only show and accept records allowed by the user's User Permissions."
+msgstr ""
 
 #. Description of the 'Apply User Permissions' (Check) field in DocType 'Web
 #. Form Field'

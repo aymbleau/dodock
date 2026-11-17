@@ -3329,6 +3329,12 @@ msgstr ""
 msgid "Apply User Permissions"
 msgstr "应用用户权限"
 
+#. Label of the apply_user_permissions (Check) field in DocType 'Web Form
+#. Field'
+#: frappe/website/doctype/web_form_field/web_form_field.json:67
+msgid "Apply User Permissions"
+msgstr "应用用户权限"
+
 #. Label of the apply_document_permissions (Check) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json:246
 msgid "Apply document permissions"
@@ -12266,6 +12272,12 @@ msgstr ""
 #. Description of a DocType
 #: frappe/email/doctype/email_queue/email_queue.json:5
 msgid "Email Queue records."
+msgstr ""
+
+#. Label of the email_read_tracker_url (Small Text) field in DocType 'Email
+#. Queue'
+#: frappe/email/doctype/email_queue/email_queue.json:128
+msgid "Email Read Tracker URL"
 msgstr ""
 
 #. Label of the email_read_tracker_url (Small Text) field in DocType 'Email
@@ -21248,6 +21260,11 @@ msgstr ""
 msgid "Login with {0} is not enabled"
 msgstr ""
 
+#: frappe/utils/oauth.py:182
+#, python-brace-format
+msgid "Login with {0} is not enabled"
+msgstr ""
+
 #. Label of the logo_uri (Data) field in DocType 'OAuth Client'
 #: frappe/integrations/doctype/oauth_client/oauth_client.json:149
 msgid "Logo URI"
@@ -25234,6 +25251,10 @@ msgstr ""
 msgid "Only CSS properties go here. Put rules with selectors in Print Settings, under Custom CSS."
 msgstr ""
 
+#: frappe/public/js/print_format_builder/components/inspector/StyleSection.vue:14
+msgid "Only CSS properties go here. Put rules with selectors in Print Settings, under Custom CSS."
+msgstr ""
+
 #: frappe/desk/query_report.py:561
 msgid "Only CSV and Excel formats are supported for export"
 msgstr ""
@@ -25362,6 +25383,12 @@ msgstr ""
 
 #: frappe/desk/doctype/workspace_customization/workspace_customization.py:65
 msgid "Only standard (app-shipped) workspaces can be customized."
+msgstr ""
+
+#. Description of the 'Apply User Permissions' (Check) field in DocType 'Web
+#. Form Field'
+#: frappe/website/doctype/web_form_field/web_form_field.json:64
+msgid "Only show and accept records allowed by the user's User Permissions."
 msgstr ""
 
 #. Description of the 'Apply User Permissions' (Check) field in DocType 'Web
@@ -34137,6 +34164,12 @@ msgstr ""
 msgid "Show all records, not only the ones the user created."
 msgstr ""
 
+#. Description of the 'Allow Read On All Link Options' (Check) field in DocType
+#. 'Web Form Field'
+#: frappe/website/doctype/web_form_field/web_form_field.json:56
+msgid "Show all records, not only the ones the user created."
+msgstr ""
+
 #. Label of the show_as_cc (Small Text) field in DocType 'Email Queue'
 #: frappe/email/doctype/email_queue/email_queue.json:50
 msgid "Show as cc"
@@ -36272,6 +36305,11 @@ msgstr ""
 msgid "Switch {0} to {1}?"
 msgstr ""
 
+#: frappe/printing/doctype/print_settings/print_settings.js:48
+#, python-brace-format
+msgid "Switch {0} to {1}?"
+msgstr ""
+
 #: frappe/public/js/print_format_builder/stores/index.js:419
 #, python-brace-format
 msgid "Switched back to Chromium: {0}"
@@ -37311,10 +37349,6 @@ msgstr ""
 msgid "The field {0} in {1} links to {2} and not {3}"
 msgstr ""
 
-#: frappe/core/doctype/user_type/user_type.py:111
-msgid "The field {0} is mandatory"
-msgstr ""
-
 #: frappe/core/doctype/file/file.py:211
 msgid "The fieldname you've specified in Attached To Field is invalid"
 msgstr ""
@@ -37855,6 +37889,10 @@ msgstr ""
 #. Description of the 'Is Public' (Check) field in DocType 'Dashboard Chart'
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json:238
 msgid "This chart will be available to all Users if this is set"
+msgstr ""
+
+#: frappe/utils/print_format_generator.py:427
+msgid "This condition could not be evaluated"
 msgstr ""
 
 #: frappe/utils/print_format_generator.py:427
@@ -40317,6 +40355,11 @@ msgstr ""
 #. Account'
 #: frappe/email/doctype/email_account/email_account.json:709
 msgid "Use this, for example, if all sent emails should also be send to an archive."
+msgstr ""
+
+#: frappe/printing/doctype/print_settings/print_settings.js:44
+#, python-brace-format
+msgid "Use {0}"
 msgstr ""
 
 #: frappe/printing/doctype/print_settings/print_settings.js:44
@@ -43641,6 +43684,11 @@ msgstr ""
 msgid "Zip file contains more than the maximum allowed {0} files"
 msgstr ""
 
+#: frappe/core/doctype/file/file.py:710
+#, python-brace-format
+msgid "Zip file contains more than the maximum allowed {0} files"
+msgstr ""
+
 #: frappe/core/doctype/file/file.py:720 frappe/core/doctype/file/file.py:738
 #, python-brace-format
 msgid "Zip file extracts to more than the maximum allowed size of {0} MB"
@@ -45833,6 +45881,11 @@ msgstr ""
 msgid "{0} print formats"
 msgstr ""
 
+#: frappe/printing/doctype/print_settings/print_settings.js:29
+#, python-brace-format
+msgid "{0} print formats"
+msgstr ""
+
 #: frappe/core/doctype/user_permission/user_permission_list.js:177
 #, python-brace-format
 msgid "{0} record deleted"
@@ -46027,6 +46080,11 @@ msgstr ""
 #: frappe/email/doctype/email_group/email_group.py:142
 #, python-brace-format
 msgid "{0} subscribers added"
+msgstr ""
+
+#: frappe/printing/doctype/print_settings/print_settings.js:57
+#, python-brace-format
+msgid "{0} switched"
 msgstr ""
 
 #: frappe/printing/doctype/print_settings/print_settings.js:57

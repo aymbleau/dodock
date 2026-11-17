@@ -69,8 +69,7 @@ onMounted(() => store.fetch());
 	.form-container {
 		flex: 1;
 		min-width: 0;
-		// @dokos: keep the canvas on the card background (origin 21e13503ffe)
-		// background-color: var(--disabled-control-bg);
+		background-color: var(--disabled-control-bg);
 	}
 
 	.form-sidebar {

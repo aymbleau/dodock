@@ -777,10 +777,6 @@ msgstr "crwdns90644:0{0}crwdnd90644:0{1}crwdne90644:0"
 msgid "A file with same name {} already exists"
 msgstr "crwdns90646:0crwdne90646:0"
 
-#: frappe/public/js/frappe/list/list_filter/layout_dialog.js:245
-msgid "A layout with this name already exists"
-msgstr "crwdns204761:0crwdne204761:0"
-
 #: frappe/core/doctype/file/file.py:122 frappe/core/doctype/file/file.py:177
 msgid "A folder cannot have a File URL"
 msgstr "crwdns268249:0crwdne268249:0"
@@ -3368,6 +3364,12 @@ msgstr "crwdns128264:0crwdne128264:0"
 #: frappe/desk/doctype/workspace_link/workspace_link.json
 msgid "Apply a specific layout when opening this DocType link"
 msgstr "crwdns202823:0crwdne202823:0"
+
+#. Label of the apply_user_permissions (Check) field in DocType 'Web Form
+#. Field'
+#: frappe/website/doctype/web_form_field/web_form_field.json:67
+msgid "Apply User Permissions"
+msgstr "crwdns293653:0crwdne293653:0"
 
 #. Label of the apply_user_permissions (Check) field in DocType 'Web Form
 #. Field'
@@ -12295,6 +12297,12 @@ msgstr "crwdns94132:0crwdne94132:0"
 #: frappe/email/doctype/email_queue/email_queue.json:5
 msgid "Email Queue records."
 msgstr "crwdns111508:0crwdne111508:0"
+
+#. Label of the email_read_tracker_url (Small Text) field in DocType 'Email
+#. Queue'
+#: frappe/email/doctype/email_queue/email_queue.json:128
+msgid "Email Read Tracker URL"
+msgstr "crwdns293655:0crwdne293655:0"
 
 #. Label of the email_read_tracker_url (Small Text) field in DocType 'Email
 #. Queue'
@@ -21292,6 +21300,11 @@ msgstr "crwdns148308:0{0}crwdne148308:0"
 msgid "Login with {0} is not enabled"
 msgstr "crwdns293657:0{0}crwdne293657:0"
 
+#: frappe/utils/oauth.py:182
+#, python-brace-format
+msgid "Login with {0} is not enabled"
+msgstr "crwdns293657:0{0}crwdne293657:0"
+
 #. Label of the logo_uri (Data) field in DocType 'OAuth Client'
 #: frappe/integrations/doctype/oauth_client/oauth_client.json:149
 msgid "Logo URI"
@@ -25336,6 +25349,10 @@ msgstr "crwdns130406:0crwdne130406:0"
 msgid "Only CSS properties go here. Put rules with selectors in Print Settings, under Custom CSS."
 msgstr "crwdns293661:0crwdne293661:0"
 
+#: frappe/public/js/print_format_builder/components/inspector/StyleSection.vue:14
+msgid "Only CSS properties go here. Put rules with selectors in Print Settings, under Custom CSS."
+msgstr "crwdns293661:0crwdne293661:0"
+
 #: frappe/desk/query_report.py:561
 msgid "Only CSV and Excel formats are supported for export"
 msgstr "crwdns200460:0crwdne200460:0"
@@ -25461,6 +25478,12 @@ msgstr "crwdns98142:0crwdne98142:0"
 #: frappe/desk/reportview.py:401
 msgid "Only reports of type Report Builder can be edited"
 msgstr "crwdns98144:0crwdne98144:0"
+
+#. Description of the 'Apply User Permissions' (Check) field in DocType 'Web
+#. Form Field'
+#: frappe/website/doctype/web_form_field/web_form_field.json:64
+msgid "Only show and accept records allowed by the user's User Permissions."
+msgstr "crwdns293663:0crwdne293663:0"
 
 #. Description of the 'Apply User Permissions' (Check) field in DocType 'Web
 #. Form Field'
@@ -27420,10 +27443,6 @@ msgstr "crwdns98700:0crwdne98700:0"
 #: frappe/public/js/frappe/form/template_manager.js:252
 msgid "Please enter a template name"
 msgstr "crwdns203033:0crwdne203033:0"
-
-#: frappe/public/js/frappe/file_uploader/FileUploader.vue:547
-msgid "Please enter a valid URL"
-msgstr "crwdns195964:0crwdne195964:0"
 
 #: frappe/public/js/frappe/file_uploader/FileUploader.vue:563
 msgid "Please enter a valid URL"
@@ -34296,6 +34315,12 @@ msgstr "crwdns111236:0crwdne111236:0"
 msgid "Show all records, not only the ones the user created."
 msgstr "crwdns293665:0crwdne293665:0"
 
+#. Description of the 'Allow Read On All Link Options' (Check) field in DocType
+#. 'Web Form Field'
+#: frappe/website/doctype/web_form_field/web_form_field.json:56
+msgid "Show all records, not only the ones the user created."
+msgstr "crwdns293665:0crwdne293665:0"
+
 #. Label of the show_as_cc (Small Text) field in DocType 'Email Queue'
 #: frappe/email/doctype/email_queue/email_queue.json:50
 msgid "Show as cc"
@@ -36431,6 +36456,11 @@ msgstr "crwdns197052:0crwdne197052:0"
 msgid "Switch {0} to {1}?"
 msgstr "crwdns293667:0{0}crwdnd293667:0{1}crwdne293667:0"
 
+#: frappe/printing/doctype/print_settings/print_settings.js:48
+#, python-brace-format
+msgid "Switch {0} to {1}?"
+msgstr "crwdns293667:0{0}crwdnd293667:0{1}crwdne293667:0"
+
 #: frappe/public/js/print_format_builder/stores/index.js:419
 #, python-brace-format
 msgid "Switched back to Chromium: {0}"
@@ -38010,6 +38040,10 @@ msgstr "crwdns279589:0crwdne279589:0"
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json:238
 msgid "This chart will be available to all Users if this is set"
 msgstr "crwdns131478:0crwdne131478:0"
+
+#: frappe/utils/print_format_generator.py:427
+msgid "This condition could not be evaluated"
+msgstr "crwdns293669:0crwdne293669:0"
 
 #: frappe/utils/print_format_generator.py:427
 msgid "This condition could not be evaluated"
@@ -40471,6 +40505,11 @@ msgstr "crwdns131720:0crwdne131720:0"
 #: frappe/email/doctype/email_account/email_account.json:709
 msgid "Use this, for example, if all sent emails should also be send to an archive."
 msgstr "crwdns152545:0crwdne152545:0"
+
+#: frappe/printing/doctype/print_settings/print_settings.js:44
+#, python-brace-format
+msgid "Use {0}"
+msgstr "crwdns293673:0{0}crwdne293673:0"
 
 #: frappe/printing/doctype/print_settings/print_settings.js:44
 #, python-brace-format
@@ -43827,6 +43866,11 @@ msgstr "crwdns131912:0crwdne131912:0"
 msgid "Zip file contains more than the maximum allowed {0} files"
 msgstr "crwdns293677:0{0}crwdne293677:0"
 
+#: frappe/core/doctype/file/file.py:710
+#, python-brace-format
+msgid "Zip file contains more than the maximum allowed {0} files"
+msgstr "crwdns293677:0{0}crwdne293677:0"
+
 #: frappe/core/doctype/file/file.py:720 frappe/core/doctype/file/file.py:738
 #, python-brace-format
 msgid "Zip file extracts to more than the maximum allowed size of {0} MB"
@@ -46059,6 +46103,11 @@ msgstr "crwdns104306:0{0}crwdnd104306:0{1}crwdne104306:0"
 msgid "{0} print formats"
 msgstr "crwdns293679:0{0}crwdne293679:0"
 
+#: frappe/printing/doctype/print_settings/print_settings.js:29
+#, python-brace-format
+msgid "{0} print formats"
+msgstr "crwdns293679:0{0}crwdne293679:0"
+
 #: frappe/core/doctype/user_permission/user_permission_list.js:177
 #, python-brace-format
 msgid "{0} record deleted"
@@ -46254,6 +46303,11 @@ msgstr "crwdns104344:0{0}crwdnd104344:0{1}crwdne104344:0"
 #, python-brace-format
 msgid "{0} subscribers added"
 msgstr "crwdns104346:0{0}crwdne104346:0"
+
+#: frappe/printing/doctype/print_settings/print_settings.js:57
+#, python-brace-format
+msgid "{0} switched"
+msgstr "crwdns293685:0{0}crwdne293685:0"
 
 #: frappe/printing/doctype/print_settings/print_settings.js:57
 #, python-brace-format

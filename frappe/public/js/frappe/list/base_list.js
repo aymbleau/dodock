@@ -813,62 +813,6 @@ class FilterArea {
 		return this.filter_list.order_filters(all, true);
 	}
 
-	/**
-	 * Human-readable description of every filter narrowing the list, e.g. "Status = Overdue".
-	 *
-	 * @dokos: feeds the filter banner above; no upstream Frappe counterpart.
-	 */
-	get_applied_filter_labels() {
-		// @dokos
-		const from_filter_popover = this.filter_list.filters
-			.filter((filter) => filter.field)
-			.filter((filter) => filter.get_selected_value() != null)
-			.map((filter) => {
-				const label =
-					filter.fieldselect.selected_label() ||
-					__(filter.field.df.label, null, filter.field.df.parent);
-				const condition = filter.get_condition_label(filter.get_condition());
-				const value = this.filter_list.get_sheet_value(filter);
-				return [label, condition, value].filter(Boolean).join(" ");
-			});
-
-		const fields_dict = this.list_view.page.fields_dict;
-		const from_standard_filters = Object.keys(fields_dict)
-			.map((fieldname) => fields_dict[fieldname])
-			.filter((field) => field.get_value())
-			.map((field) => `${__(field.df.label)} = ${this.get_standard_filter_value(field)}`);
-
-		return from_filter_popover.concat(from_standard_filters);
-	}
-
-	// @dokos: feeds get_applied_filter_labels(); no upstream counterpart.
-	get_standard_filter_value(field) {
-		if (field.df.fieldtype === "Check") return __("Yes");
-		if (field.df.fieldtype === "Select") {
-			return field.$input.find(":selected").text() || String(field.get_value());
-		}
-
-		// text filters store their wildcards in the value; they are noise in a description
-		return String(field.get_value()).replace(/^%+|%+$/g, "");
-	}
-
-	/**
-	 * A standard filter holding a value is indistinguishable from an empty one, and the
-	 * Filter button only ever speaks for the popover — so nothing on screen points at the
-	 * control actually narrowing the list.
-	 *
-	 * @dokos: no upstream Frappe counterpart.
-	 */
-	highlight_standard_filters() {
-		const fields_dict = this.list_view.page.fields_dict;
-		for (const field of Object.values(fields_dict)) {
-			// a ticked box already reads as filled, and an unticked one filters from the popover
-			if (field.df.fieldtype === "Check") continue;
-
-			field.$wrapper?.toggleClass("has-filter-value", Boolean(field.get_value()));
-		}
-	}
-
 	set(filters) {
 		// use to method to set filters without triggering refresh
 		this.trigger_refresh = false;

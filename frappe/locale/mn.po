@@ -3270,6 +3270,12 @@ msgstr "Хэрэглэгчийн зөвшөөрлийг идэвхжүүлнэ �
 msgid "Apply User Permissions"
 msgstr "Хэрэглэгчийн зөвшөөрлийг хэрэгжүүлэх"
 
+#. Label of the apply_user_permissions (Check) field in DocType 'Web Form
+#. Field'
+#: frappe/website/doctype/web_form_field/web_form_field.json:67
+msgid "Apply User Permissions"
+msgstr "Хэрэглэгчийн зөвшөөрлийг хэрэгжүүлэх"
+
 #. Label of the apply_document_permissions (Check) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json:246
 msgid "Apply document permissions"
@@ -11871,6 +11877,12 @@ msgstr "Хэт олон алдаа гарсны улмаас имэйлийн д
 #: frappe/email/doctype/email_queue/email_queue.json:5
 msgid "Email Queue records."
 msgstr "Имэйлийн дарааллын бүртгэл."
+
+#. Label of the email_read_tracker_url (Small Text) field in DocType 'Email
+#. Queue'
+#: frappe/email/doctype/email_queue/email_queue.json:128
+msgid "Email Read Tracker URL"
+msgstr ""
 
 #. Label of the email_read_tracker_url (Small Text) field in DocType 'Email
 #. Queue'
@@ -20566,6 +20578,11 @@ msgstr "{0}-р нэвтэрнэ үү"
 msgid "Login with {0} is not enabled"
 msgstr ""
 
+#: frappe/utils/oauth.py:182
+#, python-brace-format
+msgid "Login with {0} is not enabled"
+msgstr ""
+
 #. Label of the logo_uri (Data) field in DocType 'OAuth Client'
 #: frappe/integrations/doctype/oauth_client/oauth_client.json:149
 msgid "Logo URI"
@@ -24534,6 +24551,12 @@ msgstr "Зөвхөн Report Builder төрлийн тайланг устгах �
 #: frappe/desk/reportview.py:401
 msgid "Only reports of type Report Builder can be edited"
 msgstr "Зөвхөн Report Builder төрлийн тайланг засах боломжтой"
+
+#. Description of the 'Apply User Permissions' (Check) field in DocType 'Web
+#. Form Field'
+#: frappe/website/doctype/web_form_field/web_form_field.json:64
+msgid "Only show and accept records allowed by the user's User Permissions."
+msgstr ""
 
 #. Description of the 'Apply User Permissions' (Check) field in DocType 'Web
 #. Form Field'
@@ -34973,6 +34996,11 @@ msgstr "Helpdesk руу шилжих"
 msgid "Switch {0} to {1}?"
 msgstr ""
 
+#: frappe/printing/doctype/print_settings/print_settings.js:48
+#, python-brace-format
+msgid "Switch {0} to {1}?"
+msgstr ""
+
 #: frappe/public/js/print_format_builder/stores/index.js:419
 #, python-brace-format
 msgid "Switched back to Chromium: {0}"
@@ -36495,6 +36523,10 @@ msgstr ""
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json:238
 msgid "This chart will be available to all Users if this is set"
 msgstr "Хэрэв үүнийг тохируулсан бол энэ диаграм нь бүх хэрэглэгчдэд нээлттэй байх болно"
+
+#: frappe/utils/print_format_generator.py:427
+msgid "This condition could not be evaluated"
+msgstr ""
 
 #: frappe/utils/print_format_generator.py:427
 msgid "This condition could not be evaluated"
@@ -38709,10 +38741,6 @@ msgstr "{1}-с {0}-г шинэчилж байна, {2}"
 #: frappe/public/js/frappe/form/grid.js:163
 msgid "Upload"
 msgstr "Оруулах"
-
-#: frappe/public/js/frappe/file_uploader/FileUploader.vue:657
-msgid "Upload Failed"
-msgstr "Байршуулалт амжилтгүй"
 
 #: frappe/public/js/frappe/file_uploader/FileUploader.vue:748
 msgid "Upload Failed"
@@ -44440,6 +44468,11 @@ msgstr "{0} энэ баримт бичгийг илгээсэн {1}"
 #, python-brace-format
 msgid "{0} subscribers added"
 msgstr "{0} захиалагч нэмэгдсэн"
+
+#: frappe/printing/doctype/print_settings/print_settings.js:57
+#, python-brace-format
+msgid "{0} switched"
+msgstr ""
 
 #: frappe/printing/doctype/print_settings/print_settings.js:57
 #, python-brace-format

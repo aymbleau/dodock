@@ -38699,10 +38699,6 @@ msgstr "更新 {1} 中的第 {0} 筆，{2}"
 msgid "Upload"
 msgstr "上載"
 
-#: frappe/public/js/frappe/file_uploader/FileUploader.vue:657
-msgid "Upload Failed"
-msgstr "上傳失敗"
-
 #: frappe/public/js/frappe/file_uploader/FileUploader.vue:748
 msgid "Upload Failed"
 msgstr "上傳失敗"

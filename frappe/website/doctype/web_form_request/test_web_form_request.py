@@ -87,7 +87,9 @@ class TestWebFormRequest(IntegrationTestCase):
 		event = self.create_event(event_type="Private")
 		participant_event = self.create_event(
 			event_type="Private",
-			event_participants=[self.create_participant()],
+			event_participants=[
+				{"reference_doctype": "User", "reference_docname": self.user, "email": self.user}
+			],
 		)
 
 		frappe.set_user(self.user)
@@ -108,7 +110,9 @@ class TestWebFormRequest(IntegrationTestCase):
 		self.set_web_form_settings(published=1, key_required=1, allow_edit=1)
 		event = self.create_event(
 			event_type="Private",
-			event_participants=[self.create_participant()],
+			event_participants=[
+				{"reference_doctype": "User", "reference_docname": self.user, "email": self.user}
+			],
 		)
 		create_for_document("manage-events", event.name)
 
@@ -203,17 +207,6 @@ class TestWebFormRequest(IntegrationTestCase):
 				"event_participants": event_participants or [],
 			}
 		).insert()
-
-	def create_participant(self):
-		# @dokos: Event Participants link a mandatory Contact and are matched on their email
-		contact = frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "_Test Web Form Request Participant",
-				"email_ids": [{"email_id": self.user, "is_primary": 1}],
-			}
-		).insert()
-		return {"contact": contact.name, "email": self.user}
 
 	def create_web_form_request(self, web_form_values=None, doc_values=None):
 		return frappe.get_doc(

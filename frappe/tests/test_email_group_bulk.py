@@ -750,6 +750,37 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		self.assertTrue(member.sources[0].started_on)
 		self.assertEqual(member.sources[0].started_by, frappe.session.user)
 		self.assertEqual(member.legal_basis_source, "List Default")
+		self.assertEqual(member.sources[0].origin_type, "Manual")
+
+		member.delete()
+		result = add_candidate_selection(
+			self.references(contact),
+			self.group.name,
+			["filter.unchanged@example.com"],
+			filter_context={"doctype": "Contact", "filters": {"first_name": marker}},
+			keep_updated=True,
+		)
+		self.assertEqual(result["summary"]["added"], 1)
+		member = frappe.get_doc(
+			"Email Group Member", {"email_group": self.group.name, "email": "filter.unchanged@example.com"}
+		)
+		self.assertEqual(member.sources[0].origin_type, "Dynamic")
+		source = frappe.get_doc("Email Group Source", member.sources[0].source)
+		self.assertEqual(source.selection_mode, "Primary Contact")
+		from frappe.email.doctype.email_group_source.email_group_source import synchronize_source
+
+		synchronize_source(source)
+		member.reload()
+		self.assertEqual(len(member.sources), 1)
+		self.assertEqual(member.sources[0].source, source.name)
+		result = add_candidate_selection(
+			self.references(contact),
+			self.group.name,
+			[],
+			filter_context={"doctype": "Contact", "filters": {"first_name": marker}},
+			keep_updated=True,
+		)
+		self.assertEqual(result["counts"]["duplicate"], 1)
 
 	# @dokos
 	def test_source_member_deactivated_after_preview_is_rejected(self):

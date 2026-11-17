@@ -30,7 +30,9 @@ class EmailGroup(Document):
 		auto_update: DF.Check
 		confirmation_email_template: DF.Link | None
 		daily_sync_time: DF.Time | None
-		default_legal_basis: DF.Literal["Consent (Opt-In)", "Legitimate Interest", "Contractual Necessity", "Legacy - Undocumented"]
+		default_legal_basis: DF.Literal[
+			"Consent (Opt-In)", "Legitimate Interest", "Contractual Necessity", "Legacy - Undocumented"
+		]
 		email_group_type: DF.Literal["Service", "Marketing", "Legacy"]
 		import_doctype: DF.Link | None
 		import_filters: DF.SmallText | None
@@ -343,9 +345,11 @@ def _build_csv_import_preview(
 		frappe.throw(_("Each field must use a different CSV column."))
 
 	# @dokos
-	email_counts = Counter(
-		str(row[column] or "").strip().casefold() for row in rows[1:] if column < len(row)
-	) if "subscription_status" in mapping else Counter()
+	email_counts = (
+		Counter(str(row[column] or "").strip().casefold() for row in rows[1:] if column < len(row))
+		if "subscription_status" in mapping
+		else Counter()
+	)
 	counts = Counter()
 	results = []
 	seen = set()
@@ -393,27 +397,66 @@ def _build_csv_import_preview(
 		for field, index in mapping.items():
 			result[field] = str(row[index] or "").strip() if index < len(row) else ""
 		if email_counts.get(value.casefold(), 0) > 1:
-			result.update(status="invalid", reason=_("Repeated email: resolve conflicting rows before import."))
+			result.update(
+				status="invalid", reason=_("Repeated email: resolve conflicting rows before import.")
+			)
 		if "subscription_status" in mapping:
 			status = result["subscription_status"].casefold()
-			if status in ("subscribed", "inscrit", "inscrite", "active", "actif", "active", "1", "yes", "oui"):
+			if status in (
+				"subscribed",
+				"inscrit",
+				"inscrite",
+				"active",
+				"actif",
+				"active",
+				"1",
+				"yes",
+				"oui",
+			):
 				result["subscription_status"] = "subscribed"
-			elif status in ("unsubscribed", "désinscrit", "désinscrite", "desinscrit", "desinscrite", "inactive", "inactif", "0", "no", "non"):
+			elif status in (
+				"unsubscribed",
+				"désinscrit",
+				"désinscrite",
+				"desinscrit",
+				"desinscrite",
+				"inactive",
+				"inactif",
+				"0",
+				"no",
+				"non",
+			):
 				result["subscription_status"] = "unsubscribed"
 			else:
 				result.update(status="invalid", reason=_("Unknown subscription status."))
-		if valid_email and result.get("subscription_status") == "unsubscribed" and email_counts.get(value.casefold(), 0) > 1:
-			result.update(status="unsubscribe", reason=_("Repeated email: unsubscribe will be recorded; review conflicting rows."))
+		if (
+			valid_email
+			and result.get("subscription_status") == "unsubscribed"
+			and email_counts.get(value.casefold(), 0) > 1
+		):
+			result.update(
+				status="unsubscribe",
+				reason=_("Repeated email: unsubscribe will be recorded; review conflicting rows."),
+			)
 		if result.get("consent_date"):
 			try:
 				date.fromisoformat(result["consent_date"])
 			except ValueError:
-				if result.get("subscription_status") == "unsubscribed" and result["status"] in ("admissible", "already_member", "excluded", "unsubscribe"):
+				if result.get("subscription_status") == "unsubscribed" and result["status"] in (
+					"admissible",
+					"already_member",
+					"excluded",
+					"unsubscribe",
+				):
 					result["metadata_warning"] = _("Consent date must use YYYY-MM-DD; it will not be saved.")
 					result["consent_date"] = ""
 				else:
 					result.update(status="invalid", reason=_("Consent date must use YYYY-MM-DD."))
-		if result.get("subscription_status") == "unsubscribed" and result["status"] in ("admissible", "already_member", "excluded"):
+		if result.get("subscription_status") == "unsubscribed" and result["status"] in (
+			"admissible",
+			"already_member",
+			"excluded",
+		):
 			result["status"] = "unsubscribe"
 
 		if result["status"] == "excluded" and any(
@@ -424,8 +467,11 @@ def _build_csv_import_preview(
 		if result["status"] in ("already_member", "unsubscribe"):
 			member = get_member(group.name, result["email"].casefold())
 			if member:
-				conflicts = [field for field in ("first_name", "last_name", "consent_date", "consent_origin")
-					if result.get(field) and member.get(field) and str(member.get(field)) != result[field]]
+				conflicts = [
+					field
+					for field in ("first_name", "last_name", "consent_date", "consent_origin")
+					if result.get(field) and member.get(field) and str(member.get(field)) != result[field]
+				]
 				if conflicts:
 					result["metadata_conflicts"] = conflicts
 		counts[result["status"]] += 1
@@ -456,13 +502,29 @@ def _build_csv_import_preview(
 
 # @dokos
 @frappe.whitelist()
-def add_csv_import(email_group: str, csv_content: str, email_column: int | str | None = None, column_mapping: Any = None, confirm_missing_status: bool = False, import_filename: str | None = None):
-	from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition, get_member
+def add_csv_import(
+	email_group: str,
+	csv_content: str,
+	email_column: int | str | None = None,
+	column_mapping: Any = None,
+	confirm_missing_status: bool = False,
+	import_filename: str | None = None,
+):
+	from frappe.email.doctype.email_group.email_group_service import (
+		add_members,
+		create_opposition,
+		get_member,
+	)
 
-	preview = _build_csv_import_preview(email_group, csv_content, email_column, include_all_rows=True, column_mapping=column_mapping)
+	preview = _build_csv_import_preview(
+		email_group, csv_content, email_column, include_all_rows=True, column_mapping=column_mapping
+	)
 	if preview["needs_column_selection"]:
 		frappe.throw(_("Choose the column that contains email addresses."))
-	if "subscription_status" not in preview["column_mapping"] and frappe.utils.cint(confirm_missing_status) != 1:
+	if (
+		"subscription_status" not in preview["column_mapping"]
+		and frappe.utils.cint(confirm_missing_status) != 1
+	):
 		frappe.throw(_("Confirm that the file has no selected subscription status column."))
 
 	candidates = [row for row in preview["rows"] if row["status"] == "admissible"]
@@ -483,10 +545,15 @@ def add_csv_import(email_group: str, csv_content: str, email_column: int | str |
 		if row["status"] == "unsubscribe":
 			create_opposition(row["email"], scope="List", email_group=email_group, source="Migration")
 			if not get_member(email_group, row["email"].casefold()):
-				frappe.get_doc({
-					"doctype": "Email Group Member", "email_group": email_group, "email": row["email"],
-					"unsubscribed": 1, "sources": [{"origin_type": "Import", "active": 1}],
-				}).insert()
+				frappe.get_doc(
+					{
+						"doctype": "Email Group Member",
+						"email_group": email_group,
+						"email": row["email"],
+						"unsubscribed": 1,
+						"sources": [{"origin_type": "Import", "active": 1}],
+					}
+				).insert()
 			row["status"] = "unsubscribed"
 		# @dokos
 		if row["status"] in ("imported", "unsubscribed", "already_member"):
@@ -598,7 +665,9 @@ def get_dashboard_data(
 		row = {
 			"name": member.name,
 			"email": member.email,
-			"member_label": " ".join(filter(None, (member.first_name, member.last_name))) if not member.contact else "",
+			"member_label": " ".join(filter(None, (member.first_name, member.last_name)))
+			if not member.contact
+			else "",
 			"contact_label": (contact_details.get(member.contact) or {}).get("label"),
 			"contact_image": (contact_details.get(member.contact) or {}).get("image"),
 			"user_label": (user_details.get(member.user) or {}).get("label"),
@@ -621,7 +690,9 @@ def get_dashboard_data(
 					"source": source.source,
 					"active": bool(source.active),
 					"started_on": source.started_on if source.origin_type != "Legacy" else None,
-					"started_by": source.started_by if user_readable and source.origin_type != "Legacy" else None,
+					"started_by": source.started_by
+					if user_readable and source.origin_type != "Legacy"
+					else None,
 				}
 				for source in member_sources
 			],
@@ -1007,7 +1078,9 @@ def import_from(name: str | int, doctype: str, filters: Any = None, auto_update:
 
 # @dokos
 @frappe.whitelist()
-def save_import_source_config(name: str, doctype: str, filters: Any = None) -> str:
+def save_import_source_config(
+	name: str, doctype: str, filters: Any = None, selection_mode: str = "Primary Contact"
+) -> str:
 	group = frappe.get_doc("Email Group", name)
 	group.check_permission("write")
 	from frappe.email.doctype.email_group.email_group_resolver import _first_email_field
@@ -1031,7 +1104,7 @@ def save_import_source_config(name: str, doctype: str, filters: Any = None) -> s
 		if (
 			same_filters
 			and row.contact_discovery == "Dynamic Link"
-			and row.selection_mode == "Primary Contact"
+			and row.selection_mode == selection_mode
 			and (row.generic_email_field or None) == (generic_field or None)
 		):
 			source_name = row.name
@@ -1046,7 +1119,7 @@ def save_import_source_config(name: str, doctype: str, filters: Any = None) -> s
 		"source_doctype": doctype,
 		"filters": filters or "[]",
 		"contact_discovery": "Dynamic Link",
-		"selection_mode": "Primary Contact",
+		"selection_mode": selection_mode,
 		"generic_email_field": generic_field,
 		"enabled": 1,
 		"responsible_user": frappe.session.user,

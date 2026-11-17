@@ -979,22 +979,13 @@ function open_add_from_dialog(frm) {
 				doctype: values.source_doctype,
 				docnames: names,
 				filter_context: { doctype: values.source_doctype, filters },
+				keep_updated: Boolean(values.keep_updated),
 				email_group: frm.doc.name,
 				selection_read_only: Boolean(values.keep_updated),
 				preselect_admissible: true,
 				// @dokos
 				on_back: () => dialog.show(),
-				on_added: async () => {
-					if (values.keep_updated) {
-						await frappe.xcall(
-							"frappe.email.doctype.email_group.email_group.save_import_source_config",
-							{
-								name: frm.doc.name,
-								doctype: values.source_doctype,
-								filters,
-							},
-						);
-					}
+				on_added: () => {
 					frm.reload_doc();
 				},
 			});

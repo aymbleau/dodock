@@ -3,7 +3,9 @@
 		<!-- @dokos -->
 		<div class="text-muted small mb-2" aria-live="polite">
 			{{ __("{0} accessible records", [docnames.length]) }}
-			<span v-if="list_loaded && is_sample"> · {{ __("Counts below apply to the preview only.") }}</span>
+			<span v-if="list_loaded && is_sample">
+				· {{ __("Counts below apply to the preview only.") }}</span
+			>
 			<span v-if="list_loaded">
 				· {{ __("{0} unique candidate addresses", [candidate_count]) }}</span
 			>
@@ -66,13 +68,24 @@
 					type="checkbox"
 					:checked="select_all_checked"
 					:indeterminate="select_all_indeterminate"
-					:disabled="!list_loaded || !admissible_emails.length || is_read_only || selection_read_only || submitting"
+					:disabled="
+						!list_loaded ||
+							!admissible_emails.length ||
+							is_read_only ||
+							selection_read_only ||
+							submitting
+					"
 					:aria-describedby="sample_notice ? 'email-group-selection-help' : null"
 					@change="toggle_all($event.target.checked)"
 				/>
 				{{ __("Select all admissible addresses") }}
 			</label>
-			<p v-if="sample_notice" id="email-group-selection-help" class="text-muted small mt-2" role="status">
+			<p
+				v-if="sample_notice"
+				id="email-group-selection-help"
+				class="text-muted small mt-2"
+				role="status"
+			>
 				{{ sample_notice }}
 			</p>
 		</div>
@@ -180,8 +193,10 @@ import CandidateRow from "./CandidateRow.vue";
 // @dokos: large selections are previewed on a sample so the request does not time out.
 const PREVIEW_SAMPLE_LIMIT = 200;
 const PREVIEW_METHOD = "frappe.email.doctype.email_group.email_group_resolver.preview_candidates";
-const BACKGROUND_PREVIEW_METHOD = "frappe.email.doctype.email_group.email_group_resolver.start_candidate_preview";
-const PREVIEW_STATUS_METHOD = "frappe.email.doctype.email_group.email_group_resolver.get_candidate_preview_job";
+const BACKGROUND_PREVIEW_METHOD =
+	"frappe.email.doctype.email_group.email_group_resolver.start_candidate_preview";
+const PREVIEW_STATUS_METHOD =
+	"frappe.email.doctype.email_group.email_group_resolver.get_candidate_preview_job";
 const BACKGROUND_PREVIEW_THRESHOLD = 100;
 const ADD_METHOD = "frappe.email.doctype.email_group.email_group_resolver.add_candidate_selection";
 const GENERIC_EMAIL_PREFIXES = new Set([
@@ -198,76 +213,81 @@ const GENERIC_EMAIL_PREFIXES = new Set([
 	"secretariat",
 	"service-client",
 	"serviceclient",
-	"support",
+	"support"
 ]);
 
 // @dokos
 export default {
 	name: "EmailGroupDialog",
 	components: {
-		CandidateRow,
+		CandidateRow
 	},
 	props: {
 		doctype: {
 			type: String,
-			required: true,
+			required: true
 		},
 		docnames: {
 			type: Array,
-			required: true,
+			required: true
 		},
 		source_email_group: {
 			type: String,
-			default: null,
+			default: null
 		},
 		filter_context: {
 			type: Object,
-			default: null,
+			default: null
+		},
+		// @dokos
+		keep_updated: {
+			type: Boolean,
+			default: false
 		},
 		on_submitting: {
 			type: Function,
-			default: null,
+			default: null
 		},
 		on_back: {
 			type: Function,
-			default: null,
+			default: null
 		},
 		on_added: {
 			type: Function,
-			default: null,
+			default: null
 		},
 		on_create_list: {
 			type: Function,
-			default: null,
+			default: null
 		},
 		on_create_contact: {
 			type: Function,
-			default: null,
+			default: null
 		},
 		on_complete_record: {
 			type: Function,
-			default: null,
+			default: null
 		},
 		can_create_contact: {
 			type: Boolean,
-			default: false,
+			default: false
 		},
 		can_create_list: {
 			type: Boolean,
-			default: false,
+			default: false
 		},
 		selection_read_only: {
 			type: Boolean,
-			default: false,
+			default: false
 		},
 		preselect_admissible: {
 			type: Boolean,
-			default: false,
+			default: false
 		},
 		on_close: {
 			type: Function,
-			required: true,
-		},
+			required: true
+		}
 	},
 	data() {
 		return {
@@ -286,7 +306,7 @@ export default {
 			load_error: null,
 			preview_version: 0,
 			preview_progress: "",
-			preview_info: null,
+			preview_info: null
 		};
 	},
 	beforeUnmount() {
@@ -304,39 +324,45 @@ export default {
 		// @dokos
 		sample_notice() {
 			if (this.is_sample && this.selection_read_only) {
-				return __("Preview limited to the first 200 records. All eligible addresses will be added. To select addresses individually, use filters to reduce the selection to 200 records or fewer and turn off automatic updates.");
+				return __(
+					"Preview limited to the first 200 records. All eligible addresses will be added. To select addresses individually, use filters to reduce the selection to 200 records or fewer and turn off automatic updates."
+				);
 			}
 			if (this.is_sample) {
-				return __("Preview limited to the first 200 records. All eligible addresses will be added. To select addresses individually, use filters to reduce the selection to 200 records or fewer.");
+				return __(
+					"Preview limited to the first 200 records. All eligible addresses will be added. To select addresses individually, use filters to reduce the selection to 200 records or fewer."
+				);
 			}
 			if (this.selection_read_only) {
-				return __("Automatic updates are enabled. All eligible addresses are selected automatically.");
+				return __(
+					"Automatic updates are enabled. All eligible addresses are selected automatically."
+				);
 			}
 			return "";
 		},
 		references() {
-			return this.docnames.map((name) => ({
+			return this.docnames.map(name => ({
 				reference_doctype: this.doctype,
-				reference_name: name,
+				reference_name: name
 			}));
 		},
 		candidate_count() {
-			return new Set(this.candidates.map((row) => row.canonical_email).filter(Boolean)).size;
+			return new Set(this.candidates.map(row => row.canonical_email).filter(Boolean)).size;
 		},
 		// @dokos
 		admissible_emails() {
 			return [
 				...new Set(
 					this.candidates
-						.filter((row) => row.status === "admissible" && row.canonical_email)
-						.map((row) => row.canonical_email)
-				),
+						.filter(row => row.status === "admissible" && row.canonical_email)
+						.map(row => row.canonical_email)
+				)
 			];
 		},
 		select_all_checked() {
 			return (
 				this.admissible_emails.length > 0 &&
-				this.admissible_emails.every((email) => this.selectable_checked.includes(email))
+				this.admissible_emails.every(email => this.selectable_checked.includes(email))
 			);
 		},
 		select_all_indeterminate() {
@@ -345,18 +371,17 @@ export default {
 		contact_rows() {
 			const groups = new Map();
 			for (const candidate of this.candidates.filter(
-				(row) => !row.is_fallback && row.status !== "no_permission"
+				row => !row.is_fallback && row.status !== "no_permission"
 			)) {
 				const key = candidate.contact || candidate.row_key;
 				const group = groups.get(key) || {
 					...candidate,
 					group_key: key,
-					emails: [],
+					emails: []
 				};
 				if (!groups.has(key)) groups.set(key, group);
 				const existing = group.emails.find(
-					(row) =>
-						row.canonical_email && row.canonical_email === candidate.canonical_email
+					row => row.canonical_email && row.canonical_email === candidate.canonical_email
 				);
 				if (!existing || candidate.status === "admissible") {
 					if (existing)
@@ -368,24 +393,24 @@ export default {
 		},
 		generic_rows() {
 			return this.candidates
-				.filter((row) => row.is_fallback && row.status !== "no_permission")
-				.map((row) => ({
+				.filter(row => row.is_fallback && row.status !== "no_permission")
+				.map(row => ({
 					...row,
 					show_exclusive_generic_choice: this.is_exclusive_generic_candidate(row),
-					generic_choice: this.generic_choices[row.row_key] || "generic",
+					generic_choice: this.generic_choices[row.row_key] || "generic"
 				}));
 		},
 		all_candidate_rows() {
 			return [
-				...this.contact_rows.map((row) => ({ key: row.group_key, row })),
-				...this.generic_rows.map((row) => ({ key: row.row_key, row })),
+				...this.contact_rows.map(row => ({ key: row.group_key, row })),
+				...this.generic_rows.map(row => ({ key: row.row_key, row }))
 			];
 		},
 		missing_email_rows() {
-			return this.all_candidate_rows.filter((item) => this.is_no_email_row(item));
+			return this.all_candidate_rows.filter(item => this.is_no_email_row(item));
 		},
 		displayable_candidate_rows() {
-			return this.all_candidate_rows.filter((item) => !this.is_no_email_row(item));
+			return this.all_candidate_rows.filter(item => !this.is_no_email_row(item));
 		},
 		visible_candidate_rows() {
 			const rows = this.displayable_candidate_rows;
@@ -393,24 +418,27 @@ export default {
 		},
 		selected_contact_rows() {
 			return this.generic_rows.filter(
-				(row) => row.show_exclusive_generic_choice && row.generic_choice === "contact"
+				row => row.show_exclusive_generic_choice && row.generic_choice === "contact"
 			);
 		},
 		selectable_checked() {
 			const admissible = new Set(
 				this.candidates
-					.filter((row) => row.status === "admissible" && row.canonical_email)
-					.map((row) => row.canonical_email)
+					.filter(row => row.status === "admissible" && row.canonical_email)
+					.map(row => row.canonical_email)
 			);
-			const selected_contacts = this.selected_contact_rows.map((row) => row.canonical_email);
-			return [...new Set([...this.checked, ...selected_contacts])].filter((email) =>
+			const selected_contacts = this.selected_contact_rows.map(row => row.canonical_email);
+			return [...new Set([...this.checked, ...selected_contacts])].filter(email =>
 				admissible.has(email)
 			);
 		},
 		can_submit() {
 			return (
 				Boolean(this.list_name) &&
-				(this.is_sample || this.selectable_checked.length > 0) &&
+				(this.is_sample ||
+					this.selectable_checked.length > 0 ||
+					(Boolean(this.keep_updated) &&
+						this.candidates.some(row => row.reason === "already_member"))) &&
 				!this.submitting &&
 				!this.loading &&
 				this.list_loaded
@@ -442,7 +470,7 @@ export default {
 						"no_permission",
 						"no_email",
 						"no_contact",
-						"error",
+						"error"
 					].includes(row.status)
 				)
 					continue;
@@ -459,17 +487,19 @@ export default {
 				totals.no_permission && __("{0} not permitted", [totals.no_permission]),
 				totals.no_email && __("{0} without an email address", [totals.no_email]),
 				totals.no_contact && __("{0} without a contact", [totals.no_contact]),
-				totals.error && __("{0} could not be processed", [totals.error]),
+				totals.error && __("{0} could not be processed", [totals.error])
 			]
 				.filter(Boolean)
 				.join(" · ");
 		},
 		empty_message() {
 			if (this.is_sample) {
-				return __("No eligible addresses were found in the preview. The remaining records will be checked when adding.");
+				return __(
+					"No eligible addresses were found in the preview. The remaining records will be checked when adding."
+				);
 			}
 			return __("Nobody can be added from the selected documents.");
-		},
+		}
 	},
 	// @dokos
 	methods: {
@@ -497,7 +527,7 @@ export default {
 		},
 		is_no_email_row(item) {
 			const emails = item.row.emails || [item.row];
-			return emails.length > 0 && emails.every((email) => email.status === "no_email");
+			return emails.length > 0 && emails.every(email => email.status === "no_email");
 		},
 		display_name(row) {
 			return row.full_name || row.email || row.reference_name || "";
@@ -530,19 +560,23 @@ export default {
 			try {
 				const [doc] = await Promise.all([
 					frappe.db.get_doc("Email Group", list_name),
-					this.load_generic_field(),
+					this.load_generic_field()
 				]);
 				if (version !== this.preview_version) return;
 				let result = await frappe.xcall(
-					this.references.length >= BACKGROUND_PREVIEW_THRESHOLD ? BACKGROUND_PREVIEW_METHOD : PREVIEW_METHOD, {
-					references: this.references,
-					email_group: list_name,
-					selection_mode,
-					generic_email_field: this.generic_field,
-					allow_generic_fallback: true,
-					source_email_group: this.source_email_group,
-					sample_limit: PREVIEW_SAMPLE_LIMIT,
-				});
+					this.references.length >= BACKGROUND_PREVIEW_THRESHOLD
+						? BACKGROUND_PREVIEW_METHOD
+						: PREVIEW_METHOD,
+					{
+						references: this.references,
+						email_group: list_name,
+						selection_mode,
+						generic_email_field: this.generic_field,
+						allow_generic_fallback: true,
+						source_email_group: this.source_email_group,
+						sample_limit: PREVIEW_SAMPLE_LIMIT
+					}
+				);
 				if (result.queued) {
 					result = await this.wait_for_preview(list_name, result.job_id, version);
 				}
@@ -555,48 +589,50 @@ export default {
 						row.reference_name,
 						row.contact,
 						row.canonical_email,
-						index,
-					]),
+						index
+					])
 				}));
 				if (preselected_email) {
 					const preselected_emails = Array.isArray(preselected_email)
 						? preselected_email
 						: [preselected_email];
 					const preselected = new Set(
-						preselected_emails.map((email) => String(email).trim().toLowerCase())
+						preselected_emails.map(email =>
+							String(email)
+								.trim()
+								.toLowerCase()
+						)
 					);
 					this.checked = [
 						...new Set(
 							this.candidates
 								.filter(
-									(row) =>
+									row =>
 										row.status === "admissible" &&
 										preselected.has(row.canonical_email)
 								)
-								.map((row) => row.canonical_email)
-						),
+								.map(row => row.canonical_email)
+						)
 					];
 				} else if (this.is_read_only || this.preselect_admissible) {
 					this.checked = [
 						...new Set(
 							this.candidates
-								.filter(
-									(row) => row.status === "admissible" && row.canonical_email
-								)
-								.map((row) => row.canonical_email)
-						),
+								.filter(row => row.status === "admissible" && row.canonical_email)
+								.map(row => row.canonical_email)
+						)
 					];
 				} else {
 					this.checked = this.candidates
 						.filter(
-							(row) =>
+							row =>
 								row.is_fallback &&
 								row.status === "admissible" &&
 								GENERIC_EMAIL_PREFIXES.has(
 									row.email.split("@", 1)[0].toLowerCase()
 								)
 						)
-						.map((row) => row.canonical_email);
+						.map(row => row.canonical_email);
 				}
 				for (const row of this.generic_rows) {
 					if (
@@ -609,12 +645,14 @@ export default {
 				this.list_info = {
 					nature: doc.email_group_type,
 					mode: doc.membership_mode,
-					active_count: __("{0} active members", [doc.total_subscribers]),
+					active_count: __("{0} active members", [doc.total_subscribers])
 				};
 				this.list_loaded = true;
 			} catch (error) {
 				if (version === this.preview_version) {
-					this.load_error = __("Unable to load the candidates. Try again or add a filter to reduce the number of records.");
+					this.load_error = __(
+						"Unable to load the candidates. Try again or add a filter to reduce the number of records."
+					);
 				}
 			} finally {
 				if (version === this.preview_version) this.loading = false;
@@ -623,9 +661,12 @@ export default {
 		async wait_for_preview(email_group, job_id, version) {
 			this.preview_progress = __("Waiting for the preview to start…");
 			while (version === this.preview_version) {
-				await new Promise((resolve) => setTimeout(resolve, 2000));
+				await new Promise(resolve => setTimeout(resolve, 2000));
 				if (version !== this.preview_version) return null;
-				const response = await frappe.xcall(PREVIEW_STATUS_METHOD, { email_group, job_id });
+				const response = await frappe.xcall(PREVIEW_STATUS_METHOD, {
+					email_group,
+					job_id
+				});
 				if (version !== this.preview_version) return null;
 				if (response.status === "finished" && response.result) return response.result;
 				if (["failed", "unavailable", "uncertain", "finished"].includes(response.status)) {
@@ -633,7 +674,10 @@ export default {
 				}
 				if (response.status === "started") {
 					this.preview_progress = response.progress
-						? __("Checking records: {0} of {1}", [response.progress.processed, response.progress.total])
+						? __("Checking records: {0} of {1}", [
+								response.progress.processed,
+								response.progress.total
+						  ])
 						: __("Checking records…");
 				}
 			}
@@ -643,10 +687,10 @@ export default {
 			if (this.doctype === "Contact" || this.doctype === "User" || this.generic_field) {
 				return Promise.resolve();
 			}
-			return new Promise((resolve) => {
+			return new Promise(resolve => {
 				frappe.model.with_doctype(this.doctype, () => {
 					const meta = frappe.get_meta(this.doctype);
-					const field = (meta.fields || []).find((f) => f.options === "Email");
+					const field = (meta.fields || []).find(f => f.options === "Email");
 					this.generic_field = field ? field.fieldname : null;
 					resolve();
 				});
@@ -677,7 +721,7 @@ export default {
 				return false;
 			}
 			const peers = this.candidates.filter(
-				(candidate) =>
+				candidate =>
 					candidate.reference_doctype === row.reference_doctype &&
 					candidate.reference_name === row.reference_name &&
 					candidate.status !== "no_email"
@@ -708,7 +752,7 @@ export default {
 					this.on_complete_contact({
 						contact: target.name,
 						list_name: this.list_name,
-						selection_mode: this.selection_mode,
+						selection_mode: this.selection_mode
 					});
 					return;
 				}
@@ -718,7 +762,7 @@ export default {
 			this.on_complete_record({
 				target,
 				list_name: this.list_name,
-				selection_mode: this.selection_mode,
+				selection_mode: this.selection_mode
 			});
 		},
 		async submit() {
@@ -733,7 +777,7 @@ export default {
 					const created_email = await this.on_create_contact?.({
 						...row,
 						list_name: this.list_name,
-						selection_mode: this.selection_mode,
+						selection_mode: this.selection_mode
 					});
 					if (!created_email) return;
 				}
@@ -750,7 +794,8 @@ export default {
 					allow_generic_fallback: true,
 					source_email_group: this.source_email_group,
 					filter_context: this.filter_context,
-					select_all: this.is_sample,
+					keep_updated: this.keep_updated,
+					select_all: this.is_sample
 				});
 				// @dokos
 				if (result.queued) {
@@ -762,7 +807,7 @@ export default {
 			} catch {
 				frappe.msgprint({
 					message: __("Unable to add the selected addresses. Please try again."),
-					indicator: "red",
+					indicator: "red"
 				});
 			} finally {
 				this.submitting = false;
@@ -771,7 +816,7 @@ export default {
 		},
 		// @dokos
 		async track_add_job(email_group, job_id) {
-			frappe.email_group_background_add.start(email_group, job_id, (result) =>
+			frappe.email_group_background_add.start(email_group, job_id, result =>
 				this.show_add_result(result, false)
 			);
 		},
@@ -786,7 +831,7 @@ export default {
 			frappe.email_group_background_add.show_result(result, {
 				documents: this.docnames.length,
 				candidates: this.candidate_count,
-				selected: this.selectable_checked.length,
+				selected: this.selectable_checked.length
 			});
 			if (this.on_added) {
 				this.on_added(result);
@@ -798,8 +843,8 @@ export default {
 		},
 		back_to_filters() {
 			if (!this.submitting) this.on_back?.();
-		},
-	},
+		}
+	}
 };
 </script>
 

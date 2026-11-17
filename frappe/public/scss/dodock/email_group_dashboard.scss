@@ -207,6 +207,7 @@
 		min-width: 980px;
 		table-layout: fixed;
 		overflow: visible; // @dokos
+		overflow: visible; // @dokos
 	}
 
 	&__member-table th:nth-child(1),
@@ -216,6 +217,7 @@
 
 	&__member-table th:nth-child(2),
 	&__member-table td:nth-child(2) {
+		width: 22%; // @dokos
 		width: 22%; // @dokos
 	}
 
@@ -227,7 +229,7 @@
 	// @dokos
 	&__member-table th:nth-child(4),
 	&__member-table td:nth-child(4) {
-		width: 20%; // @dokos
+		width: 22%; // @dokos
 	}
 
 	// @dokos
@@ -238,12 +240,7 @@
 
 	&__member-table th:nth-child(6),
 	&__member-table td:nth-child(6) {
-		width: 12%; // @dokos
-	}
-
-	// @dokos
-	&__member-table td:nth-child(6) &__disclosure > summary {
-		flex-wrap: nowrap;
+		width: 10%; // @dokos
 	}
 
 	// @dokos

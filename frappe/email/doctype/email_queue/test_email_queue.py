@@ -76,6 +76,27 @@ class TestEmailQueue(IntegrationTestCase):
 			queue.send()
 
 		self.assertEqual(mail_context.build_message.call_args_list[0].args, (allowed_email,))
+		member = frappe.db.get_value(
+			"Email Group Member", {"email_group": email_group.name, "canonical_email": allowed_email}, "name"
+		)
+		mail_context.__exit__.return_value = False
+		mail_context.smtp_server.session.has_extn.return_value = False
+		frappe.flags.testing_email = True
+		try:
+			for code, message, expected in (
+				(450, b"4.2.0 Mailbox busy", 0),
+				(550, b"5.7.1 Delivery not authorized", 0),
+				(550, b"5.1.1 User unknown", 1),
+			):
+				mail_context.smtp_server.session.sendmail.side_effect = smtplib.SMTPRecipientsRefused(
+					{allowed_email: (code, message)}
+				)
+				with patch("frappe.email.doctype.email_queue.email_queue.SendMailContext", return_value=mail_context):
+					with self.assertRaises(smtplib.SMTPRecipientsRefused):
+						queue.send(force_send=True)
+				self.assertEqual(frappe.db.get_value("Email Group Member", member, "mailbox_not_found"), expected)
+		finally:
+			frappe.flags.testing_email = False
 
 	# @dokos
 	def test_email_group_delivery_notification_waits_for_all_queues_and_summarizes(self):

@@ -152,14 +152,13 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 				: `<span class="es-avatar__fallback">${escape(initials)}</span>`;
 			const avatar = `<span class="es-avatar" data-size="md" data-theme="blue">${avatarContent}</span>`;
 
+			// @dokos
+			const unsubscribedBadge = `<span class="es-badge" data-size="sm" data-theme="amber"><span class="es-badge__label">${__("Unsubscribed")}</span></span>`;
+			// @dokos
 			const status = member.unsubscribed
-				? `<span class="es-badge" data-size="sm" data-theme="amber"><span class="es-badge__label">${__(
-						"Unsubscribed",
-					)}</span></span><small>${
-						member.unsubscribed_on
-							? escape(formatDateTime(member.unsubscribed_on))
-							: ""
-					}</small>`
+				? member.unsubscribed_on
+					? `<details class="email-group-dashboard__disclosure"><summary>${unsubscribedBadge}${chevron}</summary><small>${escape(formatDateTime(member.unsubscribed_on))}</small></details>`
+					: unsubscribedBadge
 				: member.membership_status === "Active"
 					? `<span class="es-badge" data-size="sm" data-theme="green"><span class="es-badge__label">${__(
 							"Active",

@@ -108,6 +108,21 @@ class TestDokosPrintCertificationHook(FrappeTestCase):
 			"@sas: get_print must stay decorated with @sas_hook_get_print (NF525 print certification).",
 		)
 
+	def test_sas_certification_hook_wraps_attach_print(self):
+		import ast
+		import inspect
+
+		from frappe.utils import print_utils
+
+		tree = ast.parse(inspect.getsource(print_utils))
+		attach_print = next(
+			node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "attach_print"
+		)
+		self.assertIn(
+			"sas_hook_get_print",
+			[getattr(decorator, "id", None) for decorator in attach_print.decorator_list],
+		)
+
 
 class TestDokosCoverPages(FrappeTestCase):
 	"""Dokos "Cover Pages" feature: a Print Format carries `cover_page` /

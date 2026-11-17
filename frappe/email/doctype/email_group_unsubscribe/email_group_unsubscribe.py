@@ -61,6 +61,12 @@ class EmailGroupUnsubscribe(Document):
 		from frappe.email.doctype.email_group.email_group_service import check_opposition_groups_permission
 
 		check_opposition_groups_permission(self.scope, self.email_group, self.email_group_type)
+		# @dokos
+		previous = self.get_doc_before_save()
+		if previous and self._target_changed(previous):
+			check_opposition_groups_permission(
+				previous.scope, previous.email_group, previous.email_group_type
+			)
 
 	def _validate_revocation(self):
 		if self.status == "Revoked":
@@ -94,11 +100,39 @@ class EmailGroupUnsubscribe(Document):
 		from frappe.email.doctype.email_group.email_group_service import record_opposition_events
 
 		record_opposition_events(self, "created")
+		if self.status == "Active":
+			self._refresh_members()
 
 	# @dokos
 	def on_update(self):
 		previous = self.get_doc_before_save()
+		if previous and self._target_changed(previous):
+			if previous.status == "Active":
+				previous._refresh_members()
+			if self.status == "Active":
+				self._refresh_members()
+		elif previous and previous.status == "Revoked" and self.status == "Active":
+			self._refresh_members()
 		if previous and previous.status == "Active" and self.status == "Revoked":
 			from frappe.email.doctype.email_group.email_group_service import record_opposition_events
 
 			record_opposition_events(self, "revoked")
+			if not self._target_changed(previous):
+				self._refresh_members()
+
+	# @dokos
+	def _target_changed(self, previous):
+		return any(
+			self.get(field) != previous.get(field)
+			for field in ("canonical_email", "scope", "email_group", "email_group_type")
+		)
+
+	# @dokos
+	def _refresh_members(self):
+		from frappe.email.doctype.email_group.email_group_service import refresh_legacy_unsubscribed
+
+		refresh_legacy_unsubscribed(
+			self.canonical_email,
+			email_group=self.email_group if self.scope == "List" else None,
+			email_group_type=self.email_group_type if self.scope == "Type" else None,
+		)

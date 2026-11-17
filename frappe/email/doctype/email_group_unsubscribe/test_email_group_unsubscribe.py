@@ -33,17 +33,56 @@ class TestEmailGroupUnsubscribe(IntegrationTestCase):
 	def test_revocation_releases_active_key(self):
 		from frappe.email.doctype.email_group.email_group_service import (
 			add_members,
-			create_opposition,
-			revoke_opposition,
 		)
 
 		opposition = self.make_unsubscribe()
 		member = add_members(opposition.email_group, [opposition.email])["results"][0]["member"]
-		opposition = create_opposition(opposition.email, scope="List", email_group=opposition.email_group)
+		opposition.insert()
 		self.assertEqual(frappe.db.get_value("Email Group Member", member, "membership_status"), "Inactive")
-		revoke_opposition(opposition.name, "Subscription renewed")
+		frappe.db.set_value("Email Group Member", member, {"unsubscribed": 0, "membership_status": "Active"})
+		legacy_member = add_members(opposition.email_group, ["legacy-flag@example.com"])["results"][0][
+			"member"
+		]
+		frappe.db.set_value("Email Group Member", legacy_member, "unsubscribed", 1)
+		from frappe.patches.dokos.v5_0.reconcile_email_group_oppositions import execute
+
+		execute()
+		self.assertEqual(frappe.db.get_value("Email Group Member", member, "unsubscribed"), 1)
+		self.assertEqual(frappe.db.get_value("Email Group Member", member, "membership_status"), "Inactive")
+		self.assertEqual(
+			frappe.db.get_value("Email Group Member", legacy_member, "membership_status"), "Inactive"
+		)
+		opposition.revoke("Subscription renewed")
 		self.assertEqual(frappe.db.get_value("Email Group Member", member, "membership_status"), "Active")
-		self.make_unsubscribe(email=opposition.email, email_group=opposition.email_group).insert()
+		service_group = self.make_email_group()
+		service_group.email_group_type = "Service"
+		service_group.save()
+		service_member = add_members(service_group.name, [opposition.email])["results"][0]["member"]
+		type_opposition = self.make_unsubscribe(
+			email=opposition.email, scope="Type", email_group=None, email_group_type="Marketing"
+		).insert()
+		self.assertEqual(frappe.db.get_value("Email Group Member", member, "membership_status"), "Inactive")
+		self.assertEqual(
+			frappe.db.get_value("Email Group Member", service_member, "membership_status"), "Active"
+		)
+		execute()
+		self.assertEqual(
+			frappe.db.get_value("Email Group Member", service_member, "membership_status"), "Active"
+		)
+		type_opposition.revoke("Subscription renewed")
+		opposition.status = "Active"
+		opposition.save()
+		self.assertEqual(frappe.db.get_value("Email Group Member", member, "membership_status"), "Inactive")
+		opposition.email_group = service_group.name
+		opposition.save()
+		self.assertEqual(frappe.db.get_value("Email Group Member", member, "membership_status"), "Active")
+		self.assertEqual(
+			frappe.db.get_value("Email Group Member", service_member, "membership_status"), "Inactive"
+		)
+		self.make_unsubscribe(
+			email=opposition.email,
+			email_group=frappe.db.get_value("Email Group Member", member, "email_group"),
+		).insert()
 
 	def test_list_scope_rejects_type_target(self):
 		with self.assertRaises(frappe.ValidationError):

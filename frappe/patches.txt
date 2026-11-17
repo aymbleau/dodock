@@ -213,32 +213,6 @@ frappe.integrations.doctype.oauth_bearer_token.patches.clear_old_tokens
 execute:frappe.db.truncate("Desktop Icon")
 frappe.patches.v16_0.merge_studio_into_frappe
 
-# @dokos
-frappe.patches.dokos.v1_0.make_auto_repeat_non_submittable
-frappe.patches.dokos.v1_2.reset_user_last_version
-frappe.patches.dokos.v1_2.add_rrule_to_events
-frappe.patches.dokos.v2_0.rename_frappe_social_provider
-frappe.patches.dokos.v2_0.add_submitted_field
-frappe.patches.dokos.v2_0.correct_desk_shortcuts_color
-frappe.patches.dokos.v2_0.add_masters_to_custom_workspaces
-frappe.patches.dokos.v2_2.slack_webhook_to_incoming_webhook
-frappe.patches.dokos.v2_3.remove_standard_event_webform
-frappe.patches.dokos.v2_4.remove_seen_internally_field
-execute:frappe.db.sql("""update `tabComment` set `seen`=1""")
-frappe.patches.dokos.v2_8.reset_list_comments
-frappe.patches.dokos.v2_14.reset_assign_field_value #2022-07-14
-frappe.patches.dokos.v3_0.correct_links_in_navbar
-execute:frappe.delete_doc_if_exists('DocType', 'Slack Webhook URL')
-frappe.patches.dokos.v3_0.rename_hidden_field_in_workspace
-frappe.core.doctype.role.patches.dokos_v3_26_fix_desk_properties
-frappe.patches.dokos.v4_0.rename_custom_email_column
-frappe.patches.dokos.v3_0.set_owner_for_google_calendar_events
-frappe.patches.dokos.v4_0.migrate_from_message_editor_type_to_message_type
-frappe.patches.dokos.v5_0.remove_vestigial_impersonate_perm
-frappe.patches.dokos.v5_0.restore_permission_type_columns
-# @dokos
-
-
 [post_model_sync]
 execute:frappe.get_doc('Role', 'Guest').save() # remove desk access
 frappe.core.doctype.role.patches.v13_set_default_desk_properties
@@ -351,10 +325,8 @@ frappe.patches.dokos.v5_0.set_email_group_sync_log_cancelled_status
 frappe.patches.dokos.v5_0.add_email_group_import_source_field
 frappe.patches.dokos.v5_0.drop_email_group_import_sources_display_custom_field
 frappe.patches.v16_0.add_core_pdf_generators_to_option_overrides
-frappe.patches.dokos.v5_0.remove_google_analytics_settings
-frappe.patches.v15_0.set_snapshot_report_frequency_to_weekly
-frappe.patches.dokos.v5_0.move_repeating_notifications_to_automation_flows
 frappe.patches.v16_0.set_classic_dashboards
+frappe.patches.v15_0.set_snapshot_report_frequency_to_weekly
 frappe.patches.v17_0.keep_existing_sites_on_classic_charts
 frappe.studio.doctype.studio_page.patches.replace_frappeUI_namespace_references
 frappe.studio.doctype.studio_app.patches.rename_studio_app_based_on_app_title

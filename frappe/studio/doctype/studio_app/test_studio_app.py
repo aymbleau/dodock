@@ -177,9 +177,7 @@ class TestStudioApp(FrappeTestCase):
 			self.assertRaises(frappe.ValidationError, make_studio_app, app_title="Invalid", app_name=name)
 			self.assertRaises(frappe.ValidationError, frappe.rename_doc, "Studio App", app.name, name)
 
-		self.assertEqual(
-			make_studio_app(app_title="Café (v2)!", app_name=None).name, "cafe-v2"
-		)  # @dokos: accents are transliterated
+		self.assertEqual(make_studio_app(app_title="Café (v2)!", app_name=None).name, "café-v2")
 
 	def test_studio_app_boot(self):
 		app = unsaved_studio_app("boot-app")

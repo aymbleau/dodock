@@ -1077,14 +1077,10 @@ frappe.ui.Page = class Page {
 			this.$breadcrumbs = $("<ol>").appendTo($nav);
 		}
 		// a page inside a dialog has a head of its own but no business drawing a trail in it
-		// @dokos
-		const show = this.show_breadcrumbs !== false;
-		const items = show ? this.get_breadcrumbs().slice() : [];
+		const items = this.show_breadcrumbs === false ? [] : this.get_breadcrumbs().slice();
 		// the title (last crumb) becomes a button when something sets an action for it
 		const title_action = items.length && frappe.ui.Page.title_action?.();
 		if (title_action) items.push({ ...items.pop(), onclick: title_action });
-		// @dokos
-		if (show) items.unshift(this.get_desk_icon_breadcrumb());
 		this.$breadcrumbs
 			.empty()
 			.append(frappe.ui.breadcrumbs({ items }).children("ol").children());

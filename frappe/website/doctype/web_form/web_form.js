@@ -808,6 +808,155 @@ function flush_form_builder(frm) {
 	if (typeof result === "string") {
 		frappe.throw(result);
 	}
+	field.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+// `frm.sidebar` exists only while Form Sidebar is on
+function add_embed_link(frm) {
+	if (!frm.sidebar) return;
+
+	// add_user_action returns the <a>, not its row
+	frm.embed_link?.closest(".user-action-row").remove();
+
+	frm.embed_link = frm.sidebar
+		.add_user_action(__("Copy embed code"))
+		.attr("href", "#")
+		.on("click", () => {
+			const url = frappe.urllib.get_full_url(frm.doc.route);
+			const code = `<iframe src="${url}" style="border: none; width: 100%; height: inherit;"></iframe>`;
+			frappe.utils.copy_to_clipboard(code, __("Embed code copied"));
+		});
+}
+
+// the canvas is not a Desk field, so frm.disable_form() never reaches it
+function is_builder_read_only(frm) {
+	return (frm.doc.is_standard && !frappe.boot.developer_mode) || !frm.has_perm("write");
+}
+
+function render_form_builder(frm) {
+	const builder = frappe.web_form_builder;
+	const mounted_here = !!get_form_builder(frm);
+
+	// a mounted builder falls through, so clearing doc_type blanks its field picker
+	if (!frm.doc.doc_type && !mounted_here) return;
+
+	if (mounted_here) {
+		builder.docname = frm.doc.name;
+		builder.doctype = frm.doc.doc_type;
+		builder.force_read_only = is_builder_read_only(frm);
+		builder.update_store();
+		builder.setup_page_actions();
+		builder.store.fetch();
+		return;
+	}
+
+	// meta cached from before the migrate will not have the field
+	if (!frm.fields_dict.form_builder) {
+		return;
+	}
+
+	const wrapper = $(frm.fields_dict["form_builder"].wrapper);
+
+	// mounted against another frm: repoint it, init(true) reuses the Vue app
+	if (builder) {
+		builder.$wrapper = wrapper;
+		builder.frm = frm;
+		builder.page = frm.page;
+		builder.docname = frm.doc.name;
+		builder.doctype = frm.doc.doc_type;
+		builder.is_web_form = true;
+		builder.force_read_only = is_builder_read_only(frm);
+		builder.init(true);
+		builder.store.fetch();
+		return;
+	}
+
+	// `refresh` can fire again before the bundle loads, mounting a second builder
+	if (frm._web_form_builder_loading) return;
+	frm._web_form_builder_loading = true;
+
+	frappe
+		.require("form_builder.bundle.js")
+		.then(() => {
+			if (frappe.get_current_page() !== frm.page) return;
+			frappe.web_form_builder = new frappe.ui.FormBuilder({
+				wrapper: wrapper,
+				frm: frm,
+				doctype: frm.doc.doc_type,
+				customize: false,
+				is_web_form: true,
+				tab_fieldname: "form_builder_tab",
+				get_source_field_values: get_web_form_field_values,
+				is_source_field: is_web_form_field,
+				validate_page_limit,
+				force_read_only: is_builder_read_only(frm),
+			});
+			frappe.web_form_builder.docname = frm.doc.name;
+		})
+		.finally(() => (frm._web_form_builder_loading = false));
+}
+
+// hidden on the builder tab and on an unsaved doc. Runs on every refresh, since a save shows
+// the sidebar again. Use the class, not an inline display, which would survive that refresh
+function sync_form_sidebar(frm) {
+	if (!frm.page?.sidebar || frm.page.hide_sidebar || !frappe.boot.desk_settings?.form_sidebar) {
+		return;
+	}
+
+	const on_builder_tab = frm.get_active_tab()?.df?.fieldname === "form_builder_tab";
+	// is_new() is undefined on a saved doc, and toggleClass flips on an undefined state
+	frm.page.sidebar.toggleClass("hide-sidebar", on_builder_tab || Boolean(frm.is_new()));
+}
+
+// the builder is a singleton, so it can still point at the Web Form the user just left
+function get_form_builder(frm) {
+	const builder = frappe.web_form_builder;
+	return builder?.store && builder.frm === frm ? builder : null;
+}
+
+function get_builder_tab(frm) {
+	return frm.layout?.tabs?.find((t) => t.df.fieldname === "form_builder_tab");
+}
+
+// deduped, since the three keys often hold the same condition
+function get_condition_warning_title(df) {
+	const conditions = [
+		...new Set([df.depends_on, df.mandatory_depends_on, df.read_only_depends_on]),
+	].filter(Boolean);
+	return conditions.length ? __("Depends on: {0}", [conditions.join(", ")]) : "";
+}
+
+function get_web_form_fieldtype(df) {
+	return df.fieldtype == "Tab Break" ? "Page Break" : df.fieldtype;
+}
+
+function is_layout_field(df) {
+	return ["Section Break", "Column Break", "Page Break"].includes(get_web_form_fieldtype(df));
+}
+
+// a condition on a field the form does not carry never sees that field's value
+function resolve_field_dependencies(df, selected_fieldnames) {
+	const result = {};
+	for (const key of ["depends_on", "mandatory_depends_on", "read_only_depends_on"]) {
+		if (condition_survives(df[key], selected_fieldnames)) {
+			result[key] = df[key];
+		}
+	}
+	return result;
+}
+
+// fn: runs a Desk form script method, which a portal page does not have
+function condition_survives(condition, selected_fieldnames) {
+	if (!condition || condition.startsWith("fn:")) return false;
+	return get_referenced_fieldnames(condition).every((f) => selected_fieldnames.includes(f));
+}
+
+// a bare condition is doc[condition], as in layout.js evaluate_depends_on_value.
+// match both doc.x and doc["x"]: a missed reference would let the condition through
+function get_referenced_fieldnames(condition) {
+	if (!condition.startsWith("eval:")) return [condition];
+	const refs = condition.matchAll(/\bdoc(?:\.(\w+)|\[["'](\w+)["']\])/g);
+	return [...refs].map((m) => m[1] || m[2]);
 }
 
 function refresh_form_builder(frm) {

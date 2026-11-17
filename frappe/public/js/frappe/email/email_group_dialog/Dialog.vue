@@ -22,6 +22,16 @@
 			<span class="es-badge ml-2">{{ __(list_info.mode) }}</span>
 			<span class="ml-2">{{ list_info.active_count }}</span>
 		</div>
+		<div v-if="list_loaded" class="form-group">
+			<label for="email-group-legal-basis">{{ __("Legal Basis") }}</label>
+			<select id="email-group-legal-basis" v-model="legal_basis" class="form-control" :disabled="submitting">
+				<option value="">{{ __("List Default") }}: {{ __(list_info.default_legal_basis || "—", null, "Email Group") }}</option>
+				<option value="Consent (Opt-In)">{{ __("Consent (Opt-In)", null, "Email Group") }}</option>
+				<option value="Legitimate Interest">{{ __("Legitimate Interest", null, "Email Group") }}</option>
+				<option value="Contractual Necessity">{{ __("Contractual Necessity", null, "Email Group") }}</option>
+			</select>
+			<small v-if="keep_updated" class="text-muted">{{ __("Future synchronized additions use the mailing list's default legal basis.") }}</small>
+		</div>
 
 		<div class="d-flex justify-content-between align-items-center mb-2">
 			<span>{{ __("People to subscribe") }}</span>
@@ -293,6 +303,9 @@ export default {
 		return {
 			list_name: null,
 			list_info: null,
+			// @dokos
+			legal_basis: "",
+			legal_basis_list: null,
 			selection_mode: "Primary Contact",
 			generic_field: null,
 			generic_choices: {},
@@ -552,6 +565,9 @@ export default {
 			this.candidates = [];
 			this.show_all_rows = false;
 			this.list_info = null;
+			// @dokos
+			if (list_name !== this.legal_basis_list) this.legal_basis = "";
+			this.legal_basis_list = list_name;
 			this.preview_info = null;
 			this.list_loaded = false;
 			this.load_error = null;
@@ -643,6 +659,8 @@ export default {
 					}
 				}
 				this.list_info = {
+					// @dokos
+					default_legal_basis: doc.default_legal_basis,
 					nature: doc.email_group_type,
 					mode: doc.membership_mode,
 					active_count: __("{0} active members", [doc.total_subscribers])
@@ -794,6 +812,8 @@ export default {
 					allow_generic_fallback: true,
 					source_email_group: this.source_email_group,
 					filter_context: this.filter_context,
+					// @dokos
+					legal_basis: this.legal_basis || null,
 					keep_updated: this.keep_updated,
 					select_all: this.is_sample
 				});

@@ -1140,7 +1140,9 @@ def save_import_source_config(
 
 
 @frappe.whitelist()
-def add_subscribers(name: str | int, email_list: str | list[str] | tuple[str, ...]):
+def add_subscribers(  # @dokos
+	name: str | int, email_list: str | list[str] | tuple[str, ...], legal_basis: str | None = None
+):
 	# @dokos
 	from frappe.email.doctype.email_group.email_group_service import add_members
 
@@ -1151,7 +1153,7 @@ def add_subscribers(name: str | int, email_list: str | list[str] | tuple[str, ..
 	welcome_email = frappe.get_doc("Email Template", template) if template else None
 
 	# @dokos
-	result = add_members(name, list(email_list))
+	result = add_members(name, list(email_list), legal_basis=legal_basis)
 	# @dokos: an address that was already an active member only gains a Manual source — keep
 	# reporting it as already subscribed and don't resend the welcome email (dokos/dodock!9146).
 	added = [item for item in result["results"] if item["status"] == "added" and not item["already_active"]]

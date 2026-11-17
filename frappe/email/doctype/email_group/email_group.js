@@ -362,11 +362,20 @@ function setup_email_group_sidebar(frm) {
 // @dokos
 function prompt_add_subscribers(frm) {
 	frappe.prompt(
-		{ fieldtype: "Text", label: __("Email Addresses"), fieldname: "email_list", reqd: 1 },
+		[
+			{ fieldtype: "Text", label: __("Email Addresses"), fieldname: "email_list", reqd: 1 },
+			{
+				fieldtype: "Select",
+				label: __("Legal Basis"),
+				fieldname: "legal_basis",
+				options: "\nConsent (Opt-In)\nLegitimate Interest\nContractual Necessity",
+				description: __("Leave blank to use the mailing list's default legal basis."),
+			},
+		],
 		(values) =>
 			frappe.call({
 				method: "frappe.email.doctype.email_group.email_group.add_subscribers",
-				args: { name: frm.doc.name, email_list: values.email_list },
+				args: { name: frm.doc.name, email_list: values.email_list, legal_basis: values.legal_basis },
 				callback: () => frm.reload_doc(),
 			}),
 		__("Add Subscribers"),

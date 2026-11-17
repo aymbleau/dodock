@@ -25,6 +25,12 @@ def add_members(
 	progress_callback=None,
 ) -> dict[str, Any]:
 	group = get_writable_group(email_group)
+	if legal_basis and legal_basis not in (
+		"Consent (Opt-In)",
+		"Legitimate Interest",
+		"Contractual Necessity",
+	):
+		frappe.throw(_("Invalid legal basis."))
 	# @dokos
 	origin = prepare_origin(origin or {"origin_type": "Manual", "active": 1})
 	validate_origin_permission(group.name, origin)
@@ -141,7 +147,7 @@ def add_origin_to_member(member, email: str, origin: dict, legal_basis: str | No
 	else:
 		member.append("sources", origin)
 
-	if legal_basis:
+	if legal_basis and not already_active:
 		member.legal_basis = legal_basis
 		member.legal_basis_recorded_on = now_datetime()
 		member.legal_basis_source = "Explicit"

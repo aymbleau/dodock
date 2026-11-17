@@ -1470,6 +1470,27 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertEqual(active_row["sources"][0]["started_by"], "Administrator")
 		self.assertEqual(member_details["events"][0]["event_type"], "Subscribed")
 
+		from frappe.email.doctype.email_group.email_group import reset_mailbox_error
+
+		frappe.db.set_value("Email Group Member", member.name, "mailbox_not_found", 1)
+		generic_member = generic_result["results"][0]["member"]
+		frappe.db.set_value("Email Group Member", generic_member, "mailbox_not_found", 1)
+		other_group = make_email_group(f"Other Dashboard {frappe.generate_hash(length=8)}")
+		other_member = add_members(other_group.name, ["other-dashboard@example.com"])["results"][0]["member"]
+		with self.set_user(manager.name):
+			error_data = get_dashboard_data(email_group.name, category="Error")
+			self.assertEqual(error_data["counts"]["error"], 2)
+			self.assertEqual(error_data["counts"]["active"], 0)
+			self.assertEqual(error_data["total"], 2)
+			reset_mailbox_error(email_group.name, generic_member)
+			self.assertTrue(frappe.db.get_value("Email Group Member", generic_member, "unsubscribed"))
+			reset_mailbox_error(email_group.name, member.name)
+			self.assertEqual(get_dashboard_emails(email_group.name), [active_email])
+			with self.assertRaises(frappe.ValidationError):
+				reset_mailbox_error(email_group.name, member.name)
+			with self.assertRaises(frappe.PermissionError):
+				reset_mailbox_error(email_group.name, other_member)
+
 	# @dokos
 	def test_dashboard_marks_common_role_addresses_as_generic(self):
 		from frappe.email.doctype.email_group.email_group import get_dashboard_data
@@ -1492,13 +1513,15 @@ class TestEmailGroup(IntegrationTestCase):
 
 	# @dokos
 	def test_dashboard_data_requires_group_read_permission(self):
-		from frappe.email.doctype.email_group.email_group import get_dashboard_data
+		from frappe.email.doctype.email_group.email_group import get_dashboard_data, reset_mailbox_error
 
 		email_group = make_email_group(f"Dashboard Permission {frappe.generate_hash(length=8)}")
 		frappe.set_user("Guest")
 		try:
 			with self.assertRaises(frappe.PermissionError):
 				get_dashboard_data(email_group.name)
+			with self.assertRaises(frappe.PermissionError):
+				reset_mailbox_error(email_group.name, "missing")
 		finally:
 			frappe.set_user("Administrator")
 

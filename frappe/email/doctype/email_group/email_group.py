@@ -851,6 +851,18 @@ def get_copy_addresses_data(
 	eligible_addresses = []
 	include_generic = frappe.utils.cint(include_generic)
 	for member in visible_members:
+		# @dokos
+		canonical_email = (member.canonical_email or member.email or "").strip().casefold()
+		is_unsubscribed = bool(member.unsubscribed or canonical_email in global_unsubscribes)
+		is_unsubscribed = is_unsubscribed or any(
+			opposition.scope == "All Email Groups"
+			or (opposition.scope == "List" and opposition.email_group == group.name)
+			or (opposition.scope == "Type" and opposition.email_group_type == group.email_group_type)
+			for opposition in active_oppositions.get(canonical_email, [])
+		)
+		if is_unsubscribed:
+			counts["unsubscribed"] += 1
+			continue
 		if member.membership_status != "Active":
 			counts["inactive"] += 1
 			continue
@@ -862,18 +874,6 @@ def get_copy_addresses_data(
 		)
 		if not valid_address:
 			counts["invalid"] += 1
-			continue
-
-		canonical_email = (member.canonical_email or address).strip().casefold()
-		is_unsubscribed = bool(member.unsubscribed or canonical_email in global_unsubscribes)
-		is_unsubscribed = is_unsubscribed or any(
-			opposition.scope == "All Email Groups"
-			or (opposition.scope == "List" and opposition.email_group == group.name)
-			or (opposition.scope == "Type" and opposition.email_group_type == group.email_group_type)
-			for opposition in active_oppositions.get(canonical_email, [])
-		)
-		if is_unsubscribed:
-			counts["unsubscribed"] += 1
 			continue
 
 		is_generic = is_generic_email(address, sources_by_member[member.name])

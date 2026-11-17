@@ -89,7 +89,9 @@ class EmailGroupMember(Document):
 		for source in self.sources:
 			source.validate()
 		self._record_subscription_transition()
-		self.membership_status = "Active" if any(source.active for source in self.sources) else "Inactive"
+		self.membership_status = (
+			"Active" if not self.unsubscribed and any(source.active for source in self.sources) else "Inactive"
+		)
 		self._validate_event_history()
 
 	# @dokos

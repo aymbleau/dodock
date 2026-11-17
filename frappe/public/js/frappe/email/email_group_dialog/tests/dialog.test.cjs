@@ -921,7 +921,7 @@ test("a large selection is previewed on a sample and added with select_all", asy
   await vm.load_preview("List");
   assert.equal(preview_args.sample_limit, 200);
   assert.equal(vm.is_sample, true);
-  assert.match(vm.sample_notice, /first 200 of 1503/);
+  assert.match(vm.sample_notice, /first 200 records/);
   assert.deepEqual(vm.checked, ["shared@example.com"]);
   vm.toggle(vm.candidates[0]);
   assert.deepEqual(vm.checked, ["shared@example.com"]);
@@ -939,4 +939,45 @@ test("a small selection is not a sample and keeps its explicit selection", async
   await vm.load_preview("List");
   assert.equal(vm.is_sample, false);
   assert.equal(vm.sample_notice, "");
+});
+
+// @dokos
+test("a background sample with no eligible addresses still allows adding all records", async () => {
+  let preview_args;
+  let add_args;
+  frappe.email_group_background_add = { show_result() {} };
+  frappe.xcall = async (method, args) => {
+    if (method.endsWith("start_candidate_preview")) {
+      preview_args = args;
+      return { queued: true, job_id: "job" };
+    }
+    add_args = args;
+    return { summary: { added: 1, not_added: 0 } };
+  };
+  const vm = component({ docnames: Array.from({ length: 1503 }, (_, i) => `Contact ${i}`) });
+  vm.wait_for_preview = async () => ({
+    results: [],
+    preview: { truncated: true, total_documents: 1503, sampled_documents: 200 },
+  });
+  await vm.load_preview("List");
+  assert.equal(preview_args.sample_limit, 200);
+  assert.equal(vm.is_sample, true);
+  assert.match(vm.sample_notice, /first 200 records/);
+  assert.equal(vm.can_submit, true);
+  await vm.submit();
+  assert.equal(add_args.select_all, true);
+  assert.equal(add_args.references.length, 1503);
+});
+
+// @dokos
+test("selection explanation covers samples and automatic updates without duplication", () => {
+  const vm = component({ preview_info: { truncated: true }, selection_read_only: true });
+  assert.match(vm.sample_notice, /first 200 records/);
+  assert.match(vm.sample_notice, /turn off automatic updates/);
+  vm.selection_read_only = false;
+  assert.doesNotMatch(vm.sample_notice, /turn off automatic updates/);
+  vm.preview_info = { truncated: false };
+  assert.equal(vm.sample_notice, "");
+  vm.selection_read_only = true;
+  assert.match(vm.sample_notice, /selected automatically/);
 });

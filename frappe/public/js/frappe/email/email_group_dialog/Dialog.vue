@@ -3,13 +3,14 @@
 		<!-- @dokos -->
 		<div class="text-muted small mb-2" aria-live="polite">
 			{{ __("{0} accessible records", [docnames.length]) }}
+			<span v-if="list_loaded && is_sample"> · {{ __("Counts below apply to the preview only.") }}</span>
 			<span v-if="list_loaded">
 				· {{ __("{0} unique candidate addresses", [candidate_count]) }}</span
 			>
 			<span v-if="list_loaded">
 				· {{ __("{0} admissible addresses", [admissible_emails.length]) }}</span
 			>
-			<span v-if="list_loaded">
+			<span v-if="list_loaded && !is_sample">
 				· {{ __("{0} addresses selected", [selectable_checked.length]) }}</span
 			>
 		</div>
@@ -66,18 +67,15 @@
 					:checked="select_all_checked"
 					:indeterminate="select_all_indeterminate"
 					:disabled="!list_loaded || !admissible_emails.length || is_read_only || selection_read_only || submitting"
-					:aria-describedby="selection_read_only ? 'email-group-auto-selection-help' : null"
+					:aria-describedby="sample_notice ? 'email-group-selection-help' : null"
 					@change="toggle_all($event.target.checked)"
 				/>
 				{{ __("Select all admissible addresses") }}
 			</label>
-			<p v-if="selection_read_only" id="email-group-auto-selection-help" class="text-muted small mt-2">
-				{{ __("Individual selection is disabled because this list updates automatically from the filter criteria. All eligible addresses are selected.") }}
+			<p v-if="sample_notice" id="email-group-selection-help" class="text-muted small mt-2" role="status">
+				{{ sample_notice }}
 			</p>
 		</div>
-
-		<!-- @dokos -->
-		<div v-if="sample_notice" class="text-muted mb-2" role="status">{{ sample_notice }}</div>
 
 		<div v-if="loading" class="text-muted p-3 text-center" role="status" aria-live="polite">
 			{{ preview_progress || __("Loading…") }}
@@ -288,6 +286,7 @@ export default {
 			load_error: null,
 			preview_version: 0,
 			preview_progress: "",
+			preview_info: null,
 		};
 	},
 	beforeUnmount() {
@@ -304,11 +303,16 @@ export default {
 		},
 		// @dokos
 		sample_notice() {
-			if (!this.is_sample) return "";
-			return __(
-				"Preview of the first {0} of {1} documents. All {1} documents will be processed when you add; to choose addresses one by one, add a filter to narrow the selection.",
-				[this.preview_info.sampled_documents, this.preview_info.total_documents]
-			);
+			if (this.is_sample && this.selection_read_only) {
+				return __("Preview limited to the first 200 records. All eligible addresses will be added. To select addresses individually, use filters to reduce the selection to 200 records or fewer and turn off automatic updates.");
+			}
+			if (this.is_sample) {
+				return __("Preview limited to the first 200 records. All eligible addresses will be added. To select addresses individually, use filters to reduce the selection to 200 records or fewer.");
+			}
+			if (this.selection_read_only) {
+				return __("Automatic updates are enabled. All eligible addresses are selected automatically.");
+			}
+			return "";
 		},
 		references() {
 			return this.docnames.map((name) => ({
@@ -406,7 +410,7 @@ export default {
 		can_submit() {
 			return (
 				Boolean(this.list_name) &&
-				this.selectable_checked.length > 0 &&
+				(this.is_sample || this.selectable_checked.length > 0) &&
 				!this.submitting &&
 				!this.loading &&
 				this.list_loaded
@@ -461,6 +465,9 @@ export default {
 				.join(" · ");
 		},
 		empty_message() {
+			if (this.is_sample) {
+				return __("No eligible addresses were found in the preview. The remaining records will be checked when adding.");
+			}
 			return __("Nobody can be added from the selected documents.");
 		},
 	},

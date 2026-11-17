@@ -829,96 +829,13 @@ def preview_candidates(
 # @dokos
 @frappe.whitelist()
 def start_candidate_preview(
-	references, email_group: str, selection_mode: str = "Primary Contact",
-	generic_email_field: str | None = None, allow_generic_fallback: bool = False,
-	source_email_group: str | None = None,
-):
-	from frappe.email.doctype.email_group.email_group_service import get_writable_group
-
-	get_writable_group(email_group)
-	references = frappe.parse_json(references) if isinstance(references, str) else references
-	arguments = {
-		"references": references, "email_group": email_group, "selection_mode": selection_mode,
-		"generic_email_field": generic_email_field, "allow_generic_fallback": allow_generic_fallback,
-		"source_email_group": source_email_group,
-	}
-	if len(normalize_references(references)) < BULK_PREVIEW_BACKGROUND_THRESHOLD:
-		return preview_candidates(**arguments)
-	job_id = f"email_group_preview_{frappe.generate_hash(length=32)}"
-	frappe.enqueue(BULK_PREVIEW_JOB_METHOD, queue="long", job_id=job_id, arguments=arguments)
-	return {"queued": True, "job_id": job_id}
-
-
-# @dokos
-def run_background_candidate_preview(arguments):
-	from redis.exceptions import RedisError
-	from rq import get_current_job
-
-	from frappe.email.doctype.email_group.email_group_service import get_writable_group
-
-	get_writable_group(arguments["email_group"])
-	validate_source_email_group(arguments["email_group"], arguments["references"], arguments.get("source_email_group"))
-	job = get_current_job()
-
-	def report_progress(processed, total):
-		if job:
-			try:
-				job.meta["preview_progress"] = {"processed": processed, "total": total}
-				job.save_meta()
-			except RedisError:
-				frappe.log_error(title=_("Could not update preview progress"))
-
-	return resolve_candidates(
-		arguments["references"],
-		email_group=arguments["email_group"],
-		selection_mode=arguments.get("selection_mode") or "Primary Contact",
-		generic_email_field=arguments.get("generic_email_field"),
-		allow_generic_fallback=frappe.utils.cint(arguments.get("allow_generic_fallback")),
-		progress_callback=report_progress,
-	)
-
-
-# @dokos
-@frappe.whitelist()
-def get_candidate_preview_job(email_group: str, job_id: str):
-	from frappe.email.doctype.email_group.email_group_service import get_writable_group
-	from frappe.utils.background_jobs import get_job
-
-	get_writable_group(email_group)
-	if not job_id.startswith("email_group_preview_"):
-		frappe.throw(_("Invalid background task."), frappe.PermissionError)
-	job = get_job(job_id)
-	if not job:
-		return {"status": "unavailable"}
-	job_kwargs = job.kwargs
-	if (
-		job_kwargs.get("method") != BULK_PREVIEW_JOB_METHOD
-		or job_kwargs.get("user") != frappe.session.user
-		or job_kwargs.get("kwargs", {}).get("arguments", {}).get("email_group") != email_group
-	):
-		frappe.throw(_("Not permitted to view this background task."), frappe.PermissionError)
-	status = job.get_status()
-	if status == "started" and not candidate_selection_job_has_live_execution(job):
-		return {"status": "uncertain"}
-	if status == "finished":
-		return {"status": "finished", "result": job.return_value()}
-	if status in ("failed", "stopped", "canceled"):
-		return {"status": "failed"}
-	return {
-		"status": str(status.value if hasattr(status, "value") else status),
-		"progress": job.meta.get("preview_progress") if status == "started" else None,
-	}
-
-
-# @dokos
-@frappe.whitelist()
-def start_candidate_preview(
 	references: list[dict[str, Any]] | str,
 	email_group: str,
 	selection_mode: str = "Primary Contact",
 	generic_email_field: str | None = None,
 	allow_generic_fallback: bool = False,
 	source_email_group: str | None = None,
+	sample_limit: int = PREVIEW_MAX_SAMPLE,
 ):
 	from frappe.email.doctype.email_group.email_group_service import get_writable_group
 
@@ -928,6 +845,7 @@ def start_candidate_preview(
 		"references": references, "email_group": email_group, "selection_mode": selection_mode,
 		"generic_email_field": generic_email_field, "allow_generic_fallback": allow_generic_fallback,
 		"source_email_group": source_email_group,
+		"sample_limit": min(max(frappe.utils.cint(sample_limit), 1), PREVIEW_MAX_SAMPLE),
 	}
 	if len(normalize_references(references)) < BULK_PREVIEW_BACKGROUND_THRESHOLD:
 		return preview_candidates(**arguments)
@@ -944,7 +862,11 @@ def run_background_candidate_preview(arguments):
 	from frappe.email.doctype.email_group.email_group_service import get_writable_group
 
 	get_writable_group(arguments["email_group"])
-	validate_source_email_group(arguments["email_group"], arguments["references"], arguments.get("source_email_group"))
+	references = normalize_references(arguments["references"])
+	total_documents = len(references)
+	sample_limit = min(max(frappe.utils.cint(arguments.get("sample_limit", PREVIEW_MAX_SAMPLE)), 1), PREVIEW_MAX_SAMPLE)
+	sample = references[:sample_limit]
+	validate_source_email_group(arguments["email_group"], sample, arguments.get("source_email_group"))
 	job = get_current_job()
 
 	def report_progress(processed, total):
@@ -955,14 +877,20 @@ def run_background_candidate_preview(arguments):
 			except RedisError:
 				frappe.log_error(title=_("Could not update preview progress"))
 
-	return resolve_candidates(
-		arguments["references"],
+	result = resolve_candidates(
+		sample,
 		email_group=arguments["email_group"],
 		selection_mode=arguments.get("selection_mode") or "Primary Contact",
 		generic_email_field=arguments.get("generic_email_field"),
 		allow_generic_fallback=frappe.utils.cint(arguments.get("allow_generic_fallback")),
 		progress_callback=report_progress,
 	)
+	result["preview"] = {
+		"truncated": total_documents > sample_limit,
+		"total_documents": total_documents,
+		"sampled_documents": len(sample),
+	}
+	return result
 
 
 # @dokos

@@ -93,7 +93,7 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		email = f"preview-{frappe.generate_hash(length=8)}@example.com"
 		contacts = [self.contact(email), self.contact(email)]
 		arguments = {"references": self.references(*contacts), "email_group": self.group.name}
-		expected = resolver.preview_candidates(**arguments)
+		expected = resolver.preview_candidates(**arguments, sample_limit=200)
 		with patch("rq.get_current_job") as current_job:
 			current_job.return_value.meta = {}
 			result = resolver.run_background_candidate_preview(arguments)
@@ -408,12 +408,11 @@ class TestEmailGroupBulk(IntegrationTestCase):
 		with patch("rq.get_current_job") as current_job:
 			current_job.return_value.meta = {}
 			preview = run_background_candidate_preview({"references": references, "email_group": self.group.name})
-		self.assertEqual(current_job.return_value.meta["preview_progress"], {"processed": 1504, "total": 1504})
-		self.assertEqual(preview["summary"]["documents"], 1504)
-		self.assertEqual(preview["summary"]["candidates"], 4)
-		self.assertEqual(preview["counts"]["admissible"], 3)
-		self.assertEqual(preview["counts"]["duplicate"], 1)
-		self.assertEqual(preview["counts"]["excluded"], 2)
+		self.assertEqual(current_job.return_value.meta["preview_progress"], {"processed": 200, "total": 200})
+		self.assertEqual(preview["preview"], {"truncated": True, "total_documents": 1504, "sampled_documents": 200})
+		self.assertEqual(preview["summary"]["documents"], 200)
+		self.assertEqual(preview["summary"]["candidates"], 1)
+		self.assertEqual(preview["counts"]["admissible"], 1)
 		result = add_candidate_selection(
 			references,
 			self.group.name,

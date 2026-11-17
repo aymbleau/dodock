@@ -1110,6 +1110,8 @@ Email Template link search
   The email composer port (#42170) deleted the fork's permission tests, so the next port
   (#44308, dokos/dodock!11722) removed the three arguments while the body kept using them
   -> NameError on every Email Template search from the composer.
+  Recurred in PR #46313 (dokos/dodock!13208): the conflict resolution of the test file
+  replaced TestEmailTemplatePermissions with upstream's single test again.
 
 Email composer draft restore
 - CommunicationComposer.set_values_from_last_edited_communication never restores        -> inline // @dokos in

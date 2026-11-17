@@ -352,6 +352,19 @@ frappe.search.AwesomeBar = class AwesomeBar {
 		return out;
 	}
 
+	create_options_with_descriptions(options) {
+		let options_with_desc = {};
+		options.forEach((opt) => {
+			if (opt.description) {
+				if (!options_with_desc[opt.value]) {
+					options_with_desc[opt.value] = [];
+				}
+				options_with_desc[opt.value].push(opt);
+			}
+		});
+		return options_with_desc;
+	}
+
 	set_global_results(global_results, txt) {
 		this.global_results = this.global_results.concat(global_results);
 	}

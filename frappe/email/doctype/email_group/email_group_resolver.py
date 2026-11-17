@@ -941,6 +941,7 @@ def add_candidate_selection(
 	source_email_group: str | None = None,
 	filter_context: dict[str, Any] | str | None = None,
 	select_all: bool = False,
+	keep_updated: bool = False,
 ) -> dict[str, Any]:
 	# @dokos
 	from frappe.email.doctype.email_group.email_group_service import get_writable_group
@@ -960,6 +961,7 @@ def add_candidate_selection(
 		"source_email_group": source_email_group,
 		"filter_context": filter_context,
 		"select_all": bool(cint(select_all)),
+		"keep_updated": bool(cint(keep_updated)),
 	}
 	requested, invalid = normalize_selection(arguments["selection"])
 	if (
@@ -1067,6 +1069,7 @@ def _add_candidate_selection(
 	filter_context=None,
 	progress_callback=None,
 	select_all=False,
+	keep_updated=False,
 ) -> dict[str, Any]:
 	from frappe.email.doctype.email_group.email_group_service import (
 		PUBLIC_STATUSES,
@@ -1110,13 +1113,22 @@ def _add_candidate_selection(
 	}
 	candidates_by_email = {}
 	for candidate in resolved["results"]:
-		if candidate["status"] in ("admissible", "duplicate") and candidate.get("reason") in (
-			None,
-			"duplicate_in_batch",
+		if candidate["status"] in ("admissible", "duplicate") and (
+			candidate.get("reason") in (None, "duplicate_in_batch")
+			or (keep_updated and candidate.get("reason") == "already_member")
 		):
 			candidates_by_email.setdefault(candidate.get("canonical_email"), []).append(candidate)
 	# @dokos: `select_all` adds every admissible address, for previews that only showed a sample.
 	requested, invalid = normalize_selection(sorted(admissible) if select_all else selection)
+	if keep_updated:
+		if not filter_snapshot or invalid or set(requested) != admissible:
+			frappe.throw(_("Select all eligible addresses to keep this filter synchronized."))
+		from frappe.email.doctype.email_group.email_group import save_import_source_config
+
+		source_name = save_import_source_config(
+			email_group, context["doctype"], context.get("filters"), selection_mode
+		)
+		requested = list(set(requested) | set(candidates_by_email))
 	seen: set[str] = set()
 	candidates_to_add = []
 	skipped = []
@@ -1124,14 +1136,17 @@ def _add_candidate_selection(
 		if canonical in seen:
 			continue
 		seen.add(canonical)
-		if canonical in admissible:
+		if canonical in admissible or (keep_updated and canonical in candidates_by_email):
 			candidates = candidates_by_email[canonical]
 			candidates_to_add.append(
 				{
 					"email": candidates[0]["email"],
 					"origins": [
 						{
-							"origin_type": "Generic" if candidate.get("is_fallback") else "Manual",
+							"origin_type": "Dynamic"
+							if keep_updated
+							else ("Generic" if candidate.get("is_fallback") else "Manual"),
+							"source": source_name if keep_updated else None,
 							"reference_doctype": candidate.get("reference_doctype"),
 							"reference_name": candidate.get("reference_name"),
 							"filter_snapshot": filter_snapshot,

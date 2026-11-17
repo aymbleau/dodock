@@ -20,6 +20,7 @@ class DialogOpener {
 		selection_read_only,
 		preselect_admissible,
 		filter_context,
+		keep_updated,
 		on_back,
 	} = {}) {
 		const names = [...new Set(docnames ?? (docname ? [docname] : []))];
@@ -63,6 +64,7 @@ class DialogOpener {
 				selection_read_only,
 				preselect_admissible,
 				filter_context,
+				keep_updated,
 				on_back,
 				...overrides,
 			});
@@ -71,6 +73,7 @@ class DialogOpener {
 			docnames: names,
 			source_email_group,
 			filter_context,
+			keep_updated: Boolean(keep_updated),
 			can_create_list: frappe.model.can_create("Email Group"),
 			can_create_contact: frappe.model.can_create("Contact"),
 			selection_read_only: Boolean(selection_read_only),

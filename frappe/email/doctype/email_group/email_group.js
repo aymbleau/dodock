@@ -362,11 +362,20 @@ function setup_email_group_sidebar(frm) {
 // @dokos
 function prompt_add_subscribers(frm) {
 	frappe.prompt(
-		{ fieldtype: "Text", label: __("Email Addresses"), fieldname: "email_list", reqd: 1 },
+		[
+			{ fieldtype: "Text", label: __("Email Addresses"), fieldname: "email_list", reqd: 1 },
+			{
+				fieldtype: "Select",
+				label: __("Legal Basis"),
+				fieldname: "legal_basis",
+				options: "\nConsent (Opt-In)\nLegitimate Interest\nContractual Necessity",
+				description: __("Leave blank to use the mailing list's default legal basis."),
+			},
+		],
 		(values) =>
 			frappe.call({
 				method: "frappe.email.doctype.email_group.email_group.add_subscribers",
-				args: { name: frm.doc.name, email_list: values.email_list },
+				args: { name: frm.doc.name, email_list: values.email_list, legal_basis: values.legal_basis },
 				callback: () => frm.reload_doc(),
 			}),
 		__("Add Subscribers"),
@@ -979,22 +988,13 @@ function open_add_from_dialog(frm) {
 				doctype: values.source_doctype,
 				docnames: names,
 				filter_context: { doctype: values.source_doctype, filters },
+				keep_updated: Boolean(values.keep_updated),
 				email_group: frm.doc.name,
 				selection_read_only: Boolean(values.keep_updated),
 				preselect_admissible: true,
 				// @dokos
 				on_back: () => dialog.show(),
-				on_added: async () => {
-					if (values.keep_updated) {
-						await frappe.xcall(
-							"frappe.email.doctype.email_group.email_group.save_import_source_config",
-							{
-								name: frm.doc.name,
-								doctype: values.source_doctype,
-								filters,
-							},
-						);
-					}
+				on_added: () => {
 					frm.reload_doc();
 				},
 			});

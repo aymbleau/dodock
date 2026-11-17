@@ -278,6 +278,7 @@ def _render_builder_pdf(
 	return generator.render_pdf(password=password, pdf_generator=pdf_generator)
 
 
+@sas_hook_get_print  # @dokos
 def attach_print(
 	doctype,
 	name,

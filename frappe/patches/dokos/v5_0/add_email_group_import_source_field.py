@@ -44,19 +44,5 @@ def execute():
 			"insert_after": "import_filters",
 		},
 	)
-	create_custom_field(
-		"Email Group",
-		{
-			"fieldname": "import_sources_display",
-			"fieldtype": "HTML",
-			"label": _("Import DocType"),
-			"insert_after": "import_doctype",
-		},
-	)
-	frappe.db.set_value(
-		"Custom Field",
-		{"dt": "Email Group", "fieldname": "import_sources_display"},
-		{"label": _("Import DocType"), "insert_after": "import_doctype"},
-		update_modified=False,
-	)
+	# import_sources_display is a standard Email Group field since dokos/dodock!12917
 	frappe.clear_cache(doctype="Email Group")

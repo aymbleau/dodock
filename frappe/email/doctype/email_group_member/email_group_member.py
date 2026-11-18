@@ -38,6 +38,7 @@ class EmailGroupMember(Document):
 		legal_basis_recorded_on: DF.Datetime | None
 		legal_basis_source: DF.Literal["List Default", "Explicit", "Historical"]
 		membership_status: DF.Literal["Active", "Inactive"]
+		manually_removed: DF.Check
 		sources: DF.Table[EmailGroupMemberSource]
 		unsubscribed: DF.Check
 		user: DF.Link | None
@@ -89,7 +90,9 @@ class EmailGroupMember(Document):
 		for source in self.sources:
 			source.validate()
 		self._record_subscription_transition()
-		self.membership_status = "Active" if any(source.active for source in self.sources) else "Inactive"
+		self.membership_status = (
+			"Active" if not self.unsubscribed and any(source.active for source in self.sources) else "Inactive"
+		)
 		self._validate_event_history()
 
 	# @dokos

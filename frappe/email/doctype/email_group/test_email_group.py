@@ -1010,7 +1010,7 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertEqual(
 			included["counts"],
 			{
-				"active": 7,
+				"active": 4,
 				"inactive": 1,
 				"unsubscribed": 3,
 				"invalid": 1,
@@ -1525,6 +1525,12 @@ class TestEmailGroup(IntegrationTestCase):
 		manager.add_roles("Desk User")
 
 		with self.set_user(manager.name):
+			removed = remove_email_group_members(email_group.name, [member], action="remove")
+			sync_after_removal = synchronize_members(email_group.name, [{"email": email}], origin_type="Dynamic")
+			self.assertEqual(removed, {"removed": 1})
+			self.assertEqual(sync_after_removal["counts"]["excluded"], 1)
+			self.assertFalse(frappe.db.exists("Email Group Unsubscribe", {"email": email, "email_group": email_group.name}))
+			self.assertEqual(add_members(email_group.name, [email])["counts"]["added"], 1)
 			result = remove_email_group_members(email_group.name, [member])
 			data = get_dashboard_data(email_group.name)
 			added = add_members(email_group.name, [email])
@@ -1553,6 +1559,7 @@ class TestEmailGroup(IntegrationTestCase):
 		opposition = frappe.get_doc("Email Group Unsubscribe", opposition_name)
 		self.assertEqual(opposition.reason, "Removed by a mailing list manager.")
 		member_doc = frappe.get_doc("Email Group Member", member)
+		self.assertEqual(member_doc.membership_status, "Inactive")
 		event = next(event for event in member_doc.events if event.reference_name == opposition.name)
 		self.assertEqual(event.event_type, "Commercial Opposition")
 		self.assertEqual(event.reason, opposition.reason)

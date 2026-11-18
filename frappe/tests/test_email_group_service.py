@@ -170,6 +170,8 @@ class TestEmailGroupService(IntegrationTestCase):
 
 		revoke_opposition(opposition.name, "Withdrawal revoked")
 		self.assertEqual(frappe.db.get_value("Email Group Member", member_name, "unsubscribed"), 1)
+		self.assertEqual(frappe.db.get_value("Email Group Member", member_name, "membership_status"), "Inactive")
+		self.assertEqual(frappe.db.get_value("Email Group", group.name, "total_subscribers"), 0)
 		self.assertEqual(
 			get_eligibility(group.name, email, require_active_membership=False)["reason"],
 			"legacy_unsubscribe",
@@ -188,8 +190,11 @@ class TestEmailGroupService(IntegrationTestCase):
 
 		manual_result = add_members(group.name, [email])["results"][0]
 		self.assertEqual(manual_result["status"], "added")
-		self.assertTrue(manual_result["already_active"])
+		self.assertFalse(manual_result["already_active"])
+		self.assertTrue(manual_result["reactivated"])
 		self.assertFalse(frappe.db.get_value("Email Group Member", member_name, "unsubscribed"))
+		self.assertEqual(frappe.db.get_value("Email Group Member", member_name, "membership_status"), "Active")
+		self.assertEqual(frappe.db.get_value("Email Group", group.name, "total_subscribers"), 1)
 		self.assertTrue(get_eligibility(group.name, email, require_active_membership=False)["eligible"])
 
 	# @dokos

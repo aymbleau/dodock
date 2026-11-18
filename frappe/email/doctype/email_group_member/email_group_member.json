@@ -18,6 +18,7 @@
   "contact",
   "user",
   "membership_status",
+  "manually_removed",
   "legal_basis",
   "legal_basis_recorded_on",
   "legal_basis_source",
@@ -98,6 +99,14 @@
    "in_list_view": 1,
    "label": "Membership Status",
    "options": "Active\nInactive",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "manually_removed",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Manually Removed",
    "read_only": 1
   },
   {

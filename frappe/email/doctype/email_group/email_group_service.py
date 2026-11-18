@@ -75,10 +75,13 @@ def add_member(group, email: str, *, origin: dict[str, Any], legal_basis: str | 
 		and origin.get("origin_type") == "Manual"
 		and has_revoked_opposition(group, canonical_email)
 	):
-		member.db_set("unsubscribed", 0, update_modified=False)
+		member.unsubscribed = 0
+		member.save()
+		group.update_total_subscribers()
 		result = add_origin_to_member(member, normalized_email, origin, legal_basis)
 		if result["status"] == "duplicate":
-			return make_result("added", normalized_email, member=member.name, already_active=True)
+			return make_result("added", normalized_email, member=member.name, reactivated=True)
+		result["already_active"] = False
 		return result
 	if exclusion:
 		return make_result(
@@ -86,6 +89,10 @@ def add_member(group, email: str, *, origin: dict[str, Any], legal_basis: str | 
 		)
 
 	if member:
+		if member.manually_removed:
+			if origin.get("origin_type") in ("Dynamic", "Synchronized"):
+				return make_result("excluded", normalized_email, member=member.name, reason="manually_removed")
+			member.manually_removed = 0
 		return add_origin_to_member(member, normalized_email, origin, legal_basis)
 
 	values = {
@@ -472,6 +479,7 @@ def revoke_opposition(name: str, reason: str):
 	)
 	preserve_legacy_unsubscribes(doc.canonical_email)  # @dokos
 	doc.revoke(reason)
+	refresh_legacy_unsubscribed(doc.canonical_email)
 	return doc
 
 
@@ -592,8 +600,21 @@ def refresh_legacy_unsubscribed(
 	for member_name in frappe.get_all("Email Group Member", filters=filters, pluck="name"):
 		member = frappe.get_doc("Email Group Member", member_name)
 		group = frappe.get_doc("Email Group", member.email_group)
-		blocked = bool(get_exclusion(group, canonical_email, member=None, include_inactive=False))
-		frappe.db.set_value("Email Group Member", member.name, "unsubscribed", blocked, update_modified=False)
+		blocked = bool(
+			member.unsubscribed or get_exclusion(group, canonical_email, member=None, include_inactive=False)
+		)
+		frappe.db.set_value(
+			"Email Group Member",
+			member.name,
+			{
+				"unsubscribed": blocked,
+				"membership_status": "Active"
+				if not blocked and any(source.active for source in member.sources)
+				else "Inactive",
+			},
+			update_modified=False,
+		)
+		group.update_total_subscribers()
 
 
 # @dokos

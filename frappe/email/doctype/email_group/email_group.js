@@ -712,6 +712,12 @@ function open_dynamic_sources_preview(frm) {
 				{ email_group: frm.doc.name, start, page_length: 50 },
 			);
 			if (current_request !== request_id) return;
+			await frappe.require("email_group_dashboard.bundle.js");
+			await Promise.allSettled(
+				[...new Set((result.sources || []).map((source) => source.source_doctype))]
+					.map((doctype) => frappe.model.with_doctype(doctype)),
+			);
+			if (current_request !== request_id) return;
 			const counts = result.counts;
 			const errors = (result.resolution_errors || []).map((error) => {
 				const name = escape(error.reference_name);
@@ -725,24 +731,42 @@ function open_dynamic_sources_preview(frm) {
 					__("Source {0}: {1}", [index + 1, __(source.source_doctype)]),
 				]),
 			);
-			const source_rows = (result.sources || [])
-				.map(
-					(source) =>
-						`<li><strong>${escape(source_labels.get(source.name))}</strong> · ${source.records} ${__("records")}<div class="text-muted small">${escape(source.filters)}</div></li>`,
-				)
-				.join("");
+			const filter_operators = {
+				contains: __("contains", null, "Email Group Source"),
+				"does not contain": __("does not contain", null, "Email Group Source"),
+			};
+			const source_rows = (result.sources || []).map((source) => {
+				const filters = frappe.email_group_dashboard.formatFilterSnapshot(
+					source.filters,
+					source.source_doctype,
+					(value) => filter_operators[value] || __(value, null, "Email Group Source"),
+					(doctype, field) => frappe.get_meta(doctype)?.fields?.find((item) => item.fieldname === field),
+					{ omitDoctype: true, humanizeLike: true, separator: " " },
+				);
+				const criteria = filters === null
+					? `<div class="email-group-source-preview__raw">${escape(source.filters)}</div>`
+					: filters.length
+						? `<ul>${filters.map((filter) => `<li>${escape(filter)}</li>`).join("")}</ul>`
+						: `<p class="text-muted">${__("No filters selected")}</p>`;
+				return `<li class="email-group-source-preview__source">
+					<div class="email-group-source-preview__source-heading">
+						<strong>${escape(source_labels.get(source.name))}</strong>
+						<span class="text-muted">${escape(__("{0} records", [source.records], "Email Group Source"))}</span>
+					</div>${criteria}</li>`;
+			}).join("");
 			dialog.fields_dict.summary.$wrapper.html(`
-				<div class="mb-3">
+				<div class="email-group-source-preview">
 					<p class="text-muted small">${__("This preview does not change subscriptions. After synchronization, documents that no longer match lose their origin from that source; other active origins remain. Unsubscribed people are not resubscribed.")}</p>
-					<div class="font-weight-bold">${__("Configured sources")}: ${result.sources.length}</div>
-					<ul class="text-muted small mb-2">${source_rows || `<li>${__("No enabled sources")}</li>`}</ul>
-					<div class="d-flex flex-wrap">
-						<span class="mr-3">${__("New recipients")}: <strong>${counts.new}</strong></span>
-						<span class="mr-3">${__("Active members")}: <strong>${counts.active}</strong></span>
-						<span class="mr-3">${__("Excluded")}: <strong>${counts.excluded}</strong></span>
-						<span>${__("Manual additions retained")}: <strong>${counts.manual_retained}</strong></span>
-					</div>
-					<div class="text-muted small">${__("No Contact")}: ${counts.no_contact} · ${__("No email")}: ${counts.no_email} · ${__("Errors")}: ${counts.errors}</div>
+					<h4>${__("Configured sources")} <span class="text-muted">${result.sources.length}</span></h4>
+					<ul class="email-group-source-preview__sources">${source_rows || `<li class="text-muted">${__("No enabled sources")}</li>`}</ul>
+					<h4>${__("Recipients", null, "Email Group Source")}</h4>
+					<dl class="email-group-source-preview__counts">
+						<div><dt>${__("New recipients")}</dt><dd>${counts.new}</dd></div>
+						<div><dt>${__("Active members")}</dt><dd>${counts.active}</dd></div>
+						<div><dt>${__("Excluded")}</dt><dd>${counts.excluded}</dd></div>
+						<div><dt>${__("Manual additions retained")}</dt><dd>${counts.manual_retained}</dd></div>
+					</dl>
+					<p class="text-muted small">${__("No Contact")}: ${counts.no_contact} · ${__("No email")}: ${counts.no_email} · ${__("Errors")}: ${counts.errors}</p>
 					${errors ? `<h5 class="mt-3">${__("Records with errors")}</h5><ul>${errors}</ul>` : ""}
 				</div>
 			`);
@@ -778,7 +802,7 @@ function open_dynamic_sources_preview(frm) {
 							<tbody>${rows}</tbody>
 						</table>
 					</div>
-					<div class="d-flex justify-content-between align-items-center">
+					<div class="email-group-source-preview__pagination">
 						<button type="button" class="es-button" data-source-preview-page="${Math.max(0, result.start - result.page_length)}" ${result.start === 0 ? "disabled" : ""}>${__("Previous")}</button>
 						<span class="text-muted small">${__("Page {0} of {1}", [page, page_count])} · ${result.total}</span>
 						<button type="button" class="es-button" data-source-preview-page="${result.start + result.page_length}" ${result.has_more ? "" : "disabled"}>${__("Next")}</button>

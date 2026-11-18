@@ -9,7 +9,13 @@ frappe.ui.form.on("Email Group", {
 
 	// @dokos
 	membership_mode(frm) {
+		render_email_group_choices(frm);
 		return set_default_daily_update(frm);
+	},
+
+	// @dokos
+	email_group_type(frm) {
+		render_email_group_choices(frm);
 	},
 
 	// @dokos
@@ -38,6 +44,8 @@ frappe.ui.form.on("Email Group", {
 
 		frm.set_df_property("email_group_type", "options", types.join("\n"));
 		frm.set_df_property("default_legal_basis", "options", def_legal_basis.join("\n"));
+		// @dokos
+		render_email_group_choices(frm);
 
 		if (!frm.is_new()) {
 			// @dokos
@@ -146,6 +154,83 @@ frappe.ui.form.on("Email Group", {
 		}
 	},
 });
+
+// @dokos
+function render_email_group_choices(frm) {
+	const groups = [
+		{
+			field: "email_group_type",
+			container: "list_type_choices",
+			legend: __("List Nature"),
+			description: __("Determines whether messages include an unsubscribe link."),
+			choices: [
+				[
+					"Marketing",
+					__("Marketing Communication"),
+					__("An unsubscribe link is added to each message.")
+				],
+				["Service", __("Service Information"), __("Messages necessary for the service.")]
+			]
+		},
+		{
+			field: "membership_mode",
+			container: "membership_mode_choices",
+			legend: __("Update"),
+			description: __("Sources and criteria for members."),
+			choices: [
+				["Static", __("Static"), __("Changed only by manual additions and removals.")],
+				["Dynamic", __("Dynamic"), __("Updated from configured sources.")]
+			]
+		}
+	];
+
+	for (const group of groups) {
+		const control = frm.fields_dict[group.field];
+		const container = frm.fields_dict[group.container]?.$wrapper?.[0];
+		if (!control || !container) continue;
+		const showNative =
+			group.field === "email_group_type" && frm.doc.email_group_type === "Legacy";
+		control.$wrapper[0].classList.toggle("email-group-native-choice-hidden", !showNative);
+		container.replaceChildren();
+		if (showNative) continue;
+
+		const fieldset = document.createElement("fieldset");
+		fieldset.className = "email-group-choices";
+		const legend = document.createElement("legend");
+		legend.textContent = group.legend;
+		const description = document.createElement("p");
+		description.className = "text-muted";
+		description.textContent = group.description;
+		const choices = document.createElement("div");
+		choices.className = "email-group-choices__options";
+		for (const [value, label, detail] of group.choices) {
+			const card = document.createElement("label");
+			card.className = "email-group-choices__option";
+			const input = document.createElement("input");
+			input.type = "radio";
+			input.name = `email-group-${group.field}`;
+			input.value = value;
+			input.checked = frm.doc[group.field] === value;
+			input.disabled = control.get_status() !== "Write";
+			input.addEventListener("change", () => {
+				frm.set_value(group.field, value).then(() => {
+					container.querySelector(`input[value="${value}"]`)?.focus();
+				});
+			});
+			const text = document.createElement("span");
+			const title = document.createElement("strong");
+			title.textContent = label;
+			const hint = document.createElement("span");
+			hint.className = "text-muted";
+			hint.textContent = detail;
+			text.append(title, hint);
+			card.append(input, text);
+			choices.append(card);
+		}
+		fieldset.append(legend, description, choices);
+		container.append(fieldset);
+	}
+}
 
 // @dokos
 function set_default_daily_update(frm) {

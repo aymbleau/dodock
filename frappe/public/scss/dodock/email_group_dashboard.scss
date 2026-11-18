@@ -817,6 +817,61 @@
 }
 
 // @dokos
+.email-group-native-choice-hidden {
+	display: none;
+}
+
+// @dokos
+.email-group-choices {
+	margin: var(--spacing-4, 16px) 0;
+	padding: 0;
+	border: 0;
+
+	legend {
+		margin: 0;
+		font-size: var(--text-base);
+		font-weight: 600;
+	}
+
+	p {
+		margin-bottom: var(--spacing-3, 12px);
+	}
+}
+
+// @dokos
+.email-group-choices__options {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+	gap: var(--spacing-3, 12px);
+}
+
+// @dokos
+.email-group-choices__option {
+	display: flex;
+	align-items: center;
+	gap: var(--spacing-3, 12px);
+	margin: 0;
+	padding: var(--spacing-4, 16px);
+	border: 1px solid var(--border-color);
+	border-radius: var(--radius-5);
+	cursor: pointer;
+
+	&:has(input:checked) {
+		border-color: var(--primary);
+		background: var(--subtle-fg);
+	}
+
+	&:has(input:disabled) {
+		cursor: default;
+	}
+
+	span span,
+	strong {
+		display: block;
+	}
+}
+
+// @dokos
 .email-group-sources-header {
 	display: flex;
 	align-items: center;

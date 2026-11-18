@@ -14,8 +14,10 @@
     "member_dashboard",
     "settings_tab",
     "title",
+    "list_type_choices",
     "email_group_type",
     "default_legal_basis",
+    "membership_mode_choices",
     "membership_mode",
     "total_subscribers",
     "sign_up_and_confirmation_section",
@@ -49,6 +51,14 @@
       "fieldname": "settings_tab",
       "fieldtype": "Tab Break",
       "label": "Settings and Criteria"
+    },
+    {
+      "fieldname": "list_type_choices",
+      "fieldtype": "HTML"
+    },
+    {
+      "fieldname": "membership_mode_choices",
+      "fieldtype": "HTML"
     },
     {
       "fieldname": "title",

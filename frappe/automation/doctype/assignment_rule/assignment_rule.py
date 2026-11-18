@@ -9,7 +9,7 @@ from frappe.cache_manager import clear_doctype_map, get_doctype_map
 from frappe.desk.form import assign_to
 from frappe.model import log_types
 from frappe.model.document import Document
-from frappe.utils import get_user_by_email
+from frappe.utils import get_user_by_email, is_a_noreply_email_address  # @dokos
 from frappe.utils.data import comma_and
 
 

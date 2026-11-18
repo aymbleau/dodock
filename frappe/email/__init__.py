@@ -6,6 +6,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Literal
 
 import frappe
+from frappe import _  # @dokos
 from frappe.utils.user import get_system_managers as _get_system_managers
 
 if TYPE_CHECKING:

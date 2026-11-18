@@ -27,11 +27,12 @@ from frappe.integrations.doctype.google_calendar.google_calendar_sync import (
 from frappe.model import default_fields, optional_fields
 from frappe.model.utils.user_settings import get_user_settings, sync_user_settings, update_user_settings
 from frappe.query_builder import Criterion, Order
-from frappe.query_builder.functions import Coalesce, Date
+from frappe.query_builder.functions import Coalesce, Date, Lower  # @dokos
 from frappe.utils import (
 	cint,
 	format_datetime,
 	get_datetime,
+	get_email_address,
 	get_fullname,
 	get_system_timezone,
 	getdate,
@@ -235,7 +236,7 @@ class Event(WebsiteGenerator):
 		communication.subject = self.subject
 		communication.content = self.description if self.description else self.subject
 		communication.communication_date = self.starts_on
-		communication.sender = self.owner
+		communication.sender = get_email_address(self.owner)
 		communication.sender_full_name = get_fullname(self.owner)
 		communication.reference_doctype = self.doctype
 		communication.reference_name = self.name
@@ -442,23 +443,64 @@ def get_events_list(doctype, txt, filters, limit_start, limit_page_length=20, or
 def update_attending_status(event_name: str, attendee: str, status: str):
 	event_doc = frappe.get_doc("Event", event_name)
 	caller = frappe.session.user
+	caller_email = get_email_address(caller)
+	is_caller = attendee in (caller, caller_email)
 
-	if attendee != caller:
+	if not is_caller:
 		if event_doc.owner != caller and not frappe.has_permission("Event", "write", event_name):
 			frappe.throw(
 				_("You are not allowed to update attendance for another user."), frappe.PermissionError
 			)
 
-	if event_doc.owner == caller:
+	if is_caller and event_doc.owner == caller:
 		frappe.db.set_value("Event", event_name, "attending", status)
 		return
 
+	user = caller if is_caller else attendee
 	for participant in event_doc.event_participants:
-		if participant.email == attendee:
+		if _is_participant(participant, user):
 			frappe.db.set_value("Event Participants", participant.name, "attending", status)
 			return
 
 	frappe.throw(_("Attendee not found in this event."))
+
+
+# @dokos: Event Participants link a mandatory Contact, not a User (upstream's
+# reference_doctype/reference_docname don't exist here). The Contact's `user` stands in for
+# upstream's User reference; querying the upstream columns fails with an unknown column.
+def _is_participant(participant, user: str) -> bool:
+	"""Whether the Event Participants row has the user's email or links the user's Contact.
+
+	`user` can also be an email that isn't a user's.
+	"""
+	email = get_email_address(user) or user
+	if participant.email and participant.email.lower() == email.lower():
+		return True
+
+	return bool(
+		participant.contact and frappe.db.get_value("Contact", participant.contact, "user") == user
+	)  # @dokos
+
+
+def _participant_criterion(event_participants, user: str) -> Criterion:  # @dokos
+	"""Query builder version of `_is_participant` for an Event Participants table."""
+	contact = frappe.qb.DocType("Contact")
+	criterion = event_participants.contact.isin(
+		frappe.qb.from_(contact).select(contact.name).where(contact.user == user)
+	)
+	if user_email := get_email_address(user):
+		criterion |= Lower(event_participants.email) == user_email.lower()
+
+	return criterion
+
+
+def _participant_condition(user: str) -> str:  # @dokos
+	"""SQL version of `_is_participant` for the `ep` alias of Event Participants."""
+	condition = f"ep.contact in (select c.name from `tabContact` c where c.user={frappe.db.escape(user)})"
+	if user_email := get_email_address(user):
+		condition += f" or lower(ep.email)={frappe.db.escape(user_email.lower())}"
+
+	return f"({condition})"
 
 
 def get_permission_query_conditions(user):
@@ -468,7 +510,7 @@ def get_permission_query_conditions(user):
 	if shared_events := frappe.share.get_shared("Event", user=user):
 		query += f" or `tabEvent`.`name` in ({', '.join([frappe.db.escape(e) for e in shared_events])})"
 
-	query += f" or exists (select 'x' from `tabEvent Participants` ep where ep.parent=`tabEvent`.name and ep.email={frappe.db.escape(user)})"
+	query += f" or exists (select 'x' from `tabEvent Participants` ep where ep.parent=`tabEvent`.name and {_participant_condition(user)})"
 
 	return query
 
@@ -478,7 +520,7 @@ def has_permission(doc, ptype=None, user=None):
 		return True
 
 	for participant in doc.event_participants:
-		if participant.email == user:
+		if _is_participant(participant, user):
 			if ptype in ["write", "create", "delete"]:
 				return False
 			return True
@@ -668,7 +710,7 @@ def _get_events(
 			.where(
 				(event_participants.parenttype == "Event")
 				& (event_participants.parent == event_table.name)
-				& (event_participants.email == target_user)
+				& _participant_criterion(event_participants, target_user)  # @dokos
 			)
 		)
 	)

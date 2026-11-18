@@ -82,6 +82,59 @@ class TestEvent(IntegrationTestCase):
 
 		self.assertIn(event.name, [e.name for e in events])
 
+	def test_participant_by_email_or_user_link(self):
+		from frappe.core.doctype.user.test_user import test_user
+		from frappe.desk.doctype.event.event import update_attending_status
+
+		# @dokos: participants link a Contact; the Contact's user stands in for upstream's
+		# reference_doctype="User" row
+		def make_contact(email=None, user=None):
+			return frappe.get_doc(
+				doctype="Contact",
+				first_name=frappe.generate_hash(length=8),
+				user=user,
+				email_ids=[{"email_id": email, "is_primary": 1}] if email else [],
+			).insert(ignore_permissions=True)
+
+		def make_event(contact, email=None):
+			return frappe.get_doc(
+				doctype="Event",
+				subject="_Test Participant Event",
+				event_type="Private",
+				starts_on="2025-05-10 10:00:00",
+				event_participants=[{"contact": contact.name, "email": email}],
+			).insert()
+
+		with test_user(roles=[], generated_id=True) as user:
+			by_email = make_event(make_contact(), user.email.upper())
+			by_link = make_event(make_contact(user=user.name))
+			other = make_event(make_contact("someone_else@example.com"), "someone_else@example.com")
+
+			with self.set_user(user.name):
+				listed = frappe.get_list("Event", pluck="name")
+				in_calendar = [e.name for e in get_events(start="2025-05-01", end="2025-05-31")]
+				for event in (by_email, by_link):
+					self.assertTrue(frappe.has_permission("Event", doc=event))
+					self.assertIn(event.name, listed)
+					self.assertIn(event.name, in_calendar)
+
+				self.assertFalse(frappe.has_permission("Event", doc=other))
+				self.assertNotIn(other.name, listed)
+				self.assertNotIn(other.name, in_calendar)
+
+				update_attending_status(by_email.name, user.email, "Yes")
+
+			self.assertEqual(
+				frappe.db.get_value("Event Participants", {"parent": by_email.name}, "attending"), "Yes"
+			)
+
+			update_attending_status(by_email.name, user.name, "No")
+
+			self.assertEqual(
+				frappe.db.get_value("Event Participants", {"parent": by_email.name}, "attending"), "No"
+			)
+			self.assertFalse(frappe.db.get_value("Event", by_email.name, "attending"))
+
 	def test_get_events_for_different_timezone(self):
 		frappe.set_user("Administrator")
 		frappe.get_doc(

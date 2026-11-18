@@ -20,7 +20,7 @@ async function loadSources() {
 	loading.value = true;
 	error.value = "";
 	try {
-		sources.value = await frappe.xcall("frappe.client.get_list", {
+		const records = await frappe.xcall("frappe.client.get_list", {
 			doctype: "Email Group Source",
 			filters: { email_group: props.emailGroup },
 			// @dokos
@@ -28,6 +28,7 @@ async function loadSources() {
 			order_by: "modified desc",
 			limit_page_length: 0,
 		});
+		sources.value = records.map(source => ({ ...source, filterRows: parseFilters(source.filters) }));
 	} catch {
 		error.value = __("Unable to load sources.");
 	} finally {
@@ -44,28 +45,31 @@ function formatDateTime(value) {
 }
 
 // @dokos
-function formatFilters(value) {
-	if (!value) return "—";
+function parseFilters(value) {
+	if (!value) return [];
 	try {
 		const filters = typeof value === "string" ? JSON.parse(value) : value;
-		const conditions = Array.isArray(filters)
-			? filters.map(condition => (condition.length === 4 ? condition.slice(1) : condition))
-			: Object.entries(filters).map(([field, criterion]) => [
+		if (!filters || typeof filters !== "object") return null;
+		if (Array.isArray(filters)) {
+			if (filters.some(condition => !Array.isArray(condition) || ![3, 4].includes(condition.length))) {
+				return null;
+			}
+			return filters.map(condition => (condition.length === 4 ? condition.slice(1) : condition));
+		}
+		return Object.entries(filters).map(([field, criterion]) => [
 					field,
 					...(Array.isArray(criterion) ? criterion : ["=", criterion])
-			  ]);
-		return (
-			conditions
-				.map(condition =>
-					condition
-						.map(part => (Array.isArray(part) ? part.join(", ") : String(part)))
-						.join(" ")
-				)
-				.join("\n") || "—"
-		);
+			]);
 	} catch {
-		return __("Unable to display filters");
+		return null;
 	}
+}
+
+// @dokos
+function formatFilterPart(value) {
+	if (Array.isArray(value)) return value.map(formatFilterPart).join(", ");
+	if (value && typeof value === "object") return JSON.stringify(value);
+	return value == null ? "" : String(value);
 }
 
 // @dokos
@@ -145,7 +149,13 @@ async function toggleSource(source, event) {
 				</div>
 				<div class="email-group-source__filters">
 					<span class="text-muted">{{ __("Filters") }}</span>
-					<div>{{ formatFilters(source.filters) }}</div>
+					<p v-if="source.filterRows === null" class="text-muted">{{ __("Unable to display filters") }}</p>
+					<p v-else-if="!source.filterRows.length" class="text-muted">{{ __("No filters") }}</p>
+					<ul v-else class="email-group-source__filter-list">
+						<li v-for="(condition, index) in source.filterRows" :key="index">
+							<span v-for="(part, partIndex) in condition" :key="partIndex">{{ formatFilterPart(part) }}</span>
+						</li>
+					</ul>
 				</div>
 				<div class="email-group-source__details text-muted">
 					<span>{{ __("Last Source Update") }}: {{ formatDateTime(source.last_sync_at) }}</span>

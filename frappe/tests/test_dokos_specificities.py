@@ -754,6 +754,9 @@ DocType fixtures rewritten wholesale by the icon / documentation-link port (#430
   Upstream's Event has no web view, so #43092 dropped the flag while adding an icon:
   the public event route stops being registered and desk/doctype/event/templates/
   becomes dead code, with nothing failing to say so.
+- An Address created by a System User is not auto-linked to the parties of their own   -> contacts.py
+  Contact (e8b505804ca). The frappe#46595 port (!13283) dropped the user_type check.    (TestDokosAddressNoAuto-
+                                                                                          LinkForSystemUser)
 - Address keeps `title_field: address_title` (fork commit 2434bfbffc "fix: Address       -> contacts.py
   title"; Address.autoname builds the name from it). Upstream sets no title_field, and   (TestDokosAddressTitleField)
   the same shape had already cost Domain its title_field one port earlier.
@@ -2275,7 +2278,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   email_templates.py   -> TestDokosEmailMastheadBranding, TestDokosEmailTemplatePermissions
   fieldtypes.py        -> TestDokosBlockEditorFieldtype
   formatters.py        -> TestDokosCurrencyPrecisionFloatFallback, TestDokosCurrencyControlPrecision
-  contacts.py          -> TestDokosAddressListHidesDisabled, TestDokosContactEmailGroupTrimming
+  contacts.py          -> TestDokosAddressListHidesDisabled, TestDokosContactEmailGroupTrimming,
+                          TestDokosAddressNoAutoLinkForSystemUser
   contact_us.py        -> TestDokosContactFormRevealsSenderEmail,
                           TestDokosContactFormAcknowledgementTemplate
   communication.py     -> TestDokosCommunicationDoctypeSearch,
@@ -2359,6 +2363,7 @@ from frappe.tests.dokos_specificities.contact_us import (
 )
 from frappe.tests.dokos_specificities.contacts import (
 	TestDokosAddressListHidesDisabled,
+	TestDokosAddressNoAutoLinkForSystemUser,
 	TestDokosAddressTitleField,
 	TestDokosContactEmailGroupTrimming,
 )
@@ -2570,6 +2575,7 @@ __all__ = [
 	"TestDokosActionIconAriaLabel",
 	"TestDokosAddSubscribersAlreadyActive",
 	"TestDokosAddressListHidesDisabled",
+	"TestDokosAddressNoAutoLinkForSystemUser",
 	"TestDokosAddressPIIFields",
 	"TestDokosAddressTitleField",
 	"TestDokosAdministrationSurfaceRoles",

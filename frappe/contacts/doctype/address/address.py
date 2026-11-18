@@ -85,6 +85,11 @@ class Address(Document):
 	def link_address(self):
 		"""Link address based on owner (portal context only)"""
 		if not self.links:
+			# @dokos: auto-link via the owner's contact is only safe in a portal (Website User)
+			# context. System Users manage addresses for many parties: linking to their own
+			# contact's parties would attach the address to the wrong party (origin e8b505804ca).
+			if frappe.db.get_value("User", self.owner, "user_type") == "System User":  # @dokos
+				return False
 			if contacts := get_user_contacts(self.owner):
 				contact = frappe.get_cached_doc("Contact", contacts[0])
 				for link in contact.links:

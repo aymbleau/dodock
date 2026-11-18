@@ -872,6 +872,51 @@
 }
 
 // @dokos
+.email-group-sync-overview {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
+	gap: var(--spacing-5, 20px);
+
+	@media (max-width: 767px) {
+		grid-template-columns: 1fr;
+	}
+}
+
+// @dokos
+.email-group-preview {
+	align-self: start;
+	margin-top: var(--spacing-6, 24px);
+	padding: var(--spacing-4, 16px);
+	border: 1px solid var(--border-color);
+	border-radius: var(--radius-5);
+
+	h3 {
+		margin: 0 0 var(--spacing-3, 12px);
+		font-size: var(--text-base);
+		font-weight: 600;
+	}
+
+	dl {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: var(--spacing-2, 8px);
+	}
+
+	dt {
+		font-weight: 400;
+	}
+
+	dd {
+		margin: 0;
+		font-variant-numeric: tabular-nums;
+	}
+
+	button + button {
+		margin-left: var(--spacing-2, 8px);
+	}
+}
+
+// @dokos
 .email-group-sync-rules {
 	margin-top: var(--spacing-6, 24px);
 	padding-top: var(--spacing-5, 20px);

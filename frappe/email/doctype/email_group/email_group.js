@@ -522,6 +522,7 @@ function setup_email_group_synchronization_rules(frm) {
 	const container = frm.fields_dict.synchronization_rules_display?.$wrapper?.[0];
 	if (!container) return;
 	container.replaceChildren();
+	container.classList.add("email-group-sync-overview");
 
 	const section = document.createElement("section");
 	section.className = "email-group-sync-rules";
@@ -538,15 +539,76 @@ function setup_email_group_synchronization_rules(frm) {
 		list.append(item);
 	}
 	section.append(heading, list);
-	if (frm.perm[0]?.write) {
-		const button = document.createElement("button");
-		button.type = "button";
-		button.className = "btn btn-default btn-sm";
-		button.textContent = __("Preview Dynamic Sources");
-		button.addEventListener("click", () => open_dynamic_sources_preview(frm));
-		section.append(button);
-	}
 	container.append(section);
+	if (frm.perm[0]?.write) {
+		setup_email_group_preview(frm, container);
+	}
+}
+
+// @dokos
+function setup_email_group_preview(frm, container) {
+	const preview = document.createElement("section");
+	preview.className = "email-group-preview";
+	const heading = document.createElement("h3");
+	heading.textContent = __("Preview");
+	const explanation = document.createElement("p");
+	explanation.className = "text-muted";
+	explanation.textContent = __("Calculate a preview using the saved sources and criteria.");
+	const result = document.createElement("div");
+	result.setAttribute("aria-live", "polite");
+	const calculate = document.createElement("button");
+	calculate.type = "button";
+	calculate.className = "btn btn-default btn-sm";
+	calculate.textContent = __("Calculate Preview");
+	const details = document.createElement("button");
+	details.type = "button";
+	details.className = "btn btn-default btn-sm d-none";
+	details.textContent = __("View Recipients");
+	details.addEventListener("click", () => open_dynamic_sources_preview(frm));
+	calculate.addEventListener("click", async () => {
+		calculate.disabled = true;
+		details.classList.add("d-none");
+		result.textContent = __("Calculating…");
+		try {
+			const response = await frappe.xcall(
+				"frappe.email.doctype.email_group_source.email_group_source.preview_sources",
+				{ email_group: frm.doc.name, page_length: 1 },
+			);
+			if (!preview.isConnected) return;
+			result.replaceChildren();
+			const counts = response.counts;
+			const list = document.createElement("dl");
+			for (const [label, value] of [
+				[__("New recipients"), counts.new],
+				[__("Active members"), counts.active],
+				[__("Manual additions retained"), counts.manual_retained],
+				[__("Excluded"), counts.excluded],
+				[__("No Contact"), counts.no_contact],
+				[__("No email"), counts.no_email],
+				[__("Errors"), counts.errors],
+			]) {
+				const term = document.createElement("dt");
+				term.textContent = label;
+				const number = document.createElement("dd");
+				number.textContent = value;
+				list.append(term, number);
+			}
+			result.append(list);
+			const note = document.createElement("p");
+			note.className = "text-muted";
+			note.textContent = __("Calculated at {0}. Categories can overlap. Recalculate after changing sources or criteria.", [
+				frappe.datetime.str_to_user(frappe.datetime.now_datetime()),
+			]);
+			result.append(note);
+			details.classList.remove("d-none");
+		} catch (error) {
+			if (preview.isConnected) result.textContent = __("Unable to calculate the preview. Try again.");
+		} finally {
+			calculate.disabled = false;
+		}
+	});
+	preview.append(heading, explanation, result, calculate, details);
+	container.append(preview);
 }
 
 // @dokos

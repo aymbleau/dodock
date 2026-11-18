@@ -792,6 +792,7 @@ frappe.ui.FilterGroup = class {
 			},
 			on_enter: () => this.hide_popover(),
 			filter_list: this.base_list || this,
+			field_option: this.field_option, // @dokos
 		};
 
 		filter = new frappe.ui.Filter(args);

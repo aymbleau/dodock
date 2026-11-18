@@ -28,7 +28,7 @@ export default class AddMembersDialog {
 
 	show() {
 		this.dialog = new frappe.ui.Dialog({
-			title: __("Add members", null, "Mailing list"),
+			title: __("Add members", null, "Email Group"),
 			size: "extra-large",
 			fields: [
 				{ fieldname: "tabs", fieldtype: "HTML" },
@@ -103,12 +103,12 @@ export default class AddMembersDialog {
 		const group = document.createElement("div");
 		group.className = "email-group-add-tabs";
 		group.setAttribute("role", "group");
-		group.setAttribute("aria-label", __("Add members", null, "Mailing list"));
+		group.setAttribute("aria-label", __("Add members", null, "Email Group"));
 		for (const [key, label, disabled] of [
 			["group", __("Customer Group"), !this.customer_source],
 			["filter", __("Filter"), false],
 			["csv", __("CSV File"), true],
-			["manual", __("Enter addresses", null, "Mailing list"), false],
+			["manual", __("Enter addresses", null, "Email Group"), false],
 			["mailing_list", __("Mailing List"), false],
 			...this.extra_sources.map(source => [`source:${source.key}`, __(source.label), false])
 		]) {
@@ -182,10 +182,24 @@ export default class AddMembersDialog {
 		if (!doctype) return;
 		frappe.model.with_doctype(doctype, () => {
 			if (doctype !== this.filter_doctype) return;
-			this.filter_group = new frappe.ui.FilterGroup({ parent: wrapper, doctype });
+			this.filter_group = new frappe.ui.FilterGroup({
+				parent: wrapper,
+				doctype,
+				field_option: option => this.filter_field_option(doctype, option)
+			});
 			this.filter_group.wrapper.find(".apply-filters").hide();
 			wrapper.on("change input click", () => this.invalidate());
 		});
+	}
+
+	filter_field_option(doctype, option) {
+		if (doctype !== "Contact" || option.doctype !== "Contact Email") return {};
+		const labels = {
+			email_id: __("Email address", null, "Email Group"),
+			is_primary: __("Primary email address", null, "Email Group")
+		};
+		const label = labels[option.fieldname];
+		return label ? { label, selected_label: label } : {};
 	}
 
 	async run() {

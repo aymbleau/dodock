@@ -5,11 +5,11 @@
 			<div class="font-weight-bold">{{ add_summary }}</div>
 			<div v-if="is_sample" class="text-muted small">{{ __("Counts below apply to the preview only.") }}</div>
 			<div class="email-group-dialog__counts">
-				<span class="es-badge" data-theme="blue">{{ __("{0} contacts", [preview_counts.contacts], "Mailing list preview") }}</span>
-				<span class="es-badge" data-theme="blue">{{ __("{0} generic addresses", [preview_counts.generic], "Mailing list preview") }}</span>
-				<span class="es-badge">{{ __("{0} already members", [preview_counts.members], "Mailing list preview") }}</span>
-				<span class="es-badge" data-theme="orange">{{ __("{0} unsubscribed", [preview_counts.unsubscribed], "Mailing list preview") }}</span>
-				<span class="es-badge" data-theme="orange">{{ __("{0} without an email address", [preview_counts.no_email], "Mailing list preview") }}</span>
+				<span class="es-badge" data-theme="blue">{{ __("{0} contacts", [preview_counts.contacts], "Email Group") }}</span>
+				<span class="es-badge" data-theme="blue">{{ __("{0} generic addresses", [preview_counts.generic], "Email Group") }}</span>
+				<span class="es-badge">{{ __("{0} already members", [preview_counts.members], "Email Group") }}</span>
+				<span class="es-badge" data-theme="orange">{{ __("{0} unsubscribed", [preview_counts.unsubscribed], "Email Group") }}</span>
+				<span class="es-badge" data-theme="orange">{{ __("{0} without an email address", [preview_counts.no_email], "Email Group") }}</span>
 			</div>
 		</div>
 		<!-- @dokos -->

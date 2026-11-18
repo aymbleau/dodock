@@ -69,7 +69,7 @@ frappe.ui.form.on("Email Group", {
 			setup_email_group_synchronization_rules(frm);
 			setup_email_group_sidebar(frm);
 			setup_email_group_title_badges(frm);
-			frm.add_custom_button(__("Add Members", null, "Mailing list"), () => open_add_members_dialog(frm));
+			frm.add_custom_button(__("Add Members", null, "Email Group"), () => open_add_members_dialog(frm));
 			frm._email_group_sources_ready = setup_email_group_add_from_sources(frm);
 			frm.add_custom_button(
 				__("Copy Addresses"),

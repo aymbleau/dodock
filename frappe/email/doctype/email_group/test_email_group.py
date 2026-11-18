@@ -215,6 +215,28 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertEqual(next(row.filter_snapshot for row in persisted.sources if row.origin_type == "Dynamic"), filters)
 
 	# @dokos
+	def test_eligible_doctype_list_excludes_submittable_documents(self):
+		from frappe.email.doctype.email_group import email_group_resolver as resolver
+		from frappe.email.doctype.email_group_settings import email_group_settings
+
+		def get_records(doctype, filters=None, pluck=None):
+			if doctype == "DocType":
+				self.assertEqual(filters["is_submittable"], 0)
+				return ["Contact", "Customer"]
+			if doctype == "DocField":
+				return ["Customer", "Delivery Note", "Subcontracting Order"]
+			return []
+
+		with (
+			patch.object(email_group_settings, "is_enabled", return_value=True),
+			patch.object(frappe, "get_all", side_effect=get_records),
+			patch.object(frappe, "has_permission", return_value=True),
+			patch.object(resolver, "check_doctype_eligibility", return_value={"eligible": True}),
+		):
+			names = {row["doctype"] for row in resolver.get_eligible_doctypes()}
+		self.assertEqual(names, {"Contact", "Customer"})
+
+	# @dokos
 	def test_eligible_doctype_search_filters_and_pages_results(self):
 		from frappe.desk.search import search_widget
 		from frappe.email.doctype.email_group import email_group_resolver as resolver

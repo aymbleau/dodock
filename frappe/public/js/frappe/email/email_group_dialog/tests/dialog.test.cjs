@@ -77,6 +77,16 @@ test("mailing list selection keeps the source list for the preview", async () =>
 });
 
 // @dokos
+test("contact email filters use clear labels only in the mailing list context", () => {
+  global.__ = (message) => message;
+  const dialog = new AddMembersDialog({ email_group: "List" });
+  assert.deepEqual(dialog.filter_field_option("Contact", { doctype: "Contact Email", fieldname: "is_primary" }), {
+    label: "Primary email address", selected_label: "Primary email address",
+  });
+  assert.deepEqual(dialog.filter_field_option("Customer", { doctype: "Contact Email", fieldname: "is_primary" }), {});
+});
+
+// @dokos
 test("preview counts distinct addresses and separates exclusions", () => {
   const candidates = [
     { status: "admissible", canonical_email: "person@example.com" },

@@ -1316,7 +1316,8 @@ def get_eligible_doctypes() -> list[dict[str, str]]:
 		)
 	)
 	candidates.intersection_update(
-		frappe.get_all("DocType", filters={"istable": 0, "issingle": 0}, pluck="name")
+		# @dokos: recipient sources are master records, not transactional documents.
+		frappe.get_all("DocType", filters={"istable": 0, "issingle": 0, "is_submittable": 0}, pluck="name")
 	)
 	eligible = [
 		name

@@ -19,6 +19,16 @@ frappe.ui.form.on("Email Group", {
 	},
 
 	// @dokos
+	auto_update(frm) {
+		render_email_group_choices(frm);
+	},
+
+	// @dokos
+	daily_sync_time(frm) {
+		render_email_group_choices(frm);
+	},
+
+	// @dokos
 	validate(frm) {
 		if (frm.is_new() && frm.doc.membership_mode !== "Dynamic" && frm.doc.auto_update) {
 			frm._daily_update_before_static_save = frm.doc.auto_update;
@@ -99,11 +109,14 @@ frappe.ui.form.on("Email Group", {
 				frm.add_custom_button(
 					__("Synchronize Now"),
 					function () {
+						if (frm.is_dirty()) {
+							frappe.msgprint(__("Save the mailing list before synchronizing.", null, "Email Group"));
+							return;
+						}
 						frm.fields_dict.synchronization_dashboard.tab.set_active();
 						if (frm._email_group_run_sync) frm._email_group_run_sync();
 						else frappe.msgprint(__("Synchronization controls are still loading. Please try again."));
 					},
-					__("Action"),
 				);
 			}
 			frm.add_custom_button(__("Write to List"), () => write_to_list(frm));
@@ -159,6 +172,13 @@ frappe.ui.form.on("Email Group", {
 
 // @dokos
 function render_email_group_choices(frm) {
+	const dynamic_description = frm.doc.membership_mode !== "Dynamic"
+		? __("Updated from configured sources.", null, "Email Group")
+		: frm.doc.auto_update
+			? __("Updated daily at {0} in the site time zone.", [
+				frappe.datetime.str_to_user(frm.doc.daily_sync_time || "06:00:00", true),
+			], "Email Group")
+			: __("Updated manually from configured sources.", null, "Email Group");
 	const groups = [
 		{
 			field: "email_group_type",
@@ -181,7 +201,7 @@ function render_email_group_choices(frm) {
 			description: __("Sources and criteria for members.", null, "Email Group"),
 			choices: [
 				["Static", __("Static"), __("Changed only by manual additions and removals.", null, "Email Group")],
-				["Dynamic", __("Dynamic"), __("Updated from configured sources.", null, "Email Group")]
+				["Dynamic", __("Dynamic"), dynamic_description]
 			]
 		}
 	];

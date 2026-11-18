@@ -3752,7 +3752,7 @@ msgstr "Après la validation"
 #. Source'
 #: frappe/email/doctype/email_group_source/email_group_source.json:37
 msgid "After synchronization, documents that no longer match lose this source's origin. Other active origins remain. Unsubscribed people are not resubscribed."
-msgstr "Après la synchronisation, les documents qui ne correspondent plus perdent l'origine de cette source. Les autres origines actives sont conservées. Les personnes désabonnées ne sont pas réabonnées."
+msgstr "Après la synchronisation, les documents qui ne correspondent plus perdent l'origine de cette source. Les autres origines actives sont conservées. Les personnes désinscrites ne sont pas réinscrites."
 
 #. Label of the agent (Link) field in DocType 'Flow Agent Memory'
 #. Option for the 'Scope' (Select) field in DocType 'Flow Agent Memory'
@@ -16863,7 +16863,7 @@ msgstr "Liste de diffusion"
 #: frappe/email/doctype/email_group/email_group_list.js:17
 msgctxt "Email Group"
 msgid "Email Group"
-msgstr "Groupe d'e-mails"
+msgstr "Liste de diffusion"
 
 #. Name of a DocType
 #: frappe/email/doctype/email_group_disabled_doctype/email_group_disabled_doctype.json:26
@@ -16917,7 +16917,7 @@ msgstr "Désinscription de la liste de diffusion"
 
 #: frappe/email/doctype/email_group/email_group.py:1446
 msgid "Email Group synchronization failed"
-msgstr "Échec de la synchronisation du groupe d'e-mails"
+msgstr "Échec de la synchronisation de la liste de diffusion"
 
 #. Label of the email_header (Data) field in DocType 'Notification Log'
 #: frappe/desk/doctype/notification_log/notification_log.json:184
@@ -17201,7 +17201,7 @@ msgstr "La fenêtre d'annulation de l'e-mail est expirée. Impossible d'annuler 
 #: frappe/email/doctype/email_group/email_group.js:449
 #: frappe/public/js/frappe/email/email_group_dashboard/dashboard.js:345
 msgid "Email validation failed"
-msgstr "Échec de la validation de l'e-mail"
+msgstr "La validation de l’adresse e-mail a échoué"
 
 #: frappe/automation_engine/actions/core.py:270
 #, python-brace-format
@@ -29466,6 +29466,16 @@ msgstr "Marquer comme spam"
 msgid "Marketing"
 msgstr "Marketing"
 
+#: frappe/email/doctype/email_group/email_group.json
+msgctxt "Email Group"
+msgid "Marketing"
+msgstr "Commerciale"
+
+#: frappe/email/doctype/email_group_unsubscribe/email_group_unsubscribe.json
+msgctxt "Email Group Unsubscribe"
+msgid "Marketing"
+msgstr "Commerciale"
+
 #. Name of a role
 #: frappe/website/doctype/utm_campaign/utm_campaign.json:74
 #: frappe/website/doctype/utm_medium/utm_medium.json:54
@@ -30222,7 +30232,7 @@ msgstr "main() manquant"
 
 #: frappe/email/doctype/email_group/email_group.js:446
 msgid "Missing record reference"
-msgstr "Référence d'enregistrement manquante"
+msgstr "Référence de fiche manquante"
 
 #: frappe/public/js/frappe/web_form/web_form.js:279
 msgctxt "Web Form"
@@ -32475,7 +32485,7 @@ msgstr "Vous n'avez pas la permission de lire le fichier {0}"
 
 #: frappe/email/doctype/email_group/email_group.js:448
 msgid "No permission to read this record"
-msgstr "Vous n'avez pas la permission de lire cet enregistrement"
+msgstr "Vous ne pouvez pas consulter cette fiche"
 
 #: frappe/desk/doctype/summary_card/summary_card.py:414
 #: frappe/flow/utils/safe_exec.py:112 frappe/flow/utils/safe_exec.py:219
@@ -32541,7 +32551,7 @@ msgstr "Aucune notification lue"
 #: frappe/email/doctype/email_group/email_group.js:447
 #: frappe/public/js/frappe/email/email_group_dashboard/dashboard.js:343
 msgid "No readable email field was found"
-msgstr "Aucun champ d'e-mail lisible n'a été trouvé"
+msgstr "Aucun champ d’adresse e-mail accessible trouvé"
 
 #: frappe/flow/doctype/flow_session_attachment/flow_session_attachment.py:220
 msgid "No readable text found in this file."
@@ -32693,7 +32703,7 @@ msgstr "Aucune compétence dans {0} pour l'instant."
 
 #: frappe/public/js/frappe/email/email_group_dashboard/dashboard.js:361
 msgid "No source details available."
-msgstr "Aucun détail sur la source disponible."
+msgstr "Aucun détail de source disponible."
 
 #: frappe/public/js/frappe/email/email_group_dashboard/dashboard.js:260
 msgid "No source synchronization failures."
@@ -32714,7 +32724,7 @@ msgstr "Aucun sujet"
 
 #: frappe/email/doctype/email_group/email_group.js:792
 msgid "No subscription status column is selected. Unsubscribed addresses in the file cannot be identified. Continue?"
-msgstr "Aucune colonne de statut d'abonnement n'est sélectionnée. Les adresses désabonnées du fichier ne peuvent pas être identifiées. Continuer ?"
+msgstr "Aucune colonne de statut d'abonnement n'est sélectionnée. Les adresses désinscrites du fichier ne peuvent pas être identifiées. Continuer ?"
 
 #: frappe/public/js/frappe/email/email_group_dialog/access.js:100
 #: frappe/public/js/frappe/email/email_group_dialog/access.js:252
@@ -39012,7 +39022,7 @@ msgstr "Les enregistrements pour les doctypes suivants seront filtrés"
 
 #: frappe/email/doctype/email_group/email_group.js:510
 msgid "Records with errors"
-msgstr "Enregistrements en erreur"
+msgstr "Fiches en erreur"
 
 #: frappe/public/js/frappe/email/email_group_dialog/Dialog.vue:142
 #, python-brace-format
@@ -39983,7 +39993,7 @@ msgstr "E-mail en double : résolvez les lignes en conflit avant l'importation."
 
 #: frappe/email/doctype/email_group/email_group.py:439
 msgid "Repeated email: unsubscribe will be recorded; review conflicting rows."
-msgstr "E-mail en double : le désabonnement sera enregistré ; vérifiez les lignes en conflit."
+msgstr "E-mail en double : la désinscription sera enregistrée ; vérifiez les lignes en conflit."
 
 #: frappe/email/doctype/email_group/email_group.js:592
 msgid "Repeated in file"
@@ -41702,6 +41712,9 @@ msgstr "Exécuter en tant que"
 #: frappe/flow/doctype/flow_trigger/flow_trigger.py:93
 msgid "Run As must be an enabled user."
 msgstr "« Exécuter en tant que » doit être un utilisateur activé."
+
+msgid "Run Import Now"
+msgstr "Synchroniser maintenant"
 
 #. Label of the dormant_days (Int) field in DocType 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json:451
@@ -44260,6 +44273,16 @@ msgstr "Le serveur était trop occupé pour traiter cette demande. Veuillez rée
 #: frappe/integrations/doctype/integration_request/integration_request.json:36
 msgid "Service"
 msgstr "Service"
+
+#: frappe/email/doctype/email_group/email_group.json
+msgctxt "Email Group"
+msgid "Service"
+msgstr "Information de service"
+
+#: frappe/email/doctype/email_group_unsubscribe/email_group_unsubscribe.json
+msgctxt "Email Group Unsubscribe"
+msgid "Service"
+msgstr "Information de service"
 
 #. Label of the service_id (Data) field in DocType 'Integration Request'
 #: frappe/integrations/doctype/integration_request/integration_request.json:161
@@ -49815,12 +49838,12 @@ msgstr "Le modèle sélectionné ne peut pas voir les images. Basculez vers un m
 
 #: frappe/public/js/frappe/email/email_group_dashboard/dashboard.js:342
 msgid "The selected record is invalid"
-msgstr "L'enregistrement sélectionné n'est pas valide"
+msgstr "La fiche sélectionnée est invalide"
 
 #: frappe/email/doctype/email_group/email_group.js:445
 #: frappe/public/js/frappe/email/email_group_dashboard/dashboard.js:341
 msgid "The selected record is no longer available"
-msgstr "L'enregistrement sélectionné n'est plus disponible"
+msgstr "La fiche sélectionnée n’est plus disponible"
 
 #: frappe/email/doctype/email_group/email_group_resolver.py:1224
 msgid "The selected source member is not active."
@@ -50747,7 +50770,7 @@ msgstr "Cette politique va <b>{0}</b> les documents {1} <b>{2}</b> il y a plus d
 
 #: frappe/email/doctype/email_group/email_group.js:500
 msgid "This preview does not change subscriptions. After synchronization, documents that no longer match lose their origin from that source; other active origins remain. Unsubscribed people are not resubscribed."
-msgstr "Cet aperçu ne modifie pas les abonnements. Après la synchronisation, les documents qui ne correspondent plus perdent leur origine issue de cette source ; les autres origines actives sont conservées. Les personnes désabonnées ne sont pas réabonnées."
+msgstr "Cet aperçu ne modifie pas les abonnements. Après la synchronisation, les documents qui ne correspondent plus perdent leur origine issue de cette source ; les autres origines actives sont conservées. Les personnes désinscrites ne sont pas réinscrites."
 
 #: frappe/public/js/frappe/views/reports/query_report.js:1209
 #, python-brace-format
@@ -51475,7 +51498,7 @@ msgstr "Pour partager une conversation avec tout le monde, utilisez l'accès gé
 
 #: frappe/email/doctype/email_group/email_group.js:589
 msgid "To unsubscribe"
-msgstr "Pour se désabonner"
+msgstr "Pour se désinscrire"
 
 #: frappe/integrations/doctype/google_calendar/google_calendar.js:10
 #, python-brace-format
@@ -52779,7 +52802,7 @@ msgstr "Impossible de lire ce fichier CSV."
 #: frappe/email/doctype/email_group/email_group.js:484
 #: frappe/public/js/frappe/email/email_group_dashboard/dashboard.js:352
 msgid "Unable to resolve this record"
-msgstr "Impossible de résoudre cet enregistrement"
+msgstr "Impossible de traiter cette fiche"
 
 #: frappe/email/receive.py:684
 #, python-brace-format
@@ -53256,7 +53279,7 @@ msgstr "Désinscrit en dehors du service de listes de diffusion"
 
 #: frappe/email/doctype/email_group/email_group.js:634
 msgid "Unsubscribes apply only to this mailing list."
-msgstr "Les désabonnements s'appliquent uniquement à cette liste de diffusion."
+msgstr "Les désinscriptions s'appliquent uniquement à cette liste de diffusion."
 
 #: frappe/core/doctype/attachment_queue/attachment_queue.py:56
 #: frappe/flow/doctype/flow_session_attachment/flow_session_attachment.py:216
@@ -61062,7 +61085,7 @@ msgstr "{0} entrées seront exportées"
 #: frappe/email/doctype/email_group_source/email_group_source.py:657
 #, python-brace-format
 msgid "{0} records, {1} addresses resolved, {2} added, {3} unchanged, {4} origins removed, {5} excluded, {6} without email, {7} without Contact, {8}"
-msgstr "{0} enregistrements, {1} adresses résolues, {2} ajoutées, {3} inchangées, {4} origines retirées, {5} exclues, {6} sans e-mail, {7} sans contact, {8}"
+msgstr "{0} fiches, {1} adresses trouvées, {2} ajoutées, {3} inchangées, {4} origines retirées, {5} exclues, {6} sans e-mail, {7} sans contact, {8}"
 
 #: ui/src/components/ConditionBuilder/internal/context.ts:151
 #, python-brace-format

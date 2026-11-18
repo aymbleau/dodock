@@ -69,26 +69,8 @@ frappe.ui.form.on("Email Group", {
 			setup_email_group_synchronization_rules(frm);
 			setup_email_group_sidebar(frm);
 			setup_email_group_title_badges(frm);
-			frm.add_custom_button(__("DocType"), () => open_add_from_dialog(frm), __("Add From"));
-			setup_email_group_add_from_sources(frm);
-			frm.add_custom_button(__("CSV"), () => {}, __("Add From"))
-				?.addClass("disabled")
-				.attr({ "aria-disabled": "true", tabindex: "-1", title: __("Coming soon") });
-			frm.page.menu
-				.find(`[data-label="${encodeURIComponent(`${__("Add From")} > ${__("CSV")}`)}"]`)
-				.closest("a")
-				.addClass("disabled")
-				.attr("aria-disabled", "true");
-			frm.add_custom_button(
-				__("Mailing List"),
-				() => open_add_from_mailing_list_dialog(frm),
-				__("Add From"),
-			);
-			frm.add_custom_button(
-				__("Enter E-Mails"),
-				() => prompt_add_subscribers(frm),
-				__("Add From"),
-			);
+			frm.add_custom_button(__("Add Members", null, "Mailing list"), () => open_add_members_dialog(frm));
+			frm._email_group_sources_ready = setup_email_group_add_from_sources(frm);
 			frm.add_custom_button(
 				__("Copy Addresses"),
 				() => open_copy_addresses_dialog(frm),
@@ -335,10 +317,10 @@ async function setup_email_group_dashboard(frm, container) {
 		}),
 	});
 	frappe.email_group_dashboard.setup(frm, container, {
-		openAddFromDialog: () => open_add_from_dialog(frm),
+		openAddFromDialog: () => open_add_members_dialog(frm, "filter"),
 		openCsvImportDialog: () => open_csv_import_dialog(frm),
-		openAddFromSource: (source) => open_add_from_source_dialog(frm, source),
-		openAddFromMenu: () => open_add_from_menu(frm),
+		openAddFromSource: (source) => source.key === "customer_group" ? open_add_members_dialog(frm, "group") : open_add_from_source_dialog(frm, source),
+		openAddFromMenu: () => open_add_members_dialog(frm),
 	});
 }
 
@@ -355,11 +337,6 @@ async function setup_email_group_add_from_sources(frm) {
 			const key = source.key || source.label.toLowerCase().replace(/[^a-z0-9]+/g, "_");
 			const registered = { ...source, key };
 			frm.__email_group_add_from_sources.push(registered);
-			frm.add_custom_button(
-				__(source.label),
-				() => open_add_from_source_dialog(frm, registered),
-				__("Add From"),
-			);
 			if (key === "customer_group") {
 				frm.__email_group_has_customer_group = true;
 				frm.fields_dict.member_dashboard.$wrapper
@@ -370,6 +347,18 @@ async function setup_email_group_add_from_sources(frm) {
 	} catch (error) {
 		frm.__email_group_add_from_sources = [];
 	}
+}
+
+// @dokos
+async function open_add_members_dialog(frm, initial_tab) {
+	await frm._email_group_sources_ready;
+	return frappe.email_group_dialog.open_for_list({
+		email_group: frm.doc.name,
+		customer_source: frm.__email_group_add_from_sources?.find((source) => source.key === "customer_group"),
+		extra_sources: frm.__email_group_add_from_sources?.filter((source) => source.key !== "customer_group") || [],
+		initial_tab,
+		on_added: () => frm.reload_doc(),
+	});
 }
 
 // @dokos
@@ -488,18 +477,6 @@ function prompt_add_subscribers(frm) {
 		__("Add Subscribers"),
 		__("Add"),
 	);
-}
-
-// @dokos
-function open_add_from_menu(frm) {
-	const menu = frm.custom_buttons?.[__("DocType")]
-		?.closest(".inner-group-button")
-		.data("es_dropdown");
-	if (!menu) {
-		frappe.msgprint(__("The Add From menu is unavailable."));
-		return;
-	}
-	menu.open({ focus: "first" });
 }
 
 // @dokos

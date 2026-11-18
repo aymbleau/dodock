@@ -10,6 +10,7 @@ let Dialog;
 let ListAccess;
 let CandidateRow;
 let customer_contact_name;
+let AddMembersDialog;
 
 // @dokos
 async function load(filename) {
@@ -48,6 +49,31 @@ before(async () => {
   ListAccess = await load("list_access.js");
   CandidateRow = await load("CandidateRow.vue");
   customer_contact_name = await load("customer_contact_name.js");
+  AddMembersDialog = await load("add_members_dialog.js");
+});
+
+// @dokos
+test("customer group selection includes descendants only when requested", async () => {
+  const calls = [];
+  frappe.xcall = async (method, args) => { calls.push(args); return ["Customer 1"]; };
+  const dialog = new AddMembersDialog({ email_group: "List", customer_source: { reference_doctype: "Customer" } });
+  dialog.tab = "group";
+  const all = await dialog.get_selection({ source_group: "Retail", include_children: true });
+  const exact = await dialog.get_selection({ source_group: "Retail", include_children: false });
+  assert.deepEqual(all.filters, [["Customer", "customer_group", "descendants of (inclusive)", "Retail"]]);
+  assert.deepEqual(exact.filters, [["Customer", "customer_group", "=", "Retail"]]);
+  assert.deepEqual(calls.map((call) => call.email_group), ["List", "List"]);
+});
+
+// @dokos
+test("mailing list selection keeps the source list for the preview", async () => {
+  let argumentsSent;
+  frappe.xcall = async (method, args) => { argumentsSent = args; return ["Member 1"]; };
+  const dialog = new AddMembersDialog({ email_group: "Destination" });
+  dialog.tab = "mailing_list";
+  const selection = await dialog.get_selection({ source_email_group: "Source" });
+  assert.deepEqual(selection, { doctype: "Email Group Member", names: ["Member 1"], source_email_group: "Source" });
+  assert.equal(argumentsSent.source_email_group, "Source");
 });
 
 // @dokos

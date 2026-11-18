@@ -878,6 +878,14 @@ export default {
 
 <style>
 /* @dokos */
+.email-group-add-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--spacing-1, 4px);
+	margin-bottom: var(--spacing-4, 16px);
+}
+
+/* @dokos */
 .email-group-dialog__counts {
 	display: flex;
 	flex-wrap: wrap;

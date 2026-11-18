@@ -9,7 +9,27 @@ frappe.ui.form.on("Email Group", {
 
 	// @dokos
 	membership_mode(frm) {
+		render_email_group_choices(frm);
+		if (!frm.is_new()) {
+			setup_email_group_sidebar(frm);
+			update_dynamic_sources_button(frm);
+		}
 		return set_default_daily_update(frm);
+	},
+
+	// @dokos
+	email_group_type(frm) {
+		render_email_group_choices(frm);
+	},
+
+	// @dokos
+	auto_update(frm) {
+		render_email_group_choices(frm);
+	},
+
+	// @dokos
+	daily_sync_time(frm) {
+		render_email_group_choices(frm);
 	},
 
 	// @dokos
@@ -38,11 +58,15 @@ frappe.ui.form.on("Email Group", {
 
 		frm.set_df_property("email_group_type", "options", types.join("\n"));
 		frm.set_df_property("default_legal_basis", "options", def_legal_basis.join("\n"));
+		// @dokos
+		render_email_group_choices(frm);
 
 		if (!frm.is_new()) {
 			// @dokos
 			setup_email_group_dashboard(frm, frm.fields_dict.member_dashboard.$wrapper);
 			setup_email_group_sources(frm);
+			// @dokos
+			setup_email_group_synchronization_rules(frm);
 			setup_email_group_sidebar(frm);
 			setup_email_group_title_badges(frm);
 			frm.add_custom_button(__("DocType"), () => open_add_from_dialog(frm), __("Add From"));
@@ -71,12 +95,7 @@ frappe.ui.form.on("Email Group", {
 				__("Action"),
 			);
 			// @dokos
-			frm.add_custom_button(
-				__("Manage Dynamic Sources"),
-				() =>
-					frappe.set_route("List", "Email Group Source", { email_group: frm.doc.name }),
-				__("Action"),
-			);
+			update_dynamic_sources_button(frm);
 			// @dokos
 			frm.add_custom_button(
 				__("Preview Dynamic Sources"),
@@ -89,11 +108,14 @@ frappe.ui.form.on("Email Group", {
 				frm.add_custom_button(
 					__("Synchronize Now"),
 					function () {
+						if (frm.is_dirty()) {
+							frappe.msgprint(__("Save the mailing list before synchronizing.", null, "Email Group"));
+							return;
+						}
 						frm.fields_dict.synchronization_dashboard.tab.set_active();
 						if (frm._email_group_run_sync) frm._email_group_run_sync();
 						else frappe.msgprint(__("Synchronization controls are still loading. Please try again."));
 					},
-					__("Action"),
 				);
 			}
 			frm.add_custom_button(__("Write to List"), () => write_to_list(frm));
@@ -146,6 +168,107 @@ frappe.ui.form.on("Email Group", {
 		}
 	},
 });
+
+// @dokos
+function update_dynamic_sources_button(frm) {
+	const label = __("Manage Dynamic Sources");
+	const group = __("Action");
+	if (frm.doc.membership_mode !== "Dynamic") {
+		if (frm.custom_buttons?.[label]) frm.remove_custom_button(label, group);
+		return;
+	}
+	if (!frm.custom_buttons?.[label]) {
+		frm.add_custom_button(
+			label,
+			() => frappe.set_route("List", "Email Group Source", { email_group: frm.doc.name }),
+			group,
+		);
+	}
+}
+
+// @dokos
+function render_email_group_choices(frm) {
+	const dynamic_description = frm.doc.membership_mode !== "Dynamic"
+		? __("Updated from configured sources.", null, "Email Group")
+		: frm.doc.auto_update
+			? __("Updated daily at {0} in the site time zone.", [
+				frappe.datetime.str_to_user(frm.doc.daily_sync_time || "06:00:00", true),
+			], "Email Group")
+			: __("Updated manually from configured sources.", null, "Email Group");
+	const groups = [
+		{
+			field: "email_group_type",
+			container: "list_type_choices",
+			legend: __("List Nature", null, "Email Group"),
+			description: __("Determines whether messages include an unsubscribe link.", null, "Email Group"),
+			choices: [
+				[
+					"Marketing",
+					__("Marketing Communication", null, "Email Group"),
+					__("An unsubscribe link is added to each message.", null, "Email Group")
+				],
+				["Service", __("Service Information", null, "Email Group"), __("Messages necessary for the service.", null, "Email Group")]
+			]
+		},
+		{
+			field: "membership_mode",
+			container: "membership_mode_choices",
+			legend: __("Update"),
+			description: __("Sources and criteria for members.", null, "Email Group"),
+			choices: [
+				["Static", __("Static"), __("Changed only by manual additions and removals.", null, "Email Group")],
+				["Dynamic", __("Dynamic"), dynamic_description]
+			]
+		}
+	];
+
+	for (const group of groups) {
+		const control = frm.fields_dict[group.field];
+		const container = frm.fields_dict[group.container]?.$wrapper?.[0];
+		if (!control || !container) continue;
+		const showNative =
+			group.field === "email_group_type" && frm.doc.email_group_type === "Legacy";
+		control.$wrapper[0].classList.toggle("email-group-native-choice-hidden", !showNative);
+		container.replaceChildren();
+		if (showNative) continue;
+
+		const fieldset = document.createElement("fieldset");
+		fieldset.className = "email-group-choices";
+		const legend = document.createElement("legend");
+		legend.textContent = group.legend;
+		const description = document.createElement("p");
+		description.className = "text-muted";
+		description.textContent = group.description;
+		const choices = document.createElement("div");
+		choices.className = "email-group-choices__options";
+		for (const [value, label, detail] of group.choices) {
+			const card = document.createElement("label");
+			card.className = "email-group-choices__option";
+			const input = document.createElement("input");
+			input.type = "radio";
+			input.name = `email-group-${group.field}`;
+			input.value = value;
+			input.checked = frm.doc[group.field] === value;
+			input.disabled = control.get_status() !== "Write";
+			input.addEventListener("change", () => {
+				frm.set_value(group.field, value).then(() => {
+					container.querySelector(`input[value="${value}"]`)?.focus();
+				});
+			});
+			const text = document.createElement("span");
+			const title = document.createElement("strong");
+			title.textContent = label;
+			const hint = document.createElement("span");
+			hint.className = "text-muted";
+			hint.textContent = detail;
+			text.append(title, hint);
+			card.append(input, text);
+			choices.append(card);
+		}
+		fieldset.append(legend, description, choices);
+		container.append(fieldset);
+	}
+}
 
 // @dokos
 function set_default_daily_update(frm) {
@@ -333,30 +456,14 @@ function setup_email_group_sidebar(frm) {
 	const sidebar = frm.sidebar?.sidebar;
 	const assignments = sidebar?.find(".form-assignments");
 	if (!assignments?.length) return;
-	let settings = sidebar.find(".email-group-sidebar-settings");
-	if (!settings.length) {
-		settings = $(
-			'<div class="sidebar-section email-group-sidebar-settings border-bottom"></div>',
-		);
-		settings.insertBefore(assignments);
-	}
-	settings.html(`
-		<div class="form-sidebar-items">
-			<div class="form-sidebar-label">${frappe.utils.icon("mailbox")}<span class="ellipsis">${__("List Settings")}</span></div>
-		</div>
-		<div class="email-group-sidebar-settings__details">
-			<div><span>${__("Type")}</span><strong>${frappe.utils.escape_html(__(frm.doc.email_group_type || "—", null, "Email Group"))}</strong></div>
-			<div><span>${__("Mode")}</span><strong>${frappe.utils.escape_html(__(frm.doc.membership_mode || "Static"))}</strong></div>
-			<div><span>${__("Legal Basis")}</span><strong>${frappe.utils.escape_html(__(frm.doc.default_legal_basis || "—", null, "Email Group"))}</strong></div>
-			<div><span>${__("Update")}</span><strong>${frm.doc.auto_update ? __("Daily") : __("Manual")}</strong></div>
-		</div>
-		<button type="button" class="btn btn-default btn-xs" data-edit-list-settings>${__("Edit List Settings")}</button>
-	`);
-	settings
-		.off("click.emailGroupSettings", "[data-edit-list-settings]")
-		.on("click.emailGroupSettings", "[data-edit-list-settings]", () =>
-			frm.fields_dict.email_group_type?.tab?.set_active(),
-		);
+	sidebar.find(".email-group-sidebar-settings, .email-group-sidebar-preview").remove();
+	frm._email_group_invalidate_preview = null;
+	frm._email_group_update_preview_sync = null;
+	if (frm.doc.membership_mode !== "Dynamic") return;
+	const container = document.createElement("div");
+	container.className = "sidebar-section email-group-sidebar-preview border-bottom";
+	assignments[0].before(container);
+	setup_email_group_preview(frm, container);
 }
 
 // @dokos
@@ -427,7 +534,136 @@ async function setup_email_group_sources(frm) {
 		isDynamic: frm.doc.membership_mode === "Dynamic",
 		canAdd: frm.perm[0]?.write && frappe.model.can_create("Email Group Source"),
 		canEdit: Boolean(frm.perm[0]?.write && frappe.model.can_write("Email Group Source")),
+		// @dokos
+		onChanged: () => frm._email_group_invalidate_preview?.(),
 	});
+}
+
+// @dokos
+function setup_email_group_synchronization_rules(frm) {
+	const container = frm.fields_dict.synchronization_rules_display?.$wrapper?.[0];
+	if (!container) return;
+	container.replaceChildren();
+
+	const section = document.createElement("section");
+	section.className = "email-group-sync-rules";
+	const heading = document.createElement("h3");
+	heading.textContent = __("Synchronization Rules", null, "Email Group");
+	const list = document.createElement("ul");
+	for (const rule of [
+		__("When a record no longer matches a source, its origin from that source is removed.", null, "Email Group"),
+		__("Eligible members with another active origin, including a manual addition, remain subscribed.", null, "Email Group"),
+		__("Unsubscribed people are not resubscribed by synchronization.", null, "Email Group"),
+	]) {
+		const item = document.createElement("li");
+		const icon = document.createElement("span");
+		icon.setAttribute("aria-hidden", "true");
+		icon.innerHTML = frappe.utils.icon("arrow-right", "xs");
+		item.append(icon, document.createTextNode(rule));
+		list.append(item);
+	}
+	section.append(heading, list);
+	container.append(section);
+}
+
+// @dokos
+function setup_email_group_preview(frm, container) {
+	let request_id = 0;
+	const preview = document.createElement("section");
+	preview.className = "email-group-preview";
+	const heading = document.createElement("h3");
+	heading.textContent = __("Preview");
+	const explanation = document.createElement("p");
+	explanation.className = "text-muted";
+	explanation.textContent = __("Calculate a preview using the saved sources and criteria.", null, "Email Group");
+	const result = document.createElement("div");
+	result.setAttribute("aria-live", "polite");
+	const sync_status = document.createElement("p");
+	sync_status.className = "email-group-preview__sync text-muted";
+	frm._email_group_update_preview_sync = (log) => {
+		if (!log) {
+			sync_status.textContent = __("Not synchronized");
+			return;
+		}
+		const status = __(log.status || "", null, "Email Group Sync Log");
+		const date = log.ended_at || log.started_at;
+		sync_status.textContent = date
+			? __("Last synchronization: {0} · {1}", [frappe.datetime.str_to_user(date), status], "Email Group")
+			: __("Last synchronization: {0}", [status], "Email Group");
+	};
+	if (frm._email_group_latest_sync?.name === frm.doc.name) {
+		frm._email_group_update_preview_sync(frm._email_group_latest_sync.log);
+	}
+	const calculate = document.createElement("button");
+	calculate.type = "button";
+	calculate.className = "btn btn-default btn-sm";
+	calculate.textContent = __("Calculate Preview", null, "Email Group");
+	const details = document.createElement("button");
+	details.type = "button";
+	details.className = "btn btn-default btn-sm d-none";
+	details.textContent = __("View Recipients", null, "Email Group");
+	details.addEventListener("click", () => open_dynamic_sources_preview(frm));
+	const actions = document.createElement("div");
+	actions.className = "email-group-preview__actions";
+	actions.append(calculate, details);
+	frm._email_group_invalidate_preview = () => {
+		request_id++;
+		if (result.textContent) {
+			result.textContent = __("Sources changed. Calculate the preview again.", null, "Email Group");
+		}
+		details.classList.add("d-none");
+		calculate.disabled = false;
+	};
+	calculate.addEventListener("click", async () => {
+		const current_request = ++request_id;
+		calculate.disabled = true;
+		details.classList.add("d-none");
+		result.textContent = __("Calculating…", null, "Email Group");
+		try {
+			const response = await frappe.xcall(
+				"frappe.email.doctype.email_group_source.email_group_source.preview_sources",
+				{ email_group: frm.doc.name, page_length: 1 },
+			);
+			if (!preview.isConnected || current_request !== request_id) return;
+			result.replaceChildren();
+			const counts = response.counts;
+			const list = document.createElement("dl");
+			for (const [label, value, tone] of [
+				[__("New recipients"), counts.new],
+				[__("Active members"), counts.active],
+				[__("Manual additions retained"), counts.manual_retained, "retained"],
+				[__("Excluded"), counts.excluded, "excluded"],
+				[__("No Contact"), counts.no_contact],
+				[__("No email"), counts.no_email],
+				[__("Errors"), counts.errors, "error"],
+			]) {
+				const term = document.createElement("dt");
+				term.textContent = label;
+				const number = document.createElement("dd");
+				number.textContent = value;
+				if (tone && (tone !== "error" || value > 0)) {
+					number.classList.add(`email-group-preview__count--${tone}`);
+				}
+				list.append(term, number);
+			}
+			result.append(list);
+			const note = document.createElement("p");
+			note.className = "text-muted";
+			note.textContent = __("Calculated at {0}. Categories can overlap. Recalculate after changing sources or criteria.", [
+				frappe.datetime.str_to_user(frappe.datetime.now_datetime()),
+			], "Email Group");
+			result.append(note);
+			details.classList.remove("d-none");
+		} catch (error) {
+			if (preview.isConnected && current_request === request_id) result.textContent = __("Unable to calculate the preview. Try again.", null, "Email Group");
+		} finally {
+			if (current_request === request_id) calculate.disabled = false;
+		}
+	});
+	preview.append(heading);
+	if (frm.perm[0]?.write) preview.append(explanation, result, actions);
+	preview.append(sync_status);
+	container.append(preview);
 }
 
 // @dokos
@@ -476,6 +712,12 @@ function open_dynamic_sources_preview(frm) {
 				{ email_group: frm.doc.name, start, page_length: 50 },
 			);
 			if (current_request !== request_id) return;
+			await frappe.require("email_group_dashboard.bundle.js");
+			await Promise.allSettled(
+				[...new Set((result.sources || []).map((source) => source.source_doctype))]
+					.map((doctype) => frappe.model.with_doctype(doctype)),
+			);
+			if (current_request !== request_id) return;
 			const counts = result.counts;
 			const errors = (result.resolution_errors || []).map((error) => {
 				const name = escape(error.reference_name);
@@ -489,24 +731,42 @@ function open_dynamic_sources_preview(frm) {
 					__("Source {0}: {1}", [index + 1, __(source.source_doctype)]),
 				]),
 			);
-			const source_rows = (result.sources || [])
-				.map(
-					(source) =>
-						`<li><strong>${escape(source_labels.get(source.name))}</strong> · ${source.records} ${__("records")}<div class="text-muted small">${escape(source.filters)}</div></li>`,
-				)
-				.join("");
+			const filter_operators = {
+				contains: __("contains", null, "Email Group Source"),
+				"does not contain": __("does not contain", null, "Email Group Source"),
+			};
+			const source_rows = (result.sources || []).map((source) => {
+				const filters = frappe.email_group_dashboard.formatFilterSnapshot(
+					source.filters,
+					source.source_doctype,
+					(value) => filter_operators[value] || __(value, null, "Email Group Source"),
+					(doctype, field) => frappe.get_meta(doctype)?.fields?.find((item) => item.fieldname === field),
+					{ omitDoctype: true, humanizeLike: true, separator: " " },
+				);
+				const criteria = filters === null
+					? `<div class="email-group-source-preview__raw">${escape(source.filters)}</div>`
+					: filters.length
+						? `<ul>${filters.map((filter) => `<li>${escape(filter)}</li>`).join("")}</ul>`
+						: `<p class="text-muted">${__("No filters selected")}</p>`;
+				return `<li class="email-group-source-preview__source">
+					<div class="email-group-source-preview__source-heading">
+						<strong>${escape(source_labels.get(source.name))}</strong>
+						<span class="text-muted">${escape(__("{0} records", [source.records], "Email Group Source"))}</span>
+					</div>${criteria}</li>`;
+			}).join("");
 			dialog.fields_dict.summary.$wrapper.html(`
-				<div class="mb-3">
+				<div class="email-group-source-preview">
 					<p class="text-muted small">${__("This preview does not change subscriptions. After synchronization, documents that no longer match lose their origin from that source; other active origins remain. Unsubscribed people are not resubscribed.")}</p>
-					<div class="font-weight-bold">${__("Configured sources")}: ${result.sources.length}</div>
-					<ul class="text-muted small mb-2">${source_rows || `<li>${__("No enabled sources")}</li>`}</ul>
-					<div class="d-flex flex-wrap">
-						<span class="mr-3">${__("New recipients")}: <strong>${counts.new}</strong></span>
-						<span class="mr-3">${__("Active members")}: <strong>${counts.active}</strong></span>
-						<span class="mr-3">${__("Excluded")}: <strong>${counts.excluded}</strong></span>
-						<span>${__("Manual additions retained")}: <strong>${counts.manual_retained}</strong></span>
-					</div>
-					<div class="text-muted small">${__("No Contact")}: ${counts.no_contact} · ${__("No email")}: ${counts.no_email} · ${__("Errors")}: ${counts.errors}</div>
+					<h4>${__("Configured sources")} <span class="text-muted">${result.sources.length}</span></h4>
+					<ul class="email-group-source-preview__sources">${source_rows || `<li class="text-muted">${__("No enabled sources")}</li>`}</ul>
+					<h4>${__("Recipients", null, "Email Group Source")}</h4>
+					<dl class="email-group-source-preview__counts">
+						<div><dt>${__("New recipients")}</dt><dd>${counts.new}</dd></div>
+						<div><dt>${__("Active members")}</dt><dd>${counts.active}</dd></div>
+						<div><dt>${__("Excluded")}</dt><dd>${counts.excluded}</dd></div>
+						<div><dt>${__("Manual additions retained")}</dt><dd>${counts.manual_retained}</dd></div>
+					</dl>
+					<p class="text-muted small">${__("No Contact")}: ${counts.no_contact} · ${__("No email")}: ${counts.no_email} · ${__("Errors")}: ${counts.errors}</p>
 					${errors ? `<h5 class="mt-3">${__("Records with errors")}</h5><ul>${errors}</ul>` : ""}
 				</div>
 			`);
@@ -542,7 +802,7 @@ function open_dynamic_sources_preview(frm) {
 							<tbody>${rows}</tbody>
 						</table>
 					</div>
-					<div class="d-flex justify-content-between align-items-center">
+					<div class="email-group-source-preview__pagination">
 						<button type="button" class="es-button" data-source-preview-page="${Math.max(0, result.start - result.page_length)}" ${result.start === 0 ? "disabled" : ""}>${__("Previous")}</button>
 						<span class="text-muted small">${__("Page {0} of {1}", [page, page_count])} · ${result.total}</span>
 						<button type="button" class="es-button" data-source-preview-page="${result.start + result.page_length}" ${result.has_more ? "" : "disabled"}>${__("Next")}</button>

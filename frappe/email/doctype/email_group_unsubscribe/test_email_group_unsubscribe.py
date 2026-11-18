@@ -53,6 +53,9 @@ class TestEmailGroupUnsubscribe(IntegrationTestCase):
 			frappe.db.get_value("Email Group Member", legacy_member, "membership_status"), "Inactive"
 		)
 		opposition.revoke("Subscription renewed")
+		self.assertEqual(frappe.db.get_value("Email Group Member", member, "membership_status"), "Inactive")
+		self.assertTrue(frappe.db.get_value("Email Group Member", member, "unsubscribed"))
+		self.assertEqual(add_members(opposition.email_group, [opposition.email])["results"][0]["status"], "added")
 		self.assertEqual(frappe.db.get_value("Email Group Member", member, "membership_status"), "Active")
 		service_group = self.make_email_group()
 		service_group.email_group_type = "Service"
@@ -75,7 +78,8 @@ class TestEmailGroupUnsubscribe(IntegrationTestCase):
 		self.assertEqual(frappe.db.get_value("Email Group Member", member, "membership_status"), "Inactive")
 		opposition.email_group = service_group.name
 		opposition.save()
-		self.assertEqual(frappe.db.get_value("Email Group Member", member, "membership_status"), "Active")
+		self.assertEqual(frappe.db.get_value("Email Group Member", member, "membership_status"), "Inactive")
+		self.assertTrue(frappe.db.get_value("Email Group Member", member, "unsubscribed"))
 		self.assertEqual(
 			frappe.db.get_value("Email Group Member", service_member, "membership_status"), "Inactive"
 		)

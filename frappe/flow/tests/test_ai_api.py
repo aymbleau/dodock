@@ -270,23 +270,6 @@ class ApiCase(IntegrationTestCase):
 	"""A model, an agent and a scripted flow server behind the endpoints."""
 
 	def setUp(self):
-		# @dokos: the test hosts do not resolve, so the bench allows them like a private model server
-		self.enterContext(
-			patch.dict(
-				frappe.local.conf,
-				{
-					"flow_allow_private_model_hosts": [
-						"llm.example.com",
-						"provider.example.com",
-						"other.example.com",
-						"gateway.local",
-						"models.example.com",
-						"gw.example.com",
-						"api.example.com",
-					]
-				},
-			)
-		)
 		sync_builtin_tools()
 		self.enterContext(patch.dict(frappe.local.conf, {"flow_server_secret": "site-token"}))
 		self.enterContext(patch("frappe.flow.lib.model.resolve_provider_credentials", return_value={}))
@@ -1229,35 +1212,3 @@ class TestLiveEndpoints(LiveServerCase):
 
 def _file_attrs(file_doc) -> str:
 	return f'file="{file_doc.name}" url="{file_doc.file_url}" size="1 KB"'
-
-
-# @dokos
-class TestRunRateLimit(IntegrationTestCase):
-	def setUp(self):
-		from frappe.utils import set_request
-
-		request, request_ip = (
-			getattr(frappe.local, "request", None),
-			getattr(frappe.local, "request_ip", None),
-		)
-		self.addCleanup(setattr, frappe.local, "request", request)
-		self.addCleanup(setattr, frappe.local, "request_ip", request_ip)
-		self.addCleanup(frappe.cache.delete_keys, "rl:")
-		set_request(method="POST", path="/api/method/frappe.flow.api.run")
-		frappe.local.request_ip = "127.0.0.1"
-
-	def test_endpoints_that_start_a_run_are_rate_limited_per_user(self):
-		from frappe.flow.api import api as endpoints
-
-		class Reached(Exception):
-			pass
-
-		for name, call, body in (
-			("run", lambda: endpoints.run("s", "hi"), "_parse_attachments"),
-			("resume", lambda: endpoints.resume("s", {}), "_load_session"),
-			("create_session", lambda: endpoints.create_session(), "new_session"),
-		):
-			with self.subTest(name), patch.object(endpoints, body, side_effect=Reached):
-				for _attempt in range(endpoints.RUN_RATE_LIMIT):
-					self.assertRaises(Reached, call)
-				self.assertRaises(frappe.RateLimitExceededError, call)

@@ -1499,6 +1499,10 @@ msgstr "crwdns197302:0crwdne197302:0"
 msgid "Add Email Account"
 msgstr "crwdns292235:0crwdne292235:0"
 
+#: frappe/email/doctype/email_account/email_account_list.js:130
+msgid "Add Email Account"
+msgstr "crwdns292235:0crwdne292235:0"
+
 #: frappe/desk/doctype/number_card/number_card.js:477
 msgid "Add Filter"
 msgstr "crwdns277297:0crwdne277297:0"
@@ -3375,6 +3379,12 @@ msgstr "crwdns202823:0crwdne202823:0"
 msgid "Apply User Permissions"
 msgstr "crwdns293653:0crwdne293653:0"
 
+#. Label of the apply_user_permissions (Check) field in DocType 'Web Form
+#. Field'
+#: frappe/website/doctype/web_form_field/web_form_field.json:67
+msgid "Apply User Permissions"
+msgstr "crwdns293653:0crwdne293653:0"
+
 #. Label of the apply_document_permissions (Check) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json:246
 msgid "Apply document permissions"
@@ -5037,7 +5047,7 @@ msgstr "crwdns128502:0crwdne128502:0"
 #. Option for the 'Delivery Status' (Select) field in DocType 'Communication'
 #: frappe/core/doctype/communication/communication.json:127
 msgid "Bounced"
-msgstr "crwdns128504:0crwdne128504:0"
+msgstr "crwdns208625:0crwdne208625:0"
 
 #: frappe/automation_engine/api.py:260
 #, python-brace-format
@@ -5335,6 +5345,10 @@ msgstr "crwdns206163:0crwdne206163:0"
 msgid "CSS grid"
 msgstr "crwdns292239:0crwdne292239:0"
 
+#: frappe/utils/pdf_generator/pluto.py:83
+msgid "CSS grid"
+msgstr "crwdns292239:0crwdne292239:0"
+
 #. Description of the 'Element Selector' (Data) field in DocType 'Form Tour
 #. Step'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json:141
@@ -5564,6 +5578,11 @@ msgstr "crwdns92046:0crwdne92046:0"
 msgid "Cancelled {0} linked documents."
 msgstr "crwdns292713:0{0}crwdne292713:0"
 
+#: frappe/desk/form/linked_with.py:645
+#, python-brace-format
+msgid "Cancelled {0} linked documents."
+msgstr "crwdns292713:0{0}crwdne292713:0"
+
 #: frappe/public/js/frappe/form/save.js:17
 msgctxt "Freeze message while cancelling a document"
 msgid "Cancelling"
@@ -5644,6 +5663,14 @@ msgstr "crwdns92074:0{0}crwdne92074:0"
 #, python-brace-format
 msgid "Cannot change state of Cancelled Document. Transition row {0}"
 msgstr "crwdns92076:0{0}crwdne92076:0"
+
+#: frappe/core/doctype/user_social_login/user_social_login.py:44
+msgid "Cannot change the provider of this sign-in identifier."
+msgstr "crwdns292241:0crwdne292241:0"
+
+#: frappe/core/doctype/user_social_login/user_social_login.py:48
+msgid "Cannot change the sign-in identifier for the frappe provider."
+msgstr "crwdns292243:0crwdne292243:0"
 
 #: frappe/core/doctype/user_social_login/user_social_login.py:44
 msgid "Cannot change the provider of this sign-in identifier."
@@ -6483,7 +6510,7 @@ msgstr "crwdns110846:0{0}crwdne110846:0"
 #. Option for the 'Delivery Status' (Select) field in DocType 'Communication'
 #: frappe/core/doctype/communication/communication.json:127
 msgid "Clicked"
-msgstr "crwdns128640:0crwdne128640:0"
+msgstr "crwdns209077:0crwdne209077:0"
 
 #. Label of the client_code_section (Section Break) field in DocType 'Report'
 #: frappe/core/doctype/report/report.json:203
@@ -7388,6 +7415,11 @@ msgstr "crwdns128726:0crwdne128726:0"
 #: frappe/public/js/frappe/form/print_utils.js:180
 msgid "Connected to QZ Tray!"
 msgstr "crwdns92642:0crwdne92642:0"
+
+#: frappe/email/doctype/email_account/email_account_list.js:167
+#, python-brace-format
+msgid "Connected {0}"
+msgstr "crwdns292251:0{0}crwdne292251:0"
 
 #: frappe/email/doctype/email_account/email_account_list.js:167
 #, python-brace-format
@@ -9579,6 +9611,15 @@ msgstr "crwdns292719:0crwdne292719:0"
 msgid "Delete All Documents"
 msgstr "crwdns292721:0crwdne292721:0"
 
+#: frappe/public/js/frappe/form/form.js:1267
+#: frappe/public/js/frappe/form/form.js:1326
+msgid "Delete All"
+msgstr "crwdns292719:0crwdne292719:0"
+
+#: frappe/public/js/frappe/form/form.js:1318
+msgid "Delete All Documents"
+msgstr "crwdns292721:0crwdne292721:0"
+
 #. Label of the delete_background_exported_reports_after (Int) field in DocType
 #. 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json:756
@@ -10509,6 +10550,11 @@ msgstr "crwdns93564:0crwdne93564:0"
 #: frappe/public/js/frappe/form/form.js:1064
 msgid "Do you want to cancel all linked documents?"
 msgstr "crwdns93566:0crwdne93566:0"
+
+#: frappe/public/js/frappe/form/form.js:1314
+#, python-brace-format
+msgid "Do you want to delete {0} along with all linked documents?"
+msgstr "crwdns292727:0{0}crwdne292727:0"
 
 #: frappe/public/js/frappe/form/form.js:1314
 #, python-brace-format
@@ -12302,6 +12348,12 @@ msgstr "crwdns111508:0crwdne111508:0"
 msgid "Email Read Tracker URL"
 msgstr "crwdns293655:0crwdne293655:0"
 
+#. Label of the email_read_tracker_url (Small Text) field in DocType 'Email
+#. Queue'
+#: frappe/email/doctype/email_queue/email_queue.json:128
+msgid "Email Read Tracker URL"
+msgstr "crwdns293655:0crwdne293655:0"
+
 #. Label of the email_reply_help (HTML) field in DocType 'Email Template'
 #: frappe/email/doctype/email_template/email_template.json:49
 msgid "Email Reply Help"
@@ -13912,6 +13964,11 @@ msgstr "crwdns204475:0crwdne204475:0"
 msgid "Failed to print {0} documents"
 msgstr "crwdns292263:0{0}crwdne292263:0"
 
+#: frappe/utils/print_format.py:379
+#, python-brace-format
+msgid "Failed to print {0} documents"
+msgstr "crwdns292263:0{0}crwdne292263:0"
+
 #: frappe/public/js/frappe/ui/permission_dialog.js:368
 msgid "Failed to remove permission."
 msgstr "crwdns278011:0crwdne278011:0"
@@ -15419,6 +15476,10 @@ msgstr "crwdns204481:0crwdne204481:0"
 #: frappe/website/doctype/web_page/web_page.js:97
 msgid "Frappe page builder using components"
 msgstr "crwdns110950:0crwdne110950:0"
+
+#: frappe/email/doctype/email_account/email_account_list.js:226
+msgid "Frappe wasn't allowed to read and send your email. Sign in again and allow access to your mail."
+msgstr "crwdns292265:0crwdne292265:0"
 
 #: frappe/email/doctype/email_account/email_account_list.js:226
 msgid "Frappe wasn't allowed to read and send your email. Sign in again and allow access to your mail."
@@ -17068,6 +17129,22 @@ msgstr "crwdns197308:0crwdne197308:0"
 #: frappe/email/doctype/email_account/email_account.py:259
 msgid "IMAP Folder name cannot be empty."
 msgstr "crwdns197310:0crwdne197310:0"
+
+#: frappe/email/doctype/email_account/email_account_list.js:207
+msgid "IMAP is turned off for this mailbox. In Yandex Mail settings, under Email clients, turn on IMAP and \"App passwords and OAuth tokens\"."
+msgstr "crwdns292271:0crwdne292271:0"
+
+#: frappe/email/doctype/email_account/email_account_list.js:198
+msgid "IMAP is turned off for this mailbox. Turn it on in Gmail settings under Forwarding and POP/IMAP, or ask your Google Workspace admin."
+msgstr "crwdns292273:0crwdne292273:0"
+
+#: frappe/email/doctype/email_account/email_account_list.js:189
+msgid "IMAP is turned off for this mailbox. Turn it on in Outlook settings or ask your admin."
+msgstr "crwdns292275:0crwdne292275:0"
+
+#: frappe/email/doctype/email_account/email_account_list.js:223
+msgid "IMAP is turned off for this mailbox. Turn it on in your mail settings or ask your admin."
+msgstr "crwdns292277:0crwdne292277:0"
 
 #: frappe/email/doctype/email_account/email_account_list.js:207
 msgid "IMAP is turned off for this mailbox. In Yandex Mail settings, under Email clients, turn on IMAP and \"App passwords and OAuth tokens\"."
@@ -19923,12 +20000,6 @@ msgid "Label"
 msgstr "crwdns96526:0crwdne96526:0"
 
 #. Label of the label_color (Color) field in DocType 'Print Format'
-#: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:350
-msgid "Label Color"
-msgstr "crwdns206305:0crwdne206305:0"
-
-#. Label of the label_color (Color) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json:201
 msgid "Label Color"
 msgstr "crwdns278337:0crwdne278337:0"
@@ -21292,6 +21363,11 @@ msgstr "crwdns148308:0{0}crwdne148308:0"
 msgid "Login with {0} is not enabled"
 msgstr "crwdns293657:0{0}crwdne293657:0"
 
+#: frappe/utils/oauth.py:182
+#, python-brace-format
+msgid "Login with {0} is not enabled"
+msgstr "crwdns293657:0{0}crwdne293657:0"
+
 #. Label of the logo_uri (Data) field in DocType 'OAuth Client'
 #: frappe/integrations/doctype/oauth_client/oauth_client.json:149
 msgid "Logo URI"
@@ -21392,6 +21468,14 @@ msgstr "crwdns130102:0crwdne130102:0"
 #: frappe/desk/page/setup_wizard/install_fixtures.py:48
 msgid "Madam"
 msgstr "crwdns148664:0crwdne148664:0"
+
+#: frappe/email/doctype/email_account/email_account_list.js:168
+msgid "Mailbox connected"
+msgstr "crwdns292291:0crwdne292291:0"
+
+#: frappe/email/doctype/email_account/email_account_list.js:171
+msgid "Mailbox reconnected"
+msgstr "crwdns292293:0crwdne292293:0"
 
 #: frappe/email/doctype/email_account/email_account_list.js:168
 msgid "Mailbox connected"
@@ -25336,6 +25420,10 @@ msgstr "crwdns130406:0crwdne130406:0"
 msgid "Only CSS properties go here. Put rules with selectors in Print Settings, under Custom CSS."
 msgstr "crwdns293661:0crwdne293661:0"
 
+#: frappe/public/js/print_format_builder/components/inspector/StyleSection.vue:14
+msgid "Only CSS properties go here. Put rules with selectors in Print Settings, under Custom CSS."
+msgstr "crwdns293661:0crwdne293661:0"
+
 #: frappe/desk/query_report.py:561
 msgid "Only CSV and Excel formats are supported for export"
 msgstr "crwdns200460:0crwdne200460:0"
@@ -25468,6 +25556,12 @@ msgstr "crwdns98144:0crwdne98144:0"
 msgid "Only show and accept records allowed by the user's User Permissions."
 msgstr "crwdns293663:0crwdne293663:0"
 
+#. Description of the 'Apply User Permissions' (Check) field in DocType 'Web
+#. Form Field'
+#: frappe/website/doctype/web_form_field/web_form_field.json:64
+msgid "Only show and accept records allowed by the user's User Permissions."
+msgstr "crwdns293663:0crwdne293663:0"
+
 #: frappe/desk/doctype/custom_workspace/custom_workspace.py:73
 msgid "Only standard (app-shipped) workspaces can be customized."
 msgstr "crwdns278769:0crwdne278769:0"
@@ -25565,6 +25659,10 @@ msgstr "crwdns202527:0crwdne202527:0"
 msgid "Open Gmail settings"
 msgstr "crwdns292299:0crwdne292299:0"
 
+#: frappe/email/doctype/email_account/email_account_list.js:201
+msgid "Open Gmail settings"
+msgstr "crwdns292299:0crwdne292299:0"
+
 #: frappe/public/js/frappe/form/controls/data.js:84
 #: frappe/public/js/frappe/form/controls/link.js:20
 msgid "Open Link"
@@ -25596,6 +25694,10 @@ msgstr "crwdns199112:0crwdne199112:0"
 #: frappe/website/doctype/top_bar_item/top_bar_item.json:57
 msgid "Open URL in a New Tab"
 msgstr "crwdns130418:0crwdne130418:0"
+
+#: frappe/email/doctype/email_account/email_account_list.js:210
+msgid "Open Yandex Mail settings"
+msgstr "crwdns292301:0crwdne292301:0"
 
 #: frappe/email/doctype/email_account/email_account_list.js:210
 msgid "Open Yandex Mail settings"
@@ -26107,6 +26209,11 @@ msgstr "crwdns154304:0crwdne154304:0"
 msgid "PDF Generator set to Chromium: {0}"
 msgstr "crwdns292303:0{0}crwdne292303:0"
 
+#: frappe/printing/doctype/print_format/print_format.py:233
+#, python-brace-format
+msgid "PDF Generator set to Chromium: {0}"
+msgstr "crwdns292303:0{0}crwdne292303:0"
+
 #. Label of the pdf_page_height (Float) field in DocType 'Print Settings'
 #: frappe/printing/doctype/print_settings/print_settings.json:178
 msgid "PDF Page Height (in mm)"
@@ -26362,10 +26469,6 @@ msgstr "crwdns278833:0{0}crwdne278833:0"
 #: frappe/website/doctype/web_page/web_page.json:6
 msgid "Page to show on the website\n"
 msgstr "crwdns111526:0crwdne111526:0"
-
-#: frappe/public/js/frappe/form/template_manager.js:358
-msgid "Page {0}"
-msgstr "crwdns203019:0{0}crwdne203019:0"
 
 #: frappe/printing/page/print/print.js:665
 #: frappe/public/html/print_template.html:38
@@ -27943,6 +28046,10 @@ msgstr "crwdns98880:0crwdne98880:0"
 msgid "Preparing PDF..."
 msgstr "crwdns292313:0crwdne292313:0"
 
+#: frappe/printing/page/print/print.js:1199
+msgid "Preparing PDF..."
+msgstr "crwdns292313:0crwdne292313:0"
+
 #: frappe/public/js/frappe/views/reports/query_report.js:550
 msgid "Preparing Report"
 msgstr "crwdns98882:0crwdne98882:0"
@@ -29212,6 +29319,16 @@ msgstr "crwdns292317:0crwdne292317:0"
 msgid "Receipt 80 mm"
 msgstr "crwdns292319:0crwdne292319:0"
 
+#. Option for the 'Paper Size' (Select) field in DocType 'Print Format'
+#: frappe/printing/doctype/print_format/print_format.json:331
+msgid "Receipt 58 mm"
+msgstr "crwdns292317:0crwdne292317:0"
+
+#. Option for the 'Paper Size' (Select) field in DocType 'Print Format'
+#: frappe/printing/doctype/print_format/print_format.json:331
+msgid "Receipt 80 mm"
+msgstr "crwdns292319:0crwdne292319:0"
+
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:301
 msgid "Receive a copy of every email you send in your inbox."
 msgstr "crwdns278971:0crwdne278971:0"
@@ -29299,6 +29416,15 @@ msgstr "crwdns130754:0crwdne130754:0"
 #: frappe/email/doctype/notification/notification.json:231
 msgid "Recipients"
 msgstr "crwdns130756:0crwdne130756:0"
+
+#: frappe/email/doctype/email_account/email_account.js:309
+msgid "Reconnect"
+msgstr "crwdns292321:0crwdne292321:0"
+
+#: frappe/email/doctype/email_account/email_account_list.js:170
+#, python-brace-format
+msgid "Reconnected {0}"
+msgstr "crwdns292323:0{0}crwdne292323:0"
 
 #: frappe/email/doctype/email_account/email_account.js:309
 msgid "Reconnect"
@@ -31698,9 +31824,17 @@ msgstr "crwdns111190:0crwdne111190:0"
 msgid "SMTP AUTH is turned off for this mailbox. Ask your Microsoft 365 admin to turn on Authenticated SMTP for it."
 msgstr "crwdns292329:0crwdne292329:0"
 
+#: frappe/email/doctype/email_account/email_account_list.js:180
+msgid "SMTP AUTH is turned off for this mailbox. Ask your Microsoft 365 admin to turn on Authenticated SMTP for it."
+msgstr "crwdns292329:0crwdne292329:0"
+
 #: frappe/email/doctype/email_account/email_account.py:284
 msgid "SMTP Server is required"
 msgstr "crwdns100124:0crwdne100124:0"
+
+#: frappe/email/doctype/email_account/email_account_list.js:219
+msgid "SMTP is turned off for this mailbox. Ask your admin to turn it on."
+msgstr "crwdns292331:0crwdne292331:0"
 
 #: frappe/email/doctype/email_account/email_account_list.js:219
 msgid "SMTP is turned off for this mailbox. Ask your admin to turn it on."
@@ -34296,6 +34430,12 @@ msgstr "crwdns111236:0crwdne111236:0"
 msgid "Show all records, not only the ones the user created."
 msgstr "crwdns293665:0crwdne293665:0"
 
+#. Description of the 'Allow Read On All Link Options' (Check) field in DocType
+#. 'Web Form Field'
+#: frappe/website/doctype/web_form_field/web_form_field.json:56
+msgid "Show all records, not only the ones the user created."
+msgstr "crwdns293665:0crwdne293665:0"
+
 #. Label of the show_as_cc (Small Text) field in DocType 'Email Queue'
 #: frappe/email/doctype/email_queue/email_queue.json:50
 msgid "Show as cc"
@@ -34702,6 +34842,14 @@ msgstr "crwdns100940:0crwdne100940:0"
 #: frappe/integrations/doctype/social_login_key/social_login_key.json:175
 msgid "Sign ups"
 msgstr "crwdns131240:0crwdne131240:0"
+
+#: frappe/email/doctype/email_account/email_account_list.js:218
+msgid "Sign-in took too long. Please try again."
+msgstr "crwdns292337:0crwdne292337:0"
+
+#: frappe/email/doctype/email_account/email_account_list.js:216
+msgid "Sign-in was cancelled."
+msgstr "crwdns292339:0crwdne292339:0"
 
 #: frappe/email/doctype/email_account/email_account_list.js:218
 msgid "Sign-in took too long. Please try again."
@@ -36431,6 +36579,11 @@ msgstr "crwdns197052:0crwdne197052:0"
 msgid "Switch {0} to {1}?"
 msgstr "crwdns293667:0{0}crwdnd293667:0{1}crwdne293667:0"
 
+#: frappe/printing/doctype/print_settings/print_settings.js:48
+#, python-brace-format
+msgid "Switch {0} to {1}?"
+msgstr "crwdns293667:0{0}crwdnd293667:0{1}crwdne293667:0"
+
 #: frappe/public/js/print_format_builder/stores/index.js:419
 #, python-brace-format
 msgid "Switched back to Chromium: {0}"
@@ -38010,6 +38163,10 @@ msgstr "crwdns279589:0crwdne279589:0"
 #: frappe/desk/doctype/dashboard_chart/dashboard_chart.json:238
 msgid "This chart will be available to all Users if this is set"
 msgstr "crwdns131478:0crwdne131478:0"
+
+#: frappe/utils/print_format_generator.py:427
+msgid "This condition could not be evaluated"
+msgstr "crwdns293669:0crwdne293669:0"
 
 #: frappe/utils/print_format_generator.py:427
 msgid "This condition could not be evaluated"
@@ -40281,10 +40438,6 @@ msgstr "crwdns102472:0{0}crwdnd102472:0{1}crwdnd102472:0{2}crwdne102472:0"
 msgid "Upload"
 msgstr "crwdns102474:0crwdne102474:0"
 
-#: frappe/public/js/frappe/file_uploader/FileUploader.vue:648
-msgid "Upload Failed"
-msgstr "crwdns195994:0crwdne195994:0"
-
 #: frappe/public/js/frappe/file_uploader/FileUploader.vue:748
 msgid "Upload Failed"
 msgstr "crwdns279743:0crwdne279743:0"
@@ -40471,6 +40624,11 @@ msgstr "crwdns131720:0crwdne131720:0"
 #: frappe/email/doctype/email_account/email_account.json:709
 msgid "Use this, for example, if all sent emails should also be send to an archive."
 msgstr "crwdns152545:0crwdne152545:0"
+
+#: frappe/printing/doctype/print_settings/print_settings.js:44
+#, python-brace-format
+msgid "Use {0}"
+msgstr "crwdns293673:0{0}crwdne293673:0"
 
 #: frappe/printing/doctype/print_settings/print_settings.js:44
 #, python-brace-format
@@ -43596,6 +43754,10 @@ msgstr "crwdns103430:0crwdne103430:0"
 msgid "You signed in to a different mailbox. Sign in to this account's mailbox."
 msgstr "crwdns292355:0crwdne292355:0"
 
+#: frappe/email/doctype/email_account/email_account_list.js:230
+msgid "You signed in to a different mailbox. Sign in to this account's mailbox."
+msgstr "crwdns292355:0crwdne292355:0"
+
 #: frappe/public/js/frappe/form/footer/version_timeline_content_builder.js:48
 msgctxt "Form timeline"
 msgid "You submitted this document"
@@ -43661,6 +43823,10 @@ msgstr "crwdns155354:0crwdne155354:0"
 msgid "Your Google Workspace admin has blocked Frappe. Ask them to allow it under Security > API controls in the Google Admin console."
 msgstr "crwdns292357:0crwdne292357:0"
 
+#: frappe/email/doctype/email_account/email_account_list.js:194
+msgid "Your Google Workspace admin has blocked Frappe. Ask them to allow it under Security > API controls in the Google Admin console."
+msgstr "crwdns292357:0crwdne292357:0"
+
 #: frappe/public/js/frappe/list/list_filter/list_filter_menu.js:49
 #: frappe/public/js/frappe/list/list_view_select.js:279
 msgid "Your Layouts"
@@ -43691,6 +43857,10 @@ msgstr "crwdns103448:0crwdne103448:0"
 #, python-brace-format
 msgid "Your account has been locked and will resume after {0} seconds"
 msgstr "crwdns103450:0{0}crwdne103450:0"
+
+#: frappe/email/doctype/email_account/email_account_list.js:217
+msgid "Your admin must approve Frappe first."
+msgstr "crwdns292361:0crwdne292361:0"
 
 #: frappe/email/doctype/email_account/email_account_list.js:217
 msgid "Your admin must approve Frappe first."
@@ -46059,6 +46229,11 @@ msgstr "crwdns104306:0{0}crwdnd104306:0{1}crwdne104306:0"
 msgid "{0} print formats"
 msgstr "crwdns293679:0{0}crwdne293679:0"
 
+#: frappe/printing/doctype/print_settings/print_settings.js:29
+#, python-brace-format
+msgid "{0} print formats"
+msgstr "crwdns293679:0{0}crwdne293679:0"
+
 #: frappe/core/doctype/user_permission/user_permission_list.js:177
 #, python-brace-format
 msgid "{0} record deleted"
@@ -46238,6 +46413,31 @@ msgstr "crwdns293681:0{0}crwdne293681:0"
 msgid "{0} still uses wkhtmltopdf."
 msgstr "crwdns293683:0{0}crwdne293683:0"
 
+#: frappe/integrations/frappe_providers/email_oauth.py:126
+#, python-brace-format
+msgid "{0} sign-in is only available on Frappe Cloud"
+msgstr "crwdns292367:0{0}crwdne292367:0"
+
+#: frappe/integrations/frappe_providers/email_oauth.py:156
+#, python-brace-format
+msgid "{0} sign-in isn't available right now"
+msgstr "crwdns292369:0{0}crwdne292369:0"
+
+#: frappe/email/doctype/email_account/email_account_list.js:79
+#, python-brace-format
+msgid "{0} sign-in isn't available right now. You can still set it up manually."
+msgstr "crwdns292371:0{0}crwdne292371:0"
+
+#: frappe/printing/doctype/print_settings/print_settings.js:33
+#, python-brace-format
+msgid "{0} still use wkhtmltopdf."
+msgstr "crwdns293681:0{0}crwdne293681:0"
+
+#: frappe/printing/doctype/print_settings/print_settings.js:32
+#, python-brace-format
+msgid "{0} still uses wkhtmltopdf."
+msgstr "crwdns293683:0{0}crwdne293683:0"
+
 #: frappe/public/js/frappe/form/footer/version_timeline_content_builder.js:51
 #, python-brace-format
 msgid "{0} submitted this document"
@@ -46254,6 +46454,11 @@ msgstr "crwdns104344:0{0}crwdnd104344:0{1}crwdne104344:0"
 #, python-brace-format
 msgid "{0} subscribers added"
 msgstr "crwdns104346:0{0}crwdne104346:0"
+
+#: frappe/printing/doctype/print_settings/print_settings.js:57
+#, python-brace-format
+msgid "{0} switched"
+msgstr "crwdns293685:0{0}crwdne293685:0"
 
 #: frappe/printing/doctype/print_settings/print_settings.js:57
 #, python-brace-format
@@ -46417,10 +46622,25 @@ msgstr "crwdns104378:0{0}crwdnd104378:0{1}crwdne104378:0"
 msgid "{0} {1} is linked with the following documents: {2}"
 msgstr "crwdns292739:0{0}crwdnd292739:0{1}crwdnd292739:0{2}crwdne292739:0"
 
+#: frappe/public/js/frappe/form/form.js:1311
+#, python-brace-format
+msgid "{0} {1} is linked with the following documents: {2}"
+msgstr "crwdns292739:0{0}crwdnd292739:0{1}crwdnd292739:0{2}crwdne292739:0"
+
 #: frappe/public/js/frappe/form/form.js:1058
 #, python-brace-format
 msgid "{0} {1} is linked with the following submitted documents: {2}"
 msgstr "crwdns104380:0{0}crwdnd104380:0{1}crwdnd104380:0{2}crwdne104380:0"
+
+#: frappe/public/js/frappe/form/form.js:1264
+#, python-brace-format
+msgid "{0} {1} is linked with too many documents to list. Delete all of them in the background along with {1}? You will be notified when it completes."
+msgstr "crwdns292741:0{0}crwdnd292741:0{1}crwdnd292741:0{1}crwdne292741:0"
+
+#: frappe/public/js/frappe/form/form.js:1032
+#, python-brace-format
+msgid "{0} {1} is linked with too many submitted documents to list. Cancel all of them in the background along with {1}? You will be notified when it completes."
+msgstr "crwdns292743:0{0}crwdnd292743:0{1}crwdnd292743:0{1}crwdne292743:0"
 
 #: frappe/public/js/frappe/form/form.js:1264
 #, python-brace-format

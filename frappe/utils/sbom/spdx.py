@@ -9,7 +9,7 @@ from urllib.parse import quote
 from packaging.utils import canonicalize_name
 
 import frappe
-from frappe.utils.change_log import parse_github_url as parse_repository_url
+from frappe.utils.change_log import parse_github_url
 from frappe.utils.sbom.collector import App, Inventory, Package
 from frappe.utils.sbom.licenses import NOASSERTION, to_spdx_license
 
@@ -77,7 +77,7 @@ def _app_package(app: App, ids: _SPDXIds) -> dict:
 	}
 	if app.description:
 		package["description"] = app.description
-	if purl := _repository_purl(app.repository_url, app.commit):
+	if purl := _github_purl(app.repository_url, app.commit):
 		package["externalRefs"] = [_purl_ref(purl)]
 	return package
 
@@ -91,9 +91,7 @@ def _dependency_package(package: Package, ids: _SPDXIds) -> dict:
 		),
 		"supplier": _actor("Person", package.author),
 		"primaryPackagePurpose": "LIBRARY",
-		"externalRefs": [
-			_purl_ref(_repository_purl(package.repository_url, package.commit) or _purl(package))
-		],
+		"externalRefs": [_purl_ref(_github_purl(package.repository_url, package.commit) or _purl(package))],
 		**_common_fields(package.version, package.license),
 	}
 	if checksums := _checksums(package.integrity):
@@ -148,13 +146,11 @@ def _purl(package: Package) -> str:
 	return f"{purl}@{quote(package.version, safe='')}" if package.version else purl
 
 
-def _repository_purl(repository_url: str | None, commit: str | None) -> str | None:
+def _github_purl(repository_url: str | None, commit: str | None) -> str | None:
 	if not repository_url or not commit:
 		return None
-	# @dokos: the fork's parse_github_url() matches gitlab.com URLs only (Dokos apps are hosted
-	# on GitLab), so the purl type is "gitlab". Upstream writes "pkg:github/" here.
-	owner, repo = parse_repository_url(repository_url)
-	return f"pkg:gitlab/{owner}/{repo}@{commit}".lower() if owner else None
+	owner, repo = parse_github_url(repository_url)
+	return f"pkg:github/{owner}/{repo}@{commit}".lower() if owner else None
 
 
 def _purl_ref(purl: str) -> dict:

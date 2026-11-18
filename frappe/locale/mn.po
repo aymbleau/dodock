@@ -1554,6 +1554,10 @@ msgstr "Шүүлтүүр нэмэх"
 msgid "Add Email Account"
 msgstr ""
 
+#: frappe/email/doctype/email_account/email_account_list.js:130
+msgid "Add Email Account"
+msgstr ""
+
 #: frappe/desk/doctype/number_card/number_card.js:477
 msgid "Add Filter"
 msgstr "Шүүлтүүр нэмэх"
@@ -3270,6 +3274,12 @@ msgstr "Хэрэглэгчийн зөвшөөрлийг идэвхжүүлнэ �
 msgid "Apply User Permissions"
 msgstr "Хэрэглэгчийн зөвшөөрлийг хэрэгжүүлэх"
 
+#. Label of the apply_user_permissions (Check) field in DocType 'Web Form
+#. Field'
+#: frappe/website/doctype/web_form_field/web_form_field.json:67
+msgid "Apply User Permissions"
+msgstr "Хэрэглэгчийн зөвшөөрлийг хэрэгжүүлэх"
+
 #. Label of the apply_document_permissions (Check) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json:246
 msgid "Apply document permissions"
@@ -4864,7 +4874,7 @@ msgstr "Баруун доод"
 #. Option for the 'Delivery Status' (Select) field in DocType 'Communication'
 #: frappe/core/doctype/communication/communication.json:127
 msgid "Bounced"
-msgstr "Өссөн"
+msgstr "Үсэрсэн"
 
 #: frappe/automation_engine/api.py:260
 #, python-brace-format
@@ -5346,6 +5356,10 @@ msgstr "Бэлтгэсэн тайланг идэвхжүүлнэ үү"
 msgid "Cancel the referencing document first"
 msgstr ""
 
+#: frappe/tests/test_linked_with.py:22
+msgid "Cancel the referencing document first"
+msgstr ""
+
 #: frappe/public/js/frappe/list/list_view.js:2930
 #, python-brace-format
 msgctxt "Title of confirmation dialog"
@@ -5375,6 +5389,11 @@ msgstr "Цуцлагдсан"
 #: frappe/core/doctype/deleted_document/deleted_document.py:52
 msgid "Cancelled Document restored as Draft"
 msgstr "Цуцлагдсан баримтыг ноорог болгон сэргээв"
+
+#: frappe/desk/form/linked_with.py:645
+#, python-brace-format
+msgid "Cancelled {0} linked documents."
+msgstr ""
 
 #: frappe/desk/form/linked_with.py:645
 #, python-brace-format
@@ -6266,7 +6285,7 @@ msgstr "{0}-ээр эрэмбэлэхийн тулд товшино уу"
 #. Option for the 'Delivery Status' (Select) field in DocType 'Communication'
 #: frappe/core/doctype/communication/communication.json:127
 msgid "Clicked"
-msgstr "Дарсан"
+msgstr "Товшсон"
 
 #. Label of the client_code_section (Section Break) field in DocType 'Report'
 #: frappe/core/doctype/report/report.json:203
@@ -11878,6 +11897,12 @@ msgstr "Имэйлийн дарааллын бүртгэл."
 msgid "Email Read Tracker URL"
 msgstr ""
 
+#. Label of the email_read_tracker_url (Small Text) field in DocType 'Email
+#. Queue'
+#: frappe/email/doctype/email_queue/email_queue.json:128
+msgid "Email Read Tracker URL"
+msgstr ""
+
 #. Label of the email_reply_help (HTML) field in DocType 'Email Template'
 #: frappe/email/doctype/email_template/email_template.json:49
 msgid "Email Reply Help"
@@ -16498,6 +16523,22 @@ msgstr ""
 msgid "IMAP is turned off for this mailbox. Turn it on in your mail settings or ask your admin."
 msgstr ""
 
+#: frappe/email/doctype/email_account/email_account_list.js:207
+msgid "IMAP is turned off for this mailbox. In Yandex Mail settings, under Email clients, turn on IMAP and \"App passwords and OAuth tokens\"."
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account_list.js:198
+msgid "IMAP is turned off for this mailbox. Turn it on in Gmail settings under Forwarding and POP/IMAP, or ask your Google Workspace admin."
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account_list.js:189
+msgid "IMAP is turned off for this mailbox. Turn it on in Outlook settings or ask your admin."
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account_list.js:223
+msgid "IMAP is turned off for this mailbox. Turn it on in your mail settings or ask your admin."
+msgstr ""
+
 #. Label of the ip_address (Data) field in DocType 'Activity Log'
 #. Label of the ip_address (Data) field in DocType 'Comment'
 #. Label of the ip_address (Data) field in DocType 'User Session Display'
@@ -20566,6 +20607,11 @@ msgstr "{0}-р нэвтэрнэ үү"
 msgid "Login with {0} is not enabled"
 msgstr ""
 
+#: frappe/utils/oauth.py:182
+#, python-brace-format
+msgid "Login with {0} is not enabled"
+msgstr ""
+
 #. Label of the logo_uri (Data) field in DocType 'OAuth Client'
 #: frappe/integrations/doctype/oauth_client/oauth_client.json:149
 msgid "Logo URI"
@@ -24541,6 +24587,12 @@ msgstr "Зөвхөн Report Builder төрлийн тайланг засах б�
 msgid "Only show and accept records allowed by the user's User Permissions."
 msgstr ""
 
+#. Description of the 'Apply User Permissions' (Check) field in DocType 'Web
+#. Form Field'
+#: frappe/website/doctype/web_form_field/web_form_field.json:64
+msgid "Only show and accept records allowed by the user's User Permissions."
+msgstr ""
+
 #: frappe/desk/doctype/custom_workspace/custom_workspace.py:73
 msgid "Only standard (app-shipped) workspaces can be customized."
 msgstr "Зөвхөн стандарт (аппликейшнээр дамжуулсан) ажлын талбаруудыг өөрчлөх боломжтой."
@@ -24669,6 +24721,10 @@ msgstr "Орчуулга нээх"
 #: frappe/website/doctype/top_bar_item/top_bar_item.json:57
 msgid "Open URL in a New Tab"
 msgstr "URL-г шинэ таб дээр нээнэ үү"
+
+#: frappe/email/doctype/email_account/email_account_list.js:210
+msgid "Open Yandex Mail settings"
+msgstr ""
 
 #: frappe/email/doctype/email_account/email_account_list.js:210
 msgid "Open Yandex Mail settings"
@@ -25131,6 +25187,11 @@ msgstr "PDF үүсгэж байна"
 #: frappe/printing/doctype/print_settings/print_settings.json:191
 msgid "PDF Generator"
 msgstr "PDF үүсгэж байна"
+
+#: frappe/printing/doctype/print_format/print_format.py:233
+#, python-brace-format
+msgid "PDF Generator set to Chromium: {0}"
+msgstr ""
 
 #: frappe/printing/doctype/print_format/print_format.py:233
 #, python-brace-format
@@ -26865,6 +26926,10 @@ msgstr "Бэлтгэсэн тайлан хэрэглэгч"
 #: frappe/desk/query_report.py:429
 msgid "Prepared report render failed"
 msgstr "Бэлтгэсэн тайланг гаргаж чадсангүй"
+
+#: frappe/printing/page/print/print.js:1199
+msgid "Preparing PDF..."
+msgstr ""
 
 #: frappe/printing/page/print/print.js:1199
 msgid "Preparing PDF..."
@@ -30459,6 +30524,10 @@ msgstr "SMS амжилттай илгээгдсэн"
 #: frappe/templates/includes/login/login.js:459
 msgid "SMS was not sent. Please contact Administrator."
 msgstr "SMS илгээгээгүй. Админтай холбогдоно уу."
+
+#: frappe/email/doctype/email_account/email_account_list.js:180
+msgid "SMTP AUTH is turned off for this mailbox. Ask your Microsoft 365 admin to turn on Authenticated SMTP for it."
+msgstr ""
 
 #: frappe/email/doctype/email_account/email_account_list.js:180
 msgid "SMTP AUTH is turned off for this mailbox. Ask your Microsoft 365 admin to turn on Authenticated SMTP for it."
@@ -34973,6 +35042,11 @@ msgstr "Helpdesk руу шилжих"
 msgid "Switch {0} to {1}?"
 msgstr ""
 
+#: frappe/printing/doctype/print_settings/print_settings.js:48
+#, python-brace-format
+msgid "Switch {0} to {1}?"
+msgstr ""
+
 #: frappe/public/js/print_format_builder/stores/index.js:419
 #, python-brace-format
 msgid "Switched back to Chromium: {0}"
@@ -36500,6 +36574,10 @@ msgstr "Хэрэв үүнийг тохируулсан бол энэ диагр�
 msgid "This condition could not be evaluated"
 msgstr ""
 
+#: frappe/utils/print_format_generator.py:427
+msgid "This condition could not be evaluated"
+msgstr ""
+
 #: frappe/custom/doctype/customize_form/customize_form.js:225
 msgid "This doctype has no orphan fields to trim"
 msgstr "Энэ төрөлд тайрах өнчин талбар байхгүй"
@@ -36724,6 +36802,14 @@ msgstr "Энэ холбоосыг баталгаажуулахын тулд ал
 #: frappe/utils/verified_command.py:49
 msgid "This link is invalid or expired. Please make sure you have pasted correctly."
 msgstr "Энэ холбоос хүчингүй эсвэл хугацаа нь дууссан. Та зөв наасан эсэхээ шалгана уу."
+
+#: frappe/email/doctype/email_account/email_account_list.js:220
+msgid "This mailbox can't send email from other apps. Please use a work mailbox."
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account_list.js:229
+msgid "This mailbox is already connected."
+msgstr ""
 
 #: frappe/email/doctype/email_account/email_account_list.js:220
 msgid "This mailbox can't send email from other apps. Please use a work mailbox."
@@ -38709,10 +38795,6 @@ msgstr "{1}-с {0}-г шинэчилж байна, {2}"
 #: frappe/public/js/frappe/form/grid.js:163
 msgid "Upload"
 msgstr "Оруулах"
-
-#: frappe/public/js/frappe/file_uploader/FileUploader.vue:657
-msgid "Upload Failed"
-msgstr "Байршуулалт амжилтгүй"
 
 #: frappe/public/js/frappe/file_uploader/FileUploader.vue:748
 msgid "Upload Failed"
@@ -41888,6 +41970,10 @@ msgstr "Та ноорог эсвэл цуцлагдсан баримт бичг�
 msgid "You signed in to a different mailbox. Sign in to this account's mailbox."
 msgstr ""
 
+#: frappe/email/doctype/email_account/email_account_list.js:230
+msgid "You signed in to a different mailbox. Sign in to this account's mailbox."
+msgstr ""
+
 #: frappe/public/js/frappe/form/footer/version_timeline_content_builder.js:48
 msgctxt "Form timeline"
 msgid "You submitted this document"
@@ -41957,6 +42043,10 @@ msgstr "Таны CSV файл үүсгэгдэж байгаа бөгөөд бэ�
 msgid "Your Google Workspace admin has blocked Frappe. Ask them to allow it under Security > API controls in the Google Admin console."
 msgstr ""
 
+#: frappe/email/doctype/email_account/email_account_list.js:194
+msgid "Your Google Workspace admin has blocked Frappe. Ask them to allow it under Security > API controls in the Google Admin console."
+msgstr ""
+
 #: frappe/public/js/frappe/list/list_filter/list_filter_menu.js:49
 #: frappe/public/js/frappe/list/list_view_select.js:279
 msgid "Your Layouts"
@@ -41987,6 +42077,10 @@ msgstr "Таны бүртгэл устсан"
 #, python-brace-format
 msgid "Your account has been locked and will resume after {0} seconds"
 msgstr "Таны бүртгэл түгжигдсэн бөгөөд {0} секундын дараа дахин ажиллах болно"
+
+#: frappe/email/doctype/email_account/email_account_list.js:217
+msgid "Your admin must approve Frappe first."
+msgstr ""
 
 #: frappe/email/doctype/email_account/email_account_list.js:217
 msgid "Your admin must approve Frappe first."
@@ -44424,6 +44518,31 @@ msgstr ""
 msgid "{0} still uses wkhtmltopdf."
 msgstr ""
 
+#: frappe/integrations/frappe_providers/email_oauth.py:126
+#, python-brace-format
+msgid "{0} sign-in is only available on Frappe Cloud"
+msgstr ""
+
+#: frappe/integrations/frappe_providers/email_oauth.py:156
+#, python-brace-format
+msgid "{0} sign-in isn't available right now"
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account_list.js:79
+#, python-brace-format
+msgid "{0} sign-in isn't available right now. You can still set it up manually."
+msgstr ""
+
+#: frappe/printing/doctype/print_settings/print_settings.js:33
+#, python-brace-format
+msgid "{0} still use wkhtmltopdf."
+msgstr ""
+
+#: frappe/printing/doctype/print_settings/print_settings.js:32
+#, python-brace-format
+msgid "{0} still uses wkhtmltopdf."
+msgstr ""
+
 #: frappe/public/js/frappe/form/footer/version_timeline_content_builder.js:51
 #, python-brace-format
 msgid "{0} submitted this document"
@@ -44440,6 +44559,11 @@ msgstr "{0} энэ баримт бичгийг илгээсэн {1}"
 #, python-brace-format
 msgid "{0} subscribers added"
 msgstr "{0} захиалагч нэмэгдсэн"
+
+#: frappe/printing/doctype/print_settings/print_settings.js:57
+#, python-brace-format
+msgid "{0} switched"
+msgstr ""
 
 #: frappe/printing/doctype/print_settings/print_settings.js:57
 #, python-brace-format
@@ -44595,10 +44719,20 @@ msgstr "{0} {1} байхгүй, нэгтгэх шинэ зорилтыг сон�
 msgid "{0} {1} is linked with the following documents: {2}"
 msgstr ""
 
+#: frappe/public/js/frappe/form/form.js:1311
+#, python-brace-format
+msgid "{0} {1} is linked with the following documents: {2}"
+msgstr ""
+
 #: frappe/public/js/frappe/form/form.js:1058
 #, python-brace-format
 msgid "{0} {1} is linked with the following submitted documents: {2}"
 msgstr "{0} {1} нь дараах илгээсэн баримт бичигтэй холбогдсон байна: {2}"
+
+#: frappe/public/js/frappe/form/form.js:1264
+#, python-brace-format
+msgid "{0} {1} is linked with too many documents to list. Delete all of them in the background along with {1}? You will be notified when it completes."
+msgstr ""
 
 #: frappe/public/js/frappe/form/form.js:1264
 #, python-brace-format

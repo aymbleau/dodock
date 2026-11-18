@@ -16,7 +16,7 @@ from frappe.flow.utils.system_generated import (
 	validate_immutable,
 )
 from frappe.model.document import Document
-from frappe.utils import cint, get_fullname, today
+from frappe.utils import get_fullname, today
 from frappe.utils.jinja import get_jenv, safe_render_flags
 
 if TYPE_CHECKING:
@@ -25,20 +25,6 @@ if TYPE_CHECKING:
 	from frappe.flow.lib.tool import Tool
 
 DEFAULT_MAX_ITERATIONS = 100
-# @dokos: each iteration is a model call and a worker request, on a bench several sites share.
-# The bench may lower or raise the cap with this key; Flow's own agents use at most 500.
-MAX_ITERATIONS_KEY = "flow_max_iterations"
-MAX_ITERATIONS_LIMIT = 500
-
-
-def max_iterations_limit() -> int:  # @dokos
-	return cint(frappe.conf.get(MAX_ITERATIONS_KEY)) or MAX_ITERATIONS_LIMIT
-
-
-def max_turns(max_iterations: int | None) -> int:  # @dokos
-	"""The turns a run of an agent gets: its Max Iterations, held to the bench's cap."""
-	return min(max_iterations or DEFAULT_MAX_ITERATIONS, max_iterations_limit())
-
 
 # Skills bound to this agent; global ones add MAX_GLOBAL_SKILLS more. The index rides in
 # every session's prompt, so both caps together bound it however the skills are written.
@@ -75,7 +61,6 @@ class FlowAgent(Document):
 		knowledge_bases: DF.TableMultiSelect[FlowAgentKnowledgeBase]
 		max_iterations: DF.Int
 		model: DF.Link
-		public: DF.Check
 		roles: DF.TableMultiSelect[HasRole]
 		skills: DF.TableMultiSelect[FlowAgentSkill]
 		sub_agents: DF.TableMultiSelect[FlowAgentSubAgent]
@@ -132,7 +117,6 @@ class FlowAgent(Document):
 				"description",
 				"instructions",
 				"max_iterations",
-				"public",
 				"tools",
 				# the site may add skills and knowledge to the assistant
 				*(() if self.name == ASSISTANT_AGENT_NAME else ("knowledge_bases", "skills")),
@@ -147,12 +131,6 @@ class FlowAgent(Document):
 	def _validate_max_iterations(self):
 		if self.max_iterations is not None and self.max_iterations < 1:
 			frappe.throw(_("Max Iterations must be at least 1."), title=_("Invalid Max Iterations"))
-		# @dokos: agents defined in code are held to the cap when they run, not here
-		if not self.is_system_generated and (self.max_iterations or 0) > max_iterations_limit():
-			frappe.throw(
-				_("Max Iterations must be at most {0}.").format(max_iterations_limit()),
-				title=_("Invalid Max Iterations"),
-			)
 
 	def _validate_token_budget(self):
 		if (self.token_budget or 0) < 0:
@@ -291,7 +269,7 @@ class FlowAgent(Document):
 					"description": _one_line(child.description),
 					**model_config(child.model, check_permission=False),
 					**child.session_tool_config(session),
-					"max_turns": max_turns(child.max_iterations),  # @dokos
+					"max_turns": child.max_iterations or DEFAULT_MAX_ITERATIONS,
 					"user_context": {**user_context, "agent": child.name},
 				}
 			)
@@ -383,12 +361,10 @@ class FlowAgent(Document):
 		]
 
 	def _skills(self, fields: tuple[str, ...], **filters: Any) -> list[dict[str, Any]]:
-		bound = ["name", "in", [row.skill for row in self.skills]]
-		or_filters = [bound] if frappe.session.user == "Guest" else [["is_global", "=", 1], bound]
 		return frappe.get_all(
 			"Flow Skill",
 			filters={"enabled": 1, **filters},
-			or_filters=or_filters,
+			or_filters=[["is_global", "=", 1], ["name", "in", [row.skill for row in self.skills]]],
 			fields=["name", *fields],
 			order_by="name",
 		)

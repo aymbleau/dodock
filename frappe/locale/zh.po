@@ -1505,6 +1505,10 @@ msgstr "添加筛选器"
 msgid "Add Email Account"
 msgstr ""
 
+#: frappe/email/doctype/email_account/email_account_list.js:130
+msgid "Add Email Account"
+msgstr ""
+
 #: frappe/desk/doctype/number_card/number_card.js:477
 msgid "Add Filter"
 msgstr "添加筛选器"
@@ -3329,6 +3333,12 @@ msgstr ""
 msgid "Apply User Permissions"
 msgstr "应用用户权限"
 
+#. Label of the apply_user_permissions (Check) field in DocType 'Web Form
+#. Field'
+#: frappe/website/doctype/web_form_field/web_form_field.json:67
+msgid "Apply User Permissions"
+msgstr "应用用户权限"
+
 #. Label of the apply_document_permissions (Check) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json:246
 msgid "Apply document permissions"
@@ -4991,7 +5001,7 @@ msgstr ""
 #. Option for the 'Delivery Status' (Select) field in DocType 'Communication'
 #: frappe/core/doctype/communication/communication.json:127
 msgid "Bounced"
-msgstr ""
+msgstr "退回"
 
 #: frappe/automation_engine/api.py:260
 #, python-brace-format
@@ -5289,6 +5299,10 @@ msgstr ""
 msgid "CSS grid"
 msgstr ""
 
+#: frappe/utils/pdf_generator/pluto.py:83
+msgid "CSS grid"
+msgstr ""
+
 #. Description of the 'Element Selector' (Data) field in DocType 'Form Tour
 #. Step'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json:141
@@ -5479,6 +5493,10 @@ msgstr ""
 msgid "Cancel the referencing document first"
 msgstr ""
 
+#: frappe/tests/test_linked_with.py:22
+msgid "Cancel the referencing document first"
+msgstr ""
+
 #: frappe/public/js/frappe/list/list_view.js:2930
 #, python-brace-format
 msgctxt "Title of confirmation dialog"
@@ -5507,6 +5525,11 @@ msgstr ""
 
 #: frappe/core/doctype/deleted_document/deleted_document.py:52
 msgid "Cancelled Document restored as Draft"
+msgstr ""
+
+#: frappe/desk/form/linked_with.py:645
+#, python-brace-format
+msgid "Cancelled {0} linked documents."
 msgstr ""
 
 #: frappe/desk/form/linked_with.py:645
@@ -5593,6 +5616,14 @@ msgstr ""
 #: frappe/workflow/doctype/workflow/workflow.py:119
 #, python-brace-format
 msgid "Cannot change state of Cancelled Document. Transition row {0}"
+msgstr ""
+
+#: frappe/core/doctype/user_social_login/user_social_login.py:44
+msgid "Cannot change the provider of this sign-in identifier."
+msgstr ""
+
+#: frappe/core/doctype/user_social_login/user_social_login.py:48
+msgid "Cannot change the sign-in identifier for the frappe provider."
 msgstr ""
 
 #: frappe/core/doctype/user_social_login/user_social_login.py:44
@@ -6406,7 +6437,7 @@ msgstr ""
 #. Option for the 'Delivery Status' (Select) field in DocType 'Communication'
 #: frappe/core/doctype/communication/communication.json:127
 msgid "Clicked"
-msgstr ""
+msgstr "点击"
 
 #. Label of the client_code_section (Section Break) field in DocType 'Report'
 #: frappe/core/doctype/report/report.json:203
@@ -7319,6 +7350,11 @@ msgstr ""
 #: frappe/public/js/frappe/form/print_utils.js:156
 #: frappe/public/js/frappe/form/print_utils.js:180
 msgid "Connected to QZ Tray!"
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account_list.js:167
+#, python-brace-format
+msgid "Connected {0}"
 msgstr ""
 
 #: frappe/email/doctype/email_account/email_account_list.js:167
@@ -9549,6 +9585,15 @@ msgstr "全部删除"
 msgid "Delete All Documents"
 msgstr ""
 
+#: frappe/public/js/frappe/form/form.js:1267
+#: frappe/public/js/frappe/form/form.js:1326
+msgid "Delete All"
+msgstr "全部删除"
+
+#: frappe/public/js/frappe/form/form.js:1318
+msgid "Delete All Documents"
+msgstr ""
+
 #. Label of the delete_background_exported_reports_after (Int) field in DocType
 #. 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json:756
@@ -9762,6 +9807,11 @@ msgstr ""
 msgid "Deleted {0} linked documents."
 msgstr ""
 
+#: frappe/desk/form/linked_with.py:646
+#, python-brace-format
+msgid "Deleted {0} linked documents."
+msgstr ""
+
 #: frappe/desk/reportview.py:840
 #, python-brace-format
 msgid "Deleted {0} records from {1} doctype"
@@ -9769,6 +9819,10 @@ msgstr ""
 
 #: frappe/public/js/frappe/web_form/web_form.js:210
 msgid "Deleted!"
+msgstr ""
+
+#: frappe/public/js/frappe/form/form.js:1282
+msgid "Deleting documents..."
 msgstr ""
 
 #: frappe/public/js/frappe/form/form.js:1282
@@ -10486,6 +10540,11 @@ msgstr ""
 
 #: frappe/public/js/frappe/form/form.js:1064
 msgid "Do you want to cancel all linked documents?"
+msgstr ""
+
+#: frappe/public/js/frappe/form/form.js:1314
+#, python-brace-format
+msgid "Do you want to delete {0} along with all linked documents?"
 msgstr ""
 
 #: frappe/public/js/frappe/form/form.js:1314
@@ -12274,6 +12333,12 @@ msgstr ""
 msgid "Email Read Tracker URL"
 msgstr ""
 
+#. Label of the email_read_tracker_url (Small Text) field in DocType 'Email
+#. Queue'
+#: frappe/email/doctype/email_queue/email_queue.json:128
+msgid "Email Read Tracker URL"
+msgstr ""
+
 #. Label of the email_reply_help (HTML) field in DocType 'Email Template'
 #: frappe/email/doctype/email_template/email_template.json:49
 msgid "Email Reply Help"
@@ -13851,6 +13916,11 @@ msgstr ""
 msgid "Failed to print {0} documents"
 msgstr ""
 
+#: frappe/utils/print_format.py:379
+#, python-brace-format
+msgid "Failed to print {0} documents"
+msgstr ""
+
 #: frappe/public/js/frappe/ui/permission_dialog.js:368
 msgid "Failed to remove permission."
 msgstr ""
@@ -15371,6 +15441,10 @@ msgstr ""
 msgid "Frappe wasn't allowed to read and send your email. Sign in again and allow access to your mail."
 msgstr ""
 
+#: frappe/email/doctype/email_account/email_account_list.js:226
+msgid "Frappe wasn't allowed to read and send your email. Sign in again and allow access to your mail."
+msgstr ""
+
 #: frappe/public/js/frappe/file_uploader/ImageCropper.vue:112
 msgctxt "Image Cropper"
 msgid "Free"
@@ -15561,10 +15635,6 @@ msgstr ""
 msgid "Gantt View"
 msgstr ""
 
-#: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:41
-msgid "Gap"
-msgstr ""
-
 #: frappe/public/js/frappe/views/gantt/gantt_view.js:279
 msgid "Gantt View Mode"
 msgstr ""
@@ -15751,15 +15821,6 @@ msgstr ""
 
 #: frappe/public/js/frappe/list/list_filter/manage_layouts_dialog.js:48
 msgid "Global"
-msgstr ""
-
-#: frappe/public/js/frappe/list/list_filter/list_filter_menu.js:217
-msgid "Global Layouts"
-msgstr ""
-
-#: frappe/public/js/frappe/form/doctype_settings/registry.js:148
-#: frappe/public/js/frappe/form/doctype_settings/tabs/global_search.js:57
-msgid "Global Search"
 msgstr ""
 
 #: frappe/printing/doctype/print_format/print_format.py:630
@@ -17014,6 +17075,22 @@ msgstr ""
 
 #: frappe/email/doctype/email_account/email_account.py:259
 msgid "IMAP Folder name cannot be empty."
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account_list.js:207
+msgid "IMAP is turned off for this mailbox. In Yandex Mail settings, under Email clients, turn on IMAP and \"App passwords and OAuth tokens\"."
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account_list.js:198
+msgid "IMAP is turned off for this mailbox. Turn it on in Gmail settings under Forwarding and POP/IMAP, or ask your Google Workspace admin."
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account_list.js:189
+msgid "IMAP is turned off for this mailbox. Turn it on in Outlook settings or ask your admin."
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account_list.js:223
+msgid "IMAP is turned off for this mailbox. Turn it on in your mail settings or ask your admin."
 msgstr ""
 
 #: frappe/email/doctype/email_account/email_account_list.js:207
@@ -21248,6 +21325,11 @@ msgstr ""
 msgid "Login with {0} is not enabled"
 msgstr ""
 
+#: frappe/utils/oauth.py:182
+#, python-brace-format
+msgid "Login with {0} is not enabled"
+msgstr ""
+
 #. Label of the logo_uri (Data) field in DocType 'OAuth Client'
 #: frappe/integrations/doctype/oauth_client/oauth_client.json:149
 msgid "Logo URI"
@@ -21347,6 +21429,14 @@ msgstr ""
 
 #: frappe/desk/page/setup_wizard/install_fixtures.py:48
 msgid "Madam"
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account_list.js:168
+msgid "Mailbox connected"
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account_list.js:171
+msgid "Mailbox reconnected"
 msgstr ""
 
 #: frappe/email/doctype/email_account/email_account_list.js:168
@@ -25370,6 +25460,12 @@ msgstr ""
 msgid "Only show and accept records allowed by the user's User Permissions."
 msgstr ""
 
+#. Description of the 'Apply User Permissions' (Check) field in DocType 'Web
+#. Form Field'
+#: frappe/website/doctype/web_form_field/web_form_field.json:64
+msgid "Only show and accept records allowed by the user's User Permissions."
+msgstr ""
+
 #: frappe/desk/doctype/custom_workspace/custom_workspace.py:73
 msgid "Only standard (app-shipped) workspaces can be customized."
 msgstr ""
@@ -25503,6 +25599,10 @@ msgstr ""
 msgid "Open Yandex Mail settings"
 msgstr ""
 
+#: frappe/email/doctype/email_account/email_account_list.js:210
+msgid "Open Yandex Mail settings"
+msgstr ""
+
 #. Description of the 'Quick Entry' (Check) field in DocType 'DocType'
 #: frappe/core/doctype/doctype/doctype.json:166
 msgid "Open a dialog with mandatory fields to create a new record quickly. There must be at least one mandatory field to show in dialog."
@@ -25567,10 +25667,6 @@ msgstr ""
 
 #: frappe/core/doctype/error_log/error_log.js:16
 msgid "Open reference document"
-msgstr ""
-
-#: frappe/public/js/frappe/form/template_manager.js:390
-msgid "Open template"
 msgstr ""
 
 #: frappe/public/js/frappe/ui/sidebar/dock.js:207
@@ -25999,6 +26095,11 @@ msgstr ""
 msgid "PDF Generator set to Chromium: {0}"
 msgstr ""
 
+#: frappe/printing/doctype/print_format/print_format.py:233
+#, python-brace-format
+msgid "PDF Generator set to Chromium: {0}"
+msgstr ""
+
 #. Label of the pdf_page_height (Float) field in DocType 'Print Settings'
 #: frappe/printing/doctype/print_settings/print_settings.json:178
 msgid "PDF Page Height (in mm)"
@@ -26017,7 +26118,7 @@ msgstr ""
 #. Label of the pdf_settings (Section Break) field in DocType 'Print Settings'
 #: frappe/printing/doctype/print_settings/print_settings.json:42
 msgid "PDF Settings"
-msgstr ""
+msgstr "PDF设置"
 
 #: frappe/utils/pdf.py:137
 msgid "PDF generation failed because of broken image links"
@@ -27821,6 +27922,10 @@ msgstr ""
 msgid "Preparing PDF..."
 msgstr ""
 
+#: frappe/printing/page/print/print.js:1199
+msgid "Preparing PDF..."
+msgstr ""
+
 #: frappe/public/js/frappe/views/reports/query_report.js:550
 msgid "Preparing Report"
 msgstr ""
@@ -29076,6 +29181,16 @@ msgstr ""
 msgid "Receipt 80 mm"
 msgstr ""
 
+#. Option for the 'Paper Size' (Select) field in DocType 'Print Format'
+#: frappe/printing/doctype/print_format/print_format.json:331
+msgid "Receipt 58 mm"
+msgstr ""
+
+#. Option for the 'Paper Size' (Select) field in DocType 'Print Format'
+#: frappe/printing/doctype/print_format/print_format.json:331
+msgid "Receipt 80 mm"
+msgstr ""
+
 #: frappe/public/js/frappe/ui/user_settings_dialog.js:301
 msgid "Receive a copy of every email you send in your inbox."
 msgstr ""
@@ -29156,6 +29271,15 @@ msgstr ""
 #: frappe/automation/doctype/auto_repeat/auto_repeat.json:131
 #: frappe/email/doctype/notification/notification.json:231
 msgid "Recipients"
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account.js:309
+msgid "Reconnect"
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account_list.js:170
+#, python-brace-format
+msgid "Reconnected {0}"
 msgstr ""
 
 #: frappe/email/doctype/email_account/email_account.js:309
@@ -31546,8 +31670,16 @@ msgstr ""
 msgid "SMTP AUTH is turned off for this mailbox. Ask your Microsoft 365 admin to turn on Authenticated SMTP for it."
 msgstr ""
 
+#: frappe/email/doctype/email_account/email_account_list.js:180
+msgid "SMTP AUTH is turned off for this mailbox. Ask your Microsoft 365 admin to turn on Authenticated SMTP for it."
+msgstr ""
+
 #: frappe/email/doctype/email_account/email_account.py:284
 msgid "SMTP Server is required"
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account_list.js:219
+msgid "SMTP is turned off for this mailbox. Ask your admin to turn it on."
 msgstr ""
 
 #: frappe/email/doctype/email_account/email_account_list.js:219
@@ -34137,6 +34269,12 @@ msgstr ""
 msgid "Show all records, not only the ones the user created."
 msgstr ""
 
+#. Description of the 'Allow Read On All Link Options' (Check) field in DocType
+#. 'Web Form Field'
+#: frappe/website/doctype/web_form_field/web_form_field.json:56
+msgid "Show all records, not only the ones the user created."
+msgstr ""
+
 #. Label of the show_as_cc (Small Text) field in DocType 'Email Queue'
 #: frappe/email/doctype/email_queue/email_queue.json:50
 msgid "Show as cc"
@@ -34544,6 +34682,14 @@ msgstr ""
 #. Label of the sign_ups (Select) field in DocType 'Social Login Key'
 #: frappe/integrations/doctype/social_login_key/social_login_key.json:175
 msgid "Sign ups"
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account_list.js:218
+msgid "Sign-in took too long. Please try again."
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account_list.js:216
+msgid "Sign-in was cancelled."
 msgstr ""
 
 #: frappe/email/doctype/email_account/email_account_list.js:218
@@ -36272,6 +36418,11 @@ msgstr ""
 msgid "Switch {0} to {1}?"
 msgstr ""
 
+#: frappe/printing/doctype/print_settings/print_settings.js:48
+#, python-brace-format
+msgid "Switch {0} to {1}?"
+msgstr ""
+
 #: frappe/public/js/print_format_builder/stores/index.js:419
 #, python-brace-format
 msgid "Switched back to Chromium: {0}"
@@ -37861,6 +38012,10 @@ msgstr ""
 msgid "This condition could not be evaluated"
 msgstr ""
 
+#: frappe/utils/print_format_generator.py:427
+msgid "This condition could not be evaluated"
+msgstr ""
+
 #: frappe/custom/doctype/customize_form/customize_form.js:225
 msgid "This doctype has no orphan fields to trim"
 msgstr ""
@@ -38086,6 +38241,10 @@ msgstr ""
 
 #: frappe/utils/verified_command.py:49
 msgid "This link is invalid or expired. Please make sure you have pasted correctly."
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account_list.js:220
+msgid "This mailbox can't send email from other apps. Please use a work mailbox."
 msgstr ""
 
 #: frappe/email/doctype/email_account/email_account_list.js:220
@@ -40324,6 +40483,11 @@ msgstr ""
 msgid "Use {0}"
 msgstr ""
 
+#: frappe/printing/doctype/print_settings/print_settings.js:44
+#, python-brace-format
+msgid "Use {0}"
+msgstr ""
+
 #: frappe/public/js/print_format_builder/components/editor/FieldChip.vue:180
 #, python-brace-format
 msgid "Use {0} for values from the document."
@@ -40910,18 +41074,6 @@ msgstr ""
 #. Label of the value_changed (Select) field in DocType 'Notification'
 #: frappe/email/doctype/notification/notification.json:172
 msgid "Value Changed"
-msgstr ""
-
-#. Label of the value_color (Color) field in DocType 'Print Format'
-#: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:351
-msgid "Value Color"
-msgstr ""
-
-#. Label of the value_mappings_section (Section Break) field in DocType 'Data
-#. Import'
-#: frappe/core/doctype/data_import/data_import.json
-msgid "Value Mappings"
 msgstr ""
 
 #. Label of the value_color (Color) field in DocType 'Print Format'
@@ -43414,6 +43566,10 @@ msgstr ""
 msgid "You signed in to a different mailbox. Sign in to this account's mailbox."
 msgstr ""
 
+#: frappe/email/doctype/email_account/email_account_list.js:230
+msgid "You signed in to a different mailbox. Sign in to this account's mailbox."
+msgstr ""
+
 #: frappe/public/js/frappe/form/footer/version_timeline_content_builder.js:48
 msgctxt "Form timeline"
 msgid "You submitted this document"
@@ -43473,6 +43629,10 @@ msgstr ""
 
 #: frappe/core/doctype/prepared_report/prepared_report.js:57
 msgid "Your CSV file is being generated and will appear in the Attachments section once ready. Additionally, you will get notified when the file is available for download."
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account_list.js:194
+msgid "Your Google Workspace admin has blocked Frappe. Ask them to allow it under Security > API controls in the Google Admin console."
 msgstr ""
 
 #: frappe/email/doctype/email_account/email_account_list.js:194
@@ -45833,6 +45993,11 @@ msgstr ""
 msgid "{0} print formats"
 msgstr ""
 
+#: frappe/printing/doctype/print_settings/print_settings.js:29
+#, python-brace-format
+msgid "{0} print formats"
+msgstr ""
+
 #: frappe/core/doctype/user_permission/user_permission_list.js:177
 #, python-brace-format
 msgid "{0} record deleted"
@@ -46012,6 +46177,31 @@ msgstr ""
 msgid "{0} still uses wkhtmltopdf."
 msgstr ""
 
+#: frappe/integrations/frappe_providers/email_oauth.py:126
+#, python-brace-format
+msgid "{0} sign-in is only available on Frappe Cloud"
+msgstr ""
+
+#: frappe/integrations/frappe_providers/email_oauth.py:156
+#, python-brace-format
+msgid "{0} sign-in isn't available right now"
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account_list.js:79
+#, python-brace-format
+msgid "{0} sign-in isn't available right now. You can still set it up manually."
+msgstr ""
+
+#: frappe/printing/doctype/print_settings/print_settings.js:33
+#, python-brace-format
+msgid "{0} still use wkhtmltopdf."
+msgstr ""
+
+#: frappe/printing/doctype/print_settings/print_settings.js:32
+#, python-brace-format
+msgid "{0} still uses wkhtmltopdf."
+msgstr ""
+
 #: frappe/public/js/frappe/form/footer/version_timeline_content_builder.js:51
 #, python-brace-format
 msgid "{0} submitted this document"
@@ -46027,6 +46217,11 @@ msgstr ""
 #: frappe/email/doctype/email_group/email_group.py:142
 #, python-brace-format
 msgid "{0} subscribers added"
+msgstr ""
+
+#: frappe/printing/doctype/print_settings/print_settings.js:57
+#, python-brace-format
+msgid "{0} switched"
 msgstr ""
 
 #: frappe/printing/doctype/print_settings/print_settings.js:57
@@ -46190,6 +46385,16 @@ msgstr ""
 #: frappe/public/js/frappe/form/form.js:1058
 #, python-brace-format
 msgid "{0} {1} is linked with the following submitted documents: {2}"
+msgstr ""
+
+#: frappe/public/js/frappe/form/form.js:1264
+#, python-brace-format
+msgid "{0} {1} is linked with too many documents to list. Delete all of them in the background along with {1}? You will be notified when it completes."
+msgstr ""
+
+#: frappe/public/js/frappe/form/form.js:1032
+#, python-brace-format
+msgid "{0} {1} is linked with too many submitted documents to list. Cancel all of them in the background along with {1}? You will be notified when it completes."
 msgstr ""
 
 #: frappe/public/js/frappe/form/form.js:1264

@@ -5,8 +5,7 @@
 
 from __future__ import annotations
 
-from typing import Any, NoReturn
-from urllib.parse import urlsplit
+from typing import Any
 
 import frappe
 from frappe import _
@@ -27,8 +26,6 @@ def model_config(model: str, *, check_permission: bool = True) -> dict[str, Any]
 	if not doc.enabled:
 		frappe.throw(_("Flow Model {0} is disabled.").format(model), title=_("Disabled Model"))
 	provider = resolve_provider_credentials(doc.model_id, doc.provider)
-	if doc.provider != SITE_PROVIDER:  # @dokos: Grove's gateway comes from site config
-		validate_model_base_url(doc.base_url or provider.get("base_url"))
 	config = {
 		"model": doc.model_id,
 		"api_key": doc.get_password("api_key", raise_exception=False) or provider.get("api_key"),
@@ -101,49 +98,3 @@ def litellm_route(model_id: str, api_base: str | None) -> tuple[str, str | None]
 	from flow_harness.model.providers.grove import grove_route
 
 	return grove_route(model_id, api_base)
-
-
-# @dokos: on a bench shared by several sites, a model's Base URL must not reach this server or
-# its private network. A bench whose model server runs beside it (Ollama) sets this key in
-# common_site_config.json or site_config.json: true allows every host, a list allows those hosts.
-PRIVATE_MODEL_HOSTS_KEY = "flow_allow_private_model_hosts"
-
-
-def model_host_allowed(url: str | None) -> bool:
-	"""Whether Frappe may call `url` for a model: a public address, or a host the config allows."""
-	from frappe.utils.safe_exec import BlockedRequest, validate_request_url
-
-	if not url:
-		return True
-	allowed = frappe.conf.get(PRIVATE_MODEL_HOSTS_KEY)
-	if allowed is True or allowed == 1:
-		return True
-	hostname = (urlsplit(url).hostname or "").lower()
-	if isinstance(allowed, list | tuple) and hostname in {str(host).lower() for host in allowed}:
-		return True
-	try:
-		validate_request_url(url)
-	except BlockedRequest:
-		return False
-	return True
-
-
-def validate_model_base_url(url: str | None) -> None:
-	"""Throw unless `url` is a Base URL Frappe may call."""
-	if not model_host_allowed(url):
-		frappe.throw(
-			_(
-				"The Base URL must be a public address. To use a model server on this machine or its private network, the system administrator must allow its host with the {0} key in the site configuration."
-			).format(f"<code>{PRIVATE_MODEL_HOSTS_KEY}</code>"),
-			title=_("Base URL Not Allowed"),
-		)
-
-
-def connection_error(e: Exception, title: str) -> NoReturn:
-	"""Log a failed model call and throw a message without the error's text, which may hold
-	what the remote server answered."""
-	frappe.log_error(title=title)
-	frappe.throw(
-		_("The call to the model failed ({0}). See the Error Log for details.").format(type(e).__name__),
-		title=title,
-	)

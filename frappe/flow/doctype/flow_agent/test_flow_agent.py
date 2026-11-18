@@ -8,9 +8,8 @@ from unittest.mock import patch
 import frappe
 from frappe.flow import ToolContext
 from frappe.flow.assistant.assistant import ASSISTANT_AGENT_NAME, sync_builtin_assistant
-from frappe.flow.daemon import lifecycle
 from frappe.flow.daemon.client import DaemonClient, DaemonError
-from frappe.flow.doctype.flow_agent.flow_agent import MAX_ITERATIONS_LIMIT, MAX_SKILLS, max_turns
+from frappe.flow.doctype.flow_agent.flow_agent import MAX_SKILLS
 from frappe.flow.doctype.flow_skill.flow_skill import sync_skills
 from frappe.flow.doctype.flow_skill.test_flow_skill import AppSkills
 from frappe.flow.tests.test_fake_daemon import FakeDaemon
@@ -75,29 +74,6 @@ class TestFlowAgentValidation(IntegrationTestCase):
 			agent.set(field, value)
 			with self.subTest(field=field), self.assertRaisesRegex(frappe.ValidationError, error):
 				agent.save()
-
-
-# @dokos
-class TestFlowAgentIterationCap(IntegrationTestCase):
-	def setUp(self):
-		self.model_doc = frappe.get_doc(_model()).insert()
-
-	def tearDown(self):
-		frappe.db.rollback()
-
-	def test_max_iterations_is_held_to_the_benchs_cap(self):
-		agent = frappe.get_doc(_agent(self.model_doc.name, max_iterations=MAX_ITERATIONS_LIMIT)).insert()
-		agent.max_iterations = MAX_ITERATIONS_LIMIT + 1
-		with self.assertRaisesRegex(frappe.ValidationError, "at most 500"):
-			agent.save()
-		with patch.dict(frappe.local.conf, {"flow_max_iterations": 20}):
-			agent.reload()
-			agent.max_iterations = 21
-			with self.assertRaisesRegex(frappe.ValidationError, "at most 20"):
-				agent.save()
-			# a row saved before, or an agent defined in code, is held to the cap when it runs
-			self.assertEqual((max_turns(500), max_turns(None), max_turns(5)), (20, 20, 5))
-		self.assertEqual((max_turns(None), max_turns(10_000)), (100, MAX_ITERATIONS_LIMIT))
 
 
 class TestFlowAgentKnowledgeSearch(IntegrationTestCase):
@@ -300,8 +276,6 @@ class TestFlowAgentClientTools(IntegrationTestCase):
 	def setUp(self):
 		sync_builtin_tools()
 		self.enterContext(patch("frappe.utils.safe_exec.is_safe_exec_enabled", return_value=True))
-		# @dokos: app sources are read only where the bench allows it
-		self.enterContext(patch.object(lifecycle, "app_sources_readable", return_value=True))
 		self.model_doc = frappe.get_doc(_model()).insert()
 		self.agent_doc = frappe.get_doc(
 			_agent(self.model_doc.name, tools=[{"tool": "frappe/read_records"}, {"tool": "frappe/execute"}])
@@ -401,7 +375,7 @@ class TestFlowAgentClientTools(IntegrationTestCase):
 				"description": "Another app's.",
 				"is_system_generated": 1,
 			}
-		).insert(ignore_permissions=True)  # @dokos: as the app writes it
+		).insert()
 		self.agent_doc.append("tools", {"tool": "other_app/read_records"})
 		self.agent_doc.save()
 		names = [tool.name for tool in self.agent_doc.client_tools()]
@@ -434,8 +408,6 @@ class TestFlowAgentSubAgents(IntegrationTestCase):
 	def setUp(self):
 		sync_builtin_tools()
 		self.enterContext(patch("frappe.utils.safe_exec.is_safe_exec_enabled", return_value=True))
-		# @dokos: app sources are read only where the bench allows it
-		self.enterContext(patch.object(lifecycle, "app_sources_readable", return_value=True))
 		self.enterContext(patch("frappe.flow.lib.model.resolve_provider_credentials", return_value={}))
 		self.model_doc = frappe.get_doc(_model()).insert()
 		self.child = frappe.get_doc(

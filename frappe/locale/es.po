@@ -12529,11 +12529,6 @@ msgstr "Habilitado"
 msgid "Enabled Scheduler"
 msgstr ""
 
-#. Label of the enabled (Check) field in DocType 'Notification Settings'
-#: frappe/desk/doctype/notification_settings/notification_settings.json
-msgid "Enabled System Notification"
-msgstr ""
-
 #: frappe/email/doctype/email_account/email_account.py:1126
 #, python-brace-format
 msgid "Enabled email inbox for user {0}"

@@ -15,7 +15,6 @@ import requests
 
 import frappe
 from frappe import _
-from frappe.flow.lib.model import model_host_allowed, validate_model_base_url
 from frappe.utils import escape_html, sbool
 
 # Beside the site, a model server needs no key
@@ -28,11 +27,12 @@ SERVER_PROVIDER = "custom_openai"
 NO_CREDIT = ("credit balance", "insufficient_quota", "billing", "payment required", "quota")
 # and when it has no model by that name
 NO_MODEL = ("not a valid model", "model_not_found", "does not exist", "invalid model", "unknown model")
+# set while Grove's gateway isn't answering, so each open of Flow doesn't wait on it
+GROVE_DOWN_CACHE = "flow_grove_down"
 # the one Grove model that works today, the one a site with a Grove key starts with
 GROVE_MODEL = "openai/gpt-6-luna"  # as Grove lists it, under its vendor
 # where a key is checked when the models list doesn't need one
 KEY_URLS = {"openrouter": "https://openrouter.ai/api/v1/key"}
-CONNECT_DOCTYPES = ("Flow Provider", "Flow Model")
 
 
 @frappe.whitelist()
@@ -61,13 +61,9 @@ def connect(provider: str, api_key: str | None = None, base_url: str | None = No
 		if parsed.scheme not in ("http", "https") or not parsed.netloc:
 			frappe.throw(_("Enter the server's address, starting with http:// or https://."))
 		base_url = base_url.removesuffix("/models")
-		validate_model_base_url(base_url)  # @dokos
 		try:
 			headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
-			# @dokos: a redirect could lead the checked URL to a private address
-			requests.get(
-				f"{base_url}/models", headers=headers, timeout=10, allow_redirects=False
-			).raise_for_status()
+			requests.get(f"{base_url}/models", headers=headers, timeout=10).raise_for_status()
 		except requests.HTTPError as e:
 			if e.response is not None and e.response.status_code in (401, 403):
 				return _refused(
@@ -99,17 +95,6 @@ def connect(provider: str, api_key: str | None = None, base_url: str | None = No
 
 	_save_provider(provider, api_key, base_url)
 	return {"ok": True}
-
-
-@frappe.whitelist(methods=["POST"])
-def use_site_key() -> dict[str, Any]:
-	"""Add Grove with the site's key, once its notice is accepted."""
-	from frappe.flow.lib.model import SITE_PROVIDER
-
-	_check_can_connect()
-	if add_site_provider():
-		return {"ok": True}
-	return _refused("unreachable", _("Couldn't reach {0} from this server.").format(_label(SITE_PROVIDER)))
 
 
 @frappe.whitelist()
@@ -174,22 +159,18 @@ def remove_provider(provider: str) -> None:
 	frappe.delete_doc("Flow Provider", provider)
 
 
-def offers_site_key() -> bool:
-	"""Whether the first run offers the site's Grove key."""
+def sync_site_provider() -> None:
+	"""On Flow's first open, a site whose config has a Grove key gets the Grove provider and its
+	model, so the Assistant chats without setup. The key stays in site config. A gateway that
+	doesn't answer, or a key without the model, adds nothing, so setup shows; an open five
+	minutes later asks again."""
 	from frappe.flow.lib.model import SITE_PROVIDER, site_key
 
-	return can_connect() and not frappe.db.exists("Flow Provider", SITE_PROVIDER) and bool(site_key())
-
-
-def add_site_provider() -> bool:
-	"""Add the Grove provider and its model. False when it can't."""
-	from frappe.flow.lib.model import SITE_PROVIDER, site_key
-
-	if frappe.db.exists("Flow Provider", SITE_PROVIDER):
-		return True
+	if frappe.db.exists("Flow Provider", SITE_PROVIDER) or frappe.cache.get_value(GROVE_DOWN_CACHE):
+		return
 	key = site_key()
 	if not key:
-		return False
+		return
 	try:
 		response = requests.get(
 			f"{key['gateway_url'].rstrip('/')}/openai/v1/models",
@@ -202,13 +183,16 @@ def add_site_provider() -> bool:
 		frappe.logger("flow").warning("Grove did not list its models", exc_info=True)
 		listed = False
 	if not listed:
-		return False
+		frappe.cache.set_value(GROVE_DOWN_CACHE, 1, expires_in_sec=5 * 60)
+		return
 	frappe.db.savepoint("site_provider")
 	try:
-		frappe.get_doc({"doctype": "Flow Provider", "provider": SITE_PROVIDER, "enabled": 1}).insert()
+		frappe.get_doc({"doctype": "Flow Provider", "provider": SITE_PROVIDER, "enabled": 1}).insert(
+			ignore_permissions=True
+		)
 	except frappe.DuplicateEntryError:
 		frappe.db.rollback(save_point="site_provider")
-		return True  # another admin added it
+		return  # another first open added it
 	title = _title(GROVE_MODEL)
 	if frappe.db.exists("Flow Model", title):
 		title = f"{title} ({_label(SITE_PROVIDER)})"
@@ -220,17 +204,11 @@ def add_site_provider() -> bool:
 			"model_id": GROVE_MODEL,
 			"enabled": 1,
 		}
-	).insert()
-	return True
-
-
-def can_connect() -> bool:
-	"""Whether the user may connect an AI service, as Flow's first run does."""
-	return all(frappe.has_permission(doctype, "create") for doctype in CONNECT_DOCTYPES)
+	).insert(ignore_permissions=True)
 
 
 def _check_can_connect() -> None:
-	for doctype in CONNECT_DOCTYPES:
+	for doctype in ("Flow Provider", "Flow Model"):
 		frappe.has_permission(doctype, "create", throw=True)
 
 
@@ -266,10 +244,7 @@ def _ask_with_key(url: str, provider: str, api_key: str) -> None:
 
 
 def _ollama_models() -> list[str]:
-	"""The models an Ollama beside the site has pulled; none when it isn't running, or when
-	the bench doesn't allow model servers on this machine."""
-	if not model_host_allowed(OLLAMA_URL):  # @dokos
-		return []
+	"""The models an Ollama beside the site has pulled; none when it isn't running."""
 	try:
 		response = requests.get(f"{OLLAMA_URL}/api/tags", timeout=0.5)
 		response.raise_for_status()
@@ -285,11 +260,9 @@ def _check(
 	didn't."""
 	import litellm
 
-	from frappe.flow.lib.model import SITE_PROVIDER, litellm_route
+	from frappe.flow.lib.model import litellm_route
 
 	provider, _sep, model = model_id.partition("/")
-	if provider != SITE_PROVIDER:  # @dokos: Grove's gateway comes from site config
-		validate_model_base_url(base_url)
 	route, base_url = litellm_route(model_id, base_url)  # a Grove model is behind its gateway's API
 	kwargs: dict[str, Any] = {"model": route, "api_key": api_key, "timeout": 20}
 	if base_url:

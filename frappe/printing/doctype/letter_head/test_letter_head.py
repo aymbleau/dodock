@@ -25,7 +25,6 @@ class TestLetterHead(IntegrationTestCase):
 
 	def test_rendered_letter_head_includes_header_script(self):
 		doc = frappe.new_doc("Letter Head")
-		doc.letter_head_for = "Report"
 		doc.letter_head_name = "Test Letter Head Header Script"
 		doc.content = '<div class="logo"></div>'
 		doc.header_script = "document.title = 'Test Letter Head';"

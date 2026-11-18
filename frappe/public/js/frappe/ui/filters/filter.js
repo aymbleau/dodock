@@ -172,7 +172,6 @@ frappe.ui.Filter = class {
 			doctype: this.parent_doctype,
 			parent_doctype: this._parent_doctype,
 			filter_fields: this.filter_fields,
-			field_option: this.field_option, // @dokos
 			select: (doctype, fieldname) => {
 				if (this.set_field(doctype, fieldname) === false) return;
 				this.on_change();

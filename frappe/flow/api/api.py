@@ -15,7 +15,6 @@ from frappe import _
 from frappe.flow.daemon.client import DaemonClient
 from frappe.flow.lib.session import new_session, sync_with_retry
 from frappe.query_builder.functions import Locate, Lower
-from frappe.rate_limiter import rate_limit
 from frappe.utils import cint, escape_html, get_fullname, get_url
 
 if TYPE_CHECKING:
@@ -27,8 +26,6 @@ TITLE_LIMIT = 140
 LIST_LIMIT = 100
 RUN_FIELDS = ["name", "daemon_run_id", "status", "error"]
 FEEDBACK_FIELDS = ["feedback_rating", "feedback_comment"]
-# @dokos: requests per user and minute to the endpoints that start a run, on a shared bench
-RUN_RATE_LIMIT = 30
 # What the /flow page's settings manage; boot reports the caller's rights on each.
 SETTINGS_DOCTYPES = (
 	"Flow Provider",
@@ -58,11 +55,12 @@ def boot() -> dict[str, Any]:
 	from, the default agent, whether a provider is set up, the file types it may attach, who is
 	signed in, what they may manage and the chat preferences they keep."""
 	frappe.has_permission("Flow Session", "read", throw=True)
-	from frappe.flow.api.setup import offers_site_key
+	from frappe.flow.api.setup import sync_site_provider
 	from frappe.flow.assistant.assistant import ASSISTANT_AGENT_NAME
 	from frappe.flow.doctype.flow_tool.flow_tool import unavailable_tools
 	from frappe.flow.knowledge.extract import FILE_EXTENSIONS
 
+	sync_site_provider()
 	agents = frappe.get_list("Flow Agent", filters={"enabled": 1}, fields=["name", "title", "model"])
 	# an app's agent shows without its app, unless another app's agent is named the same
 	short = [agent.name.rpartition("/")[2] for agent in agents]
@@ -85,7 +83,6 @@ def boot() -> dict[str, Any]:
 		"providers": frappe.get_all(
 			"Flow Provider", filters={"enabled": 1}, pluck="name", order_by="creation asc"
 		),
-		"site_key": offers_site_key(),
 		"file_types": sorted(FILE_EXTENSIONS),
 		"prefs": _user_prefs(),
 		"unavailable_tools": unavailable_tools(),
@@ -104,7 +101,6 @@ def boot() -> dict[str, Any]:
 
 
 @frappe.whitelist(methods=["POST"])
-@rate_limit(limit=RUN_RATE_LIMIT, seconds=60, user_based=True, ip_based=False)  # @dokos
 def create_session(
 	agent: str | None = None,
 	model: str | None = None,
@@ -179,7 +175,6 @@ def skills(session: str | None = None, agent: str | None = None) -> dict[str, An
 
 
 @frappe.whitelist(methods=["POST"])
-@rate_limit(limit=RUN_RATE_LIMIT, seconds=60, user_based=True, ip_based=False)  # @dokos
 def run(session: str, message: str, attachments: list[str] | str | None = None) -> dict[str, Any]:
 	"""Start a turn and answer at once: "started" with its new run, or "steered" with the
 	active run the message joined. `attachments` are File names staged with attach_file;
@@ -198,7 +193,6 @@ def run(session: str, message: str, attachments: list[str] | str | None = None) 
 
 
 @frappe.whitelist(methods=["POST"])
-@rate_limit(limit=RUN_RATE_LIMIT, seconds=60, user_based=True, ip_based=False)  # @dokos
 def resume(
 	session: str, answers: dict[str, Any] | str, approval_seq: int | str | None = None
 ) -> dict[str, Any]:

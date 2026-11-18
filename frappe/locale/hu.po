@@ -1632,6 +1632,10 @@ msgstr "Szűrő Hozzáadása"
 msgid "Add Email Account"
 msgstr ""
 
+#: frappe/email/doctype/email_account/email_account_list.js:130
+msgid "Add Email Account"
+msgstr ""
+
 #: frappe/desk/doctype/number_card/number_card.js:477
 msgid "Add Filter"
 msgstr "Szűrő Hozzáadása"
@@ -5300,6 +5304,10 @@ msgstr ""
 msgid "CSS grid"
 msgstr ""
 
+#: frappe/utils/pdf_generator/pluto.py:83
+msgid "CSS grid"
+msgstr ""
+
 #. Description of the 'Element Selector' (Data) field in DocType 'Form Tour
 #. Step'
 #: frappe/desk/doctype/form_tour_step/form_tour_step.json:141
@@ -5605,6 +5613,14 @@ msgstr "Nem lehet megváltoztatni a Visszavont dokumentum állapotát <b>(Állap
 #, python-brace-format
 msgid "Cannot change state of Cancelled Document. Transition row {0}"
 msgstr "Nem lehet megváltoztatni a Törölt dokumentum állapotát. Átvezetési sor {0}"
+
+#: frappe/core/doctype/user_social_login/user_social_login.py:44
+msgid "Cannot change the provider of this sign-in identifier."
+msgstr ""
+
+#: frappe/core/doctype/user_social_login/user_social_login.py:48
+msgid "Cannot change the sign-in identifier for the frappe provider."
+msgstr ""
 
 #: frappe/core/doctype/user_social_login/user_social_login.py:44
 msgid "Cannot change the provider of this sign-in identifier."
@@ -9530,6 +9546,15 @@ msgstr "Összes Törlése"
 msgid "Delete All Documents"
 msgstr ""
 
+#: frappe/public/js/frappe/form/form.js:1267
+#: frappe/public/js/frappe/form/form.js:1326
+msgid "Delete All"
+msgstr "Összes Törlése"
+
+#: frappe/public/js/frappe/form/form.js:1318
+msgid "Delete All Documents"
+msgstr ""
+
 #. Label of the delete_background_exported_reports_after (Int) field in DocType
 #. 'System Settings'
 #: frappe/core/doctype/system_settings/system_settings.json:756
@@ -12178,6 +12203,12 @@ msgstr "Az e-mail sor kiürítése túl sok hiba miatt megszakadt."
 #: frappe/email/doctype/email_queue/email_queue.json:5
 msgid "Email Queue records."
 msgstr "Email Várólista rekordok."
+
+#. Label of the email_read_tracker_url (Small Text) field in DocType 'Email
+#. Queue'
+#: frappe/email/doctype/email_queue/email_queue.json:128
+msgid "Email Read Tracker URL"
+msgstr ""
 
 #. Label of the email_read_tracker_url (Small Text) field in DocType 'Email
 #. Queue'
@@ -15430,10 +15461,6 @@ msgstr "Gantt"
 msgid "Gantt View"
 msgstr "Gantt Nézet"
 
-#: frappe/public/js/print_format_builder/components/inspector/SectionPropertiesPanel.vue:41
-msgid "Gap"
-msgstr ""
-
 #: frappe/public/js/frappe/views/gantt/gantt_view.js:279
 msgid "Gantt View Mode"
 msgstr ""
@@ -16855,6 +16882,22 @@ msgstr "IMAP Mappa érvényesítése sikertelen"
 #: frappe/email/doctype/email_account/email_account.py:259
 msgid "IMAP Folder name cannot be empty."
 msgstr "Az IMAP Mappa neve nem lehet üres."
+
+#: frappe/email/doctype/email_account/email_account_list.js:207
+msgid "IMAP is turned off for this mailbox. In Yandex Mail settings, under Email clients, turn on IMAP and \"App passwords and OAuth tokens\"."
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account_list.js:198
+msgid "IMAP is turned off for this mailbox. Turn it on in Gmail settings under Forwarding and POP/IMAP, or ask your Google Workspace admin."
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account_list.js:189
+msgid "IMAP is turned off for this mailbox. Turn it on in Outlook settings or ask your admin."
+msgstr ""
+
+#: frappe/email/doctype/email_account/email_account_list.js:223
+msgid "IMAP is turned off for this mailbox. Turn it on in your mail settings or ask your admin."
+msgstr ""
 
 #: frappe/email/doctype/email_account/email_account_list.js:207
 msgid "IMAP is turned off for this mailbox. In Yandex Mail settings, under Email clients, turn on IMAP and \"App passwords and OAuth tokens\"."
@@ -23385,10 +23428,6 @@ msgstr "Nincs Elérhető Előnézet"
 msgid "No Print Formats found"
 msgstr ""
 
-#: frappe/public/js/frappe/form/doctype_settings/tabs/print_format.js:105
-msgid "No Print Formats found"
-msgstr ""
-
 #: frappe/printing/page/print/print.js:1482
 msgid "No Printer is Available."
 msgstr "Nincs elérhető nyomtató."
@@ -25064,6 +25103,12 @@ msgstr "Csak a Jelentés Készítő típusú jelentések szerkeszthetők"
 msgid "Only show and accept records allowed by the user's User Permissions."
 msgstr ""
 
+#. Description of the 'Apply User Permissions' (Check) field in DocType 'Web
+#. Form Field'
+#: frappe/website/doctype/web_form_field/web_form_field.json:64
+msgid "Only show and accept records allowed by the user's User Permissions."
+msgstr ""
+
 #: frappe/desk/doctype/custom_workspace/custom_workspace.py:73
 msgid "Only standard (app-shipped) workspaces can be customized."
 msgstr ""
@@ -25662,6 +25707,11 @@ msgstr "PDF Generátor"
 msgid "PDF Generator set to Chromium: {0}"
 msgstr ""
 
+#: frappe/printing/doctype/print_format/print_format.py:233
+#, python-brace-format
+msgid "PDF Generator set to Chromium: {0}"
+msgstr ""
+
 #. Label of the pdf_page_height (Float) field in DocType 'Print Settings'
 #: frappe/printing/doctype/print_settings/print_settings.json:178
 msgid "PDF Page Height (in mm)"
@@ -25680,7 +25730,7 @@ msgstr "PDF Oldalszélesség (mm-ben)"
 #. Label of the pdf_settings (Section Break) field in DocType 'Print Settings'
 #: frappe/printing/doctype/print_settings/print_settings.json:42
 msgid "PDF Settings"
-msgstr "PDF Beállítások"
+msgstr "PDF beállítások"
 
 #: frappe/utils/pdf.py:137
 msgid "PDF generation failed because of broken image links"
@@ -40240,18 +40290,6 @@ msgstr "Érték Változás"
 #: frappe/email/doctype/notification/notification.json:172
 msgid "Value Changed"
 msgstr "Érték Megváltozott"
-
-#. Label of the value_color (Color) field in DocType 'Print Format'
-#: frappe/printing/doctype/print_format/print_format.json
-#: frappe/public/js/print_format_builder/components/PrintFormatControls.vue:351
-msgid "Value Color"
-msgstr ""
-
-#. Label of the value_mappings_section (Section Break) field in DocType 'Data
-#. Import'
-#: frappe/core/doctype/data_import/data_import.json
-msgid "Value Mappings"
-msgstr ""
 
 #. Label of the value_color (Color) field in DocType 'Print Format'
 #: frappe/printing/doctype/print_format/print_format.json:207

@@ -143,9 +143,7 @@ class TestFlowToolSystemGenerated(IntegrationTestCase):
 
 	def test_the_desk_cannot_change_a_system_generated_tool_but_may_disable_it(self):
 		sync_builtin_tools()
-		# @dokos: written as an app writes it, then edited as the Desk edits it
-		tool = frappe.get_doc(_module(is_system_generated=1)).insert(ignore_permissions=True)
-		tool = frappe.get_doc("Flow Tool", tool.name)
+		tool = frappe.get_doc(_module(is_system_generated=1)).insert()
 		for label, change in (
 			("delete", lambda: frappe.delete_doc("Flow Tool", tool.name)),
 			(
@@ -174,33 +172,6 @@ class TestFlowToolSystemGenerated(IntegrationTestCase):
 		self.assertEqual(frappe.db.get_value("Flow Tool", tool.name, "enabled"), 0)
 
 
-# @dokos
-class TestImportedToolsComeFromCode(IntegrationTestCase):
-	def tearDown(self):
-		frappe.db.rollback()
-
-	def test_the_desk_cannot_point_a_tool_at_an_apps_function(self):
-		with self.assertRaisesRegex(frappe.PermissionError, "Imported tools come from the apps"):
-			frappe.get_doc(_module(is_system_generated=1)).insert()
-		script = frappe.get_doc(_script()).insert()
-		script.update({"type": "Imported", "code": None, "import_path": "frappe.flow.tools.builtins.execute"})
-		with self.assertRaisesRegex(frappe.PermissionError, "Imported tools come from the apps"):
-			script.save()
-
-	def test_the_apps_and_a_bench_that_allows_it_may(self):
-		frappe.get_doc(_module(slug="from_code", is_system_generated=1)).insert(ignore_permissions=True)
-		with patch.object(frappe, "get_common_site_config", return_value={"flow_allow_imported_tools": 1}):
-			frappe.get_doc(_module(slug="allowed")).insert()
-
-	def test_a_row_saved_from_the_desk_before_the_check_does_not_run(self):
-		tool = frappe.get_doc(_module(import_path="frappe.flow.tools.builtins.read_records"))
-		tool.insert(ignore_permissions=True)
-		with self.assertRaisesRegex(frappe.PermissionError, "not written by an app"):
-			tool.to_tool()
-		tool.db_set("is_system_generated", 1)
-		self.assertEqual(tool.to_tool().name, "get_weather")
-
-
 class TestFlowToolSessionWarning(IntegrationTestCase):
 	"""A tool change cannot reach the sessions the flow server already holds."""
 
@@ -213,7 +184,7 @@ class TestFlowToolSessionWarning(IntegrationTestCase):
 				"enabled": 1,
 			}
 		).insert()
-		self.tool = frappe.get_doc(_module()).insert(ignore_permissions=True)  # @dokos: as an app does
+		self.tool = frappe.get_doc(_module()).insert()
 		self.agent = frappe.get_doc(
 			{
 				"doctype": "Flow Agent",

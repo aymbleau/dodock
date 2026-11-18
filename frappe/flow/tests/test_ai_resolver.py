@@ -95,8 +95,7 @@ class TestResolveTool(IntegrationTestCase):
 		frappe.db.rollback()
 
 	def test_an_imported_tool_resolves_from_its_import_path(self):
-		# @dokos: Imported tools are written by the apps
-		doc = frappe.get_doc(_module_doc(background=1, is_system_generated=1)).insert(ignore_permissions=True)
+		doc = frappe.get_doc(_module_doc(background=1)).insert()
 		with self.subTest("a Tool object"):
 			with patch("frappe.get_attr", return_value=_templated_weather):
 				runtime = doc.to_tool()

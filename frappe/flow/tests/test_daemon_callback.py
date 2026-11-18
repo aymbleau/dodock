@@ -80,7 +80,7 @@ class TestToolCallback(IntegrationTestCase):
 				{"doctype": "User", "email": OWNER, "first_name": "Callback", "send_welcome_email": 0}
 			).insert(ignore_permissions=True)
 		for slug in ("whoami", "maybe_later", "write_then_fail", "callback_context", "later"):
-			self.flow_tool(slug, type="Imported", import_path=f"{MODULE}.{slug}", is_system_generated=1)
+			self.flow_tool(slug, type="Imported", import_path=f"{MODULE}.{slug}")
 		self.flow_tool("boom", type="Script", code=BOOM)
 		self.flow_tool("whoami_later", type="Script", code=WHOAMI, background=1)
 		model = frappe.get_doc(
@@ -134,7 +134,7 @@ class TestToolCallback(IntegrationTestCase):
 			"enabled": 1,
 			**fields,
 		}
-		frappe.get_doc(doc).insert(ignore_permissions=True)  # @dokos: as an app writes Imported tools
+		frappe.get_doc(doc).insert()
 
 	def call(
 		self,
@@ -461,13 +461,11 @@ class TestToolCallback(IntegrationTestCase):
 		todo = frappe.get_doc(
 			{"doctype": "ToDo", "description": "Renew the Delhivery contract", "assigned_by": OWNER}
 		).insert(ignore_permissions=True)
-		# Dokos labels the field "ToDo Due Date", so read the label from the meta.
-		date_label = frappe.get_meta("ToDo").get_label("date")
 		cases = (
 			({"fieldname": "priority", "value": "High"}, "Priority: High"),
 			(
 				{"fieldname": {"date": "2026-11-05", "priority": "Low"}},
-				f"{date_label}: {frappe.utils.formatdate('2026-11-05')}\nPriority: Low",
+				f"Due Date: {frappe.utils.formatdate('2026-11-05')}\nPriority: Low",
 			),
 		)
 		for values, shown in cases:

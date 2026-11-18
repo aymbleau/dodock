@@ -24893,6 +24893,10 @@ msgstr ""
 msgid "Open Gmail settings"
 msgstr ""
 
+#: frappe/email/doctype/email_account/email_account_list.js:201
+msgid "Open Gmail settings"
+msgstr ""
+
 #: frappe/public/js/frappe/form/controls/data.js:84
 #: frappe/public/js/frappe/form/controls/link.js:20
 msgid "Open Link"

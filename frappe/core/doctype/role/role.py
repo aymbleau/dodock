@@ -169,20 +169,3 @@ def role_query(
 		],
 		as_list=True,
 	)
-
-
-def duplicate_permissions_for_role(old_role, new_role):
-	from frappe.permissions import rights
-
-	permissions = get_permissions(role=old_role.name)
-	for permission in permissions:
-		add(permission.parent, new_role.name, permission.permlevel)
-		for right in rights:
-			update(
-				permission.parent,
-				new_role.name,
-				permission.permlevel,
-				right,
-				permission.get(right),
-				if_owner=permission.get("if_owner"),
-			)

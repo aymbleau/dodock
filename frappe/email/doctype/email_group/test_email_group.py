@@ -1720,10 +1720,29 @@ class TestEmailGroup(IntegrationTestCase):
 		):
 			with self.set_user(manager.name):
 				sources = get_add_from_sources(email_group.name)
-			self.assertEqual([source["label"] for source in sources], ["Test Source"])
+			self.assertIn("Test Source", [source["label"] for source in sources])
 			frappe.set_user("Guest")
 			try:
 				with self.assertRaises(frappe.PermissionError):
 					get_add_from_sources(email_group.name)
 			finally:
 				frappe.set_user("Administrator")
+
+	# @dokos
+	def test_customer_group_source_available_without_app_hook(self):
+		from frappe.email.doctype.email_group import email_group_resolver as resolver
+		from frappe.email.doctype.email_group import email_group_service as service
+
+		with (
+			patch.object(service, "get_writable_group"),
+			patch.object(frappe, "get_hooks", return_value=[]),
+			patch.object(frappe.db, "exists", return_value=True),
+			patch.object(frappe, "has_permission", return_value=True),
+			patch.object(frappe, "get_meta") as get_meta,
+		):
+			get_meta.return_value.has_field.return_value = True
+			sources = resolver.get_add_from_sources("Example")
+			self.assertEqual(sources[0]["key"], "customer_group")
+			self.assertTrue(sources[0]["include_children"])
+			frappe.has_permission.side_effect = lambda doctype, *args: doctype != "Customer Group"
+			self.assertEqual(resolver.get_add_from_sources("Example"), [])

@@ -708,7 +708,7 @@ def get_add_from_sources(email_group: str) -> list[dict[str, Any]]:
 
 	get_writable_group(email_group)
 	sources = frappe.get_hooks("email_group_add_from_sources") or []
-	return [
+	available = [
 		{
 			"key": source.get("key"),
 			"label": source["label"],
@@ -724,6 +724,23 @@ def get_add_from_sources(email_group: str) -> list[dict[str, Any]]:
 		and source.get("method")
 		and frappe.db.exists("DocType", source["doctype"])
 	]
+	if (
+		not any(source.get("key") == "customer_group" for source in available)
+		and frappe.db.exists("DocType", "Customer Group")
+		and frappe.db.exists("DocType", "Customer")
+		and frappe.has_permission("Customer Group", "read")
+		and frappe.has_permission("Customer", "read")
+		and frappe.get_meta("Customer").has_field("customer_group")
+	):
+		available.insert(0, {
+			"key": "customer_group",
+			"label": "Customer Group",
+			"doctype": "Customer Group",
+			"reference_doctype": "Customer",
+			"method": None,
+			"include_children": True,
+		})
+	return available
 
 
 # @dokos

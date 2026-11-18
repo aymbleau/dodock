@@ -87,6 +87,22 @@ test("contact email filters use clear labels only in the mailing list context", 
 });
 
 // @dokos
+test("selecting a tab updates fields through the dialog API", () => {
+  global.__ = (message) => message;
+  const fields = {};
+  const dialog = new AddMembersDialog({ email_group: "List" });
+  dialog.dialog = {
+    fields_dict: { tabs: { $wrapper: [{ querySelectorAll: () => [] }] } },
+    get_primary_btn: () => ({ removeClass() {} }),
+    set_df_property: (field, property, value) => { fields[field] = { property, value }; },
+    set_primary_action() {},
+  };
+  dialog.select_tab("filter");
+  assert.deepEqual(fields.source_doctype, { property: "hidden", value: 0 });
+  assert.deepEqual(fields.email_list, { property: "hidden", value: 1 });
+});
+
+// @dokos
 test("preview counts distinct addresses and separates exclusions", () => {
   const candidates = [
     { status: "admissible", canonical_email: "person@example.com" },

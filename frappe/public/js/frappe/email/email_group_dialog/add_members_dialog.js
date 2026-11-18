@@ -156,7 +156,7 @@ export default class AddMembersDialog {
 			email_list: tab === "manual",
 			legal_basis: tab === "manual"
 		}))
-			this.dialog.toggle_display(field, Boolean(visible));
+			this.dialog.set_df_property(field, "hidden", visible ? 0 : 1);
 		this.dialog.set_primary_action(tab === "manual" ? __("Add") : __("Preview"), () =>
 			this.run()
 		);

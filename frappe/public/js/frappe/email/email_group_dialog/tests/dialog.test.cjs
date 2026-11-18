@@ -110,6 +110,34 @@ test("contact email filters use clear labels only in the mailing list context", 
 });
 
 // @dokos
+test("filter changes invalidate the preview without handling every click", () => {
+  const events = [];
+  let options;
+  const wrapper = {
+    off(name) { events.push(["off", name]); return this; },
+    empty() { return this; },
+    on(...args) { events.push(["on", ...args]); return this; },
+    find() { return { hide() {} }; },
+  };
+  frappe.model.with_doctype = (_doctype, callback) => callback();
+  frappe.ui = { FilterGroup: class { constructor(args) { options = args; this.wrapper = wrapper; } } };
+  const dialog = new AddMembersDialog({ email_group: "List" });
+  dialog.dialog = {
+    get_value: () => "Contact",
+    fields_dict: { filters: { $wrapper: wrapper } },
+    footer: { show() {} },
+    get_primary_btn: () => ({ removeClass() {} }),
+  };
+  dialog.render_filters();
+  assert.equal(typeof options.on_change, "function");
+  const version = dialog.version;
+  options.on_change();
+  assert.equal(dialog.version, version + 1);
+  assert.ok(events.some((event) => event[0] === "on" && event[2] === ".add-filter, .remove-filter, .clear-filters"));
+  assert.ok(events.some((event) => event[0] === "off" && event[1] === ".emailGroupFilters"));
+});
+
+// @dokos
 test("selecting a tab updates fields through the dialog API", () => {
   global.__ = (message) => message;
   const fields = {};

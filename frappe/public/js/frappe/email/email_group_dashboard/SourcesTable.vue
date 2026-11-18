@@ -94,6 +94,28 @@ function addSource() {
 }
 
 // @dokos
+async function updateSelectionMode(source, event) {
+	const input = event.target;
+	const previous = source.selection_mode;
+	source.selectionSaving = true;
+	try {
+		const updated = await frappe.xcall("frappe.client.set_value", {
+			doctype: "Email Group Source",
+			name: source.name,
+			fieldname: { selection_mode: input.value },
+		});
+		source.selection_mode = updated.selection_mode;
+	} catch {
+		input.checked = false;
+		const previousInput = input.closest("fieldset").querySelector(`input[value="${previous}"]`);
+		if (previousInput) previousInput.checked = true;
+		frappe.msgprint(__("Unable to update the source. Check your permissions and try again.", null, "Email Group Source"));
+	} finally {
+		source.selectionSaving = false;
+	}
+}
+
+// @dokos
 async function toggleSource(source, event) {
 	const input = event.target;
 	const enabled = input.checked ? 1 : 0;
@@ -114,6 +136,7 @@ async function toggleSource(source, event) {
 }
 </script>
 
+<!-- @dokos  -->
 <template>
 	<div>
 		<!-- Header -->
@@ -163,7 +186,18 @@ async function toggleSource(source, event) {
 					</ul>
 				</div>
 				<div class="email-group-source__resolution">
-					<div>
+					<fieldset v-if="canEdit && source.contact_discovery !== 'None' && source.selection_mode !== 'Direct Email'" class="email-group-source__selection">
+						<legend class="email-group-source__selection-label">{{ __("Selection Mode") }}</legend>
+						<div class="email-group-source__selection-options">
+							<label v-for="mode in ['Primary Contact', 'All Contacts']" :key="mode">
+								<input type="radio" :name="`selection-${source.name}`" :value="mode"
+									:checked="source.selection_mode === mode" :disabled="source.selectionSaving"
+									@change="updateSelectionMode(source, $event)" />
+								<span>{{ __(mode, null, "Email Group Source") }}</span>
+							</label>
+						</div>
+					</fieldset>
+					<div v-else>
 						<span class="text-muted">{{ __("Selection Mode") }}: </span>
 						<strong>{{ __(source.selection_mode, null, "Email Group Source") }}</strong>
 					</div>

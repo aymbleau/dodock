@@ -21,8 +21,7 @@ from frappe.utils import (
 	add_years,
 	cint,
 	date_diff,
-	get_first_day,
-	get_last_day,
+	get_email_addresses,
 	getdate,
 	month_diff,
 	now_datetime,
@@ -510,8 +509,9 @@ class AutoRepeat(Document):
 		frappe.db.set_value("Auto Repeat", self.name, "disabled", 1)
 
 	def notify_error_to_user(self, error_log):
-		recipients = list(get_system_managers(only_name=True))
-		recipients.append(self.owner)
+		recipients = get_system_managers()
+		if self.owner != "Administrator":
+			recipients.extend(get_email_addresses([self.owner]))
 		subject = _("Auto Repeat Document Creation Failed")
 
 		form_link = frappe.utils.get_link_to_form(self.reference_doctype, self.reference_document)

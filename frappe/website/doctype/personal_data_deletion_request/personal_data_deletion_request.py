@@ -13,10 +13,9 @@ from frappe.desk.doctype.notification_settings.notification_settings import is_e
 from frappe.model.document import Document
 from frappe.utils import (
 	add_days,
-	format_date,
 	get_datetime,
+	get_email_addresses,
 	get_fullname,
-	get_url,
 	now_datetime,
 	time_diff_in_hours,
 )
@@ -120,13 +119,10 @@ class PersonalDataDeletionRequest(Document):
 		)
 
 	def notify_system_managers(self):
-		recipients = []
-		for manager in get_system_managers(only_name=True):
-			if is_email_notifications_enabled(manager):
-				recipients.append(manager)
+		managers = [m for m in get_system_managers(only_name=True) if is_email_notifications_enabled(m)]
 
 		frappe.sendmail(
-			recipients=recipients,
+			recipients=get_email_addresses(managers),
 			subject=_("User {0} has requested for data deletion").format(self.email),
 			template="data_deletion_approval",
 			args={"user": self.email, "url": frappe.utils.get_url(self.get_url())},

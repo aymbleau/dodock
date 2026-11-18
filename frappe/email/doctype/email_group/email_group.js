@@ -10,6 +10,7 @@ frappe.ui.form.on("Email Group", {
 	// @dokos
 	membership_mode(frm) {
 		render_email_group_choices(frm);
+		if (!frm.is_new()) setup_email_group_sidebar(frm);
 		return set_default_daily_update(frm);
 	},
 
@@ -440,30 +441,14 @@ function setup_email_group_sidebar(frm) {
 	const sidebar = frm.sidebar?.sidebar;
 	const assignments = sidebar?.find(".form-assignments");
 	if (!assignments?.length) return;
-	let settings = sidebar.find(".email-group-sidebar-settings");
-	if (!settings.length) {
-		settings = $(
-			'<div class="sidebar-section email-group-sidebar-settings border-bottom"></div>',
-		);
-		settings.insertBefore(assignments);
-	}
-	settings.html(`
-		<div class="form-sidebar-items">
-			<div class="form-sidebar-label">${frappe.utils.icon("mailbox")}<span class="ellipsis">${__("List Settings")}</span></div>
-		</div>
-		<div class="email-group-sidebar-settings__details">
-			<div><span>${__("Type")}</span><strong>${frappe.utils.escape_html(__(frm.doc.email_group_type || "—", null, "Email Group"))}</strong></div>
-			<div><span>${__("Mode")}</span><strong>${frappe.utils.escape_html(__(frm.doc.membership_mode || "Static"))}</strong></div>
-			<div><span>${__("Legal Basis")}</span><strong>${frappe.utils.escape_html(__(frm.doc.default_legal_basis || "—", null, "Email Group"))}</strong></div>
-			<div><span>${__("Update")}</span><strong>${frm.doc.auto_update ? __("Daily") : __("Manual")}</strong></div>
-		</div>
-		<button type="button" class="btn btn-default btn-xs" data-edit-list-settings>${__("Edit List Settings")}</button>
-	`);
-	settings
-		.off("click.emailGroupSettings", "[data-edit-list-settings]")
-		.on("click.emailGroupSettings", "[data-edit-list-settings]", () =>
-			frm.fields_dict.email_group_type?.tab?.set_active(),
-		);
+	sidebar.find(".email-group-sidebar-settings, .email-group-sidebar-preview").remove();
+	frm._email_group_invalidate_preview = null;
+	frm._email_group_update_preview_sync = null;
+	if (frm.doc.membership_mode !== "Dynamic") return;
+	const container = document.createElement("div");
+	container.className = "sidebar-section email-group-sidebar-preview border-bottom";
+	assignments[0].before(container);
+	setup_email_group_preview(frm, container);
 }
 
 // @dokos
@@ -561,11 +546,6 @@ function setup_email_group_synchronization_rules(frm) {
 	}
 	section.append(heading, list);
 	container.append(section);
-	const preview_container = frm.fields_dict.settings_preview_display?.$wrapper?.[0];
-	if (preview_container) {
-		preview_container.replaceChildren();
-		setup_email_group_preview(frm, preview_container);
-	}
 }
 
 // @dokos

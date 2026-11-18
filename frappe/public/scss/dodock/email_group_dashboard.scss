@@ -788,35 +788,6 @@
 }
 
 // @dokos
-.email-group-sidebar-settings {
-	&__details {
-		display: grid;
-		gap: var(--spacing-2, 8px);
-		margin: var(--spacing-3, 12px) 0;
-	}
-
-	&__details > div {
-		display: flex;
-		justify-content: space-between;
-		gap: var(--spacing-2, 8px);
-		font-size: var(--text-sm, 0.875rem);
-	}
-
-	&__details span {
-		color: var(--ink-gray-5, var(--text-muted));
-	}
-
-	&__details strong {
-		text-align: end;
-		font-weight: var(--font-weight-medium, 500);
-	}
-
-	.btn {
-		width: 100%;
-	}
-}
-
-// @dokos
 .email-group-native-choice-hidden {
 	display: none;
 }
@@ -872,27 +843,14 @@
 }
 
 // @dokos
-.form-section[data-fieldname="auto_update_section"]:has(> .section-body > .form-column[data-fieldname="settings_preview_column"]:not(.hide-control)) > .section-body > .form-column {
-	@media (min-width: 768px) {
-		flex: 0 0 100%;
-		max-width: 100%;
-	}
-
-	@media (min-width: 992px) {
-		flex: 0 0 70%;
-		max-width: 70%;
-
-		&[data-fieldname="settings_preview_column"] {
-			flex-basis: 30%;
-			max-width: 30%;
-		}
-	}
+.form-sidebar .sidebar-section.email-group-sidebar-preview.border-bottom {
+	padding: 0;
 }
 
 // @dokos
 .email-group-preview {
 	align-self: start;
-	margin-top: var(--spacing-6, 24px);
+	margin-top: 0;
 	padding: var(--spacing-4, 16px);
 	border: 1px solid var(--border-color);
 	border-radius: var(--radius-5);

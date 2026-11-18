@@ -126,25 +126,13 @@ async function toggleSource(source, event) {
 			<div v-if="isDynamic && !sources.some(source => source.enabled)" class="text-muted">
 				{{ __("Configuration incomplete: this dynamic list has no enabled source. Enable a source to synchronize it.") }}
 			</div>
-			<!-- Source table -->
-			<table class="email-group-sources-table">
-				<!-- Column headers -->
-				<thead>
-					<tr>
-						<th>{{ __("Source DocType") }}</th>
-						<th>{{ __("Filters") }}</th>
-						<th>{{ __("Enabled") }}</th>
-						<th>{{ __("Last Source Update") }}</th>
-						<th>{{ __("Auto Update By") }}</th>
-					</tr>
-				</thead>
-				<!-- Source rows -->
-				<tbody>
-					<tr v-for="source in sources" :key="source.name">
-						<td>{{ __(source.source_doctype) }}</td>
-						<!-- @dokos -->
-						<td style="white-space: pre-line">{{ formatFilters(source.filters) }}</td>
-						<td>
+			<div v-for="source in sources" :key="source.name" class="email-group-source">
+				<div class="email-group-source__heading">
+					<a :href="frappe.utils.get_form_link('Email Group Source', source.name)">
+						<strong>{{ __(source.source_doctype) }}</strong>
+					</a>
+					<div class="email-group-source__status">
+						<span>{{ __("Enabled") }}</span>
 							<label class="switch-control">
 								<span class="input-area">
 									<input type="checkbox" role="switch" :aria-label="__('Enable source {0}', [source.name])"
@@ -153,12 +141,17 @@ async function toggleSource(source, event) {
 								</span>
 								<span class="switch-visual" aria-hidden="true"><span class="switch-thumb"></span></span>
 							</label>
-						</td>
-						<td>{{ formatDateTime(source.last_sync_at) }}</td>
-						<td>{{ source.responsible_user || "—" }}</td>
-					</tr>
-				</tbody>
-			</table>
+					</div>
+				</div>
+				<div class="email-group-source__filters">
+					<span class="text-muted">{{ __("Filters") }}</span>
+					<div>{{ formatFilters(source.filters) }}</div>
+				</div>
+				<div class="email-group-source__details text-muted">
+					<span>{{ __("Last Source Update") }}: {{ formatDateTime(source.last_sync_at) }}</span>
+					<span>{{ __("Auto Update By") }}: {{ source.responsible_user || "—" }}</span>
+				</div>
+			</div>
 		</div>
 	</div>
 </template>

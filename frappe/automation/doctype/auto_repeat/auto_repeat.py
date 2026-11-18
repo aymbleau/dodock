@@ -23,6 +23,8 @@ from frappe.utils import (
 	cint,
 	date_diff,
 	get_email_addresses,
+	get_first_day,  # @dokos
+	get_last_day,  # @dokos
 	getdate,
 	month_diff,
 	now_datetime,

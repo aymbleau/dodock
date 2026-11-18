@@ -15,6 +15,7 @@ from frappe.automation.doctype.auto_repeat.auto_repeat import (
 	update_reference,
 	week_map,
 )
+from frappe.core.doctype.communication.mixins import ToDo  # @dokos
 from frappe.core.doctype.user.test_user import test_user
 from frappe.custom.doctype.custom_field.custom_field import create_custom_field
 from frappe.permissions import reset_perms

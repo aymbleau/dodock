@@ -1234,7 +1234,10 @@ List row activity (comment-count icon/highlight)
 - Notification.get_list_of_recipients drops no-reply addresses from recipients/cc/bcc via     -> HERE (TestDokosNotificationSkipsNoreplyRecipients)
   is_a_noreply_email_address (`# @dokos`). The #43340 port rewrote the frappe.utils import
   block to add get_email_address and dropped the helper while the filter stayed (Mode A,
-  NameError on every email notification); import restored + tagged.
+  NameError on every email notification); import restored + tagged. #46455 resolved its
+  conflict to upstream's plain return and dropped filter + import (Mode A); restored.
+- Notification Log clears a from_user that is not a User (_drop_unknown_from_user, origin  -> HERE (TestDokosNotificationLogUnknownFromUser)
+  7db0901078c). #46455 overwrote the upstream-file test that covered it; test restored.
 - frappe.model.std_fields labels are all `_lt()`-wrapped (dokos revert 7c4948ce08c of       -> HERE (TestDokosStdFieldLabelsLazyTranslated)
   upstream #24662). #42927 reverted four of them to bare strings via upstream context lines.
 - The email composer's draft restore (set_values_from_last_edited_communication) deletes  -> HERE (TestDokosComposerDraftDropsAddressing)
@@ -2249,7 +2252,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosExternalLinkSummaryFields, TestDokosNotificationFormEditorSelect,
                           TestDokosExternalLinkMissingFieldnameGuard, TestDokosOpenCountTimeoutContract,
                           TestDokosNotificationPreviewUsesEmailTemplate,
-                          TestDokosNotificationSkipsNoreplyRecipients
+                          TestDokosNotificationSkipsNoreplyRecipients,
+                          TestDokosNotificationLogUnknownFromUser
   calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap,
                           TestDokosEventReminderGuards, TestDokosGoogleCalendarSyncGuards,
                           TestDokosCalendarPyForkSurface, TestDokosCalendarSortingPortGuards
@@ -2489,6 +2493,7 @@ from frappe.tests.dokos_specificities.notifications import (
 	TestDokosNotificationDefaultCalendar,
 	TestDokosNotificationExternalCollaboration,
 	TestDokosNotificationFormEditorSelect,
+	TestDokosNotificationLogUnknownFromUser,
 	TestDokosNotificationPreviewUsesEmailTemplate,
 	TestDokosNotificationSkipsNoreplyRecipients,
 	TestDokosNotificationWebhookUrlDoctypeIdentity,
@@ -2672,6 +2677,7 @@ __all__ = [
 	"TestDokosNotificationDefaultCalendar",
 	"TestDokosNotificationExternalCollaboration",
 	"TestDokosNotificationFormEditorSelect",
+	"TestDokosNotificationLogUnknownFromUser",
 	"TestDokosNotificationPreviewUsesEmailTemplate",
 	"TestDokosNotificationSkipsNoreplyRecipients",
 	"TestDokosNotificationWebhookUrlDoctypeIdentity",

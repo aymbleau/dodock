@@ -20,6 +20,7 @@ from frappe.utils import (
 	cast,
 	cint,
 	get_email_addresses,
+	is_a_noreply_email_address,  # @dokos
 	now_datetime,
 	nowdate,
 	validate_email_address,
@@ -773,7 +774,11 @@ def get_context(context):
 			users.extend(get_assignees(doc))
 
 		recipients.extend(get_email_addresses(users))
-		return list(set(recipients)), list(set(cc)), list(set(bcc))
+		# @dokos: never send an automatic notification to a no-reply address
+		return tuple(
+			list({email_id for email_id in emails if not is_a_noreply_email_address(email_id)})
+			for emails in (recipients, cc, bcc)
+		)
 
 	def get_receiver_list(self, doc, context, field_on_user="mobile_no", recipient_extractor_func=None):
 		"""return receiver list based on the doc field and role specified"""

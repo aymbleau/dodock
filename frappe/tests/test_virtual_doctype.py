@@ -3,7 +3,9 @@ import os
 from unittest.mock import patch
 
 import frappe
+import frappe.model.document
 import frappe.modules.utils
+from frappe.cache_manager import clear_controller_cache
 from frappe.core.doctype.doctype.test_doctype import new_doctype
 from frappe.desk.form.save import savedocs
 from frappe.model.document import Document
@@ -103,11 +105,20 @@ class TestVirtualDoctypes(IntegrationTestCase):
 		cls.addClassCleanup(vdt.delete, force=True)
 		cls.addClassCleanup(cdt.delete, force=True)
 
-		patch_virtual_doc = patch(
-			"frappe.controllers", new={frappe.local.site: {TEST_DOCTYPE_NAME: VirtualDoctypeTest}}
-		)
+		# Patch the import, not the `frappe.controllers` cache: inserting the DocTypes above publishes a
+		# cache invalidation that a Redis listener thread applies later, and that can evict a cached entry.
+		import_controller = frappe.model.document.import_controller
+
+		def import_test_controller(doctype):
+			if doctype == TEST_DOCTYPE_NAME:
+				return VirtualDoctypeTest
+			return import_controller(doctype)
+
+		patch_virtual_doc = patch("frappe.model.document.import_controller", new=import_test_controller)
 		patch_virtual_doc.start()
+		cls.addClassCleanup(clear_controller_cache, TEST_DOCTYPE_NAME)
 		cls.addClassCleanup(patch_virtual_doc.stop)
+		clear_controller_cache(TEST_DOCTYPE_NAME)
 
 	def tearDown(self):
 		if os.path.exists(VirtualDoctypeTest.DATA_FILE):

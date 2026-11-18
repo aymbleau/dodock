@@ -603,6 +603,9 @@ function setup_email_group_preview(frm, container) {
 	details.className = "btn btn-default btn-sm d-none";
 	details.textContent = __("View Recipients", null, "Email Group");
 	details.addEventListener("click", () => open_dynamic_sources_preview(frm));
+	const actions = document.createElement("div");
+	actions.className = "email-group-preview__actions";
+	actions.append(calculate, details);
 	frm._email_group_invalidate_preview = () => {
 		request_id++;
 		if (result.textContent) {
@@ -625,19 +628,22 @@ function setup_email_group_preview(frm, container) {
 			result.replaceChildren();
 			const counts = response.counts;
 			const list = document.createElement("dl");
-			for (const [label, value] of [
+			for (const [label, value, tone] of [
 				[__("New recipients"), counts.new],
 				[__("Active members"), counts.active],
-				[__("Manual additions retained"), counts.manual_retained],
-				[__("Excluded"), counts.excluded],
+				[__("Manual additions retained"), counts.manual_retained, "retained"],
+				[__("Excluded"), counts.excluded, "excluded"],
 				[__("No Contact"), counts.no_contact],
 				[__("No email"), counts.no_email],
-				[__("Errors"), counts.errors],
+				[__("Errors"), counts.errors, "error"],
 			]) {
 				const term = document.createElement("dt");
 				term.textContent = label;
 				const number = document.createElement("dd");
 				number.textContent = value;
+				if (tone && (tone !== "error" || value > 0)) {
+					number.classList.add(`email-group-preview__count--${tone}`);
+				}
 				list.append(term, number);
 			}
 			result.append(list);
@@ -655,7 +661,7 @@ function setup_email_group_preview(frm, container) {
 		}
 	});
 	preview.append(heading);
-	if (frm.perm[0]?.write) preview.append(explanation, result, calculate, details);
+	if (frm.perm[0]?.write) preview.append(explanation, result, actions);
 	preview.append(sync_status);
 	container.append(preview);
 }

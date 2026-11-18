@@ -901,8 +901,23 @@
 		font-variant-numeric: tabular-nums;
 	}
 
-	button + button {
-		margin-left: var(--spacing-2, 8px);
+	.email-group-preview__actions {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: var(--spacing-2, 8px);
+	}
+
+	.email-group-preview__count--retained {
+		color: var(--ink-green-8, var(--text-color));
+	}
+
+	.email-group-preview__count--excluded {
+		color: var(--ink-orange-8, var(--text-color));
+	}
+
+	.email-group-preview__count--error {
+		color: var(--ink-red-8, var(--text-color));
 	}
 
 	.email-group-preview__sync:not(:empty) {

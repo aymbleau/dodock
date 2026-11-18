@@ -27,10 +27,11 @@ from frappe.integrations.doctype.google_calendar.google_calendar_sync import (
 from frappe.model import default_fields, optional_fields
 from frappe.model.utils.user_settings import get_user_settings, sync_user_settings, update_user_settings
 from frappe.query_builder import Criterion, Order
-from frappe.query_builder.functions import Coalesce, Date
+from frappe.query_builder.functions import Coalesce, Date, Lower  # @dokos
 from frappe.utils import (
 	cint,
 	format_datetime,
+	get_datetime,
 	get_email_address,
 	get_fullname,
 	get_system_timezone,
@@ -464,21 +465,38 @@ def update_attending_status(event_name: str, attendee: str, status: str):
 	frappe.throw(_("Attendee not found in this event."))
 
 
+# @dokos: Event Participants link a mandatory Contact, not a User (upstream's
+# reference_doctype/reference_docname don't exist here). The Contact's `user` stands in for
+# upstream's User reference; querying the upstream columns fails with an unknown column.
 def _is_participant(participant, user: str) -> bool:
-	"""Whether the Event Participants row references the user or has their email.
+	"""Whether the Event Participants row has the user's email or links the user's Contact.
 
 	`user` can also be an email that isn't a user's.
 	"""
-	if participant.reference_doctype == "User" and participant.reference_docname == user:
+	email = get_email_address(user) or user
+	if participant.email and participant.email.lower() == email.lower():
 		return True
 
-	email = get_email_address(user) or user
-	return bool(participant.email and participant.email.lower() == email.lower())
+	return bool(
+		participant.contact and frappe.db.get_value("Contact", participant.contact, "user") == user
+	)  # @dokos
 
 
-def _participant_condition(user: str) -> str:
+def _participant_criterion(event_participants, user: str) -> Criterion:  # @dokos
+	"""Query builder version of `_is_participant` for an Event Participants table."""
+	contact = frappe.qb.DocType("Contact")
+	criterion = event_participants.contact.isin(
+		frappe.qb.from_(contact).select(contact.name).where(contact.user == user)
+	)
+	if user_email := get_email_address(user):
+		criterion |= Lower(event_participants.email) == user_email.lower()
+
+	return criterion
+
+
+def _participant_condition(user: str) -> str:  # @dokos
 	"""SQL version of `_is_participant` for the `ep` alias of Event Participants."""
-	condition = f"(ep.reference_doctype='User' and ep.reference_docname={frappe.db.escape(user)})"
+	condition = f"ep.contact in (select c.name from `tabContact` c where c.user={frappe.db.escape(user)})"
 	if user_email := get_email_address(user):
 		condition += f" or lower(ep.email)={frappe.db.escape(user_email.lower())}"
 
@@ -637,83 +655,140 @@ def _get_events(
 	type EventLikeDict = Event | frappe._dict
 	resolved_events: list[EventLikeDict] = []
 
-	filters = frappe.parse_json(filters)
+	filters = _normalize_event_filters(frappe.parse_json(filters))
+	if filters and not ignore_permissions:
+		# Built, never run: keeps the select and filter-field permission checks that
+		# get_filters_cond used to apply. Rows are scoped by the visibility clause below.
+		frappe.qb.get_query("Event", filters=filters, ignore_permissions=False, db_query_compat=True)
 
-	filter_condition = get_filters_cond("Event", filters, [])
+	# @dokos: field_map lets callers (calendar/planning view, website events feed) pull
+	# extra Event columns into the SELECT (route, resourceId, custom fields, ...). The upstream
+	# JSON-body refactor (#40237) once dropped this and broke every get_events() call; don't
+	# drop it on a future re-port (guarded by TestDokosGetEventsFieldMap). Only real Event
+	# columns are accepted: the values used to be interpolated into raw SQL.
+	fields = list(EVENT_FIELDS)
+	if field_map:
+		meta = frappe.get_meta("Event")
+		for fieldname in frappe.parse_json(field_map).values():
+			if (
+				isinstance(fieldname, str)
+				and fieldname not in fields
+				and (meta.has_field(fieldname) or fieldname in default_fields or fieldname in optional_fields)
+			):
+				fields.append(fieldname)
 
-	tables = ["`tabEvent`"]
-	if "`tabEvent Participants`" in filter_condition:
-		tables.append("`tabEvent Participants`")
+	event_table = frappe.qb.DocType("Event")
+	docshare = frappe.qb.DocType("DocShare")
+	event_participants = frappe.qb.DocType("Event Participants")
+	starts_on, ends_on = Date(event_table.starts_on), Date(event_table.ends_on)
 
-	event_candidates: list[EventLikeDict] = frappe.db.sql(  # nosemgrep
-		"""
-		SELECT `tabEvent`.name,
-				`tabEvent`.subject,
-				`tabEvent`.description,
-				`tabEvent`.color,
-				`tabEvent`.starts_on,
-				`tabEvent`.ends_on,
-				`tabEvent`.owner,
-				`tabEvent`.all_day,
-				`tabEvent`.event_type,
-				`tabEvent`.repeat_this_event,
-				`tabEvent`.repeat_on,
-				`tabEvent`.repeat_till,
-				`tabEvent`.monday,
-				`tabEvent`.tuesday,
-				`tabEvent`.wednesday,
-				`tabEvent`.thursday,
-				`tabEvent`.friday,
-				`tabEvent`.saturday,
-				`tabEvent`.sunday
-		FROM {tables}
-		WHERE (
-				(
-					(date(`tabEvent`.starts_on) BETWEEN date(%(start)s) AND date(%(end)s))
-					OR (date(`tabEvent`.ends_on) BETWEEN date(%(start)s) AND date(%(end)s))
-					OR (
-						date(`tabEvent`.starts_on) <= date(%(start)s)
-						AND date(`tabEvent`.ends_on) >= date(%(end)s)
-					)
-				)
-				OR (
-					date(`tabEvent`.starts_on) <= date(%(start)s)
-					AND `tabEvent`.repeat_this_event=1
-					AND coalesce(`tabEvent`.repeat_till, '3000-01-01') > date(%(start)s)
+	in_window = (
+		starts_on.between(start, end)
+		| ends_on.between(start, end)
+		| ((starts_on <= start) & (ends_on >= end))
+		| (
+			(starts_on <= start)
+			& (event_table.repeat_this_event == 1)
+			& (Coalesce(event_table.repeat_till, "3000-01-01") > start)
+		)
+	)
+	is_visible = (
+		(event_table.event_type == "Public")
+		| (event_table.owner == target_user)
+		| ExistsCriterion(
+			frappe.qb.from_(docshare)
+			.select(docshare.name)
+			.where(
+				(docshare.share_doctype == "Event")
+				& (docshare.share_name == event_table.name)
+				& (docshare.user == target_user)
+			)
+		)
+		| ExistsCriterion(
+			frappe.qb.from_(event_participants)
+			.select(event_participants.name)
+			.where(
+				(event_participants.parenttype == "Event")
+				& (event_participants.parent == event_table.name)
+				& _participant_criterion(event_participants, target_user)  # @dokos
+			)
+		)
+	)
+
+	query = (
+		frappe.qb.get_query(
+			"Event", fields=fields, filters=filters, ignore_permissions=True, db_query_compat=True
+		)
+		.where(in_window)
+		.where(is_visible)
+		.orderby(event_table.starts_on, order=Order.desc if limit_page_length else Order.asc)
+	)
+	if for_reminder:
+		query = query.where(event_table.send_reminder == 1)
+	if additional_criterion is not None:
+		query = query.where(additional_criterion)
+	if limit_page_length:
+		query = query.limit(limit_page_length).offset(limit_start or 0)
+
+	# a filter on Event Participants joins the child table, which repeats matching events
+	event_candidates: list[EventLikeDict] = list(
+		{row.name: row for row in reversed(query.run(as_dict=True))}.values()
+	)[::-1]
+
+	for event_candidate in event_candidates:
+		if event_candidate.get("repeat_this_event"):
+			event_start = get_datetime(start).replace(hour=0, minute=0, second=0)
+			event_end = get_datetime(end).replace(hour=0, minute=0, second=0)
+			if getdate(end).year < 9999:
+				event_end += datetime.timedelta(days=1)
+
+			event_candidate["doctype"] = "Event"
+			recurring_events = list(
+				process_recurring_events(
+					event_candidate,
+					event_start,
+					event_end,
+					"starts_on",
+					"ends_on",
+					"rrule",
+					"excluded_occurrences",
 				)
 			)
-		{reminder_condition}
-		{filter_condition}
-		AND (
-				`tabEvent`.event_type='Public'
-				OR `tabEvent`.owner=%(user)s
-				OR EXISTS(
-					SELECT `tabDocShare`.name
-					FROM `tabDocShare`
-					WHERE `tabDocShare`.share_doctype='Event'
-						AND `tabDocShare`.share_name=`tabEvent`.name
-						AND `tabDocShare`.user=%(user)s
-				)
-				OR EXISTS(
-					SELECT ep.name
-					FROM `tabEvent Participants` ep
-					WHERE ep.parent=`tabEvent`.name
-						AND {participant_condition}
-				)
-			)
-		AND `tabEvent`.status='Open'
-		ORDER BY `tabEvent`.starts_on""".format(
-			tables=", ".join(tables),
-			filter_condition=filter_condition,
-			reminder_condition="AND `tabEvent`.send_reminder = 1" if for_reminder else "",
-			participant_condition=_participant_condition(target_user),
-		),
-		{
-			"start": start,
-			"end": end,
-			"user": target_user,
-		},
-		as_dict=True,
+
+			if recurring_events:
+				resolved_events.extend(recurring_events)
+			elif (
+				event_candidate.starts_on <= event_end
+				and (not event_candidate.ends_on or event_candidate.ends_on >= event_start)
+				# @dokos: the expansion yielding nothing may mean "every occurrence in the
+				# window was cancelled upstream". Falling back to the raw master would put
+				# the cancelled occurrence straight back into the digest.
+				and get_datetime(event_candidate.starts_on).strftime(INSTANCE_ID_FORMAT)
+				not in parse_excluded_occurrences(event_candidate.get("excluded_occurrences"))
+			):
+				resolved_events.append(event_candidate)
+
+		else:
+			resolved_events.append(event_candidate)
+
+	return sorted(resolved_events, key=lambda d: d["starts_on"])
+
+
+def set_status_of_events(batch_size: int = 5000):
+	"""Close Open events that are definitively over.
+
+	A repeating event is only over once its ``repeat_till`` has passed: its ``ends_on`` is
+	the end of the *first* occurrence and says nothing about the series. Events pulled from
+	Google Calendar carry an ``rrule`` but no ``repeat_till`` at all, so keying on
+	``ends_on`` would close every one of them on the first run. @dokos
+	"""
+	today = getdate(nowdate())
+	events = frappe.get_list(
+		"Event",
+		filters={"status": "Open"},
+		fields=["name", "ends_on", "repeat_till", "repeat_this_event", "rrule"],
+		order_by="modified asc",
+		limit=batch_size,
 	)
 	for event in events:
 		if event.repeat_this_event or event.rrule:

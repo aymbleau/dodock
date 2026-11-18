@@ -749,6 +749,11 @@ DocType fixtures rewritten wholesale by the icon / documentation-link port (#430
   it from Page and Dashboard Chart — files that guard did not name — and passed. The
   guard is now manifest-driven over every DocType carrying the flag, so the next
   wholesale rewrite fails wherever it lands rather than only where we were burned before.
+- Event participants match a user by their email (any case) or by a Contact whose `user`   -> calendar_events.py
+  is that user. Dokos Event Participants link a mandatory Contact and have no             (TestDokosEventParticipant-
+  reference_doctype/reference_docname. The frappe#47563 port (!13281) read those columns   ContactMatch)
+  (unknown column on every Event list) and its -Xtheirs resolution replaced the fork's
+  query-builder _get_events (field_map, cancelled occurrences, dedup) with raw SQL.
 - Event keeps `has_web_view: 1` + `is_published_field: published`, and its controller    -> calendar_events.py
   stays a WebsiteGenerator (fork commit fb3c5b6e33 "feat: Event registrations").         (TestDokosEventWebView)
   Upstream's Event has no web view, so #43092 dropped the flag while adding an icon:
@@ -2258,7 +2263,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosNotificationLogUnknownFromUser
   calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap,
                           TestDokosEventReminderGuards, TestDokosGoogleCalendarSyncGuards,
-                          TestDokosCalendarPyForkSurface, TestDokosCalendarSortingPortGuards
+                          TestDokosCalendarPyForkSurface, TestDokosCalendarSortingPortGuards,
+                          TestDokosEventParticipantContactMatch
   reportview.py        -> TestDokosListDashboardData, TestDokosBulkDeleteSuccessMessage,
                           TestDokosStandardReportColumns, TestDokosGroupByButton
   printing.py          -> TestDokosPrintCertificationHook, TestDokosCoverPages,
@@ -2331,6 +2337,7 @@ from frappe.tests.dokos_specificities.calendar_events import (
 	TestDokosCalendarUpdateEvent,
 	TestDokosCalendarViewHeaderLegend,
 	TestDokosDoctypeAssetScripts,
+	TestDokosEventParticipantContactMatch,
 	TestDokosEventReminderGuards,
 	TestDokosEventSharedParticipantCommunication,
 	TestDokosEventWebView,
@@ -2633,6 +2640,7 @@ __all__ = [
 	"TestDokosEmailGroupUnsubscribeActiveKey",
 	"TestDokosEmailMastheadBranding",
 	"TestDokosEmailTemplatePermissions",
+	"TestDokosEventParticipantContactMatch",
 	"TestDokosEventReminderGuards",
 	"TestDokosEventSharedParticipantCommunication",
 	"TestDokosEventWebView",

@@ -86,26 +86,29 @@ class TestEvent(IntegrationTestCase):
 		from frappe.core.doctype.user.test_user import test_user
 		from frappe.desk.doctype.event.event import update_attending_status
 
-		def make_event(reference_doctype, reference_docname, email=None):
+		# @dokos: participants link a Contact; the Contact's user stands in for upstream's
+		# reference_doctype="User" row
+		def make_contact(email=None, user=None):
+			return frappe.get_doc(
+				doctype="Contact",
+				first_name=frappe.generate_hash(length=8),
+				user=user,
+				email_ids=[{"email_id": email, "is_primary": 1}] if email else [],
+			).insert(ignore_permissions=True)
+
+		def make_event(contact, email=None):
 			return frappe.get_doc(
 				doctype="Event",
 				subject="_Test Participant Event",
 				event_type="Private",
 				starts_on="2025-05-10 10:00:00",
-				event_participants=[
-					{
-						"reference_doctype": reference_doctype,
-						"reference_docname": reference_docname,
-						"email": email,
-					}
-				],
+				event_participants=[{"contact": contact.name, "email": email}],
 			).insert()
 
 		with test_user(roles=[], generated_id=True) as user:
-			contact = frappe.db.get_value("Contact", {"user": user.name})
-			by_email = make_event("Contact", contact, user.email)
-			by_link = make_event("User", user.name)
-			other = make_event("User", "Guest", "someone_else@example.com")
+			by_email = make_event(make_contact(), user.email.upper())
+			by_link = make_event(make_contact(user=user.name))
+			other = make_event(make_contact("someone_else@example.com"), "someone_else@example.com")
 
 			with self.set_user(user.name):
 				listed = frappe.get_list("Event", pluck="name")

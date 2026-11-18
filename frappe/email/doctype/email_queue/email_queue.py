@@ -947,30 +947,11 @@ class QueueBuilder:
 		else:
 			unsubscribed = None
 
-		self._unsubscribed_user_emails = unsubscribed or []
-		# @dokos
-		if self.reference_doctype == "Email Group" and self.reference_name:
-			communication_owner = (
-				frappe.db.get_value("Communication", self.communication, "owner")
-				if self.communication
-				else None
-			)
-			previous_user = frappe.session.user
-			try:
-				if communication_owner:
-					frappe.set_user(communication_owner)
-				frappe.has_permission("Email Group", doc=self.reference_name, ptype="email", throw=True)
-				from frappe.email.doctype.email_group.email_group import get_copy_addresses_data
-
-				eligible = {
-					email.strip().casefold()
-					for email in get_copy_addresses_data(self.reference_name)["emails"]
-				}
-				self._unsubscribed_user_emails.extend(
-					email for email in all_ids if email.strip().casefold() not in eligible
-				)
-			finally:
-				frappe.set_user(previous_user)
+		# `.invalid` is reserved and never delivers (e.g. Administrator's email after a clash)
+		self._unsubscribed_user_emails = [
+			*(unsubscribed or []),
+			*(email for email in all_ids if email.lower().endswith(".invalid")),
+		]
 		return self._unsubscribed_user_emails
 
 	def final_recipients(self):

@@ -1029,6 +1029,8 @@ class TestDokosNotificationSkipsNoreplyRecipients(FrappeTestCase):
 	``get_email_address`` and dropped ``is_a_noreply_email_address`` while the filter stayed
 	(Mode A: ``NameError`` on every email notification). The upstream-file test
 	``test_no_notification_to_noreply_addresses`` would be deleted along with the behaviour.
+	The #46455 port (mail users at their email) resolved its conflict to upstream's plain
+	``list(set(...))`` return and dropped both the filter and the import (Mode A, silent).
 	"""
 
 	def test_noreply_addresses_are_filtered_out(self):
@@ -1044,3 +1046,34 @@ class TestDokosNotificationSkipsNoreplyRecipients(FrappeTestCase):
 		self.assertEqual(recipients, [])
 		self.assertEqual(cc, ["customer@example.com"])
 		self.assertEqual(bcc, [])
+
+
+class TestDokosNotificationLogUnknownFromUser(FrappeTestCase):
+	"""@dokos: ``make_notification_logs`` clears a ``from_user`` that is not a User.
+
+	Notification rules fill ``from_user`` from the reference document's owner, which can be
+	an external sender's email address (document created from an inbound email). The Link
+	validation then fails and no recipient gets the log (origin 7db0901078c). The #46455
+	port replaced the upstream-file test ``test_unknown_from_user_does_not_block_notification``
+	with its own test; this guard keeps the behaviour covered outside the upstream file.
+	"""
+
+	def test_unknown_from_user_is_dropped(self):
+		from frappe.desk.doctype.notification_log.notification_log import _drop_unknown_from_user
+
+		doc = frappe._dict(from_user="external_sender@example.com")
+		_drop_unknown_from_user(doc)
+		self.assertIsNone(doc.from_user)
+
+		doc = frappe._dict(from_user="Administrator")
+		_drop_unknown_from_user(doc)
+		self.assertEqual(doc.from_user, "Administrator")
+
+	def test_make_notification_logs_drops_unknown_from_user(self):
+		import inspect
+
+		from frappe.desk.doctype.notification_log import notification_log
+
+		self.assertIn(
+			"_drop_unknown_from_user(doc)", inspect.getsource(notification_log.make_notification_logs)
+		)

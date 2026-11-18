@@ -10,7 +10,7 @@ from frappe.core.doctype.installed_applications.installed_applications import ge
 from frappe.geo.country_info import get_country_info
 from frappe.permissions import AUTOMATIC_ROLES
 from frappe.translate import send_translations, set_default_language
-from frappe.utils import cint, strip
+from frappe.utils import cint, get_user_by_email, strip
 from frappe.utils.background_jobs import defer_enqueue_after_commit
 from frappe.utils.password import update_password
 from frappe.utils.synchronization import LockTimeoutError, filelock
@@ -352,9 +352,13 @@ def run_setup_success(args):  # nosemgrep
 		login_as_first_user(args)
 
 
-def login_as_first_user(args):
-	if args.get("email") and hasattr(frappe.local, "login_manager"):
-		frappe.local.login_manager.login_as(args.get("email"))
+def login_as_first_user(args):  # nosemgrep
+	email = args.get("email")
+	if not email or not hasattr(frappe.local, "login_manager"):
+		return
+
+	if user_id := get_user_by_email(email):
+		frappe.local.login_manager.login_as(user_id)
 
 
 def get_stages_hooks(args):  # nosemgrep
@@ -459,7 +463,10 @@ def create_or_update_user(args):  # nosemgrep
 	if " " in first_name:
 		first_name, last_name = first_name.split(" ", 1)
 
-	if user := frappe.db.get_value("User", email, ["first_name", "last_name"], as_dict=True):
+	user = frappe.db.get_value(
+		"User", {"email": email.strip().lower()}, ["name", "first_name", "last_name"], as_dict=True
+	)
+	if user and user.name not in frappe.STANDARD_USERS:
 		if user.first_name != first_name or user.last_name != last_name:
 			User = frappe.qb.DocType("User")
 			(
@@ -467,7 +474,7 @@ def create_or_update_user(args):  # nosemgrep
 				.set(User.first_name, first_name)
 				.set(User.last_name, last_name)
 				.set(User.full_name, args.get("full_name"))
-				.where(User.name == email)
+				.where(User.name == user.name)
 			).run()
 	else:
 		_mute_emails, frappe.flags.mute_emails = frappe.flags.mute_emails, True
@@ -488,7 +495,7 @@ def create_or_update_user(args):  # nosemgrep
 		frappe.flags.mute_emails = _mute_emails
 
 	if args.get("password"):
-		update_password(email, args.get("password"))
+		update_password(user.name, args.get("password"))
 
 
 def set_timezone(timezone=None, email=None):
@@ -500,8 +507,9 @@ def set_timezone(timezone=None, email=None):
 	# reshaped set_timezone(args) into set_timezone(timezone=None) and enqueued it; this fork also
 	# needs the initial admin (identified by email) to get the chosen time zone, so we thread `email`
 	# through the signature and the enqueue call instead of relying on the now-removed `args`.
-	if email:
-		frappe.db.set_value("User", email, "time_zone", timezone)
+	# The admin's user ID can differ from their email (frappe#46538): look it up by email.
+	if email and (user_id := get_user_by_email(email)):
+		frappe.db.set_value("User", user_id, "time_zone", timezone)  # @dokos
 
 
 def parse_args(args):  # nosemgrep

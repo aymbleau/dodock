@@ -231,6 +231,17 @@ class TestDokosSetupWizardTimezone(FrappeTestCase):
 			"identified by email (port frappe#40488).",
 		)
 
+	def test_set_timezone_finds_admin_by_email(self):
+		# frappe#46538 (!13282): a user ID can differ from the email. The fork's email
+		# path used the email as the User name and silently skipped such an admin.
+		from frappe.core.doctype.user.test_user import test_user
+		from frappe.desk.page.setup_wizard.setup_wizard import set_timezone
+
+		with test_user(roles=[], generated_id=True, time_zone="Asia/Kolkata") as user:
+			self.assertNotEqual(user.name, user.email)
+			set_timezone(timezone="Europe/Paris", email=user.email.upper())
+			self.assertEqual(frappe.db.get_value("User", user.name, "time_zone"), "Europe/Paris")
+
 	def test_set_timezone_no_email_is_noop_on_admin(self):
 		# Called without email (the STANDARD_USERS-only path) it must not raise.
 		from frappe.desk.page.setup_wizard.setup_wizard import set_timezone

@@ -51,6 +51,8 @@ frappe.ui.form.on("Email Group", {
 			// @dokos
 			setup_email_group_dashboard(frm, frm.fields_dict.member_dashboard.$wrapper);
 			setup_email_group_sources(frm);
+			// @dokos
+			setup_email_group_synchronization_rules(frm);
 			setup_email_group_sidebar(frm);
 			setup_email_group_title_badges(frm);
 			frm.add_custom_button(__("DocType"), () => open_add_from_dialog(frm), __("Add From"));
@@ -513,6 +515,38 @@ async function setup_email_group_sources(frm) {
 		canAdd: frm.perm[0]?.write && frappe.model.can_create("Email Group Source"),
 		canEdit: Boolean(frm.perm[0]?.write && frappe.model.can_write("Email Group Source")),
 	});
+}
+
+// @dokos
+function setup_email_group_synchronization_rules(frm) {
+	const container = frm.fields_dict.synchronization_rules_display?.$wrapper?.[0];
+	if (!container) return;
+	container.replaceChildren();
+
+	const section = document.createElement("section");
+	section.className = "email-group-sync-rules";
+	const heading = document.createElement("h3");
+	heading.textContent = __("Synchronization Rules");
+	const list = document.createElement("ul");
+	for (const rule of [
+		__("When a record no longer matches a source, its origin from that source is removed."),
+		__("Eligible members with another active origin, including a manual addition, remain subscribed."),
+		__("Unsubscribed people are not resubscribed by synchronization."),
+	]) {
+		const item = document.createElement("li");
+		item.textContent = rule;
+		list.append(item);
+	}
+	section.append(heading, list);
+	if (frm.perm[0]?.write) {
+		const button = document.createElement("button");
+		button.type = "button";
+		button.className = "btn btn-default btn-sm";
+		button.textContent = __("Preview Dynamic Sources");
+		button.addEventListener("click", () => open_dynamic_sources_preview(frm));
+		section.append(button);
+	}
+	container.append(section);
 }
 
 // @dokos

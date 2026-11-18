@@ -29,6 +29,7 @@
     "auto_update",
     "daily_sync_time",
     "import_sources_display",
+    "synchronization_rules_display",
     "import_doctype",
     "import_filters",
     "import_filters_display",
@@ -171,6 +172,11 @@
     {
       "depends_on": "eval:doc.membership_mode === 'Dynamic' && !doc.__islocal",
       "fieldname": "import_sources_display",
+      "fieldtype": "HTML"
+    },
+    {
+      "depends_on": "eval:doc.membership_mode === 'Dynamic' && !doc.__islocal",
+      "fieldname": "synchronization_rules_display",
       "fieldtype": "HTML"
     },
     {

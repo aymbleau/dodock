@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, ref } from "vue";
+import SourceFilters from "./SourceFilters.vue"; // @dokos
 
 const props = defineProps({
 	emailGroup: { type: String, required: true },
@@ -153,6 +154,7 @@ async function toggleSource(source, event) {
 				<div class="email-group-source__filters">
 					<span class="text-muted">{{ __("Filters") }}</span>
 					<p v-if="source.filterRows === null" class="text-muted">{{ __("Unable to display filters") }}</p>
+					<SourceFilters v-else-if="canEdit" :source="source" />
 					<p v-else-if="!source.filterRows.length" class="text-muted">{{ __("None") }}</p>
 					<ul v-else class="email-group-source__filter-list">
 						<li v-for="(condition, index) in source.filterRows" :key="index">

@@ -980,6 +980,27 @@
 }
 
 // @dokos
+.email-group-source__filter-editor {
+	margin-top: var(--spacing-2, 8px);
+
+	.filter-action-buttons {
+		justify-content: flex-start;
+		flex-wrap: wrap;
+		gap: var(--spacing-2, 8px);
+		margin-top: var(--spacing-3, 12px);
+	}
+
+	.email-group-source__save-filters {
+		margin-left: auto;
+	}
+
+	[role="status"] {
+		display: block;
+		margin-top: var(--spacing-2, 8px);
+	}
+}
+
+// @dokos
 .email-group-source__filter-list {
 	display: grid;
 	gap: var(--spacing-2, 8px);

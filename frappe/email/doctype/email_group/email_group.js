@@ -354,6 +354,8 @@ async function open_add_members_dialog(frm, initial_tab) {
 	await frm._email_group_sources_ready;
 	return frappe.email_group_dialog.open_for_list({
 		email_group: frm.doc.name,
+		list_title: frm.doc.title || frm.doc.name,
+		member_count: frm.doc.total_subscribers || 0,
 		customer_source: frm.__email_group_add_from_sources?.find((source) => source.key === "customer_group"),
 		extra_sources: frm.__email_group_add_from_sources?.filter((source) => source.key !== "customer_group") || [],
 		initial_tab,

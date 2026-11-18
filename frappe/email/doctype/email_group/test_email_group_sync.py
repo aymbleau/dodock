@@ -1018,6 +1018,24 @@ class TestEmailGroupSync(IntegrationTestCase):
 		self.assertEqual(second_log.exits, 1)
 
 	# @dokos
+	def test_saved_import_source_preserves_generic_fallback_choice(self):
+		from frappe.email.doctype.email_group.email_group import save_import_source_config
+
+		group = make_email_group(f"Source Fallback {frappe.generate_hash(length=8)}")
+		filters = [["User", "name", "=", "Administrator"]]
+		with_fallback = save_import_source_config(group.name, "User", filters)
+		without_fallback = save_import_source_config(
+			group.name, "User", filters, allow_generic_fallback=False
+		)
+		self.assertNotEqual(with_fallback, without_fallback)
+		self.assertTrue(frappe.db.get_value("Email Group Source", with_fallback, "generic_email_field"))
+		self.assertFalse(frappe.db.get_value("Email Group Source", without_fallback, "generic_email_field"))
+		self.assertEqual(
+			without_fallback,
+			save_import_source_config(group.name, "User", filters, allow_generic_fallback=False),
+		)
+
+	# @dokos
 	def test_saved_import_configuration_is_synchronized_as_a_source(self):
 		from frappe.email.doctype.email_group.email_group import (
 			process_email_group_sync_task,

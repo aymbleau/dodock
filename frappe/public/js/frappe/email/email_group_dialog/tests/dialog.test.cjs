@@ -66,6 +66,29 @@ test("customer group selection includes descendants only when requested", async 
 });
 
 // @dokos
+test("customer group changes schedule only the latest preview", async () => {
+  const dialog = new AddMembersDialog({ email_group: "List" });
+  let group = "Retail";
+  let runs = 0;
+  dialog.tab = "group";
+  dialog.dialog = {
+    get_value: () => group,
+    footer: { show() {} },
+    get_primary_btn: () => ({ removeClass() {} }),
+  };
+  dialog.run = () => { runs++; };
+  dialog.source_changed();
+  dialog.source_changed();
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  assert.equal(runs, 1);
+  dialog.source_changed();
+  group = "";
+  dialog.source_changed();
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  assert.equal(runs, 1);
+});
+
+// @dokos
 test("mailing list selection keeps the source list for the preview", async () => {
   let argumentsSent;
   frappe.xcall = async (method, args) => { argumentsSent = args; return ["Member 1"]; };
@@ -92,6 +115,7 @@ test("selecting a tab updates fields through the dialog API", () => {
   const fields = {};
   const dialog = new AddMembersDialog({ email_group: "List" });
   dialog.dialog = {
+    footer: { show() {} },
     fields_dict: { tabs: { $wrapper: [{ querySelectorAll: () => [] }] } },
     get_primary_btn: () => ({ removeClass() {} }),
     set_df_property: (field, property, value) => { fields[field] = { property, value }; },
@@ -119,6 +143,31 @@ test("preview counts distinct addresses and separates exclusions", () => {
     unsubscribed: 1,
     no_email: 1,
   });
+});
+
+// @dokos
+test("row status reflects selection, generic addresses, and exclusions", () => {
+  global.__ = (message) => message;
+  const vm = {
+    checkedEmails: ["one@example.com"],
+    badge: CandidateRow.methods.badge,
+    generic_choice: CandidateRow.methods.generic_choice,
+  };
+  const row = { status: "admissible", canonical_email: "one@example.com" };
+  assert.equal(CandidateRow.methods.row_status.call(vm, row), "Will be added");
+  assert.equal(CandidateRow.methods.row_status.call(vm, { ...row, is_fallback: true }), "Generic address");
+  assert.equal(CandidateRow.methods.row_status.call(vm, { ...row, canonical_email: "other@example.com" }), "Not selected");
+  assert.equal(CandidateRow.methods.row_status.call(vm, { ...row, status: "excluded", reason: "email_group", is_fallback: true }), "Unsubscribed from this list");
+});
+
+// @dokos
+test("missing email status offers completion only for an accessible target", () => {
+  global.__ = (message) => message;
+  const vm = { show_complete: CandidateRow.methods.show_complete };
+  const email = { status: "no_email", can_complete: true, completion_target: { doctype: "Contact", name: "Contact 1" } };
+  assert.equal(CandidateRow.methods.row_status.call(vm, email), "Complete the record");
+  assert.equal(CandidateRow.methods.row_status.call(vm, { ...email, can_complete: false }), "No email address");
+  assert.equal(CandidateRow.methods.row_status.call(vm, { ...email, completion_target: null }), "No email address");
 });
 
 // @dokos
@@ -243,6 +292,22 @@ function candidate(name, status = "admissible", reason = null) {
     reason,
   };
 }
+
+// @dokos
+test("generic fallback choice is sent to preview and addition", async () => {
+  const calls = [];
+  frappe.xcall = async (method, args) => {
+    calls.push({ method, args });
+    return method.endsWith("preview_candidates")
+      ? { results: [candidate("One")] }
+      : { summary: { added: 1 } };
+  };
+  const vm = component({ allow_generic_fallback: false, preselect_admissible: true });
+  await vm.load_preview("List");
+  await vm.submit();
+  assert.equal(calls[0].args.allow_generic_fallback, 0);
+  assert.equal(calls[1].args.allow_generic_fallback, 0);
+});
 
 // @dokos
 test("changed filter keeps the dialog open and asks for a new preview", async () => {
@@ -462,6 +527,13 @@ test("exclusive generic choices require one admissible fallback and contact perm
     no_permission.generic_rows[0].show_exclusive_generic_choice,
     false
   );
+  const mailing_list = component({
+    can_create_contact: true,
+    source_email_group: "Source list",
+    docnames: ["Source"],
+  });
+  await mailing_list.load_preview("First list");
+	assert.equal(mailing_list.generic_rows[0].show_exclusive_generic_choice, true);
 });
 
 test("creating a contact refreshes candidates and automatically subscribes it", async () => {

@@ -215,6 +215,21 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertEqual(next(row.filter_snapshot for row in persisted.sources if row.origin_type == "Dynamic"), filters)
 
 	# @dokos
+	def test_preview_respects_generic_fallback_flag(self):
+		from frappe.email.doctype.email_group import email_group_resolver as resolver
+		from frappe.email.doctype.email_group import email_group_service as service
+
+		with (
+			patch.object(service, "get_writable_group"),
+			patch.object(resolver, "validate_source_email_group"),
+			patch.object(resolver, "resolve_candidates", return_value={"results": []}) as resolve,
+		):
+			resolver.preview_candidates([], "Example", allow_generic_fallback="0")
+			self.assertFalse(resolve.call_args.kwargs["allow_generic_fallback"])
+			resolver.preview_candidates([], "Example", allow_generic_fallback="1")
+			self.assertTrue(resolve.call_args.kwargs["allow_generic_fallback"])
+
+	# @dokos
 	def test_eligible_doctype_list_excludes_submittable_documents(self):
 		from frappe.email.doctype.email_group import email_group_resolver as resolver
 		from frappe.email.doctype.email_group_settings import email_group_settings

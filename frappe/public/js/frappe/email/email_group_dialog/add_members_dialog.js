@@ -7,6 +7,8 @@ import { createApp } from "vue";
 export default class AddMembersDialog {
 	constructor({
 		email_group,
+		list_title,
+		member_count,
 		customer_source,
 		extra_sources = [],
 		component,
@@ -16,6 +18,8 @@ export default class AddMembersDialog {
 	}) {
 		Object.assign(this, {
 			email_group,
+			list_title,
+			member_count,
 			customer_source,
 			extra_sources,
 			component,
@@ -29,7 +33,7 @@ export default class AddMembersDialog {
 	show() {
 		this.dialog = new frappe.ui.Dialog({
 			title: __("Add members", null, "Email Group"),
-			size: "extra-large",
+			size: "large",
 			fields: [
 				{ fieldname: "tabs", fieldtype: "HTML" },
 				{
@@ -38,14 +42,14 @@ export default class AddMembersDialog {
 					fieldtype: "Link",
 					options: this.customer_source?.doctype,
 					only_select: 1,
-					change: () => this.invalidate()
+					change: () => this.source_changed()
 				},
 				{
 					fieldname: "include_children",
-					label: __("Include child groups"),
+					label: __("Include child groups", null, "Email Group"),
 					fieldtype: "Check",
 					default: 1,
-					change: () => this.invalidate()
+					change: () => this.source_changed()
 				},
 				{
 					fieldname: "source_doctype",
@@ -73,7 +77,7 @@ export default class AddMembersDialog {
 					fieldname: "keep_updated",
 					label: __("Keep this mailing list up to date automatically"),
 					fieldtype: "Check",
-					change: () => this.invalidate()
+					change: () => this.source_changed()
 				},
 				{ fieldname: "email_list", label: __("Email Addresses"), fieldtype: "Text" },
 				{
@@ -88,8 +92,14 @@ export default class AddMembersDialog {
 			primary_action_label: __("Preview"),
 			primary_action: () => this.run()
 		});
+		this.dialog.$wrapper.addClass("email-group-add-dialog");
+		const subtitle = document.createElement("div");
+		subtitle.className = "email-group-add-dialog__subtitle";
+		subtitle.textContent = `${this.list_title || this.email_group} · ${__("{0} active members", [this.member_count || 0])}`;
+		this.dialog.$wrapper.find(".modal-title")[0].append(subtitle);
 		this.dialog.onhide = () => {
 			this.version++;
+			clearTimeout(this.preview_timer);
 			this.clear_preview();
 		};
 		this.render_tabs();
@@ -129,6 +139,7 @@ export default class AddMembersDialog {
 		const previous_tab = this.tab;
 		this.tab = tab;
 		this.invalidate();
+		this.dialog.$wrapper?.attr("data-source-tab", tab);
 		const source = this.extra_sources.find(item => `source:${item.key}` === tab);
 		if (source) {
 			this.dialog.set_value("source_group", "");
@@ -141,7 +152,7 @@ export default class AddMembersDialog {
 		}
 		for (const button of this.dialog.fields_dict.tabs.$wrapper[0].querySelectorAll("button")) {
 			button.setAttribute("aria-pressed", String(button.dataset.tab === tab));
-			button.dataset.variant = button.dataset.tab === tab ? "solid" : "outline";
+			button.dataset.variant = "ghost";
 		}
 		for (const [field, visible] of Object.entries({
 			source_group: tab === "group" || Boolean(source),
@@ -160,17 +171,39 @@ export default class AddMembersDialog {
 		this.dialog.set_primary_action(tab === "manual" ? __("Add") : __("Preview"), () =>
 			this.run()
 		);
+		if (tab === "group" && this.dialog.get_value?.("source_group")) this.schedule_group_preview();
 	}
 
 	invalidate() {
+		clearTimeout(this.preview_timer);
 		this.version++;
 		this.clear_preview();
+		this.dialog?.footer.show();
 		this.dialog?.get_primary_btn().removeClass("hide");
 	}
 
+	source_changed() {
+		this.invalidate();
+		if (this.tab === "group" && this.dialog?.get_value("source_group")) {
+			this.schedule_group_preview();
+		}
+	}
+
+	schedule_group_preview() {
+		clearTimeout(this.preview_timer);
+		this.preview_timer = setTimeout(() => {
+			if (this.tab === "group" && this.dialog?.get_value("source_group")) this.run();
+		}, 250);
+	}
+
 	clear_preview() {
+		if (this.vm && this.preview_tab === "group") {
+			this.group_selection_mode = this.vm.selection_mode;
+			this.group_allow_generic_fallback = this.vm.allow_generic_fallback;
+		}
 		this.app?.unmount();
 		this.app = null;
+		this.vm = null;
 	}
 
 	render_filters() {
@@ -178,17 +211,20 @@ export default class AddMembersDialog {
 		const doctype = this.dialog.get_value("source_doctype");
 		this.filter_doctype = doctype;
 		this.filter_group = null;
-		const wrapper = this.dialog.fields_dict.filters.$wrapper.empty();
+		const wrapper = this.dialog.fields_dict.filters.$wrapper;
+		wrapper.off(".emailGroupFilters").empty();
 		if (!doctype) return;
 		frappe.model.with_doctype(doctype, () => {
 			if (doctype !== this.filter_doctype) return;
 			this.filter_group = new frappe.ui.FilterGroup({
 				parent: wrapper,
 				doctype,
+				on_change: () => this.invalidate(),
 				field_option: option => this.filter_field_option(doctype, option)
 			});
 			this.filter_group.wrapper.find(".apply-filters").hide();
-			wrapper.on("change input click", () => this.invalidate());
+			wrapper.on("change.emailGroupFilters input.emailGroupFilters", () => this.invalidate());
+			wrapper.on("click.emailGroupFilters", ".add-filter, .remove-filter, .clear-filters", () => this.invalidate());
 		});
 	}
 
@@ -304,6 +340,8 @@ export default class AddMembersDialog {
 	show_preview({ doctype, filters, names, source_email_group }, keep_updated) {
 		this.clear_preview();
 		this.app = createApp(this.component, {
+			embedded: true,
+			show_generic_fallback: this.tab === "group",
 			doctype,
 			docnames: names,
 			filter_context: filters ? { doctype, filters } : null,
@@ -313,13 +351,23 @@ export default class AddMembersDialog {
 			preselect_admissible: true,
 			can_create_contact: frappe.model.can_create("Contact"),
 			on_create_contact: this.create_contact,
+			on_complete_record: ({ target }) => {
+				this.dialog.hide();
+				frappe.set_route("Form", target.doctype, target.name);
+			},
 			on_added: () => this.on_added?.(),
 			on_close: () => this.dialog.hide()
 		});
 		this.app.config.globalProperties.__ = window.__;
 		this.app.config.globalProperties.frappe = window.frappe;
 		const vm = this.app.mount(this.dialog.fields_dict.preview.$wrapper[0]);
-		this.dialog.get_primary_btn().addClass("hide");
+		this.vm = vm;
+		this.preview_tab = this.tab;
+		if (this.tab === "group") {
+			if (this.group_selection_mode) vm.selection_mode = this.group_selection_mode;
+			if (this.group_allow_generic_fallback !== undefined) vm.allow_generic_fallback = this.group_allow_generic_fallback;
+		}
+		this.dialog.footer.hide();
 		vm.load_preview(this.email_group);
 	}
 }

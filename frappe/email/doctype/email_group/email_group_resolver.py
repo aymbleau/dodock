@@ -832,7 +832,7 @@ def preview_candidates(
 		explicit_generic_emails=frappe.parse_json(explicit_generic_emails)
 		if isinstance(explicit_generic_emails, str)
 		else explicit_generic_emails,
-		allow_generic_fallback=bool(allow_generic_fallback),
+		allow_generic_fallback=bool(cint(allow_generic_fallback)),
 	)
 	if sample_limit:
 		result["preview"] = {
@@ -973,7 +973,7 @@ def add_candidate_selection(
 		"contact_fields": contact_fields,
 		"generic_email_field": generic_email_field,
 		"explicit_generic_emails": explicit_generic_emails,
-		"allow_generic_fallback": allow_generic_fallback,
+		"allow_generic_fallback": bool(cint(allow_generic_fallback)),
 		"legal_basis": legal_basis,
 		"source_email_group": source_email_group,
 		"filter_context": filter_context,
@@ -1143,7 +1143,7 @@ def _add_candidate_selection(
 		from frappe.email.doctype.email_group.email_group import save_import_source_config
 
 		source_name = save_import_source_config(
-			email_group, context["doctype"], context.get("filters"), selection_mode
+			email_group, context["doctype"], context.get("filters"), selection_mode, allow_generic_fallback
 		)
 		requested = list(set(requested) | set(candidates_by_email))
 	seen: set[str] = set()

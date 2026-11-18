@@ -193,3 +193,30 @@ class TestDokosEmailGroupComposerRecipientsCheck(FrappeTestCase):
 				subject="test",
 				send_email=1,
 			)
+
+
+class TestDokosEmailGroupQueueEligibleMembers(FrappeTestCase):
+	"""@dokos: ``QueueBuilder`` drops Email Group recipients that are not eligible members.
+
+	A mailing-list send (ca2175c93c1) only reaches the addresses ``get_copy_addresses_data``
+	returns for the group. The port of frappe#47921 (!13274) resolved its conflict to the
+	upstream side and dropped the filter, so every recipient got the email.
+	"""
+
+	def test_non_member_is_filtered_out_of_an_email_group_send(self):
+		from frappe.email.doctype.email_group import email_group
+		from frappe.email.doctype.email_queue.email_queue import QueueBuilder
+
+		group = make_email_group(f"_Test Guard Queue {frappe.generate_hash(length=8)}")
+		builder = QueueBuilder(
+			recipients=["member@example.com", "outsider@example.com"],
+			sender="admin@example.com",
+			subject="test",
+			message="test",
+			reference_doctype="Email Group",
+			reference_name=group.name,
+		)
+		with patch.object(
+			email_group, "get_copy_addresses_data", return_value={"emails": ["member@example.com"]}
+		):
+			self.assertEqual(builder.final_recipients(), ["member@example.com"])

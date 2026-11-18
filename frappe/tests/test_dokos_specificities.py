@@ -1535,6 +1535,8 @@ Email Group (distribution lists)
   inserts are covered. The "Type" check tested the empty email_group instead.
 - communication.email.make checks an Email Group send (BCC only, eligible members) before  -> email_groups.py (TestDokosEmailGroupComposerRecipientsCheck)
   _make builds the print and attachments. The frappe#44537 port (!11872) dropped it.
+- QueueBuilder drops Email Group recipients that are not eligible members of the group.     -> email_groups.py (TestDokosEmailGroupQueueEligibleMembers)
+  The frappe#47921 port (!13274) dropped it.
 
 Mailing lists (Email Group service, resolver, oppositions)
 - The resolver reads a client-supplied generic_email_field only if it is an Email field   -> mailing_lists.py (TestDokosResolverGenericEmailField)
@@ -2455,6 +2457,7 @@ from frappe.tests.dokos_specificities.email_groups import (
 	TestDokosEmailGroupDialogLinks,
 	TestDokosEmailGroupImportSource,
 	TestDokosEmailGroupOppositionTargetPermission,
+	TestDokosEmailGroupQueueEligibleMembers,
 	TestDokosEmailGroupUnsubscribeActiveKey,
 )
 from frappe.tests.dokos_specificities.email_templates import (

@@ -954,6 +954,12 @@
 }
 
 // @dokos
+.email-group-sources-add {
+	margin-top: var(--spacing-4, 16px);
+	border-style: dashed;
+}
+
+// @dokos
 .email-group-sources-table-wrap {
 	display: grid;
 	gap: var(--spacing-3, 12px);

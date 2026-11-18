@@ -143,16 +143,12 @@ async function toggleSource(source, event) {
 }
 </script>
 
-<!-- @dokos  -->
 <template>
+<!-- @dokos --> 
 	<div>
 		<!-- Header -->
 		<div class="email-group-sources-header">
-			<!-- @dokos -->
 			<strong>{{ __("Sources") }}</strong>
-			<button v-if="canAdd" type="button" class="btn btn-default btn-xs" @click="addSource">
-				{{ __("Add Source") }}
-			</button>
 		</div>
 		<!-- Empty state -->
 		<div v-if="loading" class="text-muted">{{ __("Loading…") }}</div>
@@ -223,5 +219,8 @@ async function toggleSource(source, event) {
 				</div>
 			</div>
 		</div>
+		<button v-if="canAdd && !loading" type="button" class="btn btn-default btn-xs email-group-sources-add" @click="addSource">
+			{{ __("Add Source") }}
+		</button>
 	</div>
 </template>

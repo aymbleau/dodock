@@ -914,6 +914,12 @@
 	button + button {
 		margin-left: var(--spacing-2, 8px);
 	}
+
+	.email-group-preview__sync:not(:empty) {
+		margin: var(--spacing-4, 16px) 0 0;
+		padding-top: var(--spacing-3, 12px);
+		border-top: 1px solid var(--border-color);
+	}
 }
 
 // @dokos

@@ -579,6 +579,22 @@ function setup_email_group_preview(frm, container) {
 	explanation.textContent = __("Calculate a preview using the saved sources and criteria.", null, "Email Group");
 	const result = document.createElement("div");
 	result.setAttribute("aria-live", "polite");
+	const sync_status = document.createElement("p");
+	sync_status.className = "email-group-preview__sync text-muted";
+	frm._email_group_update_preview_sync = (log) => {
+		if (!log) {
+			sync_status.textContent = __("Not synchronized");
+			return;
+		}
+		const status = __(log.status || "", null, "Email Group Sync Log");
+		const date = log.ended_at || log.started_at;
+		sync_status.textContent = date
+			? __("Last synchronization: {0} · {1}", [frappe.datetime.str_to_user(date), status], "Email Group")
+			: __("Last synchronization: {0}", [status], "Email Group");
+	};
+	if (frm._email_group_latest_sync?.name === frm.doc.name) {
+		frm._email_group_update_preview_sync(frm._email_group_latest_sync.log);
+	}
 	const calculate = document.createElement("button");
 	calculate.type = "button";
 	calculate.className = "btn btn-default btn-sm";
@@ -639,7 +655,7 @@ function setup_email_group_preview(frm, container) {
 			if (current_request === request_id) calculate.disabled = false;
 		}
 	});
-	preview.append(heading, explanation, result, calculate, details);
+	preview.append(heading, explanation, result, calculate, details, sync_status);
 	container.append(preview);
 }
 

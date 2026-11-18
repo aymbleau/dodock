@@ -89,7 +89,7 @@
 
 	&__indicators {
 		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); // @dokos
 		gap: var(--spacing-3, 12px);
 		margin-bottom: var(--spacing-5, 20px);
 	}
@@ -207,6 +207,7 @@
 		min-width: 980px;
 		table-layout: fixed;
 		overflow: visible; // @dokos
+		overflow: visible; // @dokos
 	}
 
 	&__member-table th:nth-child(1),
@@ -216,6 +217,7 @@
 
 	&__member-table th:nth-child(2),
 	&__member-table td:nth-child(2) {
+		width: 22%; // @dokos
 		width: 22%; // @dokos
 	}
 

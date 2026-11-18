@@ -7,6 +7,8 @@ import { formatFilterSnapshot } from "./filter_format.mjs";
 import { sourceSyncMessage, syncLogMessage } from "./sync_messages.mjs";
 
 export function setupEmailGroupDashboard(frm, container, actions) {
+	// @dokos
+	const emailGroupName = frm.doc.name;
 	const escape = value => frappe.utils.escape_html(String(value || ""));
 	const root = container.find(".email-group-dashboard");
 	frm.fields_dict.sends_dashboard.$wrapper.html("<div data-newsletters></div>");
@@ -370,6 +372,11 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 			})
 			.then(rows => {
 				syncState.runs = rows;
+				// @dokos
+				if (frm.doc.name === emailGroupName) {
+					frm._email_group_latest_sync = { name: emailGroupName, log: rows[0] || null };
+					frm._email_group_update_preview_sync?.(rows[0] || null);
+				}
 				const wasActive = syncState.active;
 				syncState.active = rows.some(row => ["Queued", "Running"].includes(row.status));
 				if (!syncState.starting) {

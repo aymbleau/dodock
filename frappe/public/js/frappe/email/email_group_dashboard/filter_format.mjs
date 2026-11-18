@@ -1,5 +1,5 @@
 // @dokos
-export function formatFilterSnapshot(snapshot, defaultDoctype, translate, getField) {
+export function formatFilterSnapshot(snapshot, defaultDoctype, translate, getField, options = {}) {
 	const operators = {
 		"=": "is equal to",
 		"!=": "is not equal to",
@@ -35,6 +35,13 @@ export function formatFilterSnapshot(snapshot, defaultDoctype, translate, getFie
 		return conditions.map(([doctype, field, operator, value]) => {
 			if (typeof field !== "string" || typeof operator !== "string") throw new Error();
 			const definition = getField(doctype, field);
+			if (options.humanizeLike && typeof value === "string" && !value.includes("_")) {
+				const pattern = value.match(/^%([^%]+)%$/);
+				if (pattern && ["like", "not like"].includes(operator.toLowerCase())) {
+					operator = operator.toLowerCase() === "like" ? "contains" : "does not contain";
+					value = pattern[1];
+				}
+			}
 			const formatValue = (item) => {
 				if (item === null) return translate("Empty");
 				if (typeof item === "object") return JSON.stringify(item);
@@ -42,11 +49,15 @@ export function formatFilterSnapshot(snapshot, defaultDoctype, translate, getFie
 				return definition?.fieldtype === "Select" ? translate(text) : text;
 			};
 			return [
-				doctype ? translate(doctype) : "",
+				doctype && !options.omitDoctype ? translate(doctype) : "",
 				translate(definition?.label || field),
-				operators[operator.toLowerCase()] ? translate(operators[operator.toLowerCase()]) : operator,
+				operators[operator.toLowerCase()]
+					? translate(operators[operator.toLowerCase()])
+					: options.humanizeLike && ["contains", "does not contain"].includes(operator)
+						? translate(operator)
+						: operator,
 				Array.isArray(value) ? value.map(formatValue).join(", ") : formatValue(value),
-			].filter(Boolean).join(" · ");
+			].filter(Boolean).join(options.separator ?? " · ");
 		});
 	} catch {
 		return null;

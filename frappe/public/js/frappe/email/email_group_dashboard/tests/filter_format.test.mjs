@@ -42,3 +42,18 @@ test("handles empty and unsupported filters without discarding their raw content
 	assert.equal(formatFilterSnapshot("not json", "Contact", translate, getField), null);
 	assert.equal(formatFilterSnapshot('[["unknown"]]', "Contact", translate, getField), null);
 });
+
+// @dokos
+test("formats contains patterns for a source without changing other wildcard patterns", () => {
+	const options = { omitDoctype: true, humanizeLike: true, separator: " " };
+	assert.deepEqual(formatFilterSnapshot('[ ["Contact", "name", "like", "%mary%"] ]', "Contact", translate, getField, options), [
+		"name contains mary",
+	]);
+	assert.deepEqual(formatFilterSnapshot('[["name", "like", "%ma_ry%"]]', "Contact", translate, getField, options), [
+		"name matches %ma_ry%",
+	]);
+	assert.deepEqual(formatFilterSnapshot('[["name", "not like", "%mary%"]]', "Contact", translate, getField, options), [
+		"name does not contain mary",
+	]);
+	assert.deepEqual(formatFilterSnapshot("[]", "Contact", translate, getField, options), []);
+});

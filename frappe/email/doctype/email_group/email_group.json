@@ -14,8 +14,10 @@
     "member_dashboard",
     "settings_tab",
     "title",
+    "list_type_choices",
     "email_group_type",
     "default_legal_basis",
+    "membership_mode_choices",
     "membership_mode",
     "total_subscribers",
     "sign_up_and_confirmation_section",
@@ -27,6 +29,7 @@
     "auto_update",
     "daily_sync_time",
     "import_sources_display",
+    "synchronization_rules_display",
     "import_doctype",
     "import_filters",
     "import_filters_display",
@@ -49,6 +52,14 @@
       "fieldname": "settings_tab",
       "fieldtype": "Tab Break",
       "label": "Settings and Criteria"
+    },
+    {
+      "fieldname": "list_type_choices",
+      "fieldtype": "HTML"
+    },
+    {
+      "fieldname": "membership_mode_choices",
+      "fieldtype": "HTML"
     },
     {
       "fieldname": "title",
@@ -161,6 +172,11 @@
     {
       "depends_on": "eval:doc.membership_mode === 'Dynamic' && !doc.__islocal",
       "fieldname": "import_sources_display",
+      "fieldtype": "HTML"
+    },
+    {
+      "depends_on": "eval:doc.membership_mode === 'Dynamic' && !doc.__islocal",
+      "fieldname": "synchronization_rules_display",
       "fieldtype": "HTML"
     },
     {

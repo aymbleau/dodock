@@ -3,8 +3,13 @@ import MemberDashboard from "./email_group_dashboard/MemberDashboard.vue";
 import SyncDashboard from "./email_group_dashboard/SyncDashboard.vue";
 import SourcesTable from "./email_group_dashboard/SourcesTable.vue";
 import { setupEmailGroupDashboard } from "./email_group_dashboard/dashboard.js";
+// @dokos
+import { formatFilterSnapshot } from "./email_group_dashboard/filter_format.mjs";
 
 frappe.provide("frappe.email_group_dashboard");
+
+// @dokos
+frappe.email_group_dashboard.formatFilterSnapshot = formatFilterSnapshot;
 
 frappe.email_group_dashboard.mount = (container, props) => {
 	const app = createApp(MemberDashboard, props);

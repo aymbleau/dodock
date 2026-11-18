@@ -10,7 +10,10 @@ frappe.ui.form.on("Email Group", {
 	// @dokos
 	membership_mode(frm) {
 		render_email_group_choices(frm);
-		if (!frm.is_new()) setup_email_group_sidebar(frm);
+		if (!frm.is_new()) {
+			setup_email_group_sidebar(frm);
+			update_dynamic_sources_button(frm);
+		}
 		return set_default_daily_update(frm);
 	},
 
@@ -92,12 +95,7 @@ frappe.ui.form.on("Email Group", {
 				__("Action"),
 			);
 			// @dokos
-			frm.add_custom_button(
-				__("Manage Dynamic Sources"),
-				() =>
-					frappe.set_route("List", "Email Group Source", { email_group: frm.doc.name }),
-				__("Action"),
-			);
+			update_dynamic_sources_button(frm);
 			// @dokos
 			frm.add_custom_button(
 				__("Preview Dynamic Sources"),
@@ -170,6 +168,23 @@ frappe.ui.form.on("Email Group", {
 		}
 	},
 });
+
+// @dokos
+function update_dynamic_sources_button(frm) {
+	const label = __("Manage Dynamic Sources");
+	const group = __("Action");
+	if (frm.doc.membership_mode !== "Dynamic") {
+		if (frm.custom_buttons?.[label]) frm.remove_custom_button(label, group);
+		return;
+	}
+	if (!frm.custom_buttons?.[label]) {
+		frm.add_custom_button(
+			label,
+			() => frappe.set_route("List", "Email Group Source", { email_group: frm.doc.name }),
+			group,
+		);
+	}
+}
 
 // @dokos
 function render_email_group_choices(frm) {
@@ -541,7 +556,10 @@ function setup_email_group_synchronization_rules(frm) {
 		__("Unsubscribed people are not resubscribed by synchronization.", null, "Email Group"),
 	]) {
 		const item = document.createElement("li");
-		item.textContent = rule;
+		const icon = document.createElement("span");
+		icon.setAttribute("aria-hidden", "true");
+		icon.innerHTML = frappe.utils.icon("arrow-right", "xs");
+		item.append(icon, document.createTextNode(rule));
 		list.append(item);
 	}
 	section.append(heading, list);

@@ -29,7 +29,7 @@ async function loadSources() {
 			filters: { email_group: props.emailGroup },
 			// @dokos
 			fields: [
-				"name", "source_doctype", "filters", "enabled", "last_sync_at", "responsible_user",
+				"name", "source_doctype", "filters", "enabled",
 				"selection_mode", "contact_discovery", "generic_email_field",
 			],
 			order_by: "modified desc",
@@ -45,11 +45,6 @@ async function loadSources() {
 
 // @dokos
 onMounted(loadSources);
-
-// @dokos
-function formatDateTime(value) {
-	return value ? frappe.datetime.str_to_user(value) : "—";
-}
 
 // @dokos
 function parseFilters(value) {
@@ -206,23 +201,9 @@ async function toggleSource(source, event) {
 					<SourceFallback v-if="canEdit && source.contact_discovery !== 'None' && source.selection_mode !== 'Direct Email'"
 						:source="source" @saved="onChanged" />
 				</div>
-				<div class="email-group-source__resolution">
-					<div v-if="!canEdit || source.contact_discovery === 'None' || source.selection_mode === 'Direct Email'">
+				<div v-if="!canEdit || source.contact_discovery === 'None' || source.selection_mode === 'Direct Email'" class="email-group-source__resolution">
 						<span class="text-muted">{{ __("Selection Mode") }}: </span>
 						<strong>{{ __(source.selection_mode, null, "Email Group Source") }}</strong>
-					</div>
-					<div>
-						<span class="text-muted">{{ __("Contact Discovery") }}: </span>
-						<strong>{{ __(source.contact_discovery, null, "Email Group Source") }}</strong>
-					</div>
-					<div v-if="source.generic_email_field">
-						<span class="text-muted">{{ __("Generic Email Field") }}: </span>
-						<strong>{{ source.generic_email_field }}</strong>
-					</div>
-				</div>
-				<div class="email-group-source__details text-muted">
-					<span>{{ __("Last Source Update") }}: {{ formatDateTime(source.last_sync_at) }}</span>
-					<span>{{ __("Responsible User") }}: {{ source.responsible_user || "—" }}</span>
 				</div>
 			</div>
 		</div>

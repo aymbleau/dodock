@@ -40,7 +40,7 @@ onMounted(() => {
 // @dokos
 async function saveFilters() {
 	if (filterGroup.filters.some(filter => !filterGroup.is_complete(filter))) {
-		message.value = __("Complete or remove unfinished filters before saving.");
+		message.value = __("Complete or remove unfinished filters before saving.", null, "Email Group Source");
 		return;
 	}
 	saving.value = true;
@@ -54,7 +54,7 @@ async function saveFilters() {
 		props.source.filters = updated.filters;
 		message.value = __("Saved");
 	} catch {
-		message.value = __("Unable to update the source. Check your permissions and try again.");
+		message.value = __("Unable to update the source. Check your permissions and try again.", null, "Email Group Source");
 	} finally {
 		saving.value = false;
 	}

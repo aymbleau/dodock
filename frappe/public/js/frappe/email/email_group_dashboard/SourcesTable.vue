@@ -107,7 +107,7 @@ async function toggleSource(source, event) {
 		source.enabled = updated.enabled;
 	} catch {
 		input.checked = Boolean(source.enabled);
-		frappe.msgprint(__("Unable to update the source. Check your permissions and try again."));
+		frappe.msgprint(__("Unable to update the source. Check your permissions and try again.", null, "Email Group Source"));
 	} finally {
 		source.saving = false;
 	}
@@ -128,11 +128,11 @@ async function toggleSource(source, event) {
 		<div v-if="loading" class="text-muted">{{ __("Loading…") }}</div>
 		<div v-else-if="error" class="text-muted">{{ error }}</div>
 		<div v-else-if="!sources.length" class="text-muted">
-			{{ isDynamic ? __("Configuration incomplete: this dynamic list has no source. Add a source to synchronize it.") : __("No sources configured") }}
+			{{ isDynamic ? __("Configuration incomplete: this dynamic list has no source. Add a source to synchronize it.", null, "Email Group Source") : __("No sources configured") }}
 		</div>
 		<div v-else class="email-group-sources-table-wrap">
 			<div v-if="isDynamic && !sources.some(source => source.enabled)" class="text-muted">
-				{{ __("Configuration incomplete: this dynamic list has no enabled source. Enable a source to synchronize it.") }}
+				{{ __("Configuration incomplete: this dynamic list has no enabled source. Enable a source to synchronize it.", null, "Email Group Source") }}
 			</div>
 			<div v-for="source in sources" :key="source.name" class="email-group-source">
 				<div class="email-group-source__heading">
@@ -153,7 +153,7 @@ async function toggleSource(source, event) {
 				</div>
 				<div class="email-group-source__filters">
 					<span class="text-muted">{{ __("Filters") }}</span>
-					<p v-if="source.filterRows === null" class="text-muted">{{ __("Unable to display filters") }}</p>
+					<p v-if="source.filterRows === null" class="text-muted">{{ __("Unable to display filters", null, "Email Group Source") }}</p>
 					<SourceFilters v-else-if="canEdit" :source="source" />
 					<p v-else-if="!source.filterRows.length" class="text-muted">{{ __("None") }}</p>
 					<ul v-else class="email-group-source__filter-list">

@@ -163,25 +163,25 @@ function render_email_group_choices(frm) {
 		{
 			field: "email_group_type",
 			container: "list_type_choices",
-			legend: __("List Nature"),
-			description: __("Determines whether messages include an unsubscribe link."),
+			legend: __("List Nature", null, "Email Group"),
+			description: __("Determines whether messages include an unsubscribe link.", null, "Email Group"),
 			choices: [
 				[
 					"Marketing",
-					__("Marketing Communication"),
-					__("An unsubscribe link is added to each message.")
+					__("Marketing Communication", null, "Email Group"),
+					__("An unsubscribe link is added to each message.", null, "Email Group")
 				],
-				["Service", __("Service Information"), __("Messages necessary for the service.")]
+				["Service", __("Service Information", null, "Email Group"), __("Messages necessary for the service.", null, "Email Group")]
 			]
 		},
 		{
 			field: "membership_mode",
 			container: "membership_mode_choices",
 			legend: __("Update"),
-			description: __("Sources and criteria for members."),
+			description: __("Sources and criteria for members.", null, "Email Group"),
 			choices: [
-				["Static", __("Static"), __("Changed only by manual additions and removals.")],
-				["Dynamic", __("Dynamic"), __("Updated from configured sources.")]
+				["Static", __("Static"), __("Changed only by manual additions and removals.", null, "Email Group")],
+				["Dynamic", __("Dynamic"), __("Updated from configured sources.", null, "Email Group")]
 			]
 		}
 	];
@@ -527,12 +527,12 @@ function setup_email_group_synchronization_rules(frm) {
 	const section = document.createElement("section");
 	section.className = "email-group-sync-rules";
 	const heading = document.createElement("h3");
-	heading.textContent = __("Synchronization Rules");
+	heading.textContent = __("Synchronization Rules", null, "Email Group");
 	const list = document.createElement("ul");
 	for (const rule of [
-		__("When a record no longer matches a source, its origin from that source is removed."),
-		__("Eligible members with another active origin, including a manual addition, remain subscribed."),
-		__("Unsubscribed people are not resubscribed by synchronization."),
+		__("When a record no longer matches a source, its origin from that source is removed.", null, "Email Group"),
+		__("Eligible members with another active origin, including a manual addition, remain subscribed.", null, "Email Group"),
+		__("Unsubscribed people are not resubscribed by synchronization.", null, "Email Group"),
 	]) {
 		const item = document.createElement("li");
 		item.textContent = rule;
@@ -553,22 +553,22 @@ function setup_email_group_preview(frm, container) {
 	heading.textContent = __("Preview");
 	const explanation = document.createElement("p");
 	explanation.className = "text-muted";
-	explanation.textContent = __("Calculate a preview using the saved sources and criteria.");
+	explanation.textContent = __("Calculate a preview using the saved sources and criteria.", null, "Email Group");
 	const result = document.createElement("div");
 	result.setAttribute("aria-live", "polite");
 	const calculate = document.createElement("button");
 	calculate.type = "button";
 	calculate.className = "btn btn-default btn-sm";
-	calculate.textContent = __("Calculate Preview");
+	calculate.textContent = __("Calculate Preview", null, "Email Group");
 	const details = document.createElement("button");
 	details.type = "button";
 	details.className = "btn btn-default btn-sm d-none";
-	details.textContent = __("View Recipients");
+	details.textContent = __("View Recipients", null, "Email Group");
 	details.addEventListener("click", () => open_dynamic_sources_preview(frm));
 	calculate.addEventListener("click", async () => {
 		calculate.disabled = true;
 		details.classList.add("d-none");
-		result.textContent = __("Calculating…");
+		result.textContent = __("Calculating…", null, "Email Group");
 		try {
 			const response = await frappe.xcall(
 				"frappe.email.doctype.email_group_source.email_group_source.preview_sources",
@@ -598,11 +598,11 @@ function setup_email_group_preview(frm, container) {
 			note.className = "text-muted";
 			note.textContent = __("Calculated at {0}. Categories can overlap. Recalculate after changing sources or criteria.", [
 				frappe.datetime.str_to_user(frappe.datetime.now_datetime()),
-			]);
+			], "Email Group");
 			result.append(note);
 			details.classList.remove("d-none");
 		} catch (error) {
-			if (preview.isConnected) result.textContent = __("Unable to calculate the preview. Try again.");
+			if (preview.isConnected) result.textContent = __("Unable to calculate the preview. Try again.", null, "Email Group");
 		} finally {
 			calculate.disabled = false;
 		}

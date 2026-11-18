@@ -171,6 +171,15 @@ class TestWebhook(IntegrationTestCase):
 		# retrieve or create a User webhook for `after_insert`
 		self.responses = responses.RequestsMock()
 		self.responses.start()
+		# The SSRF guard resolves the host before the mocked transport; keep that off the network.
+		self.enterContext(
+			patch(
+				"socket.getaddrinfo",
+				side_effect=lambda host, port, *args, **kwargs: TestWebhookRequest.resolve_host(
+					"example.com", port
+				),
+			)
+		)
 
 		self.responses.add(
 			responses.POST,

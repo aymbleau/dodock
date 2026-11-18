@@ -7,7 +7,9 @@ const props = defineProps({
 	responsibleUser: { type: String, default: "" },
 	canAdd: { type: Boolean, default: false },
 	canEdit: { type: Boolean, default: false },
-	isDynamic: { type: Boolean, default: false }
+	isDynamic: { type: Boolean, default: false },
+	// @dokos
+	onChanged: { type: Function, default: () => {} }
 });
 
 const sources = ref([]);
@@ -86,7 +88,10 @@ function addSource() {
 		},
 		(dialog) => {
 			if (dialog instanceof frappe.ui.form.QuickEntryForm) {
-				dialog.after_insert = loadSources;
+				dialog.after_insert = () => {
+					props.onChanged();
+					loadSources();
+				};
 				dialog.skip_redirect_on_error = true;
 			}
 		},
@@ -105,6 +110,7 @@ async function updateSelectionMode(source, event) {
 			fieldname: { selection_mode: input.value },
 		});
 		source.selection_mode = updated.selection_mode;
+		props.onChanged();
 	} catch {
 		input.checked = false;
 		const previousInput = input.closest("fieldset").querySelector(`input[value="${previous}"]`);
@@ -127,6 +133,7 @@ async function toggleSource(source, event) {
 			fieldname: { enabled },
 		});
 		source.enabled = updated.enabled;
+		props.onChanged();
 	} catch {
 		input.checked = Boolean(source.enabled);
 		frappe.msgprint(__("Unable to update the source. Check your permissions and try again.", null, "Email Group Source"));
@@ -177,7 +184,7 @@ async function toggleSource(source, event) {
 				<div class="email-group-source__filters">
 					<span class="text-muted">{{ __("Filters") }}</span>
 					<p v-if="source.filterRows === null" class="text-muted">{{ __("Unable to display filters", null, "Email Group Source") }}</p>
-					<SourceFilters v-else-if="canEdit" :source="source" />
+					<SourceFilters v-else-if="canEdit" :source="source" @saved="onChanged" />
 					<p v-else-if="!source.filterRows.length" class="text-muted">{{ __("None") }}</p>
 					<ul v-else class="email-group-source__filter-list">
 						<li v-for="(condition, index) in source.filterRows" :key="index">

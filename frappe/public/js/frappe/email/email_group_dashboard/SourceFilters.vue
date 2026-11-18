@@ -3,6 +3,8 @@ import { onMounted, ref } from "vue";
 
 // @dokos
 const props = defineProps({ source: { type: Object, required: true } });
+// @dokos
+const emit = defineEmits(["saved"]);
 const container = ref(null);
 const actions = ref(null);
 const ready = ref(false);
@@ -52,6 +54,7 @@ async function saveFilters() {
 			fieldname: { filters: JSON.stringify(filterGroup.get_filters()) },
 		});
 		props.source.filters = updated.filters;
+		emit("saved");
 		message.value = __("Saved");
 	} catch {
 		message.value = __("Unable to update the source. Check your permissions and try again.", null, "Email Group Source");

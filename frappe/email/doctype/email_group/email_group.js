@@ -534,6 +534,8 @@ async function setup_email_group_sources(frm) {
 		isDynamic: frm.doc.membership_mode === "Dynamic",
 		canAdd: frm.perm[0]?.write && frappe.model.can_create("Email Group Source"),
 		canEdit: Boolean(frm.perm[0]?.write && frappe.model.can_write("Email Group Source")),
+		// @dokos
+		onChanged: () => frm._email_group_invalidate_preview?.(),
 	});
 }
 
@@ -567,6 +569,7 @@ function setup_email_group_synchronization_rules(frm) {
 
 // @dokos
 function setup_email_group_preview(frm, container) {
+	let request_id = 0;
 	const preview = document.createElement("section");
 	preview.className = "email-group-preview";
 	const heading = document.createElement("h3");
@@ -585,7 +588,16 @@ function setup_email_group_preview(frm, container) {
 	details.className = "btn btn-default btn-sm d-none";
 	details.textContent = __("View Recipients", null, "Email Group");
 	details.addEventListener("click", () => open_dynamic_sources_preview(frm));
+	frm._email_group_invalidate_preview = () => {
+		request_id++;
+		if (result.textContent) {
+			result.textContent = __("Sources changed. Calculate the preview again.", null, "Email Group");
+		}
+		details.classList.add("d-none");
+		calculate.disabled = false;
+	};
 	calculate.addEventListener("click", async () => {
+		const current_request = ++request_id;
 		calculate.disabled = true;
 		details.classList.add("d-none");
 		result.textContent = __("Calculating…", null, "Email Group");
@@ -594,7 +606,7 @@ function setup_email_group_preview(frm, container) {
 				"frappe.email.doctype.email_group_source.email_group_source.preview_sources",
 				{ email_group: frm.doc.name, page_length: 1 },
 			);
-			if (!preview.isConnected) return;
+			if (!preview.isConnected || current_request !== request_id) return;
 			result.replaceChildren();
 			const counts = response.counts;
 			const list = document.createElement("dl");
@@ -622,9 +634,9 @@ function setup_email_group_preview(frm, container) {
 			result.append(note);
 			details.classList.remove("d-none");
 		} catch (error) {
-			if (preview.isConnected) result.textContent = __("Unable to calculate the preview. Try again.", null, "Email Group");
+			if (preview.isConnected && current_request === request_id) result.textContent = __("Unable to calculate the preview. Try again.", null, "Email Group");
 		} finally {
-			calculate.disabled = false;
+			if (current_request === request_id) calculate.disabled = false;
 		}
 	});
 	preview.append(heading, explanation, result, calculate, details);

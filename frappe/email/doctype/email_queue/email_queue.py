@@ -947,8 +947,12 @@ class QueueBuilder:
 		else:
 			unsubscribed = None
 
-		self._unsubscribed_user_emails = unsubscribed or []
-		# @dokos
+		# `.invalid` is reserved and never delivers
+		self._unsubscribed_user_emails = [
+			*(unsubscribed or []),
+			*(email for email in all_ids if email.lower().endswith(".invalid")),
+		]
+		# @dokos: a mailing-list send only reaches the group's eligible members (ca2175c93c1)
 		if self.reference_doctype == "Email Group" and self.reference_name:
 			communication_owner = (
 				frappe.db.get_value("Communication", self.communication, "owner")

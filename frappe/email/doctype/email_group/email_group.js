@@ -544,7 +544,6 @@ function setup_email_group_synchronization_rules(frm) {
 	const container = frm.fields_dict.synchronization_rules_display?.$wrapper?.[0];
 	if (!container) return;
 	container.replaceChildren();
-	container.classList.add("email-group-sync-overview");
 
 	const section = document.createElement("section");
 	section.className = "email-group-sync-rules";
@@ -562,8 +561,10 @@ function setup_email_group_synchronization_rules(frm) {
 	}
 	section.append(heading, list);
 	container.append(section);
-	if (frm.perm[0]?.write) {
-		setup_email_group_preview(frm, container);
+	const preview_container = frm.fields_dict.settings_preview_display?.$wrapper?.[0];
+	if (preview_container) {
+		preview_container.replaceChildren();
+		setup_email_group_preview(frm, preview_container);
 	}
 }
 
@@ -655,7 +656,9 @@ function setup_email_group_preview(frm, container) {
 			if (current_request === request_id) calculate.disabled = false;
 		}
 	});
-	preview.append(heading, explanation, result, calculate, details, sync_status);
+	preview.append(heading);
+	if (frm.perm[0]?.write) preview.append(explanation, result, calculate, details);
+	preview.append(sync_status);
 	container.append(preview);
 }
 

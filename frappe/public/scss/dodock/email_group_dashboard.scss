@@ -872,13 +872,20 @@
 }
 
 // @dokos
-.email-group-sync-overview {
-	display: grid;
-	grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
-	gap: var(--spacing-5, 20px);
+.form-section[data-fieldname="auto_update_section"]:has(> .section-body > .form-column[data-fieldname="settings_preview_column"]:not(.hide-control)) > .section-body > .form-column {
+	@media (min-width: 768px) {
+		flex: 0 0 100%;
+		max-width: 100%;
+	}
 
-	@media (max-width: 767px) {
-		grid-template-columns: 1fr;
+	@media (min-width: 992px) {
+		flex: 0 0 70%;
+		max-width: 70%;
+
+		&[data-fieldname="settings_preview_column"] {
+			flex-basis: 30%;
+			max-width: 30%;
+		}
 	}
 }
 

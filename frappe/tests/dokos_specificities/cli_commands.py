@@ -16,6 +16,7 @@ import os
 import tempfile
 import textwrap
 from collections import Counter
+from unittest.mock import patch
 
 import frappe
 from frappe.commands.translate import commands as translate_commands
@@ -223,6 +224,62 @@ class TestDokosRQJobWorkerPoolStaysSkipped(FrappeTestCase):
 		)
 
 
+class TestDokosCommandsDatabaseTestsStaySkipped(FrappeTestCase):
+	"""@dokos: TestCommands' site/database-creation tests stay skipped in CI.
+
+	These tests create, restore or drop sites and database users, which dokos CI runners
+	cannot do, so each carries ``@unittest.skip("@dokos: Database access not working in CI")``.
+	PR #43885's set-config port inserted two tests just above ``test_different_db_username``
+	and the conflict resolution dropped that test's skip line, resurrecting it. The list is
+	a manifest: a port that drops the skip from any of them fails here. PR #44764 folded
+	``test_bench_drop_site_should_archive_site`` into ``test_different_db_username`` and its
+	-Xtheirs resolution dropped the skip from ``test_force_install_app`` and
+	``test_existing_db_username``.
+	"""
+
+	SKIPPED_TESTS = (
+		"test_restore",
+		"test_force_install_app",
+		"test_different_db_username",
+		"test_existing_db_username",
+	)
+
+	def _dokos_skipped_tests(self):
+		path = frappe.get_app_path("frappe", "commands", "test_commands.py")
+		with open(path) as f:
+			tree = ast.parse(f.read())
+
+		test_class = next(
+			node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "TestCommands"
+		)
+		skipped = set()
+		for node in test_class.body:
+			if not isinstance(node, ast.FunctionDef):
+				continue
+			for decorator in node.decorator_list:
+				# the skip reason is read from source: a stacked skipIf that applies on the
+				# running site would overwrite __unittest_skip_why__ at runtime
+				if (
+					isinstance(decorator, ast.Call)
+					and ast.unparse(decorator.func) == "unittest.skip"
+					and "@dokos" in ast.unparse(decorator)
+				):
+					skipped.add(node.name)
+		return skipped
+
+	def test_database_tests_are_skipped(self):
+		skipped = self._dokos_skipped_tests()
+		for name in self.SKIPPED_TESTS:
+			with self.subTest(test=name):
+				self.assertIn(
+					name,
+					skipped,
+					f"@dokos: TestCommands.{name} must keep its "
+					'@unittest.skip("@dokos: ...") decorator — dokos CI runners have no '
+					"database access to create sites or database users.",
+				)
+
+
 class TestDokosFrappeClientTestModuleImports(FrappeTestCase):
 	"""@dokos: test_frappe_client.py keeps binding every name its decorators use.
 
@@ -289,3 +346,36 @@ class TestDokosNoFrappeCloudMigrateCommand(FrappeTestCase):
 			"@dokos: frappe.commands.site defines a 'migrate-to' command; it imports the "
 			"Frappe Cloud migrator the fork deleted — an upstream port resurrected it.",
 		)
+
+
+class TestDokosParallelShardsByRecordedDuration(FrappeTestCase):
+	"""run-parallel-tests splits shards by ``<app>/tests/test_durations.json`` when the app ships it.
+
+	``get_test_durations`` (15475076bd6) feeds ParallelTestRunner.get_test_file_list. The
+	frappe#46522 port (!12657) replaced it with upstream's ``report_flaky`` in a conflict and
+	left the call in place: every parallel CI run then failed with a NameError (Mode A).
+	"""
+
+	def test_slow_file_gets_its_own_shard(self):
+		from frappe import parallel_test_runner
+
+		with tempfile.TemporaryDirectory() as root:
+			app_path = os.path.join(root, "app")
+			os.makedirs(os.path.join(app_path, "tests"))
+			with open(os.path.join(app_path, "tests", "test_durations.json"), "w") as f:
+				f.write('{"app/test_a.py": 100, "app/test_b.py": 1, "app/test_c.py": 1, "app/test_d.py": 1}')
+			tests = [[app_path, name] for name in ("test_a.py", "test_b.py", "test_c.py", "test_d.py")]
+
+			runner = object.__new__(parallel_test_runner.ParallelTestRunner)
+			runner.app, runner.total_builds = "app", 2
+			with (
+				patch.object(frappe, "get_app_path", lambda app, *parts: os.path.join(app_path, *parts)),
+				patch.object(parallel_test_runner, "get_all_tests", lambda app: tests),
+			):
+				runner.build_number = 1
+				first = runner.get_test_file_list()
+				runner.build_number = 2
+				second = runner.get_test_file_list()
+
+		self.assertEqual(first, [[app_path, "test_a.py"]])
+		self.assertEqual([name for _, name in second], ["test_b.py", "test_c.py", "test_d.py"])

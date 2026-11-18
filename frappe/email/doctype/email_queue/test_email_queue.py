@@ -2,7 +2,9 @@
 # License: MIT. See LICENSE
 import smtplib
 import textwrap
-from unittest.mock import MagicMock
+
+# @dokos
+from unittest.mock import MagicMock, patch
 
 import frappe
 from frappe.email.doctype.email_queue.email_queue import SendMailContext, get_email_retry_limit
@@ -10,6 +12,201 @@ from frappe.tests import IntegrationTestCase
 
 
 class TestEmailQueue(IntegrationTestCase):
+	# @dokos
+	def test_mailing_list_queue_rechecks_current_eligibility(self):
+		from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition
+		from frappe.email.doctype.email_group.test_utils import make_email_group
+		from frappe.email.doctype.email_queue.email_queue import QueueBuilder
+
+		email_group = make_email_group(f"Queued List {frappe.generate_hash(length=8)}")
+		allowed_email = f"allowed.{frappe.generate_hash(length=8)}@example.com"
+		blocked_email = f"blocked.{frappe.generate_hash(length=8)}@example.com"
+		add_members(
+			email_group.name,
+			[allowed_email, blocked_email],
+			origin={"origin_type": "Manual", "active": 1},
+		)
+		communication = frappe.get_doc(
+			{
+				"doctype": "Communication",
+				"communication_type": "Communication",
+				"communication_medium": "Email",
+				"reference_doctype": "Email Group",
+				"reference_name": email_group.name,
+				"sent_or_received": "Sent",
+				"subject": "List message",
+				"sender": "sender@example.com",
+				"bcc": f"{allowed_email}, {blocked_email}",
+			}
+		).insert(ignore_permissions=True)
+		builder = QueueBuilder(
+			recipients=[],
+			bcc=[allowed_email, blocked_email],
+			reference_doctype="Email Group",
+			reference_name=email_group.name,
+			communication=communication.name,
+		)
+
+		create_opposition(blocked_email, scope="List", email_group=email_group.name)
+
+		self.assertEqual(builder.final_bcc(), [allowed_email])
+
+		queue = frappe.get_doc(
+			{
+				"doctype": "Email Queue",
+				"communication": communication.name,
+				"reference_doctype": "Email Group",
+				"reference_name": email_group.name,
+				"sender": "sender@example.com",
+				"message": "Test message",
+				"status": "Not Sent",
+				"priority": 1,
+				"recipients": [
+					{"recipient": allowed_email, "status": "Not Sent"},
+					{"recipient": blocked_email, "status": "Not Sent"},
+				],
+			}
+		).insert(ignore_permissions=True)
+		mail_context = MagicMock()
+		mail_context.__enter__.return_value = mail_context
+		mail_context.email_account_doc.append_emails_to_sent_folder = False
+		mail_context.build_message.return_value = "Test message"
+		# @dokos
+		with patch("frappe.email.doctype.email_queue.email_queue.SendMailContext", return_value=mail_context):
+			queue.send()
+
+		self.assertEqual(mail_context.build_message.call_args_list[0].args, (allowed_email,))
+
+	# @dokos
+	def test_email_group_delivery_notification_waits_for_all_queues_and_summarizes(self):
+		from frappe.email.doctype.email_group.email_group_service import add_members
+		from frappe.email.doctype.email_group.test_utils import make_email_group
+		from frappe.email.doctype.email_queue.email_queue import notify_email_group_delivery_result
+
+		email_group = make_email_group(f"Delivery result {frappe.generate_hash(length=8)}")
+		bcc_addresses = [
+			f"sent.one.{frappe.generate_hash(length=8)}@example.com",
+			f"sent.two.{frappe.generate_hash(length=8)}@example.com",
+			f"failed.{frappe.generate_hash(length=8)}@example.com",
+		]
+		add_members(email_group.name, bcc_addresses, origin={"origin_type": "Manual", "active": 1})
+		communication = frappe.get_doc(
+			{
+				"doctype": "Communication",
+				"communication_type": "Communication",
+				"communication_medium": "Email",
+				"sent_or_received": "Sent",
+				"reference_doctype": "Email Group",
+				"reference_name": email_group.name,
+				"bcc": ", ".join(bcc_addresses),
+				"subject": "Delivery result",
+			}
+		).insert(ignore_permissions=True)
+		first_queue = frappe.get_doc(
+			{
+				"doctype": "Email Queue",
+				"communication": communication.name,
+				"reference_doctype": "Email Group",
+				"reference_name": email_group.name,
+				"sender": "sender@example.com",
+				"message": "Message",
+				"status": "Sent",
+				"priority": 1,
+				"recipients": [
+					{"recipient": bcc_addresses[0], "status": "Sent"},
+					{"recipient": bcc_addresses[1], "status": "Sent"},
+				],
+			}
+		).insert(ignore_permissions=True)
+		second_queue = frappe.get_doc(
+			{
+				"doctype": "Email Queue",
+				"communication": communication.name,
+				"reference_doctype": "Email Group",
+				"reference_name": email_group.name,
+				"sender": "sender@example.com",
+				"message": "Message",
+				"status": "Partially Sent",
+				"priority": 1,
+				"recipients": [{"recipient": bcc_addresses[2], "status": "Not Sent"}],
+			}
+		).insert(ignore_permissions=True)
+
+		notify_email_group_delivery_result(first_queue)
+		self.assertFalse(
+			frappe.db.exists(
+				"Notification Log", {"document_type": "Communication", "document_name": communication.name}
+			)
+		)
+
+		second_queue.db_set("status", "Error")
+		notify_email_group_delivery_result(second_queue)
+		subject = "Mailing list email delivery: 2 sent, 1 failed"
+		filters = {
+			"for_user": communication.owner,
+			"document_type": "Communication",
+			"document_name": communication.name,
+			"subject": subject,
+		}
+		self.assertEqual(frappe.db.count("Notification Log", filters), 1)
+		notify_email_group_delivery_result(second_queue)
+		self.assertEqual(frappe.db.count("Notification Log", filters), 1)
+		failed_member = frappe.db.get_value(
+			"Email Group Member",
+			{"email_group": email_group.name, "canonical_email": bcc_addresses[2]},
+			"name",
+		)
+		failed_events = frappe.get_all(
+			"Email Group Member Event",
+			filters={"parent": failed_member, "event_type": "Delivery Error"},
+			fields=["reference_doctype", "reference_name"],
+		)
+		self.assertEqual(len(failed_events), 1)
+		self.assertEqual(failed_events[0].reference_doctype, "Email Queue Recipient")
+
+		for label, email, status, sent, failed in (
+			("success", bcc_addresses[0], "Sent", 1, 0),
+			("failure", bcc_addresses[2], "Error", 0, 1),
+		):
+			communication = frappe.get_doc(
+				{
+					"doctype": "Communication",
+					"communication_type": "Communication",
+					"communication_medium": "Email",
+					"sent_or_received": "Sent",
+					"reference_doctype": "Email Group",
+					"reference_name": email_group.name,
+					"bcc": email,
+					"subject": f"Delivery {label}",
+				}
+			).insert(ignore_permissions=True)
+			queue = frappe.get_doc(
+				{
+					"doctype": "Email Queue",
+					"communication": communication.name,
+					"reference_doctype": "Email Group",
+					"reference_name": email_group.name,
+					"sender": "sender@example.com",
+					"message": "Message",
+					"status": status,
+					"priority": 1,
+					"recipients": [{"recipient": email, "status": "Sent" if sent else "Not Sent"}],
+				}
+			).insert(ignore_permissions=True)
+			notify_email_group_delivery_result(queue)
+			expected_subject = f"Mailing list email delivery: {sent} sent, {failed} failed"
+			self.assertTrue(
+				frappe.db.exists(
+					"Notification Log",
+					{
+						"for_user": communication.owner,
+						"document_type": "Communication",
+						"document_name": communication.name,
+						"subject": expected_subject,
+					},
+				)
+			)
+
 	def test_email_queue_deletion_based_on_modified_date(self):
 		from frappe.email.doctype.email_queue.email_queue import EmailQueue
 
@@ -174,3 +371,72 @@ class TestEmailQueue(IntegrationTestCase):
 
 		self.assertIn(link, mock_session.sendmail.call_args.kwargs["msg"].decode())
 		self.assertNotIn(link, frappe.db.get_value("Email Queue", email_record.name, "message"))
+
+	@IntegrationTestCase.change_settings("System Settings", store_attached_pdf_document=0)
+	def test_print_attachment_renders_once_for_every_recipient(self):
+		self.addCleanup(frappe.set_user, "Administrator")
+		frappe.set_user("test@example.com")
+		email_record = frappe.sendmail(
+			recipients=["test_to@example.com"],
+			cc=["test_cc@example.com"],
+			bcc=["test_bcc@example.com"],
+			subject="Print attachment",
+			message="Test message",
+			attachments=[{"print_format_attachment": 1, "doctype": "User", "name": "test@example.com"}],
+		)
+
+		with patch(
+			"frappe.attach_print", return_value={"fname": "test.pdf", "fcontent": b"%PDF"}
+		) as attach_print:
+			email_record.send()
+
+		attach_print.assert_called_once()
+		self.assertIn(b'filename="test.pdf"', frappe.flags.sent_mail)
+
+	def test_print_attachment_queued_in_job_uses_user_language(self):
+		self.addCleanup(frappe.set_user, "Administrator")
+		frappe.set_user("test@example.com")
+		frappe.local.job = frappe._dict(user="test@example.com")
+		self.addCleanup(delattr, frappe.local, "job")
+		self.addCleanup(setattr, frappe.local, "lang", frappe.local.lang)
+		frappe.local.lang = "en"
+
+		with patch("frappe.translate.get_user_lang", return_value="de"):
+			email_record = frappe.sendmail(
+				recipients=["test_to@example.com"],
+				subject="Print attachment",
+				message="Test message",
+				attachments=[{"print_format_attachment": 1, "doctype": "User", "name": "test@example.com"}],
+			)
+
+		self.assertEqual(email_record.attachments_list[0]["lang"], "de")
+
+	@IntegrationTestCase.change_settings("System Settings", store_attached_pdf_document=0)
+	def test_communication_print_attachment_renders_as_sender(self):
+		from frappe.core.doctype.communication.email import make
+
+		self.addCleanup(frappe.set_user, "Administrator")
+		frappe.set_user("test@example.com")
+		todo = frappe.get_doc({"doctype": "ToDo", "description": "Print attachment"}).insert()
+		communication = make(
+			doctype="ToDo",
+			name=todo.name,
+			recipients="test_to@example.com",
+			subject="Print attachment",
+			content="Test message",
+			send_email=True,
+			print_format="Standard",
+		)
+		email_queue = frappe.get_doc("Email Queue", {"communication": communication["name"]})
+		rendered_as = []
+
+		def attach_print(**kwargs):
+			rendered_as.append(frappe.session.user)
+			return {"fname": "test.pdf", "fcontent": b"%PDF"}
+
+		frappe.set_user("Administrator")
+		with patch("frappe.attach_print", side_effect=attach_print):
+			email_queue.send()
+
+		self.assertEqual(rendered_as, ["test@example.com"])
+		self.assertEqual(frappe.session.user, "Administrator")

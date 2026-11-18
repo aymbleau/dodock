@@ -4,7 +4,7 @@ from typing import Any
 
 import frappe
 from frappe import _
-from frappe.contacts.address_and_contact import set_link_title
+from frappe.contacts.address_and_contact import clear_stale_primary_link, set_link_title  # @dokos
 from frappe.core.doctype.access_log.access_log import make_access_log
 from frappe.core.doctype.dynamic_link.dynamic_link import deduplicate_dynamic_links
 from frappe.model.document import Document
@@ -31,6 +31,7 @@ class Contact(Document):
 		company_name: DF.Data | None
 		department: DF.Data | None
 		designation: DF.Data | None
+		disabled: DF.Check
 		email_id: DF.Data | None
 		email_ids: DF.Table[ContactEmail]
 		first_name: DF.Data | None
@@ -77,10 +78,24 @@ class Contact(Document):
 
 		set_link_title(self)
 		deduplicate_dynamic_links(self)
+		# @dokos: a disabled (former) contact is never the primary contact
+		if self.disabled:
+			self.is_primary_contact = 0
 		self.validate_primary_contact()
 
 		if self.get("sync_with_google_contacts") and not self.get("google_contacts"):
 			frappe.throw(_("Select Google Contacts to which contact should be synced."))
+
+	# @dokos: a disabled contact must not stay the primary contact of its linked documents
+	def on_update(self):
+		if self.disabled and self.has_value_changed("disabled"):
+			self.clear_primary_links()
+
+	# @dokos: see on_update
+	def clear_primary_links(self) -> None:
+		for link in self.links:
+			if frappe.has_permission(link.link_doctype, "write", doc=link.link_name):
+				clear_stale_primary_link("Contact", self.name, link.link_doctype, link.link_name)
 
 	def validate_primary_contact(self) -> None:
 		if not self.is_primary_contact:
@@ -300,7 +315,10 @@ class Contact(Document):
 
 		for row in self.phone_nos:
 			tel = vcard.add("tel")
-			tel.value = row.phone
+			tel.value = row.get("phone")
+			if not tel.value:
+				continue
+
 			if row.is_primary_phone:
 				tel.type_param = "home"
 
@@ -313,8 +331,7 @@ class Contact(Document):
 @frappe.whitelist()
 def download_vcard(contact: str):
 	"""Download vCard for the contact"""
-	contact = frappe.get_doc("Contact", contact)
-	contact.check_permission()
+	contact = frappe.read_doc("Contact", contact)
 
 	vcard = contact.get_vcard()
 	make_access_log(doctype="Contact", document=contact.name, file_type="vcf")
@@ -335,8 +352,7 @@ def download_vcards(contacts: str):
 
 	vcards = []
 	for contact_id in contact_ids:
-		contact = frappe.get_doc("Contact", contact_id)
-		contact.check_permission()
+		contact = frappe.read_doc("Contact", contact_id)
 		vcard = contact.get_vcard()
 		vcards.append(vcard.serialize())
 
@@ -368,6 +384,12 @@ def get_default_contact(doctype, name):
 		.where(DynamicLink.link_doctype == doctype)
 		.where(DynamicLink.link_name == name)
 		.where(DynamicLink.parenttype == "Contact")
+		# @dokos: never pick a disabled (former) contact
+		.where(
+			DynamicLink.parent.notin(
+				frappe.qb.from_(Contact).select(Contact.name).where(Contact.disabled == 1)
+			)
+		)
 	)
 
 	out = query.run(as_dict=True)
@@ -405,8 +427,7 @@ def invite_user(contact: str):
 
 @frappe.whitelist()
 def get_contact_details(contact: str):
-	contact = frappe.get_doc("Contact", contact)
-	contact.check_permission()
+	contact = frappe.read_doc("Contact", contact)
 
 	return {
 		"contact_person": contact.get("name"),
@@ -452,6 +473,7 @@ def contact_query(
 		filters=[
 			[Contact[searchfield], "like", f"%{txt}%"],
 			Contact.name.isin(get_linked_contacts_query(link_doctype, link_name)),
+			Contact.disabled == 0,  # @dokos: don't suggest former contacts
 		],
 		limit=page_len,
 		offset=start,
@@ -595,7 +617,7 @@ def get_contact_display_list(doctype: str, name: str) -> list[dict]:
 			["Dynamic Link", "parenttype", "=", "Contact"],
 		],
 		fields=["*"],
-		order_by="is_primary_contact DESC, creation ASC",
+		order_by="disabled ASC, is_primary_contact DESC, creation ASC",  # @dokos: disabled contacts last
 	)
 
 

@@ -85,14 +85,16 @@ class Workspace(Document, DeskViews):
 
 	def validate(self):
 		self.title = strip_html(self.title)
+		self.validate_links()
 
 		# `with_module` marks a page a module brought with it rather than one a user published. A
 		# module added on the site creates the page it opens on (`ModuleDef.after_insert`), and
 		# that is guarded by the right to create a module, which is a higher bar than this one and
 		# held by a different role. Checking again here would let someone create a module and then
 		# be refused a page for it, leaving a module nobody can reach.
+		before = self.get_doc_before_save()
 		if (
-			self.public
+			(self.public or (before and before.public))
 			and not self.flags.with_module
 			and not is_workspace_manager()
 			and not disable_saving_as_public()
@@ -135,6 +137,31 @@ class Workspace(Document, DeskViews):
 		self.validate_shared_page_has_a_module()
 		self.validate_private_page_is_yours()
 
+	def validate_links(self):
+		for fieldname in {"Link": ("link_type", "link_to"), "URL": ("external_link",)}.get(self.type, ()):
+			if not self.get(fieldname):
+				frappe.throw(
+					_("{0} is required").format(frappe.bold(_(self.meta.get_label(fieldname)))),
+					frappe.MandatoryError,
+				)
+
+		rows = [(link, ("link_type", "link_to")) for link in self.links if link.type == "Link"]
+		for shortcut in self.shortcuts:
+			fieldnames = ["url" if shortcut.type == "URL" else "link_to"]
+			if shortcut.doc_view == "Kanban":
+				fieldnames.append("kanban_board")
+			rows.append((shortcut, fieldnames))
+
+		for row, fieldnames in rows:
+			for fieldname in fieldnames:
+				if not row.get(fieldname):
+					frappe.throw(
+						_("Row #{0}: {1} is required").format(
+							row.idx, frappe.bold(_(row.meta.get_label(fieldname)))
+						),
+						frappe.MandatoryError,
+					)
+
 	def validate_private_page_is_yours(self):
 		"""A private page belongs to the person named in `for_user`, and only they may write one.
 
@@ -145,13 +172,19 @@ class Workspace(Document, DeskViews):
 		wrote a row into that person's own sidebar (`add_private_to_sidebar`), which is one user
 		changing another user's navigation.
 
+		The page as stored counts as well as the page being saved. `has_permission` can only read
+		`for_user` off the document in front of it, so naming yourself would otherwise be enough to
+		pass it and take someone else's page.
+
 		System writes are left alone. An install, a migration, a patch or a fixture import is the
 		site building itself rather than a user acting, and they run as Administrator in any case.
 		"""
-		if self.public or not self.for_user:
-			return
-
-		if self.for_user == frappe.session.user or is_workspace_manager():
+		owners = {
+			page.for_user
+			for page in (self, self.get_doc_before_save())
+			if page and not page.public and page.for_user
+		}
+		if owners <= {frappe.session.user} or is_workspace_manager():
 			return
 
 		if any(
@@ -408,6 +441,8 @@ class Workspace(Document, DeskViews):
 		frappe.delete_doc_if_exists("Desktop Icon", self.name)
 
 	def after_delete(self):
+		self.keep_copy_for_restore()
+
 		if disable_saving_as_public():
 			return
 
@@ -418,6 +453,35 @@ class Workspace(Document, DeskViews):
 		# no folder to remove for such a page either.
 		if self.can_export() and frappe.db.exists("Module Def", self.module):
 			delete_folder(self.module, "Workspace", self.title)
+
+	def keep_copy_for_restore(self):
+		"""Keep the old row when an import replaces a workspace the site had edited.
+
+		A reload-delete writes no Deleted Document, so once a newer app version drops a
+		shipped shortcut or card, the rows an edited layout pointed at are gone for good. The
+		restore page (frappe/desk/page/workspace_restore) reads them back from this copy. A
+		workspace with no Version rows was never edited here and needs no copy. Once an import
+		after the last edit has kept one, later imports replace the app's own row and keep nothing.
+		"""
+		if not frappe.flags.in_import:
+			return
+		last_edit = frappe.db.get_value(
+			"Version",
+			{"ref_doctype": "Workspace", "docname": self.name},
+			"creation",
+			order_by="creation desc",
+		)
+		if not last_edit:
+			return
+		if frappe.db.exists(
+			"Deleted Document",
+			{"deleted_doctype": "Workspace", "deleted_name": self.name, "creation": (">", last_edit)},
+		):
+			return
+
+		from frappe.model.delete_doc import add_to_deleted_document
+
+		add_to_deleted_document(self)
 
 	@staticmethod
 	def rename_private_workspaces(old_name, new_name):
@@ -547,7 +611,7 @@ def sanitize_content(content: str | None) -> str | None:
 	left.
 
 	`content` is a Long Text field holding a JSON document, and every write of a Long Text field
-	goes through the XSS sanitizer (`BaseDocument._sanitize_content`). That sanitizer reads the
+	goes through the XSS sanitizer (`Document._sanitize_content`). That sanitizer reads the
 	whole field as HTML, so the markup a header block carries, such as `<span class=\\"h4\\">` with
 	quotes escaped because it lives inside a JSON string, comes back as `class="\\&quot;h4\\&quot;"`
 	and the field is no longer JSON. Every reader then raises, and the desk itself reads `Home`.
@@ -729,8 +793,8 @@ def new_page(new_page: dict):
 	doc.icon = page.get("icon") or "grid"
 	doc.content = page.get("content")
 	doc.parent_page = page.get("parent_page")
-	doc.label = page.get("label")
 	doc.for_user = page.get("for_user")
+	doc.label = f"{doc.title}-{doc.for_user}" if doc.for_user else doc.title
 	doc.public = page.get("public")
 	for role in page.get("roles") or []:
 		if role.get("role"):
@@ -968,7 +1032,7 @@ def update_page(name: str, title: str, icon: str, indicator_color: str, parent: 
 	doc = frappe.get_doc("Workspace", name)
 
 	if doc.get("public") and not is_workspace_manager():
-		frappe.throw(_("Need Workspace Manager role to edit public workspaces."))
+		frappe.throw(_("Need Workspace Manager role to edit public workspaces."), frappe.PermissionError)
 	elif not doc.get("public") and doc.get("for_user") != frappe.session.user and not is_workspace_manager():
 		frappe.throw(
 			_("Need Workspace Manager role to edit private workspace of other users."),
@@ -1129,6 +1193,9 @@ def update_workspace_settings(
 			_("You need the Workspace Manager role to edit this workspace."),
 			frappe.PermissionError,
 		)
+
+	if access not in ("private", "group", "public"):
+		frappe.throw(_("Access must be one of private, group or public"))
 
 	role_list = frappe.parse_json(roles) if isinstance(roles, str) else (roles or [])
 	# a row may be a `{role: ...}` dict (from the dialog grid) or a bare role name
@@ -1332,3 +1399,36 @@ def check_workspace_manager(message: str) -> None:
 	"""Refuse anyone who is not one, with a message saying what they were trying to do."""
 	if not is_workspace_manager():
 		frappe.throw(message, frappe.PermissionError)
+
+
+def check_layer_keeps_its_owner(doc) -> None:
+	"""Refuse moving a `Custom Sidebar` or `Dock` layer to another user, unless the caller is a
+	Workspace Manager.
+
+	Their `has_permission` can only read `user` off the document being saved, so naming yourself
+	would otherwise be enough to pass it and take someone else's layer or the site's.
+	"""
+	before = doc.get_doc_before_save()
+	if before and (before.user or "") != (doc.user or ""):
+		check_workspace_manager(_("You need to be Workspace Manager to move this layer to another user."))
+
+
+def has_permission(doc, ptype="read", user=None, debug=False):
+	"""Keep a private page to its owner and Workspace Managers.
+
+	A page with no owner stays open to everyone, because `get_workspaces` shows it to everyone.
+	"""
+	user = user or frappe.session.user
+	return bool(doc.public or not doc.for_user or doc.for_user == user or is_workspace_manager(user))
+
+
+def get_permission_query_conditions(user=None):
+	"""Keep other users' private pages out of list queries, which `has_permission` does not reach."""
+	user = user or frappe.session.user
+	if is_workspace_manager(user):
+		return ""
+
+	return (
+		"(`tabWorkspace`.`public` = 1 or ifnull(`tabWorkspace`.`for_user`, '') = '' "
+		f"or `tabWorkspace`.`for_user` = {frappe.db.escape(user)})"
+	)

@@ -5,6 +5,8 @@
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import re
+from pathlib import Path
 from unittest.mock import patch
 
 import frappe
@@ -37,7 +39,7 @@ class TestDokosCommunicationDoctypeSearch(FrappeTestCase):
 
 	def _search(self, txt):
 		return frappe.email.get_communication_doctype(
-			doctype="DocType", txt=txt, searchfield="name", start=0, page_len=20, filters=None
+			doctype="DocType", txt=txt, searchfield="name", start=0, page_len=20, filters={}
 		)
 
 	def test_read_list_comes_from_doctypes_with_read(self):
@@ -205,6 +207,17 @@ class TestDokosCommentCacheSeenFlag(FrappeTestCase):
 		self.assertEqual(self._cache_entry(1), [{"name": "dokos-seen-comm", "seen": 1}])
 		self.assertEqual(self._list_flag(), [False, False])
 
+	def test_flag_reaches_distinct_rows_that_alias_the_name(self):
+		# #44391 decorates distinct rows that carry the name under an alias: the flag rides along
+		from frappe.model.db_query import DatabaseQuery
+
+		self._cache_entry(0)
+		args = dict(
+			filters={"name": self.todo.name}, fields=["name as id"], distinct=True, with_comment_count=1
+		)
+		rows = [frappe.get_list("ToDo", **args)[0], DatabaseQuery("ToDo").execute(**args)[0]]
+		self.assertEqual([row.get("_has_unseen_communications") for row in rows], [True, True])
+
 	def test_legacy_entries_are_trimmed_but_keep_seen(self):
 		from frappe.core.doctype.comment.comment import update_comments_in_parent
 
@@ -216,4 +229,35 @@ class TestDokosCommentCacheSeenFlag(FrappeTestCase):
 		self.assertEqual(
 			frappe.parse_json(frappe.db.get_value("ToDo", self.todo.name, "_comments")),
 			[{"name": "old", "seen": 0}],
+		)
+
+
+class TestDokosComposerDraftDropsAddressing(FrappeTestCase):
+	"""@dokos: the email composer never restores recipients/cc/bcc/sender from a cached draft.
+
+	``set_values_from_last_edited_communication`` re-applies the last unsent draft, cached
+	per document. The fork strips the addressing fields before ``dialog.set_values`` so a
+	"Reply" reopened after a "Reply All" (or on another thread of the same document) keeps
+	the addressing it was opened with (2571b117948, "fix: Reply all in communications").
+
+	The loop carried no marker, and the composer redesign port (frappe#42170) rewrote the
+	method without it — the draft then silently overrode the fresh recipients. Restored and
+	re-tagged ``// @dokos``; this guard reads the method body on disk.
+	"""
+
+	def test_draft_restore_deletes_addressing_fields(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/views/communication.js"
+		source = path.read_text(encoding="utf-8")
+		start = source.index("async set_values_from_last_edited_communication(")
+		end = source.index("await this.dialog.set_values(last_edited)", start)
+		body = source[start:end]
+		self.assertRegex(
+			body,
+			re.compile(
+				r'for \(const fieldname of \["recipients", "cc", "bcc", "sender"\]\)\s*\{\s*'
+				r"delete last_edited\[fieldname\];"
+			),
+			"@dokos: set_values_from_last_edited_communication must delete recipients/cc/bcc/"
+			"sender from the cached draft before dialog.set_values — the composer redesign "
+			"port (frappe#42170) dropped it, so a stale draft overrides a reply's recipients.",
 		)

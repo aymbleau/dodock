@@ -5,14 +5,15 @@
 from unittest.mock import patch
 
 import frappe
-from frappe.email.doctype.email_group.test_utils import make_email_group
+from frappe.email.doctype.email_group.test_utils import make_contact, make_email_group
 from frappe.patches.dokos.v5_0 import migrate_legacy_email_groups as migration
 from frappe.tests import IntegrationTestCase
+from frappe.utils.logging import connection_for
 
 
 # @dokos
 class TestLegacyEmailGroupMigration(IntegrationTestCase):
-	NORMAL_USER = "ld04-normal-user@example.com"
+	NORMAL_USER = "normal-user@example.com"
 
 	# @dokos
 	def setUp(self):
@@ -23,7 +24,7 @@ class TestLegacyEmailGroupMigration(IntegrationTestCase):
 			{
 				"doctype": "User",
 				"email": self.NORMAL_USER,
-				"first_name": "LD04",
+				"first_name": "Normal",
 				"send_welcome_email": 0,
 				"user_type": "Website User",
 			}
@@ -32,13 +33,7 @@ class TestLegacyEmailGroupMigration(IntegrationTestCase):
 	# @dokos
 	def test_migration_is_replayable_and_preserves_legacy_state(self):
 		group = make_email_group(f"_Test Legacy Migration {frappe.generate_hash(length=8)}")
-		contact = frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "Legacy",
-				"email_ids": [{"email_id": "member@example.com", "is_primary": 1}],
-			}
-		).insert()
+		contact = make_contact("Legacy", email="member@example.com")
 
 		first = self.make_legacy_member(
 			group.name,
@@ -52,6 +47,7 @@ class TestLegacyEmailGroupMigration(IntegrationTestCase):
 			user="Administrator",
 			unsubscribed=1,
 		)
+		third = self.make_legacy_member(group.name, "MEMBER@example.com")
 		invalid = self.make_legacy_member(group.name, "invalid address", unsubscribed=0)
 
 		frappe.db.set_value(
@@ -80,11 +76,12 @@ class TestLegacyEmailGroupMigration(IntegrationTestCase):
 		self.assertEqual(group.total_subscribers, 3)
 
 		self.assertTrue(frappe.db.exists("Email Group Member", first.name))
-		self.assertFalse(frappe.db.exists("Email Group Member", second.name))
+		self.assertTrue(frappe.db.exists("Email Group Member", second.name))
 		survivor = frappe.get_doc("Email Group Member", first.name)
+		duplicate = frappe.get_doc("Email Group Member", second.name)
 		self.assertEqual(survivor.email, "Member@Example.com")
 		self.assertEqual(survivor.canonical_email, "member@example.com")
-		self.assertTrue(survivor.unsubscribed)
+		self.assertFalse(survivor.unsubscribed)
 		self.assertEqual(survivor.legal_basis, migration.LEGACY_LEGAL_BASIS)
 		self.assertEqual(survivor.legal_basis_source, migration.LEGACY_LEGAL_BASIS_SOURCE)
 		# @dokos: the patch bypasses validation, so prove migrated members stay saveable.
@@ -92,8 +89,16 @@ class TestLegacyEmailGroupMigration(IntegrationTestCase):
 		self.assertTrue(survivor.legal_basis_recorded_on)
 		self.assertEqual(
 			{(source.reference_doctype, source.reference_name) for source in survivor.sources},
-			{("Contact", contact.name), ("User", "Administrator")},
+			{("Contact", contact.name)},
 		)
+		self.assertIsNone(duplicate.canonical_email)
+		self.assertEqual(duplicate.membership_status, "Inactive")
+		self.assertTrue(duplicate.unsubscribed)
+		self.assertEqual(
+			{(source.reference_doctype, source.reference_name) for source in duplicate.sources},
+			{("User", "Administrator")},
+		)
+		self.assertTrue(all(not source.active for source in duplicate.sources))
 
 		self.assertEqual(
 			frappe.db.count(
@@ -117,7 +122,21 @@ class TestLegacyEmailGroupMigration(IntegrationTestCase):
 				"Email Group Unsubscribe", {"email_group": group.name, "email": "invalid address"}
 			)
 		)
-		self.assertTrue(frappe.db.exists("Error Log", {"error": ["like", f"%member {invalid.name}%"]}))
+		# @dokos: Error Log rows live in the SQLite log database since #43000
+		error_log_db = connection_for("Error Log")
+		self.assertTrue(error_log_db.exists("Error Log", {"error": ["like", f"%member {invalid.name}%"]}))
+		self.assertEqual(
+			error_log_db.count(
+				"Error Log",
+				{
+					"method": "Legacy email group migration requires duplicate review",
+					"error": ["like", f"%Email Group {group.name}%"],
+				},
+			),
+			2,
+		)
+		self.assertTrue(error_log_db.exists("Error Log", {"error": ["like", f"%{second.name}%"]}))
+		self.assertTrue(error_log_db.exists("Error Log", {"error": ["like", f"%{third.name}%"]}))
 		modern_member.reload()
 		self.assertEqual(modern_member.legal_basis_source, "List Default")
 		self.assertEqual([source.origin_type for source in modern_member.sources], ["Manual"])
@@ -155,6 +174,23 @@ class TestLegacyEmailGroupMigration(IntegrationTestCase):
 			}
 		).insert()
 		frappe.db.delete("Email Group Member Source", {"parent": member.name})
+		# Seed legacy database state directly; Legacy origins cannot be created through Document validation.
+		frappe.db.sql(
+			"""
+			insert into `tabEmail Group Member Source`
+				(name, parent, parenttype, parentfield, idx, origin_type, reference_doctype,
+				 reference_name, contact, user, active)
+			values (%s, %s, 'Email Group Member', 'sources', 1, 'Legacy', %s, %s, %s, %s, 1)
+			""",
+			(
+				f"legacy-{frappe.generate_hash(length=8)}",
+				member.name,
+				"Contact" if contact else "User" if user else None,
+				contact or user,
+				contact,
+				user,
+			),
+		)
 		frappe.db.set_value(
 			"Email Group Member",
 			member.name,

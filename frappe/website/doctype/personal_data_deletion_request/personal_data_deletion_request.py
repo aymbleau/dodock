@@ -6,11 +6,21 @@ import re
 
 import frappe
 from frappe import _
+from frappe.core.doctype.data_retention_policy.data_retention_policy import DataRetentionHandler
 from frappe.core.doctype.user.user import rewrite_owner_fields
 from frappe.core.utils import find
-from frappe.desk.doctype.notification_settings.notification_settings import is_email_notifications_enabled
 from frappe.model.document import Document
-from frappe.utils import add_days, get_datetime, get_fullname, now_datetime, time_diff_in_hours
+from frappe.utils import (
+	add_days,
+	format_date,  # @dokos
+	get_datetime,
+	get_email_addresses,
+	get_fullname,
+	get_url,  # @dokos
+	now_datetime,
+	time_diff_in_hours,
+)
+from frappe.utils.logging import connection_for, is_log_doctype
 from frappe.utils.user import get_system_managers
 from frappe.utils.verified_command import get_signed_params, verify_request
 
@@ -38,7 +48,11 @@ class PersonalDataDeletionRequest(Document):
 	def __init__(self, *args, **kwargs):
 		super().__init__(*args, **kwargs)
 
-		self.user_data_fields = frappe.get_hooks("user_data_fields")
+		user_data_fields = frappe.get_hooks("user_data_fields")
+
+		# Log rows live in the log database, which the redaction `UPDATE` cannot reach.
+		self.log_privacy_docs = [x for x in user_data_fields if is_log_doctype(x["doctype"])]
+		self.user_data_fields = [x for x in user_data_fields if not is_log_doctype(x["doctype"])]
 		self.full_match_privacy_docs = [x for x in self.user_data_fields if x.get("redact_fields")]
 		self.partial_privacy_docs = [
 			x for x in self.user_data_fields if x.get("partial") or not x.get("redact_fields")
@@ -68,7 +82,8 @@ class PersonalDataDeletionRequest(Document):
 		frappe.utils.validate_email_address(self.email, throw=True)
 
 	def after_insert(self):
-		self.send_verification_mail()
+		if not self.flags.skip_verification_mail:
+			self.send_verification_mail()
 
 	def generate_url_for_confirmation(self):
 		params = {"email": self.email, "name": self.name, "host_name": frappe.local.site}
@@ -105,13 +120,17 @@ class PersonalDataDeletionRequest(Document):
 		)
 
 	def notify_system_managers(self):
-		recipients = []
-		for manager in get_system_managers(only_name=True):
-			if is_email_notifications_enabled(manager):
-				recipients.append(manager)
+		managers = set(get_system_managers(only_name=True))
+		managers -= set(
+			frappe.get_all(
+				"Notification Settings",
+				filters={"name": ("in", managers), "enable_email_notifications": 0},
+				pluck="name",
+			)
+		)
 
 		frappe.sendmail(
-			recipients=recipients,
+			recipients=get_email_addresses(managers),
 			subject=_("User {0} has requested for data deletion").format(self.email),
 			template="data_deletion_approval",
 			args={"user": self.email, "url": frappe.utils.get_url(self.get_url())},
@@ -146,7 +165,9 @@ class PersonalDataDeletionRequest(Document):
 		frappe.sendmail(
 			recipients=self.email,
 			subject=_("Your account has been deleted"),
-			template="account_deletion_notification",
+			template="inactive_account_deleted"
+			if self.flags.deleted_for_inactivity
+			else "account_deletion_notification",
 			args={
 				"email": self.email,
 				"host_name": frappe.utils.get_url(),
@@ -158,7 +179,7 @@ class PersonalDataDeletionRequest(Document):
 		if self.deletion_steps:
 			return
 
-		for step in self.full_match_privacy_docs + self.partial_privacy_docs:
+		for step in self.full_match_privacy_docs + self.partial_privacy_docs + self.log_privacy_docs:
 			row_data = {
 				"status": "Pending",
 				"document_type": step.get("doctype"),
@@ -171,6 +192,40 @@ class PersonalDataDeletionRequest(Document):
 		self.anonymization_matrix = json.dumps(self.anonymization_value_map, indent=4)
 		self.save()
 		self.reload()
+
+	def delete_log_data(self, email):
+		"""Delete this user's rows from every log DocType in `user_data_fields`, and commit."""
+		for ref in self.log_privacy_docs:
+			doctype = ref["doctype"]
+			meta = frappe.get_meta(doctype)
+
+			# Creates the table when nothing has been logged on this site yet, so a user
+			# cannot be left undeletable by the absence of the rows being deleted.
+			log_db = connection_for(doctype)
+
+			# A log DocType may record the user in `owner`, in `user`, or in both.
+			columns = [ref["filter_by"]] if ref.get("filter_by") else ["owner", "user"]
+			swept = False
+
+			for column in columns:
+				if column not in log_db.DEFAULT_COLUMNS and not meta.get_field(column):
+					continue
+
+				log_db.delete(doctype, {column: email})
+				swept = True
+
+			# Deleting nothing because no column exists is a broken `user_data_fields` entry,
+			# not a user who happens to have no rows, and must not be reported as done.
+			if not swept:
+				frappe.throw(
+					_("{0} has no field to identify the user by. Tried: {1}.").format(
+						doctype, ", ".join(columns)
+					),
+					title=_("Invalid Personal Data Deletion Configuration"),
+				)
+
+			log_db.commit()
+			self.set_step_status(doctype)
 
 	def redact_partial_match_data(self, doctype):
 		self.__redact_partial_match_data(doctype)
@@ -293,12 +348,24 @@ class PersonalDataDeletionRequest(Document):
 			if commit:
 				frappe.db.commit()
 
+		# Must run before the rename, which rewrites `owner` to the anonymised name.
+		self.delete_log_data(email)
+
 		frappe.flags.in_personal_data_deletion = True
 		try:
 			frappe.rename_doc("User", email, anon, force=True, show_alert=False)
 		finally:
 			frappe.flags.in_personal_data_deletion = False
 		rewrite_owner_fields(email, anon, commit=commit)
+
+		pending = [step.document_type for step in self.deletion_steps if step.status != "Deleted"]
+
+		if pending:
+			frappe.throw(
+				_("Data deletion is incomplete for: {0}").format(", ".join(pending)),
+				title=_("Personal Data Deletion Failed"),
+			)
+
 		self.db_set("status", "Deleted")
 
 		if commit:
@@ -356,6 +423,7 @@ class PersonalDataDeletionRequest(Document):
 
 	@frappe.whitelist()
 	def put_on_hold(self):
+		frappe.only_for("System Manager")
 		self.db_set("status", "On Hold")
 
 
@@ -421,3 +489,36 @@ def confirm_deletion(email: str, name: str, host_name: str):
 
 def get_pattern(full_match):
 	return re.compile(rf"(?<!\.)\b{re.escape(full_match)}\b(?!\.)")
+
+
+class UserRetentionHandler(DataRetentionHandler):
+	"""Delete an expired user account through a Personal Data Deletion Request."""
+
+	notice_template = "inactive_account_warning"
+
+	def is_excluded(self, name) -> bool:
+		return name in frappe.STANDARD_USERS
+
+	def get_notice_subject(self):
+		return _("Your account will be deleted")
+
+	def get_notice_args(self, doc, action_date):
+		return {
+			"email": doc.email,
+			"host_name": get_url(),
+			"deletion_date": format_date(action_date),
+			"login_url": get_url("/login"),
+		}
+
+	def apply(self, name):
+		request = frappe.new_doc("Personal Data Deletion Request")
+		request.email = frappe.db.get_value("User", name, "email")
+		request.status = "Pending Approval"
+		request.flags.skip_verification_mail = True
+		request.flags.deleted_for_inactivity = True
+		request.insert(ignore_permissions=True)
+		request.add_comment(
+			"Comment", _("Created by the Data Retention Policy {0}.").format(self.policy.name)
+		)
+		request.trigger_data_deletion()
+		self.policy.log_action(self.policy.action_type, request.name)

@@ -13,9 +13,10 @@ from frappe.desk.doctype.notification_log.notification_log import (
 from frappe.desk.doctype.notification_settings.notification_settings import (
 	get_subscribed_documents,
 )
-from frappe.utils import get_fullname
+from frappe.utils import get_fullname, unique
 
 COUNT_SAVEPOINT = "linked_document_count"
+LINK_COUNT_LIMIT = 100
 
 
 @frappe.whitelist()
@@ -300,7 +301,7 @@ def _get_linked_document_counts(doctype: str, name: str, items=None):
 		"internal_links_found": [],
 	}
 
-	for d in items:
+	for d in unique(items):
 		summary_fields = summary_fields_map.get(d)  # @dokos
 		internal_link_for_doctype = links.get("internal_links", {}).get(d) or links.get(
 			"internal_and_external_links", {}
@@ -313,14 +314,17 @@ def _get_linked_document_counts(doctype: str, name: str, items=None):
 				# pairs can be linked from either side, e.g. a Sales Invoice made
 				# from a Delivery Note (internal) vs one a Delivery Note was made
 				# from (external), so probe the other direction too
-				out["external_links_found"].append(
-					get_external_links(d, name, links, summary_fields)  # @dokos: carry summary_fields
-				)
+				for fieldname in get_external_link_fieldnames(d, links):
+					out["external_links_found"].append(
+						get_external_links(d, name, links, summary_fields, fieldname)  # @dokos
+					)
 			else:
 				out["external_links_found"].append({"doctype": d, "open_count": 0, "count": 0})
 		else:
-			external_links_data_for_d = get_external_links(d, name, links, summary_fields)  # @dokos
-			out["external_links_found"].append(external_links_data_for_d)
+			for fieldname in get_external_link_fieldnames(d, links):
+				out["external_links_found"].append(
+					get_external_links(d, name, links, summary_fields, fieldname)  # @dokos
+				)
 
 	out = {
 		"count": out,
@@ -367,9 +371,20 @@ def get_external_link_fieldname(doctype, links):
 	return links.get("non_standard_fieldnames", {}).get(doctype, links.get("fieldname"))
 
 
-def has_external_link_field(doctype, links):
+def get_external_link_fieldnames(doctype, links):
+	default_fieldname = get_external_link_fieldname(doctype, links)
+	return unique(
+		[
+			group.get("fieldnames", {}).get(doctype) or group.get("fieldname") or default_fieldname
+			for group in links.transactions
+			if doctype in group["items"]
+		]
+	) or [default_fieldname]
+
+
+def has_external_link_field(doctype, links, fieldname=None):
 	"""Whether `doctype` (or one of its child tables) has the field that links it back."""
-	fieldname = get_external_link_fieldname(doctype, links)
+	fieldname = fieldname or get_external_link_fieldname(doctype, links)
 	if not fieldname:
 		return False
 	return frappe.get_meta(doctype).has_field(fieldname) or bool(
@@ -397,15 +412,15 @@ def get_child_doctypes_with_field(doctype, fieldname):
 	return child_doctypes
 
 
-def get_external_links(doctype, name, links, summary_fields=None):  # @dokos
-	fieldname = get_external_link_fieldname(doctype, links)
+def get_external_links(doctype, name, links, summary_fields=None, fieldname=None):  # @dokos
+	fieldname = fieldname or get_external_link_fieldname(doctype, links)
 
 	# @dokos: the dashboard-wide default fieldname (Meta.add_doctype_links) gets applied to every
 	# item that never declared one of its own -- items appended by `override_doctype_dashboards`
 	# hooks, items pushed from the client via dashboard.js `add_transactions()`, or a mistyped
 	# DocType Link row. Probing for a column the target doctype doesn't have raises
 	# "Unknown column ... in 'WHERE'" and 500s the entire Connections tab, not just this item.
-	if not has_external_link_field(doctype, links):
+	if not has_external_link_field(doctype, links, fieldname):
 		return {"doctype": doctype, "count": 0, "open_count": 0}
 
 	# updating filters based on dynamic_links
@@ -434,6 +449,7 @@ def get_external_links(doctype, name, links, summary_fields=None):  # @dokos
 
 	result = {
 		"doctype": doctype,
+		"fieldname": fieldname,
 		"count": total_count,
 		"open_count": open_count,
 		"docname": first_doc_name,  # @dokos: Directly go to link if only link
@@ -484,20 +500,21 @@ def get_external_links_in_child_tables(
 	summary_fields=None,  # @dokos: summary_fields
 ):
 	"""A filter on a fieldname that several child tables share resolves to whichever of them
-	is scanned first, so match the link in any of them and let the client route by name."""
+	is scanned first, so match the link in any of them and let the client route by name.
+	Past the cap the names are left out and the client filters on the field instead."""
 	names = get_list_unless_timed_out(
 		frappe.get_list,
 		doctype,
 		filters=filters,
 		or_filters=[[child_doctype, fieldname, "=", name] for child_doctype in child_doctypes],
-		limit=100,
+		limit=LINK_COUNT_LIMIT,
 		distinct=True,
 		ignore_ifnull=True,
 		order_by=None,
 		pluck="name",
 	)
 	if names is None:
-		return {"doctype": doctype, "count": "?", "open_count": 0}
+		return {"doctype": doctype, "fieldname": fieldname, "count": "?", "open_count": 0}
 
 	base_filters = {"name": ("in", names)}  # @dokos: reused for the field sums below
 
@@ -509,12 +526,14 @@ def get_external_links_in_child_tables(
 
 	result = {
 		"doctype": doctype,
+		"fieldname": fieldname,
 		"count": len(names),
 		"open_count": open_count,
-		"names": names,
 		# @dokos: Directly go to link if only link
 		"docname": names[0] if len(names) == 1 else "",
 	}
+	if len(names) < LINK_COUNT_LIMIT:
+		result["names"] = names
 
 	if names:
 		# @dokos: compute field sums when summary_fields is configured
@@ -606,14 +625,16 @@ def notify_mentions(ref_doctype, ref_name, content, source_doctype=None, source_
 		sender_fullname = get_fullname(frappe.session.user)
 		title = get_title(ref_doctype, ref_name)
 
-		recipients = [
-			frappe.db.get_value(
-				"User",
-				{"enabled": 1, "name": name, "user_type": "System User", "allowed_in_mentions": 1},
-				"email",
-			)
-			for name in mentions
-		]
+		recipients = frappe.get_all(
+			"User",
+			filters={
+				"enabled": 1,
+				"name": ("in", mentions),
+				"user_type": "System User",
+				"allowed_in_mentions": 1,
+			},
+			pluck="name",
+		)
 
 		notification_message = _("""{0} mentioned you in a comment in {1} {2}""").format(
 			frappe.bold(sender_fullname), frappe.bold(ref_doctype), get_title_html(title)

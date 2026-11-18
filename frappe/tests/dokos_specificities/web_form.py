@@ -66,6 +66,25 @@ class TestDokosWebFormFooterText(FrappeTestCase):
 		)
 
 
+class TestDokosWebFormFieldOrderHasNoDuplicates(FrappeTestCase):
+	"""The fork keeps ``hide_navbar`` / ``hide_footer`` at another place in Web Form's
+	``field_order`` than upstream (origin 246d6421933). A port that moves them (#44168,
+	ft-pr-44168 / !11733) therefore merges without a conflict and lists them twice, which
+	breaks Customize Form on Web Form.
+	"""
+
+	def test_field_order_has_no_duplicates(self):
+		path = Path(frappe.get_app_path("frappe")) / "website/doctype/web_form/web_form.json"
+		order = json.loads(path.read_text(encoding="utf-8"))["field_order"]
+
+		duplicates = sorted({f for f in order if order.count(f) > 1})
+		self.assertEqual(
+			duplicates,
+			[],
+			f"@dokos: Web Form field_order lists fields twice: {duplicates}. Keep the upstream position.",
+		)
+
+
 class TestDokosWebFormValidateHookDispatch(FrappeTestCase):
 	"""@dokos: accept() must dispatch through webform_validate_doc -- the hook the
 	payments fork overrides (payment_webform.PaymentWebForm) to set payment_gateway
@@ -136,6 +155,20 @@ class TestDokosWebFormValidateHookDispatch(FrappeTestCase):
 
 		self.web_form.flags.uploaded_fields = {"description"}
 		self.web_form.webform_validate_doc(doc)
+
+	def test_accept_preserves_hook_redirect(self):
+		from unittest.mock import patch
+
+		from frappe.website.doctype.web_form.web_form import WebForm, accept
+
+		with patch.object(WebForm, "webform_accept_doc", return_value={"redirect": "/payment"}) as hook:
+			result = accept(
+				web_form=self.web_form.name,
+				data={"subject": "Example", "description": "Example", "starts_on": "2014-09-09"},
+			)
+
+		hook.assert_called_once()
+		self.assertEqual(result, {"redirect": "/payment"})
 
 
 class TestDokosWebFormTableMultiSelectLinkFilters(FrappeTestCase):
@@ -210,3 +243,25 @@ class TestDokosWebFormTableMultiSelectLinkFilters(FrappeTestCase):
 			"@dokos: Table MultiSelect link options must honour the child Link field's "
 			"link_filters (and drop eval: filters), like Link fields do since #43533.",
 		)
+
+
+class TestDokosWebFormFieldTypeHints(FrappeTestCase):
+	"""@dokos: Web Form Field has a fork-only ``configuration`` JSON field. The #45558 port
+	(ft-pr-45558 / !12560) resolved a conflict in the auto-generated type hints with -Xtheirs
+	and replaced ``configuration: DF.JSON | None`` with the new ``apply_user_permissions``.
+	Every data field of web_form_field.json must keep its annotation.
+	"""
+
+	def test_every_field_is_annotated(self):
+		from frappe.model import no_value_fields
+
+		base = Path(frappe.get_app_path("frappe")) / "website/doctype/web_form_field"
+		schema = json.loads((base / "web_form_field.json").read_text(encoding="utf-8"))
+		source = (base / "web_form_field.py").read_text(encoding="utf-8")
+
+		missing = [
+			df["fieldname"]
+			for df in schema["fields"]
+			if df["fieldtype"] not in no_value_fields and f"\t\t{df['fieldname']}: DF." not in source
+		]
+		self.assertEqual(missing, [], f"@dokos: WebFormField type hints miss fields: {missing}")

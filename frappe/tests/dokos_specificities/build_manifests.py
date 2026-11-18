@@ -9,9 +9,12 @@ See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 
 import ast
 import json
+import os
 import re
 from pathlib import Path
 from typing import ClassVar
+
+import yaml
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
@@ -25,7 +28,6 @@ class TestDokosPackageJson(FrappeTestCase):
 	dependencies that the fork's bundles still import:
 	  - the ``@editorjs/*`` plugin suite -> ``block_editor.bundle.js``
 	  - ``@fullcalendar/resource*`` / ``@fullcalendar/adaptive`` -> ``calendar.bundle.js``
-	  - ``tabulator-tables`` -> ``report.bundle.js`` / query report grid
 	  - the ``**/sass`` resolution (pinned sass across the dep tree)
 	A wholesale upstream-manifest port compiles fine but breaks ``yarn build``. This
 	guard fails if any of those fork specificities are dropped again.
@@ -94,6 +96,16 @@ class TestDokosPackageJson(FrappeTestCase):
 	Only the ``frappe-datatable`` 1.21.1 -> 1.21.2 bump plus its ``yarn.lock`` entry was the
 	PR's own change; package.json alone was clobbered, and the range-floor guard added for the
 	ninth recurrence caught the ``@popperjs/core`` / ``qz-tray`` / ``highlight.js`` floors.
+
+	Eleventh recurrence — the kanban v2 feature port #41412: not a build-tooling PR at all, so
+	any port that adds a frontend dependency arrives pre-clobbered too. Only adding
+	``@atlaskit/pragmatic-drag-and-drop`` (+ its three transitive ``yarn.lock`` entries) was
+	the PR's own change; package.json *and* yarn.lock (``@babel/parser`` 7.29.7 -> 7.23.4,
+	``@babel/types`` dropped) were otherwise clobbered.
+
+	Twelfth recurrence — the CI ui-spec impact-map port #44944 (10 failures, no new gap): a
+	``ci:`` PR, so CI changes can carry the clobber too. Only adding the ``source-map-js``
+	devDependency (imported by ``playwright/support/coverage.js``) was the PR's own change.
 	"""
 
 	# Dependencies the fork pins *exactly* (no range operator) where upstream ships a
@@ -115,7 +127,6 @@ class TestDokosPackageJson(FrappeTestCase):
 		("@fullcalendar/adaptive", "calendar.bundle.js"),
 		("@editorjs/table", "block_editor.bundle.js"),
 		("@editorjs/header", "block_editor.bundle.js"),
-		("tabulator-tables", "report.bundle.js"),
 	)
 
 	# Upstream-only dependencies the fork deliberately removed, with the PR that dropped
@@ -317,18 +328,109 @@ class TestDokosPackageJson(FrappeTestCase):
 		)
 
 
+class TestDokosHooksIdentity(FrappeTestCase):
+	"""@dokos: the head of hooks.py is the fork's identity, not upstream's.
+
+	``app_title`` / ``app_publisher`` / ``source_link`` / ``app_logo_url`` /
+	``develop_version`` / ``app_home`` / ``app_email`` sit in one block at the top of
+	hooks.py. An upstream port that changes a single one of them is written against
+	upstream's block, and the conflict resolution takes all of it: #44311 (MR !11727) only
+	moved upstream's ``app_home`` from "/app/build" to "/desk/build", and arrived with
+	Frappe's logo (``frappe-framework-logo.svg``), Frappe's ``develop_version``
+	("17.x.x-develop") and a landing route into the Build workspace. The lines carried no
+	marker, and nothing fails: the Frappe logo ships in the tree too.
+
+	``app_home`` is "/desk", not upstream's "/desk/build", because Dodock has no dedicated
+	landing workspace: the framework tile falls back to the desk itself when the user's dock
+	opens nothing.
+	"""
+
+	def test_identity_block_is_dodock(self):
+		from frappe import hooks
+
+		for name, expected in (
+			("app_title", "Dodock"),
+			("app_publisher", "Dokos SAS"),
+			("source_link", "https://gitlab.com/dokos/dodock"),
+			("app_logo_url", "/assets/frappe/images/dodock-logo.svg"),
+			("app_home", "/desk"),
+			("app_email", "hello@dokos.io"),
+		):
+			self.assertEqual(
+				getattr(hooks, name),
+				expected,
+				f"@dokos: hooks.py `{name}` is no longer the fork's value. A port took "
+				"upstream's identity block (see #44311).",
+			)
+
+	def test_develop_version_follows_the_fork_major(self):
+		from frappe import hooks
+
+		major = frappe.__version__.split(".")[0]
+		self.assertEqual(
+			hooks.develop_version,
+			f"{major}.x.x-develop",
+			"@dokos: hooks.py `develop_version` must name the Dodock major, not Frappe's.",
+		)
+
+	def test_the_logo_ships_and_reaches_the_apps_screen(self):
+		from frappe import hooks
+
+		logo = Path(frappe.get_app_path("frappe")) / "public/images/dodock-logo.svg"
+		self.assertTrue(logo.is_file(), "@dokos: dodock-logo.svg is gone from public/images.")
+
+		[tile] = hooks.add_to_apps_screen
+		self.assertEqual(tile["logo"], "/assets/frappe/images/dodock-logo.svg")
+		self.assertEqual(tile["route"], "/desk")
+
+
+class TestDokosReadmeIdentity(FrappeTestCase):
+	"""@dokos: README.md is the Dokos README, not upstream frappe's.
+
+	The two files share no section, so any upstream README edit conflicts, and
+	forktool resolves the conflict to the upstream side (``-Xtheirs``). The MCP server port
+	#44431 (MR !11868) only added one bullet to upstream's feature list. It replaced the
+	Dokos "Installation and use" heading with that bullet and the next upstream bullet
+	("Customizable Forms and Views"). The file carries no marker, and nothing fails.
+	"""
+
+	def _read_readme(self):
+		return (Path(frappe.get_app_path("frappe")).parent / "README.md").read_text(encoding="utf-8")
+
+	def test_dokos_sections_kept(self):
+		readme = self._read_readme()
+		for line in (
+			"#### Installation and use :construction:",
+			"#### How to contribute :rocket:",
+			"https://community.dokos.io/",
+		):
+			self.assertIn(
+				line,
+				readme,
+				f"@dokos: README.md lost {line!r}. A port took upstream's side of a README "
+				"conflict (see #44431).",
+			)
+
+	def test_no_upstream_feature_list(self):
+		self.assertNotIn(
+			"- **Customizable Forms and Views**",
+			self._read_readme(),
+			"@dokos: README.md carries upstream frappe's feature list. The Dokos README has "
+			"none; drop the upstream lines a port brought in (see #44431).",
+		)
+
+
 class TestDokosPyprojectToml(FrappeTestCase):
 	"""@dokos: pyproject.toml keeps the fork-specific Python dependencies.
 
-	Upstream frappe does not ship ``googlemaps`` and pins ``Faker`` at ``18.10.1``. The
-	fork adds ``googlemaps~=4.10.0`` (``# @dokos``, imported by ``Address.get_coordinates()``)
-	and bumps ``Faker`` to ``40.23.0`` (``# @dokos``). Every gunicorn bump is written
-	against upstream's manifest and re-clobbers both: #39978 removed googlemaps outright
-	(``ImportError`` once the Google Settings geolocation path runs) and downgraded Faker —
-	the same regression already fixed twice before (500337439d, e84c866e20). Deps bump
-	#40072 kept the Faker version but stripped its ``# @dokos`` marker, so this guard now
-	asserts the marker too. It fails if either specificity (dep, version, or marker) is
-	dropped again.
+	Upstream frappe does not ship ``googlemaps``. The fork adds ``googlemaps~=4.10.0``
+	(``# @dokos``, imported by ``Address.get_coordinates()``). Gunicorn bumps are written
+	against upstream's manifest and re-clobber it: #39978 removed googlemaps outright
+	(``ImportError`` once the Google Settings geolocation path runs), the same regression
+	already fixed twice before (500337439d, e84c866e20). #39978 also downgraded ``Faker``
+	to an old 18.10.1 pin while the fork was on 40.x. Upstream moved to Faker 40.x in
+	#41257, so the Faker pin is no longer fork code and has no marker (dropped in the
+	#44741 deps bump); the guard only keeps the 40.x floor against that old downgrade.
 	"""
 
 	@classmethod
@@ -347,25 +449,14 @@ class TestDokosPyprojectToml(FrappeTestCase):
 			"it; keep the '# @dokos' marker.",
 		)
 
-	def test_faker_pinned_to_dokos_version(self):
-		# The fork pins Faker newer than upstream's 18.10.1 (origin 2a6e47d377).
-		# The '# @dokos' marker must survive too: deps bump #40072 kept the version
-		# (40.x) but stripped the marker, so the next gunicorn bump (written against
-		# upstream's manifest) would silently revert Faker to 18.10.1 with no warning.
-		pyproject = self._read_pyproject()
-		self.assertRegex(
-			pyproject,
-			r'"Faker~=[\d.]+",\s*#\s*@dokos',
-			"@dokos: the '# @dokos' marker on the 'Faker' pin was dropped — gunicorn bumps "
-			"keep clobbering it back to upstream's 18.10.1; keep the marker as the warning.",
-		)
-		match = re.search(r'"Faker~=(\d+)', pyproject)
+	def test_faker_not_downgraded(self):
+		match = re.search(r'"Faker~=(\d+)', self._read_pyproject())
 		self.assertIsNotNone(match, "@dokos: 'Faker' dependency missing from pyproject.toml.")
 		self.assertGreaterEqual(
 			int(match.group(1)),
 			40,
-			"@dokos: 'Faker' was downgraded below the fork's pinned 40.x — a gunicorn bump "
-			"clobbered it back to upstream's 18.10.1.",
+			"@dokos: 'Faker' was downgraded below 40.x — a port written against an old "
+			"upstream manifest clobbered it back to 18.10.1.",
 		)
 
 
@@ -754,17 +845,22 @@ class TestDokosUiPackageJson(FrappeTestCase):
 	peers and the floor. The floor moved to the ``rc`` prerelease scheme, which the floor
 	guard now parses, and CodeEditorField started importing ``frappe-ui/code-editor``
 	(first shipped in beta.74), which raised the fork's minimum with it.
+
+	The frappe-ui 1.0.2 port #44884 (ft-pr-44884): same clobber again for a one-line floor
+	bump, and the floor left the prerelease scheme for a stable release, which the floor
+	guard now parses too.
 	"""
 
 	FORK_PEER_DEPENDENCIES: ClassVar[tuple[str, ...]] = ("@tiptap/core", "reka-ui")
 	FORK_DEV_DEPENDENCIES: ClassVar[tuple[str, ...]] = ("vitest",)
 
 	# The earliest frappe-ui in which every subpath ``ui/src`` imports exists together, as
-	# (prerelease rank, number) — see ``_frappe_ui_prerelease``. "list" first appears in
+	# (major, minor, patch, prerelease rank, number) — see ``_frappe_ui_prerelease``. "list" first appears in
 	# 1.0.0-beta.20 (origin d2d1a23127); "code-editor", the late one, in 1.0.0-beta.74 —
 	# CodeEditorField moved onto it with the frappe-ui 1.0.0-rc.1 port #43181 (ft-pr-43181).
-	MINIMUM_FRAPPE_UI: ClassVar[tuple[int, int]] = (0, 74)
+	MINIMUM_FRAPPE_UI: ClassVar[tuple[int, ...]] = (1, 0, 0, 0, 74)
 	_PRERELEASE_RANK: ClassVar[dict[str, int]] = {"beta": 0, "rc": 1}
+	_STABLE_RANK: ClassVar[int] = 2
 
 	@classmethod
 	def _manifest_path(cls) -> Path:
@@ -826,7 +922,7 @@ class TestDokosUiPackageJson(FrappeTestCase):
 		self.assertIsNotNone(
 			version,
 			f"@dokos: the 'frappe-ui' peer floor reads {floor!r}, which this guard cannot "
-			"compare. The fork declares it as '>=1.0.0-<beta|rc>.<n>'; if the scheme really "
+			"compare. The fork declares it as '>=X.Y.Z' or '>=X.Y.Z-<beta|rc>.<n>'; if the scheme really "
 			"moved on, update MINIMUM_FRAPPE_UI and _frappe_ui_prerelease together.",
 		)
 		self.assertGreaterEqual(
@@ -840,12 +936,62 @@ class TestDokosUiPackageJson(FrappeTestCase):
 		)
 
 	@classmethod
-	def _frappe_ui_prerelease(cls, floor: str) -> tuple[int, int] | None:
-		"""'>=1.0.0-beta.74' -> (0, 74), '>=1.0.0-rc.1' -> (1, 1); None when unparseable."""
-		match = re.fullmatch(r">=1\.0\.0-(beta|rc)\.(\d+)", floor)
+	def _frappe_ui_prerelease(cls, floor: str) -> tuple[int, ...] | None:
+		"""'>=1.0.0-beta.74' -> (1, 0, 0, 0, 74), '>=1.0.2' -> (1, 0, 2, 2, 0); None when unparseable."""
+		match = re.fullmatch(r">=(\d+)\.(\d+)\.(\d+)(?:-(beta|rc)\.(\d+))?", floor)
 		if not match:
 			return None
-		return cls._PRERELEASE_RANK[match.group(1)], int(match.group(2))
+		major, minor, patch, tag, number = match.groups()
+		if tag is None:
+			return int(major), int(minor), int(patch), cls._STABLE_RANK, 0
+		return int(major), int(minor), int(patch), cls._PRERELEASE_RANK[tag], int(number)
+
+	def test_export_subpaths_stay_inside_exports(self):
+		pkg = json.loads(self._manifest_path().read_text(encoding="utf-8"))
+		stray = sorted(k for k in pkg if k.startswith("."))
+		self.assertEqual(
+			stray,
+			[],
+			f"@dokos: ui/package.json declares export subpaths {stray} at the top level "
+			"instead of inside 'exports' — the manifest was merged with a duplicated "
+			"exports block.",
+		)
+
+	def test_exports_only_holds_subpaths(self):
+		pkg = json.loads(self._manifest_path().read_text(encoding="utf-8"))
+		stray = sorted(k for k in pkg.get("exports", {}) if not k.startswith("."))
+		self.assertEqual(
+			stray,
+			[],
+			f"@dokos: ui/package.json 'exports' contains non-subpath keys {stray} — a "
+			"top-level manifest section was merged into the exports map.",
+		)
+
+	def test_every_export_subpath_resolves(self):
+		"""@dokos: each export subpath points at a file that exists.
+
+		The group-by port #44420 (ft-pr-44420) added a 4-line ``./GroupBy`` export and landed
+		upstream's whole manifest instead — the 14th recurrence of the duplicate tail.
+		"""
+		pkg = json.loads(self._manifest_path().read_text(encoding="utf-8"))
+		exports = pkg.get("exports", {})
+		self.assertIn(
+			"./GroupBy",
+			exports,
+			"@dokos: the './GroupBy' export was dropped from ui/package.json — "
+			"`import ... from '@framework/ui/GroupBy'` stops resolving.",
+		)
+		self.assertIn("./EmailAccounts", exports)
+		ui_dir = self._manifest_path().parent
+		for subpath, entry in exports.items():
+			if "*" in subpath or not isinstance(entry, dict):
+				continue
+			for kind, target in entry.items():
+				self.assertTrue(
+					(ui_dir / target).exists(),
+					f"@dokos: ui/package.json export '{subpath}' ({kind}) points at "
+					f"'{target}', which does not exist — the subpath cannot resolve.",
+				)
 
 	def test_fork_dev_dependencies_present(self):
 		pkg = json.loads(self._manifest_path().read_text(encoding="utf-8"))
@@ -857,3 +1003,87 @@ class TestDokosUiPackageJson(FrappeTestCase):
 				f"@dokos: ui/package.json must keep {dep} in devDependencies — the ui/src "
 				"*.test.ts suites run on it and upstream's manifest has no devDependencies.",
 			)
+
+
+class TestDokosStudioUpstreamFormat(FrappeTestCase):
+	"""@dokos: studio/ keeps upstream's formatting, so its ports apply without conflicts.
+
+	Dodock runs ``pretty-format-json --indent=1`` over its own JSON (DocTypes, fixtures).
+	Without an exclusion it also rewrote studio/'s JSON (two-space indent upstream, tabs in
+	package.json). Every upstream studio port then conflicted on whole files, and the
+	frappe-ui 1.1.0 port #46391 (ft-pr-46391), resolved with -Xtheirs, left seven
+	``json_types/frappeui/*.json`` files half fork, half upstream: not JSON at all, so the
+	editor's prop schemas for the charts, NumberCard and Duration stopped loading.
+	"""
+
+	_SKIP_DIRS: ClassVar[frozenset[str]] = frozenset({"node_modules", "dist", ".vite"})
+
+	@classmethod
+	def _repo_root(cls) -> Path:
+		return Path(frappe.get_app_path("frappe")).parent
+
+	def _studio_json_files(self):
+		for root, dirs, files in os.walk(self._repo_root() / "studio"):
+			dirs[:] = [d for d in dirs if d not in self._SKIP_DIRS]
+			for name in files:
+				if name.endswith(".json"):
+					yield Path(root) / name
+
+	def test_studio_json_files_are_valid(self):
+		broken = []
+		for path in self._studio_json_files():
+			try:
+				json.loads(path.read_text(encoding="utf-8"))
+			except json.JSONDecodeError as e:
+				broken.append(f"{path.relative_to(self._repo_root())}: {e}")
+		self.assertFalse(
+			broken,
+			"@dokos: studio/ JSON files are not valid JSON — a port merged the fork's and "
+			"upstream's formatting. Take the file from the upstream commit:\n" + "\n".join(broken),
+		)
+
+	def test_pre_commit_formatters_skip_studio(self):
+		config = yaml.safe_load((self._repo_root() / ".pre-commit-config.yaml").read_text(encoding="utf-8"))
+		hooks = {hook["id"]: hook for repo in config["repos"] for hook in repo.get("hooks", [])}
+		for hook_id in ("pretty-format-json", "prettier"):
+			exclude = hooks[hook_id].get("exclude") or "(?!)"
+			self.assertRegex(
+				"studio/frontend/package.json",
+				exclude,
+				f"@dokos: the {hook_id} pre-commit hook must exclude studio/ — it reformats "
+				"upstream's files and every studio port then conflicts on whole files.",
+			)
+
+
+class TestDokosSbomVendoredLibraries(FrappeTestCase):
+	"""@dokos: the SBOM's vendored-library list matches Dodock's public/js/lib tree.
+
+	The SBOM port (frappe#46771) brought upstream's ``vendored_libraries.json``, written
+	against upstream's tree: it listed a vendored ``fullcalendar`` that Dodock deleted in
+	2019 (c99b18df8fa, it ships ``@fullcalendar/*`` 6.x from npm) and missed ``rrule``,
+	which Dodock vendors for calendar recurrence (0682cfad79c).
+	"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.libraries = json.loads(
+			Path(frappe.get_app_path("frappe", "utils", "sbom", "vendored_libraries.json")).read_text()
+		)
+		cls.app_root = Path(frappe.get_app_path("frappe")).parent
+
+	def test_every_vendored_path_exists(self):
+		missing = [lib["name"] for lib in self.libraries if not (self.app_root / lib["path"]).exists()]
+		self.assertEqual(
+			missing,
+			[],
+			"@dokos: vendored_libraries.json lists libraries that Dodock does not vendor; "
+			"the SBOM would declare files that are not shipped.",
+		)
+
+	def test_rrule_listed(self):
+		self.assertIn(
+			"frappe/public/js/lib/rrule",
+			[lib["path"] for lib in self.libraries],
+			"@dokos: the vendored rrule library (calendar recurrence) is missing from the SBOM.",
+		)

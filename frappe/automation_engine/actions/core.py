@@ -14,7 +14,7 @@ from frappe.automation_engine.actions.base import (
 	render_context,
 	render_value,
 )
-from frappe.utils import cint, flt
+from frappe.utils import cint, flt, validate_email_address
 
 NUMERIC_FIELDTYPES = ("Int", "Float", "Currency", "Percent")
 HTTP_METHODS = ("GET", "POST", "PUT", "PATCH", "DELETE")
@@ -198,7 +198,7 @@ def resolve_recipients(recipients: list, doc) -> list:
 	resolved = []
 	for recipient in recipients:
 		if recipient == OWNER_TOKEN:
-			resolved.append(doc.owner if doc else None)
+			resolved.append(doc.owner if doc and doc.owner != "Guest" else None)
 		elif recipient == ASSIGNEES_TOKEN:
 			resolved.extend(_assignees(doc))
 		else:
@@ -212,10 +212,46 @@ def _assignees(doc) -> list:
 	return frappe.parse_json(doc.get("_assign") or "[]") or []
 
 
+def _get_recipient_emails(
+	values: list[str], reference_doctype: str | None = None, reference_name: str | None = None
+) -> list[str]:
+	"""Return the email of each user ID and every other valid email, in order and deduplicated.
+
+	Anything else is dropped and logged.
+	"""
+	user_emails = dict(
+		frappe.get_all(
+			"User",
+			filters=[["name", "in", values], ["name", "!=", "Guest"]],
+			fields=["name", "email"],
+			as_list=True,
+		)
+	)
+	emails, invalid = [], []
+	for value in values:
+		email = user_emails[value] if value in user_emails else validate_email_address(value)
+		if email:
+			emails.append(email)
+		else:
+			invalid.append(value)
+
+	if invalid:
+		frappe.log_error(
+			title=_("Invalid email recipients"),
+			message=_("Not a user or an email address: {0}").format(", ".join(invalid)),
+			reference_doctype=reference_doctype,
+			reference_name=reference_name,
+		)
+
+	return list(dict.fromkeys(emails))
+
+
 class SendNotification(AutomationAction):
 	action_type = "SendNotification"
 	label = "Send Notification"
 	description = "Send an email or system notification."
+	# @dokos: an email needs no document, so a Scheduled or Manual flow can send a digest
+	requires_document = False
 	params_schema: ClassVar[list] = [
 		{
 			"fieldname": "channel",
@@ -245,6 +281,9 @@ class SendNotification(AutomationAction):
 	def validate(self, params, doctype):
 		if not _as_list(params.get("recipients")):
 			raise AutomationParamError(_("At least one recipient is required"), fieldname="recipients")
+		# @dokos: a system notification is attached to a document
+		if params.get("channel") == "System" and not doctype:
+			raise AutomationParamError(_("System notifications require a Document Type"), fieldname="channel")
 		if params.get("email_template") and not frappe.db.exists("Email Template", params["email_template"]):
 			raise AutomationParamError(_("Unknown Email Template"), fieldname="email_template")
 
@@ -255,12 +294,17 @@ class SendNotification(AutomationAction):
 			return _("No recipients to notify")
 		if params.get("channel") == "System":
 			return self._notify_system(doc, recipients, subject, message)
+		reference_doctype = doc.doctype if doc else None
+		reference_name = doc.name if doc else None
+		recipients = _get_recipient_emails(recipients, reference_doctype, reference_name)
+		if not recipients:
+			return _("No recipients to notify")
 		frappe.sendmail(
 			recipients=recipients,
 			subject=subject,
 			message=message,
-			reference_doctype=doc.doctype if doc else None,
-			reference_name=doc.name if doc else None,
+			reference_doctype=reference_doctype,
+			reference_name=reference_name,
 		)
 		return _("Emailed {0}").format(", ".join(recipients))
 
@@ -471,30 +515,27 @@ class RunScript(AutomationAction):
 
 		scope = render_context(doc, context)
 		scope["result"] = frappe._dict()
-		script, filename = self._source(params, context)
-		# Running the author's code is the action; validate() gates the step on
-		# server_script_enabled and a System Manager author, and safe_exec re-checks the flag.
-		# nosemgrep
-		safe_exec(
-			script,
-			_locals=scope,
-			# The drainer owns the transaction: a step that commits would strand the rows it
-			# leaves behind mid-run.
-			restrict_commit_rollback=True,
-			script_filename=filename,
-		)
+		# The drainer owns the transaction: a step that commits would strand the rows it
+		# leaves behind mid-run.
+		if name := params.get("server_script"):
+			# Read at run time, not from the step: the script is edited where it lives.
+			frappe.get_cached_doc("Server Script", name).run_script(
+				_locals=scope, restrict_commit_rollback=True
+			)
+		else:
+			rule = context.get("rule") if context else None
+			# Running the author's code is the action; validate() gates the step on
+			# server_script_enabled and a System Manager author, and safe_exec re-checks the flag.
+			# nosemgrep
+			safe_exec(
+				params.get("script") or "",
+				_locals=scope,
+				restrict_commit_rollback=True,
+				script_filename=f"automation_{rule.name}" if rule else "automation",
+			)
 		result = dict(scope.get("result") or {})
 		result.setdefault("detail", _("Ran script"))
 		return result
-
-	def _source(self, params, context) -> tuple[str, str]:
-		"""The code to run, and the name a traceback should point at."""
-		name = params.get("server_script")
-		if name:
-			# Read at run time, not from the step: the script is edited where it lives.
-			return frappe.get_cached_doc("Server Script", name).script or "", name
-		rule = context.get("rule") if context else None
-		return params.get("script") or "", f"automation_{rule.name}" if rule else "automation"
 
 
 def _check_url_shape(url: str):
@@ -577,7 +618,10 @@ def _compile_script(script):
 		raise AutomationParamError(str(error), fieldname="script")
 
 
+from frappe.automation_engine.actions.notification import TriggerNotification  # @dokos
+
 CORE_ACTIONS = [
+	TriggerNotification,  # @dokos
 	SetFieldValue,
 	IncrementFieldValue,
 	CreateDocument,

@@ -10,7 +10,8 @@ from rq.timeouts import JobTimeoutException
 
 import frappe
 from frappe import _
-from frappe.core.doctype.data_import.exporter import Exporter
+from frappe.client import get_count
+from frappe.core.doctype.data_import.exporter import Exporter, get_export_filters
 from frappe.core.doctype.data_import.importer import UPSERT, Importer
 from frappe.model import CORE_DOCTYPES
 from frappe.model.document import Document
@@ -108,6 +109,7 @@ class DataImport(Document):
 		importer = self.get_importer() if (self.import_file or self.google_sheets_url) else None
 		if importer:
 			self.set_payload_count(importer)
+			self.warn_if_no_column_matches(importer)
 			# The same URL can serve new content; changed mappings mean the warnings are stale.
 			mappings_before_sync = _value_mapping_state(self)
 			self.sync_value_mappings_from_import(importer)
@@ -115,6 +117,18 @@ class DataImport(Document):
 				self.template_warnings = ""
 		else:
 			self.set_payload_count()
+
+	def warn_if_no_column_matches(self, importer: Importer) -> None:
+		"""A file with no column for the record itself still saves, so its columns can be mapped next."""
+		if self.reference_doctype in (doctype for doctype, table_df in importer.import_file.header.doctypes):
+			return
+		frappe.msgprint(
+			_(
+				"None of the columns in your file match {0}. Check that it is the right file; if it is, map its columns to {0} fields in the next step."
+			).format(_(self.reference_doctype)),
+			alert=True,
+			indicator="orange",
+		)
 
 	def clear_stale_template_warnings(self, doc_before_save) -> None:
 		"""Clear saved warnings once the file or mappings change, or the wizard stays on Fix Issues."""
@@ -238,8 +252,7 @@ class DataImport(Document):
 def get_preview_from_template(
 	data_import: str, import_file: str | None = None, google_sheets_url: str | None = None
 ):
-	di: DataImport = frappe.get_doc("Data Import", data_import)
-	di.check_permission("read")
+	di: DataImport = frappe.read_doc("Data Import", data_import)
 	return di.get_preview_from_template(import_file, google_sheets_url)
 
 
@@ -277,6 +290,7 @@ def stop_data_import(doc_name: str):
 		{"data_import": data_import.name},
 		doctype="Data Import",
 		docname=data_import.name,
+		after_commit=True,
 	)
 
 	if not job_was_running:
@@ -309,11 +323,13 @@ def start_import(data_import):
 
 	# A blocked run already sent `data_import_blocked`; a refresh too would reload twice.
 	if not (i and i.blocked_by_warnings):
+		# After the commit, so a reload reads the final status and not In Progress.
 		frappe.publish_realtime(
 			"data_import_refresh",
 			{"data_import": data_import.name},
 			doctype="Data Import",
 			docname=data_import.name,
+			after_commit=True,
 		)
 
 		# list_update is muted while in_import, so send one for the list once the import ends.
@@ -381,23 +397,28 @@ def download_template(
 
 
 @frappe.whitelist()
+def get_export_count(
+	doctype: str,
+	filters: str | dict[str, Any] | list[list[Any]] | None = None,
+) -> int:
+	return get_count(doctype, get_export_filters(doctype, filters))
+
+
+@frappe.whitelist()
 def download_errored_template(data_import_name: str):
-	data_import: DataImport = frappe.get_doc("Data Import", data_import_name)
-	data_import.check_permission("read")
+	data_import: DataImport = frappe.read_doc("Data Import", data_import_name)
 	data_import.export_errored_rows()
 
 
 @frappe.whitelist()
 def download_skipped_rows(data_import_name: str):
-	data_import: DataImport = frappe.get_doc("Data Import", data_import_name)
-	data_import.check_permission("read")
+	data_import: DataImport = frappe.read_doc("Data Import", data_import_name)
 	data_import.export_skipped_rows()
 
 
 @frappe.whitelist()
 def download_import_log(data_import_name: str):
-	data_import: DataImport = frappe.get_doc("Data Import", data_import_name)
-	data_import.check_permission("read")
+	data_import: DataImport = frappe.read_doc("Data Import", data_import_name)
 	data_import.download_import_log()
 
 
@@ -405,8 +426,7 @@ def download_import_log(data_import_name: str):
 def get_import_status(data_import_name: str):
 	from frappe.core.doctype.data_import.importer import ACTION_INSERT, ACTION_UPDATE
 
-	data_import: DataImport = frappe.get_doc("Data Import", data_import_name)
-	data_import.check_permission("read")
+	data_import: DataImport = frappe.read_doc("Data Import", data_import_name)
 
 	import_status = {
 		"status": data_import.status,
@@ -450,8 +470,7 @@ def get_import_status(data_import_name: str):
 @frappe.whitelist(methods=["GET"])
 @frappe.read_only()
 def get_import_log_count(data_import: str):
-	doc = frappe.get_doc("Data Import", data_import)
-	doc.check_permission("read")
+	frappe.read_doc("Data Import", data_import)
 
 	return frappe.db.count("Data Import Log", {"data_import": data_import})
 
@@ -459,8 +478,7 @@ def get_import_log_count(data_import: str):
 @frappe.whitelist()
 def get_import_logs(data_import: str, status: str | None = None):
 	"""Up to 1000 log rows; ``status`` is "all" (default), "success" or "failed"."""
-	doc = frappe.get_doc("Data Import", data_import)
-	doc.check_permission("read")
+	frappe.read_doc("Data Import", data_import)
 
 	filters: dict[str, Any] = {"data_import": data_import}
 	status_key = (status or "all").lower()
@@ -501,6 +519,7 @@ def import_file(doctype, file_path, import_type, submit_after_import=False, cons
 	else:
 		data_import.import_type = "Update Existing Records"
 
+	frappe.set_user_lang(frappe.session.user)
 	i = Importer(doctype=doctype, file_path=file_path, data_import=data_import, console=console)
 	data_import.set_payload_count(i)
 	i.import_data()

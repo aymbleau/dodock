@@ -39,7 +39,7 @@ class PackageRelease(Document):
 			self.major = (
 				frappe.qb.from_(doctype)
 				.where(doctype.package == self.package)
-				.select(Max(doctype.minor))
+				.select(Max(doctype.major))  # @dokos: was Max(doctype.minor)
 				.run()[0][0]
 				or 0
 			)
@@ -48,7 +48,7 @@ class PackageRelease(Document):
 			self.minor = (
 				frappe.qb.from_(doctype)
 				.where(doctype.package == self.package)
-				.select(Max("minor"))
+				.select(Max(doctype.minor))  # @dokos: was Max("minor")
 				.run()[0][0]
 				or 0
 			)
@@ -56,7 +56,7 @@ class PackageRelease(Document):
 			value = (
 				frappe.qb.from_(doctype)
 				.where(doctype.package == self.package)
-				.select(Max("patch"))
+				.select(Max(doctype.patch))  # @dokos: was Max("patch")
 				.run()[0][0]
 				or 0
 			)
@@ -136,14 +136,15 @@ class PackageRelease(Document):
 			[
 				"mv",
 				frappe.get_site_path("packages", filename),
-				frappe.get_site_path("public", "files"),
+				frappe.get_site_path("private", "files"),  # @dokos: a release is not public
 			]
 		)
 
 		# make attachment
 		file = frappe.get_doc(
 			doctype="File",
-			file_url="/" + os.path.join("files", filename),
+			file_url="/" + os.path.join("private", "files", filename),  # @dokos
+			is_private=1,  # @dokos
 			attached_to_doctype=self.doctype,
 			attached_to_name=self.name,
 		)

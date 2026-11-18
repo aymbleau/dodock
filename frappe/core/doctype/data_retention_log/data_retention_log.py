@@ -14,7 +14,7 @@ class DataRetentionLog(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
-		action_type: DF.Literal["", "Delete", "Anonymize"]
+		action_type: DF.Literal["", "Delete", "Anonymize", "Notice"]
 		data_retention_policy: DF.Link | None
 		doc_type: DF.Link | None
 		document_name: DF.DynamicLink | None

@@ -4,12 +4,14 @@
 
 import calendar
 import datetime
+import json  # @dokos
 from datetime import timedelta
 from email.utils import formataddr
+from urllib.parse import urlencode  # @dokos
 
 import frappe
 from frappe import _
-from frappe.desk.query_report import build_xlsx_data
+from frappe.desk.query_report import build_xlsx_data, get_reference_report
 from frappe.email.email_body import get_formatted_html
 from frappe.model.document import Document
 from frappe.model.naming import append_number_if_name_exists
@@ -22,6 +24,7 @@ from frappe.utils import (
 	get_link_to_form,
 	get_quarter_start,
 	get_url_to_report,
+	get_url_to_report_with_filters,  # @dokos
 	get_year_start,
 	getdate,
 	global_date_format,
@@ -32,6 +35,7 @@ from frappe.utils import (
 )
 from frappe.utils.csvutils import to_csv
 from frappe.utils.pdf import get_pdf
+from frappe.utils.print_utils import resolve_pdf_generator
 from frappe.utils.xlsxutils import make_xlsx
 
 
@@ -79,6 +83,7 @@ class AutoEmailReport(Document):
 		self.validate_report_count()
 		self.validate_emails()
 		self.validate_report_format()
+		self.validate_mandatory_fields()
 
 	@property
 	def sender_email(self):
@@ -124,6 +129,11 @@ class AutoEmailReport(Document):
 	def validate_mandatory_fields(self):
 		# Check if all Mandatory Report Filters are filled by the User
 		filters = frappe.parse_json(self.filters) if self.filters else {}
+		report = get_reference_report(frappe.get_doc("Report", self.report))
+		if report.validate_filters:
+			report.get_validated_filters(filters, self.user)
+			return
+
 		filter_meta = frappe.parse_json(self.filter_meta) if self.filter_meta else {}
 		throw_list = [
 			meta["label"]
@@ -205,12 +215,12 @@ class AutoEmailReport(Document):
 		elif self.format == "PDF":
 			columns, data = make_links(columns, data)
 			columns = update_field_types(columns)
-			options = {}
+			options = {"shrink-to-fit": True}
 
 			if len(columns) > 8:
 				options["orientation"] = "landscape"
 			html = get_formatted_html(subject=self.name, message=self.get_html_table(columns, data))
-			return get_pdf(html, options, smart_shrinking=True)
+			return get_pdf(html, options, pdf_generator=resolve_pdf_generator())
 
 		else:
 			frappe.throw(_("Invalid Output Format"))
@@ -227,48 +237,40 @@ class AutoEmailReport(Document):
 				"date_time": date_time,
 				"columns": columns,
 				"data": data,
-				"report_url": get_url_to_report(self.report, self.report_type, report_doctype),
+				"report_url": self.get_report_url(report_doctype),  # @dokos
 				"report_name": self.report,
 				"edit_report_settings": get_link_to_form("Auto Email Report", self.name),
 			},
 		)
+
+	# @dokos: the report link carries the filters used for the email
+	def get_report_url(self, report_doctype=None):
+		"""Return the URL of the report, with the filters used for this email.
+
+		Report Builder reports open their saved view, so they keep the plain URL.
+		"""
+		filters = frappe.parse_json(self.filters) if self.filters else {}
+		filters = {key: value for key, value in filters.items() if value not in (None, "", [])}
+		if self.report_type == "Report Builder" or not filters:
+			return get_url_to_report(self.report, self.report_type, report_doctype)
+
+		# the query report parses values that start with "[" as JSON (multi-select filters)
+		query_string = urlencode(
+			{
+				key: json.dumps(value, default=str) if isinstance(value, list | tuple) else str(value)
+				for key, value in filters.items()
+			}
+		)
+		return get_url_to_report_with_filters(self.report, query_string, self.report_type, report_doctype)
 
 	def get_file_name(self):
 		return "{}.{}".format(self.report.replace(" ", "-").replace("/", "-"), self.format.lower())
 
 	def prepare_dynamic_filters(self):
 		self.filters = frappe.parse_json(self.filters)
-
-		to_date = today()
-
-		if self.use_first_day_of_period:
-			from_date = to_date
-			if self.dynamic_date_period == "Daily":
-				from_date = add_to_date(to_date, days=-1)
-			elif self.dynamic_date_period == "Weekly":
-				from_date = get_first_day_of_week(from_date, as_str=True)
-			elif self.dynamic_date_period == "Monthly":
-				from_date = get_first_day(from_date, as_str=True)
-			elif self.dynamic_date_period == "Quarterly":
-				from_date = get_quarter_start(from_date, as_str=True)
-			elif self.dynamic_date_period == "Half Yearly":
-				from_date = get_half_year_start(as_str=True)
-			elif self.dynamic_date_period == "Yearly":
-				from_date = get_year_start(from_date, as_str=True)
-
-			self.set_date_filters(from_date, to_date)
-		else:
-			from_date_value = {
-				"Daily": ("days", -1),
-				"Weekly": ("weeks", -1),
-				"Monthly": ("months", -1),
-				"Quarterly": ("months", -3),
-				"Half Yearly": ("months", -6),
-				"Yearly": ("years", -1),
-			}[self.dynamic_date_period]
-
-			from_date = add_to_date(to_date, **{from_date_value[0]: from_date_value[1]})
-			self.set_date_filters(from_date, to_date)
+		# @dokos: shared with the Run Report automation action
+		from_date, to_date = get_period_date_range(self.dynamic_date_period, self.use_first_day_of_period)
+		self.set_date_filters(from_date, to_date)
 
 	def set_date_filters(self, from_date, to_date):
 		self.filters[self.from_date_field] = from_date
@@ -413,13 +415,37 @@ def get_half_year_start(as_str=False):
 	Returns the first day of the current half-year based on the current date.
 	"""
 	today_date = getdate(today())
-
-	half_year = 1 if today_date.month <= 6 else 2
-
-	year = today_date.year if half_year == 1 else today_date.year + 1
-	month = 1 if half_year == 1 else 7
-	day = 1
-
-	result_date = datetime.date(year, month, day)
-
+	# @dokos: the second half-year starts on 1 July of the current year, not the next one
+	result_date = datetime.date(today_date.year, 1 if today_date.month <= 6 else 7, 1)
 	return result_date if not as_str else result_date.strftime(DATE_FORMAT)
+
+
+# @dokos: shared with the Run Report automation action
+PERIOD_OFFSETS = {
+	"Daily": {"days": -1},
+	"Weekly": {"weeks": -1},
+	"Monthly": {"months": -1},
+	"Quarterly": {"months": -3},
+	"Half Yearly": {"months": -6},
+	"Yearly": {"years": -1},
+}
+
+
+def get_period_date_range(period: str, use_first_day_of_period=False) -> tuple[str, str]:
+	"""Return (from_date, to_date) of a period that ends today.
+
+	With `use_first_day_of_period`, the range starts on the first day of the current week,
+	month, etc. Else it starts one period before today. "Daily" always starts yesterday.
+	"""
+	to_date = today()
+	if not use_first_day_of_period or period == "Daily":
+		return add_to_date(to_date, **PERIOD_OFFSETS[period]), to_date
+
+	from_date = {
+		"Weekly": lambda: get_first_day_of_week(to_date, as_str=True),
+		"Monthly": lambda: get_first_day(to_date, as_str=True),
+		"Quarterly": lambda: get_quarter_start(to_date, as_str=True),
+		"Half Yearly": lambda: get_half_year_start(as_str=True),
+		"Yearly": lambda: get_year_start(to_date, as_str=True),
+	}[period]()
+	return from_date, to_date

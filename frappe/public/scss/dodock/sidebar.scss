@@ -1,6 +1,15 @@
 .dodock {
 	.body-sidebar {
 		background: var(--sidebar-color);
+
+		// desk/sidebar.scss hovers with the neutral --surface-gray-2, which reads as a cold grey
+		// patch on the beige panel.
+		.standard-sidebar-item:not(.active-sidebar):has(a:not(.section-break)):hover,
+		.sidebar-user-button:hover,
+		.sidebar-user-button.user-menu-active,
+		.hover {
+			background-color: var(--sidebar-hover-color);
+		}
 	}
 
 	.body-sidebar-bottom {

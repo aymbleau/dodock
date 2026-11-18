@@ -85,9 +85,7 @@ frappe.ui.form.on("Web Form", {
 		frm.doc.allow_multiple && frm.set_value("show_list", 1);
 
 		// a field-less web form is allowed: it renders blank, and always has
-		const page_breaks =
-			frm.doc.web_form_fields?.filter((f) => f.fieldtype == "Page Break") ?? [];
-		validate_page_break_limit(page_breaks.length);
+		validate_page_limit(count_pages(frm));
 	},
 
 	add_publish_button(frm) {
@@ -274,13 +272,10 @@ frappe.ui.form.on("Web Form", {
 				title: __("Set Filters"),
 				fields: fields,
 				primary_action: function () {
-					let values = this.get_values();
-					if (values) {
-						this.hide();
-						let filters = frm.filter_group.get_filters();
-						frm.set_value("condition_json", JSON.stringify(filters));
-						frm.trigger("render_condition_table");
-					}
+					this.hide();
+					let filters = frm.filter_group.get_filters();
+					frm.set_value("condition_json", JSON.stringify(filters));
+					frm.trigger("render_condition_table");
 				},
 				primary_action_label: "Set",
 			});
@@ -351,8 +346,7 @@ frappe.ui.form.on("Web Form", {
 			let dialog = new frappe.ui.Dialog({
 				title: __("Set Dynamic Filters"),
 				fields: fields,
-				primary_action: () => {
-					let values = dialog.get_values();
+				primary_action: (values) => {
 					dialog.hide();
 					let dynamic_filters = [];
 					for (let key of Object.keys(values)) {
@@ -416,9 +410,7 @@ frappe.ui.form.on("Web Form Field", {
 		let doc = frappe.get_doc(doctype, name);
 
 		if (doc.fieldtype == "Page Break") {
-			validate_page_break_limit(
-				frm.doc.web_form_fields.filter((f) => f.fieldtype == "Page Break").length
-			);
+			validate_page_limit(count_pages(frm));
 		}
 
 		if (["Section Break", "Column Break", "Page Break"].includes(doc.fieldtype)) {
@@ -616,23 +608,36 @@ class GetFieldsDialog {
 	}
 
 	// a new field sits where the DocType would put it, relative to the fields the form
-	// already has; breaks are never consulted, so the form's own layout is left alone
+	// already has; the form's own breaks are never consulted, so its layout is left alone
 	get_insert_index(df) {
 		const rows = this.frm.doc.web_form_fields;
-		const position = this.fields.indexOf(df);
-		const row_index = (fieldname) => rows.findIndex((d) => d.fieldname === fieldname);
+		const position = this.doctype_fields.indexOf(df);
+		const nearest = (step) => {
+			let pages_away = 0;
+			let sections_away = 0;
+			for (let i = position + step; i >= 0 && i < this.doctype_fields.length; i += step) {
+				const neighbour = this.doctype_fields[i];
+				if (is_layout_field(neighbour)) {
+					if (get_web_form_fieldtype(neighbour) === "Page Break") pages_away++;
+					else if (neighbour.fieldtype !== "Column Break") sections_away++;
+					continue;
+				}
+				const at = rows.findIndex((d) => d.fieldname === neighbour.fieldname);
+				if (at !== -1) return { at, pages_away, sections_away };
+			}
+		};
+		const before = nearest(-1);
+		const after = nearest(1);
+		const after_is_nearer =
+			before &&
+			after &&
+			(after.pages_away - before.pages_away || after.sections_away - before.sections_away) <
+				0;
 
-		for (let i = position - 1; i >= 0; i--) {
-			const at = row_index(this.fields[i].fieldname);
-			if (at !== -1) return at + 1;
-		}
-		// nothing before it: sit before the nearest one after, so a new opening field stays
-		// inside the form's first section
-		for (let i = position + 1; i < this.fields.length; i++) {
-			const at = row_index(this.fields[i].fieldname);
-			if (at !== -1) return at;
-		}
-		return rows.length;
+		// follow the neighbour on the nearer page, then in the nearer section
+		if (after_is_nearer) return after.at;
+		if (before) return before.at + 1;
+		return after ? after.at : rows.length;
 	}
 
 	rebuild_layout(selected) {
@@ -647,7 +652,7 @@ class GetFieldsDialog {
 		this.frm.dirty();
 	}
 
-	// existing rows are reused, so their edits survive. An empty break is kept anyway:
+	// only field rows are reused: existing_rows has no breaks. An empty break is kept anyway:
 	// the portal skips the empty page and the save says so
 	get_ordered_rows(selected) {
 		const rows = this.doctype_fields
@@ -661,16 +666,16 @@ class GetFieldsDialog {
 		const stale_rows = this.existing_rows.filter(
 			(d) => this.stale_fieldnames.has(d.fieldname) && selected.includes(d.fieldname)
 		);
-		return [...this.drop_empty_leading_pages(rows), ...stale_rows];
+		return [...this.trim_to_opening_page(rows), ...stale_rows];
 	}
 
-	// page 1 is implicit, so a leading Page Break (what a DocType's opening Tab Break
-	// becomes) leaves it blank and pushes every field onto page 2
-	drop_empty_leading_pages(rows) {
+	// only a Page Break in row 1 names page 1, so the last break before the first field
+	// has to open the form, or the pages before it are blank
+	trim_to_opening_page(rows) {
 		const first_field = rows.findIndex((d) => !is_layout_field(d));
-		// a Page Break past the first field divides the fields around it, so it stays
-		const leading = first_field === -1 ? rows.length : first_field;
-		return rows.filter((d, i) => i >= leading || d.fieldtype !== "Page Break");
+		const leading = rows.slice(0, first_field === -1 ? rows.length : first_field);
+		const last_break = leading.map((d) => d.fieldtype).lastIndexOf("Page Break");
+		return rows.slice(Math.max(last_break, 0));
 	}
 
 	add_row(df, fieldnames) {
@@ -753,11 +758,17 @@ function get_web_form_field_values(df, fieldnames) {
 	};
 }
 
-function validate_page_break_limit(page_break_count) {
-	if (page_break_count >= 10) {
+// a Page Break in row 1 names page 1, every other one opens a page
+function count_pages(frm) {
+	const rows = frm.doc.web_form_fields ?? [];
+	return 1 + rows.filter((d, i) => i > 0 && d.fieldtype == "Page Break").length;
+}
+
+function validate_page_limit(page_count) {
+	if (page_count > 10) {
 		frappe.throw({
 			title: __("Too Many Pages"),
-			message: __("There can be only 9 Page Break fields in a Web Form"),
+			message: __("There can be only 10 pages in a Web Form"),
 		});
 	}
 }
@@ -785,7 +796,6 @@ function on_controlled_access_change(frm) {
 		frm.set_value("allow_delete", 0);
 		frm.set_value("show_list", 0);
 	}
-	render_list_settings_message(frm);
 }
 
 // the builder and the web_form_fields grid edit one child table without watching each
@@ -909,6 +919,7 @@ function render_form_builder(frm) {
 	frappe
 		.require("form_builder.bundle.js")
 		.then(() => {
+			if (frappe.get_current_page() !== frm.page) return;
 			frappe.web_form_builder = new frappe.ui.FormBuilder({
 				wrapper: wrapper,
 				frm: frm,
@@ -918,7 +929,7 @@ function render_form_builder(frm) {
 				tab_fieldname: "form_builder_tab",
 				get_source_field_values: get_web_form_field_values,
 				is_source_field: is_web_form_field,
-				validate_page_limit: validate_page_break_limit,
+				validate_page_limit,
 				force_read_only: is_builder_read_only(frm),
 			});
 			frappe.web_form_builder.docname = frm.doc.name;
@@ -987,33 +998,4 @@ function get_referenced_fieldnames(condition) {
 	if (!condition.startsWith("eval:")) return [condition];
 	const refs = condition.matchAll(/\bdoc(?:\.(\w+)|\[["'](\w+)["']\])/g);
 	return [...refs].map((m) => m[1] || m[2]);
-}
-
-function render_list_settings_message(frm) {
-	// render list setting message
-	if (
-		frm.fields_dict["list_setting_message"] &&
-		!frm.doc.login_required &&
-		!frm.doc.key_required
-	) {
-		const go_to_access_fields = `
-			<code class="pointer" title="${__("Go to Access Control section")}">
-				${__("Login Required")}
-			</code>
-			${__("or")}
-			<code class="pointer" title="${__("Go to Access Control section")}">
-				${__("Key Required")}
-			</code>
-		`;
-		let message = __(
-			"Login or a request key is required to see web form list view. Enable {0} to see list settings",
-			[go_to_access_fields]
-		);
-		$(frm.fields_dict["list_setting_message"].wrapper)
-			.html($(`<div class="form-message blue">${message}</div>`))
-			.find("code")
-			.click(() => frm.scroll_to_field("access_control_section"));
-	} else {
-		$(frm.fields_dict["list_setting_message"].wrapper).empty();
-	}
 }

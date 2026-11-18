@@ -1,4 +1,4 @@
-exclude: 'node_modules|.git'
+exclude: 'node_modules'
 default_stages: [pre-commit]
 default_install_hook_types: [pre-commit, commit-msg]
 fail_fast: false
@@ -21,7 +21,8 @@ repos:
         exclude: ^frappe/tests/classes/context_managers\.py$
       - id: pretty-format-json
         args: ['--no-sort-keys', '--no-ensure-ascii', '--autofix', '--indent=1']
-        exclude: ^frappe/tests/utils\.py$
+        # @dokos: studio/ and flow/ keep upstream's JSON formatting, so ports apply without conflicts
+        exclude: ^(frappe/tests/utils\.py|studio/.*|flow/.*)$
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.14.10
@@ -50,7 +51,9 @@ repos:
                 frappe/www/website_script.js|
                 frappe/templates/includes/.*|
                 frappe/public/js/lib/.*|
-                frappe/website/doctype/website_theme/website_theme_template.scss
+                frappe/website/doctype/website_theme/website_theme_template.scss|
+                studio/.*|
+                flow/.*
             )$
 
 
@@ -64,13 +67,23 @@ repos:
         exclude: |
             (?x)^(
                 frappe/public/dist/.*|
-                cypress/.*|
                 .*node_modules.*|
                 .*boilerplate.*|
                 frappe/www/website_script.js|
                 frappe/templates/includes/.*|
-                frappe/public/js/lib/.*
+                frappe/public/js/lib/.*|
+                studio/.*|
+                flow/.*
             )$
+
+  - repo: local
+    hooks:
+      - id: island-tests
+        name: Run the island build and chart adapter tests
+        language: system
+        entry: node --test frappe/public/js/frappe/ui/island/chart/legacy_config.test.mjs ui/vite/island/toolchain.test.mjs esbuild/assets_json.test.mjs
+        files: ^(frappe/public/js/frappe/ui/island/chart/|ui/vite/island/|esbuild/assets_json)
+        pass_filenames: false
 
   - repo: https://github.com/alessandrojcm/commitlint-pre-commit-hook
     rev: v9.23.0
@@ -81,5 +94,5 @@ repos:
 
 ci:
     autoupdate_schedule: weekly
-    skip: []
+    skip: [island-tests]
     submodules: false

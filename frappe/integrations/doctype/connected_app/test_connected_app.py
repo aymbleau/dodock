@@ -13,6 +13,7 @@ from frappe.integrations.doctype.social_login_key.test_social_login_key import (
 from frappe.integrations.doctype.token_cache.token_cache import TokenCache
 from frappe.tests import IntegrationTestCase
 from frappe.tests.utils.test_capabilities import TestService, requires_test_service
+from frappe.utils.logging import connection_for
 
 
 def get_user(usr, pwd):
@@ -203,17 +204,18 @@ class TestConnectedApp(IntegrationTestCase):
 
 		self.assertTrue(token_cache.is_expired())
 
-		error_log_before = frappe.db.count("Error Log")
+		# @dokos: Error Log rows live in the SQLite log database since #43000
+		error_log_before = connection_for("Error Log").count("Error Log")
 		token = self.connected_app.get_active_token(self.user_name)
 		self.assertIsNone(token)
-		self.assertGreater(frappe.db.count("Error Log"), error_log_before)
+		self.assertGreater(connection_for("Error Log").count("Error Log"), error_log_before)
 		# @dokos: the log must carry the actionable "no refresh token stored" title (not a
 		# generic oauthlib traceback) so the System Manager knows to re-authorize. Scope the
 		# lookup to this app's per-test name so a stale log from a previous run can't pass it,
 		# and so it discriminates the dokos early-return guard from a bare except that also
 		# returns None but logs the generic "Token Refresh Error" title.
 		self.assertTrue(
-			frappe.db.exists(
+			connection_for("Error Log").exists(
 				"Error Log",
 				{
 					"reference_name": self.connected_app.name,
@@ -278,6 +280,24 @@ class TestConnectedApp(IntegrationTestCase):
 			)
 		finally:
 			frappe.set_user("Administrator")
+
+	def test_has_token_for_another_user_needs_their_email_account(self):
+		from frappe.integrations.doctype.connected_app.connected_app import has_token
+
+		reader = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"{frappe.generate_hash()}@example.com",
+				"first_name": "Reader",
+				"send_welcome_email": 0,
+				"roles": [{"role": "Inbox User"}],
+			}
+		).insert(ignore_permissions=True)
+		self.addCleanup(lambda: frappe.delete_doc("User", reader.name, force=True, ignore_permissions=True))
+
+		with self.set_user(reader.name):
+			self.assertFalse(has_token(self.connected_app.name))
+			self.assertRaises(frappe.PermissionError, has_token, self.connected_app.name, self.user_name)
 
 	def tearDown(self):
 		time.sleep(2)  # @dokos

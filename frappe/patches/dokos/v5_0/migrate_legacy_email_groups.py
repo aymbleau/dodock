@@ -23,15 +23,14 @@ ANOMALY_SAMPLE_SIZE = 20
 # @dokos
 def execute():
 	"""Upgrade email groups without changing their sending behaviour."""
-	ensure_legacy_references()
-	qualified_groups = qualify_legacy_groups()
-	result = migrate_legacy_members(get_legacy_groups())
+	legacy_groups = qualify_legacy_groups()
+	result = migrate_legacy_members(legacy_groups)
 
 	click.secho(
 		"Migrated legacy email groups: "
-		f"{qualified_groups} group(s) qualified, "
+		f"{len(legacy_groups)} group(s) qualified, "
 		f"{result['members']} member(s) migrated, "
-		f"{result['duplicates']} duplicate(s) merged, "
+		f"{result['duplicates']} duplicate(s) retained for review, "
 		f"{result['oppositions']} opposition(s) created, "
 		f"{result['anomalies']} anomaly/anomalies retained."
 	)
@@ -44,19 +43,7 @@ def execute():
 
 
 # @dokos
-def ensure_legacy_references():
-	for doctype, title in (
-		("Email Group Type", LEGACY_GROUP_TYPE),
-		("Email Legal Basis", LEGACY_LEGAL_BASIS),
-	):
-		if not frappe.db.exists(doctype, title):
-			frappe.get_doc({"doctype": doctype, "title": title, "enabled": 1}).insert(ignore_permissions=True)
-		elif not frappe.db.get_value(doctype, title, "enabled"):
-			frappe.db.set_value(doctype, title, "enabled", 1, update_modified=False)
-
-
-# @dokos
-def qualify_legacy_groups() -> int:
+def qualify_legacy_groups() -> list[str]:
 	legacy_groups = frappe.get_all(
 		"Email Group",
 		filters={"email_group_type": ["is", "not set"]},
@@ -87,16 +74,7 @@ def qualify_legacy_groups() -> int:
 		if updates:
 			frappe.db.set_value("Email Group", name, updates, update_modified=False)
 
-	return len(legacy_groups)
-
-
-# @dokos
-def get_legacy_groups() -> list[str]:
-	groups = set(frappe.get_all("Email Group", filters={"email_group_type": LEGACY_GROUP_TYPE}, pluck="name"))
-	groups.update(
-		frappe.get_all("Email Group", filters={"default_legal_basis": LEGACY_LEGAL_BASIS}, pluck="name")
-	)
-	return sorted(groups)
+	return sorted(legacy_groups)
 
 
 # @dokos
@@ -128,9 +106,16 @@ def migrate_legacy_members(email_groups: list[str]) -> dict:
 			)
 
 			if survivor:
-				merge_member(survivor, row)
+				retain_duplicate_member(row)
 				result["duplicates"] += 1
-				member_name = survivor
+				frappe.log_error(
+					message=(
+						f"Email Group {row.email_group}, canonical email {canonical_email}: "
+						f"members {survivor} and {row.name} require arbitration"
+					),
+					title="Legacy email group migration requires duplicate review",
+				)
+				member_name = row.name
 			else:
 				member_name = row.name
 				migrate_member(row, canonical_email)
@@ -169,13 +154,14 @@ def migrate_legacy_members(email_groups: list[str]) -> dict:
 
 # @dokos
 def is_legacy_member(row) -> bool:
-	return bool(
-		row.legal_basis_source == LEGACY_LEGAL_BASIS_SOURCE
-		or not row.canonical_email
-		or not row.legal_basis
-		or not row.legal_basis_source
-		or not row.membership_status
-	)
+	if not row.canonical_email:
+		return not (
+			row.membership_status == "Inactive"
+			and row.legal_basis
+			and row.legal_basis_source
+			and frappe.db.exists("Email Group Member Source", {"parent": row.name})
+		)
+	return bool(not row.legal_basis or not row.legal_basis_source or not row.membership_status)
 
 
 # @dokos
@@ -222,32 +208,27 @@ def migrate_member(row, canonical_email):
 
 
 # @dokos
-def merge_member(survivor_name, duplicate):
-	copy_sources(duplicate.name, survivor_name)
-	ensure_legacy_sources(survivor_name, duplicate.contact, duplicate.user)
-
-	survivor = frappe.db.get_value(
+def retain_duplicate_member(row):
+	ensure_legacy_sources(row.name, row.contact, row.user)
+	frappe.db.set_value(
 		"Email Group Member",
-		survivor_name,
-		("unsubscribed", "contact", "user", "legal_basis", "legal_basis_recorded_on", "legal_basis_source"),
-		as_dict=True,
+		row.name,
+		{
+			"email": (row.email or "").strip(),
+			"canonical_email": None,
+			"legal_basis": row.legal_basis or LEGACY_LEGAL_BASIS,
+			"legal_basis_recorded_on": row.legal_basis_recorded_on or now_datetime(),
+			"legal_basis_source": row.legal_basis_source or LEGACY_LEGAL_BASIS_SOURCE,
+			"membership_status": "Inactive",
+		},
+		update_modified=False,
 	)
-	updates = {
-		"unsubscribed": int(bool(survivor.unsubscribed or duplicate.unsubscribed)),
-		"contact": survivor.contact or duplicate.contact,
-		"user": survivor.user or duplicate.user,
-		"legal_basis": survivor.legal_basis or duplicate.legal_basis or LEGACY_LEGAL_BASIS,
-		"legal_basis_recorded_on": survivor.legal_basis_recorded_on
-		or duplicate.legal_basis_recorded_on
-		or now_datetime(),
-		"legal_basis_source": survivor.legal_basis_source
-		or duplicate.legal_basis_source
-		or LEGACY_LEGAL_BASIS_SOURCE,
-		"membership_status": "Active",
-	}
-	frappe.db.set_value("Email Group Member", survivor_name, updates, update_modified=False)
-	frappe.db.delete("Email Group Member Source", {"parent": duplicate.name})
-	frappe.db.delete("Email Group Member", {"name": duplicate.name})
+	frappe.db.set_value(
+		"Email Group Member Source",
+		{"parent": row.name},
+		{"active": 0, "ended_on": now_datetime()},
+		update_modified=False,
+	)
 
 
 # @dokos
@@ -272,26 +253,6 @@ def ensure_legacy_sources(member_name, contact=None, user=None):
 				"active": 1,
 			},
 		)
-
-
-# @dokos
-def copy_sources(source_member, target_member):
-	for source in frappe.get_all(
-		"Email Group Member Source",
-		filters={"parent": source_member},
-		fields=[
-			"origin_type",
-			"source",
-			"reference_doctype",
-			"reference_name",
-			"contact",
-			"user",
-			"active",
-			"started_on",
-			"ended_on",
-		],
-	):
-		insert_source_if_missing(target_member, source)
 
 
 # @dokos
@@ -323,7 +284,16 @@ def insert_source_if_missing(member_name, values):
 			"parentfield": "sources",
 			**values,
 		}
-	).insert(ignore_permissions=True)
+	).db_insert()
+	if values.get("contact") or values.get("user"):
+		frappe.db.sql(
+			"""
+			update `tabEmail Group Member Source`
+			set contact = %s, user = %s
+			where parent = %s and origin_key = %s
+			""",
+			(values.get("contact"), values.get("user"), member_name, origin_key),
+		)
 
 
 # @dokos

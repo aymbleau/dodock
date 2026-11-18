@@ -9,7 +9,8 @@ from MySQLdb.converters import conversions
 import frappe
 from frappe.database.database import Database
 from frappe.database.mariadb.schema import MariaDBTable
-from frappe.utils import get_datetime, get_table_name, get_timezone_utc_offset
+from frappe.database.utils import convert_datetime
+from frappe.utils import get_table_name, get_timezone_utc_offset
 
 ER_STATEMENT_TIMEOUT = 1969
 
@@ -205,7 +206,7 @@ class MariaDBDatabase(MariaDBConnectionUtil, MariaDBExceptionUtil, Database):
 	REGEX_CHARACTER = "regexp"
 	CONVERSION_MAP = conversions | {
 		FIELD_TYPE.NEWDECIMAL: float,
-		FIELD_TYPE.DATETIME: get_datetime,
+		FIELD_TYPE.DATETIME: convert_datetime,
 		dict: escape_dict,
 		frozenset: escape_frozenset,
 		datetime.timedelta: escape_timedelta,  # not handled as desired by MySQLdb
@@ -395,7 +396,7 @@ class MariaDBDatabase(MariaDBConnectionUtil, MariaDBExceptionUtil, Database):
 			), 0) as 'index',
 			column_key = 'UNI' as 'unique',
 			(is_nullable = 'NO') AS 'not_nullable',
-			(is_generated = 'ALWAYS') AS 'generated'
+			(is_generated = 'ALWAYS') AS 'is_generated'
 			from information_schema.columns as columns
 			where table_name = %(table_name)s
    			and table_schema = %(schema)s """,

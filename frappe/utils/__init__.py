@@ -85,7 +85,37 @@ def get_email_address(user=None):
 	if not user:
 		user = frappe.session.user
 
-	return frappe.db.get_value("User", user, "email")
+	return frappe.get_cached_value("User", user, "email")
+
+
+def get_email_addresses(users: Iterable[str]) -> set[str]:
+	"""Return the emails of the given users.
+
+	Not aligned with `users`: Guest, users that don't exist and users without an email are left out.
+	"""
+	users = {user for user in users if user}
+	if not users:
+		return set()
+
+	return set(
+		frappe.get_all(
+			"User",
+			filters=[["name", "in", users], ["name", "!=", "Guest"], ["email", "is", "set"]],
+			pluck="email",
+		)
+	)
+
+
+def get_user_by_email(email: str, *, include_standard_users: bool = False) -> str | None:
+	"""Return the ID of the user with this email, or None.
+
+	Administrator and Guest are left out unless `include_standard_users` is True.
+	"""
+	filters = {"email": email.strip().lower()}
+	if not include_standard_users:
+		filters["name"] = ("not in", frappe.STANDARD_USERS)
+
+	return frappe.db.get_value("User", filters)
 
 
 def get_formatted_email(user, mail=None):
@@ -114,10 +144,15 @@ def extract_email_id(email: str) -> str:
 	return cstr(parse_addr(email)[1])
 
 
-def validate_phone_number_with_country_code(phone_number: str, fieldname: str) -> None:
+def validate_phone_number_with_country_code(
+	phone_number: str, fieldname: str | None = None, label: str | None = None
+) -> None:
 	from phonenumbers import NumberParseException, is_valid_number, parse
 
 	from frappe import _
+
+	if not (fieldname or label):
+		raise TypeError("validate_phone_number_with_country_code() requires a fieldname or label")
 
 	if not phone_number:
 		return
@@ -135,7 +170,7 @@ def validate_phone_number_with_country_code(phone_number: str, fieldname: str) -
 	finally:
 		if not valid_number:
 			frappe.throw(
-				error_message.format(frappe.bold(phone_number), frappe.bold(fieldname)),
+				error_message.format(frappe.bold(phone_number), frappe.bold(label or fieldname)),
 				title=error_title,
 				exc=frappe.InvalidPhoneNumberError,
 			)
@@ -230,18 +265,50 @@ def validate_email_address(email_str, throw=False):
 	return ", ".join(out)
 
 
+# https://stackoverflow.com/a/72472668
+NOREPLY_LOCAL_PART_PATTERN = re.compile(r"^(.*[._-])?(do[._-]?not|no)[._-]?reply?([+._-].*)?$", re.IGNORECASE)
+# @dokos: delivery status notifications and bounce-handling mailboxes (RFC 3834 / RFC 5321)
+BOUNCE_LOCAL_PART_PATTERN = re.compile(r"^(mailer[._-]?daemon|postmaster|bounces?)([+-].*)?$", re.IGNORECASE)
+
+
 def is_a_noreply_email_address(email_str: str) -> bool:
-	"""Check if the email is a noreply address."""
+	"""Check if the email is a noreply address.
+
+	@dokos: also true for bounce senders (mailer-daemon, postmaster) and for the addresses
+	flagged "No-reply address" in an Email Rule, so that no automatic email is ever sent to them.
+	"""
 	if not email_str:
 		return True
 
-	if re.match(r"^(.*[._-])?(do[._-]?not|no)[._-]?reply?([+._-].*)?@", email_str):
-		# https://stackoverflow.com/a/72472668
+	email_id = (extract_email_id(email_str) or email_str).strip().lower()
+	local_part, _, domain = email_id.partition("@")
+	if not domain:
+		return False
+
+	if NOREPLY_LOCAL_PART_PATTERN.match(local_part) or BOUNCE_LOCAL_PART_PATTERN.match(local_part):
 		return True
 
-	if "@noreply." in email_str:
+	if domain.startswith("noreply."):
 		return True
-	return False
+
+	return email_id in get_noreply_email_rules()
+
+
+def get_noreply_email_rules() -> list[str]:  # @dokos
+	"""Email addresses flagged "No-reply address" in Email Rule, lowercased."""
+	if not frappe.db or not frappe.client_cache:
+		return []
+
+	def generator():
+		if not frappe.db.has_column("Email Rule", "is_no_reply"):
+			return []
+		return [
+			email_id.lower()
+			for email_id in frappe.get_all("Email Rule", filters={"is_no_reply": 1}, pluck="email_id")
+			if email_id
+		]
+
+	return frappe.client_cache.get_value("noreply_email_rules", generator=generator)
 
 
 def split_emails(txt):
@@ -282,6 +349,11 @@ def validate_url(
 		frappe.throw(frappe._("'{0}' is not a valid URL").format(frappe.bold(txt)))
 
 	return is_valid
+
+
+def has_unsafe_url_scheme(txt: str) -> bool:
+	"""Return True if `txt` has a scheme that runs code when the URL is opened."""
+	return urlparse(txt).scheme in ("javascript", "vbscript", "data")
 
 
 def validate_iban(iban: str, throw: bool = False) -> bool:
@@ -400,6 +472,7 @@ def _get_traceback_sanitizer():
 	# Reused under MIT license: https://github.com/andy-landy/traceback_with_variables/blob/master/LICENSE
 
 	return Format(
+		objects_details=0,
 		custom_var_printers=[
 			# redact variables
 			(lambda name, *a, **kw: is_sensitive_name(name), lambda *a, **kw: placeholder),
@@ -821,7 +894,7 @@ def get_name_from_email_string(email_string, email_id, name):
 
 def get_installed_apps_info():
 	out = []
-	from frappe.utils.change_log import get_versions
+	from frappe.utils.change_log import get_app_versions
 
 	out.extend(
 		{
@@ -829,7 +902,7 @@ def get_installed_apps_info():
 			"version": version_details.get("branch_version") or version_details.get("version"),
 			"branch": version_details.get("branch"),
 		}
-		for app, version_details in get_versions(include_disabled=True).items()
+		for app, version_details in get_app_versions(include_disabled=True).items()
 	)
 	return out
 
@@ -842,14 +915,13 @@ def get_site_info():
 	users = frappe.get_all(
 		"User",
 		filters={"user_type": "System User", "name": ("not in", frappe.STANDARD_USERS)},
-		fields=["name", "enabled", "last_login", "last_active", "language", "time_zone"],
+		fields=["name", "email", "enabled", "last_login", "last_active", "language", "time_zone"],
 	)
 	system_managers = get_system_managers(only_name=True)
 	for u in users:
 		# tag system managers
 		u.is_system_manager = 1 if u.name in system_managers else 0
 		u.full_name = get_fullname(u.name)
-		u.email = u.name
 		del u["name"]
 
 	system_settings = frappe.db.get_singles_dict("System Settings")
@@ -1156,7 +1228,7 @@ def is_desk():
 	if hasattr(frappe.local, "request") and hasattr(frappe.local.request, "path"):
 		if is_system_user():
 			path = frappe.local.request.path
-			if path.startswith("/api/") or path.startswith("/app/"):
+			if path.startswith(("/api/", "/desk/")):
 				if not path.startswith("/api/method/frappe.realtime"):
 					return True
 	return False

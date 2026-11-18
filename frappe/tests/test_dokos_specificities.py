@@ -29,11 +29,45 @@ Where a class is still named, it still exists but may now guard less than the
 row implies — check the class before relying on the row.
 
 Coverage catalog — every identified specificity and where it is guarded.
+- Cached link fields remain available after conflicting metadata ports -> document_runtime.py (TestDokosCachedLinkFields)
 "HERE" = a test in the suite (see the file manifest below for which module);
 otherwise the existing test file that exercises it, or "inline // @dokos in <path>" for
 JS/Vue/HTML behaviour that has no runtime Python test.
 
 Desk UI
+- Web-form uploads and table controls retain Vue and Sortable globals -> inline // @dokos in frappe/public/js/web_form.bundle.js
+- Studio repository builds include only published page scripts -> frappe/studio/doctype/studio_app/test_studio_app.py (TestStudioAppBuilder)
+- Studio custom component discovery is scoped to the active app -> inline // @dokos in studio/frontend/src/renderer.ts and src/data/vueComponents.ts
+- Attach control renders filenames as text to prevent HTML injection -> inline // @dokos in frappe/public/js/frappe/form/controls/attach.js
+- The awesome bar records each pick in frappe.search.memory and re-pins it after the        -> desk_ui.py (TestDokosAwesomeBarSearchMemory)
+  awesomebar_search hook results. The mobile-shell port (frappe#44070, !11869) moved both
+  paths into open_option / merge_hook_results and dropped the two calls; the phone search
+  page now records and pins through the same methods. The frappe#45680 port (!12485)
+  dropped the phone page's record call again; restored.
+- Page menu items pass their menu_description data to the menu as `description`           -> desk_ui.py (TestDokosPageMenuItemDescription)
+  (grouped list actions, 5f0813df1fc). The frappe#45680 port (!12485) replaced it with
+  upstream's `theme`; both are kept.
+- Playwright: the date-column period picker test ("filters by period from a date column   -> inline // @dokos in playwright/tests/list_view.spec.js
+  header (@dokos)") was deleted by the frappe#45680 port (!12485); restored.
+- File uploader: an Attach field with forced visibility (forced_file_visibility) hides    -> inline <!-- @dokos --> in
+  the Private toggle in FilePreview. The frappe#46201 port (!12554) dropped the              frappe/public/js/frappe/file_uploader/FileUploader.vue
+  `&& !forced_file_visibility`; restored. The DocType's force_private_attachments wins
+  over a field forced to "Public" on upload.
+- Form Builder: the options property editor clears max_height (2b137bd23ac, untagged).     -> desk_ui.py (TestDokosFormBuilderOptionsMaxHeight)
+  The !11869 rewrite of that block dropped it.
+- List filters (frappe#44063 port): the filter banner's Filter.get_filter_button_text(),    -> desk_ui.py (TestDokosFilterPanelPortSpecificities)
+  the virtual child-table field skip in FieldSelect (326277669a8) and the
+  has-active-filters tint of the Filter / dashboard chart button. The port dropped all three.
+- Form Builder: .form-container keeps no background-color (21e13503ffe).                 -> desk_ui.py (TestDokosFormBuilderContainerBackground)
+  The frappe#45027 port (!12166) turned it back on.
+- A number card sets --card-color from its color in render_card(), island cards too    -> desk_ui.py (TestDokosNumberCardColorVariable)
+  (57fdfe6d2fd). The frappe#45074 port (!12222) dropped it.
+- Flow's launcher treats /desk as an app root through frappe's apps-screen tile.         -> desk_ui.py (TestDokosFlowLauncherDeskRoot)
+  The frappe#45525 port (!12344) dropped the "desk" root, so no launcher on Desk pages.
+  The frappe#46291 port (!12561, Raven exclusion) dropped it again via -Xtheirs. Since
+  the frappe#46396 port (!12596) app_home is "/desk", and launcher.py is upstream's.
+- Chart custom options prepend their arrays (colors) to the defaults in make_chart     -> desk_ui.py (TestDokosChartCustomOptionsPrependArrays)
+  (953beb236c). The frappe#45942 port (!12494) dropped it.
 - The About dialog (frappe.ui.misc.about, toolbar/about.js) carries Dokos/Dodock         -> HERE (TestDokosAboutDialogBranding)
   branding, not Frappe's: the dodock-logo.svg wordmark, the dokos tagline, the dokos
   community links (dokos.io / gitlab.com/dokos / community.dokos.io), the "Dodock
@@ -43,13 +77,6 @@ Desk UI
   discuss.frappe.io, "Frappe Framework Version", footer dropping "Dokos SAS") — Mode B,
   compiles and renders but ships Frappe branding on a dokos desk. Restored + re-tagged
   inline with // @dokos markers; guarded by a source-read test.
-- DeskViews._build_user_pages_or_reports("Report", ...) keeps boot reports filtered   -> HERE (TestDokosReportDomainFilter)
-  by the user's active domains: the get_list filter carries a
-  `restrict_to_domain in get_active_domains()` clause (`# @dokos`) so reports of an
-  inactive domain never leak into the boot payload. PR #40900 ("Dont show report that
-  user dont have permission") rewrote that filter as a plain dict to add per-report
-  ref_doctype permission checks and silently dropped the domain clause (Mode A).
-  Restored + re-tagged in desk/desk_views.py.
 - Interaction composer "Add Attachment" rendered as a button (btn btn-default),     -> forktool hotspots: frappe/interaction-attachment-button
   not a plain text-muted link (origin d3260d1bf0; survived the Octicons rewrite
   #39836 but the marker was stripped and re-added).
@@ -66,7 +93,13 @@ Desk UI
   shared helper, which renders the label as a bare text node -> wrapper gone, full status
   text back on mobile. Restored via the helper's (new, opt-in) `label_class` option;
   guarded at both the call site and the helper, since the option is silently ignored if
-  badge.js drops support for it.
+  badge.js drops support for it. The ft-pr-43679 port (#43679, label in its own
+  `.es-badge__label` span) dropped it again from the helper only — label_class is now
+  appended to that span.
+- Email composer lists the document's files as *unchecked* opt-in rows                  -> communication.py
+  (`get_attachment_row(attachment, checked)`). Dokos never took upstream's pill-based       (TestDokosComposerAttachment
+  composer; the ft-pr-43679 port dragged in its always-checked hidden-input row, which      RowsOptIn)
+  would have mailed every file of the document with every email.
 - A route never finishes with no sidebar at all, whatever it names (the navigation bug  -> HERE (TestDokosSidebarAlways
   fixed in 95d92d79ac, originally `setup(sidebars[0]); // @dokos` as the last arm of        ResolvesAShell)
   set_workspace_sidebar's ladder). The resolver has been rewritten twice since and the
@@ -86,6 +119,14 @@ Desk UI
   just cleaned up. Every custom Navbar Settings item rendered twice. ft-pr-41277 (#41277,
   a pure +8 insertion adding "Reload") was ported as a region snapshot rather than the
   delta and incidentally repaired it; the guard keeps the spread/divider counts at one.
+- Navbar Settings refuses to delete a standard item (validate_standard_navbar_items), and    -> desk_ui.py (TestDokosNavbarStandardItems)
+  sync_table() drops standard items no hook declares. The frappe#46534 port (!12912)
+  replaced validate() with upstream's row checks and dropped both. Restored.
+- frappe.request.report_error()'s show_communication() raises the composer above        -> inline // @dokos in
+  msg_dialog only when `frappe.msg_dialog` exists (origin a0033b9e7e4): "Report" comes      public/js/frappe/request.js
+  from frappe.error_dialog, so msg_dialog is unset when no msgprint ran this session. The
+  dialog-stacking port ft-pr-45362 (#45362) resolved its conflict to upstream's unguarded
+  line -> TypeError on "Report". Restored the guard.
 - rename_notify() routes to the renamed doc with replaceState (not a pushed history         -> inline // @dokos in
   entry) and only when `dont_update_route_after_rename` is unset (used by POS): the             public/js/frappe/form/form.js
   `if` guards on both `!frappe.route_flags.replace_route = true` (origin 31c2b71d39) and
@@ -94,27 +135,6 @@ Desk UI
   transient `route_refresh_pending` flag), collapsing the condition to the single upstream
   guard and deleting `frappe.route_flags.replace_route = true` -> renames push a spurious
   history entry and POS routes away despite its opt-out. Restored both + why-comment.
-- The home breadcrumb is a desk-launcher toggle, not a link to /desk: every page trail      -> HERE (TestDokosBreadcrumbDeskLauncher)
-  opens on a house crumb (`li.desk-icon`) that toggles `frappe.desktop_launcher`
-  (launchpad.js). The workspace-rail port #40829 deleted it but kept its call site ->
-  TypeError on every route change. The page-scoped breadcrumbs port #43248 (!11321) moved
-  rendering into `frappe.ui.Page.render_breadcrumbs()` and took upstream's breadcrumbs.js
-  verbatim -> the crumb silently vanished. Now `page.js` `get_desk_icon_breadcrumb()`,
-  prepended at paint time; cypress/integration/breadcrumbs.js excludes `.desk-icon`.
-- The desktop launchpad overlay (public/js/frappe/ui/desktop/desktop.js, fork-only) is the   -> HERE (TestDokosLaunchpad
-  *second* consumer of the shared `desktop_icon` tile template, and reads its caption area          DesktopIconTemplate)
-  positionally as `this.icon.get(0).children[1]`. Upstream owns the template but renders it
-  from one place only (frappe/desk/page/desktop/desktop.js, the apps page), so every change
-  to it is compensated there and nowhere else. ft-pr-43147 ("clever tooltips", !11155) is
-  the shape: it stripped the tile's self-contained `data-toggle="tooltip"` /
-  `data-original-title` from `.icon-title` and moved the affordance into a
-  `frappe.ui.Tooltip.delegate(this.page.body, ".icon-title")` call in the apps page's
-  constructor. Nothing throws and no marker is lost (Mode B) — the launchpad simply never
-  gets it back (there the attributes were inert anyway: nothing ever called `.tooltip()` on
-  them, so that port costs the fork no behaviour). Tagged inline + guarded as a pair: the
-  launchpad must keep rendering `desktop_icon`, and `.desktop-icon` must keep exactly
-  `.icon-link` then `.icon-caption` as its two element children, since `children[1]` is a
-  position and not a selector.
 - On a *new* document the form tour is reached through a standalone toolbar action        -> HERE (TestDokosFormTourCustomButton)
   icon: `refresh()` calls `add_form_tour_custom_btn()` from its `__islocal` branch
   (`// @dokos`), because `add_form_tour_menu_btn()` returns early for a local doc and
@@ -161,7 +181,7 @@ Grid (table field) UI — JS, no runtime Python test
 Link control (`link_filters` with operators + `eval:`) — JS, no runtime Python test
 - ControlLink.parse_filters() returns a LIST of [fieldname, operator, value] triples,   -> inline // @dokos in
   NOT a dict, so that operators (!=, in, like, >, …) and `eval:` values survive              public/js/frappe/form/controls/link.js
-  (origin 2f5c3d2ca7 "feat: Add eval support for link field filters"; upstream's              + cypress/integration/control_link_filters.js
+  (origin 2f5c3d2ca7 "feat: Add eval support for link field filters"; upstream's              + playwright/tests/control_link_filters.spec.js
   equivalent returns a plain {fieldname: value} dict and merges it by object spread).
   The ft-pr-40413 port re-applied upstream's merge verbatim
   (`args.filters = { ...args.filters, ...this.apply_link_field_filters() }`), which
@@ -173,12 +193,18 @@ Link control (`link_filters` with operators + `eval:`) — JS, no runtime Python
   Fixed via merge_link_field_filters(), which merges into whichever shape args.filters
   already uses (list -> concat; dict -> {field: value} / {field: [op, value]} so keys
   search.py reads out of the dict itself, notably `include_disabled`, survive).
-  Guarded by cypress/integration/control_link_filters.js (6 of its 7 assertions fail
+  Guarded by playwright/tests/control_link_filters.spec.js (6 of its 7 assertions fail
   against the un-fixed port).
+  The ft-pr-42864 port did it again: it replaced the merge_link_field_filters() call with
+  upstream's dict-based merge, so every link field with `link_filters` sent
+  `{"0": [...]}` and got a 403 from search.py. Call restored; upstream's rule that a
+  4-element filter on another doctype is not overridden now lives in
+  merge_link_field_filters(). Also guarded HERE (TestDokosLinkFiltersListMerge), which
+  runs in the unit test job.
 
 Datetime control (datepicker selection kept in sync with the field value) — JS, no runtime test
-- ControlDatetime.set_formatted_input() re-selects the datepicker date whenever its       -> inline // @dokos in
-  current selectedDates[0] differs from the field value, comparing against the value in       public/js/frappe/form/controls/datetime.js
+- ControlDatetime.set_formatted_input() re-selects the datepicker date whenever its       -> retired by #46237
+  current selectedDates[0] differs from the field value, comparing against the value in          (now upstream behaviour)
   the *user* timezone (user_to_obj(user_value)), and wraps the programmatic selectDate()
   in `_suppress_change = true/false` so onSelect does not fire a spurious change event
   (origin bd357fbf43 "fix(datetime): sync datepicker selection with field value" — the
@@ -196,20 +222,50 @@ Datetime control (datepicker selection kept in sync with the field value) — JS
   a reused control loads a different doc) it again called selectDate() WITHOUT the
   `_suppress_change` guard -> the spurious change event returned. Re-restored the guard on
   that branch (the sync_datepicker_state branch legitimately needs none).
-- ControlDate.set_formatted_input() clears + resets the datepicker view to now inside the  -> inline // @dokos in
-  early `if (!value)` @dokos branch (origin 99996b6fec). The same port added upstream's         public/js/frappe/form/controls/date.js
-  view-reset (`datepicker.date = get_now_date()`) after the standard `if (!this.datepicker)`
+  The air-datepicker v3 port #46237 retired this divergence: upstream's set_formatted_input
+  now re-syncs through select_date_silently(), which covers all three points above.
+- ControlDate.set_formatted_input() clears + resets the datepicker view to now inside the  -> HERE (TestDokosDatepickerControls)
+  early `if (!value)` @dokos branch (origin 99996b6fec). The same port added upstream's         + inline // @dokos in
+  view-reset (`datepicker.date = get_now_date()`) after the standard `if (!this.datepicker)`      public/js/frappe/form/controls/date.js
   guard, which is unreachable here because the early @dokos branch already returns on !value
   -> the #40970 feature was dead for Date fields. Moved the reset into the reachable branch.
-- frappe.utils.get_form_link() returns "" when doctype or name are falsy (`// @dokos`,       -> inline // @dokos in
-  origin 7ddd8a586b6 "fix: inbox view") instead of throwing on `doctype.toLowerCase()` of        public/js/frappe/utils/utils.js
+  The v3 port #46237 did it again (v2 `.date =` kept, v3 clear after the return); the branch
+  now calls clear_datepicker() + setViewDate().
+- get_datepicker_locale() falls back to `frappe.boot.lang` before English (origin          -> HERE (TestDokosDatepickerControls)
+  a6e6fb91e2c): web forms have no frappe.boot.user. The v3 port #46237 replaced the fork's        + inline // @dokos in
+  get_datepicker_language() with upstream's helper, which skipped the page language.             public/js/frappe/form/controls/datepicker_i18n.js
+- frappe.utils.get_form_link() returns "" when doctype or name are falsy (`// @dokos`,       -> HERE (TestDokosGetFormLinkEmptyGuard)
+  origin 7ddd8a586b6 "fix: inbox view") instead of throwing on `doctype.toLowerCase()` of        + inline // @dokos in
+                                                                                                 public/js/frappe/utils/utils.js
   undefined. Several callers (form/dashboard.js, ui/notifications/notifications.js,
   views/calendar/event_popup.js) don't guard their own call site and depend on this.
   PR#42159's XSS-escaping port (!10713, "escape docname used as default link text")
   rewrote the function against upstream's unguarded version and dropped the check
-  (Mode A). Restored above the (kept) escape_html() fix; re-tagged; cypress-guarded by
+  (Mode A). Restored above the (kept) escape_html() fix; re-tagged; UI-guarded by
   "should return an empty string when doctype or name is missing" in
-  cypress/integration/utils.js.
+  playwright/tests/utils.spec.js.
+  PR#43802's port (number card NaN for zero) took upstream's whole
+  cypress/integration/utils.js and deleted that spec (Mode A) while the behaviour stayed.
+  Restored the spec; the Python guard now checks the early return and the spec.
+- Espresso menu rows forward `item.attrs` onto the rendered element (build_item in      -> forktool hotspots: frappe/espresso-menu-item-attrs
+  ui/components/menu.js, a604adc1e74). Grid bulk actions, attachment rows and              + inline // @dokos in
+  add_inner_button groups pass data-label / data-action through it; upstream has no        public/js/frappe/ui/components/menu.js
+  such option, so a menu.js re-export drops it silently and those rows can no longer be
+  selected. The BottomSheet port #43767 exported build_item and moved helpers out of
+  menu.js; the block survived but carried no marker. Tagged.
+
+Color control (dynamic swatch collections) — JS, no runtime Python test
+- ControlColor builds the picker's swatches with get_swatches(): DEFAULT_SWATCHES plus     -> inline // @dokos in
+  "Recent Colors" (colours used in similar documents), the colours picked this session and     public/js/frappe/color_picker/color_picker.js
+  "Custom Colors" (frappe.boot.custom_colors), separated by "divider:<label>" entries, and     + public/js/frappe/form/controls/color.js
+  rebuilds them through Picker.set_swatches() after the async lookup and on refresh             + playwright/tests/control_color.spec.js
+  (origin eab69de6a4 "feat: Revamp color picker"). Swatches carry an upper-cased data-color.
+  The Espresso restyle port ft-pr-44139 (#44139) replaced the list with upstream's fixed
+  13-colour palette, removed set_swatches() / the divider collections while
+  refresh_swatches() still called them (TypeError on every refresh), and pointed
+  swatches_wrapper at a `.swatch-section` the new template no longer had (TypeError on
+  setup -> no picker at all). Restored on top of the restyle; the active ring compares
+  case-insensitively.
 
 Communication (email relink search, inbound mail)
 - frappe.email.get_communication_doctype() sources its readable-doctype set from        -> HERE (TestDokosCommunicationDoctypeSearch)
@@ -234,6 +290,10 @@ Communication (email relink search, inbound mail)
   only the `content` assignment it needed: the early reload came back, the post-attachment
   one went away with its explanatory comment and all four markers (Mode A). Restored +
   re-tagged; the port's intent (escape_html for non-`text/html` bodies) is kept.
+- frappe/email/receive.py keeps `from typing import TYPE_CHECKING` (# @dokos) for the     -> communication.py (module import)
+  fork's TYPE_CHECKING-only Communication import (be08c61d43b). The port of #45167 merged
+  `Header` into the `email.header` line with -Xtheirs and dropped it: the module died on
+  import with NameError (Mode A). communication.py imports InboundMail at module level.
 
 Email Account (per-folder IMAP sync, outgoing account lookup)
 - Per-folder IMAP sync is now **upstream's** implementation, not the fork's. The fork got   -> HERE (TestDokosImapCursorMigration,
@@ -266,6 +326,17 @@ Email Account (per-folder IMAP sync, outgoing account lookup)
   resolving — pure mode B, so the guard asserts the *raised* message and pins it against the
   catalog entry. Re-tagged inline with a `# @dokos:` why-comment.
 
+Desk form meta
+- get_code_files_via_hooks(hook, name, country=None) keeps its `country` argument: the   -> HERE (TestDokosRegionalJsHookCountry)
+  fork-only doctype_regional_js hook ({doctype: {country: [paths]}}) loads per-country
+  form scripts through FormMeta.add_code_via_hook. The conditional-workflow port #42689
+  reverted the signature to upstream's (hook, name) while the body still read `country`
+  (Mode A, F821) -> TypeError on every form load of a site with a country set.
+
+Workflow
+- The workflow Help dialog title is translated (`__("Workflow: ")`). The                 -> inline // @dokos in
+  conditional-workflow port #42689 rewrote the line with upstream's bare string (Mode B).   public/js/frappe/form/workflow.js
+
 Formatters
 - format_value() coerces Text/Small Text/Long Text values to str before formatting   -> HERE (TestDokosFormatValueResilience)
   (origin ccffcea380). The marker has been dropped by two successive upstream ports:
@@ -278,6 +349,10 @@ Formatters
   origin 1028915550e). The zero-precision port #42083 swapped the blocks for upstream's     public/js/frappe/model/meta.js
   get_currency_precision() helper and dropped the Float Precision step in Python and
   JS alike (Mode A); the JS port also redeclared `var currency_precision` (eslint).
+- The Currency control (ControlCurrency.get_precision) follows the same chain: explicit   -> HERE (TestDokosCurrencyControlPrecision)
+  0 wins, unset falls back to Float Precision. The stale-precision port #43809 swapped      + inline // @dokos in
+  it for upstream's `currency_precision || number format` (Mode A). The website boot      public/js/frappe/form/controls/currency.js
+  must send a blank Currency Precision as None, not 0 (0 means "zero decimals" here).
 
 JSON response serialization
 - orjson_dumps() falls back to the stdlib json module for integers outside orjson's      -> HERE (TestDokosOutOfRangeIntSerialization)
@@ -321,6 +396,13 @@ Desk UI / Setup Wizard
   upstream's current_slide.set_values() / this.reset_action_button_state() and an
   unguarded frappe.telemetry.enabled (telemetry.bundle.js is not loaded in Dodock) ->
   TypeError on every slide build and on Complete Setup; the wizard froze (!11202).
+- Dodock's frappe.ui.Slides engine (slide_instances, should_skip navigation, async          -> HERE (TestDokosSlidesEngine)
+  validate, text_*_btn labels) survives setup-wizard redesign ports. frappe#43713 (!11407)
+  deleted show_previous/next_slide + find_next_nonskipped_slide with call sites left (and a
+  syntax error), re-bound complete-btn (setup_complete posted twice), and moved the nav
+  buttons to es-buttons that the `.btn.action` selector and `.text()` labels no longer fit.
+  Also restored there: the commented-out enable_telemetry field (-> inline // @dokos in
+  setup_wizard.js) and has_errors() instead of upstream's Slide.set_values().
 - set_timezone() also applies the chosen time zone to the initial System Manager           -> HERE (TestDokosSetupWizardTimezone)
   identified by `email` (`# @dokos` block, on top of STANDARD_USERS). The enqueue port
   frappe#40488 reshaped set_timezone(args) into set_timezone(timezone=None) and enqueued
@@ -332,6 +414,10 @@ Desk UI / Setup Wizard
   (origin 372bfd3549) -> both restored, guarded by test_update_global_settings_forwards_email_and_language.
 
 Telemetry
+- An opt-out sends no telemetry event at all (founder decision 2026-11): the setup          -> document_runtime.py (TestDokosTelemetryOptOut)
+  wizard stores the choice before its first event. telemetry.bundle.js is loaded again;
+  pulse.client.is_enabled() needs pulse_api_key + pulse_host + the opt-in (gate tests in
+  frappe/utils/telemetry/pulse/test_pulse_client.py).
 - Desk save/discard emit no telemetry: savedocs()/cancel()/discard() in                   -> HERE (TestDokosDeskSaveEmitsNoTelemetry)
   frappe/desk/form/save.py carry no capture_doc() call (Dodock removed telemetry,
   c40199a13f / a38e7af111). Untagged absence, so a save.py re-sync restores it silently;
@@ -339,6 +425,22 @@ Telemetry
   frappe/utils/telemetry.py no-op stub is shadowed by the frappe/utils/telemetry/ package,
   so it protects nothing. The app-attribution port frappe#43226 only changes which app
   capture_doc() reports and is harmless while nothing calls it.
+- Onboarding emits no telemetry: module_onboarding.py defines a no-op `capture`           -> HERE (TestDokosOnboardingEmitsNoTelemetry)
+  (`# @dokos`) in place of upstream's `from frappe.utils.telemetry import capture`, so
+  capture_step_update() / capture_onboarding_completed() send nothing. The pre-port
+  marker was a commented-out capture() in desktop.update_onboarding_step (5de3acc0e37);
+  the onboarding port #43789 deleted it and re-wired the reporting under new names.
+  The JS half needs nothing: frappe.telemetry is the fork's MockTelemetryManager.
+
+Onboarding (per-language)
+- Onboarding Step keeps its `language` Link field (reqd, default "en"); Dodock            -> HERE (TestDokosOnboardingStepLanguage)
+  onboardings are per-language (Workspace.get_onboarding_doc() swaps in the Module
+  Onboarding matching reference_module_onboarding + user language). The onboarding port
+  #43789 appended upstream's `module_onboarding` field where `language` sat and dropped
+  it, leaving field_order pointing at nothing. JSON, so no marker. Restored.
+- Email sidebar keeps the `Mailing List` link to the `Email Group` DocType, and the          -> HERE (TestDokosEmailSidebarMailingList)
+  form sidebar explains that a linked Contact can be added to a mailing list, naming the
+  current DocType in its tooltip. JSON cannot carry an inline `@dokos` marker.
 
 Desk boot (Frappe Cloud / marketplace features disabled)
 - get_bootinfo() keeps the subscription_conf / marketplace_apps / is_fc_site lines        -> HERE (TestDokosBootFCFeaturesDisabled)
@@ -358,6 +460,9 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   undefined in the module (latent NameError, dormant only because `bootinfo` is a
   `frappe._dict` and `.is_fc_site` reads as None). Re-commented; the guard now matches the
   FC *names* on any live line rather than the statement shape.
+  Recurrence: #45002 (one-click Gmail/Yahoo/Yandex) only dropped the one_click_email_services
+  import beside the commented billing import, but -Xtheirs made the billing import live again.
+  Re-commented.
 - A sidebar is emitted only when a real *link* survived the permission filter               -> HERE (TestDokosSidebarEntryVisibility)
   (origin b3c431c113) — a `Section Break` carries no `link_type` by design and is
   decoration, so it must not keep a sidebar alive on its own. ft-pr-41218 relaxed the gate
@@ -388,6 +493,11 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   `SIDEBAR_ITEM_TYPES` itself to `{Link, Section Break}` (the new doctype's actual options) —
   the old 4-value set let `Spacer`/`Sidebar Item Group` straight through unchanged, which
   defeated the fix.
+  ft-pr-43813 (upstream's own v16 spacer fix) then made `Spacer` a real `Sidebar Item.type`
+  option with a client renderer, so the fork's degradation turned every converted spacer into
+  a visible "Spacer 1 <hash>" Section Break and failed the port's tests. `Spacer` joined
+  `SIDEBAR_ITEM_TYPES`; `Sidebar Item Group`/`Card Break` still degrade, and a second guard
+  pins the set to the doctype's Select options so the two cannot drift apart again.
 - `is_item_allowed()` denies an item with no link type instead of raising                  -> HERE (TestDokosLinklessSidebar
   (frappe/desk/utils.py, origin b3c431c113, untagged until ft-pr-43185). ft-pr-43185 hoisted      ItemIsDenied)
   `item_type.lower()` above the Administrator early return and dropped the `if not item_type`
@@ -461,6 +571,10 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   integration read by address.js / geolocation.js / map_view.js). Restored + re-tagged.
   Recurrence: #41293 deleted the is_google_maps_enabled assignment again (it sat in the
   hunk the port rewrote to add `bootinfo.cloud_settings`). Restored.
+  Recurrence: #44677 (one-click mailbox sign-in) replaced it with `bootinfo.is_v2_site`,
+  and also re-enabled the frappecloud_billing import and switched `get_controller` to
+  `frappe.model.base_document`, which Dodock does not have (ImportError on every desk
+  boot). Restored; is_google_maps_enabled now guarded HERE (TestDokosBootGoogleMapsEnabled).
 - load_desktop_data() evaluates every `add_to_apps_screen` `has_permission` callback         -> HERE (TestDokosAppScreenPermissionCallback)
   through `_has_app_screen_permission()` (`# @dokos`), which passes `app_info` only when the
   callback's signature accepts one and treats any failure as "no permission" for that app.
@@ -477,6 +591,8 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   Valid syntax, so nothing flagged it; `TypeError: list.append() takes no keyword arguments`
   on the first app of every desk boot and of `mount_workspace`, and the change being ported
   (`modules=get_app_modules(...)`) never reached the row. Rebuilt as a single dict.
+  The module-icons port #46487 (`-Xtheirs`) did it again, appending upstream's whole tail
+  (`app_route=...`, `module_icons=...`) after the closed dict(). Rebuilt with `module_icons` in.
 - The workspace dock's fallback letter icon calls `desktop_icon(label, "gray", "sm")` —       -> HERE (TestDokosDesktopIconArgumentShape)
   the helper is `(label, color, size, style)` and its palette is fork-branded
   (`blue: "#024a70" // @dokos`). #41266 dropped the colour argument, shifting "sm" into
@@ -508,6 +624,16 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   Port #40829's "rename framework app" commit hardcoded `"title": "Framework"` inside the        (TestDeskViewsDokosSpecificities)
   `# @dokos` block, renaming the fork's own app on the desktop. Reverted.
 
+Desk home page (setup wizard)
+
+- add_home_page() boots a set-up site to "desktop" even when the desktop:home_page default  -> HERE (TestDokosHomePageLeavesSetupWizard)
+
+  is still "setup-wizard" (# @dokos in boot.py, origin 3f9d56dde82 for the tests). The port
+
+  of #41709 deleted the two @dokos tests from tests/test_boot.py. Restored there and guarded
+
+  here.
+
 Server Scripts / safe_exec
 - exec_safe_globals() exposes frappe.redirect_to_message to server scripts           -> HERE (TestDokosSafeExecNamespace)
   (the `# @dokos` line was dropped by the render/exec separation refactor #39891
@@ -521,11 +647,10 @@ Server Scripts / safe_exec
   inner exit turned the flag falsy mid-execution and the outer exit drove it negative
   (AssertionError). Restored the stack-based clear; re-tagged with a why-comment.
 
-Document lifecycle (data integrity / NF203 sealing)
+Document lifecycle (data integrity)
 - Document.add_submitted_record() records _submitted/_submitted_by on submit         -> HERE (TestDokosSubmitLifecycle)
-  (origin a6fe991ba7); Document.register_seal() archives sealed submittables
-  (origin 03200521f9). Both are called in _save() on submit; #39891 deleted the
-  method bodies while leaving the call sites -> AttributeError on every submit.
+  (origin a6fe991ba7). It is called in _save() on submit; #39891 deleted the
+  method body while leaving the call site -> AttributeError on every submit.
 - The whitelisted follow_document() endpoint keeps a `throw` flag that it forwards to  -> HERE (TestDokosDocumentFollowThrowFeedback)
   _follow_document(), which is what activates the four `if throw:` (`# @dokos`) toast
   branches explaining a refused follow (untrackable doctype, track_changes off,
@@ -539,6 +664,10 @@ Document lifecycle (data integrity / NF203 sealing)
   back on `form/sidebar/document_follow.js`, but that widget was never instantiated —
   upstream #41618 rightly deleted it — so the forwarding lives on `update_follow`, the
   live path. Guarded as a pair, endpoint parameter + desk call site.
+  Dropped a second time by #43412 (MR !11650, "validate string and Literal annotations"),
+  which widened `doc_name` to `str | int` on upstream's signature: `update_follow` kept
+  passing `throw=True`, so every Follow click raised TypeError. Same port dropped the
+  `Desk User` revoke in test_contact.py::test_get_recipient_avatars   -> HERE (TestDokosContactPermissions)
 - `name_after_submit` doctypes are renamed server-side on submit, so the save response    -> HERE (TestDokosDraftNameClientRename)
   carries the new name and no `localname`. `BaseDocument.as_dict()` ships `_draft_name`
   (`# @dokos: Name after submit`) and `frappe.model.sync()` copies it onto `d.localname`
@@ -548,6 +677,28 @@ Document lifecycle (data integrity / NF203 sealing)
   `_draft_name` block occupied and took the hunk wholesale (Mode A) -> submitting such a
   doctype left the desk holding the document under its stale draft key. Restored +
   re-tagged in model/sync.js; guarded as a pair, producer + its only consumer.
+- The BaseDocument -> Document merge (frappe#44686, !11971) was ported by taking         -> HERE (TestDokosDocumentMergeSpecificities)
+  upstream's rewritten `document.py` wholesale, dropping every fork hunk of both former
+  files at once (all 8 markers gone, plus untagged drift). Restored: unpickled extended
+  classes rewrap computed child tables (doctype in the reduced state, `__dict__`-only
+  `_computed_ct_props_updated`, origin 5979744085e — its tests had been lost earlier and
+  are back here); `_accepts_method_argument` reads signatures with FORWARDREF (py3.14);
+  run_notifications leaves `notifications_executed` to notification.py (dc615e3f4b5);
+  `notify_update(all_users=)`; PythonBlock code-field validation (1b6620ddb13);
+  `set_new_name(draft_name=)` / `_draft_name` (name_after_submit); the translated
+  check_if_latest message (`_("Error: {1} {0} ...").format(name, _(doctype))`, which
+  the timestamp port #44486, !12011, edited right around).
+- `set_new_name()` reads `flags.draft_name_set` for draft names and `flags.name_set`     -> HERE (TestDokosDraftNameSetNewName)
+  for final names, and a prompted name is final (`name_set`, no `_draft_name`). The
+  Server Script environment variables port (frappe#45005, !12264) took upstream's single
+  `name_set` guard and prompt fall-through with -Xtheirs (Mode B): already-named drafts
+  were renamed again and prompted names became draft names renamed on submit.
+- `import_controller()` skips an `override_doctype_class` path whose class already      -> HERE (TestDokosOverrideFallbackForExtension)
+  inherits an `extend_doctype_class` mixin of the DocType, and `_get_extended_class()`
+  skips a mixin the base already inherits. Apps (CRM 1.89) add that override as a
+  fallback when `frappe.__version__ < 16`, always true on Dodock: the fallback replaced
+  Helpdesk's Assignment Rule override and its MRO conflicted with the mixin, so inbound
+  emails failed to create HD Tickets.
 - `Document.get_tags()` returns every tag: `[tag for tag in tags.split(",") if tag]`,   -> HERE (TestDokosDocumentGetTags)
   not upstream's `.split(",")[1:]`. `_user_tags` lost its leading comma in b1aeb299e9
   ("fix: count correction when a tag is deleted") but upstream never updated the reader,
@@ -574,6 +725,10 @@ Dashboards (dashboard-view page, chart widget, sidebar base)
   make_island() where the method lived and deleted the definition while keeping the
   tagged call in make_chart() — Mode A, TypeError on every non-island dashboard chart.
   Restored; the guard pairs every `this.x(); // @dokos` call with a method definition.
+  The onboarding/empty-state port #43789 hit the same file twice: it dropped the
+  `// @dokos` TIME_INTERVAL_OPTIONS / TIMESPAN_OPTIONS constants the filter dropdowns
+  still read (ReferenceError), and rewrote get_chart_colors() without the fork's
+  `this.colors` fallback (report-chart colours ignored). Both restored, same guard class.
 - Dashboard.clear_cache() calls clear_computed_base_for(self) (17837121aab) so a saved    -> HERE (TestDokosDashboardClearsSidebarBase)
   or deleted Dashboard invalidates its module's computed sidebar base. #41714 never
   touches dashboard.py upstream, yet ft-pr-41714 resolved the file to an older snapshot
@@ -602,25 +757,43 @@ DocType fixtures rewritten wholesale by the icon / documentation-link port (#430
 - Address keeps `title_field: address_title` (fork commit 2434bfbffc "fix: Address       -> contacts.py
   title"; Address.autoname builds the name from it). Upstream sets no title_field, and   (TestDokosAddressTitleField)
   the same shape had already cost Domain its title_field one port earlier.
-- The webhook DocType fixture stays named "Incoming Webhook URL" with the                -> notifications.py
-  provider-agnostic "webhook" icon. #43092 reverted the name to "Slack Webhook URL"      (TestDokosIncomingWebhook-
-  inside the incoming_webhook_url/ folder. This is not self-healing: the rename patch     UrlDoctypeIdentity)
-  (patches/dokos/v2_2/slack_webhook_to_incoming_webhook.py) returns early when
-  "Incoming Webhook URL" exists, so the reverted name is re-imported as a second
-  DocType on the next bench migrate. The existing external-collaboration guard covers
-  the calling code, not the fixture.
+- One webhook DocType, "Notification Webhook URL" (upstream #44113 name; the fork's        -> notifications.py
+  "Incoming Webhook URL" converged on it). The #44113 port left the old                    (TestDokosNotification-
+  incoming_webhook_url/ folder with a second "Notification Webhook URL" fixture, kept the   WebhookUrlDoctypeIdentity)
+  fork's add_document_link fieldname (controller reads show_document_link), dropped the
+  fork's title_field "service", and set the Discord avatar fallback to frappe-logo.png,
+  which the fork does not ship (dokos-logo-round.png restored).
 - Every DocType icon resolves in public/icons/lucide/icons.svg (or via aliases.json /    -> desk_ui.py
   extra/). #43092 regenerated the sprite from lucide 1.47, which renamed history ->       (TestDokosDocTypeIcons-
   rotate-ccw-clock and trash-2 -> trash and retired ~30 glyphs. An unresolved icon         Resolve)
   renders as an empty box: no error, and invisible in review because the fixture and
   the sprite are never read together.
+- Link-target DocTypes keep the lucide icons 724d39d772 chose for them (75-entry         -> desk_ui.py
+  manifest). Upstream's "fix icon names" series (#43634) re-exported Email Domain, Web    (TestDokosLinkTarget-
+  Form and Help Category wholesale: it swapped at-sign -> inbox and clipboard-list ->      DocTypeIcons; Help Category
+  pencil, and again dropped Help Category's links + make_attachments_public. The new       keys: TestDokosSelectGrant-
+  icons still resolve, so the sprite guard cannot see the swap.                            PortPreservesFixtures)
 - DocType / Report documentation links resolve to doc.dokos.io, or are absent.        -> desk_ui.py
   #43092 populated ~100 fixtures with docs.frappe.io URLs, 49 of them into the ERPNext    (TestDokosDocumentation-
   manual. list_view.js renders this as the "Need Help?" link on an empty list, so it       LinksPointAtDokos)
   would have sent Dokos users into a competitor's docs from inside the product. The 83
   with a dokos equivalent were remapped to verified pages; the other 18 had the key
   dropped. Field-level documentation_url values that document the Frappe REST API
-  itself are deliberately left alone.
+  itself are deliberately left alone. help_links.js stays empty for the same reason:
+  ft-pr-44474 (-Xtheirs) re-added upstream's whole docs.erpnext.com list (fork 63a04073bf3).
+- The link hover preview is rebuilt when its element points at another document         -> desk_ui.py
+  (reused Link inputs / Connections badges change without a `change` event), and a        (TestDokosLinkPreview-
+  response arriving after another link is hovered is dropped. Fork fix 5fdfc876f35,        FollowsTheElement)
+  converged on upstream's `link-preview-key` fix by ft-pr-43852. The fork's own hover
+  delays (500 / 500 / 10 ms, 50996606ded) are pinned too; upstream uses 100/1000/1000.
+  The guard class existed since 5fdfc876f35 but was never imported here, so it never ran.
+- The Link field clear button stays a focusable <button tabIndex='-1'> (6d478402899).     -> desk_ui.py
+  The dodock CSS hides it unless the input or the button has focus, so a mouse press      (TestDokosLinkClear-
+  on a plain <a> blurs the input and the click is lost. The #40571 port ("make icons        ButtonFocusable)
+  consistent") put back upstream's <a class="btn-clear">. After that, the x did nothing.
+- System Settings `allow_clearing_link_fields` defaults to 1 and is hidden (a4b1eee1a79):  -> desk_ui.py (TestDokosLinkClearSettingHidden)
+  dokos Link fields always show the clear button, so the setting does nothing. The #44725
+  port dropped `hidden`; the #45666 port (!12383) set the default back to 0.
 - The "event colours as a border" feature (26febab27a) keeps its coverage:               -> calendar_events.py
   System Settings.calendar_event_color_style (default Background, exported to            (TestDokosCalendarEvent-
   sysdefaults) and the per-view Calendar View.event_color_style override, whose empty     ColorStyle)
@@ -629,7 +802,20 @@ DocType fixtures rewritten wholesale by the icon / documentation-link port (#430
   upstream's empty boilerplate stub — deleting every assertion while leaving the
   feature in place. Re-homed here, where an upstream test-file rewrite cannot reach it.
 
+Fork identity (hooks.py)
+- The head of hooks.py keeps the Dodock identity block: app_title "Dodock", publisher      -> HERE (TestDokosHooksIdentity)
+  "Dokos SAS", source_link on gitlab.com/dokos, app_logo_url dodock-logo.svg,
+  develop_version on the Dodock major, app_home "/desk", app_email hello@dokos.io. The
+  landing-ladder port #44311 (!11727) only needed upstream's one-line `app_home` move
+  ("/app/build" -> "/desk/build") and took upstream's whole block: Frappe logo,
+  "17.x.x-develop", and a landing route into the Build workspace. Mode B, no marker,
+  nothing fails (the Frappe logo ships too). Same port deleted the `# @dokos` "/app"
+  assertion in test_dock_preferences.py (TestTheLandingFloor) and its Playwright spec
+  looks the framework tile up by upstream's title "Framework" (Dodock: "Dodock").
+  Restored + tagged inline.
+
 Build / dependency manifest (package.json)
+- The frappe-datatable 1.22.0 port (!12570) must preserve the Dodock manifest.             -> HERE (TestDokosPackageJson)
 - package.json keeps the whole Dodock identity block, not just "name": author            -> HERE (TestDokosPackageJson)
   ("Dokos SAS"), homepage (dokos.io) and the repository/bugs URLs on gitlab.com/dokos.
   The icon + documentation-link port #43092 (!11110) reverted all four to Frappe's
@@ -638,10 +824,10 @@ Build / dependency manifest (package.json)
 - package.json keeps the Dodock identity ("dodock") and the fork-specific frontend       -> HERE (TestDokosPackageJson)
   dependencies that upstream frappe does not ship: the full @editorjs/* plugin
   suite (block editor), @fullcalendar/resource*/adaptive (calendar resource views),
-  tabulator-tables (query report grid), and the "**/sass" resolution. The datatable
+  and the "**/sass" resolution. The datatable
   bump #39963 replaced the whole file with upstream's package.json, dropping every
-  one of these (the deps are still imported by calendar.bundle.js,
-  block_editor.bundle.js and report.bundle.js -> broken build).
+  one of these (the deps are still imported by calendar.bundle.js and
+  block_editor.bundle.js -> broken build).
 - package.json keeps the fork's *exact* version pins (sass, vue, vue-router, pinia,     -> HERE (TestDokosPackageJson)
   plyr), keeps "sass" equal to the "**/sass" resolution, and keeps highlight.js on
   11.x. Upstream ships caret ranges and highlight.js ^10.4.1, so every clobbered
@@ -676,6 +862,16 @@ Build / dependency manifest (package.json)
   subpath check_ui_imports.py knows about (1.0.0-beta.20, for "frappe-ui/list").
   The fork raises this floor above upstream's; it is one line, so a wholesale upstream
   manifest reverts it while every shape guard above still passes.
+- ui/package.json export subpaths stay inside "exports", "exports" holds only subpaths,  -> HERE (TestDokosUiPackageJson)
+  and every subpath target exists on disk (incl. "./GroupBy" and "./EmailAccounts"). The duplicated block can
+  land the subpaths at the root, or a manifest section inside "exports", and still be
+  valid JSON — ft-pr-43664/v5-dev, ft-pr-44420.
+
+Studio (upstream formatting)
+- studio/ stays byte-identical to upstream's formatting: the pretty-format-json and       -> HERE (TestDokosStudioUpstreamFormat)
+  prettier pre-commit hooks exclude it, and every studio/ JSON file parses. Dodock's
+  --indent=1 JSON hook had rewritten studio/'s JSON, so the frappe-ui 1.1.0 port #46391
+  (ft-pr-46391) conflicted on whole files and -Xtheirs left seven json_types files invalid.
 
 Asset build (rtlcss control directives)
 - Every rtlcss control comment in public/ must use the *legal* form "/*!rtl:...*/"     -> HERE (TestRtlControlDirectives)
@@ -692,20 +888,59 @@ Asset build (rtlcss control directives)
 
 Build / dependency manifest (pyproject.toml)
 - pyproject.toml keeps the fork-specific Python dependencies that upstream frappe          -> HERE (TestDokosPyprojectToml)
-  does not ship or pins differently: "googlemaps~=4.10.0" (# @dokos, imported by
-  Address.get_coordinates()) and "Faker~=40.23.0" (# @dokos, upstream ships 18.10.1).
+  does not ship: "googlemaps~=4.10.0" (# @dokos, imported by Address.get_coordinates()).
   Every gunicorn bump is written against upstream's pyproject.toml and re-clobbers
-  both — gunicorn bump #39978 dropped googlemaps entirely (ImportError when the
-  Google Settings geolocation path runs) and downgraded Faker, exactly as the two
-  prior bumps did (restored by fixes 500337439d and e84c866e20).
+  it — gunicorn bump #39978 dropped googlemaps entirely (ImportError when the
+  Google Settings geolocation path runs), exactly as the two prior bumps did
+  (restored by fixes 500337439d and e84c866e20). Faker is no longer fork code
+  (upstream is on 40.x since #41257); only its 40.x floor stays guarded.
+
+Build / SBOM (frappe/utils/sbom/vendored_libraries.json)
+- The SBOM's vendored-library list matches Dodock's public/js/lib tree: no vendored      -> HERE (TestDokosSbomVendoredLibraries)
+  fullcalendar (removed in c99b18df8fa, npm @fullcalendar/* 6.x instead) and the
+  fork-vendored rrule (0682cfad79c, calendar recurrence) is listed. The frappe#46771
+  port (!12837) shipped upstream's list.
+
+Repository README
+- README.md stays the Dokos README: "Installation and use" / "How to contribute"        -> HERE (TestDokosReadmeIdentity)
+  sections, no upstream feature list. The MCP server port #44431 took upstream's side
+  of the README conflict (-Xtheirs) and replaced the Dokos heading with upstream bullets.
 
 Sign up (separate first/last name)
+- OAuth header authentication retains all route variants and IP checks.                  -> HERE (TestDokosOAuthHeaderAuth)
 - sign_up(email, first_name, last_name, redirect_to) takes first_name and last_name,    -> HERE (TestDokosSignUpNameContract)
   not a single full_name (the User is created with both fields). The login redesign
   port #39997 reverted the signup form + login.js to upstream's single "full name"
   field, which posts `full_name` to an API that requires `first_name`/`last_name`
   -> sign_up raises TypeError on every signup. Frontend wiring guarded inline via
   // @dokos in templates/signup.html + templates/includes/login/login.js.
+
+API keys (revoke)
+- revoke_keys(user) clears api_key and deletes the stored api_secret, so the old token   -> HERE (TestDokosRevokeApiKeys)
+  is rejected; System Manager only (origin 9abec25d3d). The port of #42581 (bulk role
+  actions) replaced the `# @dokos` test_revoke_keys in user/test_user.py with upstream's
+  tests, leaving the feature untested. Restored there and guarded here.
+  The port of #45512 (!12479) dropped the `generate_keys` import that test_revoke_keys
+  needs (F821); restored.
+
+Update check (GitLab remotes)
+- check_for_update() reads app remotes with parse_github_url, which only matches          -> tests/test_utils.py (TestChangeLog.test_check_for_update_skips_develop_branch)
+  gitlab.com. The port of #45512 (!12479) set the test's mocked remote back to
+  github.com, so the "released" app is skipped and the test fails. Restored the
+  `# @dokos` GitLab URL.
+
+Password changed notification
+- User.set_new_password() sends an Alert "Your password was changed by {0}" when someone   -> HERE (TestDokosPasswordChangedNotification)
+  else sets the password (upstream #44525). The port of #44396 resolved its conflict with
+  -Xtheirs and deleted the block, leaving no test to fail. Restored and guarded here.
+
+Two-factor authentication
+- System Settings `otp_issuer_name` defaults to "Dokos" (origin 1e5807b16ee): the account  -> HERE (TestDokosOtpIssuerDefault)
+  label shown in authenticator apps. The port of #44725 resolved its JSON conflict with
+  -Xtheirs and put back "Frappe Framework".
+- patches/v17_0/delete_otp_qr_code_images finds the home folder by `is_home_folder`, not   -> HERE (TestDokosOtpQrCode
+  by the name "Home" (origin 14845649d7a). The #44725 port hardcoded "Home/Barcodes", which       CleanupHomeFolder)
+  left the old QR images, which contain the OTP secret, on sites with a renamed home folder.
 
 Website Settings (custom signup form)
 - Website Settings keeps `custom_signup` (a Link to Web Form, `# @dokos`-free but only         -> HERE (TestDokosWebsiteSettings
@@ -746,24 +981,23 @@ Query builder (postgres support)
   MariaDB too.
 
 Notifications (generalized external collaboration webhook + Block Editor)
-- Notification dispatches channel "External Collaboration Tool" to                          -> HERE (TestDokosNotificationExternalCollaboration)
-  send_an_external_collaboration_tool_msg(), which posts through the generalized
-  "Incoming Webhook URL" doctype (Slack / Teams / Discord, field incoming_webhook_url).
-  send_an_email() and the webhook method both go through render() so Block Editor
-  messages render to HTML; render() forces restrict_globals (PR #39999 intent). The
-  restrict_globals port #39999 rewrote this into upstream's Slack-only send_a_slack_msg()
-  referencing send_slack_message()/self.slack_webhook_url (neither exists in the fork)
-  while the dispatch still called send_an_external_collaboration_tool_msg by name
-  -> AttributeError on every "External Collaboration Tool" notification; it also
-  replaced send_an_email's self.render(context) with a direct render_template of
-  self.message, dropping Block Editor handling.
+- Notification channel "Webhook" (was the fork's "External Collaboration Tool"; converged   -> HERE (TestDokosNotificationExternalCollaboration)
+  on upstream #44113 with patches/dokos/v5_0/rename_incoming_webhook_url +
+  migrate_external_collaboration_notifications, and prepare_for_import for old exports)
+  dispatches to send_webhook_message(). send_an_email() and send_webhook_message() both
+  go through render() so Block Editor messages render to HTML; render() forces
+  restrict_globals (PR #39999 intent); validate() keeps validate_message_content() (Block
+  Editor messages skip Jinja validation). The #44113 port rendered the webhook message
+  with a direct render_template(self.message) and inlined upstream's validation instead.
+  Earlier, #39999 had rewritten the method into a Slack-only send_a_slack_msg().
 - create_system_notification() renders the System Notification subject/title/description    -> HERE (TestDokosNotificationExternalCollaboration)
   templates with restrict_globals=True, like every other render_template in the controller
   (PR #39999 intent). The unified-notification port #39930 added an inner _render() helper
   that called render_template WITHOUT restrict_globals, re-opening the SSTI surface the fork
   closes; restored + re-tagged with a # @dokos why-comment.
-- Notification.subject's depends_on / mandatory_depends_on list the fork's channel           -> HERE (TestDokosNotificationExternalCollaboration)
-  "External Collaboration Tool", not upstream's non-existent "Slack". validate_message_content()
+- Notification.subject's depends_on / mandatory_depends_on list the webhook channel           -> HERE (TestDokosNotificationExternalCollaboration)
+  ("Webhook", formerly "External Collaboration Tool"), and subject is defined once (#44113
+  added a duplicate). Formerly upstream used the non-existent "Slack". validate_message_content()
   validates subject for that channel and autoname() names the rule after it, so the field must
   stay visible AND required. The unified-notification form-layout commit rewrote both evals to
   in_list(['Email', 'Slack'], doc.channel) -> Subject silently disappears from every External
@@ -775,6 +1009,8 @@ Notifications (generalized external collaboration webhook + Block Editor)
   already listed sender/sender_email/send_system_notification in its own "Sending channel"
   section -> 3 duplicate entries + an orphan section_break_9 + a lost column break.
   Meta.sort_fields() emits one DocField per entry, so each duplicate rendered the field twice.
+  The #44113 port again replaced the fork's sender/sender_email/send_system_notification/
+  notification_type/trigger_section block with upstream's and duplicated `event`.
 - frappe.patches.v16_0.backfill_system_notification_rule_fields (PR #42472, which drops         -> HERE (TestDokosSystemNotificationRuleBackfill)
   notification_title/notification_message) also backfills notification_title -> subject for
   rules that merely tick send_system_notification, not just channel == "System Notification"
@@ -807,6 +1043,10 @@ Form dashboard external-link counts (per-doctype field sums)
   assignment line only, while the body still referenced `base_filters`/`summary_fields`
   -> NameError on every external-link probe + TypeError at the 4-arg call sites, and the new
   has_external_link_field branch dropped summary_fields. Reconciled + re-tagged inline.
+  The per-link-field count port #44480 swapped the `summary_fields` argument for `fieldname`
+  and replaced the result dicts with upstream's (no docname, no sums, dashboard.js stopped
+  passing them): `fieldname` is now an extra last argument and has_external_link_field()
+  checks the field being counted. dashboard.js matches cards by fieldname -> inline // @dokos.
 - The duplicate-child-link external-link path (upstream PR #42377) keeps the fork's card         -> HERE (TestDokosExternalLinkDuplicateChildTablePath)
   contract: get_external_links() threads `summary_fields` into get_external_links_in_child_tables(),
   which returns `docname` for a single match and the configured total_sum/open_sum, and
@@ -849,6 +1089,9 @@ Portal (Events portal menu)
   consumes it via frappe.get_hooks. The unified-notification port #39930 removed the whole hook
   block inside an unrelated notification commit (no @dokos marker, added 2020) -> the Events
   portal page disappeared from Portal Settings. Restored + re-tagged with a # @dokos why-comment.
+- hooks.py `website_route_rules` keeps `/events` -> Event (origin 999a54f5166). Event has no      -> HERE (TestDokosEventsPortalMenu)
+  DocType route, so this rule alone serves the page. The Studio merge port #44825 replaced it
+  with its `/studio` rule -> the menu item above linked to a 404. Restored + tagged # @dokos.
 
 Website (knowledge base)
 - help_article.get_sidebar_items() selects the bare `category_name` as the sidebar         -> HERE (TestDokosHelpArticleSidebarTitle)
@@ -867,6 +1110,12 @@ Website (knowledge base)
   `navbar_login.html` (nav-item/nav-link), no divider, `only_static` around
   navbar_right_extension. The navbar-search removal port #43328 took upstream's whole tail
   (dropdown_login.html + divider) instead of dropping only the navbar_search include.
+
+Assignments (ignore_permissions for server-side callers)
+- assign_to.add() keeps its `ignore_permissions` kwarg and passes it to _add() for Python  -> frappe/tests/test_assign.py
+  callers (CRM's assign(), downstream apps), but forces it to False when it arrives via   (test_ignore_permissions_*)
+  form_dict during a request. The user-permission port #45743 rewrote add() to hardcode
+  ignore_permissions=False, leaving the `# @dokos` kwarg in the signature silently ignored.
 
 Calendar (PlanningView drag-to-reschedule / drag-to-reassign)
 - frappe.desk.calendar.update_event() persists a dragged/resized event (w.save) and        -> HERE (TestDokosCalendarUpdateEvent)
@@ -947,6 +1196,15 @@ List paging area (footer layout)
   verbatim -> Mode B, silent: nothing broke, the footer just flipped back to upstream's
   layout. Sides restored + tagged.
 
+Gantt view (Today button, result height)
+- The Today button reads __("Today") and carries `btn btn-default` (origin e39a5d7b90).   -> desk_ui.py (TestDokosGanttViewSpecificities)
+  frappe-gantt rebuilds it in English on every render(); #44781 added more re-renders
+  (on_view_change, scroll_to_today), so the one-shot styling after the constructor was
+  lost -> Mode B. Moved to style_today_button(), called after each re-render, tagged.
+- #44781 added a second set_result_height() under the fork's own (e39a5d7b90): the last
+  duplicate wins, so the fork's copy was dead and ESLint failed (no-dupe-class-members).
+  Upstream's version does the same job (paging bar pinned); the fork's copy was deleted.
+
 List row activity (comment-count icon/highlight)
 - ListView.get_meta_html() gives the comment-count pill a distinct icon                   -> inline // @dokos in
   ("message-circle-more" vs "message-circle") and CSS classes ("unseen"/"zero") when            public/js/frappe/list/list_view.js
@@ -959,18 +1217,41 @@ List row activity (comment-count icon/highlight)
   distinction is just silently gone since the variables look "still there" to a marker grep.
   Restored the class attribute + icon read; re-tagged. No runtime Python test can see
   rendered list-row HTML, so this is guarded by the inline markers only.
-- The `seen` flag behind that indicator lives in the parent's `_comments` cache: each      -> HERE (TestDokosCommentCacheSeenFlag)
+- The `seen` flag behind that indicator lives in the parent's `_comments` cache: each      -> communication.py (TestDokosCommentCacheSeenFlag)
   entry is `{"name", "seen"}` and update_comment_in_doc rewrites a known entry when `seen`
   flips (Communication.on_update, inbox read/unread); load._mark_all_comms_as_seen reads it
   too. #42927 cut entries to `{"name"}`, skipped already-cached entries and stopped returning
   `_comments` from list queries -> indicator permanently off (Mode B). Restored on top of the
   port's no-blob intent: list rows get a derived `_has_unseen_communications`
   (frappe.model.utils.has_unseen_communications, both query engines) and list_view.js reads it.
+  The db_query import of the helper looks unused to an upstream eye: the import-cleanup port
+  #43684 dropped it (Mode A, NameError on every with_comment_count list); re-tagged `# @dokos`.
+  #44391 counts comments on distinct rows that alias the name (`name as id`); the flag must
+  ride along on that path in both engines (audited clean, guarded).
 - Notification.preview_message previews the Email Template body when `email_template` is  -> HERE (TestDokosNotificationPreviewUsesEmailTemplate)
   set, like sending does (origin 51b9d230f58). The #42927 port dropped the branch while
   resolving its hunk (Mode B); restored + tagged.
+- Notification.get_list_of_recipients drops no-reply addresses from recipients/cc/bcc via     -> HERE (TestDokosNotificationSkipsNoreplyRecipients)
+  is_a_noreply_email_address (`# @dokos`). The #43340 port rewrote the frappe.utils import
+  block to add get_email_address and dropped the helper while the filter stayed (Mode A,
+  NameError on every email notification); import restored + tagged. #46455 resolved its
+  conflict to upstream's plain return and dropped filter + import (Mode A); restored.
+- Notification Log clears a from_user that is not a User (_drop_unknown_from_user, origin  -> HERE (TestDokosNotificationLogUnknownFromUser)
+  7db0901078c). #46455 overwrote the upstream-file test that covered it; test restored.
 - frappe.model.std_fields labels are all `_lt()`-wrapped (dokos revert 7c4948ce08c of       -> HERE (TestDokosStdFieldLabelsLazyTranslated)
   upstream #24662). #42927 reverted four of them to bare strings via upstream context lines.
+- The email composer's draft restore (set_values_from_last_edited_communication) deletes  -> HERE (TestDokosComposerDraftDropsAddressing)
+  recipients/cc/bcc/sender from the per-document draft cache before dialog.set_values, so    + inline // @dokos in
+  a Reply opened after a Reply All keeps its own addressing (origin 2571b117948). The        public/js/frappe/views/communication.js
+  composer redesign port #42170 rewrote the method without the unmarked loop (Mode B).
+  #44357 added two lines right below it and its conflict resolution deleted the tagged
+  loop again (Mode A, +2/-0 upstream arriving as +2/-7); restored.
+- Email Template link search (get_email_templates) applies User Permissions yet stays      -> HERE (TestDokosEmailTemplatePermissions)
+  readable to every plain desk user; get_email_template checks read (origin 0130b957b93).
+  Its tests lived in the upstream email_template/test_email_template.py, which #42170
+  replaced wholesale — moved here so the next port of that file can't delete them.
+  #44306 dropped as_dict/reference_doctype/ignore_user_permissions from the signature
+  while get_list still used them (NameError, Mode A); the forwarding is guarded too.
 
 DocType assets (fork-only client scripts)
 - frappe.model.init_doctype() executes the fork-only `__tour_js` / `__timeline_js` assets   -> HERE (TestDokosDoctypeAssetScripts)
@@ -988,6 +1269,23 @@ Calendar / Events feed (field_map extra columns)
   `additional_fields` assignment while leaving both consumers -> NameError on *every*
   get_events() call. Both the website events feed and the calendar/PlanningView pass
   field_map, so the whole calendar feed crashed. Restored + re-tagged inline.
+- _get_events() is a query-builder rewrite, so upstream raw-SQL hunks to its WHERE clause   -> test_event.py
+  never apply. #43845 (participants see their events) landed its `OR EXISTS(... tabEvent   (test_get_events_includes_
+  Participants ...)` inside the process_recurring_events() call: a SyntaxError on import.   participant_events)
+  Re-expressed as an ExistsCriterion in `is_visible`, matched on `ep.email` as
+  get_permission_query_conditions does. The fork's Event Participants row has a mandatory
+  `contact` and no reference_doctype/reference_docname, so the upstream test was adapted.
+
+Event participants and Google Calendar owner
+- One Communication per Event, shared by every participant: update_communication() adds and   -> HERE (TestDokosEventSharedParticipantCommunication)
+  removes its timeline links. Upstream's delete_removed_participant_communications()
+  (frappe#46534) deletes a removed participant's Communication; the port (!12912) kept it,
+  which deletes the shared entry. Not ported. after_insert() gives an event created on a
+  Google Calendar to the calendar user; the same port dropped it. Restored.
+- event.js keeps the recurrence before_save, the sync_with_google_calendar handler and the   -> inline // @dokos in
+  Event tour. The !12912 port overwrote the file with upstream's.                               frappe/desk/doctype/event/event.js
+- The interaction composer offers a Participants (Event Participants) multiselect where       -> inline // @dokos in
+  upstream has Assigned To; the fork's Assigned To sits in the first column. !12912 clobbered.   frappe/public/js/frappe/views/interaction.js
 
 Event reminders and Google Calendar deletions
 - The daily digest filters out terminal statuses (INACTIVE_EVENT_STATUSES) before          -> HERE (TestDokosEventReminderGuards)
@@ -1030,6 +1328,10 @@ Query report
   sitting immediately above the `# @dokos` binding and the conflict resolution swallowed the
   binding with it, leaving both consumers in place -> NameError on *every* query-report
   export (caught as F821 by pre-commit and as 3 red tests in CI). Restored + re-tagged.
+- Standard reports keep the site's snapshot switch on migrate: `snapshot_report` is in      -> HERE (TestDokosReportPrintDefaultsPort)
+  import_file.ignore_values["Report"] (4161fe78675). The frappe#45229 port (!13074) replaced
+  the list with upstream's and dropped it, and dropped FRAMEWORK_FILTER_KEYS from report.py
+  (NameError in get_validated_filters). Both restored.
 
 Report view (List dashboards feature)
 - frappe.desk.reportview.get_list_dashboard_data is the whitelisted endpoint of the dokos     -> HERE (TestDokosListDashboardData)
@@ -1046,8 +1348,22 @@ Report view (List dashboards feature)
   (commit 133e72b0b8) took upstream's `_("Deleted {0} records from {1} doctype").format(len(items),
   doctype)` verbatim: Mode B, the delete still works but a French desk gets an untranslated,
   msgid-orphaned confirmation. Restored + re-tagged with a why-comment.
+  Dropped again by the background-task port #45906 (!12510, conflict resolved to upstream);
+  restored inside its `if not task:` branch.
+- Report.build_standard_report_columns keeps the fork's body (one `field` variable: DocField /   -> reportview.py (TestDokosStandard
+  aggregate / `meta.get_label` standard field; origin 6130e29b5fa + 20e3625c4f7), which differs      ReportColumns)
+  from upstream's `column` + `get_default_df` body. The multi group-by port #44219 (MR !11668)
+  spliced the two: a dead `get_group_by_column_field(group_by_args, ...)` branch (both names
+  deleted by the port) and upstream's `column = ...` under a loop appending `field` ->
+  NameError / UnboundLocalError on every saved Report Builder report (Auto Email Report).
+- group_by.js: the "Group By" button lives in `.filter-section` with `btn-xs` buttons (origin     -> reportview.py (TestDokosGroupBy
+  51b0942b5b9) and a plain-text `__("Grouped by {0}")` label reused as its tooltip (origin           Button) + inline // @dokos
+  0dc707950a9; the only wording fr.po translates). Untagged until #44219 (MR !11668) replaced
+  both with upstream's `btn-sm` and markup-in-msgid label: Mode B. Restored + tagged.
 
 Printing (NF525 fiscal print certification, cover pages)
+- Print Designer cleanup clears retained design fields -> printing.py (TestDokosPrintDesignerCleanup)
+- Print editor preserves role controls, document-value conditions, and HTML field markup -> printing.py (TestPrintEditorPortIntegrity); inline @dokos in PrintSettingsPanel.vue
 - frappe.utils.print_utils wraps get_print with the @sas certification hook                 -> HERE (TestDokosPrintCertificationHook)
   (sas_hook_get_print, resolved from the optional `certification_caisse` app inside a
   try/except ImportError with a no-op fallback). The Chromium extraction #40089
@@ -1056,24 +1372,56 @@ Printing (NF525 fiscal print certification, cover pages)
   whole module unimportable, taking get_print and all PDF/printing down with it.
   Re-broken by the classic-builder removal #40805 (commit 83192b4776), which overwrote
   the fallback `def` with `_print_format_doc_or_none` and dropped the @sas decorator.
+  Dropped a third time by the print style picker #44232 (ft-pr-44232), which inserted
+  `_run_print_pdf_hooks` right above get_print: the hook stayed defined, so the existing
+  guard still passed. The decorator itself is now asserted from the source.
 - Print Format keeps `cover_page` / `cover_page_back` link fields, and print_utils'          -> HERE (TestDokosCoverPages)
   `get_pdf` prepends/appends them via `cover=dict(front=[...], back=[...])` (the
   `# @dokos: Cover pages` block). The classic-builder removal #40805 (commit d43f96619e)
   regenerated the Print Format type stub from an upstream-shaped JSON and dropped both
   cover_page fields from the stub; restored so the stub matches the (retained) doctype.
+  #47322 dropped them again; the guard now checks the type declarations too.
+  #44644 (PlutoPrint) rewrote get_pdf again without `cover` (NameError on every PDF) and
+  added a `get_plutoprint_pdf` hook with no `cover` param, which frappe.call silently drops:
+  both engines now wrap the document, and the PlutoPrint hook forwards `cover`.
 - get_print keeps its `# @dokos` print tracking (`_printed` stamped on track_print          -> HERE (TestDokosGetPrintSpecificities)
   doctypes) and passes `cover=dict(front=..., back=...)` to get_pdf. #43337 (commit
   73cdba628f) moved the PDF pipeline inside get_print's try/finally, rewrote the tail
   upstream-shaped and dropped both blocks (Mode A, silent: no call site left to crash).
+  #47109 gave the print view's builder `download_pdf` the access log and print hooks
+  but not the stamp: it calls `_track_print` too (Mode B).
+  #44253 (wkhtmltopdf removal) dropped the cover block again and made get_pdf
+  Chromium-only with no `cover`: get_print now hands `cover` to the `pdf_generator` hooks
+  (get_chrome_pdf) as well, and get_pdf applies it with `CoverPages.apply_to` / `.wrap`.
   The stamp is committed with the request (flags.commit), never on the spot: a
   commit=True there committed everything the caller had written before printing.
+  #44232 sends Standard PDFs through the builder renderer and returns before the HTML
+  render (Mode B): the stamp moved to `_track_print`, called on that early return too.
 - safer_get_visible_columns (sandboxed print-format `get_visible_columns`) rehydrates     -> HERE (TestDokosSaferGetVisibleColumnsRehydration)
   plain-dict child rows into real child documents of df.options before calling
   get_visible_columns (commit e8aa2fca54c; upstream only re-fetches the Meta). Its only
   tests sat in test_safe_exec.py (TestSaferGetVisibleColumns), which the #43374 port
   (ft-pr-43374) deleted wholesale while resolving a conflict in that file.
+- printview.get_page_margin (print preview @page margin) must resolve every name it     -> HERE (TestDokosPrintPreviewPageMargin)
+  uses. The #44255 port was cut from an upstream tree that already carried #44253
+  (wkhtmltopdf removal, not in the fork): it rewrote the generator check to
+  `resolve_pdf_generator(print_format)` without the import #44253 adds to printview.py
+  -> NameError on the preview of every print format with custom CSS (F821 in the MR
+  diagnostics). It also carried two #44253 tests (page sizes, landscape) that fail
+  without that PR. Check restored to its pre-port form; the tests left to #44253.
+- frappe.meta.get_print_formats (model/meta.js) drops "Standard" when the doctype has a   -> HERE (TestDokosPrintFormatListDropsStandard)
+  default format (`// @dokos`, 5de3acc0e37). The print format roles port frappe#45242
+  (!12509) rewrote that branch and dropped the line (Mode A, silent). Restored inside the
+  new branch, so a default limited to other roles still falls back to Standard. The same
+  port moved print_format.json's `modified` backwards (conflict resolved to upstream):
+  sites would not have synced the new `roles` field. Bumped.
+- The Letters feature (letter_to_pdf, get_formatted_letter, views/letter.js,             -> HERE (TestDokosLetterToPdfStaysRemoved)
+  templates/letters/standard.html) stays removed: its UI had not been bundled since
+  67719c0ee76, so the whitelisted endpoint was unused.
 
 Web Form (submission validation hook)
+- accept() preserves webform_accept_doc redirects, including payment redirects, while       -> HERE (TestDokosWebFormValidateHookDispatch)
+  applying field-level read permissions to document responses.
 - accept() must call the `webform_validate_doc` hook (`# @dokos`) after setting field      -> forktool hotspots: frappe/web-form-validate-hook;
   values and before save/insert. The base hook runs validate_mandatory(doc); the             behavioral hand-off -> HERE
   **payments fork** overrides it (payment_webform.py) to set payment_gateway + run           (TestDokosWebFormValidateHookDispatch)
@@ -1096,10 +1444,19 @@ Web Form (submission validation hook)
 - Web Form keeps its `footer_text` field (origin c1fa2ead43) in field_order, on the        -> HERE (TestDokosWebFormFooterText)
   Details tab. The #42757 port (ft-pr-42757 / !11278) dropped it from field_order when
   it moved web_form_fields, which sent the field to the last tab.
+- Web Form field_order lists each field once. The fork kept `hide_navbar` / `hide_footer`    -> HERE (TestDokosWebFormFieldOrderHasNoDuplicates)
+  in the Access Control section (origin 246d6421933). The #44168 port (ft-pr-44168 /
+  !11733) moved them to the Page Display section and merged cleanly, so both positions
+  stayed and Customize Form failed on Web Form. The upstream position is kept.
 - Table MultiSelect Link options come from the fork-only get_table_multiselect_fields     -> HERE (TestDokosWebFormTableMultiSelectLinkFilters)
   (origin b6e4994226). The #43533 port (!11303) made web form Link fields honour DocField
   link_filters but only wired process_link_field; the MultiSelect path is now passed the
   child Link field's link_filters too (dokos Event.event_participants is one).
+  The #45558 port (ft-pr-45558 / !12560) resolved a conflict on that call with -Xtheirs
+  and dropped `link_filters=` again when it added apply/ignore_user_permissions. Restored.
+- Web Form Field keeps its fork-only `configuration` JSON field annotated in              -> HERE (TestDokosWebFormFieldTypeHints)
+  WebFormField's type hints. The #45558 port (!12560) replaced that line with the new
+  `apply_user_permissions` hint during -Xtheirs conflict resolution. Restored.
 - The @dokos load_translations() merges web-form strings into                              -> forktool hotspots: frappe/web-form-validate-hook
   context.translated_messages, normally seeded by the website render pipeline. #39194
   added tests calling get_context() directly (no pipeline) -> the merge target was None ->
@@ -1120,9 +1477,9 @@ Desk theme (Espresso migration / SCSS bundle)
   re-tagged inline in espresso/_colors.scss.
 
 Desk bundle (desk.bundle.js — the JS twin of the SCSS bundle above)
-- desk.bundle.js carries 7 fork-only `// @dokos` imports (list_dashboard,                 -> HERE (TestDokosDeskBundleJs)
-  multi_options_dialog, card_group, web_template, document_timeline, dynamic_links_cards,
-  desktop/launchpad) that exist in no upstream bundle. Upstream rewrites this aggregator
+- desk.bundle.js carries 6 fork-only `// @dokos` imports (list_dashboard,                 -> HERE (TestDokosDeskBundleJs)
+  multi_options_dialog, card_group, web_template, document_timeline, dynamic_links_cards)
+  that exist in no upstream bundle. Upstream rewrites this aggregator
   often; a port written against upstream's copy drops them and the features never load.
 - Every relative import in the bundle must resolve on disk. A cherry-pick regularly drags  -> HERE (TestDokosDeskBundleJs)
   in an import of a module added by a *sibling* commit that was never ported — esbuild
@@ -1163,6 +1520,37 @@ Contacts (Address portal web list)
   contact-search port (#43594, PR!11318) dropped their `make_email_group` import
   (NameError, Mode A). Moved here so a rewrite of test_contact.py cannot reach them.
 
+Email Group (distribution lists)
+- EmailGroup.import_data raises "No Email field found" when the import doctype has no      -> email_groups.py (TestDokosEmailGroupImportSource)
+  Email field and no contact source, so auto_update_email_groups logs the broken group.
+  The dokos#721 resolver refactor (MR !11402) dropped it: the import silently did nothing.
+- import_data passes the source record's `unsubscribed` flag to synchronize_members, which  -> email_groups.py (TestDokosEmailGroupImportSource)
+  creates a List opposition. Same refactor dropped it; opted-out records became members.
+- Email Group Unsubscribe.active_key keeps `"unique": 1` (one active opposition per        -> email_groups.py (TestDokosEmailGroupUnsubscribeActiveKey)
+  target). The !11402 JSON re-export dropped the attribute.
+- Desk email-group dialogs only Link to existing DocTypes: !11402 deleted Email Group Type /  -> email_groups.py (TestDokosEmailGroupDialogLinks)
+  Email Legal Basis but dialog.js still linked to both.
+- An opposition needs write on every Email Group its scope covers (List: the group; Type:   -> email_groups.py (TestDokosEmailGroupOppositionTargetPermission)
+  every group of the type; All: every group), checked in the controller so Desk/REST
+  inserts are covered. The "Type" check tested the empty email_group instead.
+- communication.email.make checks an Email Group send (BCC only, eligible members) before  -> email_groups.py (TestDokosEmailGroupComposerRecipientsCheck)
+  _make builds the print and attachments. The frappe#44537 port (!11872) dropped it.
+
+Mailing lists (Email Group service, resolver, oppositions)
+- The resolver reads a client-supplied generic_email_field only if it is an Email field   -> mailing_lists.py (TestDokosResolverGenericEmailField)
+  the user can read; error rows no longer count as memberships. !11281 echoed any column
+  (permlevel ones included) of a readable document back through get_document_memberships.
+- EmailGroup.import_data raises when synchronize_members rolled the batch back, so        -> mailing_lists.py (TestDokosEmailGroupImportFailsLoudly)
+  auto_update_email_groups logs it; malformed source addresses are skipped, not fatal.
+- An opposition change keeps an opt-out recorded outside the service (member checkbox,   -> mailing_lists.py (TestDokosOppositionKeepsExternalOptOut)
+  Email Campaign, Newsletter): preserve_legacy_unsubscribes turns it into a List
+  opposition before refresh_legacy_unsubscribed rebuilds the flag from oppositions.
+- has_global_email_unsubscribe matches case/space-insensitively (frappe.qb, no raw SQL). -> mailing_lists.py (TestDokosGlobalUnsubscribeMatch)
+- add_subscribers reports an already-active member as "already subscribed", no welcome   -> mailing_lists.py (TestDokosAddSubscribersAlreadyActive)
+  email (4524b1427b1, which had only landed on v5-dev).
+- The mailing-list dialog resumes after "Complete the record" through                     -> inline // @dokos in email_group_dialog/dialog.js
+  frappe.route_hooks.after_save (route_options.after_save is never called).
+
 Contact Us (public website form)
 - frappe.www.contact.send_message forwards a submission to Contact Us               -> HERE (TestDokosContactFormRevealsSenderEmail)
   Settings.forward_to_email with reply_to=sender only — the visitor's address never
@@ -1179,6 +1567,10 @@ Data protection (GDPR / data retention)
   retention policies). The quick-entry/mandatory port #40149 re-imported address.json
   and silently dropped the flag from address_title (DocType JSON carries no @dokos
   marker) -> the address title would leak past its retention period.
+- Every DocType JSON keeps the is_personal_identification_data flags it ships          -> HERE (TestDokosPIIFieldManifest)
+  (14 files, pinned as a manifest). The import-template port #43800 replaced the
+  flag with in_import_template on eleven Address, Contact and User fields instead
+  of adding it alongside; the Address-only guard above does not name the other two.
 - The DocField schema itself keeps the Data Retention fields                          -> HERE (TestDokosDocFieldData
   (data_retention_section + is_personal_identification_data, origin 731e76a5f4).          RetentionSchema)
   The Attachment Gallery port #40781 re-imported docfield.json from upstream and
@@ -1218,6 +1610,12 @@ Form sidebar attachments (configurable attachments folder) — JS, source-read g
   new_attachment() against upstream and restored the hardcoded literal (stripping
   the `// @dokos` marker) -> every sidebar and gallery-control upload lands in a
   non-existent folder path. Restored + re-tagged with a why-comment.
+  The upload-first port !12517 (upstream 0159d3ef) shipped upload_first.js with the
+  same literal; restored there too and the guard now reads both uploaders.
+- handler.upload_file() adds the desk user's upload `tags` (JSON list) to the new      -> HERE (TestDokosUploadFile
+  File (origin 12740efac4). The upstream "add upload file hook" port a684116a94           Tags)
+  rewrote the function tail and dropped the `doc.add_tag` loop, leaving `tags`
+  parsed but unused (ruff F841). Restored + tagged `# @dokos`.
 
 Migrations (patches.txt fork patch block)
 - patches.txt keeps the dokos [pre_model_sync] block (21 frappe.patches.dokos.* entries     -> HERE (TestDokosPatchesTxt)
@@ -1245,6 +1643,12 @@ Migrations (patches.txt fork patch block)
   modules on disk and named nowhere — importable, green on migrate, never executed.
   Restored both; the guard is now derived from the tree instead of a literal list, so the
   next overwritten neighbour fails without anyone having to add it here first.
+  Caught again by the S3 blob cache port (#46494, MR !12822): its -Xtheirs resolution
+  replaced mark_flow_embedding_model with set_default_max_cached_file_size, which a later
+  upstream commit removed -> the Flow embedding-model patch was left unlisted. Restored.
+  And again by the submission queue timeout port (#47311, MR !13140): its -Xtheirs
+  resolution replaced drop_flow_lancedb with a System Settings default `execute:` line,
+  which a later upstream commit removed -> the Flow LanceDB cleanup was left unlisted. Restored.
 
 Scheduled jobs (the `# @dokos` entries in hooks.py's scheduler_events)
 - Every `# @dokos`-tagged entry in hooks.py's `scheduler_events` must stay registered in a  -> HERE (TestDokosTagged
@@ -1281,19 +1685,18 @@ Permissions (the fork-only `mask` right at permlevel > 0)
   all eleven fork entries with it (Mode A; also "Scheduled Job Type", which has no upstream
   entry either). Restored + `# @dokos` block comment on the group. Guarded as a pair,
   registrations + the callables they name.
-- Currency, Email Account, Dashboard Chart Source, Web Template, Domain and Help Category      -> HERE (TestDokosSelectGrantPort
+- Currency, Email Account, Dashboard Chart Source, Web Template and Help Category              -> HERE (TestDokosSelectGrantPort
   each carry a fork-specific permission/meta row with no `@dokos` marker (DocType JSON has          PreservesFixtures)
   no comment syntax): Currency and Email Account each grant a broad `{"role": "All", ...}`
   read (Email Account also `select`); Dashboard Chart Source and Web Template set
-  `translated_doctype: 1` (`# @dokos` in client.py/desk/search.py); Domain's `title_field`
-  stays "title" (the `title` field itself is fork-retained, upstream dropped it); Help
+  `translated_doctype: 1` (`# @dokos` in client.py/desk/search.py); Help
   Category keeps `make_attachments_public`, its `links` connection to Help Article, and the
   "list" icon. Upstream #42014 ("grant select on link targets to roles that need them") is a
   small incremental diff on each file (a handful of new `select`-only permission rows), but
   the port applied it as a whole-file re-export of each fixture's *current upstream* content
   instead — silently replacing every one of the rows above with upstream's narrower/absent
   version (Mode A: no marker to grep, nothing throws, `bench migrate` succeeds). Restored all
-  six fixtures to keep both the fork's pre-existing rows and the upstream PR's genuine new
+  five fixtures to keep both the fork's pre-existing rows and the upstream PR's genuine new
   `select` grants.
 - User Doctype Permissions report: get_columns() and get_data() share get_perm_types()      -> HERE (TestDokosUserDoctype
   (PERM_TYPES + custom `Permission Type` records, upstream 0630193939). The late port of         PermissionsReportColumns)
@@ -1301,6 +1704,15 @@ Permissions (the fork-only `mask` right at permlevel > 0)
   reverted get_data() to bare PERM_TYPES, leaving the get_columns() call -> NameError on
   every run (surfaced as F821 in the ft-pr-43173 / !11160 diagnostics). Restored upstream's
   helper; guarded by running the report and checking custom types reach columns and rows.
+- User / Module Profile `all_modules` onload: `{name, label}` rows from the modules     -> HERE (TestDokosBlockableModulesFromWorkspaces)
+  of the workspaces + custom modules + already-blocked modules (port #43881)
+- Dashboard Chart has_permission() also accepts read on `parent_document_type`, so a     -> HERE (TestDokosDashboardChart
+  chart on a child table is readable through its parent (origin 74875fe3725, `# @dokos`)      ChildTablePermission)
+  — matching the list query. The per-request cache port #45218 (!12260) took upstream's
+  `document_type`-only check: such charts listed but failed to open for non-System Managers.
+- create_dashboard_settings() inserts with `ignore_if_duplicate=True` (origin cf7369f71ac),  -> HERE (TestDokosDashboardSettings
+  so two pages loading at once do not raise DuplicateEntryError. The permission-hook port        ConcurrentCreate)
+  #45732 (!12387) took upstream's insert and dropped the flag.
 
 List view switcher (view dropdown + saved layouts) — JS, guarded via source-read tests
 - The header control shows the *active saved-layout name* rather than the static view/     -> HERE (TestDokosListLayoutActiveLabel)
@@ -1314,6 +1726,16 @@ List view switcher (view dropdown + saved layouts) — JS, guarded via source-re
   ListViewSelect. That last port dropped the method AND its `// @dokos` block; restored as
   ListViewSelect.get_trigger_label() (prefers list_filter.active_layout_label) +
   refresh_trigger(), called from list_filter_menu.js on select/restore. Both re-tagged.
+- Date/Datetime column headers carry a period picker (Timespan filter on that column),     -> HERE (TestDokosListView
+  fork-only. Its sole behavioural coverage is the `(@dokos)` spec at the end of                PeriodFilter)
+  playwright/tests/list_view.spec.js. The #43420 port (!11412) added and then removed an
+  upstream test at the end of that file, and its conflict resolution deleted our trailing
+  spec along with it (Mode A, on a test file). Restored; the guard checks that the picker
+  is wired and that the spec is still there.
+  The Cypress -> Playwright port #43757 (!11456) deleted every Cypress spec and took
+  upstream's Playwright specs, which carry none of the fork's UI tests (26 dokos-only
+  tests and the fork's adaptations in 29 specs). They were ported into playwright/tests/
+  and both spec guards (list_view, utils) now read the Playwright files.
 - The `Planning` view row is fork-only (origin 5de3acc0e3) and is gated on the doctype's    -> HERE (TestDokosViewSwitcher
   declared views via the fork method frappe.model.get_views_of_doctype (origin 65cba236e0),     PlanningView)
   which is why the old setup_views() was `async`. #41261 rewrote the view table into a
@@ -1334,6 +1756,24 @@ List view switcher (view dropdown + saved layouts) — JS, guarded via source-re
   `__("Select {0}", [__(view)])` — the fork header has no room for the verb. #41261 moved       GroupPlaceholder)
   the method into a "legacy API" block at the bottom of the file and, while relocating it,
   re-pasted the upstream form and dropped the `// @dokos` marker.
+- The switcher labels each view with its SHORT name ("List", "Kanban", not upstream's      -> HERE (TestDokosViewSwitcher
+  "List View"), origin "feat(ui): Use short label in view picker". The #42189 port (tree      ShortLabels)
+  view UI) moved the labels into the shared frappe.views.get_view_label_map() and dropped      + inline // @dokos in
+  the fork's short_label_map (Mode A). Nothing crashed: list_saved_layouts and kanban           base_list.js and the
+  went red on develop, matching ^List$ / ^Kanban$, and were taken for a broken baseline.       saved-layouts, kanban
+  The #43828 port (!11460) then took upstream's whole list_saved_layouts.spec.js and            and report_view specs
+  dropped the fork's view_row() helper. Restored the short labels (Planning included),
+  re-tagged, and adapted report_view.spec.js to the exact short labels.
+- playwright/tests/list_view_column_width.spec.js waits for the settings modal to take     -> HERE (TestDokosListColumn
+  focus before typing, and checks the input value (lost keystrokes turned "180" into           WidthSpecFocusWait)
+  "150180"). The #43828 port (!11460) took upstream's whole file and dropped both
+  (Mode A, on a test file). Restored and tagged.
+- playwright/tests/grid_pagination.spec.js runs on the fork's fixture doctype (grid         -> HERE (TestDokosGridPagination
+  child_table_1), because Dodock hides Contact's standard phone_nos grid. The #43513 port      SpecFixture)
+  (!11760) added upstream's "deletes selected rows from every page" test verbatim, reading     + inline // @dokos in
+  cur_frm.doc.phone_nos — undefined on that form (Mode B, on a test file) — and resurrected    the spec
+  cypress/integration/grid_pagination.js from an intermediate upstream commit, although
+  Cypress left the fork with #43757. Field adapted and tagged, Cypress spec deleted.
 - Not guarded: the dodock SCSS rules keying off `.view-actions` (list.scss dropdown-menu
   icon alignment, page.scss flex) are now dead — #41261 removed the `.view-actions` wrapper
   that base_list.js used to insert and appends the switcher straight into `.custom-actions`
@@ -1381,6 +1821,12 @@ Bench CLI commands (translate)
   deleted frappe.integrations.frappe_providers.frappecloud, so its migrator import can
   only raise. The Whoosh-search removal port #43318 resurrected it from hunk context when
   moving `build-search-index` next to `migrate` (Mode A, latent until re-registered).
+
+Parallel test runner (frappe.parallel_test_runner)
+- run-parallel-tests splits shards by `<app>/tests/test_durations.json` when the app      -> HERE (TestDokosParallelShardsByRecordedDuration)
+  ships one, through get_test_durations() (15475076bd6). The frappe#46522 port (!12657)
+  replaced the function with upstream's report_flaky() in a conflict and left its call
+  in get_test_file_list() (Mode A: NameError on every parallel run); restored.
 
 Test runner coverage config (frappe.coverage)
 - CodeCoverage honours the tested app's own `[tool.coverage]` table via                    -> HERE (TestDokosAppCoverageConfig)
@@ -1452,6 +1898,12 @@ Translation (frappe.utils.translations._())
   it back to a per-line heuristic: `_("msg", lang="de")` and `_("msg", context="ctx")` look
   identical to babel, and the fork's frappe.translate.extract_messages_from_python_code
   relies on the pgettext funcname this wrapper emits.
+- NOT a specificity (do not restore): gettext/translate.py csv_to_po() carried a `# @dokos:    (superseded, guarded by
+  Improved CSV migration` block (40c2524d4ba) writing a fresh `catalog2` of CSV rows only.     gettext/test_translate.py
+  It cloned POT entries, so any CSV string already in the POT lost its translation.            test_migrate_csv_to_po*)
+  Upstream #44726 (ft-pr-44726) fixes the same migration properly: load the existing PO,
+  merge the POT, fill empty strings from the CSV, write that catalog. The -Xtheirs port
+  left the `catalog2` line behind and wrote the empty catalog; it was removed.
 - NOT a specificity (do not restore): _() used to carry a `# @dokos: Fix language detection
   for request` branch resolving the language via get_user_lang() when `frappe.local.lang`
   was unset. It was unreachable — init() always sets both local.lang (`conf.lang or "en"`)
@@ -1459,6 +1911,26 @@ Translation (frappe.utils.translations._())
   left behind by #33283 never raised in production. Requests get their language from
   auth.set_lang()/Session.resume; background jobs get it from set_user_lang(job.user) on the
   first _() (upstream #40637). Reverted to upstream's `lang or "en"`.
+- The `Check` fieldtype reads "Case à cocher" in French in every fieldtype Select         -> translations.py
+  (dodock#112). controls/select.js translates options in the context of the field's         (TestDokosFieldtypeCheck
+  parent DocType, so frappe/contextual_translations.py + fr.po carry a `Check` entry for      TranslatedAsCheckbox)
+  DocField, Custom Field, Customize Form Field, Report Column, Report Filter, Web Form
+  Field and Web Template Field. Without one, the lookup falls back to the context-free
+  "Check", which ERPNext's fr catalog translates as "Chèque" (Customize Form showed it).
+- Names of translated DocTypes are translated with their DocType as context (`# @dokos`):  -> translations.py
+  desk/search.py (filter_translated, relevance_sorter, build_for_autosuggest), client.py      (TestDokosTranslated
+  validate_link_and_fetch, reportview export (`translation_context`), dashboard_chart         DoctypeNameContext)
+  group-by labels, and link.js / formatters.js / list_view.js. Upstream passes no context.
+  It lets ERPNext ship `msgctxt "Mode of Payment"` "Check" -> "Chèque" (the US cheque
+  Mode of Payment) without forcing "Chèque" on every other "Check". _() and __() fall back
+  to the context-free entry, so names without a contextual translation are unaffected.
+  Both search_widget paths (standard and custom `query`) must pass the context to the
+  filter and the sort: port #44448 (`if txt:` sort guard) took upstream's context-free
+  calls at both call sites; the helper-level tests alone did not see it.
+  The combobox port #42733 moved both call sites into page_translated() and dropped the
+  context again; page_translated() now takes the DocType (`# @dokos` in search.py).
+  Port #43751 replaced page_translated() with filter_translated(get_values) and
+  get_translated_relevance() without a context; both take the DocType as `context` again.
 
 Connected App / OAuth (token refresh resilience + Google offline access)
 - ConnectedApp.get_active_token() degrades gracefully when an expired Token Cache has   -> test_connected_app.py
@@ -1471,6 +1943,9 @@ Connected App / OAuth (token refresh resilience + Google offline access)
   the actionable guidance. Restored inside the lock + re-tagged; guarded by
   test_get_active_token_without_refresh_token (asserts the specific Error Log title,
   scoped to the app's per-test name so a stale log can't pass it).
+  Recurrence: #44677 (Frappe Cloud relay refresh) dropped the block again, plus the
+  `urlparse` import that is_google_app() needs and the explicit `refresh_token=` argument.
+  Restored ahead of the relay/oauthlib branch so both paths get it.
 - The Google offline-access defaults (access_type=offline / prompt=consent injected      -> test_connected_app.py
   for Google Connected Apps, in validate() and get_authorization_query_params(); # @dokos)  (test_google_offline_*,
   survive in connected_app.py, but #40399 deleted their two regression tests. Restored.     test_authorization_*)
@@ -1560,6 +2035,31 @@ Background jobs
   verbatim as pure additions, leaving a duplicate/dead import at both scopes (ruff F811)
   and silently undoing the lazy-loading - the same failure shape a third time. No `@dokos`
   marker existed on this before. Restored the lazy-only form + tagged both local imports.
+- background_task.py keeps the `_stop_task(task)` helper that `stop_task` delegates to.     -> background_jobs.py (TestDokosStopTaskHelper)
+  cancel_email_group_sync imports it to stop a mailing-list sync without the owner /
+  allow_user_cancellation checks (origin bfa0182e2aa). The port of upstream #43507
+  (ft-pr-43507, MR !12321) resolved to upstream's single stop_task and deleted the helper.
+  Restored it, with upstream's handle_internal_doctypes() call inside.
+- enqueue(deduplicate=True) without job_id throws "`job_id` parameter is required ..."     -> background_jobs.py (TestDokosDeduplicationJobIdMessage)
+  (dokos fixed upstream's "paramater" typo, f6ad672fc79), the msgid fr.po translates.
+  The port of #45840 (!12482) put the typo back, so the French text was lost.
+
+Automation Flow (Date Based repeat rule)
+- Automation Flow.rrule repeats a Date Based trigger: the document's date, shifted by the    -> frappe/automation_engine/tests/
+  offset, starts an RRULE (frappe/automation_engine/recurrence.py). _queue_date_rule()          test_scheduler.py (TestDateBasedRepeat)
+  hands rules with an rrule to _due_repeat_names() and adds "occurrence" to the payload;
+  _date_based_rules() must read the rrule column. The form edits it with the calendar's
+  RecurrenceButton (exposed as frappe.RecurrenceButton, with a field_map). An upstream
+  rewrite of the Date Based sweep that drops the dispatch fires repeated rules only once.
+
+Automation Flow (Trigger Notification)
+- Trigger Notification (frappe/automation_engine/actions/notification.py) is in            -> frappe/automation_engine/tests/
+  CORE_ACTIONS. It calls evaluate_alert(doc, notification, "Automation", extra_context=...),     test_trigger_notification.py
+  which passes `extra_context` to Notification.send(); send() adds it to the template
+  context as `automation` (payload, steps). Notification.event has the option "Automation"
+  (sent only by flows). A port of evaluate_alert()/send() that drops the kwarg breaks every
+  flow-sent notification. The patch move_repeating_notifications_to_automation_flows
+  replaced the former Notification.repeat fields with Date Based flows.
 
 Automation (Auto Repeat)
 - Auto Repeat fills its own title field: the DocType declares                            -> HERE (TestDokosAutoRepeatReferenceTitle)
@@ -1569,7 +2069,8 @@ Automation (Auto Repeat)
   rewrote the head of validate() against upstream's copy and, in the hunk that inserted
   `validate_reference_permission()`, dropped both the call and the method definition
   (Mode A, untagged). Nothing crashes — every Auto Repeat just renders untitled in list
-  views, link fields and breadcrumbs. Restored + tagged.
+  views, link fields and breadcrumbs. Restored + tagged. The PR #47228 port (MR !13068)
+  dropped the call again; restored.
 - Auto Repeat's Check field is `submit_after_creation`; upstream renamed it to           -> HERE (TestDokosAutoRepeatSubmitAfterCreation)
   `submit_on_creation` and the fork did not follow. The JSON, auto_repeat.js
   (toggle_submit_after_creation), the generated DF.Check annotation and
@@ -1578,6 +2079,12 @@ Automation (Auto Repeat)
   validate_submit_on_creation together with its field read (Mode B). `Document` has no
   `__getattr__`, so `self.submit_on_creation` raises AttributeError — and validate()
   calls it unconditionally, so *every* Auto Repeat save breaks. Restored + tagged.
+  The PR #47228 port (ft-pr-47228 / MR !13068) did it again, and its new
+  validate_attach_print() read `self.submit_on_creation` too; now every method is checked.
+- auto_repeat.json keeps the definition of every field in field_order, `repeat_on_days`  -> HERE (TestDokosAutoRepeatFieldDefinitions)
+  (Table of Auto Repeat Day) included. The PR #47228 port (MR !13068, `-Xtheirs`)
+  replaced that last field definition with upstream's `attach_print`; field_order and
+  AutoRepeatScheduler still used it (Mode A, untagged JSON). Restored.
 - create_documents() records an `Auto Repeat Log` (a fork-only DocType) on both          -> HERE (TestDokosAutoRepeatLog)
   notification branches — the per-assignee loop and the single-document `else` — each
   line tagged `# @dokos`. The same port added upstream's owner-permission guard at the
@@ -1604,6 +2111,48 @@ Automation (Auto Repeat)
   that order — a later port that reproduces upstream's on_trash and re-appends the fork's
   cleanup above the check, or slides the check down next to the unlink it guards, makes a
   denied delete destroy the auto repeat history first, irrecoverably. Ordering guarded.
+- Auto Repeat keeps the names its fork-only code calls at runtime: the                  -> HERE (TestDokosAutoRepeatRuntimeBindings)
+  `add_auto_repeat_log()` method (called by both `# @dokos` lines in create_documents())
+  and the add_months / add_years / add_to_date / cint / get_first_day / get_last_day
+  imports AutoRepeatScheduler uses. The PR #44189 port (ft-pr-44189 / MR !11793,
+  `-Xtheirs`) deleted the method and those imports, and did not import upstream's
+  month_diff / relativedelta (Mode A). The module imports fine, then every scheduled run
+  raises NameError/AttributeError and create_documents() disables the Auto Repeat.
+  Restored; method re-tagged.
+
+Automation Flow (data actions)
+- Run Report and Read Number Card (frappe/automation_engine/actions/data.py) are core        -> frappe/automation_engine/tests/
+  actions: actions/base.py `_iter_action_classes()` yields DATA_ACTIONS after CORE_ACTIONS.      test_data_actions.py
+  render_context() exposes `steps` (earlier step outputs) to Jinja, so a message can use
+  `{{ steps.<key>.html }}`. SendNotification.requires_document is False: a Scheduled or
+  Manual flow emails a digest; the System channel still needs a Document Type.
+- Auto Email Report's period logic is the module function get_period_date_range(), shared   -> frappe/automation_engine/tests/
+  with Run Report; get_half_year_start() returns 1 July of the current year (upstream adds       test_data_actions.py
+  a year). The auto_email_report.html footer shows the settings link only when one is given.
+
+Log storage (SQLite log database, #43000)
+- Route History, Activity Log, Error Log, Access Log and Web Page View keep their rows in    -> HERE (TestDokosLogReaders
+  the SQLite log database since #43000 (ft-pr-43000). Upstream readers were rewritten;         UseTheLogDatabase)
+  the dokos-only ones were not: route_history.daily_visits() (frecency ranking behind
+  frequently_visited_links, read at boot) and the User Connections report kept querying
+  frappe.qb, i.e. the site database, which no longer gets the rows (Mode B — both returned
+  nothing). The port also dropped the frecency constants, the CalendarDate/Count import and
+  the DeskViews TYPE_CHECKING import (Mode A — NameError in boot). Restored + re-tagged;
+  daily_visits reads log_table()/get_log_db(), User Connections counts logins per user in
+  the log database and folds them into user types from frappe.db (no cross-database join).
+- Data Retention Policy's DataAnonymizer writes through connection_for(doctype), so an     -> test_data_retention_policy
+  Activity Log / Access Log policy anonymizes the rows where they now live. It used          (test_activity_log_
+  frappe.db.set_value, which after #43000 updated nothing (Mode B). Its tests backdated and   anonymization)
+  checked log rows through frappe.db too, so the deletion test passed vacuously.
+- Website Analytics formats chart labels with global_date_format and translates dataset     -> HERE (TestDokosWebsite
+  and summary names with _(). The #43000 port took upstream's import block and dropped       AnalyticsLabels)
+  both imports while the code still used them (Mode A — NameError). Restored + tagged.
+- Route History frecency (score_visits, visit_key draft folding, _is_permitted_link,     -> route_history.py
+  frequently_visited_links) had its tests in test_route_history.py. The #44774 port          (TestDokosFrecency*,
+  (ft-pr-44774, `-Xtheirs`) replaced that file with upstream's deferred_insert tests and     TestDokosFrequently
+  dropped the `Count, Date` import daily_visits() uses (Mode A — NameError at boot).          VisitedLinks)
+  Import restored + tagged; the frecency tests moved here so the next port of that file
+  cannot delete them.
 
 Cypress test tooling
 - file_uploader.js open_upload_dialog() keeps `cy.wait(1000)`. Upstream reduced that     -> inline // @dokos in
@@ -1615,29 +2164,50 @@ Cypress test tooling
   instead of the fork's 1000ms (Mode B, argument-level drift: half a stabilization
   wait in a spec already known to be flaky around modals). Restored + tagged inline;
   no Python test can observe a Cypress wait, so the marker is the guard.
+  Retired by the Cypress -> Playwright port #43757 (!11456): the Cypress spec is gone and
+  playwright/tests/file_uploader.spec.js waits for the dialog to be visible instead of
+  sleeping, so there is no blind wait left to protect.
 
 File manifest — which sub-module guards each domain (all under frappe/tests/dokos_specificities/):
   desk_ui.py           -> TestDokosAboutDialogBranding,
-                          TestDokosSetupWizardSlideApi,
+                          TestDokosGridPaginationSpecFixture,
+                          TestDokosSetupWizardSlideApi, TestDokosSlidesEngine,
                           TestDokosSetupWizardTranslateButtons,
                           TestDokosSetupWizardTimezone, TestDokosGridRowSpecificities,
                           TestDokosListLayoutActiveLabel, TestDokosListPagingAreaLayout,
+                          TestDokosGanttViewSpecificities,
+                          TestDokosListViewPeriodFilter,
+                          TestDokosGetFormLinkEmptyGuard,
+                          TestDokosLinkClearButtonFocusable, TestDokosLinkClearSettingHidden,
                           TestDokosKanbanWatcherTeardown,
                           TestDokosKanbanIndicatorDefault, TestDokosDeskTheme,
                           TestDokosDeskBundleJs, TestDokosWebsiteBundleScss,
-                          TestDokosBreadcrumbDeskLauncher,
-                          TestDokosLaunchpadDesktopIconTemplate,
                           TestDokosAttachmentsFolderUpload,
                           TestDokosViewSwitcherPlanningView, TestDokosViewSwitcherCustomViews,
                           TestDokosViewSelectGroupPlaceholder,
-                          TestDokosDesktopIconArgumentShape, TestDokosChartWidgetForkMethods
-  auth.py              -> TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink
+                          TestDokosViewSwitcherShortLabels,
+                          TestDokosListColumnWidthSpecFocusWait,
+                          TestDokosDesktopIconArgumentShape, TestDokosChartWidgetForkMethods,
+                          TestDokosOnboardingStepLanguage,
+                          TestDokosLinkPreviewFollowsTheElement,
+                          TestDokosAwesomeBarSearchMemory, TestDokosFormBuilderOptionsMaxHeight,
+                          TestDokosFilterPanelPortSpecificities,
+                          TestDokosFormBuilderContainerBackground,
+                          TestDokosPageMenuItemDescription
+  auth.py              -> TestDokosOAuthHeaderAuth, TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink,
+                          TestDokosRevokeApiKeys,
+                          TestDokosPasswordChangedNotification,
+                          TestDokosOtpIssuerDefault, TestDokosOtpQrCodeCleanupHomeFolder
   automation.py        -> TestDokosAutoRepeatReferenceTitle,
-                          TestDokosAutoRepeatSubmitAfterCreation, TestDokosAutoRepeatLog
-  background_jobs.py   -> TestDokosSchedulerLazyImports
-  document_runtime.py  -> TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
+                          TestDokosAutoRepeatSubmitAfterCreation, TestDokosAutoRepeatLog,
+                          TestDokosAutoRepeatRuntimeBindings
+  background_jobs.py   -> TestDokosSchedulerLazyImports, TestDokosStopTaskHelper,
+                          TestDokosDeduplicationJobIdMessage
+  document_runtime.py  -> TestDokosCachedLinkFields, TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
                           TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled,
-                          TestDokosDeskSaveEmitsNoTelemetry,
+                          TestDokosBootGoogleMapsEnabled,
+                          TestDokosDeskSaveEmitsNoTelemetry, TestDokosTelemetryOptOut,
+                          TestDokosOnboardingEmitsNoTelemetry,
                           TestDokosAppScreenPermissionCallback,
                           TestDokosAppDataRowIntegrity,
                           TestDokosOutOfRangeIntSerialization,
@@ -1647,45 +2217,68 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosLinklessSidebarItemIsDenied,
                           TestDokosDesktopPageDefaultsToApps,
                           TestDokosDraftNameClientRename, TestDokosDashboardClearsSidebarBase,
-                          TestDokosDocumentGetTags
-  build_manifests.py   -> TestDokosPackageJson, TestDokosPyprojectToml, TestDokosPatchesTxt,
+                          TestDokosDocumentGetTags, TestDokosRegionalJsHookCountry,
+                          TestDokosUploadFileTags,
+                          TestDokosHomePageLeavesSetupWizard,
+                          TestDokosOverrideFallbackForExtension
+  build_manifests.py   -> TestDokosHooksIdentity, TestDokosPackageJson, TestDokosPyprojectToml,
+                          TestDokosPatchesTxt,
                           TestDokosTaggedSchedulerEvents, TestRtlControlDirectives,
-                          TestDokosThemeGeneratorSilentLogger, TestDokosUiPackageJson
+                          TestDokosThemeGeneratorSilentLogger, TestDokosUiPackageJson,
+                          TestDokosStudioUpstreamFormat, TestDokosSbomVendoredLibraries
   cli_commands.py      -> TestDokosTranslateCommands, TestDokosAppCoverageConfig,
                           TestDokosAutoRepeatTestModuleImports, TestDokosRQJobWorkerPoolStaysSkipped,
-                          TestDokosNoFrappeCloudMigrateCommand
+                          TestDokosNoFrappeCloudMigrateCommand,
+                          TestDokosCommandsDatabaseTestsStaySkipped,
+                          TestDokosParallelShardsByRecordedDuration
   query_builder.py     -> TestDokosPostgresDatePartFunctions,
                           TestDokosPostgresQueryEngineCasts
-  query_report.py      -> TestDokosRunCustomColumnsParsing, TestDokosCustomExportFileName
+  log_storage.py       -> TestDokosLogReadersUseTheLogDatabase, TestDokosWebsiteAnalyticsLabels
+  route_history.py     -> TestDokosFrecencyScoreVisits, TestDokosFrecencyVisitKey,
+                          TestDokosFrecencyIsPermittedLink, TestDokosFrequentlyVisitedLinks
+  query_report.py      -> TestDokosRunCustomColumnsParsing, TestDokosCustomExportFileName,
+                          TestDokosReportPrintDefaultsPort
   permissions.py       -> TestDokosMaskRightSurvivesPermlevelCollapse,
                           TestDokosDisabledAppQueryConditions,
                           TestDokosAdministrationSurfaceRoles,
                           TestDokosSelectGrantPortPreservesFixtures,
                           TestDokosContactPermissions,
-                          TestDokosUserDoctypePermissionsReportColumns
+                          TestDokosUserDoctypePermissionsReportColumns,
+                          TestDokosBlockableModulesFromWorkspaces,
+                          TestDokosDashboardChartChildTablePermission,
+                          TestDokosDashboardSettingsConcurrentCreate
   notifications.py     -> TestDokosNotificationExternalCollaboration, TestDokosNotificationDefaultCalendar,
                           TestDokosSystemNotificationRuleBackfill, TestDokosEventsPortalMenu,
                           TestDokosExternalLinkSummaryFields, TestDokosNotificationFormEditorSelect,
                           TestDokosExternalLinkMissingFieldnameGuard, TestDokosOpenCountTimeoutContract,
-                          TestDokosNotificationPreviewUsesEmailTemplate
+                          TestDokosNotificationPreviewUsesEmailTemplate,
+                          TestDokosNotificationSkipsNoreplyRecipients,
+                          TestDokosNotificationLogUnknownFromUser
   calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap,
                           TestDokosEventReminderGuards, TestDokosGoogleCalendarSyncGuards,
                           TestDokosCalendarPyForkSurface, TestDokosCalendarSortingPortGuards
-  reportview.py        -> TestDokosListDashboardData, TestDokosBulkDeleteSuccessMessage
+  reportview.py        -> TestDokosListDashboardData, TestDokosBulkDeleteSuccessMessage,
+                          TestDokosStandardReportColumns, TestDokosGroupByButton
   printing.py          -> TestDokosPrintCertificationHook, TestDokosCoverPages,
                           TestDokosGetPrintSpecificities,
-                          TestDokosSaferGetVisibleColumnsRehydration
+                          TestDokosSaferGetVisibleColumnsRehydration,
+                          TestDokosLetterToPdfStaysRemoved,
+                          TestDokosPrintPreviewPageMargin
   web_form.py          -> TestWebFormModuleImports, TestDokosWebFormValidateHookDispatch,
                           TestDokosWebFormFooterText,
                           TestDokosWebFormTableMultiSelectLinkFilters,
-  data_protection.py   -> TestDokosAddressPIIFields, TestDokosDocFieldDataRetentionSchema
-  email_templates.py   -> TestDokosEmailMastheadBranding
+                          TestDokosWebFormFieldTypeHints,
+  data_protection.py   -> TestDokosAddressPIIFields, TestDokosDocFieldDataRetentionSchema,
+                          TestDokosPIIFieldManifest
+  email_templates.py   -> TestDokosEmailMastheadBranding, TestDokosEmailTemplatePermissions
   fieldtypes.py        -> TestDokosBlockEditorFieldtype
-  formatters.py        -> TestDokosCurrencyPrecisionFloatFallback
+  formatters.py        -> TestDokosCurrencyPrecisionFloatFallback, TestDokosCurrencyControlPrecision
   contacts.py          -> TestDokosAddressListHidesDisabled, TestDokosContactEmailGroupTrimming
-  contact_us.py        -> TestDokosContactFormRevealsSenderEmail
+  contact_us.py        -> TestDokosContactFormRevealsSenderEmail,
+                          TestDokosContactFormAcknowledgementTemplate
   communication.py     -> TestDokosCommunicationDoctypeSearch,
-                          TestDokosInboundMailReloadsAfterAttachments, TestDokosCommentCacheSeenFlag
+                          TestDokosInboundMailReloadsAfterAttachments, TestDokosCommentCacheSeenFlag,
+                          TestDokosComposerDraftDropsAddressing
   translations.py      -> TestDokosTranslationContextKey, TestDokosJsExtendTranslations,
                           TestDokosStdFieldLabelsLazyTranslated
   gettext_extractors.py-> TestDokosGettextExtractors
@@ -1696,19 +2289,34 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
 # are consumed by the unittest loader, not by code — hence the explicit __all__ below.
 from frappe.tests.dokos_specificities.auth import (
+	TestDokosOAuthHeaderAuth,
+	TestDokosOtpIssuerDefault,
+	TestDokosOtpQrCodeCleanupHomeFolder,
+	TestDokosPasswordChangedNotification,
+	TestDokosRevokeApiKeys,
 	TestDokosSignUpNameContract,
 	TestDokosUpdatePasswordExpiredLink,
 )
 from frappe.tests.dokos_specificities.automation import (
+	TestDokosAutoRepeatFieldDefinitions,
 	TestDokosAutoRepeatLog,
 	TestDokosAutoRepeatReferenceTitle,
+	TestDokosAutoRepeatRuntimeBindings,
 	TestDokosAutoRepeatSubmitAfterCreation,
 )
-from frappe.tests.dokos_specificities.background_jobs import TestDokosSchedulerLazyImports
+from frappe.tests.dokos_specificities.background_jobs import (
+	TestDokosDeduplicationJobIdMessage,
+	TestDokosSchedulerLazyImports,
+	TestDokosStopTaskHelper,
+)
 from frappe.tests.dokos_specificities.build_manifests import (
+	TestDokosHooksIdentity,
 	TestDokosPackageJson,
 	TestDokosPatchesTxt,
 	TestDokosPyprojectToml,
+	TestDokosReadmeIdentity,
+	TestDokosSbomVendoredLibraries,
+	TestDokosStudioUpstreamFormat,
 	TestDokosTaggedSchedulerEvents,
 	TestDokosThemeGeneratorSilentLogger,
 	TestDokosUiPackageJson,
@@ -1722,6 +2330,7 @@ from frappe.tests.dokos_specificities.calendar_events import (
 	TestDokosCalendarViewHeaderLegend,
 	TestDokosDoctypeAssetScripts,
 	TestDokosEventReminderGuards,
+	TestDokosEventSharedParticipantCommunication,
 	TestDokosEventWebView,
 	TestDokosGetEventsFieldMap,
 	TestDokosGoogleCalendarSyncGuards,
@@ -1729,17 +2338,23 @@ from frappe.tests.dokos_specificities.calendar_events import (
 from frappe.tests.dokos_specificities.cli_commands import (
 	TestDokosAppCoverageConfig,
 	TestDokosAutoRepeatTestModuleImports,
+	TestDokosCommandsDatabaseTestsStaySkipped,
 	TestDokosFrappeClientTestModuleImports,
 	TestDokosNoFrappeCloudMigrateCommand,
+	TestDokosParallelShardsByRecordedDuration,
 	TestDokosRQJobWorkerPoolStaysSkipped,
 	TestDokosTranslateCommands,
 )
 from frappe.tests.dokos_specificities.communication import (
 	TestDokosCommentCacheSeenFlag,
 	TestDokosCommunicationDoctypeSearch,
+	TestDokosComposerDraftDropsAddressing,
 	TestDokosInboundMailReloadsAfterAttachments,
 )
-from frappe.tests.dokos_specificities.contact_us import TestDokosContactFormRevealsSenderEmail
+from frappe.tests.dokos_specificities.contact_us import (
+	TestDokosContactFormAcknowledgementTemplate,
+	TestDokosContactFormRevealsSenderEmail,
+)
 from frappe.tests.dokos_specificities.contacts import (
 	TestDokosAddressListHidesDisabled,
 	TestDokosAddressTitleField,
@@ -1748,68 +2363,109 @@ from frappe.tests.dokos_specificities.contacts import (
 from frappe.tests.dokos_specificities.data_protection import (
 	TestDokosAddressPIIFields,
 	TestDokosDocFieldDataRetentionSchema,
+	TestDokosPIIFieldManifest,
 )
 from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosAboutDialogBranding,
 	TestDokosActionIconAriaLabel,
 	TestDokosAttachmentsFolderUpload,
-	TestDokosBreadcrumbDeskLauncher,
+	TestDokosAwesomeBarSearchMemory,
+	TestDokosChartCustomOptionsPrependArrays,
 	TestDokosChartWidgetForkMethods,
+	TestDokosDatepickerControls,
 	TestDokosDeskBundleJs,
 	TestDokosDeskTheme,
 	TestDokosDesktopIconArgumentShape,
 	TestDokosDesktopOpenCount,
 	TestDokosDocTypeIconsResolve,
 	TestDokosDocumentationLinksPointAtDokos,
+	TestDokosEmailSidebarMailingList,
+	TestDokosFilterPanelPortSpecificities,
+	TestDokosFormBuilderContainerBackground,
+	TestDokosFormBuilderOptionsMaxHeight,
 	TestDokosFormTourCustomButton,
+	TestDokosGanttViewSpecificities,
+	TestDokosGetFormLinkEmptyGuard,
 	TestDokosGridPaginationButtons,
 	TestDokosGridRowSpecificities,
 	TestDokosKanbanIndicatorDefault,
 	TestDokosKanbanWatcherTeardown,
-	TestDokosLaunchpadDesktopIconTemplate,
+	TestDokosLinkClearButtonFocusable,
+	TestDokosLinkClearSettingHidden,
+	TestDokosLinkFiltersListMerge,
+	TestDokosLinkPreviewFollowsTheElement,
+	TestDokosLinkTargetDocTypeIcons,
+	TestDokosListColumnWidthSpecFocusWait,
 	TestDokosListLayoutActiveLabel,
 	TestDokosListPagingAreaLayout,
-	TestDokosReportDomainFilter,
+	TestDokosListViewPeriodFilter,
+	TestDokosNavbarStandardItems,
+	TestDokosOnboardingStepLanguage,
+	TestDokosPageMenuItemDescription,
 	TestDokosSetupWizardSlideApi,
 	TestDokosSetupWizardTimezone,
 	TestDokosSetupWizardTranslateButtons,
 	TestDokosSidebarAlwaysResolvesAShell,
 	TestDokosSidebarUserMenuSettingsDropdownSpread,
+	TestDokosSlidesEngine,
 	TestDokosTimelineEmailStatusBadge,
 	TestDokosTreeViewForkMethods,
 	TestDokosViewSelectGroupPlaceholder,
 	TestDokosViewSwitcherCustomViews,
 	TestDokosViewSwitcherPlanningView,
+	TestDokosViewSwitcherShortLabels,
 	TestDokosWebsiteBundleScss,
 )
 from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosAppDataRowIntegrity,
 	TestDokosAppScreenPermissionCallback,
 	TestDokosBootFCFeaturesDisabled,
+	TestDokosBootGoogleMapsEnabled,
+	TestDokosCachedLinkFields,
 	TestDokosDashboardClearsSidebarBase,
 	TestDokosDeskSaveEmitsNoTelemetry,
 	TestDokosDesktopPageDefaultsToApps,
 	TestDokosDocumentFollowThrowFeedback,
 	TestDokosDocumentGetTags,
+	TestDokosDocumentMergeSpecificities,
 	TestDokosDraftNameClientRename,
 	TestDokosFormatValueResilience,
+	TestDokosHomePageLeavesSetupWizard,
 	TestDokosLinklessSidebarItemIsDenied,
+	TestDokosOnboardingEmitsNoTelemetry,
 	TestDokosOutOfRangeIntSerialization,
+	TestDokosOverrideFallbackForExtension,
+	TestDokosRegionalJsHookCountry,
 	TestDokosSafeExecNamespace,
 	TestDokosSafeExecRecursionFlag,
 	TestDokosSidebarEntryVisibility,
 	TestDokosSidebarItemTypeNormalization,
 	TestDokosSubmitLifecycle,
 	TestDokosSystemSettingsDuringBootstrap,
+	TestDokosTelemetryOptOut,
+	TestDokosUploadFileTags,
 )
 from frappe.tests.dokos_specificities.email_account import (
 	TestDokosImapCursorMigration,
 	TestDokosInboundMailCrossFolderRelink,
 	TestDokosOutgoingAccountErrorMessage,
 )
-from frappe.tests.dokos_specificities.email_templates import TestDokosEmailMastheadBranding
+from frappe.tests.dokos_specificities.email_groups import (
+	TestDokosEmailGroupComposerRecipientsCheck,
+	TestDokosEmailGroupDialogLinks,
+	TestDokosEmailGroupImportSource,
+	TestDokosEmailGroupOppositionTargetPermission,
+	TestDokosEmailGroupUnsubscribeActiveKey,
+)
+from frappe.tests.dokos_specificities.email_templates import (
+	TestDokosEmailMastheadBranding,
+	TestDokosEmailTemplatePermissions,
+)
 from frappe.tests.dokos_specificities.fieldtypes import TestDokosBlockEditorFieldtype
-from frappe.tests.dokos_specificities.formatters import TestDokosCurrencyPrecisionFloatFallback
+from frappe.tests.dokos_specificities.formatters import (
+	TestDokosCurrencyControlPrecision,
+	TestDokosCurrencyPrecisionFloatFallback,
+)
 from frappe.tests.dokos_specificities.gettext_extractors import TestDokosGettextExtractors
 from frappe.tests.dokos_specificities.integrations import (
 	TestDokosClientCredentialsGrant,
@@ -1818,22 +2474,38 @@ from frappe.tests.dokos_specificities.integrations import (
 	TestOAuth2ModuleImports,
 	TestOAuthBearerTokenHashing,
 )
+from frappe.tests.dokos_specificities.log_storage import (
+	TestDokosLogReadersUseTheLogDatabase,
+	TestDokosWebsiteAnalyticsLabels,
+)
+from frappe.tests.dokos_specificities.mailing_lists import (
+	TestDokosAddSubscribersAlreadyActive,
+	TestDokosEmailGroupImportFailsLoudly,
+	TestDokosGlobalUnsubscribeMatch,
+	TestDokosOppositionKeepsExternalOptOut,
+	TestDokosResolverGenericEmailField,
+)
 from frappe.tests.dokos_specificities.notifications import (
 	TestDokosEventsPortalMenu,
 	TestDokosExternalLinkDuplicateChildTablePath,
 	TestDokosExternalLinkMissingFieldnameGuard,
 	TestDokosExternalLinkSummaryFields,
-	TestDokosIncomingWebhookUrlDoctypeIdentity,
 	TestDokosNotificationDefaultCalendar,
 	TestDokosNotificationExternalCollaboration,
 	TestDokosNotificationFormEditorSelect,
+	TestDokosNotificationLogUnknownFromUser,
 	TestDokosNotificationPreviewUsesEmailTemplate,
+	TestDokosNotificationSkipsNoreplyRecipients,
+	TestDokosNotificationWebhookUrlDoctypeIdentity,
 	TestDokosOpenCountTimeoutContract,
 	TestDokosSystemNotificationRuleBackfill,
 )
 from frappe.tests.dokos_specificities.permissions import (
 	TestDokosAdministrationSurfaceRoles,
+	TestDokosBlockableModulesFromWorkspaces,
 	TestDokosContactPermissions,
+	TestDokosDashboardChartChildTablePermission,
+	TestDokosDashboardSettingsConcurrentCreate,
 	TestDokosDisabledAppQueryConditions,
 	TestDokosMaskRightSurvivesPermlevelCollapse,
 	TestDokosSelectGrantPortPreservesFixtures,
@@ -1842,8 +2514,13 @@ from frappe.tests.dokos_specificities.permissions import (
 from frappe.tests.dokos_specificities.printing import (
 	TestDokosCoverPages,
 	TestDokosGetPrintSpecificities,
+	TestDokosLetterToPdfStaysRemoved,
 	TestDokosPrintCertificationHook,
+	TestDokosPrintDesignerCleanup,
+	TestDokosPrintFormatListDropsStandard,
+	TestDokosPrintPreviewPageMargin,
 	TestDokosSaferGetVisibleColumnsRehydration,
+	TestPrintEditorPortIntegrity,
 )
 from frappe.tests.dokos_specificities.query_builder import (
 	TestDokosPostgresDatePartFunctions,
@@ -1851,11 +2528,20 @@ from frappe.tests.dokos_specificities.query_builder import (
 )
 from frappe.tests.dokos_specificities.query_report import (
 	TestDokosCustomExportFileName,
+	TestDokosReportPrintDefaultsPort,
 	TestDokosRunCustomColumnsParsing,
 )
 from frappe.tests.dokos_specificities.reportview import (
 	TestDokosBulkDeleteSuccessMessage,
+	TestDokosGroupByButton,
 	TestDokosListDashboardData,
+	TestDokosStandardReportColumns,
+)
+from frappe.tests.dokos_specificities.route_history import (
+	TestDokosFrecencyIsPermittedLink,
+	TestDokosFrecencyScoreVisits,
+	TestDokosFrecencyVisitKey,
+	TestDokosFrequentlyVisitedLinks,
 )
 from frappe.tests.dokos_specificities.translations import (
 	TestDokosJsExtendTranslations,
@@ -1864,6 +2550,7 @@ from frappe.tests.dokos_specificities.translations import (
 	TestDokosTranslationContextKey,
 )
 from frappe.tests.dokos_specificities.web_form import (
+	TestDokosWebFormFieldTypeHints,
 	TestDokosWebFormFooterText,
 	TestDokosWebFormTableMultiSelectLinkFilters,
 	TestDokosWebFormValidateHookDispatch,
@@ -1878,6 +2565,7 @@ from frappe.tests.dokos_specificities.website import (
 __all__ = [
 	"TestDokosAboutDialogBranding",
 	"TestDokosActionIconAriaLabel",
+	"TestDokosAddSubscribersAlreadyActive",
 	"TestDokosAddressListHidesDisabled",
 	"TestDokosAddressPIIFields",
 	"TestDokosAddressTitleField",
@@ -1886,13 +2574,18 @@ __all__ = [
 	"TestDokosAppDataRowIntegrity",
 	"TestDokosAppScreenPermissionCallback",
 	"TestDokosAttachmentsFolderUpload",
+	"TestDokosAutoRepeatFieldDefinitions",
 	"TestDokosAutoRepeatLog",
 	"TestDokosAutoRepeatReferenceTitle",
+	"TestDokosAutoRepeatRuntimeBindings",
 	"TestDokosAutoRepeatSubmitAfterCreation",
 	"TestDokosAutoRepeatTestModuleImports",
+	"TestDokosAwesomeBarSearchMemory",
 	"TestDokosBlockEditorFieldtype",
+	"TestDokosBlockableModulesFromWorkspaces",
 	"TestDokosBootFCFeaturesDisabled",
-	"TestDokosBreadcrumbDeskLauncher",
+	"TestDokosBootGoogleMapsEnabled",
+	"TestDokosCachedLinkFields",
 	"TestDokosCalendarEventColorStyle",
 	"TestDokosCalendarPyForkSurface",
 	"TestDokosCalendarSortingPortGuards",
@@ -1902,13 +2595,19 @@ __all__ = [
 	"TestDokosClientCredentialsGrant",
 	"TestDokosCommentCacheSeenFlag",
 	"TestDokosCommunicationDoctypeSearch",
+	"TestDokosComposerDraftDropsAddressing",
 	"TestDokosConnectedAppForkTests",
 	"TestDokosContactEmailGroupTrimming",
 	"TestDokosContactFormRevealsSenderEmail",
 	"TestDokosContactPermissions",
 	"TestDokosCoverPages",
+	"TestDokosCurrencyControlPrecision",
 	"TestDokosCurrencyPrecisionFloatFallback",
+	"TestDokosDashboardChartChildTablePermission",
 	"TestDokosDashboardClearsSidebarBase",
+	"TestDokosDashboardSettingsConcurrentCreate",
+	"TestDokosDatepickerControls",
+	"TestDokosDeduplicationJobIdMessage",
 	"TestDokosDeskSaveEmitsNoTelemetry",
 	"TestDokosDeskTheme",
 	"TestDokosDesktopIconArgumentShape",
@@ -1923,49 +2622,90 @@ __all__ = [
 	"TestDokosDocumentationLinksPointAtDokos",
 	"TestDokosDraftNameClientRename",
 	"TestDokosDropdownItemsNavbarLogin",
+	"TestDokosEmailGroupComposerRecipientsCheck",
+	"TestDokosEmailGroupDialogLinks",
+	"TestDokosEmailGroupImportFailsLoudly",
+	"TestDokosEmailGroupImportSource",
+	"TestDokosEmailGroupOppositionTargetPermission",
+	"TestDokosEmailGroupUnsubscribeActiveKey",
 	"TestDokosEmailMastheadBranding",
+	"TestDokosEmailTemplatePermissions",
 	"TestDokosEventReminderGuards",
+	"TestDokosEventSharedParticipantCommunication",
 	"TestDokosEventWebView",
 	"TestDokosEventsPortalMenu",
 	"TestDokosExternalLinkDuplicateChildTablePath",
 	"TestDokosExternalLinkMissingFieldnameGuard",
 	"TestDokosExternalLinkSummaryFields",
+	"TestDokosFormBuilderContainerBackground",
+	"TestDokosFormBuilderOptionsMaxHeight",
 	"TestDokosFormTourCustomButton",
 	"TestDokosFormatValueResilience",
+	"TestDokosFrecencyIsPermittedLink",
+	"TestDokosFrecencyScoreVisits",
+	"TestDokosFrecencyVisitKey",
+	"TestDokosFrequentlyVisitedLinks",
 	"TestDokosGetEventsFieldMap",
 	"TestDokosGetPrintSpecificities",
 	"TestDokosGettextExtractors",
+	"TestDokosGlobalUnsubscribeMatch",
 	"TestDokosGoogleCalendarSyncGuards",
 	"TestDokosGridPaginationButtons",
 	"TestDokosGridRowSpecificities",
 	"TestDokosHelpArticleSidebarTitle",
+	"TestDokosHomePageLeavesSetupWizard",
+	"TestDokosHooksIdentity",
 	"TestDokosImapCursorMigration",
 	"TestDokosInboundMailCrossFolderRelink",
 	"TestDokosInboundMailReloadsAfterAttachments",
-	"TestDokosIncomingWebhookUrlDoctypeIdentity",
 	"TestDokosJsExtendTranslations",
 	"TestDokosKanbanIndicatorDefault",
 	"TestDokosKanbanWatcherTeardown",
+	"TestDokosLinkClearButtonFocusable",
+	"TestDokosLinkClearSettingHidden",
+	"TestDokosLinkFiltersListMerge",
+	"TestDokosLinkPreviewFollowsTheElement",
+	"TestDokosLinkTargetDocTypeIcons",
 	"TestDokosLinklessSidebarItemIsDenied",
+	"TestDokosListColumnWidthSpecFocusWait",
 	"TestDokosListDashboardData",
 	"TestDokosListLayoutActiveLabel",
 	"TestDokosListPagingAreaLayout",
+	"TestDokosLogReadersUseTheLogDatabase",
 	"TestDokosMaskRightSurvivesPermlevelCollapse",
+	"TestDokosNavbarStandardItems",
 	"TestDokosNotificationDefaultCalendar",
 	"TestDokosNotificationExternalCollaboration",
 	"TestDokosNotificationFormEditorSelect",
+	"TestDokosNotificationLogUnknownFromUser",
 	"TestDokosNotificationPreviewUsesEmailTemplate",
+	"TestDokosNotificationSkipsNoreplyRecipients",
+	"TestDokosNotificationWebhookUrlDoctypeIdentity",
 	"TestDokosOAuthConsentTranslation",
+	"TestDokosOAuthHeaderAuth",
+	"TestDokosOnboardingEmitsNoTelemetry",
+	"TestDokosOnboardingStepLanguage",
 	"TestDokosOpenCountTimeoutContract",
+	"TestDokosOppositionKeepsExternalOptOut",
+	"TestDokosOtpIssuerDefault",
+	"TestDokosOtpQrCodeCleanupHomeFolder",
 	"TestDokosOutOfRangeIntSerialization",
+	"TestDokosOverrideFallbackForExtension",
+	"TestDokosPIIFieldManifest",
 	"TestDokosPackageJson",
+	"TestDokosPageMenuItemDescription",
+	"TestDokosPasswordChangedNotification",
 	"TestDokosPatchesTxt",
 	"TestDokosPostgresDatePartFunctions",
 	"TestDokosPostgresQueryEngineCasts",
 	"TestDokosPrintCertificationHook",
+	"TestDokosPrintDesignerCleanup",
 	"TestDokosPyprojectToml",
 	"TestDokosRQJobWorkerPoolStaysSkipped",
-	"TestDokosReportDomainFilter",
+	"TestDokosRegionalJsHookCountry",
+	"TestDokosReportPrintDefaultsPort",
+	"TestDokosResolverGenericEmailField",
+	"TestDokosRevokeApiKeys",
 	"TestDokosRunCustomColumnsParsing",
 	"TestDokosSafeExecNamespace",
 	"TestDokosSaferGetVisibleColumnsRehydration",
@@ -1979,11 +2719,14 @@ __all__ = [
 	"TestDokosSidebarItemTypeNormalization",
 	"TestDokosSidebarUserMenuSettingsDropdownSpread",
 	"TestDokosSignUpNameContract",
+	"TestDokosSlidesEngine",
 	"TestDokosStdFieldLabelsLazyTranslated",
+	"TestDokosStudioUpstreamFormat",
 	"TestDokosSubmitLifecycle",
 	"TestDokosSystemNotificationRuleBackfill",
 	"TestDokosSystemSettingsDuringBootstrap",
 	"TestDokosTaggedSchedulerEvents",
+	"TestDokosTelemetryOptOut",
 	"TestDokosThemeGeneratorSilentLogger",
 	"TestDokosTimelineEmailStatusBadge",
 	"TestDokosTranslateCommands",
@@ -1992,14 +2735,18 @@ __all__ = [
 	"TestDokosTreeViewForkMethods",
 	"TestDokosUiPackageJson",
 	"TestDokosUpdatePasswordExpiredLink",
+	"TestDokosUploadFileTags",
 	"TestDokosUserDoctypePermissionsReportColumns",
 	"TestDokosViewSelectGroupPlaceholder",
 	"TestDokosViewSwitcherCustomViews",
 	"TestDokosViewSwitcherPlanningView",
+	"TestDokosViewSwitcherShortLabels",
+	"TestDokosWebFormFieldTypeHints",
 	"TestDokosWebFormFooterText",
 	"TestDokosWebFormTableMultiSelectLinkFilters",
 	"TestDokosWebFormValidateHookDispatch",
 	"TestDokosWebSearchPhraseMatch",
+	"TestDokosWebsiteAnalyticsLabels",
 	"TestDokosWebsiteBundleScss",
 	"TestOAuth2ModuleImports",
 	"TestOAuthBearerTokenHashing",

@@ -4,7 +4,7 @@
 from unittest.mock import patch
 
 import frappe
-from frappe.email.doctype.email_group.test_utils import make_email_group
+from frappe.email.doctype.email_group.test_utils import make_contact, make_email_group
 from frappe.tests import IntegrationTestCase
 
 
@@ -18,6 +18,27 @@ def _tag_refiner(candidates, context):
 # @dokos
 def _note_discovery(doctype, name):
 	return frappe.get_all("Contact", filters={"first_name": "HookDiscovered"}, pluck="name")
+
+
+# @dokos
+def _replace_note_refiner(candidates, context):
+	kept = [c for c in candidates if c.get("reference_doctype") != "Note"]
+	kept.append(
+		{
+			"email": "primary-from-app@example.com",
+			"canonical_email": "primary-from-app@example.com",
+			"reference_doctype": "Note",
+			"reference_name": None,
+			"contact": None,
+			"user": None,
+			"origin": "contact",
+			"is_fallback": False,
+			"status": "admissible",
+			"reason": None,
+			"member": None,
+		}
+	)
+	return kept
 
 
 # @dokos
@@ -54,7 +75,7 @@ class TestEmailGroupActivation(IntegrationTestCase):
 		)
 
 		group = make_email_group(f"_Test Activation Off {frappe.generate_hash(length=8)}")
-		contact = frappe.get_doc({"doctype": "Contact", "first_name": "Off"}).insert()
+		contact = make_contact("Off")
 		refs = [{"reference_doctype": "Contact", "reference_name": contact.name}]
 
 		self.disable_lists()
@@ -71,17 +92,14 @@ class TestEmailGroupActivation(IntegrationTestCase):
 
 		group = make_email_group(f"_Test Activation Generic {frappe.generate_hash(length=8)}")
 		target = frappe.get_doc(
-			{"doctype": "Note", "title": f"LD07 {frappe.generate_hash(length=8)}"}
+			{"doctype": "Note", "title": f"Mailing {frappe.generate_hash(length=8)}"}
 		).insert()
-		contact = frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "Generic",
-				"last_name": "LD07",
-				"email_ids": [{"email_id": "generic.ld07@example.com", "is_primary": 1}],
-				"links": [{"link_doctype": "Note", "link_name": target.name}],
-			}
-		).insert()
+		contact = make_contact(
+			"Generic",
+			last_name="Mailing",
+			email="generic.mailing@example.com",
+			links=[{"link_doctype": "Note", "link_name": target.name}],
+		)
 
 		result = resolve_candidates(
 			[{"reference_doctype": "Note", "reference_name": target.name}],
@@ -90,7 +108,7 @@ class TestEmailGroupActivation(IntegrationTestCase):
 
 		self.assertEqual(
 			[(row["canonical_email"], row["status"]) for row in result["results"]],
-			[("generic.ld07@example.com", "admissible")],
+			[("generic.mailing@example.com", "admissible")],
 		)
 		self.assertEqual(result["results"][0]["contact"], contact.name)
 
@@ -106,14 +124,7 @@ class TestEmailGroupActivation(IntegrationTestCase):
 			return real_get_hooks(hook, *args, **kwargs)
 
 		group = make_email_group(f"_Test Activation Refiner {frappe.generate_hash(length=8)}")
-		contact = frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "Refined",
-				"last_name": "LD07",
-				"email_ids": [{"email_id": "refined.ld07@example.com", "is_primary": 1}],
-			}
-		).insert()
+		contact = make_contact("Refined", last_name="Mailing", email="refined.mailing@example.com")
 
 		with patch("frappe.get_hooks", side_effect=fake_get_hooks):
 			result = resolve_candidates(
@@ -136,16 +147,9 @@ class TestEmailGroupActivation(IntegrationTestCase):
 
 		group = make_email_group(f"_Test Activation Discovery {frappe.generate_hash(length=8)}")
 		target = frappe.get_doc(
-			{"doctype": "Note", "title": f"LD07 {frappe.generate_hash(length=8)}"}
+			{"doctype": "Note", "title": f"Mailing {frappe.generate_hash(length=8)}"}
 		).insert()
-		frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "HookDiscovered",
-				"last_name": "LD07",
-				"email_ids": [{"email_id": "hooked.ld07@example.com", "is_primary": 1}],
-			}
-		).insert()
+		make_contact("HookDiscovered", last_name="Mailing", email="hooked.mailing@example.com")
 
 		with patch("frappe.get_hooks", side_effect=fake_get_hooks):
 			result = resolve_candidates(
@@ -155,7 +159,7 @@ class TestEmailGroupActivation(IntegrationTestCase):
 
 		self.assertEqual(
 			[(row["canonical_email"], row["status"]) for row in result["results"]],
-			[("hooked.ld07@example.com", "admissible")],
+			[("hooked.mailing@example.com", "admissible")],
 		)
 
 	# @dokos
@@ -213,22 +217,19 @@ class TestEmailGroupActivation(IntegrationTestCase):
 		from frappe.email.doctype.email_group.email_group_resolver import check_doctype_eligibility
 
 		target = frappe.get_doc(
-			{"doctype": "Role", "role_name": f"LD07 {frappe.generate_hash(length=8)}"}
+			{"doctype": "Role", "role_name": f"Mailing {frappe.generate_hash(length=8)}"}
 		).insert()
 		self.assertEqual(
 			check_doctype_eligibility("Role", target.name),
 			{"eligible": False, "reason": "no_email_source"},
 		)
 
-		frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "Linked",
-				"last_name": "LD07",
-				"email_ids": [{"email_id": "linked.ld07@example.com", "is_primary": 1}],
-				"links": [{"link_doctype": "Role", "link_name": target.name}],
-			}
-		).insert()
+		make_contact(
+			"Linked",
+			last_name="Mailing",
+			email="linked.mailing@example.com",
+			links=[{"link_doctype": "Role", "link_name": target.name}],
+		)
 		self.assertEqual(check_doctype_eligibility("Role", target.name), {"eligible": True, "reason": None})
 
 	# @dokos
@@ -239,14 +240,7 @@ class TestEmailGroupActivation(IntegrationTestCase):
 		)
 
 		group = make_email_group(f"_Test Activation Disable {frappe.generate_hash(length=8)}")
-		contact = frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": "Disabled",
-				"last_name": "LD07",
-				"email_ids": [{"email_id": "disabled.ld07@example.com", "is_primary": 1}],
-			}
-		).insert()
+		contact = make_contact("Disabled", last_name="Mailing", email="disabled.mailing@example.com")
 		ref = [{"reference_doctype": "Contact", "reference_name": contact.name}]
 
 		self.assertEqual(check_doctype_eligibility("Contact"), {"eligible": True, "reason": None})
@@ -276,3 +270,369 @@ class TestEmailGroupActivation(IntegrationTestCase):
 		settings = frappe.get_single("Email Group Settings")
 		settings.set("disabled_doctypes", [])
 		settings.save()
+
+	# @dokos
+	def test_same_add_call_serves_contact_user_and_generic(self):
+		from frappe.email.doctype.email_group.email_group_resolver import add_candidate_selection
+
+		group = make_email_group(f"_Test Single Add {frappe.generate_hash(length=8)}")
+		contact = make_contact("Single", last_name="Mailing", email="single.contact@example.com")
+		user_email = f"single.user.{frappe.generate_hash(length=6)}@example.com"
+		frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": user_email,
+				"first_name": "Single",
+				"send_welcome_email": 0,
+			}
+		).insert()
+		target = frappe.get_doc(
+			{"doctype": "Note", "title": f"Mailing {frappe.generate_hash(length=8)}"}
+		).insert()
+		make_contact(
+			"SingleLinked",
+			last_name="Mailing",
+			email="single.linked@example.com",
+			links=[{"link_doctype": "Note", "link_name": target.name}],
+		)
+
+		result = add_candidate_selection(
+			[
+				{"reference_doctype": "Contact", "reference_name": contact.name},
+				{"reference_doctype": "User", "reference_name": user_email},
+				{"reference_doctype": "Note", "reference_name": target.name},
+			],
+			group.name,
+			["single.contact@example.com", user_email, "single.linked@example.com"],
+		)
+
+		self.assertEqual(result["counts"], {"added": 3, "duplicate": 0, "excluded": 0, "error": 0})
+		for email in ("single.contact@example.com", user_email, "single.linked@example.com"):
+			member = frappe.db.get_value(
+				"Email Group Member",
+				{"email_group": group.name, "canonical_email": email},
+				("name", "membership_status"),
+				as_dict=True,
+			)
+			self.assertEqual(member.membership_status, "Active")
+
+	# @dokos
+	def test_add_selection_rechecks_eligibility_at_execution(self):
+		from frappe.email.doctype.email_group.email_group_resolver import (
+			add_candidate_selection,
+			preview_candidates,
+		)
+		from frappe.email.doctype.email_group.email_group_service import create_opposition
+
+		group = make_email_group(f"_Test Stale Add {frappe.generate_hash(length=8)}")
+		contact = make_contact("Stale", last_name="Mailing", email="stale.ok@example.com")
+		preview = preview_candidates(
+			[{"reference_doctype": "Contact", "reference_name": contact.name}], group.name
+		)
+		self.assertEqual(preview["results"][0]["status"], "admissible")
+
+		create_opposition("stale.ok@example.com", scope="List", email_group=group.name)
+		result = add_candidate_selection(
+			[{"reference_doctype": "Contact", "reference_name": contact.name}],
+			group.name,
+			["stale.ok@example.com", "never.resolved@example.com", "not-an-email"],
+		)
+
+		by_email = {row["email"]: row for row in result["results"]}
+		self.assertEqual(by_email["stale.ok@example.com"]["status"], "excluded")
+		self.assertEqual(by_email["never.resolved@example.com"]["status"], "error")
+		self.assertEqual(by_email["never.resolved@example.com"]["reason"], "not_resolved")
+		self.assertEqual(by_email["not-an-email"]["status"], "error")
+		self.assertFalse(
+			frappe.db.exists(
+				"Email Group Member",
+				{"email_group": group.name, "canonical_email": "stale.ok@example.com"},
+			)
+		)
+
+	# @dokos
+	def test_add_selection_without_rights_is_refused(self):
+		from frappe.email.doctype.email_group.email_group_resolver import add_candidate_selection
+
+		group = make_email_group(f"_Test Add Refused {frappe.generate_hash(length=8)}")
+		email = f"refused.{frappe.generate_hash(length=6)}@example.com"
+		if not frappe.db.exists("User", email):
+			frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": email,
+					"first_name": "Refused",
+					"send_welcome_email": 0,
+					"user_type": "Website User",
+				}
+			).insert()
+
+		frappe.set_user(email)
+		with self.assertRaises(frappe.PermissionError):
+			add_candidate_selection(
+				[{"reference_doctype": "User", "reference_name": email}],
+				group.name,
+				[email],
+			)
+
+	# @dokos
+	def test_refiner_replaces_doctype_behavior(self):
+		from frappe.email.doctype.email_group.email_group_resolver import resolve_candidates
+
+		real_get_hooks = frappe.get_hooks
+
+		def fake_get_hooks(hook, *args, **kwargs):
+			if hook == "email_group_candidate_refiners":
+				return ["frappe.tests.test_email_group_activation._replace_note_refiner"]
+			return real_get_hooks(hook, *args, **kwargs)
+
+		group = make_email_group(f"_Test Replace {frappe.generate_hash(length=8)}")
+		target = frappe.get_doc(
+			{"doctype": "Note", "title": f"Mailing {frappe.generate_hash(length=8)}"}
+		).insert()
+		make_contact(
+			"Replaced",
+			last_name="Mailing",
+			email="replaced.mailing@example.com",
+			links=[{"link_doctype": "Note", "link_name": target.name}],
+		)
+
+		with patch("frappe.get_hooks", side_effect=fake_get_hooks):
+			result = resolve_candidates(
+				[{"reference_doctype": "Note", "reference_name": target.name}],
+				email_group=group.name,
+			)
+
+		emails = [row.get("canonical_email") for row in result["results"]]
+		self.assertEqual(emails, ["primary-from-app@example.com"])
+
+	# @dokos
+	def test_resolver_defaults_hold_without_hooks(self):
+		from frappe.email.doctype.email_group.email_group_resolver import resolve_candidates
+
+		group = make_email_group(f"_Test No Hooks {frappe.generate_hash(length=8)}")
+		contact = make_contact("Default", last_name="Mailing", email="default.mailing@example.com")
+
+		with patch("frappe.get_hooks", return_value=[]):
+			result = resolve_candidates(
+				[{"reference_doctype": "Contact", "reference_name": contact.name}],
+				email_group=group.name,
+			)
+
+		self.assertEqual(
+			[(row["canonical_email"], row["status"]) for row in result["results"]],
+			[("default.mailing@example.com", "admissible")],
+		)
+
+	# @dokos
+	def test_double_submit_creates_no_duplicate(self):
+		from frappe.email.doctype.email_group.email_group_resolver import add_candidate_selection
+
+		group = make_email_group(f"_Test Double Submit {frappe.generate_hash(length=8)}")
+		contact = make_contact("Double", last_name="Mailing", email="double.mailing@example.com")
+		refs = [{"reference_doctype": "Contact", "reference_name": contact.name}]
+
+		first = add_candidate_selection(refs, group.name, ["double.mailing@example.com"])
+		second = add_candidate_selection(refs, group.name, ["double.mailing@example.com"])
+
+		self.assertEqual(first["counts"]["added"], 1)
+		self.assertEqual(second["counts"]["added"], 0)
+		self.assertEqual(frappe.db.count("Email Group Member", {"email_group": group.name}), 1)
+
+	# @dokos
+	def membership_reader(self):
+		user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"membership.reader.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "Membership Reader",
+				"send_welcome_email": 0,
+				"roles": [{"role": "Desk User"}, {"role": "Newsletter Manager"}],
+			}
+		).insert()
+		frappe.set_user(user.name)
+		return user.name
+
+	# @dokos
+	def test_memberships_report_counts_and_nature(self):
+		from frappe.email.doctype.email_group.email_group_resolver import get_document_memberships
+		from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition
+
+		first_group = make_email_group(f"_Test Card One {frappe.generate_hash(length=8)}")
+		second_group = make_email_group(f"_Test Card Two {frappe.generate_hash(length=8)}")
+		self.membership_reader()
+		target = frappe.get_doc(
+			{"doctype": "Note", "title": f"Mailing {frappe.generate_hash(length=8)}"}
+		).insert()
+		for first_name, email in (("CardOne", "card.one@example.com"), ("CardTwo", "card.two@example.com")):
+			make_contact(
+				first_name,
+				last_name="Mailing",
+				email=email,
+				links=[{"link_doctype": "Note", "link_name": target.name}],
+			)
+		add_members(first_group.name, ["card.one@example.com", "card.two@example.com"])
+		add_members(second_group.name, ["card.one@example.com"])
+
+		result = get_document_memberships("Note", target.name)
+
+		self.assertEqual(sorted(result["emails"]), ["card.one@example.com", "card.two@example.com"])
+		by_group = {row["email_group"]: row for row in result["lists"]}
+		self.assertEqual(by_group[first_group.name]["active_count"], 2)
+		self.assertEqual(by_group[second_group.name]["active_count"], 1)
+		self.assertEqual(by_group[first_group.name]["type"], first_group.email_group_type)
+		create_opposition("card.one@example.com", scope="List", email_group=first_group.name)
+		updated = get_document_memberships("Note", target.name)
+		by_group = {row["email_group"]: row for row in updated["lists"]}
+		self.assertEqual(by_group[first_group.name]["active_count"], 1)
+		self.assertEqual(by_group[second_group.name]["active_count"], 1)
+
+	# @dokos
+	def test_memberships_show_contact_status(self):
+		from frappe.email.doctype.email_group.email_group_resolver import get_document_memberships
+		from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition
+
+		group = make_email_group(f"_Test Card Status {frappe.generate_hash(length=8)}")
+		other_group = make_email_group(f"_Test Card Other {frappe.generate_hash(length=8)}")
+		self.membership_reader()
+		contact = make_contact("CardStatus", last_name="Mailing", email="card.status@example.com")
+		add_members(group.name, ["card.status@example.com"])
+		add_members(other_group.name, ["card.status@example.com"])
+		create_opposition("card.status@example.com", scope="List", email_group=other_group.name)
+
+		result = get_document_memberships("Contact", contact.name)
+		by_group = {row["email_group"]: row for row in result["lists"]}
+
+		self.assertEqual(by_group[group.name]["active_count"], 1)
+		self.assertTrue(by_group[group.name]["can_read"])
+		self.assertTrue(by_group[group.name]["can_write"])
+		active_entry = by_group[group.name]["entries"][0]
+		self.assertEqual((active_entry["status"], active_entry["unsubscribed"]), ("Active", False))
+		self.assertEqual(by_group[other_group.name]["entries"][0]["unsubscribed"], True)
+		self.assertEqual(by_group[other_group.name]["active_count"], 0)
+
+	# @dokos
+	def test_memberships_include_secondary_addresses_after_primary_changes(self):
+		from frappe.email.doctype.email_group.email_group_resolver import (
+			get_document_memberships,
+			preview_candidates,
+		)
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		group = make_email_group(f"_Test Multiple Addresses {frappe.generate_hash(length=8)}")
+		self.membership_reader()
+		contact = make_contact(
+			"Multiple Addresses",
+			emails=[
+				{"email_id": "primary.membership@example.com", "is_primary": 1},
+				{"email_id": "SECONDARY.membership@example.com"},
+			],
+		)
+		add_members(group.name, ["SECONDARY.membership@example.com"])
+		result = get_document_memberships("Contact", contact.name)
+		self.assertEqual(
+			result["emails"], ["primary.membership@example.com", "secondary.membership@example.com"]
+		)
+		self.assertEqual(result["lists"][0]["email_group"], group.name)
+		self.assertEqual(result["lists"][0]["active_count"], 1)
+		self.assertEqual(
+			len(frappe.get_list("Email Group Member", filters={"canonical_email": ["in", result["emails"]]})),
+			1,
+		)
+		preview = preview_candidates(
+			[{"reference_doctype": "Contact", "reference_name": contact.name}], group.name
+		)
+		self.assertEqual(
+			[row["canonical_email"] for row in preview["results"]], ["primary.membership@example.com"]
+		)
+		contact.email_ids[0].is_primary = 0
+		contact.email_ids[1].is_primary = 1
+		contact.save()
+		self.assertEqual(get_document_memberships("Contact", contact.name), result)
+
+	# @dokos
+	def test_memberships_respect_permissions(self):
+		from frappe.email.doctype.email_group.email_group_resolver import get_document_memberships
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		group = make_email_group(f"_Test Card Perms {frappe.generate_hash(length=8)}")
+		hidden_group = make_email_group(f"_Test Hidden Card {frappe.generate_hash(length=8)}")
+		reader_email = self.membership_reader()
+		contact = make_contact("CardPerms", last_name="Mailing", email="card.perms@example.com")
+		add_members(group.name, ["card.perms@example.com"])
+		add_members(hidden_group.name, ["card.perms@example.com"])
+		frappe.set_user("Administrator")
+		frappe.get_doc(
+			{
+				"doctype": "User Permission",
+				"user": reader_email,
+				"allow": "Email Group",
+				"for_value": group.name,
+				"apply_to_all_doctypes": 1,
+			}
+		).insert()
+		stranger_email = f"card.stranger.{frappe.generate_hash(length=6)}@example.com"
+		frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": stranger_email,
+				"first_name": "Stranger",
+				"send_welcome_email": 0,
+				"user_type": "Website User",
+			}
+		).insert()
+
+		frappe.set_user(reader_email)
+		reader_result = get_document_memberships("Contact", contact.name)
+		self.assertEqual([row["email_group"] for row in reader_result["lists"]], [group.name])
+		self.assertEqual(reader_result["lists"][0]["active_count"], 1)
+		self.assertEqual(
+			frappe.get_list(
+				"Email Group Member", filters={"email": "card.perms@example.com"}, pluck="email_group"
+			),
+			[group.name],
+		)
+
+		frappe.set_user(stranger_email)
+		with self.assertRaises(frappe.PermissionError):
+			get_document_memberships("Contact", contact.name)
+
+		frappe.set_user("Administrator")
+		admin_result = get_document_memberships("Contact", contact.name)
+		self.assertEqual(admin_result["emails"], ["card.perms@example.com"])
+		self.assertCountEqual(
+			[row["email_group"] for row in admin_result["lists"]], [group.name, hidden_group.name]
+		)
+
+	# @dokos
+	def test_member_sees_only_own_contact_memberships_in_desk_panel(self):
+		from frappe.email.doctype.email_group.email_group_resolver import get_document_memberships
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		user_email = f"desk.member.{frappe.generate_hash(length=8)}@example.com"
+		user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": user_email,
+				"first_name": "Desk Member",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		user.add_roles("Desk User")
+		contact_email = f"desk.contact.{frappe.generate_hash(length=8)}@example.com"
+		contact = make_contact("Desk Member Contact", email=contact_email, user=user.name)
+		group = make_email_group(f"_Test Desk Membership {frappe.generate_hash(length=8)}")
+		member = frappe.get_doc(
+			{"doctype": "Email Group Member", "email_group": group.name, "email": contact_email}
+		).insert()
+		add_members(group.name, [f"stranger.{frappe.generate_hash(length=8)}@example.com"])
+
+		with self.set_user(user.name):
+			result = get_document_memberships("Contact", contact.name)
+
+		self.assertEqual(result["emails"], [contact_email])
+		self.assertEqual(len(result["lists"]), 1)
+		self.assertEqual(result["lists"][0]["email_group"], group.name)
+		self.assertEqual(result["lists"][0]["entries"][0]["member"], member.name)
+		self.assertFalse(result["lists"][0]["can_read"])
+		self.assertFalse(result["lists"][0]["can_write"])

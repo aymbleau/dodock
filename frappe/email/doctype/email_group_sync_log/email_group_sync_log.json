@@ -1,0 +1,172 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-10-08 00:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "email_group",
+  "trigger",
+  "scheduled_for",
+  "retry_of",
+  "status",
+  "execution_section",
+  "started_at",
+  "ended_at",
+  "background_task_id",
+  "counts_section",
+  "entries",
+  "exits",
+  "exclusions",
+  "errors",
+  "details_section",
+  "details",
+  "error_details"
+ ],
+ "fields": [
+  {
+   "fieldname": "email_group",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Mailing List",
+   "options": "Email Group",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "trigger",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Trigger",
+   "options": "Manual\nScheduled\nRetry",
+   "reqd": 1
+  },
+  {
+   "fieldname": "scheduled_for",
+   "fieldtype": "Date",
+   "label": "Scheduled For",
+   "read_only": 1
+  },
+  {
+   "fieldname": "retry_of",
+   "fieldtype": "Link",
+   "label": "Retry Of",
+   "options": "Email Group Sync Log",
+   "read_only": 1
+  },
+  {
+   "default": "Queued",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Queued\nRunning\nSucceeded\nFailed\nInterrupted",
+   "reqd": 1
+  },
+  {
+   "fieldname": "execution_section",
+   "fieldtype": "Section Break",
+   "label": "Execution"
+  },
+  {
+   "fieldname": "started_at",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Started At"
+  },
+  {
+   "fieldname": "ended_at",
+   "fieldtype": "Datetime",
+   "label": "Ended At"
+  },
+  {
+   "fieldname": "background_task_id",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Background Task ID"
+  },
+  {
+   "fieldname": "counts_section",
+   "fieldtype": "Section Break",
+   "label": "Results"
+  },
+  {
+   "default": "0",
+   "fieldname": "entries",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Entries",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "exits",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Exits",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "exclusions",
+   "fieldtype": "Int",
+   "label": "Exclusions",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "errors",
+   "fieldtype": "Int",
+   "label": "Errors",
+   "read_only": 1
+  },
+  {
+   "fieldname": "details_section",
+   "fieldtype": "Section Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "details",
+   "fieldtype": "Long Text",
+   "label": "Execution Details",
+   "read_only": 1
+  },
+  {
+   "fieldname": "error_details",
+   "fieldtype": "Long Text",
+   "label": "Error Details",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-10-08 00:00:00",
+ "modified_by": "Administrator",
+ "module": "Email",
+ "name": "Email Group Sync Log",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Newsletter Manager"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}

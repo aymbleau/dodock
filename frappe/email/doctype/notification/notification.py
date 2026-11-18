@@ -2,7 +2,6 @@
 # License: MIT. See LICENSE
 import json
 import os
-from collections import namedtuple
 from functools import partial
 from typing import Any
 
@@ -11,13 +10,26 @@ from frappe import _
 from frappe.core.doctype.role.role import get_info_based_on_role, get_user_info
 from frappe.core.doctype.sms_settings.sms_settings import _send_sms as send_via_sms_gateway
 from frappe.desk.doctype.notification_log.notification_log import enqueue_create_notification
+from frappe.integrations.doctype.notification_webhook_url.notification_webhook_url import (
+	NotificationWebhookURL,
+)
 from frappe.model.document import Document
 from frappe.modules.utils import export_module_json, get_doc_module
-from frappe.utils import add_to_date, cast, cint, now_datetime, nowdate, validate_email_address
+from frappe.utils import (
+	add_to_date,
+	cast,
+	cint,
+	get_email_addresses,
+	is_a_noreply_email_address,  # @dokos
+	now_datetime,
+	nowdate,
+	validate_email_address,
+)
 from frappe.utils.data import evaluate_filters
 from frappe.utils.jinja import validate_template
 from frappe.utils.safe_block_eval import safe_block_eval
-from frappe.utils.safe_exec import get_safe_globals
+from frappe.utils.safe_exec import SafeDoc, render_safe_globals  # @dokos
+from frappe.www.printview import validate_print_for_docstatus
 
 FORMATS = {"HTML": ".html", "Markdown": ".md", "Plain Text": ".txt"}
 FORBIDDEN_DOCUMENT_TYPES = frozenset(("Email Queue",))
@@ -38,7 +50,7 @@ class Notification(Document):
 
 		attach_files: DF.Literal["", "From Field", "All"]
 		attach_print: DF.Check
-		channel: DF.Literal["Email", "External Collaboration Tool", "System Notification", "SMS"]
+		channel: DF.Literal["Email", "Webhook", "System Notification", "SMS"]
 		condition: DF.Code | None
 		condition_type: DF.Literal["Python", "Filters"]
 		date_changed: DF.Literal[None]
@@ -60,8 +72,8 @@ class Notification(Document):
 			"Minutes Before",
 			"Value Change",
 			"Method",
+			"Automation",
 		]
-		incoming_webhook_url: DF.Link | None
 		filters: DF.Code | None
 		from_attach_field: DF.Literal[None]
 		is_standard: DF.Check
@@ -71,6 +83,7 @@ class Notification(Document):
 		minutes_offset: DF.Int
 		module: DF.Link | None
 		notification_type: DF.Link | None
+		notification_webhook_url: DF.Link | None
 		print_format: DF.Link | None
 		property_value: DF.Data | None
 		recipients: DF.Table[NotificationRecipient]
@@ -82,6 +95,19 @@ class Notification(Document):
 		subject: DF.Data | None
 		value_changed: DF.Literal[None]
 	# end: auto-generated types
+
+	@classmethod
+	def prepare_for_import(cls, docdict: dict) -> None:
+		"""Normalize Slack notifications shipped by older app fixtures and JSON exports."""
+		# @dokos: dokos exports use the channel "External Collaboration Tool" and the
+		# field incoming_webhook_url (see patches/dokos/v5_0/migrate_external_collaboration_notifications).
+		if docdict.get("channel") not in ("Slack", "External Collaboration Tool"):
+			return
+		docdict["channel"] = "Webhook"
+		for legacy_field in ("slack_webhook_url", "incoming_webhook_url"):
+			if not docdict.get("notification_webhook_url") and docdict.get(legacy_field):
+				docdict["notification_webhook_url"] = docdict[legacy_field]
+			docdict.pop(legacy_field, None)
 
 	def onload(self):
 		"""load message"""
@@ -154,7 +180,26 @@ class Notification(Document):
 		self.remove_invalid_condition()
 
 	def validate(self):
+		# @dokos: keep validate_message_content() — it defaults message_type and skips
+		# Jinja validation of Block Editor messages (upstream inlines a plain check).
 		self.validate_message_content()
+		self.sender_email = (
+			frappe.db.get_value("Email Account", self.sender, "email_id") if self.sender else None
+		)
+		if self.channel in ("Email", "Webhook", "System Notification") and not (
+			self.email_template or self.subject
+		):
+			frappe.throw(
+				_("{0} is required").format(frappe.bold(_(self.meta.get_label("subject")))),
+				frappe.MandatoryError,
+			)
+
+		if self.channel == "Webhook" and not self.notification_webhook_url:
+			frappe.throw(
+				_("Notification Webhook URL is required for the Webhook channel"),
+				frappe.MandatoryError,
+				title=_("Missing Webhook URL"),
+			)
 
 		if self.event in ("Days Before", "Days After") and not self.date_changed:
 			frappe.throw(_("Please specify which date field must be checked"))
@@ -183,6 +228,12 @@ class Notification(Document):
 			if not email_template.response_:
 				frappe.throw(_("Email Template {0} has no content to send").format(self.email_template))
 
+		if self.channel != "Webhook" and not (self.recipients or self.send_to_all_assignees):
+			frappe.throw(
+				_("{0} is required").format(frappe.bold(_(self.meta.get_label("recipients")))),
+				frappe.MandatoryError,
+			)
+
 		self.validate_forbidden_document_types()
 		self.validate_condition()
 		self.validate_filters()
@@ -194,7 +245,7 @@ class Notification(Document):
 		clear_notification_cache()
 
 	def validate_message_content(self):
-		if self.channel in ("Email", "External Collaboration Tool", "System Notification"):
+		if self.channel in ("Email", "Webhook", "System Notification"):
 			validate_template(self.subject)
 
 		if not self.message_type:
@@ -405,11 +456,12 @@ def get_context(context):
 			enqueue_after_commit=enqueue_after_commit,
 		)
 
-	def send(self, doc):
+	def send(self, doc, extra_context=None):
 		"""Build recipients and send Notification"""
 
 		context = get_context(doc)
 		context.update({"alert": self, "comments": get_comments_for_context(doc)})
+		context.update(extra_context or {})  # @dokos: `automation` when an Automation Flow sends it
 
 		if self.is_standard:
 			self.load_standard_properties(context)
@@ -451,8 +503,8 @@ def get_context(context):
 
 			if self.channel == "Email":
 				self.send_an_email(doc, context, template_content)
-			elif self.channel == "External Collaboration Tool":  # @dokos
-				self.send_an_external_collaboration_tool_msg(doc, context)
+			elif self.channel == "Webhook":
+				self.send_webhook_message(doc, context)
 			elif self.channel == "SMS":
 				self.send_sms(doc, context)
 			elif self.channel == "System Notification":
@@ -559,6 +611,9 @@ def get_context(context):
 		if self.sender and self.sender_email:
 			sender = formataddr((self.sender, self.sender_email))
 
+		# @dokos: add the email account signature, as the email composer does
+		message = self.add_email_signature(message, sender, get_reference_doctype(doc))
+
 		communication = None
 		# Add mail notification to communication list
 		# No need to add if it is already a communication.
@@ -603,15 +658,35 @@ def get_context(context):
 			communication=communication,
 		)
 
-	def send_an_external_collaboration_tool_msg(self, doc, context):  # @dokos
-		# @dokos: dokos generalizes Slack into the "Incoming Webhook URL" doctype
-		# (Slack / Teams / Discord / ...) selected via the `incoming_webhook_url`
-		# field and dispatched on channel "External Collaboration Tool". Upstream
-		# PR #39999 rewrote this into a Slack-only send_a_slack_msg() referencing
-		# send_slack_message()/self.slack_webhook_url, neither of which exists in
-		# the fork, while send_notification_by_channel() still calls this method by
-		# name. render() is reused so Block Editor messages render correctly.
-		frappe.get_doc("Incoming Webhook URL", self.incoming_webhook_url).send(
+	# @dokos: notification emails get the outgoing account signature
+	@staticmethod
+	def add_email_signature(message, sender, reference_doctype):
+		"""Append the signature of the outgoing email account, like the email composer does.
+
+		The account is found the same way as when the email is sent, so the signature matches
+		the account that sends it. An email template can already contain the signature
+		(`{{ email_signature }}`): it is not added twice.
+		"""
+		from frappe.email.doctype.email_account.email_account import EmailAccount
+		from frappe.email.email_body import get_signature
+
+		email_account = EmailAccount.find_outgoing(match_by_email=sender, match_by_doctype=reference_doctype)
+		signature = get_signature(email_account)
+		if not signature or email_account.signature in (message or ""):
+			return message
+
+		return (message or "") + signature
+
+	def send_webhook_message(self, doc, context):
+		if not self.notification_webhook_url:
+			return
+		webhook: NotificationWebhookURL = frappe.get_doc(  # type: ignore[assignment]
+			"Notification Webhook URL",
+			self.notification_webhook_url,
+		)
+		webhook.send(
+			# @dokos: render() handles Block Editor messages and keeps restrict_globals.
+			# A direct render_template(self.message, ...) posts raw Block Editor JSON.
 			message=self.render(context),
 			reference_doctype=get_reference_doctype(doc),
 			reference_name=get_reference_name(doc),
@@ -658,6 +733,7 @@ def get_context(context):
 
 	def get_list_of_recipients(self, doc, context):
 		recipients = []
+		users = []
 		cc = []
 		bcc = []
 		for recipient in self.recipients:
@@ -670,13 +746,17 @@ def get_context(context):
 				)
 				if child_field:
 					for d in doc.get(child_field):
-						email_id = d.get(data_field)
-						if validate_email_address(email_id):
-							recipients.append(email_id)
+						value = d.get(data_field)
+						if _is_user_field(d, data_field):
+							users.append(value)
+						elif validate_email_address(value):
+							recipients.append(value)
 				# field from current doc
 				else:
 					email_ids_value = doc.get(data_field)
-					if validate_email_address(email_ids_value):
+					if _is_user_field(doc, data_field):
+						users.append(email_ids_value)
+					elif validate_email_address(email_ids_value):
 						email_ids = email_ids_value.replace(",", "\n")
 						recipients = recipients + email_ids.split("\n")
 
@@ -691,9 +771,14 @@ def get_context(context):
 					recipients = recipients + email.split("\n")
 
 		if self.send_to_all_assignees:
-			recipients = recipients + get_assignees(doc)
+			users.extend(get_assignees(doc))
 
-		return list(set(recipients)), list(set(cc)), list(set(bcc))
+		recipients.extend(get_email_addresses(users))
+		# @dokos: never send an automatic notification to a no-reply address
+		return tuple(
+			list({email_id for email_id in emails if not is_a_noreply_email_address(email_id)})
+			for emails in (recipients, cc, bcc)
+		)
 
 	def get_receiver_list(self, doc, context, field_on_user="mobile_no", recipient_extractor_func=None):
 		"""return receiver list based on the doc field and role specified"""
@@ -754,29 +839,20 @@ def get_context(context):
 		"""check print settings and return dict with print info"""
 
 		print_settings = frappe.get_doc("Print Settings", "Print Settings")
-		if (doc.docstatus == 0 and not print_settings.allow_print_for_draft) or (
-			doc.docstatus == 2 and not print_settings.allow_print_for_cancelled
-		):
-			# ignoring attachment as draft and cancelled documents are not allowed to print
-			status = "Draft" if doc.docstatus == 0 else "Cancelled"
-			frappe.throw(
-				_(
-					"""Not allowed to attach {0} document, please enable Allow Print For {0} in Print Settings"""
-				).format(_(status)),
-				title=_("Error in Notification"),
-			)
-		else:
-			return {
-				"print_format_attachment": 1,
-				"doctype": doc.doctype,
-				"name": doc.name,
-				"print_format": self.print_format,
-				"print_letterhead": print_settings.with_letterhead,
-				"lang": doc.get("language")
-				or frappe.db.get_value("Print Format", self.print_format, "default_print_language")
+		validate_print_for_docstatus(doc, print_settings.as_dict())
+		return {
+			"print_format_attachment": 1,
+			"doctype": doc.doctype,
+			"name": doc.name,
+			"print_format": self.print_format,
+			"print_letterhead": print_settings.with_letterhead,
+			"lang": doc.get("language")
+			or (
+				frappe.db.get_value("Print Format", self.print_format, "default_print_language")
 				if self.print_format
-				else "en",
-			}
+				else None
+			),
+		}
 
 	def render(self, context):
 		if self.message_type == "Block Editor":
@@ -785,7 +861,7 @@ def get_context(context):
 			return block_editor_json_to_html(self.message_block_editor, context=context, wrap=True)
 
 		# @dokos: force restrict_globals here (upstream PR #39999 intent) so the
-		# render() path used by Email and External Collaboration Tool stays sandboxed.
+		# render() path used by Email and Webhook stays sandboxed.
 		return frappe.render_template(self.message, context, restrict_globals=True)
 
 	def get_template(self, md_as_html=False):
@@ -845,8 +921,7 @@ def clear_notification_cache():
 
 @frappe.whitelist()
 def get_documents_for_today(notification: str):
-	notification = frappe.get_doc("Notification", notification)
-	notification.check_permission("read")
+	notification = frappe.read_doc("Notification", notification)
 	return [d.name for d in notification.get_documents_for_today()]
 
 
@@ -895,7 +970,7 @@ def trigger_notifications(doc, method=None):
 				frappe.db.commit()  # nosemgrep
 
 
-def evaluate_alert(doc: Document, alert, event=None):
+def evaluate_alert(doc: Document, alert, event=None, extra_context=None):
 	from jinja2 import TemplateError
 
 	try:
@@ -939,7 +1014,7 @@ def evaluate_alert(doc: Document, alert, event=None):
 			# except for validate type event.
 			doc.reload()
 
-		alert.send(doc)
+		alert.send(doc, extra_context)  # @dokos
 		if doc.flags.notifications_executed:
 			doc.flags.notifications_executed.append(alert.name)
 	except TemplateError:
@@ -948,11 +1023,15 @@ def evaluate_alert(doc: Document, alert, event=None):
 		)
 		frappe.throw(message, title=_("Error in Notification"))
 	except Exception as e:
-		title = str(e)
+		title = str(e) or type(e).__name__
 		message = frappe.get_traceback(with_context=True)
-		frappe.log_error(title=title, message=message)
-		msg = f"<details><summary>{title}</summary>{message}</details>"
-		frappe.throw(msg, title=_("Error in Notification"))
+		frappe.log_error(
+			title=title,
+			message=message,
+			reference_doctype="Notification",  # @dokos: find the notification to fix
+			reference_name=getattr(alert, "name", alert),  # @dokos
+		)
+		frappe.throw(title, title=_("Error in Notification"))
 
 
 def get_comments_for_context(doc):
@@ -987,12 +1066,17 @@ def truncate(content):
 
 
 def get_context(doc):
-	Frappe = namedtuple("Frappe", ["frappe"])
-	frappe = Frappe(frappe=get_safe_globals().get("frappe"))
+	# @dokos: read-only helpers only. Templates and conditions run as the user who triggers the
+	# event, so they must not write to the database, send mail or enqueue jobs, nor change `doc`:
+	# they get a copy of its data (SafeDoc, as `frappe.get_doc` gives in templates).
+	safe_doc = SafeDoc(doc if isinstance(doc, dict) else doc.as_dict())
+	if not isinstance(doc, dict):
+		# @dokos: keeps `doc.has_value_changed(...)` working in conditions
+		object.__setattr__(safe_doc, "_source_doc", doc)
 	return {
-		"doc": doc,
+		"doc": safe_doc,
 		"nowdate": nowdate,
-		"frappe": frappe.frappe,
+		"frappe": render_safe_globals().frappe,
 	}
 
 
@@ -1012,6 +1096,14 @@ def get_assignees(doc):
 	)
 
 	return [d.allocated_to for d in assignees]
+
+
+def _is_user_field(doc, fieldname):
+	if fieldname == "owner":
+		return True
+
+	df = doc.meta.get_field(fieldname)
+	return bool(df and df.fieldtype == "Link" and df.options == "User")
 
 
 def get_emails_from_template(template, context):

@@ -1,15 +1,29 @@
 """Cloud Settings: in-app billing, marketplace and domain controls for sites
 created on Frappe Cloud / Atlas. The site talks to its bench's pilot admin over
-HTTP using a site-scoped token both written into site_config on site creation."""
+HTTP using a site-scoped token both written into site_config on site creation.
+
+@dokos: on Dokos Cloud (`cloud_provider: dokos_cloud`) the token is not written into
+site_config. The site gets a short-lived OAuth token for its `dokos_connector_*`
+client instead (see `get_dokos_cloud_token`)."""
 
 import re
-from urllib.parse import quote, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 
 import frappe
 from frappe import _
 from frappe.utils import cint
 
 CLOUD_SETTINGS_ROLE = "System Manager"
+
+# @dokos: Dokos Cloud signs pilot calls with an OAuth token of the site's
+# `dokos_connector_*` client (the identity Bridge, Esalink and Dokos AI use).
+DOKOS_CLOUD_PROVIDER = "dokos_cloud"
+DOKOS_CLOUD_TOKEN_CACHE_KEY = "cloud_settings_dokos_connector_token"
+DOKOS_CONNECTOR_KEYS = (
+	"dokos_connector_token_uri",
+	"dokos_connector_client_id",
+	"dokos_connector_client_secret",
+)
 
 # Site-scoped pilot routes the embed may reach through `pilot_request`.
 PILOT_PASSTHROUGH_ROUTES = {
@@ -42,7 +56,9 @@ class PilotClient:
 
 	def __init__(self):
 		self.endpoint = (frappe.conf.get("pilot_endpoint") or "").rstrip("/")
-		self.token = frappe.conf.get("pilot_auth_token")
+		self.dokos_cloud = is_dokos_cloud_site()  # @dokos
+		# @dokos: on Dokos Cloud the token comes from `get_dokos_cloud_token` per request.
+		self.token = None if self.dokos_cloud else frappe.conf.get("pilot_auth_token")
 		# The site-scoped token and the bench's routes are both keyed by the real
 		# site name, so this must be frappe.local.site (not a config override).
 		self.site = frappe.local.site
@@ -68,23 +84,14 @@ class PilotClient:
 		return self.site_path(f"{path}/{suffix.lstrip('/')}" if suffix else path)
 
 	def _request(self, method: str, path: str, data: dict | None = None):
-		import requests
-
-		try:
-			response = requests.request(
-				method,
-				# Pilot's admin API is versioned under /api/v1.
-				f"{self.endpoint}/api/v1/{path.lstrip('/')}",
-				json=data,
-				headers={"Authorization": f"Bearer {self.token}"},
-				timeout=cint(frappe.conf.get("cloud_settings_timeout")) or 30,
-			)
-		except requests.RequestException as exc:
-			frappe.throw(_("Could not reach your server: {0}").format(exc), frappe.ValidationError)
+		response = self._send(method, path, data, self._bearer_token())
+		# @dokos: a Dokos Cloud token can be revoked or expire before its cache entry.
+		# Get a new one and retry once.
+		if self.dokos_cloud and response.status_code == 401:
+			response = self._send(method, path, data, self._bearer_token(refresh=True))
 
 		payload = self._parse(response)
-		# Some endpoints (e.g. the app registry) return a bare JSON list.
-		if response.ok and (isinstance(payload, list) or not payload.get("error")):
+		if response.ok:
 			return payload
 		frappe.throw(
 			self._error_message(payload) or response.text or _("Request to your server failed."),
@@ -94,6 +101,28 @@ class PilotClient:
 			if self._error_code(payload) == "migration_conflict"
 			else frappe.ValidationError,
 		)
+
+	# @dokos: split out of `_request` so a Dokos Cloud call can retry with a new token.
+	def _send(self, method: str, path: str, data: dict | None, token: str | None):
+		import requests
+
+		try:
+			return requests.request(
+				method,
+				# Pilot's admin API is versioned under /api/v1.
+				f"{self.endpoint}/api/v1/{path.lstrip('/')}",
+				json=data,
+				headers={"Authorization": f"Bearer {token}"},
+				timeout=cint(frappe.conf.get("cloud_settings_timeout")) or 30,
+			)
+		except requests.RequestException as exc:
+			frappe.throw(_("Could not reach your server: {0}").format(exc), frappe.ValidationError)
+
+	# @dokos
+	def _bearer_token(self, refresh: bool = False) -> str | None:
+		if self.dokos_cloud:
+			return get_dokos_cloud_token(refresh=refresh)
+		return self.token
 
 	@staticmethod
 	def _error_code(payload) -> str:
@@ -120,13 +149,77 @@ class PilotClient:
 		return str(error) if error else ""
 
 
+# @dokos: Dokos Cloud authentication ----------------------------------------
+
+
+def is_dokos_cloud_site() -> bool:
+	"""The site is hosted on Dokos Cloud and has the OAuth client it signs pilot calls with."""
+	return bool(
+		frappe.conf.get("cloud_provider") == DOKOS_CLOUD_PROVIDER
+		and frappe.conf.get("pilot_endpoint")
+		and all(frappe.conf.get(key) for key in DOKOS_CONNECTOR_KEYS)
+	)
+
+
+def get_dokos_cloud_token(refresh: bool = False) -> str:
+	"""A short-lived access token for the site's `dokos_connector_*` OAuth client.
+
+	Same `client_credentials` grant as `dokos_ai.dokos_connector.get_access_token`.
+	The token is cached until a minute before it expires. `refresh` ignores the cache.
+	Error messages never include the token or the token response."""
+	import requests
+
+	cache = frappe.cache()
+	if refresh:
+		cache.delete_value(DOKOS_CLOUD_TOKEN_CACHE_KEY)
+	elif token := cache.get_value(DOKOS_CLOUD_TOKEN_CACHE_KEY):
+		return token
+
+	try:
+		response = requests.post(
+			frappe.conf.get("dokos_connector_token_uri"),
+			data={
+				"grant_type": "client_credentials",
+				"client_id": frappe.conf.get("dokos_connector_client_id"),
+				"client_secret": frappe.conf.get("dokos_connector_client_secret"),
+			},
+			timeout=cint(frappe.conf.get("cloud_settings_timeout")) or 30,
+		)
+	except requests.RequestException:
+		frappe.throw(_("Could not reach Dokos Cloud to sign in."), frappe.ValidationError)
+
+	payload = PilotClient._parse(response)
+	token = payload.get("access_token") if isinstance(payload, dict) else None
+	if not response.ok or not token:
+		frappe.throw(
+			_("Dokos Cloud did not accept this site's credentials (HTTP {0}).").format(response.status_code),
+			frappe.ValidationError,
+		)
+
+	expires_in = cint(payload.get("expires_in")) or 3600
+	# Expire the cache entry a minute early, or halfway for very short tokens.
+	cache.set_value(
+		DOKOS_CLOUD_TOKEN_CACHE_KEY,
+		token,
+		expires_in_sec=max(1, expires_in - min(60, expires_in // 2)),
+	)
+	return token
+
+
 # --- access control -------------------------------------------------------
 
 
+def is_v2_site() -> bool:
+	"""A site is cloud-managed (Frappe Cloud V2) when its bench wrote pilot credentials into
+	the site config. Self-hosted and V1 sites never have these."""
+	return bool(frappe.conf.get("pilot_endpoint") and frappe.conf.get("pilot_auth_token"))
+
+
 def is_cloud_settings_enabled() -> bool:
-	"""A site is cloud-managed when its bench wrote pilot credentials into the
-	site config. Self-hosted sites never have these, so the modal stays hidden."""
-	if not (frappe.conf.get("pilot_endpoint") and frappe.conf.get("pilot_auth_token")):
+	"""Self-hosted sites aren't V2 sites, so the modal stays hidden."""
+	# @dokos: Dokos Cloud sites have no `pilot_auth_token`. Leave `is_v2_site` alone:
+	# it also turns on one-click mailbox sign-in, which Dokos Cloud does not serve.
+	if not (is_v2_site() or is_dokos_cloud_site()):
 		return False
 	if frappe.session.user == "Guest":
 		return False
@@ -162,16 +255,18 @@ def _safe_context() -> dict:
 
 
 def _embed_bundle() -> dict:
-	"""Browser-reachable URL for pilot's Cloud Settings embed bundle.
+	"""Browser-reachable URLs for pilot's Cloud Settings UI.
 
-	Pilot builds and serves this bundle from its admin backend; the framework only
+	Pilot builds and serves the UI from its admin backend; the framework only
 	points at it. By default we load it from `pilot_endpoint` — the admin's public
 	URL the site already talks to, which also serves `/embed/cloud-settings/`. Set
 	`cloud_settings_embed_url` only to override that (e.g. a CDN). `embed_version`
 	busts the browser cache when pilot ships an update.
 
-	One script and no stylesheet: the dialog renders inside a shadow root and
-	adopts its own styles, so there is nothing for desk to link."""
+	`module` is the ES runtime, which loads each panel on first use. `js` is the
+	classic script that desk falls back to when pilot does not serve the module.
+	Neither has a stylesheet: the dialog renders inside a shadow root and adopts
+	its own styles, so there is nothing for desk to link."""
 	base = (frappe.conf.get("cloud_settings_embed_url") or frappe.conf.get("pilot_endpoint") or "").rstrip(
 		"/"
 	)
@@ -179,7 +274,10 @@ def _embed_bundle() -> dict:
 		return {}
 	version = frappe.conf.get("cloud_settings_embed_version")
 	query = f"?v={quote(str(version), safe='')}" if version else ""
-	return {"js": f"{base}/embed/cloud-settings/cloud-settings.js{query}"}
+	return {
+		"js": f"{base}/embed/cloud-settings/cloud-settings.js{query}",
+		"module": f"{base}/embed/cloud-settings/esm/cloud-settings.js{query}",
+	}
 
 
 # --- whitelisted endpoints ------------------------------------------------
@@ -206,21 +304,29 @@ def get_domains() -> dict:
 	client = PilotClient()
 	response = client.get(client.site_path("domains"))
 	primary = response.get("primary") or client.site
-	custom = response.get("domains") or []
-	return {
-		"primary": primary,
-		"domains": [_domain_row(client.site, primary, is_default=True)]
-		+ [_domain_row(domain, primary) for domain in custom],
-	}
+	rows = {client.site: _domain_row(client.site, primary, is_default=True)}
+	for route in response.get("domains") or []:
+		domain = route.get("domain") if isinstance(route, dict) else route
+		if not isinstance(domain, str) or not domain:
+			frappe.throw(_("Pilot returned an invalid domain."), frappe.ValidationError)
+		row = _domain_row(domain, primary, is_default=domain == client.site)
+		if isinstance(route, dict):
+			row.update(public_scheme=route.get("public_scheme"), tls=bool(route.get("tls")))
+		rows[domain] = row
+	return {"primary": primary, "domains": list(rows.values())}
 
 
 @frappe.whitelist(methods=["POST"])
 def get_domain_dns_records(domain: str) -> dict:
 	_assert_access()
 	client = PilotClient()
-	response = client.get(client.domain_path(_clean_domain(domain), "dns-records"))
-	records = (response or {}).get("records") or {}
-	return {"records": [*records.get("cname", []), *records.get("a", [])]}
+	records = client.get(client.domain_path(_clean_domain(domain), "dns-records")) or {}
+	return {
+		# Same records as cname and a, in one list, for Pilot panels older than frappe/pilot#771.
+		"records": [*records.get("cname", []), *records.get("a", [])],
+		"cname": records.get("cname", []),
+		"a": records.get("a", []),
+	}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -279,22 +385,45 @@ def update_apps(apps: str | None = None) -> dict:
 
 
 @frappe.whitelist(methods=["GET", "POST"])
-def pilot_request(method: str = "", path: str = "", data: str | dict | None = None):
+def pilot_request(method: str = "", path: str = "", data: str | dict | None = None) -> dict | list:
 	"""Forward an allowlisted site-scoped request to pilot, so a new Cloud Settings
 	feature needs a pilot route and an entry in PILOT_PASSTHROUGH_ROUTES, not a
 	new method here."""
 	_assert_access()
+	if not isinstance(method, str) or not isinstance(path, str):
+		frappe.throw(_("Invalid Cloud Settings operation."), frappe.ValidationError)
 	method = method.upper()
 	path = path.strip("/")
 	# A GET skips frappe's CSRF check, so it may only forward a GET.
-	if method != "GET" and frappe.request and frappe.request.method == "GET":
-		frappe.throw(_("This request is not allowed."), frappe.PermissionError)
-	route_path = urlsplit(path).path
-	if not any(re.fullmatch(route, route_path) for route in PILOT_PASSTHROUGH_ROUTES.get(method, ())):
-		frappe.throw(_("This request is not allowed."), frappe.PermissionError)
-
+	if method != "GET" and (not frappe.request or frappe.request.method != "POST"):
+		frappe.throw(_("Use POST for a Cloud Settings action."), frappe.PermissionError)
+	_validate_pilot_path(method, path)
+	payload = frappe.parse_json(data) if data else None
+	if payload is not None and (method != "PATCH" or not isinstance(payload, dict)):
+		frappe.throw(_("Invalid Cloud Settings data."), frappe.ValidationError)
 	client = PilotClient()
-	return client._request(method, client.site_path(path), frappe.parse_json(data) if data else None)
+	return client._request(method, client.site_path(path), payload)
+
+
+def _validate_pilot_path(method: str, path: str) -> None:
+	parsed = urlsplit(path)
+	if (
+		parsed.scheme
+		or parsed.netloc
+		or parsed.fragment
+		or not any(re.fullmatch(route, parsed.path) for route in PILOT_PASSTHROUGH_ROUTES.get(method, ()))
+	):
+		frappe.throw(_("Invalid Cloud Settings operation."), frappe.ValidationError)
+	if not parsed.query:
+		return
+	try:
+		query = parse_qs(parsed.query, keep_blank_values=True, strict_parsing=True)
+	except ValueError:
+		frappe.throw(_("Invalid Cloud Settings query."), frappe.ValidationError)
+	if method != "GET" or parsed.path not in {"monitoring", "uptime"} or set(query) != {"window"}:
+		frappe.throw(_("Invalid Cloud Settings query."), frappe.ValidationError)
+	if len(query["window"]) != 1 or query["window"][0] not in {"30m", "1h", "6h", "12h", "24h", "1w"}:
+		frappe.throw(_("Invalid Cloud Settings time window."), frappe.ValidationError)
 
 
 @frappe.whitelist(methods=["GET"])
@@ -427,6 +556,30 @@ def create_topup_checkout(amount: float, redirect_url: str) -> dict:
 	from frappe.integrations.frappe_providers import cloud_billing
 
 	return cloud_billing.create_topup_checkout(PilotClient(), amount, redirect_url)
+
+
+@frappe.whitelist(methods=["GET"])
+def get_invoices() -> list:
+	_assert_access()
+	from frappe.integrations.frappe_providers import cloud_billing
+
+	return cloud_billing.invoices(PilotClient())
+
+
+@frappe.whitelist(methods=["POST"])
+def get_invoice_pdf(invoice: str) -> dict:
+	_assert_access()
+	from frappe.integrations.frappe_providers import cloud_billing
+
+	return cloud_billing.invoice_pdf(PilotClient(), invoice)
+
+
+@frappe.whitelist(methods=["POST"])
+def create_invoice_checkout(invoice: str, redirect_url: str) -> dict:
+	_assert_access()
+	from frappe.integrations.frappe_providers import cloud_billing
+
+	return cloud_billing.create_invoice_checkout(PilotClient(), invoice, redirect_url)
 
 
 @frappe.whitelist(methods=["POST"])

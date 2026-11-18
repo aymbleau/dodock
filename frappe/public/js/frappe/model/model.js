@@ -45,6 +45,7 @@ $.extend(frappe.model, {
 		"Text",
 		"Text Editor",
 		"Time",
+		"Vue Component",
 	],
 
 	no_value_type: [
@@ -59,6 +60,7 @@ $.extend(frappe.model, {
 		"Image",
 		"Fold",
 		"Heading",
+		"Vue Component",
 	],
 
 	layout_fields: ["Section Break", "Column Break", "Tab Break", "Fold"],
@@ -138,7 +140,20 @@ $.extend(frappe.model, {
 		{ fieldname: "docstatus", fieldtype: "Int", label: __("Document Status") },
 	],
 
+	// @dokos: columns added to submittable and print-tracked DocTypes (frappe/database/schema.py)
+	tracking_fields: [
+		{ fieldname: "_submitted", fieldtype: "Datetime", label: __("Submitted On") },
+		{
+			fieldname: "_submitted_by",
+			fieldtype: "Link",
+			label: __("Submitted By"),
+			options: "User",
+		},
+		{ fieldname: "_printed", fieldtype: "Datetime", label: __("First Printed On") },
+	],
+
 	numeric_fieldtypes: ["Int", "Float", "Currency", "Percent", "Duration"],
+	plain_text_fieldtypes: ["Data", "Long Text", "Small Text", "Text", "Password", "MultiSelect"],
 
 	std_fields_table: [{ fieldname: "parent", fieldtype: "Data", label: __("Parent") }],
 
@@ -222,9 +237,28 @@ $.extend(frappe.model, {
 		);
 	},
 
+	// @dokos: the tracking fields that exist on `doctype`
+	get_tracking_fields: function (doctype) {
+		const meta = doctype && frappe.get_meta(doctype);
+		if (!meta || meta.istable || meta.issingle || meta.is_virtual) return [];
+		const fieldnames = [];
+		if (meta.is_submittable) fieldnames.push("_submitted", "_submitted_by");
+		if (meta.track_print) fieldnames.push("_printed");
+		return frappe.model.tracking_fields
+			.filter((df) => fieldnames.includes(df.fieldname))
+			.map((df) => ({ ...df }));
+	},
+
+	is_tracking_field: function (doctype, fieldname) {
+		return frappe.model.get_tracking_fields(doctype).some((df) => df.fieldname === fieldname);
+	},
+
 	get_std_field: function (fieldname, ignore = false) {
 		var docfield = $.map(
-			[].concat(frappe.model.std_fields).concat(frappe.model.std_fields_table),
+			[]
+				.concat(frappe.model.std_fields)
+				.concat(frappe.model.std_fields_table)
+				.concat(frappe.model.tracking_fields), // @dokos
 			function (d) {
 				if (d.fieldname == fieldname) return d;
 			}
@@ -290,6 +324,7 @@ $.extend(frappe.model, {
 			"__tree_js",
 			"__tour_js", // @dokos
 			"__timeline_js", // @dokos
+			"__kanban_js",
 			"__custom_list_js",
 		]) {
 			if (meta[asset_key]) {
@@ -700,7 +735,7 @@ $.extend(frappe.model, {
 		}
 		let meta = frappe.get_meta(doc.doctype);
 		if (meta.title_field) {
-			return this.get_title_from_title_field(doc, meta);
+			return this.get_title_from_title_field(doc, meta) || String(doc.name);
 		} else {
 			return String(doc.name);
 		}
@@ -817,10 +852,8 @@ $.extend(frappe.model, {
 			],
 		});
 
-		d.set_primary_action(__("Rename"), function () {
+		d.set_primary_action(__("Rename"), function (args) {
 			d.hide();
-			var args = d.get_values();
-			if (!args) return;
 			return frappe.call({
 				method: "frappe.rename_doc",
 				freeze: true,

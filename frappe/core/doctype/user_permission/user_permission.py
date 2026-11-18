@@ -34,6 +34,7 @@ class UserPermission(Document):
 	# end: auto-generated types
 
 	def validate(self):
+		self.apply_to_all_doctypes = 0 if self.applicable_for else 1
 		self.validate_user_permission()
 		self.validate_default_permission()
 
@@ -133,9 +134,12 @@ def get_user_permissions(user: str | None = None):
 			fields=["allow", "for_value", "applicable_for", "is_default", "hide_descendants"],
 			filters=dict(user=user),
 		):
-			meta = frappe.get_meta(perm.allow)
 			add_doc_to_perm(perm, perm.for_value, perm.is_default, perm.hide_descendants)
 
+			if not frappe.db.exists("DocType", perm.allow, cache=True):
+				continue
+
+			meta = frappe.get_meta(perm.allow)
 			if meta.is_nested_set() and not perm.hide_descendants:
 				decendants = frappe.db.get_descendants(perm.allow, perm.for_value)
 				for doc in decendants:
@@ -149,6 +153,25 @@ def get_user_permissions(user: str | None = None):
 			pass
 
 	return out
+
+
+def clear_descendant_user_permissions(doctype: str) -> None:
+	"""Clear the cached permissions that list descendants of `doctype` records, before and after commit."""
+	users = frappe.get_all(
+		"User Permission",
+		filters={"allow": doctype, "hide_descendants": 0},
+		pluck="user",
+		distinct=True,
+	)
+	if not users:
+		return
+
+	def clear():
+		frappe.cache.hdel("user_permissions", users)
+
+	clear()
+	frappe.db.after_commit.add(clear)
+	frappe.db.after_rollback.add(clear)
 
 
 def user_permission_exists(user, allow, for_value, applicable_for=None):

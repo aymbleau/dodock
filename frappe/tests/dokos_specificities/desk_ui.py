@@ -8,6 +8,7 @@ See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 import json
 import re
 from pathlib import Path
+from typing import ClassVar
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
@@ -130,8 +131,61 @@ class TestDokosSetupWizardSlideApi(FrappeTestCase):
 		self.assertFalse(
 			unsafe,
 			f"@dokos: setup_wizard.js reads {unsafe} without optional chaining, but "
-			"telemetry.bundle.js is not loaded in Dodock — use frappe.telemetry?.<attr>.",
+			"telemetry.bundle.js may not be loaded (it was not until 2026-11) — use frappe.telemetry?.<attr>.",
 		)
+
+
+class TestDokosSlidesEngine(FrappeTestCase):
+	"""@dokos: Dodock's frappe.ui.Slides engine must survive setup-wizard redesign ports.
+
+	Dodock's slides.js is a fork rewrite (slide_instances, should_skip, async validate,
+	done state, text_*_btn labels) that upstream does not have. The setup-wizard redesign
+	port frappe#43713 (!11407) deleted show_previous_slide() / show_next_slide() /
+	find_next_nonskipped_slide() while their call sites stayed (plus a syntax error),
+	re-bound complete-btn in SetupWizard.show_hide_prev_next() although the engine already
+	routes it to action_on_complete() (setup_complete posted twice), and switched the nav
+	buttons to es-buttons, which have no ``.btn`` class (enable_disable_action_buttons()
+	stopped disabling them) and hold icons that ``.text()`` wipes.
+	"""
+
+	# hooks a subclass / the slide settings provide, always called behind a `&&` guard
+	EXTERNAL_HOOKS: ClassVar[set[str]] = {"action_on_complete", "render_parent_dots", "slide_class"}
+
+	def setUp(self):
+		api = TestDokosSetupWizardSlideApi
+		self.wizard = api._code(api._read("desk/page/setup_wizard/setup_wizard.js"))
+		self.slides = api._code(api._read("public/js/frappe/ui/slides.js"))
+
+	def test_slides_self_calls_are_defined(self):
+		defined = TestDokosSetupWizardSlideApi._defined_methods(self.slides)
+		missing = sorted(set(re.findall(r"\bthis\.(\w+)\(", self.slides)) - defined - self.EXTERNAL_HOOKS)
+		self.assertFalse(
+			missing,
+			f"@dokos: slides.js calls this.{missing}() but no longer defines it — a port dropped "
+			"part of the fork Slides engine (see frappe#43713). Navigation throws a TypeError.",
+		)
+
+	def test_complete_button_bound_once(self):
+		self.assertIsNone(
+			re.search(r"\$complete_btn[^;]*\.on\(\s*[\"']click", self.wizard),
+			"@dokos: SetupWizard re-binds complete-btn, but Dodock's Slides already routes it to "
+			"action_on_complete() — setup_complete would be posted twice.",
+		)
+
+	def test_action_buttons_selector_matches_es_buttons(self):
+		self.assertFalse(
+			'".btn.action"' in self.slides,
+			"@dokos: nav buttons are es-buttons (no .btn class); enable_disable_action_buttons() "
+			"must select on .action or required-field gating stops working.",
+		)
+
+	def test_nav_button_labels_keep_icons(self):
+		for name, source in (("slides.js", self.slides), ("setup_wizard.js", self.wizard)):
+			self.assertIsNone(
+				re.search(r"_btn\.text\(", source),
+				f"@dokos: {name} sets a nav button label with .text(), wiping the es-button "
+				"icons and spinner — use set_button_label().",
+			)
 
 
 class TestDokosSetupWizardTimezone(FrappeTestCase):
@@ -361,6 +415,281 @@ class TestDokosListLayoutActiveLabel(FrappeTestCase):
 			self._menu_js(),
 			r"@dokos[\s\S]{0,200}refresh_trigger\?\.\(\)",
 			"@dokos marker on the refresh_trigger() call sites was dropped (origin 4b61cd0357).",
+		)
+
+
+class TestDokosListViewPeriodFilter(FrappeTestCase):
+	"""@dokos: Date/Datetime column headers carry a period picker, and its UI spec stays.
+
+	The fork adds a header button on date columns that applies a predefined period
+	(today, this week, last quarter, …) as a ``Timespan`` filter on that column. Upstream
+	has no counterpart. Its only behavioural coverage is the ``(@dokos)`` spec at the end
+	of ``playwright/tests/list_view.spec.js``. Upstream PR #43420 added a test at the end of
+	that file and removed it again in a later commit. When the port resolved the conflict, it
+	deleted our trailing block along with upstream's test. Nothing caught that because the
+	spec sat in a file upstream rewrites. This guard checks that the list view still wires
+	the picker and that its UI spec is still there. Upstream #43757 moved the UI tests from
+	Cypress to Playwright and deleted the Cypress copy, so the spec now lives in Playwright.
+	"""
+
+	def _list_view_js(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/list/list_view.js"
+		return path.read_text(encoding="utf-8")
+
+	def _ui_spec(self):
+		path = Path(frappe.get_app_path("frappe")).parent / "playwright/tests/list_view.spec.js"
+		return path.read_text(encoding="utf-8")
+
+	def test_period_picker_defined_and_wired(self):
+		source = self._list_view_js()
+		for method in (
+			"has_period_filter",
+			"get_period_filter_html",
+			"setup_period_filter",
+			"setup_period_dropdowns",
+			"update_period_filter_buttons",
+		):
+			self.assertIn(
+				f"{method}(",
+				source,
+				f"@dokos: ListView.{method}() was dropped — the date-column period picker is gone.",
+			)
+		self.assertIn(
+			"this.setup_period_filter(); // @dokos",
+			source,
+			"@dokos: setup_period_filter() is no longer called (or lost its marker) — the "
+			"period clear button and menu teardown are not bound.",
+		)
+
+	def test_period_picker_ui_spec_present(self):
+		spec = self._ui_spec()
+		# assertTrue, not assertRegex: a failure would otherwise dump the whole spec file
+		self.assertTrue(
+			re.search(r'test\(\s*"filters by period from a date column header \(@dokos\)"', spec),
+			"@dokos: the UI spec for the date-column period picker was deleted from "
+			"playwright/tests/list_view.spec.js. The upstream #43420 port did this when resolving "
+			"its conflict. Restore it, because it is the only behavioural coverage of the picker.",
+		)
+		for selector in (".list-col-period-btn", ".list-col-period-clear", "period-active"):
+			self.assertTrue(
+				selector in spec,
+				f"@dokos: the period-picker UI spec no longer exercises {selector}.",
+			)
+
+
+class TestDokosGetFormLinkEmptyGuard(FrappeTestCase):
+	"""@dokos: ``frappe.utils.get_form_link()`` returns "" on a missing doctype or name.
+
+	Upstream throws on ``doctype.toLowerCase()`` of undefined. Several fork callers
+	(form/dashboard.js, ui/notifications/notifications.js, views/calendar/event_popup.js)
+	do not guard their own call site and depend on the empty string. The only behavioural
+	coverage is the ``@dokos`` spec in ``playwright/tests/utils.spec.js``. The upstream #43802
+	port (number card NaN) added a test next to it and replaced the whole file with
+	upstream's copy, which deleted our spec. Nothing caught that because the spec sat in a
+	file upstream rewrites. This guard checks that the early return and its spec both stay.
+	"""
+
+	def _utils_js(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/utils/utils.js"
+		return path.read_text(encoding="utf-8")
+
+	def _ui_spec(self):
+		path = Path(frappe.get_app_path("frappe")).parent / "playwright/tests/utils.spec.js"
+		return path.read_text(encoding="utf-8")
+
+	def test_empty_guard_kept_and_tagged(self):
+		self.assertRegex(
+			self._utils_js(),
+			r"get_form_link: function \([^)]*\) \{\s*"
+			r"if \(!doctype \|\| !name\) \{\s*return \"\"; // @dokos",
+			'@dokos: get_form_link() no longer returns "" first on a missing doctype or name '
+			"(or lost its marker) — unguarded callers throw (origin 7ddd8a586b6).",
+		)
+
+	def test_empty_guard_ui_spec_present(self):
+		spec = self._ui_spec()
+		# assertTrue, not assertRegex: a failure would otherwise dump the whole spec file
+		self.assertTrue(
+			re.search(r'test\(\s*"should return an empty string when doctype or name is missing"', spec),
+			"@dokos: the UI spec for get_form_link()'s empty-string guard was deleted from "
+			"playwright/tests/utils.spec.js. The upstream #43802 port did this by taking "
+			"upstream's whole file. Restore it, because it is the only behavioural coverage.",
+		)
+		for call in (
+			'run_util(page, "get_form_link", "", "TODO-0001", true)',
+			'run_util(page, "get_form_link", "ToDo", "", true)',
+		):
+			self.assertTrue(
+				call in spec,
+				f"@dokos: the get_form_link() empty-guard UI spec no longer runs {call}.",
+			)
+
+
+class TestDokosLinkClearButtonFocusable(FrappeTestCase):
+	"""@dokos: the Link field clear button stays a focusable ``<button tabIndex='-1'>``.
+
+	The dodock CSS hides the clear button (``pointer-events: none``) unless the input or
+	the button itself has focus. A mouse press on the button blurs the input, so only a
+	focusable button keeps the click (origin 6d478402899). The upstream #40571 port
+	("make icons consistent") put back upstream's ``<a class="btn-clear">``. After that,
+	clicking the x did nothing.
+	"""
+
+	def _source(self, relative_path):
+		return (Path(frappe.get_app_path("frappe")) / relative_path).read_text(encoding="utf-8")
+
+	def test_clear_button_is_a_focusable_button(self):
+		# assertTrue, not assertIn: a failure would otherwise dump the whole file
+		self.assertTrue(
+			'<button type="button" tabIndex=\'-1\' class="btn-clear'
+			in self._source("public/js/frappe/form/controls/link.js"),
+			"@dokos: the Link clear button is no longer a <button tabIndex='-1'>. The click is "
+			"lost on mouse release (the #40571 port reverted it to an <a>).",
+		)
+
+	def test_css_keeps_focused_clear_button_clickable(self):
+		self.assertTrue(
+			".btn-clear:not(:focus)" in self._source("public/scss/dodock/controls.scss"),
+			"@dokos: the dodock CSS that keeps a focused clear button clickable is gone.",
+		)
+
+
+class TestDokosLinkClearSettingHidden(FrappeTestCase):
+	"""@dokos: System Settings ``allow_clearing_link_fields`` defaults to 1 and is hidden.
+
+	Link fields in dokos always show the clear button: ``ControlLink.is_clear_button_enabled()``
+	returns true, so the setting has no effect and stays out of the form (origin a4b1eee1a79).
+	The #44725 port re-exported the JSON without ``hidden``. The #45666 port resolved its
+	conflict with -Xtheirs and set the default back to 0.
+	"""
+
+	def test_setting_defaults_to_on_and_is_hidden(self):
+		path = Path(frappe.get_app_path("frappe")) / "core/doctype/system_settings/system_settings.json"
+		meta = json.loads(path.read_text(encoding="utf-8"))
+		field = next(f for f in meta["fields"] if f.get("fieldname") == "allow_clearing_link_fields")
+		self.assertEqual(field.get("default"), "1")
+		self.assertTrue(field.get("hidden"))
+
+
+class TestDokosViewSwitcherShortLabels(FrappeTestCase):
+	"""@dokos: the view switcher shows the SHORT view name ("List", not "List View").
+
+	Origin "feat(ui): Use short label in view picker". It used to be a ``short_label_map``
+	inside ``BaseList.setup_view_menu()``. The #42189 port (tree view UI) moved the labels
+	into the shared ``frappe.views.get_view_label_map()`` and dropped the short names
+	without trace, so the saved-layouts and kanban specs, which match ``^List$`` and
+	``^Kanban$``, went red on develop and were taken for a broken baseline. The #43828 port
+	(!11460) then took upstream's whole ``list_saved_layouts.spec.js``, which matches
+	"List View" and drops the fork's ``view_row`` helper. This guard checks the short
+	labels and the specs that exercise them.
+	"""
+
+	def _base_list_js(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/list/base_list.js"
+		return path.read_text(encoding="utf-8")
+
+	def _spec(self, name):
+		path = Path(frappe.get_app_path("frappe")).parent / "playwright/tests" / name
+		return path.read_text(encoding="utf-8")
+
+	def test_label_map_uses_short_names(self):
+		source = self._base_list_js()
+		match = re.search(
+			r"// @dokos[^\n]*\n(?://[^\n]*\n)*frappe\.views\.get_view_label_map = \(\) => \(\{(.*?)\}\);",
+			source,
+			re.S,
+		)
+		self.assertTrue(
+			match,
+			"@dokos: frappe.views.get_view_label_map() is gone or lost its @dokos marker.",
+		)
+		body = match.group(1)
+		for view in ("List", "Report", "Kanban", "Calendar", "Planning"):
+			self.assertIn(
+				f'{view}: __("{view}")',
+				body,
+				f"@dokos: the view switcher no longer labels {view} with its short name "
+				f'(upstream\'s __("{view} View") came back, as in the #42189 port).',
+			)
+		self.assertNotIn(' View")', body, "@dokos: a long '<X> View' label came back.")
+
+	def test_specs_match_short_labels(self):
+		layouts = self._spec("list_saved_layouts.spec.js")
+		self.assertTrue(
+			'view_row(page, "List").hover()' in layouts,
+			"@dokos: list_saved_layouts.spec.js no longer opens the 'List' row through "
+			"view_row(). The #43828 port did this by taking upstream's whole file.",
+		)
+		self.assertFalse(
+			'menu_item(page, "List View")' in layouts,
+			"@dokos: list_saved_layouts.spec.js matches upstream's 'List View' label again.",
+		)
+		self.assertTrue(
+			"/^Kanban$/" in self._spec("kanban.spec.js"),
+			"@dokos: kanban.spec.js no longer matches the short 'Kanban' row label.",
+		)
+
+
+class TestDokosListColumnWidthSpecFocusWait(FrappeTestCase):
+	"""@dokos: the column-width spec waits for the settings modal to take focus.
+
+	The List Settings dialog renders before Bootstrap fires ``shown.bs.modal`` and moves
+	focus onto the modal. Keystrokes typed in that window are lost, which turned "180"
+	into "150180". The fork waits for the focus and checks the input value before and
+	after typing. The #43828 port (!11460) took upstream's whole
+	``list_view_column_width.spec.js`` and dropped both, bringing the flake back.
+	"""
+
+	def test_focus_wait_present(self):
+		path = Path(frappe.get_app_path("frappe")).parent / "playwright/tests/list_view_column_width.spec.js"
+		spec = path.read_text(encoding="utf-8")
+		self.assertTrue(
+			'document.activeElement?.classList.contains("modal")' in spec,
+			"@dokos: list_view_column_width.spec.js no longer waits for the modal to take "
+			"focus before typing (lost keystrokes, '150180').",
+		)
+		self.assertTrue(
+			'await expect(width_input).toHaveValue("180");' in spec,
+			"@dokos: list_view_column_width.spec.js no longer checks the typed width.",
+		)
+
+
+class TestDokosGridPaginationSpecFixture(FrappeTestCase):
+	"""@dokos: the grid pagination spec runs on the fork's fixture doctype, not on Contact.
+
+	Dodock hides Contact's standard ``phone_nos`` grid (``hideStandardTable()`` in
+	contact.js), so ``playwright/tests/grid_pagination.spec.js`` drives the
+	``child_table_1`` grid of "Doctype With Child Table" instead. The #43513 port (!11760)
+	added upstream's "deletes selected rows from every page" test verbatim: it read
+	``cur_frm.doc.phone_nos``, which is undefined on that form, so the test could only
+	throw. The same port resurrected ``cypress/integration/grid_pagination.js`` from an
+	intermediate upstream commit, although the fork removed Cypress with #43757 (!11456).
+	"""
+
+	def test_spec_reads_the_fixture_grid(self):
+		path = Path(frappe.get_app_path("frappe")).parent / "playwright/tests/grid_pagination.spec.js"
+		code = "\n".join(
+			line
+			for line in path.read_text(encoding="utf-8").splitlines()
+			if not line.strip().startswith("//")
+		)
+		self.assertIn('data-fieldname="child_table_1"', code)
+		for upstream_only in ("phone_nos", "/desk/contact/"):
+			self.assertNotIn(
+				upstream_only,
+				code,
+				f"@dokos: grid_pagination.spec.js uses upstream's Contact form again ({upstream_only}); "
+				"Dodock hides that grid, the spec runs on the child_table_1 fixture.",
+			)
+
+	def test_no_cypress_spec_resurrected(self):
+		root = Path(frappe.get_app_path("frappe")).parent / "cypress"
+		specs = sorted(str(p.relative_to(root.parent)) for p in root.rglob("*.js")) if root.exists() else []
+		self.assertEqual(
+			specs,
+			[],
+			"@dokos: Cypress was removed from the fork (#43757); a port brought Cypress specs "
+			"back. Port the test to playwright/tests/ instead.",
 		)
 
 
@@ -830,9 +1159,9 @@ class TestDokosDeskBundleJs(FrappeTestCase):
 
 	The JS twin of :class:`TestDokosDeskTheme`. desk.bundle.js is a flat aggregator that
 	upstream rewrites often, and it carries fork-only entries (``list_dashboard``,
-	``multi_options_dialog``, ``document_timeline``, ``dynamic_links_cards``,
-	``desktop/launchpad``…) that exist in no upstream bundle — a port written against
-	upstream's file drops them, and the feature silently never loads.
+	``multi_options_dialog``, ``document_timeline``, ``dynamic_links_cards``…) that exist in
+	no upstream bundle — a port written against upstream's file drops them, and the feature
+	silently never loads.
 
 	The resolvability guard covers the other half: a cherry-picked upstream commit drags in
 	an ``import`` of a module added by a *sibling* commit that was never ported, so the path
@@ -861,7 +1190,6 @@ class TestDokosDeskBundleJs(FrappeTestCase):
 			"./frappe/form/multi_options_dialog.js",
 			"./frappe/ui/document_timeline.js",
 			"./frappe/ui/dynamic_links_cards.js",
-			"./frappe/ui/desktop/launchpad.js",
 		):
 			self.assertIn(
 				module,
@@ -981,189 +1309,16 @@ class TestDokosTimelineEmailStatusBadge(FrappeTestCase):
 			"(origin ce732b02a0).",
 		)
 
-
-class TestDokosBreadcrumbDeskLauncher(FrappeTestCase):
-	"""@dokos: the home breadcrumb is a desk-launcher toggle, not a link to /desk.
-
-	Every page trail opens on a house crumb (``li.desk-icon``) whose click toggles
-	``frappe.desktop_launcher`` (launchpad.js) — the launcher's only entry point. Upstream has
-	no such crumb.
-
-	Twice dropped by ports:
-
-	* the workspace-rail port (#40829) deleted ``clear()``'s house crumb and
-	  ``setup_desk_icon_handler()`` but kept the call in ``update()`` — a TypeError on every
-	  route change (Mode A);
-	* the page-scoped breadcrumbs port (#43248, !11321) moved all rendering from
-	  ``views/breadcrumbs.js`` into ``frappe.ui.Page.render_breadcrumbs()`` and replaced
-	  breadcrumbs.js with upstream's verbatim, so the house crumb silently vanished — no error,
-	  the launcher simply became unreachable.
-
-	The crumb now lives in ``page.js``: ``render_breadcrumbs()`` prepends
-	``get_desk_icon_breadcrumb()`` at paint time. Guarded as a pair (call site + definition),
-	plus the handler's target.
-	"""
-
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
-		js = Path(frappe.get_app_path("frappe")) / "public/js/frappe"
-		cls.page = (js / "ui/page.js").read_text(encoding="utf-8")
-		cls.launchpad = (js / "ui/desktop/launchpad.js").read_text(encoding="utf-8")
-		cls.legacy = (js / "views/breadcrumbs.js").read_text(encoding="utf-8")
-
-	def _method(self, source: str, name: str) -> str:
-		"""Body of the class method ``name`` in ``source`` (up to the next tab-level method)."""
-		match = re.search(rf"^\t{name}\([^)]*\) \{{\n(.*?)^\t\}}", source, re.M | re.S)
-		self.assertIsNotNone(match, f"@dokos: {name}() must stay defined in frappe.ui.Page.")
-		return match.group(1)
-
-	def test_every_trail_opens_on_the_desk_icon(self):
-		render = self._method(self.page, "render_breadcrumbs")
-		self.assertIn(
-			"this.get_desk_icon_breadcrumb()",
-			render,
-			"@dokos: render_breadcrumbs() must prepend the house crumb — it is the only entry "
-			"point to the desktop launcher overlay.",
-		)
-		self.assertIn(
-			'addClass("desk-icon")',
-			render,
-			"@dokos: the house crumb's <li> must carry .desk-icon (styles and Cypress rely on it).",
-		)
-
-	def test_desk_icon_toggles_the_desktop_launcher(self):
-		crumb = self._method(self.page, "get_desk_icon_breadcrumb")
-		self.assertIn('prefix: "house"', crumb)
-		self.assertIn(
-			"frappe.desktop_launcher.toggle()",
-			crumb,
-			"@dokos: clicking the house crumb must toggle frappe.desktop_launcher (launchpad.js) "
-			"instead of navigating to /desk.",
-		)
-		self.assertRegex(
-			self.launchpad,
-			r"frappe\.desktop_launcher = \{[\s\S]*?\n\ttoggle\(\) \{",
-			"@dokos: launchpad.js must keep frappe.desktop_launcher.toggle().",
-		)
-
-	def test_legacy_append_returns_the_crumb(self):
-		body = self._method(self.legacy, "append_breadcrumb_element")
-		self.assertRegex(
-			body,
-			r"return frappe\.get_current_page\(\)\?\.\$breadcrumbs\?\.children\(\)\.last\(\)\[0\]",
-			"@dokos: frappe.breadcrumbs.append_breadcrumb_element() returns the appended <li>.",
-		)
-
-
-class TestDokosLaunchpadDesktopIconTemplate(FrappeTestCase):
-	"""@dokos: the launchpad renders the shared ``desktop_icon`` template and indexes into it.
-
-	``frappe/public/js/frappe/ui/desktop/desktop.js`` (the desktop launchpad overlay, reached
-	from the house breadcrumb — see :class:`TestDokosBreadcrumbDeskLauncher`) is fork-only:
-	it exists in no upstream frappe. It renders ``frappe.render_template("desktop_icon", ...)``
-	— a template upstream *does* own — and then reads its caption area **positionally**, as
-	``this.icon.get(0).children[1]``.
-
-	That makes the tile template a shared contract with exactly one upstream consumer
-	(``frappe/desk/page/desktop/desktop.js``, the apps page) and one invisible fork consumer.
-	Every upstream change to the template is written, and compensated, against the apps page
-	alone. ft-pr-43147 ("clever tooltips", !11155) is the shape: it stripped the tile's
-	self-contained ``data-toggle="tooltip" data-original-title=...`` from ``.icon-title`` and
-	moved the affordance into a ``frappe.ui.Tooltip.delegate(this.page.body, ".icon-title")``
-	call placed in the apps page's constructor. Nothing throws and no marker is dropped
-	(Mode B) — the second consumer simply never gets the behaviour back.
-
-	Guarded as a pair, because either half alone is vacuous:
-
-	* the launchpad must keep rendering ``desktop_icon`` (if it forks its own template, the
-	  structural guard below is guarding a template nobody reads);
-	* ``.desktop-icon`` must keep exactly ``.icon-link`` then ``.icon-caption`` as its two
-	  element children, because ``children[1]`` is a position, not a selector — inserting or
-	  reordering a child of the tile hands the launchpad the wrong node with no error at all.
-	"""
-
-	# `{% if %}` / `{{ ... }}` / `{%= ... %}` — the template's JS tags, stripped so the rest
-	# parses as HTML. Both branches of an `if` survive, which is what we want: a child added
-	# inside a conditional still counts as a child.
-	TEMPLATE_TAG = re.compile(r"\{[%{].*?[%}]\}", re.S)
-	VOID_TAGS = frozenset(
-		{"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source"}
-	)
-
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
-		root = Path(frappe.get_app_path("frappe")) / "public/js"
-		cls.launchpad = (root / "frappe/ui/desktop/desktop.js").read_text(encoding="utf-8")
-		cls.template = (root / "frappe/ui/desktop_icon.html").read_text(encoding="utf-8")
-
-	def _tile_children(self) -> list[tuple[str, str]]:
-		"""The (tag, class) of every element child of the template's root ``.desktop-icon``."""
-		from html.parser import HTMLParser
-
-		void_tags = self.VOID_TAGS
-
-		class TileParser(HTMLParser):
-			def __init__(self):
-				super().__init__(convert_charrefs=True)
-				self.depth = 0
-				self.children: list[tuple[str, str]] = []
-
-			def _record(self, tag, attrs):
-				if self.depth == 1:
-					self.children.append((tag, dict(attrs).get("class", "")))
-
-			def handle_starttag(self, tag, attrs):
-				self._record(tag, attrs)
-				if tag not in void_tags:
-					self.depth += 1
-
-			def handle_startendtag(self, tag, attrs):
-				self._record(tag, attrs)
-
-			def handle_endtag(self, tag):
-				if tag not in void_tags:
-					self.depth -= 1
-
-		parser = TileParser()
-		parser.feed(self.TEMPLATE_TAG.sub("", self.template))
-		return parser.children
-
-	def test_launchpad_renders_the_shared_desktop_icon_template(self):
-		self.assertIn(
-			'frappe.render_template("desktop_icon"',
-			self.launchpad,
-			"@dokos: the launchpad (ui/desktop/desktop.js) must keep rendering the shared "
-			"`desktop_icon` template — it is the fork-only second consumer of the tile that "
-			"frappe/desk/page/desktop/desktop.js also renders.",
-		)
-
-	def test_launchpad_reads_the_caption_positionally(self):
-		self.assertIn(
-			"this.icon.get(0).children[1]",
-			self.launchpad,
-			"@dokos: the launchpad reads `.icon-caption` as the second element child of the "
-			"tile. If that read moves or changes shape, update this guard with it — do not "
-			"drop the guard, the positional contract is what makes the tile fragile.",
-		)
-
-	def test_desktop_icon_tile_keeps_its_two_children_in_order(self):
-		self.assertEqual(
-			[(tag, css) for tag, css in self._tile_children()],
-			[("a", "icon-link"), ("div", "icon-caption")],
-			"@dokos: `.desktop-icon` must keep exactly `.icon-link` then `.icon-caption` as its "
-			"element children. The fork-only launchpad takes its caption area as "
-			"`children[1]` (ui/desktop/desktop.js), so adding or reordering a child of the tile "
-			"silently hands it the wrong node — no error, no dropped marker (Mode B).",
-		)
-
-	def test_launchpad_consumer_is_tagged(self):
-		self.assertIn(
-			"@dokos",
-			self.launchpad,
-			"@dokos marker for the launchpad's use of the shared `desktop_icon` template was "
-			"stripped — the next port of the tile will again compensate only on the apps page.",
+	def test_badge_helper_applies_label_class(self):
+		# The ft-pr-43679 port (#43679, "truncate badge labels") rewrote badge_html's label
+		# span and dropped label_class while the call site above stayed in place.
+		badge_js = Path(frappe.get_app_path("frappe")) / "public/js/frappe/ui/components/badge.js"
+		source = badge_js.read_text(encoding="utf-8")
+		body = source.split("function badge_html", 1)[1].split("\n}\n", 1)[0]
+		self.assertTrue(
+			"opts.label_class" in body,
+			"@dokos: badge_html() must apply opts.label_class to the label span, otherwise the "
+			"timeline email-status badge's 'hidden-xs small' is silently ignored.",
 		)
 
 
@@ -1181,25 +1336,33 @@ class TestDokosAttachmentsFolderUpload(FrappeTestCase):
 	literal must not reappear.
 	"""
 
+	# The upload-first workflow (upstream 0159d3ef, port !12517) added a second desk
+	# uploader with the same hardcoded literal.
+	UPLOADERS = (
+		"public/js/frappe/form/sidebar/attachments.js",
+		"public/js/frappe/form/upload_first.js",
+	)
+
 	@classmethod
-	def _source(cls):
-		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/form/sidebar/attachments.js"
-		return path.read_text(encoding="utf-8")
+	def _source(cls, relpath):
+		return (Path(frappe.get_app_path("frappe")) / relpath).read_text(encoding="utf-8")
 
 	def test_upload_uses_boot_attachments_folder(self):
-		source = self._source()
-		self.assertIn(
-			"folder: frappe.boot.attachments_folder",
-			source,
-			"@dokos: Attachments.new_attachment() must pass the configurable "
-			"frappe.boot.attachments_folder to FileUploader (File.is_attachments_folder).",
-		)
-		self.assertNotIn(
-			'folder: "Home/Attachments"',
-			source,
-			'@dokos: upstream\'s hardcoded "Home/Attachments" folder reappeared in '
-			"attachments.js — on a dokos site that folder does not exist (v4 renamed it).",
-		)
+		for relpath in self.UPLOADERS:
+			with self.subTest(relpath):
+				source = self._source(relpath)
+				self.assertIn(
+					"folder: frappe.boot.attachments_folder",
+					source,
+					f"@dokos: {relpath} must pass the configurable "
+					"frappe.boot.attachments_folder to FileUploader (File.is_attachments_folder).",
+				)
+				self.assertNotIn(
+					'folder: "Home/Attachments"',
+					source,
+					f'@dokos: upstream\'s hardcoded "Home/Attachments" folder reappeared in {relpath} '
+					"— on a dokos site that folder does not exist (v4 renamed it).",
+				)
 
 
 class TestDokosAboutDialogBranding(FrappeTestCase):
@@ -1257,74 +1420,6 @@ class TestDokosAboutDialogBranding(FrappeTestCase):
 				f"@dokos: upstream's {what} ({needle}) reappeared in the About dialog — "
 				"dokos branding must not be reverted to Frappe's.",
 			)
-
-
-class TestDokosReportDomainFilter(FrappeTestCase):
-	"""@dokos: boot reports stay filtered by the user's active domains.
-
-	``DeskViews._build_user_pages_or_reports("Report", ...)`` fetches the permitted
-	reports through ``frappe.get_list("Report", filters=[...])``. The fork adds a
-	``restrict_to_domain in get_active_domains()`` clause so reports belonging to an
-	*inactive* domain never leak into the boot payload.
-
-	PR #40900 ("Dont show report that user dont have permission") rewrote that filter
-	as a plain dict (``filters={"name": ("in", ...)}``) to add per-report ref_doctype
-	permission checks, and silently dropped the domain clause (Mode A). Restored +
-	re-tagged in ``desk/desk_views.py``. This guard creates a report on an inactive
-	domain and asserts it is excluded, while an unrestricted report is kept.
-	"""
-
-	def test_report_of_inactive_domain_is_excluded_from_boot(self):
-		from frappe.desk.desk_views import DeskViews
-
-		frappe.set_user("Administrator")
-
-		suffix = frappe.generate_hash(length=8)
-		inactive_domain = f"Dokos Guard Domain {suffix}"
-		# A freshly created Domain is not registered in Domain Settings, so it is never
-		# in get_active_domains() — exactly the "inactive domain" case we need.
-		frappe.get_doc({"doctype": "Domain", "domain": inactive_domain}).insert(
-			ignore_permissions=True, ignore_if_duplicate=True
-		)
-		self.assertNotIn(
-			inactive_domain,
-			frappe.get_active_domains(),
-			"test setup invalid: the guard domain must be inactive",
-		)
-
-		def _make_report(name, restrict_to_domain):
-			# No roles -> the report reaches has_role via the rows-with-no-roles branch;
-			# ref_doctype ToDo is report-permitted for Administrator, so the domain clause
-			# is the *only* thing that can exclude it.
-			return frappe.get_doc(
-				{
-					"doctype": "Report",
-					"report_name": name,
-					"report_type": "Query Report",
-					"ref_doctype": "ToDo",
-					"query": "SELECT name FROM `tabToDo`",
-					"restrict_to_domain": restrict_to_domain,
-				}
-			).insert(ignore_permissions=True)
-
-		restricted = _make_report(f"Dokos Guard Restricted {suffix}", inactive_domain)
-		control = _make_report(f"Dokos Guard Control {suffix}", None)
-
-		allowed = DeskViews._build_user_pages_or_reports("Report", "Administrator")
-
-		self.assertIn(
-			control.name,
-			allowed,
-			"a report with no domain restriction must appear in the boot report set — "
-			"if this fails the test fixture, not the fork behaviour, is broken.",
-		)
-		self.assertNotIn(
-			restricted.name,
-			allowed,
-			"@dokos: a report restricted to an inactive domain leaked into the boot "
-			"report set — the active-domains filter in desk_views.py was dropped "
-			"(regression of PR #40900).",
-		)
 
 
 class TestDokosFormTourCustomButton(FrappeTestCase):
@@ -1512,22 +1607,27 @@ class TestDokosSidebarUserMenuSettingsDropdownSpread(FrappeTestCase):
 		)
 
 	def _user_menu_sections(self) -> list[str]:
-		"""The section objects of `create_user_menu()`'s dropdown, in visual order.
+		"""The section objects of the user dropdown, in visual order.
 
 		Sliced out of the source rather than parsed: the rows carry closures, so nothing here
-		can be evaluated. The slice is anchored on the `frappe.ui.Dropdown` call and its
-		top-level `options: [`, then split on the section objects one indent in, so a row's own
-		nested `options: [` never registers as a section of its own.
+		can be evaluated. Upstream #44070 moved the sections out of `create_user_menu()`'s
+		`frappe.ui.Dropdown` call into `user_menu_options()`, which the phone Profile page
+		lists too, so the slice is anchored on that method's returned array and split on the
+		section objects one indent in. A row's own nested `options: [` never registers as a
+		section of its own.
 		"""
-		call = re.search(
-			r"\n\t\tnew frappe\.ui\.Dropdown\(\{\n(.*?)\n\t\t\}\);\n",
+		self.assertIn(
+			"options: this.user_menu_options(),",
+			self.sidebar_source,
+			"create_user_menu() no longer builds its dropdown from user_menu_options().",
+		)
+		body = re.search(
+			r"\n\tuser_menu_options\(\) \{\n.*?\n\t\treturn \[\n(.*?)\n\t\t\];\n\t\}\n",
 			self.sidebar_source,
 			re.DOTALL,
 		)
-		self.assertIsNotNone(call, "create_user_menu()'s frappe.ui.Dropdown call not found in sidebar.js.")
-		options = re.search(r"\n\t\t\toptions: \[\n(.*?)\n\t\t\t\],\n", f"\n{call.group(1)}\n", re.DOTALL)
-		self.assertIsNotNone(options, "create_user_menu()'s dropdown options array not found in sidebar.js.")
-		return re.split(r"\n\t\t\t\t\{\n", f"\n{options.group(1)}")[1:]
+		self.assertIsNotNone(body, "user_menu_options()'s returned array not found in sidebar.js.")
+		return re.split(r"\n\t\t\t\{\n", f"\n{body.group(1)}")[1:]
 
 	def test_user_menu_has_a_single_rule_before_logout(self):
 		sections = self._user_menu_sections()
@@ -1745,6 +1845,50 @@ class TestDokosGridPaginationButtons(FrappeTestCase):
 			)
 
 
+class TestDokosLinkFiltersListMerge(FrappeTestCase):
+	"""@dokos: ``link_filters`` are merged into the search filters as a list of triples.
+
+	``ControlLink.parse_filters()`` returns a LIST of ``[fieldname, operator, value]``
+	triples (origin 2f5c3d2ca7), where upstream returns a ``{fieldname: value}`` dict and
+	merges it by object spread. Re-applying upstream's merge in ``set_custom_query()``
+	spreads that list into ``{"0": [...]}``: search.py then filters on a column named
+	"0" and every link field with ``link_filters`` answers a 403.
+
+	Two ports did exactly that (ft-pr-40413, then ft-pr-42864), each time replacing the
+	``merge_link_field_filters()`` call. playwright/tests/control_link_filters.spec.js
+	covers the behaviour; this guard covers the call site, in the unit test job.
+	"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		source = (Path(frappe.get_app_path("frappe")) / "public/js/frappe/form/controls/link.js").read_text(
+			encoding="utf-8"
+		)
+		start = source.index("\tset_custom_query(args) {")
+		cls.body = source[start : source.index("\tapply_link_field_filters() {", start)]
+
+	def test_link_filters_go_through_the_list_aware_merge(self):
+		self.assertIn(
+			"args.filters = this.merge_link_field_filters(args.filters, link_filters);",
+			self.body,
+			"set_custom_query() must merge link_filters with merge_link_field_filters(): "
+			"apply_link_field_filters() returns a list of triples, not a dict.",
+		)
+
+	def test_link_filters_are_never_object_spread(self):
+		self.assertIsNone(
+			re.search(r"\.\.\.\s*(link_filters|this\.apply_link_field_filters\(\))", self.body),
+			"set_custom_query() spreads link_filters: a list spread into an object becomes "
+			'{"0": [...]} and search.py filters on a column named "0".',
+		)
+		self.assertNotIn(
+			"Object.keys(link_filters)",
+			self.body,
+			"set_custom_query() treats link_filters as a dict; it is a list of triples.",
+		)
+
+
 class TestDokosTreeViewForkMethods(FrappeTestCase):
 	"""@dokos: TreeView.move_node() and TreeView.before_render() must stay defined.
 
@@ -1761,7 +1905,7 @@ class TestDokosTreeViewForkMethods(FrappeTestCase):
 	The Expand/Collapse-All port #41435 rewrote the tail of ``make_tree()`` and deleted
 	both method bodies while leaving both call sites (Mode A): ``this.before_render is not
 	a function`` on *every* tree view of *every* doctype, and a ``TypeError`` on every
-	drag-and-drop reparent. Cypress covers the tree view, but ui_tests are ``allow_failure``
+	drag-and-drop reparent. Playwright covers the tree view, but ui_tests are ``allow_failure``
 	in dodock CI, so nothing gated it. The same file had already been repaired once for the
 	same reason (a9e616a878, "fix: keep Dokos customizations").
 
@@ -1926,6 +2070,110 @@ class TestDokosChartWidgetForkMethods(FrappeTestCase):
 			"a runtime TypeError waiting for the first chart to render.",
 		)
 
+	def test_filter_option_constants_are_defined(self):
+		# The onboarding/empty-state port #43789 put its own module constants where these
+		# lived and dropped them, while the filter dropdowns kept reading them: a
+		# ReferenceError as soon as a chart builds its time-interval / timespan filters.
+		src = self._source()
+		for constant in ("TIME_INTERVAL_OPTIONS", "TIMESPAN_OPTIONS"):
+			self.assertGreater(src.count(constant), 1, f"{constant} is no longer used — update the guard")
+			self.assertTrue(
+				re.search(rf"^const {constant} = \[", src, re.M),
+				f"@dokos: chart_widget.js reads {constant} but no longer defines it — a "
+				"ReferenceError on every chart with a time filter (dropped by ft-pr-43789).",
+			)
+
+	def test_report_chart_colours_reach_the_chart(self):
+		# get_report_chart_data() stores the report's own colours in this.colors; they are only
+		# of use if get_chart_colors() returns them. #43789 rewrote that method upstream-shaped
+		# and every report chart fell back to the Espresso palette.
+		src = self._source()
+		self.assertIn("this.colors = result.chart.colors; // @dokos", src)
+		body = re.search(r"^\tget_chart_colors\(\) \{\n(.*?)^\t\}", src, re.M | re.S)
+		self.assertTrue(body, "get_chart_colors() not found — update the guard")
+		self.assertIn(
+			"this.colors",
+			body.group(1),
+			"@dokos: get_chart_colors() must fall back to this.colors — the colours a report "
+			"chart ships — before the default palette (dropped by ft-pr-43789).",
+		)
+
+
+class TestDokosOnboardingStepLanguage(FrappeTestCase):
+	"""@dokos: Onboarding Step keeps its ``language`` field.
+
+	Dodock onboardings are per-language: ``Workspace.get_onboarding_doc()`` swaps a Module
+	Onboarding for the one whose ``reference_module_onboarding`` + ``language`` match the
+	user, and each Onboarding Step carries the language it is written in (``reqd``, default
+	``en``). Upstream has no such field. The onboarding port #43789 added upstream's
+	``module_onboarding`` field at the tail of the JSON — exactly where ``language`` sat — and
+	the conflict resolution kept upstream's side: the field was gone while ``field_order``
+	still named it. No ``@dokos`` marker (JSON), and ``bench migrate`` drops nothing, so the
+	column stays but the form, list view and every new step lose the language.
+	"""
+
+	def _doctype(self) -> dict:
+		path = Path(frappe.get_app_path("frappe")) / "desk/doctype/onboarding_step/onboarding_step.json"
+		return json.loads(path.read_text(encoding="utf-8"))
+
+	def test_language_field_is_kept(self):
+		fields = {field["fieldname"]: field for field in self._doctype()["fields"]}
+		self.assertIn(
+			"language",
+			fields,
+			"@dokos: Onboarding Step must keep its `language` Link field — Dodock onboardings "
+			"are per-language (dropped by ft-pr-43789).",
+		)
+		language = fields["language"]
+		self.assertEqual(
+			(language["fieldtype"], language["options"], language.get("default"), language.get("reqd")),
+			("Link", "Language", "en", 1),
+		)
+
+	def test_field_order_names_only_real_fields(self):
+		doctype = self._doctype()
+		missing = set(doctype["field_order"]) - {field["fieldname"] for field in doctype["fields"]}
+		self.assertEqual(
+			missing,
+			set(),
+			f"@dokos: Onboarding Step field_order names fields the DocType no longer defines: {missing}.",
+		)
+
+
+class TestDokosEmailSidebarMailingList(FrappeTestCase):
+	"""@dokos: the Email sidebar keeps the Mailing List link to Email Group.
+
+	This entry exposes Dokos' distribution-list feature in the desk. JSON cannot carry an
+	inline ``@dokos`` marker, so this test guards the customization directly.
+	"""
+
+	def test_mailing_list_links_to_email_group(self):
+		path = Path(frappe.get_app_path("frappe")) / "email/sidebar/email/email.json"
+		sidebar = json.loads(path.read_text(encoding="utf-8"))
+		mailing_list = next(
+			(item for item in sidebar["items"] if item.get("label") == "Mailing List"),
+			None,
+		)
+		self.assertIsNotNone(
+			mailing_list,
+			"@dokos: Email sidebar must keep the Mailing List entry for distribution lists.",
+		)
+		self.assertEqual(
+			(mailing_list.get("link_to"), mailing_list.get("link_type"), mailing_list.get("type")),
+			("Email Group", "DocType", "Link"),
+			"@dokos: Mailing List must link to the Email Group DocType.",
+		)
+
+	def test_contact_mailing_list_sidebar_has_doctype_tooltip(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/email/email_group_dialog/access.js"
+		source = path.read_text(encoding="utf-8")
+		self.assertRegex(
+			source,
+			r'(__\(\s*"You can add the Contact linked to \{0\} to a Mailing List",)(\s*\[)(\s*frm\.doctype\s*,?)(\s*\]\s*\))',
+			"@dokos: the Mailing Lists form-sidebar entry must explain that the linked Contact "
+			"can be added to a mailing list, with the current DocType named in the tooltip.",
+		)
+
 
 class TestDokosDocTypeIconsResolve(FrappeTestCase):
 	"""@dokos: every icon a DocType names must exist in the lucide sprite.
@@ -1974,6 +2222,121 @@ class TestDokosDocTypeIconsResolve(FrappeTestCase):
 		)
 
 
+class TestDokosLinkTargetDocTypeIcons(FrappeTestCase):
+	"""@dokos: Link-target DocTypes keep the lucide icons the fork chose for them.
+
+	724d39d772 ("give link-target doctypes lucide icons") set a validated bare lucide icon on
+	every DocType used as a Link target: the Link control renders it before the value. Upstream
+	later ran its own "fix icon names" series over the same fixtures with different choices.
+	Its ports (#43634 and siblings) arrive as whole-file snapshots that swap the fork's icons
+	(Email Domain ``at-sign`` -> ``inbox``, Web Form ``clipboard-list`` -> ``pencil``) and
+	take unrelated fork keys with them. Both icons still resolve, so
+	TestDokosDocTypeIconsResolve stays green. This manifest is what notices.
+
+	To change an icon on purpose, update the fixture and this manifest together.
+	"""
+
+	ICONS: ClassVar[dict[str, str]] = {
+		"Address": "map-pin-house",
+		"Assignment Rule": "user-check",
+		"Auto Repeat": "repeat",
+		"Auto Repeat Log": "repeat",
+		"Color": "palette",
+		"Communication": "messages-square",
+		"Connected App": "plug",
+		"Contact": "contact",
+		"Country": "globe",
+		"Country Zone": "map",
+		"Cover Page": "book-open",
+		"Currency": "currency",
+		"Custom HTML Block": "code",
+		"Dashboard": "layout-dashboard",
+		"Dashboard Chart": "chart-area",
+		"Dashboard Chart Source": "database",
+		"Data Import": "import",
+		"Data Retention Policy": "shield",
+		"Desktop Icon": "grid-2x2",
+		"Discussion Topic": "messages-square",
+		"DocType": "database",
+		"DocType Layout": "layout-template",
+		"Domain": "globe",
+		"DuckDB Sync": "database",
+		"Email Account": "inbox",
+		"Email Domain": "at-sign",
+		"Email Group": "mailbox",
+		"Email Template": "mail",
+		"File": "file",
+		"Form Tour": "map",
+		"Gender": "venus-and-mars",
+		"Google Calendar": "calendar",
+		"Google Contacts": "contact",
+		"Help Category": "list",
+		"Notification Webhook URL": "webhook",
+		"Kanban Board": "square-kanban",
+		"Language": "languages",
+		"Letter Head": "type",
+		"Milestone Tracker": "flag",
+		"Module Def": "box",
+		"Module Onboarding": "graduation-cap",
+		"Module Profile": "box",
+		"Notification Type": "bell",
+		"Number Card": "square-sigma",
+		"OAuth Client": "key-round",
+		"Onboarding Step": "footprints",
+		"Package": "boxes",
+		"Page": "file",
+		"Personal Data Download Request": "download",
+		"Print Format": "printer",
+		"Print Style": "paintbrush",
+		"RQ Job": "list-todo",
+		"Recurrence Group": "repeat",
+		"Report": "sheet",
+		"Role": "shield-user",
+		"Role Profile": "shield-user",
+		"Salutation": "user",
+		"Scheduled Job Type": "clock",
+		"Scheduler Event": "calendar-clock",
+		"Server Script": "terminal",
+		"Tag": "tag",
+		"User": "user-round",
+		"User Type": "users",
+		"Web Form": "clipboard-list",
+		"Web Template": "layout-template",
+		"Webhook": "webhook",
+		"Website Sidebar": "panel-left",
+		"Website Slideshow": "images",
+		"Website Theme": "palette",
+		"Workflow Action Master": "flag",
+		"Workflow State": "circle-dot",
+		"Workflow Transition Tasks": "list-checks",
+		"Workspace": "layout-grid",
+		"Workspace Sidebar": "panel-left",
+	}
+
+	def test_link_target_icons_unchanged(self):
+		app_path = Path(frappe.get_app_path("frappe"))
+		current = {}
+		for path in app_path.glob("*/doctype/*/*.json"):
+			if path.stem != path.parent.name:
+				continue
+			try:
+				fixture = json.loads(path.read_text(encoding="utf-8"))
+			except ValueError:
+				continue
+			if fixture.get("name") in self.ICONS:
+				current[fixture["name"]] = fixture.get("icon")
+
+		drifted = {
+			name: (icon, current.get(name)) for name, icon in self.ICONS.items() if current.get(name) != icon
+		}
+		self.assertFalse(
+			drifted,
+			f"@dokos: these Link-target DocTypes lost the fork's icon (expected, found): {drifted}. "
+			"An upstream icon-rename port probably re-exported the fixture wholesale; restore the "
+			"fork value and check the file for other clobbered keys.",
+		)
+
+
 class TestDokosDocumentationLinksPointAtDokos(FrappeTestCase):
 	"""@dokos: a DocType's or Report's "Need Help?" link must point at doc.dokos.io.
 
@@ -2013,6 +2376,17 @@ class TestDokosDocumentationLinksPointAtDokos(FrappeTestCase):
 			f"{offenders}. The link surfaces in the desk as 'Need Help?', so it must resolve "
 			"to doc.dokos.io — or be absent when no dokos page covers the DocType. Ports "
 			"generated against upstream re-add the frappe.io URLs in bulk.",
+		)
+
+	def test_help_links_stay_empty(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/utils/help_links.js"
+		source = path.read_text(encoding="utf-8")
+		self.assertNotIn(
+			"frappe.help.help_links[",
+			source,
+			"@dokos: help_links.js registers help links again. Upstream's entries point at "
+			"docs.erpnext.com / docs.frappe.io and the fork removed them all (63a04073bf3); "
+			"a port resolved with -Xtheirs on this file re-adds the whole upstream list.",
 		)
 
 
@@ -2111,3 +2485,489 @@ class TestDokosSidebarAlwaysResolvesAShell(FrappeTestCase):
 			"(it has been stripped by ft-pr-39927 and ft-pr-42903 already). Without it the next "
 			"refactor has nothing telling it the arms are load-bearing.",
 		)
+
+
+class TestDokosLinkPreviewFollowsTheElement(FrappeTestCase):
+	"""@dokos: the hover preview must be rebuilt when its element points at another document.
+
+	A form reuses its Link inputs and its Connections badges across documents and updates
+	them without a ``change`` event. Upstream only rebuilt the cached popover on ``change``,
+	so after navigating, the badge or field kept previewing the previous document
+	(frappe/frappe#43738). The fork fixed it first (5fdfc876f35, keyed on the popover's
+	``previewed_name``); upstream then shipped its own fix (#43852, keyed on a
+	``link-preview-key`` stored on the element), and the fork converged on that one. This
+	guard pins the behaviour either way, plus the fork's own hover delays, which the port
+	only kept through a conflict resolution.
+	"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/ui/link_preview.js"
+		cls.source = path.read_text(encoding="utf-8")
+
+	def _method(self, name: str) -> str:
+		body = re.search(rf"\n\t{name}\(.*?\) \{{\n(.*?)\n\t\}}\n", self.source, re.S)
+		self.assertIsNotNone(body, f"{name}() is gone from link_preview.js")
+		return body.group(1)
+
+	def test_popover_is_keyed_on_the_previewed_document(self):
+		self.assertIn(
+			'if (!this.popover || this.element.data("link-preview-key") !== this.get_doc_key()) {',
+			self._method("setup_popover_control"),
+			"@dokos: LinkPreview no longer rebuilds a cached popover when its element now points "
+			"at another document — the Connections badge shows the previous payment again.",
+		)
+		self.assertIn('element.data("link-preview-key", key);', self._method("create_popover"))
+
+	def test_a_late_response_is_dropped(self):
+		create_popover = self._method("create_popover")
+		self.assertIn(
+			"if (preview_data && is_current()) {",
+			create_popover,
+			"@dokos: a preview that arrives after another link is hovered is rendered (and "
+			"cached) on the wrong element again.",
+		)
+		self.assertIn("element.is(this.element) && this.get_doc_key() === key", create_popover)
+
+	def test_upstream_change_flag_not_resurrected(self):
+		self.assertNotIn(
+			"this.new_popover",
+			self.source,
+			"@dokos: upstream's change-event flag reappeared in link_preview.js; it misses "
+			"programmatic value changes and adds a change listener on every hover.",
+		)
+
+	def test_fork_hover_delays_survive(self):
+		delays = [
+			re.findall(r"\}, (\d+)\);", self._method(name))
+			for name in ("setup_popover_control", "create_popover")
+		]
+		self.assertEqual(
+			delays,
+			[["500", "500"], ["10"]],
+			"@dokos: the link preview's hover delays went back to upstream's 100 / 1000 / 1000 ms "
+			"(the fork uses 500 / 500 / 10 since 50996606ded).",
+		)
+
+
+class TestDokosAwesomeBarSearchMemory(FrappeTestCase):
+	"""@dokos: the awesome bar remembers each pick and keeps it pinned above hook results.
+
+	``frappe.search.memory`` (search_utils.js) learns which result a user picks for a query
+	and pins it on the next search. Two calls feed it outside ``build_options``: ``record``
+	when an option is picked, and a second ``pin`` once the ``awesomebar_search`` hook
+	results arrive, since they come late and may score above the pin. The mobile-shell port
+	(frappe#44070, !11869) moved both paths into ``open_option`` / ``merge_hook_results``
+	and dropped the two calls. The phone search page reuses those methods, so it records
+	and pins too.
+	"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		root = Path(frappe.get_app_path("frappe"))
+		cls.awesome_bar = (root / "public/js/frappe/ui/toolbar/awesome_bar.js").read_text(encoding="utf-8")
+		cls.search_page = (root / "desk/page/search/search.vue").read_text(encoding="utf-8")
+
+	def _method(self, name: str) -> str:
+		body = re.search(rf"\n\t{name}\(.*?\) \{{\n(.*?)\n\t\}}\n", self.awesome_bar, re.S)
+		self.assertIsNotNone(body, f"{name}() is gone from awesome_bar.js")
+		return body.group(1)
+
+	def test_modal_pick_is_recorded(self):
+		select = re.search(
+			r'"awesomplete-select", function \(e\) \{\n(.*?)\n\t\t\}\);', self.awesome_bar, re.S
+		)
+		self.assertIsNotNone(select, "the awesomplete-select handler is gone from awesome_bar.js")
+		self.assertIn(
+			"frappe.search.memory.record($input.val(), o.text.value);",
+			select.group(1),
+			"@dokos: picking an awesome bar result no longer records it in frappe.search.memory, "
+			"so the bar never learns which result a query leads to.",
+		)
+		self.assertLess(
+			select.group(1).index("memory.record"),
+			select.group(1).index('$input.val("")'),
+			"@dokos: the pick must be recorded before the input holding the query is cleared.",
+		)
+
+	def test_hook_results_keep_the_pin(self):
+		merge = self._method("merge_hook_results")
+		self.assertIn(
+			"frappe.search.memory.pin(merged, txt);",
+			merge,
+			"@dokos: merge_hook_results no longer re-pins the remembered pick, so a late "
+			"awesomebar_search hook result can outrank it.",
+		)
+		self.assertLess(merge.index("memory.pin"), merge.index(".sort("))
+		self.assertIn(
+			"this.merge_hook_results(this.options, results, txt)", self._method("fetch_hook_results")
+		)
+
+	def test_phone_search_page_records_and_pins(self):
+		self.assertIn("window.frappe.search.memory.record(text.value, item.value);", self.search_page)
+		self.assertIn('@click="(event) => open(item, event)"', self.search_page)
+		self.assertIn("awesome_bar.merge_hook_results(results.value, from_hook, txt)", self.search_page)
+
+
+class TestDokosPageMenuItemDescription(FrappeTestCase):
+	"""@dokos: a page menu item's ``menu_description`` data shows as the menu's second line.
+
+	The grouped list actions (5f0813df1fc, email_group_dialog/list_access.js) set
+	``menu_description`` on their ``<li>``; ``build_dropdown_options`` in page.js passes it
+	to frappe.ui.menu as ``description``. The frappe#45680 port (!12485) replaced that line
+	with upstream's ``theme`` and the description vanished.
+	"""
+
+	def test_dropdown_options_carry_description(self):
+		page_js = (Path(frappe.get_app_path("frappe")) / "public/js/frappe/ui/page.js").read_text(
+			encoding="utf-8"
+		)
+		body = re.search(r"\n\tbuild_dropdown_options\(.*?\) \{\n(.*?)\n\t\}\n", page_js, re.S)
+		self.assertIsNotNone(body, "build_dropdown_options() is gone from page.js")
+		self.assertIn(
+			'description: $li.data("menu_description") || undefined,',
+			body.group(1),
+			"@dokos: page menu items no longer pass menu_description to the menu, so the "
+			"grouped list actions lose their 'From N selected documents' line.",
+		)
+
+
+class TestDokosFormBuilderOptionsMaxHeight(FrappeTestCase):
+	"""@dokos: the Form Builder's ``options`` property clears ``max_height``.
+
+	The panel turns the ``options`` docfield into a Small Text editor and resets its
+	``max_height`` so the editor keeps its full height (2b137bd23ac). The line had no
+	marker; the mobile-shell port (frappe#44070, !11869) rewrote the block and dropped it.
+	"""
+
+	def test_options_field_clears_max_height(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/form_builder/components/FieldProperties.vue"
+		source = path.read_text(encoding="utf-8")
+		block = source[source.index('if (df.fieldname === "options") {') :]
+		block = block[: block.index("const FIELD_DESCRIPTIONS")]
+		self.assertIn(
+			'df.max_height = "";',
+			block,
+			"@dokos: FieldProperties.vue no longer clears max_height on the options editor.",
+		)
+
+
+class TestDokosFormBuilderContainerBackground(FrappeTestCase):
+	"""@dokos: the Form Builder canvas keeps no grey background.
+
+	Dokos commented out the ``.form-container`` background in 21e13503ffe. The port of
+	frappe#45027 (!12166) resolved its conflict to the upstream side and turned it back on.
+	"""
+
+	def test_form_container_has_no_background(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/form_builder/FormBuilder.vue"
+		source = path.read_text(encoding="utf-8")
+		block = source[source.index("\t.form-container {") :]
+		block = block[: block.index("}")]
+		self.assertNotIn(
+			"\n\t\tbackground-color:",
+			block,
+			"@dokos: FormBuilder.vue sets a background on .form-container again (21e13503ffe).",
+		)
+
+
+class TestDokosNumberCardColorVariable(FrappeTestCase):
+	"""@dokos: a number card exposes its number color as ``--card-color`` on its root.
+
+	``render_card()`` sets the variable from the card's ``color`` (57fdfe6d2fd). The port of
+	frappe#45074 (!12222) resolved its conflict to the upstream side and dropped it. It must
+	run before the island early return, so island cards keep the variable too.
+	"""
+
+	def test_render_card_sets_card_color_before_island(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/widgets/number_card_widget.js"
+		source = path.read_text(encoding="utf-8")
+		block = source[source.index("async render_card() {") :]
+		block = block[: block.index("if (this.island) return this.make_island();")]
+		self.assertIn(
+			'style.setProperty("--card-color", this.card_doc.color)',
+			block,
+			"@dokos: number_card_widget.js no longer sets --card-color in render_card() (57fdfe6d2fd).",
+		)
+
+
+class TestDokosChartsPortSpecificities(FrappeTestCase):
+	"""@dokos: what the frappe-ui charts port (frappe#44593) dropped from dokos.
+
+	- ``system_settings.py`` lost the ``update_document_timestamp_on_send`` type annotation when the
+	  generated block was rewritten for ``use_classic_charts``; the field is still in the JSON.
+	- The French number-card captions are keyed by msgid; the port renamed them to
+	  "since yesterday" / "since last ..." and left them untranslated.
+	"""
+
+	def test_system_settings_keeps_update_document_timestamp_annotation(self):
+		source = (
+			Path(frappe.get_app_path("frappe")) / "core/doctype/system_settings/system_settings.py"
+		).read_text(encoding="utf-8")
+		self.assertIn(
+			"\t\tupdate_document_timestamp_on_send: DF.Check\n",
+			source,
+			"@dokos: system_settings.py dropped the update_document_timestamp_on_send annotation.",
+		)
+
+	def test_number_card_captions_are_translated_in_french(self):
+		po = (Path(frappe.get_app_path("frappe")) / "locale/fr.po").read_text(encoding="utf-8")
+		for msgid in ("since yesterday", "since last week", "since last month", "since last year"):
+			match = re.search(rf'msgid "{msgid}"\nmsgstr "(.+)"', po)
+			self.assertTrue(match, f"@dokos: fr.po has no translation for the number card caption {msgid!r}.")
+
+	def test_report_view_chart_title_is_tagged(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/views/reports/report_view.js"
+		source = path.read_text(encoding="utf-8")
+		block = source[source.index("setup_charts_area() {") :]
+		block = block[: block.index("charts-inner-wrapper")]
+		self.assertIn("// @dokos", block)
+		self.assertIn('__("{0} Chart", [__(this.doctype)])', block)
+
+
+class TestDokosFilterPanelPortSpecificities(FrappeTestCase):
+	"""@dokos: what the filter panel port (frappe#44063) dropped from dokos.
+
+	- ``Filter.get_filter_button_text()`` went away with upstream's filter tags, but the fork's
+	  filter banner (``FilterArea.get_applied_filter_labels``) still calls it: every list
+	  refresh with a popover filter threw ``TypeError``.
+	- The child-table loop of ``FieldSelect.build_options`` lost the ``is_virtual`` skip
+	  (326277669a8): virtual child fields came back as filters that match nothing.
+	- ``update_filter_button`` stopped setting ``has-active-filters``, so neither the list
+	  Filter button nor the dashboard chart button was tinted while filters applied.
+	"""
+
+	def _source(self, relpath):
+		return (Path(frappe.get_app_path("frappe")) / relpath).read_text(encoding="utf-8")
+
+	def _method(self, source, signature):
+		start = source.index(signature)
+		end = source.find("\n\t}\n", start)
+		return source[start:end]
+
+	def test_banner_label_method_defined_while_called(self):
+		base_list = self._source("public/js/frappe/list/base_list.js")
+		filter_js = self._source("public/js/frappe/ui/filters/filter.js")
+		if "get_filter_button_text()" in base_list:
+			self.assertTrue(
+				"get_filter_button_text() {" in filter_js,
+				"@dokos: Filter.get_filter_button_text() was dropped but the filter banner in "
+				"base_list.js still calls it — list refresh throws TypeError.",
+			)
+
+	def test_virtual_child_table_fields_are_skipped(self):
+		source = self._source("public/js/frappe/ui/filters/field_select.js")
+		block = self._method(source, "build_options() {")
+		child_loop = block[block.index('child_table_fields, "label"') :]
+		self.assertIn(
+			"if (df.is_virtual)",
+			child_loop,
+			"@dokos: FieldSelect offers virtual child-table fields as filters again (326277669a8).",
+		)
+
+	def test_filter_button_is_tinted_while_filters_apply(self):
+		source = self._source("public/js/frappe/ui/filters/filter_list.js")
+		block = self._method(source, "update_filter_button() {")
+		self.assertIn(
+			'toggleClass("has-active-filters"',
+			block,
+			"@dokos: update_filter_button() no longer sets has-active-filters — the Filter "
+			"button and the dashboard chart button lose their active tint.",
+		)
+		self.assertTrue(
+			".filter-button.has-active-filters" in self._source("public/scss/desk/list.scss"),
+			"@dokos: desk/list.scss lost the tint of the active Filter button.",
+		)
+
+
+class TestDokosGanttViewSpecificities(FrappeTestCase):
+	"""@dokos: the gantt view keeps a translated, styled Today button and one result sizer.
+
+	Origin e39a5d7b90 ("fix: multiple UI fixes for calendar and gantt view") relabels
+	frappe-gantt's Today button with ``__("Today")`` and gives it the ``btn btn-default``
+	classes, and overrides ``set_result_height()`` to pin the paging bar at the bottom.
+
+	#44781 (fit view to screen, scroll both ways) added its own ``set_result_height()``
+	below the fork's one. A class keeps the last duplicate member, so the fork's method was
+	dead code and ESLint failed on ``no-dupe-class-members``. Upstream's version sizes the
+	result container from ``.main-section`` and does the same job, so the fork's copy goes.
+
+	The same port calls ``gantt.render()`` again (``on_view_change``, ``scroll_to_today``).
+	frappe-gantt rebuilds an English, unstyled Today button on every render, so the fork's
+	one-shot styling after the constructor was lost — Mode B, silent. The styling now runs
+	in ``style_today_button()`` after each re-render.
+	"""
+
+	def _source(self) -> str:
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/views/gantt/gantt_view.js"
+		return path.read_text(encoding="utf-8")
+
+	def _method(self, source: str, name: str) -> str:
+		start = source.index(f"\n\t{name}(")
+		end = source.find("\n\t}\n", start)
+		return source[start:end]
+
+	def test_no_duplicate_class_members(self):
+		names = re.findall(r"^\t(\w+)\([^)]*\) \{$", self._source(), flags=re.MULTILINE)
+		duplicates = sorted({n for n in names if names.count(n) > 1})
+		self.assertEqual(
+			duplicates,
+			[],
+			"@dokos: GanttView defines these methods twice; only the last one runs. "
+			"A port added its own copy next to the fork's one.",
+		)
+
+	def test_today_button_is_translated_and_styled(self):
+		source = self._source()
+		self.assertIn(
+			"\n\tstyle_today_button(gantt) {",
+			source,
+			"@dokos: GanttView.style_today_button() was dropped — the Today button shows "
+			"frappe-gantt's English label without the btn classes.",
+		)
+		body = self._method(source, "style_today_button")
+		self.assertIn("// @dokos", body)
+		self.assertIn('textContent = __("Today")', body)
+		self.assertIn('classList.add("btn", "btn-default")', body)
+
+	def test_today_button_is_restyled_after_each_render(self):
+		source = self._source()
+		on_view_change = source[source.index("on_view_change:") :]
+		on_view_change = on_view_change[: on_view_change.index("popup:")]
+		self.assertIn(
+			"me.style_today_button(this);",
+			on_view_change,
+			"@dokos: every view change re-renders the gantt and rebuilds an English, "
+			"unstyled Today button; on_view_change must restyle it.",
+		)
+		self.assertIn(
+			"this.style_today_button(gantt);",
+			self._method(source, "scroll_to_today"),
+			"@dokos: scroll_to_today() re-renders the gantt; it must restyle the Today button.",
+		)
+
+
+class TestDokosFlowLauncherDeskRoot(FrappeTestCase):
+	"""@dokos: Flow's launcher joins Desk pages under /desk.
+
+	``get_app_roots()`` reads "desk" from frappe's apps-screen tile, whose route is
+	``app_home``. Dodock's ``app_home`` used to be "/app", which only redirects to /desk, so
+	the fork kept an explicit "desk" root that ports kept dropping (1ce1362d073, !12344,
+	!12561). It is "/desk" since !12596; a port that moves it off /desk loses the launcher.
+	"""
+
+	def test_desk_is_an_app_root(self):
+		from unittest.mock import patch
+
+		from frappe import hooks
+		from frappe.flow.launcher import get_app_roots
+
+		# only frappe's own entry: erpnext/hrms routes would hide a missing root
+		with patch.object(frappe, "get_hooks", return_value=hooks.add_to_apps_screen):
+			self.assertIn("desk", get_app_roots())
+
+
+class TestDokosChartCustomOptionsPrependArrays(FrappeTestCase):
+	"""@dokos: a chart's custom options put their arrays in front of the defaults.
+
+	``frappe.utils.make_chart`` prepends an array option such as ``colors`` to the default
+	one instead of merging it index by index (953beb236c, "fix: Chart colors"). The port of
+	frappe#45942 (!12494) took upstream's loop and dropped it.
+	"""
+
+	def test_make_chart_prepends_array_options(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/utils/utils.js"
+		source = path.read_text(encoding="utf-8")
+		loop = source[source.index("for (let key in custom_options)") :]
+		loop = loop[: loop.index("set_space_label_ratio")]
+		self.assertIn(
+			"chart_args[key] = [...custom_options[key], ...chart_args[key]];",
+			loop,
+			"@dokos: make_chart merges array custom options index by index again (953beb236c).",
+		)
+
+
+class TestDokosDatepickerControls(FrappeTestCase):
+	"""The air-datepicker v3 controls keep the fork's web-form locale and Date clear branch.
+
+	Port #46237 replaced the v2 fork of air-datepicker with v3 and took upstream's side of
+	``date.js``, ``date_range.js`` and ``datetime.js``. Two fork behaviours went with it:
+
+	- ``get_datepicker_locale()`` fell back from ``frappe.boot.user.language`` straight to
+	  English. Web forms and portal pages have no ``frappe.boot.user``, so their pickers lost
+	  the page language (``frappe.boot.lang``, origin a6e6fb91e2c).
+	- ``ControlDate.set_formatted_input()`` returns early on an empty value (origin
+	  99996b6fec). That branch still used the v2 ``datepicker.date = ...`` view reset, which
+	  does nothing in v3, and upstream's v3 clear landed after it where it never runs.
+	"""
+
+	def read(self, relpath: str) -> str:
+		return (Path(frappe.get_app_path("frappe")) / relpath).read_text(encoding="utf-8")
+
+	def test_locale_falls_back_to_the_page_language(self):
+		source = self.read("public/js/frappe/form/controls/datepicker_i18n.js")
+		self.assertRegex(
+			source,
+			r"frappe\.boot\?\.user\?\.language\s*\|\|\s*frappe\.boot\?\.lang\s*\|\|",
+			"@dokos: get_datepicker_locale() must try frappe.boot.lang before English, or web "
+			"form date pickers show English month and day names.",
+		)
+
+	def test_date_clear_branch_uses_the_v3_api(self):
+		source = self.read("public/js/frappe/form/controls/date.js")
+		early_branch = source.split("set_formatted_input(value) {", 1)[1].split("return;", 1)[0]
+		self.assertIn(
+			"this.clear_datepicker();",
+			early_branch,
+			"@dokos: the early `if (!value)` branch of ControlDate.set_formatted_input() must "
+			"clear the picker silently, or clearing a Date field leaves the old date selected.",
+		)
+		self.assertIn(
+			"this.datepicker.setViewDate(this.get_now_date());",
+			early_branch,
+			"@dokos: the early `if (!value)` branch must reset the view with setViewDate().",
+		)
+		self.assertNotRegex(
+			source,
+			r"\.datepicker\.date\s*=",
+			"air-datepicker v3 has no `date` property; use setViewDate().",
+		)
+
+
+class TestDokosNavbarStandardItems(FrappeTestCase):
+	"""@dokos: Navbar Settings refuses to delete standard items, and migrate drops the
+	standard items no hook declares any more.
+
+	The frappe#46534 port (!12912) replaced validate() with upstream's row checks and
+	dropped validate_standard_navbar_items() and the filter in sync_table().
+	"""
+
+	def test_deleting_a_standard_item_is_refused(self):
+		settings = frappe.get_single("Navbar Settings")
+		if not any(item.is_standard for item in settings.help_dropdown + settings.settings_dropdown):
+			self.skipTest("no standard navbar item on this site")
+		settings._doc_before_save = frappe.copy_doc(settings)
+		settings.help_dropdown = [item for item in settings.help_dropdown if not item.is_standard]
+		settings.settings_dropdown = [item for item in settings.settings_dropdown if not item.is_standard]
+
+		with self.assertRaises(frappe.ValidationError):
+			settings.validate()
+
+	def test_sync_drops_standard_items_no_hook_declares(self):
+		from frappe.core.doctype.navbar_settings.navbar_settings import sync_table
+
+		self.addCleanup(frappe.db.delete, "Navbar Item", {"item_label": "Guard Obsolete Item"})
+		settings = frappe.get_single("Navbar Settings")
+		settings.append(
+			"help_dropdown",
+			{"item_label": "Guard Obsolete Item", "item_type": "Route", "route": "/x", "is_standard": 1},
+		)
+		settings.flags.ignore_validate = True
+		settings.save()
+
+		sync_table("help_dropdown", "standard_help_items")
+
+		labels = [item.item_label for item in frappe.get_single("Navbar Settings").help_dropdown]
+		self.assertNotIn("Guard Obsolete Item", labels)

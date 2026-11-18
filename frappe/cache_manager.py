@@ -36,7 +36,6 @@ global_cache_keys = (
 	"active_modules",
 	"assignment_rule",
 	"server_script_map",
-	"wkhtmltopdf_version",
 	"domain_restricted_doctypes",
 	"domain_restricted_pages",
 	# hash of per-module sidebar bases; `on_module_content_changed` busts single fields, this
@@ -52,6 +51,7 @@ global_cache_keys = (
 	"information_schema:counts",
 	"db_tables",
 	"server_script_autocompletion_items",
+	"flow_enabled",
 	*doctype_map_keys,
 )
 
@@ -78,8 +78,7 @@ user_cache_keys = (
 doctype_cache_keys = (
 	"last_modified",
 	"linked_doctypes",
-	"workflow",
-	"data_import_column_header_map",
+	"workflows",
 )
 
 wildcard_keys = (
@@ -293,22 +292,6 @@ def build_domain_restricted_page_cache(*args, **kwargs):
 	frappe.cache.set_value("domain_restricted_pages", pages)
 
 	return pages
-
-
-def build_domain_restricted_report_cache(*args, **kwargs):  # @dokos
-	if (
-		frappe.flags.in_patch
-		or frappe.flags.in_install
-		or frappe.flags.in_migrate
-		or frappe.flags.in_import
-		or frappe.flags.in_setup_wizard
-	):
-		return []
-	active_domains = frappe.get_active_domains()
-	reports = frappe.get_all("Report", filters={"restrict_to_domain": ("IN", active_domains)}, pluck="name")
-	frappe.cache.set_value("domain_restricted_reports", reports)
-
-	return reports
 
 
 def clear_cache(user: str | None = None, doctype: str | None = None):

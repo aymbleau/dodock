@@ -87,7 +87,7 @@ frappe.ui.form.on("User", {
 					frm.doc.role_profiles && frm.doc.role_profiles.length ? 1 : 0
 				);
 
-				if (frm.doc.user_type == "System User") {
+				if (frm.doc.user_type == "System User" && frm.doc.__onload?.all_modules) {
 					var module_area = $("<div>").appendTo(frm.fields_dict.modules_html.wrapper);
 					frm.module_editor = new frappe.ModuleEditor(
 						frm,
@@ -102,11 +102,6 @@ frappe.ui.form.on("User", {
 	},
 	refresh: function (frm) {
 		let doc = frm.doc;
-
-		frappe.scroll_to_user_roles_field = function () {
-			frappe.hide_msgprint(true);
-			frm.scroll_to_field("roles_html");
-		};
 
 		frappe.xcall("frappe.apps.get_apps").then((r) => {
 			let apps = r?.map((r) => r.name) || [];
@@ -365,6 +360,24 @@ frappe.ui.form.on("User", {
 				}
 			},
 		});
+	},
+	// @dokos: allow revoking API keys
+	revoke_keys: function (frm) {
+		frappe.confirm(
+			__("Revoke the API keys of this user? Integrations using them will stop working."),
+			() => {
+				frappe.call({
+					method: "frappe.core.doctype.user.user.revoke_keys",
+					args: {
+						user: frm.doc.name,
+					},
+					callback: function () {
+						frappe.show_alert({ message: __("API keys revoked"), indicator: "green" });
+						frm.reload_doc();
+					},
+				});
+			}
+		);
 	},
 	after_save: function (frm) {
 		/**

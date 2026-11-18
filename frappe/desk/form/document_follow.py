@@ -9,14 +9,14 @@ import frappe.utils
 from frappe import _
 from frappe.model import log_types
 from frappe.query_builder import DocType
-from frappe.utils import get_url_to_form
+from frappe.utils import get_email_address, get_url_to_form
 
 if TYPE_CHECKING:
 	from frappe.model.document import Document
 
 
 @frappe.whitelist()
-def update_follow(doctype: str, doc_name: str, following: bool | str):
+def update_follow(doctype: str, doc_name: str | int, following: bool | str):
 	following = frappe.utils.sbool(following)
 	if following:
 		# @dokos: the desk form menu (toolbar.js `follow()`) is the only caller, so surface *why*
@@ -29,7 +29,7 @@ def update_follow(doctype: str, doc_name: str, following: bool | str):
 
 
 @frappe.whitelist()
-def follow_document(doctype: str, doc_name: str, throw: bool = False) -> Document | bool:
+def follow_document(doctype: str, doc_name: str | int, throw: bool = False) -> Document | bool:
 	# @dokos: keep the `throw` flag so the desk Follow menu item can tell the user *why*
 	# following was refused (untrackable doctype, notifications disabled, ...) instead of
 	# silently doing nothing. Upstream returns a bare False. The flag is UI feedback only —
@@ -101,7 +101,7 @@ def _follow_document(doctype: str, doc_name: str, user: str, *, throw: bool = Fa
 
 
 @frappe.whitelist()
-def unfollow_document(doctype: str, doc_name: str) -> bool:
+def unfollow_document(doctype: str, doc_name: str | int) -> bool:
 	return _unfollow_document(doctype, doc_name, frappe.session.user)
 
 
@@ -132,7 +132,7 @@ def send_email_alert(receiver, docinfo, timeline):
 	if receiver:
 		frappe.sendmail(
 			subject=_("Document Follow Notification"),
-			recipients=[receiver],
+			recipients=[get_email_address(receiver)],
 			template="document_follow",
 			args={
 				"docinfo": docinfo,

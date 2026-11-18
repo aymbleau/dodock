@@ -3,8 +3,13 @@
 from unittest import skipIf
 
 import frappe
-from frappe.contacts.doctype.contact.contact import contact_query, get_full_name
-from frappe.email import get_contact_list
+from frappe.contacts.doctype.contact.contact import (  # @dokos
+	contact_query,
+	get_contact_display_list,
+	get_default_contact,
+	get_full_name,
+)
+from frappe.email import get_contact_list, get_recipient_avatars
 from frappe.permissions import add_permission, update_permission_property
 from frappe.tests import IntegrationTestCase, timeout
 
@@ -35,6 +40,11 @@ class TestContact(IntegrationTestCase):
 
 		self.assertEqual(contact.phone, "+91 0000000012")
 		self.assertEqual(contact.mobile_no, "+91 0000000013")
+
+	def test_attach_field_url_scheme_validation(self):
+		with self.set_user("test@example.com"):
+			contact = frappe.new_doc("Contact", first_name="_Test Contact", image="javascript:void(0)")
+			self.assertRaises(frappe.ValidationError, contact.insert)
 
 	def test_get_full_name(self):
 		self.assertEqual(get_full_name(first="John"), "John")
@@ -169,6 +179,65 @@ class TestContact(IntegrationTestCase):
 		self.assertEqual(results[0].value, "test_contact@example.com")
 		self.assertEqual(results[0].description, "_Test Contact For _Test Supplier")
 
+	def test_get_recipient_avatars(self):
+		suffix = frappe.generate_hash(length=8)
+		with_photo = f"avatar-user-{suffix}@example.com"
+		without_photo = f"avatar-nophoto-{suffix}@example.com"
+		contact_only = f"avatar-contact-{suffix}@example.com"
+		unknown = f"avatar-unknown-{suffix}@example.com"
+
+		for email, image in ((with_photo, "/files/user.png"), (without_photo, None)):
+			frappe.get_doc(
+				doctype="User", email=email, first_name="Avatar", user_image=image, send_welcome_email=0
+			).insert()
+
+		for email, image in (
+			(with_photo, "/files/contact-for-user.png"),
+			(without_photo, "/files/contact-for-nophoto.png"),
+			(contact_only, "/files/contact.png"),
+		):
+			contact = create_contact(
+				"Avatar Contact", "Mr", emails=[{"email": email, "is_primary": 1}], save=False
+			)
+			contact.image = image
+			contact.insert()
+
+		def make_caller(can_read_contacts):
+			role = frappe.new_doc("Role", role_name=frappe.generate_hash()).insert().name
+			if can_read_contacts:
+				add_permission("Contact", role, 0, ptype="read")
+			return frappe.get_doc(
+				doctype="User",
+				email=f"caller-{frappe.generate_hash(length=8)}@example.com",
+				first_name="Caller",
+				send_welcome_email=0,
+				roles=[{"role": role}],
+			).insert()
+
+		emails = frappe.as_json([with_photo.upper(), without_photo, contact_only, unknown])
+
+		with self.set_user(make_caller(can_read_contacts=True).name):
+			result = get_recipient_avatars(emails)
+
+		# a user's own photo is never replaced by a contact's; contacts only fill the gaps
+		self.assertEqual(result["user_info"][with_photo]["image"], "/files/user.png")
+		self.assertEqual(
+			result["contact_images"],
+			{without_photo: "/files/contact-for-nophoto.png", contact_only: "/files/contact.png"},
+		)
+		self.assertNotIn(unknown, result["user_info"])
+
+		# "All" grants owner-only read, which would still count as Contact access
+		update_permission_property("Contact", "All", 0, "read", 0, validate=False)
+		# @dokos: every desk user gets "Desk User", which dokos grants full Contact read
+		update_permission_property("Contact", "Desk User", 0, "read", 0, validate=False)
+		# desk sends a native list
+		with self.set_user(make_caller(can_read_contacts=False).name):
+			result = get_recipient_avatars(frappe.parse_json(emails))
+
+		self.assertEqual(result["user_info"][with_photo]["image"], "/files/user.png")
+		self.assertEqual(result["contact_images"], {})
+
 	def test_only_one_primary_contact_per_link(self):
 		first_contact = create_contact("First Primary Contact", "Mr", save=False)
 		first_contact.is_primary_contact = 1
@@ -222,6 +291,37 @@ class TestContact(IntegrationTestCase):
 
 		with self.assertQueryCount(2):
 			contact.validate_primary_contact()
+
+	# @dokos: a disabled (former) contact is listed last, not suggested and never the default
+	def test_disabled_contact(self):
+		todo = frappe.get_doc({"doctype": "ToDo", "description": "Disabled contact link"}).insert()
+		filters = {"link_doctype": "ToDo", "link_name": todo.name}
+
+		def make_contact(name, is_primary_contact=0):
+			contact = create_contact(f"{name} {frappe.generate_hash(length=6)}", "Mr", save=False)
+			contact.is_primary_contact = is_primary_contact
+			contact.append("links", filters)
+			return contact.insert()
+
+		active = make_contact("Active Contact")
+		former = make_contact("Former Contact", is_primary_contact=1)
+		self.assertEqual(get_default_contact("ToDo", todo.name), former.name)
+
+		former.disabled = 1
+		former.save()
+		self.assertFalse(former.is_primary_contact)
+		self.assertEqual(get_default_contact("ToDo", todo.name), active.name)
+
+		suggested = [row[0] for row in contact_query("Contact", "", "name", 0, 10, filters)]
+		self.assertEqual(suggested, [active.name])
+
+		listed = get_contact_display_list("ToDo", todo.name)
+		self.assertEqual([contact.name for contact in listed], [active.name, former.name])
+		self.assertTrue(listed[1].disabled)
+
+		active.disabled = 1
+		active.save()
+		self.assertIsNone(get_default_contact("ToDo", todo.name))
 
 
 def create_contact(name, salutation, emails=None, phones=None, save=True):

@@ -6,7 +6,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Literal
 
 import frappe
-from frappe import _
+from frappe import _  # @dokos
+from frappe.utils.user import get_system_managers as _get_system_managers
 
 if TYPE_CHECKING:
 	from frappe.email.doctype.email_queue.email_queue import EmailQueue
@@ -17,7 +18,7 @@ def sendmail_to_system_managers(subject, content):
 
 
 @frappe.whitelist()
-def get_contact_list(txt: str, page_length: int = 20, extra_filters: str | None = None) -> list[dict]:
+def get_contact_list(txt: str, page_length: int = 20, extra_filters: str | list | None = None) -> list[dict]:
 	"""Return email ids for a multiselect field."""
 	if extra_filters:
 		extra_filters = frappe.parse_json(extra_filters)
@@ -51,13 +52,46 @@ def get_contact_list(txt: str, page_length: int = 20, extra_filters: str | None 
 	]
 
 
-def get_system_managers():
-	return frappe.db.sql_list(
-		"""select parent FROM `tabHas Role`
-		WHERE role='System Manager'
-		AND parent!='Administrator'
-		AND parent IN (SELECT email FROM tabUser WHERE enabled=1)"""
-	)
+@frappe.whitelist()
+def get_recipient_avatars(emails: str | list) -> dict:
+	"""User info for recipients who are users (the same info the comment stream shows),
+	and contact images for the rest. Unknown addresses are absent."""
+	try:
+		addresses = frappe.parse_json(emails)
+	except ValueError:
+		addresses = None
+
+	if not isinstance(addresses, list):
+		return {"user_info": {}, "contact_images": {}}
+
+	cleaned = (e.strip().lower() for e in addresses if isinstance(e, str) and e.strip())
+	addresses = list(dict.fromkeys(cleaned))[:100]
+
+	user_info = {}
+	frappe.utils.add_user_info(addresses, user_info)
+
+	# Contacts are the fallback, so only look up addresses without a user photo.
+	contact_images = {}
+	remaining = [a for a in addresses if not user_info.get(a, {}).get("image")]
+	if remaining and frappe.has_permission("Contact"):
+		for row in frappe.get_list(
+			"Contact",
+			fields=["`tabContact Email`.email_id", "image"],
+			filters=[
+				["Contact Email", "email_id", "in", remaining],
+				["Contact", "image", "is", "set"],
+			],
+			limit_page_length=0,
+		):
+			if row.email_id:
+				contact_images.setdefault(row.email_id.lower(), row.image)
+
+	return {"user_info": user_info, "contact_images": contact_images}
+
+
+def get_system_managers() -> list[str]:
+	"""Return the email addresses of enabled System Managers, excluding Administrator."""
+	return _get_system_managers(only_email=True)
 
 
 @frappe.whitelist()
@@ -149,7 +183,7 @@ def sendmail(
 	expose_recipients=None,
 	send_priority=1,
 	communication=None,
-	retry=1,
+	retry=None,
 	now=None,
 	read_receipt=None,
 	is_notification=False,
@@ -204,6 +238,15 @@ def sendmail(
 
 	from frappe.utils.jinja import get_email_from_template
 
+	if retry is not None:
+		from frappe.deprecation_dumpster import deprecation_warning
+
+		deprecation_warning(
+			"2026-10-14",
+			"v17",
+			"`retry` parameter is deprecated and will be removed in the future.",
+		)
+
 	if recipients is None:
 		recipients = []
 	if cc is None:
@@ -224,6 +267,9 @@ def sendmail(
 
 	if not delayed:
 		now = True
+
+	if communication and not (recipients or cc or bcc):
+		frappe.throw(frappe._("At least one recipient is required"))
 
 	from frappe.email.doctype.email_queue.email_queue import QueueBuilder
 

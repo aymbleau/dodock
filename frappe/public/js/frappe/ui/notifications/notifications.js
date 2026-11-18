@@ -213,7 +213,7 @@ frappe.ui.notifications = {
 			}
 			$.extend(frappe.route_options, filters);
 		}
-		frappe.set_route("List", doctype);
+		frappe.set_route("List", doctype, "List");
 	},
 };
 
@@ -404,7 +404,6 @@ class NotificationsView extends BaseNotificationsView {
 			method: "frappe.desk.doctype.notification_log.notification_log.get_notification_logs",
 			args: { limit: limit },
 			type: "GET",
-			cache: true,
 		});
 	}
 
@@ -519,9 +518,14 @@ class EventsView extends BaseNotificationsView {
 		this.calendar_options ??= new Promise((resolve) => {
 			frappe.model.with_doctype(this.calendar, () => {
 				const meta = frappe.get_meta(this.calendar);
-				// eval, like calendar.js does: __calendar_js is the app's own
-				// <doctype>_calendar.js shipped by the server as meta, not user input.
-				const options = (meta.__calendar_js ? eval(meta.__calendar_js) : null) || {};
+				// __calendar_js is the app's own <doctype>_calendar.js shipped by the
+				// server as meta, not user input. Read the options back from the
+				// registry, like calendar.js does, rather than from eval's completion
+				// value: a `doctype_calendar_js` hook appends its own script after the
+				// doctype's, and when that one doesn't end on an expression eval returns
+				// undefined and the calendar's get_events_method / field_map are lost.
+				if (meta.__calendar_js) eval(meta.__calendar_js);
+				const options = frappe.views.calendar[this.calendar] || {};
 				resolve({
 					events_method: options.get_events_method || "frappe.desk.calendar.get_events",
 					field_map: options.field_map || {},

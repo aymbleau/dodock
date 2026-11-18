@@ -15,22 +15,21 @@ from frappe.tests.utils import FrappeTestCase
 
 
 class TestDokosNotificationExternalCollaboration(FrappeTestCase):
-	"""@dokos: Notification keeps the generalized "External Collaboration Tool" webhook.
+	"""@dokos: Notification keeps the generalized webhook channel and its Block Editor rendering.
 
-	The fork generalizes Slack into the "Incoming Webhook URL" doctype (Slack / Teams /
-	Discord / ...): the Notification channel option is "External Collaboration Tool", the
-	target is stored in ``incoming_webhook_url``, and ``send_notification_by_channel``
-	dispatches it (``# @dokos``) to ``send_an_external_collaboration_tool_msg``. That method
-	and ``send_an_email`` both render via ``render()`` so Block Editor messages render to
-	HTML, and ``render()`` forces ``restrict_globals`` (the PR #39999 security intent).
+	The fork generalized Slack into a multi-service webhook doctype (Slack / Teams / Discord /
+	Ntfy / Raven ...). Upstream PR #44113 adopted the same design under its own names, so the
+	fork converged on them: channel "Webhook" (was "External Collaboration Tool"), field
+	``notification_webhook_url`` (was ``incoming_webhook_url``), doctype "Notification Webhook
+	URL" (was "Incoming Webhook URL"). The dokos data is moved by
+	``patches/dokos/v5_0/rename_incoming_webhook_url`` and
+	``patches/dokos/v5_0/migrate_external_collaboration_notifications``.
 
-	The restrict_globals port #39999 rewrote the method into upstream's Slack-only
-	``send_a_slack_msg`` referencing ``send_slack_message()`` / ``self.slack_webhook_url``
-	— neither exists in the fork — while the dispatch still called
-	``send_an_external_collaboration_tool_msg`` by name (``AttributeError`` on every such
-	notification), and replaced ``send_an_email``'s ``self.render(context)`` with a direct
-	``render_template(self.message, ...)`` (Block Editor messages sent as raw JSON). This
-	guard fails if any of those regress.
+	What stays dokos-specific: ``send_webhook_message`` and ``send_an_email`` render via
+	``render()`` so Block Editor messages render to HTML, and ``render()`` forces
+	``restrict_globals`` (the PR #39999 security intent). The #44113 port rendered the webhook
+	message with a direct ``render_template(self.message, ...)`` (raw Block Editor JSON posted)
+	and inlined upstream's validation in place of ``validate_message_content()``.
 	"""
 
 	@staticmethod
@@ -41,42 +40,59 @@ class TestDokosNotificationExternalCollaboration(FrappeTestCase):
 
 		return inspect.getsource(getattr(Notification, name))
 
+	@staticmethod
+	def _meta_json():
+		path = Path(frappe.get_app_path("frappe")) / "email/doctype/notification/notification.json"
+		return json.loads(path.read_text(encoding="utf-8"))
+
 	def test_dispatch_targets_an_existing_method(self):
 		from frappe.email.doctype.notification.notification import Notification
 
 		self.assertTrue(
-			hasattr(Notification, "send_an_external_collaboration_tool_msg"),
-			"@dokos: send_an_external_collaboration_tool_msg() was dropped — "
-			"send_notification_by_channel() still dispatches 'External Collaboration Tool' "
-			"to it by name, so the notification crashes with AttributeError.",
+			hasattr(Notification, "send_webhook_message"),
+			"@dokos: send_webhook_message() was dropped — send_notification_by_channel() "
+			"dispatches the 'Webhook' channel to it by name.",
 		)
 		dispatch = self._method_source("send_notification_by_channel")
-		self.assertIn(
-			"self.send_an_external_collaboration_tool_msg(",
-			dispatch,
-			"@dokos: the 'External Collaboration Tool' channel must dispatch to "
-			"send_an_external_collaboration_tool_msg() — a Slack-only rewrite breaks the fork.",
+		self.assertIn('self.channel == "Webhook"', dispatch)
+		self.assertIn("self.send_webhook_message(", dispatch)
+
+	def test_webhook_message_is_rendered_through_render(self):
+		notification = frappe.new_doc("Notification")
+		notification.update(
+			{
+				"channel": "Webhook",
+				"notification_webhook_url": "_Test Dokos Webhook",
+				"message_type": "Block Editor",
+				"message": "",
+				"message_block_editor": "{}",
+			}
+		)
+		webhook = frappe._dict(send=lambda **kwargs: sent.update(kwargs))
+		sent = {}
+		with (
+			patch.object(frappe, "get_doc", return_value=webhook),
+			patch.object(type(notification), "render", return_value="<p>rendered</p>") as render,
+		):
+			notification.send_webhook_message(
+				frappe._dict(doctype="ToDo", name="x", meta=frappe._dict(istable=0)), {"doc": {}}
+			)
+		render.assert_called_once()
+		self.assertEqual(
+			sent.get("message"),
+			"<p>rendered</p>",
+			"@dokos: the webhook message must go through render() so Block Editor messages "
+			"render to HTML — a direct render_template(self.message, ...) posts raw JSON.",
 		)
 
-	def test_webhook_method_uses_generalized_incoming_webhook(self):
-		source = self._method_source("send_an_external_collaboration_tool_msg")
+	def test_validate_keeps_validate_message_content(self):
 		self.assertIn(
-			'"Incoming Webhook URL"',
-			source,
-			"@dokos: the webhook must post through the generalized 'Incoming Webhook URL' "
-			"doctype, not Slack's send_slack_message().",
+			"self.validate_message_content()",
+			self._method_source("validate"),
+			"@dokos: validate() must call validate_message_content(): it defaults message_type "
+			"and skips Jinja validation of Block Editor messages.",
 		)
-		self.assertIn(
-			"self.incoming_webhook_url",
-			source,
-			"@dokos: the webhook target is the 'incoming_webhook_url' field, not "
-			"'slack_webhook_url' (which does not exist on the fork's Notification).",
-		)
-		self.assertIn(
-			"self.render(context)",
-			source,
-			"@dokos: the webhook message must go through render() so Block Editor messages render to HTML.",
-		)
+		self.assertIn('"Webhook"', self._method_source("validate_message_content"))
 
 	def test_send_an_email_renders_through_render(self):
 		source = self._method_source("send_an_email")
@@ -93,7 +109,7 @@ class TestDokosNotificationExternalCollaboration(FrappeTestCase):
 			"restrict_globals=True",
 			source,
 			"@dokos: render() must force restrict_globals=True (upstream PR #39999 intent) so "
-			"the Email / External Collaboration Tool render path stays sandboxed.",
+			"the Email / Webhook render path stays sandboxed.",
 		)
 
 	def test_create_system_notification_renders_with_restrict_globals(self):
@@ -121,45 +137,84 @@ class TestDokosNotificationExternalCollaboration(FrappeTestCase):
 			"A render path without it lets a System Notification template reach Jinja globals.",
 		)
 
-	def test_notification_channel_options_are_dokos(self):
-		path = Path(frappe.get_app_path("frappe")) / "email/doctype/notification/notification.json"
-		meta = json.loads(path.read_text(encoding="utf-8"))
+	def test_notification_channel_options_are_converged(self):
+		meta = self._meta_json()
 		channel = next(f for f in meta["fields"] if f.get("fieldname") == "channel")
-		self.assertIn(
-			"External Collaboration Tool",
-			channel["options"],
-			"@dokos: the Notification 'channel' must offer 'External Collaboration Tool' — "
-			"reverting to upstream's 'Slack' option clobbers the generalized webhook.",
-		)
-		self.assertTrue(
-			any(f.get("fieldname") == "incoming_webhook_url" for f in meta["fields"]),
-			"@dokos: the Notification doctype must keep the 'incoming_webhook_url' field "
-			"(Link to 'Incoming Webhook URL'), not Slack's 'slack_webhook_url'.",
+		options = channel["options"].split("\n")
+		self.assertIn("Webhook", options)
+		self.assertNotIn("External Collaboration Tool", options)
+		self.assertNotIn("Slack", options)
+		fieldnames = [f.get("fieldname") for f in meta["fields"]]
+		self.assertIn("notification_webhook_url", fieldnames)
+		self.assertNotIn(
+			"incoming_webhook_url",
+			fieldnames,
+			"@dokos: the pre-#44113 link field must not survive next to notification_webhook_url.",
 		)
 
-	def test_subject_is_visible_and_mandatory_for_external_collaboration_tool(self):
-		"""@dokos: the Subject field must depend on the fork's channel, not upstream's 'Slack'.
+	def test_subject_is_visible_and_mandatory_for_webhook(self):
+		"""@dokos: Subject is shown and required for the webhook channel.
 
-		``validate_message_content()`` validates ``self.subject`` for the
-		"External Collaboration Tool" channel and ``autoname()`` names the rule after it, so
-		Subject has to be shown *and* required for that channel. The unified-notification
-		port rewrote both eval expressions to ``in_list(['Email', 'Slack'], doc.channel)`` —
-		a channel that does not exist in dokos — which silently hides Subject on every
-		External Collaboration Tool rule and leaves it unnamed. PR #42472 re-touched the same
-		two expressions; this guard fails if either loses the fork's channel again.
+		``validate_message_content()`` validates ``self.subject`` for "Webhook" and
+		``autoname()`` names the rule after it. The #44113 port also added a second ``subject``
+		field definition next to the fork's own one, so check there is exactly one.
 		"""
-		path = Path(frappe.get_app_path("frappe")) / "email/doctype/notification/notification.json"
-		meta = json.loads(path.read_text(encoding="utf-8"))
-		subject = next(f for f in meta["fields"] if f.get("fieldname") == "subject")
+		subjects = [f for f in self._meta_json()["fields"] if f.get("fieldname") == "subject"]
+		self.assertEqual(len(subjects), 1, "@dokos: Notification defines 'subject' more than once.")
 		for key in ("depends_on", "mandatory_depends_on"):
-			self.assertIn(
-				"External Collaboration Tool",
-				subject.get(key) or "",
-				f"@dokos: Notification.subject.{key} must list 'External Collaboration Tool' "
-				"(dokos's channel) — upstream's 'Slack' does not exist in the fork, so the "
-				"Subject field disappears from External Collaboration Tool rules even though "
-				"validate_message_content() and autoname() both require it.",
-			)
+			self.assertIn("'Webhook'", subjects[0].get(key) or "")
+
+	def test_import_normalizes_dokos_exports(self):
+		from frappe.email.doctype.notification.notification import Notification
+
+		docdict = {"channel": "External Collaboration Tool", "incoming_webhook_url": "Team chat"}
+		Notification.prepare_for_import(docdict)
+		self.assertEqual(
+			docdict,
+			{"channel": "Webhook", "notification_webhook_url": "Team chat"},
+			"@dokos: JSON exports and fixtures made before #44113 use the dokos channel and field.",
+		)
+
+	def test_dokos_webhook_patches_are_registered(self):
+		from frappe.modules.patch_handler import PatchType, get_patches_from_app
+
+		self.assertIn(
+			"frappe.patches.dokos.v5_0.rename_incoming_webhook_url",
+			get_patches_from_app("frappe", PatchType.pre_model_sync),
+			"@dokos: 'Incoming Webhook URL' must be renamed before the model sync, or the "
+			"'Notification Webhook URL' fixture is imported as an empty second doctype.",
+		)
+		self.assertIn(
+			"frappe.patches.dokos.v5_0.migrate_external_collaboration_notifications",
+			get_patches_from_app("frappe", PatchType.post_model_sync),
+		)
+
+	def test_migration_moves_dokos_channel(self):
+		from frappe.patches.dokos.v5_0 import migrate_external_collaboration_notifications as patch_module
+
+		frappe.db.savepoint("dokos_webhook_migration")
+		self.addCleanup(frappe.db.rollback, save_point="dokos_webhook_migration")
+		webhook = frappe.get_doc(
+			doctype="Notification Webhook URL",
+			webhook_name=f"_Test Dokos Webhook {frappe.generate_hash(length=6)}",
+			service="Slack",
+			webhook_url="https://hooks.example.com/dokos",
+		).insert()
+		notification = frappe.get_doc(
+			doctype="Notification",
+			name=f"_Test Dokos Webhook Migration {frappe.generate_hash(length=6)}",
+			document_type="ToDo",
+			event="New",
+			channel="Webhook",
+			notification_webhook_url=webhook.name,
+			subject="Dokos webhook migration",
+			enabled=0,
+		).insert()
+		frappe.db.set_value("Notification", notification.name, "channel", "External Collaboration Tool")
+
+		patch_module.execute()
+
+		self.assertEqual(frappe.db.get_value("Notification", notification.name, "channel"), "Webhook")
 
 	def test_notification_field_order_is_intact(self):
 		"""@dokos: the Notification form layout must survive an upstream field_order splice.
@@ -197,6 +252,25 @@ class TestDokosNotificationExternalCollaboration(FrappeTestCase):
 			"They are silently dropped by Meta.sort_fields(), hiding the fact that the fork's "
 			"layout was overwritten by an upstream block.",
 		)
+		fieldnames = [f["fieldname"] for f in meta["fields"]]
+		self.assertEqual(
+			sorted({name for name in fieldnames if fieldnames.count(name) > 1}),
+			[],
+			"@dokos: Notification defines a field twice (the #44113 port added a second 'subject').",
+		)
+		for name in (
+			"sender",
+			"sender_email",
+			"send_system_notification",
+			"notification_type",
+			"trigger_section",
+		):
+			self.assertIn(
+				name,
+				field_order,
+				f"@dokos: '{name}' (fork's Sending channel / Trigger layout) must stay in field_order "
+				"— the #44113 port replaced that block with upstream's and hid these fields.",
+			)
 		self.assertIn(
 			"col_break_1",
 			field_order,
@@ -301,6 +375,26 @@ class TestDokosExternalLinkSummaryFields(FrappeTestCase):
 			"@dokos: every get_external_links() call in _get_linked_document_counts() must "
 			"thread summary_fields — the has_external_link_field() branch added by PR #40585 "
 			"must not silently drop it.",
+		)
+
+	def test_per_fieldname_probe_keeps_summary_fields(self):
+		from frappe.desk.notifications import get_external_links
+
+		# Upstream PR #44480 counts a doctype once per link field. Its snapshot port replaced
+		# the summary_fields argument with the fieldname one, and the missing-field guard must
+		# check the field being counted, not the dashboard-wide default.
+		result = get_external_links(
+			"ToDo",
+			"dokos-nonexistent-ref",
+			frappe._dict(fieldname="dokos_nonexistent_column"),
+			{"field": "reference_name", "label": "Ref"},
+			"reference_name",
+		)
+		self.assertEqual(result.get("fieldname"), "reference_name")
+		self.assertIn(
+			"total_sum",
+			result,
+			"@dokos: a per-fieldname external-link count must still compute the summary_fields sums.",
 		)
 
 
@@ -633,6 +727,24 @@ class TestDokosNotificationDefaultCalendar(FrappeTestCase):
 				f"@dokos: notifications.js EventsView must keep '{token}' — {why}.",
 			)
 
+	def test_events_view_reads_calendar_options_from_the_registry(self):
+		# An app's `doctype_calendar_js` hook is appended after the doctype's own
+		# <doctype>_calendar.js; when it doesn't end on an expression, eval()'s completion
+		# value is undefined (seen with vt_internal's Event calendar: TypeError on
+		# `get_events_method` at every desk load, and the notification panel never built).
+		source = self._events_view_js()
+		self.assertIn(
+			"frappe.views.calendar[this.calendar]",
+			source,
+			"@dokos: EventsView must read the calendar options from frappe.views.calendar, "
+			"like calendar.js does — not from eval()'s return value.",
+		)
+		self.assertIsNone(
+			re.search(r"=\s*\(?[^;\n]*\beval\(", source),
+			"@dokos: EventsView must not assign eval(meta.__calendar_js)'s completion value — "
+			"it is undefined whenever a hooked calendar script ends on a statement.",
+		)
+
 
 class TestDokosEventsPortalMenu(FrappeTestCase):
 	"""@dokos: the Events portal menu item (standard_portal_menu_items hook) is preserved.
@@ -654,6 +766,26 @@ class TestDokosEventsPortalMenu(FrappeTestCase):
 			"without it the dokos Events portal page disappears from Portal Settings.",
 		)
 
+	def test_events_route_resolves_to_the_event_list(self):
+		"""The menu item points at ``/events``; only the ``website_route_rules`` hook serves it.
+
+		``Event`` has a web view but no DocType route, so nothing else maps ``/events`` to the
+		Event list (origin 999a54f5166, "New list view for event portal"). The Studio merge port
+		(#44825) replaced that rule with its own ``/studio`` one, which left the menu item
+		pointing at a 404.
+		"""
+		from frappe.utils import set_request
+		from frappe.website.path_resolver import resolve_from_map
+
+		frappe.cache.delete_value("website_route_rules")
+		set_request(method="GET", path="/events")
+		self.assertEqual(
+			resolve_from_map("events"),
+			"Event",
+			"@dokos: '/events' no longer resolves to the Event list — restore the "
+			'{"from_route": "/events", "to_route": "Event"} entry in hooks.py website_route_rules.',
+		)
+
 
 class TestDokosNotificationFormEditorSelect(FrappeTestCase):
 	"""@dokos: the Notification form keeps its Editor selector and its Expedition section.
@@ -667,12 +799,12 @@ class TestDokosNotificationFormEditorSelect(FrappeTestCase):
 	  offers Rich Text / Block Editor on top of upstream's Markdown / HTML / Plain Text; the
 	  ``message_type`` handler swaps the ``message`` control for the matching editor. This
 	  helper unlocks the selector for Email / System Notification, pins the channels that
-	  cannot carry rich content (External Collaboration Tool, SMS) to Markdown, and — via its
+	  cannot carry rich content (Webhook, SMS) to Markdown, and — via its
 	  trailing ``frm.trigger("message_type")`` — is what actually installs the right editor on
 	  ``refresh`` and on every ``channel`` change. Upstream has no equivalent.
-	* the "Expedition" block of ``field_order``: ``incoming_webhook_url``,
-	  ``column_break_10`` and ``trigger_section``. Upstream's neighbouring entries are
-	  ``slack_webhook_url`` / ``filters_section``, fieldnames the fork does not define.
+	* the "Expedition" block of ``field_order``: ``notification_webhook_url`` (formerly
+	  ``incoming_webhook_url``), ``column_break_10`` and ``trigger_section``. Upstream's
+	  neighbouring entries are ``filters_section`` / ``event``; #44113 spliced them over it.
 
 	The Email-Template fetch port (#42438) wrote its new ``fetch_email_template`` helper over
 	``setup_editor_type_select`` — deleted while ``refresh()`` and ``channel()`` both still
@@ -736,8 +868,8 @@ class TestDokosNotificationFormEditorSelect(FrappeTestCase):
 				"a System Notification rule may pick any editor, like an Email one",
 			),
 			(
-				'"External Collaboration Tool"',
-				"the fork's webhook channel — upstream's 'Slack' does not exist here",
+				'"Webhook"',
+				"the webhook channel is pinned to Markdown like SMS",
 			),
 			(
 				'frm.set_value("message_type", "Markdown")',
@@ -779,9 +911,8 @@ class TestDokosNotificationFormEditorSelect(FrappeTestCase):
 		field_order = self._notification_json()["field_order"]
 		for fieldname, why in (
 			(
-				"incoming_webhook_url",
-				"the generalized webhook target (upstream's neighbour is 'slack_webhook_url', "
-				"which the fork does not define)",
+				"notification_webhook_url",
+				"the generalized webhook target (formerly incoming_webhook_url)",
 			),
 			("column_break_10", "the Expedition section's column break"),
 			("trigger_section", "the fork's Trigger section break"),
@@ -802,46 +933,60 @@ class TestDokosNotificationFormEditorSelect(FrappeTestCase):
 		)
 
 
-class TestDokosIncomingWebhookUrlDoctypeIdentity(FrappeTestCase):
-	"""@dokos: the webhook DocType stays ``Incoming Webhook URL``, not ``Slack Webhook URL``.
+class TestDokosNotificationWebhookUrlDoctypeIdentity(FrappeTestCase):
+	"""@dokos: one webhook DocType, "Notification Webhook URL", with the dokos defaults.
 
-	The fork generalized Slack into a provider-agnostic DocType (Slack / Teams / Discord) and
-	shipped the rename as a migration: ``patches/dokos/v2_2/slack_webhook_to_incoming_webhook.py``
-	renames the DocType and backfills ``service = "Slack"`` on existing rows.
-
-	:class:`TestDokosNotificationExternalCollaboration` guards the *code* that posts through it.
-	This guards the *fixture*, which is a separate failure: #43092 (dokos/dodock!11110) reverted
-	``"name"`` to ``"Slack Webhook URL"`` inside the ``incoming_webhook_url/`` folder while adding
-	a ``slack`` icon. That is not self-healing — the rename patch returns early when
-	``Incoming Webhook URL`` already exists, so it will not repair the fixture; the reverted name
-	is simply re-imported alongside the renamed DocType on the next ``bench migrate``.
+	The fork generalized "Slack Webhook URL" into "Incoming Webhook URL"; upstream #44113 did
+	the same as "Notification Webhook URL" and the fork converged on that name. The port left
+	the old ``incoming_webhook_url/`` folder in place with its fixture renamed to "Notification
+	Webhook URL" too — two fixtures for one DocType, each re-imported on ``bench migrate``.
+	It also switched the Discord avatar fallback to ``frappe-logo.png``, which the fork does not
+	ship (broken image); the fork uses ``dokos-logo-round.png`` (origin 1e2d95f0912).
 	"""
 
-	def _fixture(self):
-		path = (
-			Path(frappe.get_app_path("frappe"))
-			/ "integrations/doctype/incoming_webhook_url/incoming_webhook_url.json"
-		)
-		return json.loads(path.read_text(encoding="utf-8"))
+	def _doctype_dir(self, folder):
+		return Path(frappe.get_app_path("frappe")) / "integrations/doctype" / folder
 
-	def test_doctype_name_is_not_reverted_to_slack(self):
+	def test_single_webhook_doctype_fixture(self):
+		self.assertFalse(
+			self._doctype_dir("incoming_webhook_url").exists(),
+			"@dokos: the pre-#44113 incoming_webhook_url/ folder must be gone — it duplicates "
+			"the 'Notification Webhook URL' DocType.",
+		)
+		fixture = json.loads(
+			(self._doctype_dir("notification_webhook_url") / "notification_webhook_url.json").read_text(
+				encoding="utf-8"
+			)
+		)
+		self.assertEqual(fixture.get("name"), "Notification Webhook URL")
+		self.assertEqual(fixture.get("icon"), "webhook")
 		self.assertEqual(
-			self._fixture().get("name"),
-			"Incoming Webhook URL",
-			"@dokos: this DocType must stay named 'Incoming Webhook URL'. The folder is "
-			"incoming_webhook_url/, so a reverted 'Slack Webhook URL' name gets re-imported as "
-			"a second DocType on the next bench migrate — and the rename patch "
-			"(patches/dokos/v2_2/slack_webhook_to_incoming_webhook.py) returns early, so it "
-			"will not clean it up.",
+			fixture.get("title_field"),
+			"service",
+			"@dokos: the fork titles webhook records by their service (origin fe587859c0b).",
+		)
+		fieldnames = [f["fieldname"] for f in fixture["fields"]]
+		self.assertIn(
+			"show_document_link",
+			fieldnames,
+			"@dokos: the controller reads show_document_link; the fork's add_document_link "
+			"name must not come back in the fixture.",
 		)
 
-	def test_doctype_icon_stays_provider_agnostic(self):
-		self.assertEqual(
-			self._fixture().get("icon"),
-			"webhook",
-			"@dokos: the icon must stay the provider-agnostic 'webhook' — the DocType covers "
-			"Teams and Discord too, so a 'slack' icon mislabels it in every list and link.",
+	def test_discord_default_avatar_is_dokos(self):
+		from frappe.integrations.doctype.notification_webhook_url.notification_webhook_url import (
+			DiscordParameters,
 		)
+
+		params = frappe._dict(show_document_link=0, webhook_url="https://discord.example.com/hook")
+		with patch.object(frappe, "get_website_settings", return_value=None):
+			data = DiscordParameters(params, "Hello", "ToDo", "x").build_data()
+		self.assertTrue(
+			data["avatar_url"].endswith("/assets/frappe/images/dokos-logo-round.png"),
+			"@dokos: the Discord avatar fallback must be dokos-logo-round.png — frappe-logo.png "
+			"is not shipped by the fork.",
+		)
+		self.assertTrue((Path(frappe.get_app_path("frappe")) / "public/images/dokos-logo-round.png").exists())
 
 
 class TestDokosNotificationPreviewUsesEmailTemplate(FrappeTestCase):
@@ -872,3 +1017,63 @@ class TestDokosNotificationPreviewUsesEmailTemplate(FrappeTestCase):
 
 		self.assertIn("Template body for dokos preview", preview)
 		self.assertNotIn("Message field body", preview)
+
+
+class TestDokosNotificationSkipsNoreplyRecipients(FrappeTestCase):
+	"""@dokos: ``Notification.get_list_of_recipients`` never returns a no-reply address.
+
+	The fork filters every recipient / cc / bcc list through ``is_a_noreply_email_address``
+	so an automatic notification is never sent to noreply@ / postmaster@-style mailboxes.
+	The function is imported from ``frappe.utils`` at the top of the controller. The #43340
+	port (owner notifications for Administrator) rewrote that import block to add
+	``get_email_address`` and dropped ``is_a_noreply_email_address`` while the filter stayed
+	(Mode A: ``NameError`` on every email notification). The upstream-file test
+	``test_no_notification_to_noreply_addresses`` would be deleted along with the behaviour.
+	The #46455 port (mail users at their email) resolved its conflict to upstream's plain
+	``list(set(...))`` return and dropped both the filter and the import (Mode A, silent).
+	"""
+
+	def test_noreply_addresses_are_filtered_out(self):
+		notification = frappe.new_doc("Notification")
+		notification.append(
+			"recipients",
+			{"cc": "noreply@example.com\ncustomer@example.com", "bcc": "postmaster@example.com"},
+		)
+		todo = frappe.new_doc("ToDo")
+
+		recipients, cc, bcc = notification.get_list_of_recipients(todo, {"doc": todo})
+
+		self.assertEqual(recipients, [])
+		self.assertEqual(cc, ["customer@example.com"])
+		self.assertEqual(bcc, [])
+
+
+class TestDokosNotificationLogUnknownFromUser(FrappeTestCase):
+	"""@dokos: ``make_notification_logs`` clears a ``from_user`` that is not a User.
+
+	Notification rules fill ``from_user`` from the reference document's owner, which can be
+	an external sender's email address (document created from an inbound email). The Link
+	validation then fails and no recipient gets the log (origin 7db0901078c). The #46455
+	port replaced the upstream-file test ``test_unknown_from_user_does_not_block_notification``
+	with its own test; this guard keeps the behaviour covered outside the upstream file.
+	"""
+
+	def test_unknown_from_user_is_dropped(self):
+		from frappe.desk.doctype.notification_log.notification_log import _drop_unknown_from_user
+
+		doc = frappe._dict(from_user="external_sender@example.com")
+		_drop_unknown_from_user(doc)
+		self.assertIsNone(doc.from_user)
+
+		doc = frappe._dict(from_user="Administrator")
+		_drop_unknown_from_user(doc)
+		self.assertEqual(doc.from_user, "Administrator")
+
+	def test_make_notification_logs_drops_unknown_from_user(self):
+		import inspect
+
+		from frappe.desk.doctype.notification_log import notification_log
+
+		self.assertIn(
+			"_drop_unknown_from_user(doc)", inspect.getsource(notification_log.make_notification_logs)
+		)

@@ -1,151 +1,156 @@
 {
- "actions": [],
- "autoname": "hash",
- "creation": "2026-09-21 00:00:00.000000",
- "doctype": "DocType",
- "engine": "InnoDB",
- "field_order": [
-  "email",
-  "scope",
-  "email_group",
-  "email_group_type",
-  "status",
-  "reason",
-  "source",
-  "revocation_section",
-  "revoked_on",
-  "revoked_by",
-  "revocation_reason",
-  "canonical_email",
-  "active_key"
- ],
- "fields": [
-  {
-   "fieldname": "email",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "is_personal_identification_data": 1,
-   "label": "Email",
-   "options": "Email",
-   "reqd": 1
-  },
-  {
-   "fieldname": "scope",
-   "fieldtype": "Select",
-   "in_list_view": 1,
-   "label": "Portée",
-   "options": "List\nType\nAll Email Groups",
-   "reqd": 1
-  },
-  {
-   "depends_on": "eval:doc.scope === 'List'",
-   "fieldname": "email_group",
-   "fieldtype": "Link",
-   "label": "Liste de diffusion",
-   "options": "Email Group"
-  },
-  {
-   "depends_on": "eval:doc.scope === 'Type'",
-   "fieldname": "email_group_type",
-   "fieldtype": "Link",
-   "label": "Nature de liste de diffusion",
-   "options": "Email Group Type"
-  },
-  {
-   "default": "Active",
-   "fieldname": "status",
-   "fieldtype": "Select",
-   "in_list_view": 1,
-   "label": "Statut",
-   "options": "Active\nRevoked",
-   "reqd": 1
-  },
-  {
-   "fieldname": "reason",
-   "fieldtype": "Small Text",
-   "label": "Motif"
-  },
-  {
-   "default": "Manual",
-   "fieldname": "source",
-   "fieldtype": "Select",
-   "label": "Origine",
-   "options": "Self Service\nManual\nMigration\nAPI",
-   "reqd": 1
-  },
-  {
-   "fieldname": "revocation_section",
-   "fieldtype": "Section Break",
-   "label": "Révocation",
-   "depends_on": "eval:doc.status === 'Revoked'"
-  },
-  {
-   "fieldname": "revoked_on",
-   "fieldtype": "Datetime",
-   "label": "Révoquée le",
-   "read_only": 1
-  },
-  {
-   "fieldname": "revoked_by",
-   "fieldtype": "Link",
-   "label": "Révoquée par",
-   "options": "User",
-   "read_only": 1
-  },
-  {
-   "fieldname": "revocation_reason",
-   "fieldtype": "Small Text",
-   "label": "Motif de révocation"
-  },
-  {
-   "fieldname": "canonical_email",
-   "fieldtype": "Data",
-   "hidden": 1,
-   "is_personal_identification_data": 1,
-   "label": "Email canonique",
-   "read_only": 1
-  },
-  {
-   "fieldname": "active_key",
-   "fieldtype": "Data",
-   "hidden": 1,
-   "label": "Clé active",
-   "read_only": 1
-  }
- ],
- "links": [],
- "module": "Email",
- "name": "Email Group Unsubscribe",
- "owner": "Administrator",
- "permissions": [
-  {
-   "create": 1,
-   "email": 1,
-   "export": 1,
-   "print": 1,
-   "read": 1,
-   "report": 1,
-   "role": "Newsletter Manager",
-   "select": 1,
-   "share": 1,
-   "write": 1
-  },
-  {
-   "create": 1,
-   "email": 1,
-   "export": 1,
-   "print": 1,
-   "read": 1,
-   "report": 1,
-   "role": "System Manager",
-   "select": 1,
-   "share": 1,
-   "write": 1
-  }
- ],
- "quick_entry": 1,
- "sort_field": "creation",
- "sort_order": "DESC",
- "title_field": "email",
- "track_changes": 1
+  "actions": [],
+  "autoname": "hash",
+  "creation": "2026-09-21 00:00:00",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": [
+    "email",
+    "scope",
+    "email_group",
+    "email_group_type",
+    "status",
+    "reason",
+    "source",
+    "revocation_section",
+    "revoked_on",
+    "revoked_by",
+    "revocation_reason",
+    "canonical_email",
+    "active_key"
+  ],
+  "fields": [
+    {
+      "fieldname": "email",
+      "fieldtype": "Data",
+      "in_list_view": 1,
+      "is_personal_identification_data": 1,
+      "label": "Email",
+      "options": "Email",
+      "reqd": 1
+    },
+    {
+      "fieldname": "scope",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Scope",
+      "options": "List\nType\nAll Email Groups",
+      "reqd": 1
+    },
+    {
+      "depends_on": "eval:doc.scope === 'List'",
+      "fieldname": "email_group",
+      "fieldtype": "Link",
+      "label": "Mailing List",
+      "options": "Email Group"
+    },
+    {
+      "depends_on": "eval:doc.scope === 'Type'",
+      "fieldname": "email_group_type",
+      "fieldtype": "Select",
+      "label": "Mailing List Type",
+      "options": "Service\nMarketing\nLegacy"
+    },
+    {
+      "default": "Active",
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Status",
+      "options": "Active\nRevoked",
+      "reqd": 1
+    },
+    {
+      "fieldname": "reason",
+      "fieldtype": "Small Text",
+      "label": "Reason"
+    },
+    {
+      "default": "Manual",
+      "fieldname": "source",
+      "fieldtype": "Select",
+      "label": "Source",
+      "options": "Self Service\nManual\nMigration\nAPI",
+      "reqd": 1
+    },
+    {
+      "depends_on": "eval:doc.status === 'Revoked'",
+      "fieldname": "revocation_section",
+      "fieldtype": "Section Break",
+      "label": "Revocation"
+    },
+    {
+      "fieldname": "revoked_on",
+      "fieldtype": "Datetime",
+      "label": "Revoked On",
+      "read_only": 1
+    },
+    {
+      "fieldname": "revoked_by",
+      "fieldtype": "Link",
+      "label": "Revoked By",
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "revocation_reason",
+      "fieldtype": "Small Text",
+      "label": "Revocation Reason"
+    },
+    {
+      "fieldname": "canonical_email",
+      "fieldtype": "Data",
+      "hidden": 1,
+      "is_personal_identification_data": 1,
+      "label": "Canonical Email",
+      "read_only": 1
+    },
+    {
+      "fieldname": "active_key",
+      "fieldtype": "Data",
+      "hidden": 1,
+      "label": "Active Key",
+      "read_only": 1,
+      "unique": 1
+    }
+  ],
+  "links": [],
+  "modified": "2026-10-02 18:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Email",
+  "name": "Email Group Unsubscribe",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Newsletter Manager",
+      "select": 1,
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "select": 1,
+      "share": 1,
+      "write": 1
+    }
+  ],
+  "quick_entry": 1,
+  "row_format": "Dynamic",
+  "sort_field": "creation",
+  "sort_order": "DESC",
+  "states": [],
+  "title_field": "email",
+  "track_changes": 1
 }

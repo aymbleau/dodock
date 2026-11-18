@@ -393,3 +393,78 @@ class TestDateBasedScheduler(IntegrationTestCase):
 		frappe.db.set_value("Automation Flow", rule.name, "enabled", 0, update_modified=False)
 		process_date_based()
 		self.assertEqual(self.rows(rule), [])
+
+
+# @dokos: repeat a Date Based trigger with an RRULE
+class TestDateBasedRepeat(IntegrationTestCase):
+	def setUp(self):
+		frappe.set_user("Administrator")
+		self.today = frappe.utils.getdate(frappe.utils.now_datetime())
+
+	def tearDown(self):
+		frappe.db.rollback()
+
+	def days_ago(self, days):
+		return frappe.utils.add_days(self.today, -days)
+
+	def queued(self, rule):
+		rows = frappe.get_all(QUEUE, filters={"automation": rule.name}, fields=["ref_name", "event_payload"])
+		return {row.ref_name: json.loads(row.event_payload).get("occurrence") for row in rows}
+
+	def make_rule(self, rrule, **kwargs):
+		return make_date_rule(date_offset=2, date_direction="After", rrule=rrule, **kwargs)
+
+	def test_fires_on_each_occurrence_only(self):
+		first = make_todo(self.days_ago(2))  # occurrence 0 today
+		third = make_todo(self.days_ago(16))  # 2 + 2 x 7 days: occurrence 2
+		make_todo(self.days_ago(5))  # between two occurrences
+		rule = self.make_rule("FREQ=DAILY;INTERVAL=7")
+		process_date_based()
+		self.assertEqual(self.queued(rule), {first.name: 0, third.name: 2})
+
+	def test_count_stops_the_repeat(self):
+		last = make_todo(self.days_ago(2 + 3 * 7))  # occurrence 3, the fourth
+		make_todo(self.days_ago(2 + 4 * 7))  # occurrence 4 is past the count
+		rule = self.make_rule("FREQ=WEEKLY;COUNT=4")
+		process_date_based()
+		self.assertEqual(self.queued(rule), {last.name: 3})
+
+	def test_until_stops_the_repeat(self):
+		make_todo(self.days_ago(9))
+		rule = self.make_rule(
+			f"RRULE:FREQ=DAILY;UNTIL={frappe.utils.add_days(self.today, -1):%Y%m%d}T000000Z"
+		)
+		self.assertEqual(rule.rrule[:6], "FREQ=D")
+		process_date_based()
+		self.assertEqual(self.queued(rule), {})
+
+	def test_condition_stops_the_repeat(self):
+		make_todo(self.days_ago(9), status="Closed")
+		wanted = make_todo(self.days_ago(9))
+		rule = self.make_rule("FREQ=DAILY;INTERVAL=7", condition="doc.status == 'Open'")
+		process_date_based()
+		self.assertEqual(self.queued(rule), {wanted.name: 1})
+
+	def test_monthly_repeat(self):
+		start = frappe.utils.add_months(self.today, -3)
+		todo = make_todo(frappe.utils.add_days(start, -2))
+		rule = self.make_rule("FREQ=MONTHLY;COUNT=6")
+		process_date_based()
+		expected = {todo.name: 3} if start.day == self.today.day else {}
+		self.assertEqual(self.queued(rule), expected)
+
+	def test_fires_once_across_24_hourly_ticks(self):
+		make_todo(self.days_ago(9))
+		rule = self.make_rule("FREQ=DAILY;INTERVAL=7")
+		for hour in range(24):
+			process_date_based(datetime.combine(self.today, time(hour, 30)))
+		self.assertEqual(len(self.queued(rule)), 1)
+
+	def test_rule_validation(self):
+		self.assertRaises(frappe.ValidationError, self.make_rule, "FREQ=SOMETIMES")
+		self.assertRaises(frappe.ValidationError, self.make_rule, "FREQ=HOURLY;COUNT=2")
+		rule = self.make_rule("FREQ=DAILY")
+		rule.trigger_type = "Scheduled"
+		rule.cron_expression = "0 8 * * *"
+		rule.save()
+		self.assertIsNone(rule.rrule)

@@ -31,12 +31,11 @@ from frappe.model import (
 	optional_fields,
 	table_fields,
 )
-from frappe.model.base_document import (
+from frappe.model.document import (
 	DOCTYPE_TABLE_FIELDS,
 	TABLE_DOCTYPES_FOR_DOCTYPE,
-	BaseDocument,
+	Document,
 )
-from frappe.model.document import Document
 from frappe.model.utils import is_single_doctype
 from frappe.model.workflow import get_workflow_name
 from frappe.modules import load_doctype_module
@@ -118,9 +117,9 @@ def load_doctype_from_file(doctype):
 	for d in txt.get("permissions", []):
 		d["doctype"] = "DocPerm"
 
-	txt["fields"] = [BaseDocument(d) for d in txt["fields"]]
+	txt["fields"] = [Document(d) for d in txt["fields"]]
 	if "permissions" in txt:
-		txt["permissions"] = [BaseDocument(d) for d in txt["permissions"]]
+		txt["permissions"] = [Document(d) for d in txt["permissions"]]
 
 	return txt
 
@@ -183,7 +182,8 @@ class Meta(Document):
 		return _serialize(self, no_nulls=no_nulls)
 
 	def get_link_fields(self):
-		return self.get("fields", {"fieldtype": "Link", "options": ["!=", "[Select]"]})
+		# Callers can change the returned list
+		return self._link_fields.copy()
 
 	def get_data_fields(self):
 		return self.get("fields", {"fieldtype": "Data"})
@@ -197,7 +197,7 @@ class Meta(Document):
 	def get_masked_fields(self, parenttype=None):
 		import copy
 
-		if frappe.session.user == "Administrator":
+		if frappe.session.user == "Administrator" or not self._has_mask_fields:
 			return []
 		cache_key = f"masked_fields::{self.name}::{parenttype or ''}::{frappe.session.user}"
 		masked_fields = frappe.cache.get_value(cache_key)
@@ -214,6 +214,14 @@ class Meta(Document):
 			frappe.cache.set_value(cache_key, masked_fields)
 
 		return masked_fields
+
+	@cached_property  # @dokos: preserve the cached link fields used by get_link_fields
+	def _link_fields(self):
+		return self.get("fields", {"fieldtype": "Link", "options": ["!=", "[Select]"]})
+
+	@cached_property
+	def _has_mask_fields(self) -> bool:
+		return any(df.get("mask") for df in self.fields)
 
 	@cached_property
 	def _dynamic_link_fields(self):
@@ -393,8 +401,8 @@ class Meta(Document):
 		if field := self.get_field(fieldname):
 			return field.translatable
 
-	def get_workflow(self):
-		return get_workflow_name(self.name)
+	def get_workflow(self, doc=None):
+		return get_workflow_name(self.name, doc)
 
 	def get_naming_series_options(self) -> list[str]:
 		"""Get list naming series options."""
@@ -952,16 +960,13 @@ def get_field_currency(df, doc=None):
 			if doc.get("parenttype"):
 				if currency:
 					ref_docname = doc.name
-				else:
-					if frappe.get_meta(doc.parenttype).has_field(df.get("options")):
-						# only get_value if parent has currency field
+				elif frappe.get_meta(doc.parenttype).has_field(df.get("options")):
+					# The in-memory parent is current and may not be in the database yet
+					parent = getattr(doc, "parent_doc", None)
+					if parent:
+						currency = parent.get(df.get("options"))
+					if not currency:
 						currency = frappe.db.get_value(doc.parenttype, doc.parent, df.get("options"))
-						if not currency:
-							# Parent may not be in DB yet (new document being saved).
-							# Use the in-memory parent document reference if available.
-							parent = getattr(doc, "parent_doc", None)
-							if parent:
-								currency = parent.get(df.get("options"))
 
 		if currency:
 			frappe.local.field_currency.setdefault((doc.doctype, ref_docname), frappe._dict()).setdefault(
@@ -1059,20 +1064,26 @@ def trim_tables(doctype=None, dry_run=False, quiet=False):
 
 def trim_table(doctype, dry_run=True):
 	key = f"table_columns::tab{doctype}"
-	frappe.cache.delete_value(key)
+	frappe.client_cache.delete_value(key)
 	ignore_fields = default_fields + optional_fields + child_table_fields
 	columns = frappe.db.get_table_columns(doctype)
 	fields = frappe.get_meta(doctype, cached=False).get_fieldnames_with_value()
+	# docfields never get generated columns, so the controller owns these
+	generated_columns = {
+		column.name
+		for column in frappe.db.get_table_columns_description(f"tab{doctype}")
+		if column.is_generated
+	}
 
 	def is_internal(field):
 		return field not in ignore_fields and not field.startswith("_")
 
-	columns_to_remove = [f for f in list(set(columns) - set(fields)) if is_internal(f)]
+	columns_to_remove = [f for f in list(set(columns) - set(fields) - generated_columns) if is_internal(f)]
 	DROPPED_COLUMNS = columns_to_remove[:]
 
 	if columns_to_remove and not dry_run:
-		columns_to_remove = ", ".join(f"DROP `{c}`" for c in columns_to_remove)
-		frappe.db.sql_ddl(f"ALTER TABLE `tab{doctype}` {columns_to_remove}")
+		frappe.db.drop_columns(doctype, columns_to_remove)
+		frappe.client_cache.delete_value(key)
 
 	return DROPPED_COLUMNS
 
@@ -1113,7 +1124,7 @@ def _serialize(doc, no_nulls=False, *, is_child=False):
 				continue
 
 			if isinstance(value, ListOrTuple):
-				if value and isinstance(value[0], BaseDocument):
+				if value and isinstance(value[0], Document):
 					out[key] = [_serialize(d, no_nulls=no_nulls, is_child=True) for d in value]
 
 				continue

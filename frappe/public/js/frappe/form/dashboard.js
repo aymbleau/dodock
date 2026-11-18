@@ -402,10 +402,7 @@ frappe.ui.form.Dashboard = class FormDashboard {
 		let doctype = $link.attr("data-doctype"),
 			names = $link.attr("data-names") || [];
 
-		const fieldname =
-			$link.find(".document-link-badge").attr("data-fieldname") ||
-			(this.data.non_standard_fieldnames && this.data.non_standard_fieldnames[doctype]) ||
-			this.data.fieldname;
+		const fieldname = this.get_document_link_fieldname($link);
 
 		if (names.length) {
 			frappe.route_options = { name: ["in", names] };
@@ -418,10 +415,20 @@ frappe.ui.form.Dashboard = class FormDashboard {
 			frappe.route_options = this.get_document_filter(doctype, fieldname);
 			if (show_open && frappe.ui.notifications) {
 				frappe.ui.notifications.show_open_count_list(doctype);
+				return;
 			}
 		}
 
 		frappe.set_route("List", doctype, "List");
+	}
+
+	get_document_link_fieldname($link) {
+		return (
+			$link.find(".document-link-badge").attr("data-fieldname") ||
+			(this.data.non_standard_fieldnames &&
+				this.data.non_standard_fieldnames[$link.attr("data-doctype")]) ||
+			this.data.fieldname
+		);
 	}
 
 	get_document_filter(doctype, fieldname) {
@@ -529,12 +536,21 @@ frappe.ui.form.Dashboard = class FormDashboard {
 				d.count,
 				d.docname,
 				d, // @dokos: pass full data for summary fields
-				d.names
+				d.names,
+				d.fieldname
 			);
 		});
 	}
 
-	set_badge_count_for_external_link(doctype, open_count, count, docname, extra, names) {
+	set_badge_count_for_external_link(
+		doctype,
+		open_count,
+		count,
+		docname,
+		extra,
+		names,
+		fieldname
+	) {
 		// @dokos: Immediately click if only one document; pass extra summary data.
 		// @dokos: `names` is only sent when several child tables share the link fieldname
 		// (upstream #42377); otherwise the server sends `docname` for the single match.
@@ -543,15 +559,18 @@ frappe.ui.form.Dashboard = class FormDashboard {
 			open_count,
 			count,
 			names && names.length ? names : docname ? [docname] : null,
-			extra // @dokos
+			extra, // @dokos
+			fieldname
 		);
 	}
 
-	set_badge_count_for_internal_link(doctype, open_count, count, names, extra) {
+	set_badge_count_for_internal_link(doctype, open_count, count, names, extra, fieldname) {
 		// @dokos: selector updated from .document-link to .connection-card
-		let $link = $(this.transactions_area).find(
-			'.connection-card[data-doctype="' + doctype + '"]'
-		);
+		let $link = $(this.transactions_area)
+			.find('.connection-card[data-doctype="' + doctype + '"]')
+			.filter(
+				(i, link) => !fieldname || this.get_document_link_fieldname($(link)) === fieldname
+			);
 		const $a = $link.find(".badge-link");
 
 		this.set_badge_count_common(open_count, count, $link);
@@ -646,7 +665,8 @@ frappe.ui.form.Dashboard = class FormDashboard {
 
 	// heatmap
 	render_heatmap() {
-		this.heatmap = new frappe.Chart("#heatmap-" + frappe.model.scrub(this.frm.doctype), {
+		this.heatmap?.destroy();
+		this.heatmap = frappe.ui.chart(this.heatmap_area.body.find(".heatmap"), {
 			type: "heatmap",
 			start: new Date(moment().subtract(1, "year").toDate()),
 			count_label: "interactions",
@@ -750,10 +770,13 @@ frappe.ui.form.Dashboard = class FormDashboard {
 		);
 		this.show();
 
-		this.chart = new frappe.Chart(".form-graph", args);
-		if (!this.chart) {
-			this.hide();
-		}
+		this.chart?.destroy();
+		// The body, so collapsing the section hides the chart. frappe-charts empties its target, so
+		// a classic chart keeps drawing over the whole section as before.
+		const target = frappe.ui.chart.is_classic(args)
+			? this.chart_area.wrapper
+			: this.chart_area.body;
+		this.chart = frappe.ui.chart(target, args);
 	}
 
 	show() {

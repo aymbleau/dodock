@@ -15,6 +15,7 @@ class ContactUsSettings(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
+		acknowledgement_email_template: DF.Link | None
 		address_line1: DF.Data | None
 		address_line2: DF.Data | None
 		address_title: DF.Data | None

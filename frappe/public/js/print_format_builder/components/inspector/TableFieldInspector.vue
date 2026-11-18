@@ -32,7 +32,6 @@
 				:label="__('Cell padding')"
 				:model-value="table_cell_padding"
 				:base="7"
-				unit="px"
 				:placeholder="__('auto')"
 				allow-empty
 				@update:model-value="set_cell_padding"
@@ -40,7 +39,6 @@
 			<StepperRow
 				:label="__('Radius')"
 				:model-value="table_radius"
-				unit="px"
 				:placeholder="__('none')"
 				allow-empty
 				@update:model-value="set_table_radius"
@@ -50,7 +48,6 @@
 				:model-value="table_min_height"
 				:base="100"
 				:step="10"
-				unit="px"
 				:placeholder="__('auto')"
 				allow-empty
 				@update:model-value="(v) => set_field_prop('table_min_height', v)"
@@ -94,7 +91,11 @@
 									class="pfb-col-label-input"
 									type="text"
 									v-model="col.label"
-									:placeholder="col.fieldname"
+									:placeholder="
+										col.fieldtype === 'Blank'
+											? __('Blank column')
+											: col.fieldname
+									"
 									:title="col.fieldname"
 								/>
 								<button
@@ -144,6 +145,7 @@
 									/>
 								</div>
 								<draggable
+									v-if="col.merged_fields?.length"
 									:list="col.merged_fields"
 									handle=".pfb-merge-drag"
 									:animation="150"
@@ -167,7 +169,7 @@
 											>
 											<select
 												v-if="!is_image_merge(mf)"
-												class="pfb-insp-select"
+												class="form-control form-control-sm pfb-insp-select"
 												style="width: 104px; flex: none"
 												v-model="mf.style"
 												:title="__('Text style')"
@@ -185,12 +187,29 @@
 													sm
 													:min="16"
 													:value="col.image_size || 40"
-													unit="px"
 													@decrement="adjust_image_size(col, -4)"
 													@increment="adjust_image_size(col, 4)"
 													@input="(v) => set_image_size(col, v)"
 												/>
 											</div>
+											<button
+												v-if="!is_image_merge(mf) && !is_merge_html(mf)"
+												class="es-button"
+												data-size="xs"
+												:data-variant="mf.show_label ? 'subtle' : 'ghost'"
+												data-icon-button="true"
+												:aria-pressed="mf.show_label ? 'true' : 'false'"
+												:title="__('Show label')"
+												@click="
+													set_prop(
+														mf,
+														'show_label',
+														mf.show_label ? 0 : 1,
+														0
+													)
+												"
+												v-html="frappe.utils.icon('tag', 'xs')"
+											></button>
 											<button
 												class="es-button"
 												data-size="xs"
@@ -204,7 +223,12 @@
 										</div>
 									</template>
 								</draggable>
-								<div class="pfb-col-add-row" v-if="merge_field_opts(col).length">
+								<div
+									class="pfb-col-add-row"
+									v-if="
+										col.fieldtype !== 'Blank' && merge_field_opts(col).length
+									"
+								>
 									<Autocomplete
 										:options="merge_field_opts(col)"
 										:placeholder="__('Add field...')"
@@ -291,7 +315,7 @@ import StyleSection from "./StyleSection.vue";
 import ColorField from "./ColorField.vue";
 import VisibilitySection from "./VisibilitySection.vue";
 import { useSelectedField } from "./useSelectedField";
-import { is_merge_image } from "../../fieldtypes";
+import { is_merge_html, is_merge_image } from "../../fieldtypes";
 import { clamp_column_width, date_format_opts, is_date_field, set_prop } from "../../utils";
 
 const { selected_field, preview_doc, set_field_prop } = useSelectedField();
@@ -363,7 +387,8 @@ let available_columns = computed(() => {
 	const standard = [{ label: __("Sr No."), fieldname: "idx", fieldtype: "Data" }];
 	return standard
 		.concat(child_value_fields.value.filter((f) => f.fieldname !== "name"))
-		.filter((f) => !existing.has(f.fieldname));
+		.filter((f) => !existing.has(f.fieldname))
+		.concat({ label: __("Blank column"), fieldname: "__blank", fieldtype: "Blank" });
 });
 
 let available_column_opts = computed(() => to_field_opts(available_columns.value));
@@ -373,6 +398,13 @@ function pick_column(opt) {
 	let entry;
 	if (opt.value === "idx") {
 		entry = { label: __("Sr No."), fieldname: "idx", fieldtype: "Data", width: 10 };
+	} else if (opt.value === "__blank") {
+		entry = {
+			label: "",
+			fieldname: `blank_${frappe.utils.get_random(6)}`,
+			fieldtype: "Blank",
+			width: 10,
+		};
 	} else {
 		const df = meta?.fields.find((f) => f.fieldname === opt.value);
 		if (!df) return;
@@ -444,12 +476,14 @@ function ensure_merged(col) {
 function add_merged_field(col, fieldname) {
 	const f = find_field(fieldname);
 	const mf = ensure_merged(col);
-	if (f)
-		mf.push({
-			fieldname: f.fieldname,
-			fieldtype: f.fieldtype,
-			style: mf.length ? "muted-sm" : "secondary",
-		});
+	if (!f) return;
+	const entry = {
+		fieldname: f.fieldname,
+		fieldtype: f.fieldtype,
+		style: mf.length ? "muted-sm" : "secondary",
+	};
+	if (!is_merge_image(entry) && !is_merge_html(entry)) entry.show_label = 1;
+	mf.push(entry);
 }
 
 function remove_merged_field(col, mi) {
@@ -491,7 +525,7 @@ function set_image_size(col, value) {
 .pfb-col-add-row.top {
 	padding: 8px 14px;
 	border-top: none;
-	border-bottom: 1px solid var(--gray-100);
+	border-bottom: 1px solid var(--border-color);
 }
 
 .pfb-col-editor .pfb-merge-drag {
@@ -511,13 +545,13 @@ function set_image_size(col, value) {
 }
 
 .pfb-merge-direction {
-	padding: 8px 14px 10px;
-	border-top: 1px solid var(--gray-100);
+	padding: 8px 16px 10px;
+	border-top: 1px solid var(--border-color);
 }
 
 .pfb-col-cond {
-	padding: 8px 14px 10px;
-	border-top: 1px solid var(--gray-100);
+	padding: 8px 16px 10px;
+	border-top: 1px solid var(--border-color);
 }
 
 .pfb-row-cond {

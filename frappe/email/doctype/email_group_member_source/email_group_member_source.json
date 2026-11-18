@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-09-21 00:00:00.000000",
+ "creation": "2026-10-06 13:50:01.236817",
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
@@ -13,17 +13,20 @@
   "user",
   "active",
   "started_on",
+  "started_by",
   "ended_on",
   "origin_key"
  ],
  "fields": [
   {
+   "description": "Dynamic: Added from a configured mailing list source and maintained by synchronization.\n\nGeneric: Added as a generic or role-based email address for the mailing list.\n\nImport: Added through a file import, such as a CSV upload.\n\nManual: Added directly by a user.\n\nSynchronized:  Added from another document or mailing list and maintained through synchronization.\n\nLegacy: Retained from the mailing list’s previous membership system. ",
    "fieldname": "origin_type",
    "fieldtype": "Select",
    "in_list_view": 1,
-   "label": "Type de provenance",
-   "options": "Dynamic\nManual\nLegacy",
-   "reqd": 1
+   "label": "Origin Type",
+   "options": "Dynamic\nGeneric\nImport\nManual\nSynchronized\nLegacy",
+   "reqd": 1,
+   "show_description_on_click": 1
   },
   {
    "depends_on": "eval:doc.origin_type === 'Dynamic'",
@@ -36,13 +39,13 @@
   {
    "fieldname": "reference_doctype",
    "fieldtype": "Link",
-   "label": "Type de document référencé",
+   "label": "Reference Doctype",
    "options": "DocType"
   },
   {
    "fieldname": "reference_name",
    "fieldtype": "Dynamic Link",
-   "label": "Document référencé",
+   "label": "Reference Name",
    "options": "reference_doctype"
   },
   {
@@ -55,7 +58,7 @@
   {
    "fieldname": "user",
    "fieldtype": "Link",
-   "label": "Utilisateur",
+   "label": "User",
    "options": "User",
    "read_only": 1
   },
@@ -70,28 +73,40 @@
    "default": "Now",
    "fieldname": "started_on",
    "fieldtype": "Datetime",
-   "label": "Début",
+   "label": "Started On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "started_by",
+   "fieldtype": "Link",
+   "label": "Started By",
+   "options": "User",
    "read_only": 1
   },
   {
    "fieldname": "ended_on",
    "fieldtype": "Datetime",
-   "label": "Fin",
+   "label": "Ended On",
    "read_only": 1
   },
   {
    "fieldname": "origin_key",
    "fieldtype": "Data",
    "hidden": 1,
-   "label": "Clé de provenance",
+   "label": "Origin Key",
    "read_only": 1
   }
  ],
  "istable": 1,
+ "links": [],
+ "modified": "2026-10-08 20:40:31.300022",
+ "modified_by": "Administrator",
  "module": "Email",
  "name": "Email Group Member Source",
  "owner": "Administrator",
  "permissions": [],
+ "row_format": "Dynamic",
  "sort_field": "creation",
- "sort_order": "ASC"
+ "sort_order": "ASC",
+ "states": []
 }

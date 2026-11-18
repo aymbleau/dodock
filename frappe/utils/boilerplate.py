@@ -461,6 +461,7 @@ use_json_request_body = True
 # include js in doctype views
 # doctype_js = {{"doctype" : "public/js/doctype.js"}}
 # doctype_list_js = {{"doctype" : "public/js/doctype_list.js"}}
+# doctype_kanban_js = {{"doctype" : "public/js/doctype_kanban.js"}}
 # doctype_tree_js = {{"doctype" : "public/js/doctype_tree.js"}}
 # doctype_calendar_js = {{"doctype" : "public/js/doctype_calendar.js"}}
 # doctype_timeline_js = {{"doctype" : "public/js/doctype_timeline.js"}}
@@ -692,6 +693,8 @@ use_json_request_body = True
 # 	"{app_name}.auth.validate"
 # ]
 
+# on_social_login = "{app_name}.auth.on_social_login"
+
 # Automatically update python controller files with type annotations for this app.
 export_python_type_annotations = True
 
@@ -885,7 +888,7 @@ patches_template = """[pre_model_sync]
 # (Custom Field, Property Setter, etc) are synced"""
 
 
-precommit_template = """exclude: 'node_modules|.git'
+precommit_template = """exclude: 'node_modules'
 default_stages: [pre-commit]
 fail_fast: false
 
@@ -943,7 +946,6 @@ repos:
         exclude: |
             (?x)^(
                 {app_name}/public/dist/.*|
-                cypress/.*|
                 .*node_modules.*|
                 .*boilerplate.*|
                 {app_name}/templates/includes/.*|
@@ -993,6 +995,7 @@ jobs:
 
   deps-vulnerable-check:
     name: 'Vulnerable Dependency Check'
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'Skip CI') }}
     runs-on: ubuntu-latest
 
     steps:

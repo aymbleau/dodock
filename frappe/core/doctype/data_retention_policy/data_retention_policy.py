@@ -5,9 +5,30 @@ import hashlib
 import random
 
 import frappe
+from frappe import _
 from frappe.model import attachment_fieldtypes, datetime_fields, numeric_fieldtypes
 from frappe.model.document import Document
-from frappe.utils import add_days, add_to_date, getdate, now_datetime, nowdate
+from frappe.utils import (
+	add_days,
+	add_to_date,
+	cstr,
+	format_date,
+	get_datetime,
+	get_url,
+	getdate,
+	now_datetime,
+	nowdate,
+)
+from frappe.utils.logging import connection_for
+
+LOCKED_STANDARD_FIELDS = (
+	"doc_type",
+	"action_type",
+	"data_retention_period",
+	"reference_date",
+	"custom_reference_date",
+	"exclusions",
+)
 
 
 class DataRetentionPolicy(Document):
@@ -29,9 +50,12 @@ class DataRetentionPolicy(Document):
 		is_standard: DF.Check
 		module: DF.Link | None
 		naming_series: DF.Literal["RET-RULE-.YYYY.-"]
+		notice_period: DF.Int
+		notice_recipient_field: DF.Literal[None]
 		reference_date: DF.Literal[
 			"", "Document Creation", "Document Last Modification", "Other Document Date Field"
 		]
+		send_notice: DF.Check
 	# end: auto-generated types
 
 	def _is_managed_by_app(self) -> bool:
@@ -49,19 +73,12 @@ class DataRetentionPolicy(Document):
 			return
 
 		original = frappe.db.get_value(
-			"Data Retention Policy",
-			self.name,
-			["action_type", "data_retention_period", "doc_type", "reference_date", "disabled"],
-			as_dict=True,
+			"Data Retention Policy", self.name, LOCKED_STANDARD_FIELDS, as_dict=True
 		)
 		if not original:
 			return  # new record during first import
 
-		if original.disabled != (self.disabled or 0):
-			# Allow toggling disabled on standard policies
-			self.db_set("disabled", self.disabled or 0)
-			self.reload()
-		else:
+		if any(cstr(original[field]) != cstr(self.get(field)) for field in LOCKED_STANDARD_FIELDS):
 			frappe.throw(
 				frappe._(
 					"Standard Data Retention Policies are managed by the application and cannot be modified."
@@ -86,40 +103,107 @@ class DataRetentionPolicy(Document):
 
 	def execute_policy(self):
 		"""Exécute une politique spécifique"""
-		expired_records = self.get_expired_records()
-
-		self.anonymizer = DataAnonymizer(self.name)
+		handler = get_retention_handler(self)
+		names = [record.name for record in self.get_expired_records() if not handler.is_excluded(record.name)]
+		if self.send_notice:
+			names = self.send_notices(handler, names)
 
 		count = 0
-		for record in expired_records:
+		for name in names:
 			try:
-				if self.action_type == "Anonymize":
-					self.anonymizer.anonymize_document(self.doc_type, record.name)
-				elif self.action_type == "Delete":
-					self.delete_record(self.doc_type, record.name)
-
+				handler.apply(name)
+				self.delete_notices(name)
 				count += 1
 			except Exception as e:
 				frappe.log_error(
-					f"Failed processing {record.name}: {e!s}",
+					f"Failed processing {name}: {e!s}",
 					"Retention Policy Execution",
 				)
 
 		return count
 
+	def send_notices(self, handler, names):
+		"""Notify the records that have no notice yet, and return those whose notice period is over.
+
+		A notice older than the record's reference date no longer counts: the record became
+		active again (e.g. the user logged in) and gets a new notice when it expires again.
+		"""
+		if not names:
+			return []
+
+		noticed_on = self.get_notice_dates(names)
+		reference_dates = self.get_reference_dates(names)
+		due_before = add_days(now_datetime(), -self.notice_period)
+		action_date = add_days(nowdate(), self.notice_period)
+
+		due = []
+		for name in names:
+			notice = noticed_on.get(name)
+			if notice and notice > reference_dates[name]:
+				if notice <= due_before:
+					due.append(name)
+				continue
+
+			try:
+				handler.send_notice(name, action_date)
+				self.log_action("Notice", name)
+			except Exception as e:
+				frappe.log_error(f"Failed sending notice for {name}: {e!s}", "Retention Policy Execution")
+
+		return due
+
+	def get_notice_dates(self, names):
+		log = frappe.qb.DocType("Data Retention Log")
+		notices = (
+			frappe.qb.from_(log)
+			.select(log.document_name, log.creation)
+			.where(log.data_retention_policy == self.name)
+			.where(log.action_type == "Notice")
+			.where(log.doc_type == self.doc_type)
+			.where(log.document_name.isin(names))
+			.orderby(log.creation)
+			.run()
+		)
+		return {name: get_datetime(creation) for name, creation in notices}
+
+	def get_reference_dates(self, names):
+		date_field = self.get_reference_date_field()
+		records = frappe.get_all(
+			self.doc_type,
+			filters={"name": ("in", names)},
+			fields=list({"name", "creation", date_field}),
+		)
+		return {record.name: get_datetime(record.get(date_field) or record.creation) for record in records}
+
+	def delete_notices(self, name):
+		log = frappe.qb.DocType("Data Retention Log")
+		frappe.qb.from_(log).delete().where(log.data_retention_policy == self.name).where(
+			log.action_type == "Notice"
+		).where(log.doc_type == self.doc_type).where(log.document_name == name).run()
+
 	def get_expired_records(self):
 		"""Identifie les enregistrements expirés"""
 		cutoff_date = self.calculate_cutoff_date()
-
-		period_unit = "modified" if self.reference_date == "Document Last Modification" else "creation"
-		filters = {period_unit: ["<", cutoff_date]}
-
-		records = frappe.get_all(self.doc_type, filters=filters, fields=["name"])
+		date_field = self.get_reference_date_field()
+		records = frappe.get_all(self.doc_type, filters={date_field: ["<", cutoff_date]}, fields=["name"])
+		if date_field != "creation":
+			records += frappe.get_all(
+				self.doc_type,
+				filters={date_field: ["is", "not set"], "creation": ["<", cutoff_date]},
+				fields=["name"],
+			)
 
 		if self.exclusions:
 			records = self.apply_exclusions(records)
 
 		return records
+
+	def get_reference_date_field(self):
+		if self.reference_date == "Document Last Modification":
+			return "modified"
+		if self.reference_date == "Other Document Date Field":
+			return self.custom_reference_date
+		return "creation"
 
 	def calculate_cutoff_date(self):
 		return add_days(nowdate(), self.data_retention_period * -1)
@@ -138,24 +222,77 @@ class DataRetentionPolicy(Document):
 
 	def delete_record(self, doctype, name):
 		"""Supprime un enregistrement avec audit trail"""
-		doc = frappe.get_doc(doctype, name)
-		doc.flags.ignore_permissions = True
-		doc.delete()
+		frappe.delete_doc(doctype, name, ignore_permissions=True, delete_permanently=True)
 
-		self._log_deletion(doctype, name)
+		self.log_action("Delete", name)
 
-	def _log_deletion(self, doctype, name):
-		"""Enregistre la suppression dans l'audit trail"""
+	def log_action(self, action_type, name):
+		"""Enregistre l'action dans l'audit trail"""
 		frappe.get_doc(
 			{
 				"doctype": "Data Retention Log",
-				"action_type": "Deletion",
+				"action_type": action_type,
 				"data_retention_policy": self.name,
-				"doc_type": doctype,
+				"doc_type": self.doc_type,
 				"document_name": name,
 				"user": frappe.session.user,
 			}
-		).insert(ignore_permissions=True)
+		).insert(ignore_permissions=True, ignore_links=True)
+
+
+class DataRetentionHandler:
+	"""Notify and process the records of a policy.
+
+	An app changes this for a DocType by registering a subclass in the `data_retention_handlers` hook.
+	"""
+
+	notice_template = "data_retention_notice"
+
+	def __init__(self, policy: DataRetentionPolicy):
+		self.policy = policy
+		self.anonymizer = DataAnonymizer(policy.name)
+
+	def is_excluded(self, name) -> bool:
+		return False
+
+	def apply(self, name):
+		if self.policy.action_type == "Anonymize":
+			self.anonymizer.anonymize_document(self.policy.doc_type, name)
+		elif self.policy.action_type == "Delete":
+			self.policy.delete_record(self.policy.doc_type, name)
+
+	def send_notice(self, name, action_date):
+		doc = frappe.get_doc(self.policy.doc_type, name)
+		recipient = doc.get(self.policy.notice_recipient_field)
+		if not recipient:
+			return
+
+		subject = self.get_notice_subject()
+		frappe.sendmail(
+			recipients=recipient,
+			subject=subject,
+			template=self.notice_template,
+			args=self.get_notice_args(doc, action_date),
+			header=[subject, "orange"],
+		)
+
+	def get_notice_subject(self):
+		return _("Your personal data will be removed")
+
+	def get_notice_args(self, doc, action_date):
+		return {
+			"doctype": _(doc.doctype),
+			"title": doc.get_title(),
+			"action_type": self.policy.action_type,
+			"action_date": format_date(action_date),
+			"host_name": get_url(),
+		}
+
+
+def get_retention_handler(policy: DataRetentionPolicy) -> DataRetentionHandler:
+	handlers = frappe.get_hooks("data_retention_handlers").get(policy.doc_type)
+	handler_class = frappe.get_attr(handlers[-1]) if handlers else DataRetentionHandler
+	return handler_class(policy)
 
 
 def execute_all_policies():
@@ -205,9 +342,22 @@ class DataAnonymizer:
 					continue
 
 				anonymized_value = self.get_anonymized_value(original_value, fieldtype)
-				frappe.db.set_value(doctype, name, field_name, anonymized_value)
+				# @dokos: log DocTypes (Activity Log, Access Log...) keep their rows in the SQLite log
+				# database since #43000; frappe.db.set_value would anonymize nothing there.
+				connection_for(doctype).set_value(doctype, name, field_name, anonymized_value)
 
+		self.delete_history(doc)
 		self._log_anonymization(doctype, name)
+
+	def delete_history(self, doc):
+		"""Delete the versions and the global search entry, which keep the original values."""
+		from frappe.utils.global_search import delete_for_document
+
+		version = frappe.qb.DocType("Version")
+		frappe.qb.from_(version).delete().where(version.ref_doctype == doc.doctype).where(
+			version.docname == doc.name
+		).run()
+		delete_for_document(doc)
 
 	def get_anonymized_value(self, value, fieldtype):
 		"""Détermine la valeur anonymisée appropriée selon le type de champ"""
@@ -265,7 +415,7 @@ class DataAnonymizer:
 		frappe.get_doc(
 			{
 				"doctype": "Data Retention Log",
-				"action_type": "Anonymization",
+				"action_type": "Anonymize",
 				"data_retention_policy": self.data_retention_policy,
 				"doc_type": doctype,
 				"document_name": name,

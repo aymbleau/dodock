@@ -10,16 +10,26 @@ stages:
   - Build
   # UI runs last, on its own: the runner is self-hosted and shared across jobs,
   # and frappe/tests/test_perf.py asserts a request-throughput floor that was
-  # calibrated without four extra Cypress jobs competing for the same CPU.
+  # calibrated without four extra UI-test jobs competing for the same CPU.
   - UI
 
 variables:
   DOCLI_IMAGE: "registry.gitlab.com/dokos/docli:ci-next"
+  # Merges into develop/vN-dev/vN-fix were already tested by the merged-results
+  # MR pipeline; those branches get a nightly schedule instead (see docli).
+  SKIP_INTEGRATION_PUSH_PIPELINES: "true"
 
 tests:
-  image: $DOCLI_IMAGE
+  image:
+    name: $DOCLI_IMAGE
+    docker:
+      user: dokotest
   stage: Test
   parallel: 2
+  # Start without waiting for the Semgrep/Lint stages, and let a newer pipeline
+  # on the same MR cancel this one instead of finishing a superseded run.
+  needs: []
+  interruptible: true
 
   rules:
     - if: $SKIP_TESTS == "true"
@@ -49,11 +59,12 @@ tests:
     # failures there (e.g. GitHub anonymous rate-limiting) instead of failing the
     # whole job.
     - 'retry() { for i in 1 2 3; do "$@" && return 0; echo "retrying: $*" >&2; sleep 5; done; return 1; }'
-    - retry bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-path /builds/dokos/dodock/
+    - retry bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-path "$CI_PROJECT_DIR"
     - /ci-utils/setup-redis.sh v1
     - /ci-utils/patch-procfile.sh v1
     - cp -r apps/frappe/test_sites/test_site sites/
     - retry bench setup requirements --dev
+    - env/bin/pip install --no-deps -e apps/frappe/flow/harness
     - bench --site test_site add-to-hosts
     - bench start &> bench_start.log &
     - bench build --app frappe &
@@ -63,20 +74,30 @@ tests:
     - wait $build_pid
 
   script:
-    - bench --site test_site run-parallel-tests --app frappe --build-number $CI_NODE_INDEX --total-builds $CI_NODE_TOTAL
+    - bench --site test_site run-parallel-tests --app frappe --build-number $CI_NODE_INDEX --total-builds $CI_NODE_TOTAL --with-coverage
 
   after_script:
-    - bench generate-pot-file --app frappe
-    - bench update-po-files --app frappe --locale fr
+    - sed -i "s#<source>[^<]*</source>#<source>${COBERTURA_SOURCE_PATH:-$CI_PROJECT_DIR}</source>#g" sites/coverage.xml || true
+    - (awk 'NR==2' sites/coverage.xml | sed 's/.*line-rate="\([^"]*\)".*/\1/' | awk '{ print($1 * 100"% coverage") }') || true
+
+  coverage: '/^\d+(\.\d+)?% coverage/'
 
   artifacts:
     when: always
     paths:
       - bench_start.log
+      - sites/coverage.xml
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: sites/coverage.xml
     expire_in: 1 week
 
 ui_tests:
-  image: $DOCLI_IMAGE
+  image:
+    name: $DOCLI_IMAGE
+    docker:
+      user: dokotest
   stage: UI
   parallel: 4
   # New suite in this pipeline: surface failures without blocking merge requests.
@@ -88,7 +109,17 @@ ui_tests:
   rules:
     - if: $SKIP_TESTS == "true"
       when: never
-    - when: always
+    # Opt-in on MRs: nightly, manual runs, the `ui-tests` label, or a front-end change.
+    - if: $CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_MERGE_REQUEST_LABELS =~ /(^|,)ui-tests(,|$)/
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - "**/*.{js,ts,vue,html,css,scss,less}"
+        - "**/package.json"
+        - "**/yarn.lock"
+        - playwright/**/*
+        - playwright.config.js
+        - .gitlab-ci.yml
 
   services:
     - name: mariadb:11.8
@@ -106,12 +137,15 @@ ui_tests:
   variables:
     MYSQL_DATABASE: "test_dodock"
     MYSQL_ROOT_PASSWORD: "test_dodock"
-    CYPRESS_CACHE_FOLDER: "$CI_PROJECT_DIR/.cypress-cache"
+    PLAYWRIGHT_BROWSERS_PATH: "$CI_PROJECT_DIR/.playwright-browsers"
 
   cache:
-    key: "cypress-13"
+    key:
+      prefix: "playwright"
+      files:
+        - frappe/commands/testing.py
     paths:
-      - .cypress-cache/
+      - .playwright-browsers/
 
   before_script:
     - !reference [.github_auth]
@@ -124,7 +158,7 @@ ui_tests:
     - retry bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-path /builds/dokos/dodock/
     - /ci-utils/setup-redis.sh v1
     - /ci-utils/patch-procfile.sh v1
-    # keep socketio running: cypress/integration/socket_updates.js exercises realtime
+    # keep socketio running: playwright/tests/socket_updates.spec.js exercises realtime
     - sed -i 's/^# socketio:/socketio:/' Procfile
     - cp -r apps/frappe/test_sites/test_site sites/
     - retry bench setup requirements --dev
@@ -136,22 +170,17 @@ ui_tests:
     - bench --site test_site set-config allow_tests 1 --parse
     - wait $build_pid
     - /ci-utils/section.sh end bench-setup
-    - /ci-utils/section.sh collapsed ui-setup "Installing Chrome and seeding the site"
-    - sudo install -d -m 0755 /etc/apt/keyrings
-    - wget -q -O - https://dl-ssl.google.com/linux/linux_signing_key.pub | sudo tee /etc/apt/keyrings/google.asc >/dev/null
-    - echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/google.asc] http://dl.google.com/linux/chrome/deb/ stable main" | sudo tee -a /etc/apt/sources.list.d/google.list
+    - /ci-utils/section.sh collapsed ui-setup "Seeding the site"
+    # run-ui-tests installs Chromium and its system libraries itself
+    # (`playwright install --with-deps` when CI is set), so only the apt index is needed
     - sudo apt-get update -y
-    # https://docs.cypress.io/guides/getting-started/installing-cypress#Linux-Prerequisites
-    - sudo apt-get install -y libgtk2.0-0 libgtk-3-0 libgbm-dev libnotify-dev libnss3 libxss1 libasound2 libxtst6 xauth xvfb google-chrome-stable
     - bench --site test_site execute frappe.utils.install.complete_setup_wizard
     - bench --site test_site execute frappe.tests.ui_test_helpers.create_test_user
     - /ci-utils/section.sh end ui-setup
 
   script:
-    # cypress-split shard selection: CI_NODE_INDEX is 1-based, SPLIT_INDEX is 0-based
-    - export SPLIT="$CI_NODE_TOTAL"
-    - export SPLIT_INDEX=$((CI_NODE_INDEX - 1))
-    - bench --site test_site run-ui-tests frappe --headless --browser $(which google-chrome)
+    # Playwright shard selection: CI_NODE_INDEX is 1-based, like --shard
+    - bench --site test_site run-ui-tests frappe --headless --shard=$CI_NODE_INDEX/$CI_NODE_TOTAL
 
   after_script:
     - cat bench_start.log || true
@@ -161,11 +190,12 @@ ui_tests:
     when: always
     paths:
       - bench_start.log
-      - cypressVideos/
-      - apps/frappe/cypress/screenshots/
+      - apps/frappe/playwright-report/
+      - apps/frappe/test-results/
     expire_in: 1 week
 
 docker:
+  interruptible: false
   stage: Build
   rules:
     - if: $CI_COMMIT_TAG != null
@@ -271,15 +301,17 @@ semgrep:
   stage: Semgrep
   image: semgrep/semgrep
   allow_failure: true
-  retry:
-    max: 2
-    when: script_failure
   before_script:
     - !reference [.github_auth]
     - git clone --depth 1 https://github.com/frappe/semgrep-rules.git frappe-semgrep-rules
   script: semgrep ci --config ./frappe-semgrep-rules/rules --config r/python.lang.correctness
   needs: []
 
+  # Python-only rules: skip MRs that touch no Python. No retry: the job is
+  # allow_failure, so a retry only re-runs a scan nobody gates on.
   rules:
-  - if: $CI_MERGE_REQUEST_IID
-  - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  - if: $CI_PIPELINE_SOURCE == "schedule"
+  - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    changes:
+      - "**/*.py"
+      - .gitlab-ci.yml

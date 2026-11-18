@@ -18,10 +18,10 @@ class EmailGroupUnsubscribe(Document):
 		from frappe.types import DF
 
 		active_key: DF.Data | None
-		canonical_email: DF.Data
+		canonical_email: DF.Data | None
 		email: DF.Data
 		email_group: DF.Link | None
-		email_group_type: DF.Link | None
+		email_group_type: DF.Literal["Service", "Marketing", "Legacy"]
 		reason: DF.SmallText | None
 		revocation_reason: DF.SmallText | None
 		revoked_by: DF.Link | None
@@ -35,19 +35,32 @@ class EmailGroupUnsubscribe(Document):
 		self.email = validate_email_address(self.email, throw=True)
 		self.canonical_email = self.email.strip().casefold()
 		self._validate_scope_target()
+		self._check_target_permission()
 		self._validate_revocation()
 		self.active_key = self._get_active_key() if self.status == "Active" else None
 
 	def _validate_scope_target(self):
 		if self.scope == "List":
+			if self.email_group_type in ("Service", "Marketing"):
+				self.email_group_type = None
 			if not self.email_group or self.email_group_type:
 				frappe.throw(_("List scope requires only an email group."))
 		elif self.scope == "Type":
 			if not self.email_group_type or self.email_group:
 				frappe.throw(_("Type scope requires only an email group type."))
 		elif self.scope == "All Email Groups":
+			if self.email_group_type in ("Service", "Marketing"):
+				self.email_group_type = None
 			if self.email_group or self.email_group_type:
 				frappe.throw(_("All Email Groups scope cannot target a group or type."))
+
+	def _check_target_permission(self):
+		# Desk and REST inserts skip email_group_service, so the target check must live here too.
+		if self.flags.ignore_permissions:
+			return
+		from frappe.email.doctype.email_group.email_group_service import check_opposition_groups_permission
+
+		check_opposition_groups_permission(self.scope, self.email_group, self.email_group_type)
 
 	def _validate_revocation(self):
 		if self.status == "Revoked":
@@ -76,6 +89,16 @@ class EmailGroupUnsubscribe(Document):
 		self.revocation_reason = reason.strip()
 		self.save()
 
+	# @dokos
+	def after_insert(self):
+		from frappe.email.doctype.email_group.email_group_service import record_opposition_events
 
-def on_doctype_update():
-	frappe.db.add_unique("Email Group Unsubscribe", ("active_key",))
+		record_opposition_events(self, "created")
+
+	# @dokos
+	def on_update(self):
+		previous = self.get_doc_before_save()
+		if previous and previous.status == "Active" and self.status == "Revoked":
+			from frappe.email.doctype.email_group.email_group_service import record_opposition_events
+
+			record_opposition_events(self, "revoked")

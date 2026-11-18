@@ -2,7 +2,7 @@
 import frappe
 
 # @dokos
-from frappe.email.doctype.email_group.test_utils import make_email_group
+from frappe.email.doctype.email_group.test_utils import make_contact, make_email_group
 from frappe.tests import IntegrationTestCase
 
 
@@ -23,6 +23,20 @@ class TestEmailGroupSource(IntegrationTestCase):
 		data.update(overrides)
 		return frappe.get_doc(data)
 
+	# @dokos
+	def run_sync(self, email_group):
+		from frappe.email.doctype.email_group.email_group import process_email_group_sync_task
+
+		log = frappe.get_doc(
+			{
+				"doctype": "Email Group Sync Log",
+				"email_group": email_group.name,
+				"trigger": "Scheduled",
+				"status": "Queued",
+			}
+		).insert()
+		return process_email_group_sync_task(email_group.name, log.name)
+
 	def test_direct_email_source_accepts_user_email(self):
 		self.make_source().insert()
 
@@ -37,3 +51,161 @@ class TestEmailGroupSource(IntegrationTestCase):
 	def test_filters_reject_unknown_fields(self):
 		with self.assertRaises(frappe.ValidationError):
 			self.make_source(filters='[["missing_field", "=", 1]]').insert()
+
+	# @dokos
+	def test_newsletter_manager_can_manage_multiple_sources(self):
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"source.manager.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "Source Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+
+		with self.set_user(manager.name):
+			user_source = self.make_source(filters='[["enabled", "=", 1]]').insert()
+			contact_source = self.make_source(
+				source_doctype="Contact",
+				contact_discovery="Contact",
+				selection_mode="All Contacts",
+				generic_email_field=None,
+				filters="[]",
+			).insert()
+
+			source_names = frappe.get_list(
+				"Email Group Source",
+				filters={"email_group": self.email_group.name},
+				pluck="name",
+			)
+			self.assertCountEqual(source_names, [user_source.name, contact_source.name])
+
+			user_source.filters = '[["enabled", "=", 0]]'
+			user_source.save()
+			self.assertEqual(
+				frappe.db.get_value("Email Group Source", user_source.name, "filters"),
+				'[["enabled", "=", 0]]',
+			)
+			frappe.delete_doc("Email Group Source", contact_source.name)
+			self.assertFalse(frappe.db.exists("Email Group Source", contact_source.name))
+
+	# @dokos
+	def test_preview_aggregates_sources_exclusions_and_manual_members_without_writing(self):
+		from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition
+		from frappe.email.doctype.email_group_source.email_group_source import preview_sources
+
+		source_group = make_email_group(f"_Test Preview Source {frappe.generate_hash(length=8)}")
+		hash_value = frappe.generate_hash(length=8)
+		shared_email = f"shared.{hash_value}@example.com"
+		excluded_email = f"excluded.{hash_value}@example.com"
+		new_email = f"new.{hash_value}@example.com"
+		manual_email = f"manual.{hash_value}@example.com"
+		add_members(source_group.name, [shared_email, excluded_email, new_email])
+		add_members(self.email_group.name, [shared_email, excluded_email, manual_email])
+		create_opposition(excluded_email, scope="List", email_group=self.email_group.name)
+
+		contacts = [
+			make_contact("Preview", last_name="Contact", email=email)
+			for email in (shared_email, excluded_email, new_email)
+		]
+		self.assertEqual(
+			frappe.db.count("Contact", {"email_id": ["in", [shared_email, excluded_email, new_email]]}), 3
+		)
+
+		manager = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"preview.manager.{hash_value}@example.com",
+				"first_name": "Preview Manager",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		manager.add_roles("Newsletter Manager")
+		manager.add_roles("Desk User")
+		for contact in contacts:
+			frappe.share.add("Contact", contact.name, manager.name, read=1)
+		member_count = frappe.db.count("Email Group Member", {"email_group": self.email_group.name})
+
+		with self.set_user(manager.name):
+			self.make_source(
+				source_doctype="Email Group Member",
+				contact_discovery="None",
+				selection_mode="Direct Email",
+				generic_email_field="email",
+				filters=frappe.as_json([["email_group", "=", source_group.name]]),
+				responsible_user=manager.name,
+			).insert()
+			self.make_source(
+				source_doctype="Contact",
+				contact_discovery="Contact",
+				selection_mode="Primary Contact",
+				generic_email_field=None,
+				filters=frappe.as_json([["email_id", "in", [shared_email, excluded_email, new_email]]]),
+				responsible_user=manager.name,
+			).insert()
+			first_page = preview_sources(self.email_group.name, start=0, page_length=2)
+			second_page = preview_sources(self.email_group.name, start=2, page_length=2)
+
+		self.assertEqual(first_page["total"], 4)
+		self.assertTrue(first_page["has_more"])
+		self.assertEqual(len(second_page["rows"]), 2)
+		rows = {row["canonical_email"]: row for row in first_page["rows"] + second_page["rows"]}
+		self.assertEqual(rows[shared_email]["status"], "active")
+		self.assertCountEqual(
+			[source["source_doctype"] for source in rows[shared_email]["sources"]],
+			["Contact", "Email Group Member", "Manual"],
+		)
+		self.assertEqual(rows[excluded_email]["status"], "excluded")
+		self.assertEqual(rows[new_email]["status"], "new")
+		self.assertEqual(rows[manual_email]["status"], "manual_retained")
+		self.assertEqual(first_page["counts"]["manual_retained"], 1)
+		self.assertEqual(
+			frappe.db.count("Email Group Member", {"email_group": self.email_group.name}),
+			member_count,
+		)
+
+	# @dokos
+	def test_preview_returns_empty_result_when_no_sources_are_enabled(self):
+		from frappe.email.doctype.email_group_source.email_group_source import preview_sources
+
+		result = preview_sources(self.email_group.name)
+
+		self.assertEqual(result["sources"], [])
+		self.assertEqual(result["rows"], [])
+		self.assertEqual(result["total"], 0)
+
+	# @dokos
+	def test_synchronization_preserves_source_unsubscribe_flags(self):
+		from frappe.email.doctype.email_group_source.email_group_source import synchronize_source
+
+		user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"source.optout.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "Source Opt Out",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		user.db_set("unsubscribed", 1)
+		source = self.make_source(filters=frappe.as_json([["name", "=", user.name]])).insert()
+
+		synchronize_source(source)
+
+		self.assertTrue(
+			frappe.db.exists(
+				"Email Group Unsubscribe",
+				{
+					"email_group": self.email_group.name,
+					"email": user.email,
+					"scope": "List",
+					"status": "Active",
+				},
+			)
+		)
+		member_name = frappe.db.get_value(
+			"Email Group Member", {"email_group": self.email_group.name, "email": user.email}, "name"
+		)
+		self.assertTrue(member_name)
+		self.assertTrue(frappe.db.get_value("Email Group Member", member_name, "unsubscribed"))

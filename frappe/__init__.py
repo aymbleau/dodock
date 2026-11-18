@@ -62,13 +62,13 @@ _LAZY_IMPORTS: dict[str, tuple[str, str]] = {
 	"get_site_config": ("frappe.config", "get_site_config"),
 	# frappe.core.doctype.system_settings.system_settings
 	"get_system_settings": ("frappe.core.doctype.system_settings.system_settings", "get_system_settings"),
-	# frappe.core.doctype.domain_settings.domain_settings  # dokos
+	# frappe.core.doctype.domain_settings.domain_settings
 	"get_active_domains": ("frappe.core.doctype.domain_settings.domain_settings", "get_active_domains"),
-	"get_domain_data": ("frappe.core.doctype.domain_settings.domain_settings", "get_domain_data"),
 	# frappe.model.document
 	"get_doc": ("frappe.model.document", "get_doc"),
 	"get_docs": ("frappe.model.document", "get_docs"),
 	"get_lazy_doc": ("frappe.model.document", "get_lazy_doc"),
+	"read_doc": ("frappe.model.document", "read_doc"),
 	"copy_doc": ("frappe.model.document", "copy_doc"),
 	"new_doc": ("frappe.model.document", "new_doc"),
 	"get_cached_doc": ("frappe.model.document", "get_cached_doc"),
@@ -160,10 +160,7 @@ if TYPE_CHECKING:  # pragma: no cover
 	from frappe.cache_manager import clear_cache, reset_metadata_version
 	from frappe.concurrency_limiter import concurrent_limit
 	from frappe.config import get_common_site_config, get_conf, get_site_config
-	from frappe.core.doctype.domain_settings.domain_settings import (  # dokos
-		get_active_domains,
-		get_domain_data,
-	)
+	from frappe.core.doctype.domain_settings.domain_settings import get_active_domains
 	from frappe.core.doctype.system_settings.system_settings import get_system_settings
 	from frappe.database.mariadb.database import MariaDBDatabase as PyMariaDBDatabase
 	from frappe.database.mariadb.mysqlclient import MariaDBDatabase
@@ -187,6 +184,7 @@ if TYPE_CHECKING:  # pragma: no cover
 		get_single,
 		get_single_value,
 		new_doc,
+		read_doc,
 	)
 	from frappe.model.meta import get_meta
 	from frappe.modules.utils import (
@@ -321,7 +319,6 @@ def init(
 			"currently_saving": [],
 			"redirect_location": "",
 			"in_install_db": False,
-			"in_install_app": False,
 			"in_import": False,
 			"in_test": in_test,
 			"mute_messages": False,
@@ -654,7 +651,7 @@ def is_whitelisted(method):
 
 		summary = _("You are not permitted to access this resource. Login to access")
 		detail = _("Function {0} is not whitelisted.").format(bold(f"{method.__module__}.{method.__name__}"))
-		msg = f"<details><summary>{summary}</summary>{detail}</details>"
+		msg = f"<p>{summary}</p><div>{detail}</div>"
 		throw(msg, PermissionError, title=_("Method Not Allowed"))
 
 	if is_guest and method not in xss_safe_methods:
@@ -668,6 +665,9 @@ def is_whitelisted(method):
 
 
 def read_only():
+	"""Mark a function as one that never writes, so its reads may go to a replica
+	(`read_from_replica`) and Flow runs it without asking the user, in a read-only transaction."""
+
 	def innfn(fn):
 		@functools.wraps(fn)
 		def wrapper_fn(*args, **kwargs):
@@ -686,6 +686,7 @@ def read_only():
 
 			return retval
 
+		wrapper_fn.read_only = True
 		return wrapper_fn
 
 	return innfn
@@ -1023,10 +1024,6 @@ def _load_app_hooks(app_name: str | None = None):
 		try:
 			app_hooks = get_module(f"{app}.hooks")
 		except ImportError as e:
-			if local.flags.in_install_app:
-				# if app is not installed while restoring
-				# ignore it
-				pass
 			print(f'Could not find app "{app}": \n{e}')
 			raise
 
@@ -1087,6 +1084,22 @@ def append_hook(target, key, value):
 		if not isinstance(value, list):
 			value = [value]
 		target[key].extend(value)
+
+
+def get_domain_data(module):
+	from frappe.utils import get_attr
+
+	try:
+		domain_data = get_hooks("domains")
+		if module in domain_data:
+			return _dict(get_attr(get_hooks("domains")[module][0] + ".data"))
+		else:
+			return _dict()
+	except ImportError:
+		if in_test:
+			return _dict()
+		else:
+			raise
 
 
 def setup_module_map(include_all_apps: bool = True) -> None:
@@ -1406,6 +1419,8 @@ def logger(
 
 
 def get_desk_link(doctype, name, show_title_with_name=False, open_in_new_tab=False):
+	from urllib.parse import quote
+
 	from frappe.desk.utils import slug
 	from frappe.model.meta import get_meta
 	from frappe.utils.data import quoted
@@ -1423,7 +1438,7 @@ def get_desk_link(doctype, name, show_title_with_name=False, open_in_new_tab=Fal
 	return html.format(
 		doctype=quoted(slug(doctype)),
 		name=name,
-		encoded_name=quoted(name),
+		encoded_name=quote(cstr(name), safe=""),
 		doctype_local=_(doctype),
 		title_local=_(title),
 		target=target_attr,

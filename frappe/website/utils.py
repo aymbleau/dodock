@@ -107,19 +107,7 @@ def get_home_page():
 		home_page = None
 		# for user
 		if frappe.session.user != "Guest":
-			# by role
-			# For most of scenarios,Role table have `home_page` as NULL for all rows/roles, so we do a batch query to reduce DB calls.
-			# and later check if got the `home_page`for any of the roles.
-			all_roles = frappe.get_roles()
-			all_home_pages = frappe.db.get_values("Role", all_roles, "home_page", pluck=True)
-			assert isinstance(all_home_pages, list)
-			if all_home_pages.count(None) == len(all_home_pages):
-				pass
-			else:
-				for x in all_home_pages:
-					if x is not None:
-						home_page = x
-						break
+			home_page = get_role_home_page()
 
 			# portal default
 			if not home_page:
@@ -155,6 +143,14 @@ def get_home_page():
 	return frappe.cache.hget("home_page", frappe.session.user, _get_home_page)
 
 
+def get_role_home_page():
+	# For most of scenarios,Role table have `home_page` as NULL for all rows/roles, so we do a batch query to reduce DB calls.
+	# and later check if got the `home_page`for any of the roles.
+	all_home_pages = frappe.db.get_values("Role", frappe.get_roles(), "home_page", pluck=True)
+	assert isinstance(all_home_pages, list)
+	return next((home_page for home_page in all_home_pages if home_page is not None), None)
+
+
 def get_home_page_via_hooks():
 	home_page = None
 
@@ -165,12 +161,7 @@ def get_home_page_via_hooks():
 		home_page = frappe.get_hooks("website_user_home_page")[-1]
 
 	if not home_page:
-		role_home_page = frappe.get_hooks("role_home_page")
-		if role_home_page:
-			for role in frappe.get_roles():
-				if role in role_home_page:
-					home_page = role_home_page[role][-1]
-					break
+		home_page = get_role_home_page_via_hooks()
 
 	if not home_page:
 		home_page = frappe.get_hooks("home_page")
@@ -181,6 +172,14 @@ def get_home_page_via_hooks():
 		home_page = home_page.strip("/")
 
 	return home_page
+
+
+def get_role_home_page_via_hooks():
+	role_home_page = frappe.get_hooks("role_home_page")
+	if role_home_page:
+		for role in frappe.get_roles():
+			if role in role_home_page:
+				return role_home_page[role][-1]
 
 
 def get_boot_data():
@@ -198,7 +197,7 @@ def get_boot_data():
 		},
 		"sysdefaults": {
 			"float_precision": cint(frappe.get_system_settings("float_precision")) or 3,
-			"currency_precision": cint(frappe.get_system_settings("currency_precision")),
+			"currency_precision": cint(frappe.get_system_settings("currency_precision"), None),
 			"date_format": get_date_format(),
 			"time_format": get_time_format(),
 			"first_day_of_the_week": get_first_day_of_the_week(),
@@ -263,7 +262,7 @@ def abs_url(path):
 	"""Deconstructs and Reconstructs a URL into an absolute URL or a URL relative from root '/'"""
 	if not path:
 		return
-	if path.startswith("http://") or path.startswith("https://"):
+	if path.lower().startswith(("http://", "https://")):
 		return path
 	if path.startswith("tel:"):
 		return path

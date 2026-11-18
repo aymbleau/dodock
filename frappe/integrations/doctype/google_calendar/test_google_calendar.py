@@ -389,6 +389,25 @@ class TestGoogleCalendarSyncControllerBase(FrappeTestCase):
 		self.sync.push_delete(doc)
 		mock_gcal.events.return_value.update.assert_called_once()
 
+	@patch("frappe.integrations.doctype.google_calendar.google_calendar_sync.frappe.msgprint")
+	@patch("frappe.integrations.doctype.google_calendar.google_calendar_sync.frappe.log_error")
+	@patch.object(frappe.db, "exists", return_value="test-cal")
+	@patch("frappe.integrations.doctype.google_calendar.google_calendar_sync.get_google_calendar_object")
+	def test_push_delete_survives_expired_authorization(self, mock_get_cal, mock_exists, mock_log, mock_msg):
+		# @dokos: RefreshError (invalid_grant) must be logged, not raised
+		from google.auth.exceptions import RefreshError
+
+		mock_get_cal.side_effect = RefreshError("invalid_grant: Bad Request")
+		doc = _MockDoc(
+			google_calendar_event_id="evt_001",
+			sync_with_google_calendar=1,
+			google_calendar="test-cal",
+			google_calendar_id="cal@example.com",
+		)
+		self.sync.push_delete(doc)
+		mock_log.assert_called_once()
+		mock_msg.assert_called_once()
+
 	@patch.object(frappe.db, "exists")
 	@patch("frappe.integrations.doctype.google_calendar.google_calendar_sync.get_google_calendar_object")
 	def test_push_delete_skips_when_calendar_has_no_push_enabled(self, mock_get_cal, mock_exists):
@@ -881,3 +900,81 @@ class TestGoogleCalendarSyncToken(FrappeTestCase):
 
 		reloaded = frappe.get_doc("Google Calendar", self.account.name)
 		self.assertFalse(reloaded.get_password("next_sync_token", raise_exception=False))
+
+
+class TestGoogleSyncedRecurrenceIsNotMaterialized(FrappeTestCase):
+	"""A bounded series synced with Google must stay one recurring Event. @dokos
+
+	Splitting it into one Event per occurrence pushed every copy to Google as a new event.
+	"""
+
+	RRULE = "RRULE:FREQ=WEEKLY;UNTIL=20261201T000000Z;BYDAY=MO"
+
+	def setUp(self):
+		google_settings = frappe.get_doc("Google Settings")
+		google_settings.enable = 1
+		google_settings.client_id = "test-client-id"
+		google_settings.client_secret = "test-client-secret"
+		google_settings.save()
+
+		# push disabled: should_push() returns False, so nothing reaches the Google API
+		self.account = frappe.get_doc(
+			{
+				"doctype": "Google Calendar",
+				"calendar_name": f"Recurrence Test {frappe.generate_hash(length=8)}",
+				"reference_document": "Event",
+				"google_calendar_id": "primary@example.com",
+				"refresh_token": "test-refresh-token",
+				"push_to_google_calendar": 0,
+			}
+		).insert()
+		self.subject = f"Weekly sync {frappe.generate_hash(length=8)}"
+
+	def _make_event(self, **extra):
+		return frappe.get_doc(
+			{
+				"doctype": "Event",
+				"subject": self.subject,
+				"starts_on": "2026-11-02 11:00:00",
+				"ends_on": "2026-11-02 12:00:00",
+				"repeat_this_event": 1,
+				"rrule": self.RRULE,
+				**extra,
+			}
+		).insert()
+
+	def _count(self):
+		return frappe.db.count("Event", {"subject": self.subject})
+
+	def test_unsynced_bounded_series_is_still_materialized(self):
+		self._make_event()
+		self.assertGreater(self._count(), 1)
+
+	def test_synced_bounded_series_stays_one_recurring_event(self):
+		event = self._make_event(sync_with_google_calendar=1, google_calendar=self.account.name)
+
+		self.assertEqual(self._count(), 1)
+		self.assertEqual(frappe.db.get_value("Event", event.name, "rrule"), self.RRULE)
+
+	def test_pulled_bounded_series_stays_one_recurring_event(self):
+		from frappe.desk.doctype.event.event import EventGCalSync
+
+		google_event = {
+			"id": f"series{frappe.generate_hash(length=10)}",
+			"status": "confirmed",
+			"summary": self.subject,
+			"start": {"dateTime": "2026-11-02T11:00:00+01:00"},
+			"end": {"dateTime": "2026-11-02T12:00:00+01:00"},
+			"recurrence": [self.RRULE],
+			"created": "2026-01-01T00:00:00Z",
+			"updated": "2026-11-05T00:00:00Z",
+		}
+		sync = EventGCalSync()
+		sync.pull_insert(self.account, google_event, self.RRULE)
+		sync.pull_update(self.account, {**google_event, "description": "edited"}, self.RRULE)
+
+		self.assertEqual(self._count(), 1)
+		self.assertEqual(
+			frappe.db.get_value("Event", {"google_calendar_event_id": google_event["id"]}, "rrule"),
+			self.RRULE,
+		)

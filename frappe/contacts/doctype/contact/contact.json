@@ -4,6 +4,7 @@
  "allow_import": 1,
  "allow_rename": 1,
  "creation": "2013-01-10 16:34:32",
+ "description": "A person you deal with, at a customer, supplier or anywhere else.",
  "doctype": "DocType",
  "document_type": "Setup",
  "documentation": "https://doc.dokos.io/dodock/fonctionnalites/contacts-adresses/contacts",
@@ -17,6 +18,7 @@
   "email_id",
   "user",
   "is_primary_contact",
+  "disabled",
   "unsubscribed",
   "sync_with_google_contacts",
   "cb00",
@@ -55,6 +57,7 @@
    "fieldname": "first_name",
    "fieldtype": "Data",
    "in_global_search": 1,
+   "in_import_template": 1,
    "is_personal_identification_data": 1,
    "label": "First Name",
    "oldfieldname": "first_name",
@@ -65,6 +68,7 @@
    "bold": 1,
    "fieldname": "last_name",
    "fieldtype": "Data",
+   "in_import_template": 1,
    "is_personal_identification_data": 1,
    "label": "Last Name",
    "oldfieldname": "last_name",
@@ -139,13 +143,22 @@
    "default": "0",
    "fieldname": "is_primary_contact",
    "fieldtype": "Check",
+   "in_import_template": 1,
    "label": "Is Primary Contact",
    "oldfieldname": "is_primary_contact",
    "oldfieldtype": "Select"
   },
   {
+   "default": "0",
+   "description": "A former contact, for example a person who left the company. It is hidden in the contact list of the linked documents and is not suggested anymore.",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled"
+  },
+  {
    "fieldname": "links",
    "fieldtype": "Table",
+   "in_import_template": 1,
    "label": "Links",
    "options": "Dynamic Link"
   },
@@ -166,6 +179,7 @@
    "allow_in_quick_entry": 1,
    "fieldname": "designation",
    "fieldtype": "Data",
+   "in_import_template": 1,
    "is_personal_identification_data": 1,
    "label": "Designation"
   },
@@ -191,6 +205,7 @@
   {
    "fieldname": "email_ids",
    "fieldtype": "Table",
+   "in_import_template": 1,
    "label": "Email IDs",
    "options": "Contact Email"
   },
@@ -203,6 +218,7 @@
   {
    "fieldname": "phone_nos",
    "fieldtype": "Table",
+   "in_import_template": 1,
    "label": "Contact Numbers",
    "options": "Contact Phone"
   },
@@ -262,6 +278,7 @@
    "allow_in_quick_entry": 1,
    "fieldname": "company_name",
    "fieldtype": "Data",
+   "in_import_template": 1,
    "label": "Company Name"
   },
   {
@@ -282,7 +299,7 @@
  "image_field": "image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-07-31 16:01:30.937045",
+ "modified": "2026-11-09 17:31:05.302716",
  "modified_by": "Administrator",
  "module": "Contacts",
  "name": "Contact",

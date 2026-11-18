@@ -9,11 +9,26 @@ See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 import json
 import re
 from pathlib import Path
+from unittest.mock import patch
 
 import frappe
+from frappe.desk.doctype.todo.todo import ToDo
 from frappe.desk.form.document_follow import follow_document
+from frappe.model.document import _get_extended_class, get_controller
+from frappe.tests import IntegrationTestCase
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils.formatters import format_value
+
+
+class TestDokosCachedLinkFields(FrappeTestCase):
+	"""@dokos: link-field metadata survives conflicting upstream ports."""
+
+	def test_link_fields_are_returned_as_independent_lists(self):
+		meta = frappe.get_meta("ToDo")
+		fields = meta.get_link_fields()
+		self.assertTrue(fields)
+		fields.clear()
+		self.assertTrue(meta.get_link_fields())
 
 
 class TestDokosFormatValueResilience(FrappeTestCase):
@@ -117,14 +132,13 @@ class TestDokosSafeExecRecursionFlag(FrappeTestCase):
 
 
 class TestDokosSubmitLifecycle(FrappeTestCase):
-	"""@dokos: submit must record submission metadata and seal sealed submittables.
+	"""@dokos: submit must record submission metadata.
 
 	``Document.add_submitted_record`` (origin a6fe991ba7) writes ``_submitted`` /
-	``_submitted_by`` on submit; ``Document.register_seal`` (origin 03200521f9) enqueues
-	archiving for sealed submittables. Both are invoked from ``_save`` on submit. The
-	render/exec separation branch (#39891) deleted both method bodies but left the call
-	sites, so every submit of a submittable doctype raised ``AttributeError``. This guard
-	fails if either method is dropped again.
+	``_submitted_by`` on submit. It is invoked from ``_save`` on submit. The render/exec
+	separation branch (#39891) deleted the method body but left the call site, so every
+	submit of a submittable doctype raised ``AttributeError``. This guard fails if the
+	method is dropped again.
 	"""
 
 	def test_submit_lifecycle_methods_exist(self):
@@ -135,10 +149,6 @@ class TestDokosSubmitLifecycle(FrappeTestCase):
 			"@dokos: Document.add_submitted_record() was dropped — submit will crash "
 			"(call site in _save remains).",
 		)
-		self.assertTrue(
-			hasattr(Document, "register_seal"),
-			"@dokos: Document.register_seal() was dropped — submit will crash (call site in _save remains).",
-		)
 
 	def test_add_submitted_record_is_noop_for_non_submittable(self):
 		# A non-submittable doc must pass through without raising — proving the method
@@ -146,7 +156,6 @@ class TestDokosSubmitLifecycle(FrappeTestCase):
 		doc = frappe.new_doc("ToDo")
 		doc.description = "guard"
 		doc.add_submitted_record()
-		doc.register_seal()
 
 
 class TestDokosBootFCFeaturesDisabled(FrappeTestCase):
@@ -223,6 +232,27 @@ class TestDokosBootFCFeaturesDisabled(FrappeTestCase):
 				f"get_bootinfo() is a NameError waiting on the first truthy branch. Keep the "
 				f"FC lines commented when porting upstream boot.py changes.",
 			)
+
+
+class TestDokosBootGoogleMapsEnabled(FrappeTestCase):
+	"""@dokos: get_bootinfo() must send ``is_google_maps_enabled``.
+
+	address.js, geolocation.js and map_view.js read ``frappe.boot.is_google_maps_enabled`` to
+	turn on the Google Maps integration. Upstream has no such key, and the line sits in the
+	hunk where upstream keeps adding boot keys, so ports drop it: #40472, #41293 and #44677
+	(which added ``is_v2_site`` in its place). Nothing fails when it goes; the maps just stop.
+	It must be a bool: ``Google Settings.api_key`` is a Data field, so ``enable and api_key``
+	would send the raw key to the browser.
+	"""
+
+	def test_bootinfo_carries_google_maps_flag(self):
+		from frappe.boot import get_bootinfo
+
+		frappe.db.set_single_value("Google Settings", {"enable": 1, "api_key": "guard-key"})
+		self.addCleanup(frappe.db.rollback)
+
+		# a bool, not the key: the boot payload goes to every desk user
+		self.assertIs(get_bootinfo().get("is_google_maps_enabled"), True)
 
 
 def app_screen_permission_with_app_info(app_info):
@@ -432,20 +462,23 @@ class TestDokosSidebarEntryVisibility(FrappeTestCase):
 
 
 class TestDokosSidebarItemTypeNormalization(FrappeTestCase):
-	"""The v16->v16 sidebar conversion must keep degrading legacy item types.
+	"""The v16->v16 sidebar conversion must keep degrading the item types it cannot store.
 
 	``normalize_sidebar_item_type()`` (frappe/desk/utils.py, origin b3c431c113) degrades a
-	``type`` the new ``Sidebar Item`` doctype no longer offers as a Select option — ``Spacer``
-	and ``Sidebar Item Group`` survived on the legacy ``Workspace Sidebar Item`` doctype, and a
-	stray ``Card Break`` could always show up copy-pasted from a workspace's ``links`` table — to
-	``Section Break``, because both the client's renderer and the new doctype's own Select
-	validation raise on a type they don't have.
+	``type`` the ``Sidebar Item`` doctype does not offer as a Select option — ``Sidebar Item
+	Group`` survived on the legacy ``Workspace Sidebar Item`` doctype, and a stray ``Card Break``
+	could always show up copy-pasted from a workspace's ``links`` table — to ``Section Break``,
+	because both the client's renderer and the doctype's own Select validation raise on a type
+	they don't have.
 
 	ft-pr-41636 moved every reader of a legacy row onto ``merge_items()`` (`sidebar.py`) without
 	porting the normalization call across, so ``bench migrate``'s one-time ``convert_sidebars``
 	patch (and the equivalent app-fixture conversion) fails outright the first time it meets a
-	site with a ``Spacer`` or ``Sidebar Item Group`` row on disk — not a display glitch, a broken
-	migration.
+	site with such a row on disk — not a display glitch, a broken migration.
+
+	ft-pr-43813 made ``Spacer`` a real option with a renderer of its own. It used to degrade as
+	well, which turned every converted spacer into a visible "Spacer 1 <hash>" header; it now
+	passes through, and the allowed set is pinned to the Select so the two cannot drift again.
 	"""
 
 	def test_legacy_item_type_is_degraded_to_section_break(self):
@@ -453,9 +486,10 @@ class TestDokosSidebarItemTypeNormalization(FrappeTestCase):
 
 		primary = frappe._dict(
 			rows=[
+				_sidebar_item(label="Spacer 1", type="Spacer"),
 				# Reaching this row at all proves the normalization call is still wired in.
-				_sidebar_item(label="Legacy Spacer", type="Spacer"),
 				_sidebar_item(label="Legacy Group", type="Sidebar Item Group"),
+				_sidebar_item(label="Stray Card", type="Card Break"),
 				_sidebar_item(label="ToDo", type="Link", link_type="DocType", link_to="ToDo"),
 			]
 		)
@@ -465,11 +499,24 @@ class TestDokosSidebarItemTypeNormalization(FrappeTestCase):
 		types = [row["type"] for row in merged]
 		self.assertEqual(
 			types,
-			["Section Break", "Section Break", "Link"],
+			["Spacer", "Section Break", "Section Break", "Link"],
 			"@dokos: merge_items() must route a source row's type through "
-			"normalize_sidebar_item_type() — a legacy type the new Sidebar Item doctype doesn't "
-			"offer as a Select option fails validation on the very first convert_sidebars write, "
-			"breaking bench migrate for any site still carrying one.",
+			"normalize_sidebar_item_type() — a type the Sidebar Item doctype doesn't offer as a "
+			"Select option fails validation on the very first convert_sidebars write, breaking "
+			"bench migrate for any site still carrying one — while a Spacer, which it does "
+			"offer, must survive as a Spacer.",
+		)
+
+	def test_allowed_types_mirror_the_sidebar_item_select(self):
+		from frappe.desk.utils import SIDEBAR_ITEM_TYPES
+
+		options = frappe.get_meta("Sidebar Item").get_field("type").options.split("\n")
+		self.assertEqual(
+			SIDEBAR_ITEM_TYPES,
+			frozenset(options),
+			"@dokos: SIDEBAR_ITEM_TYPES must mirror Sidebar Item.type's options. A port that adds "
+			"an option without adding it here gets it silently degraded to Section Break by "
+			"merge_items(); one that removes an option lets it through to a failing write.",
 		)
 
 
@@ -966,6 +1013,79 @@ class TestDokosDocumentGetTags(FrappeTestCase):
 		self.assertEqual(doc.get_tags(), [])
 
 
+class TestDokosOnboardingEmitsNoTelemetry(FrappeTestCase):
+	"""@dokos: ticking off, skipping or finishing an onboarding must not emit telemetry.
+
+	Dodock removed telemetry system-wide (c40199a13f, a38e7af111) and
+	``desktop.update_onboarding_step`` carried its ``capture()`` call commented out and tagged
+	``# @dokos`` (5de3acc0e37). The onboarding port #43789 moved the reporting into
+	``module_onboarding.py`` (``capture_step_update`` / ``capture_onboarding_completed``) with
+	a live ``from frappe.utils.telemetry import capture`` — the tagged line was deleted and the
+	call it silenced came back under another name. The fork keeps upstream's call sites and
+	replaces that one import with a no-op ``capture``, so the next port only has to leave a
+	single name alone.
+
+	The provider is forced on here: with ``pulse_api_key`` unset (every test site) upstream's
+	``capture`` is silent too, and the guard would pass both ways.
+	"""
+
+	def setUp(self):
+		from unittest.mock import patch
+
+		for target, value in (("is_pulse_enabled", True), ("pulse_capture", None)):
+			patcher = patch(f"frappe.utils.telemetry.{target}", return_value=value)
+			self.addCleanup(patcher.stop)
+			setattr(self, target, patcher.start())
+
+	def _assert_silent(self, what):
+		self.assertFalse(
+			self.pulse_capture.called,
+			f"@dokos: {what} must not emit telemetry — Dodock removed it; keep the no-op "
+			"`capture` in module_onboarding.py when porting.",
+		)
+
+	def test_step_update_emits_no_telemetry(self):
+		from frappe.desk.doctype.module_onboarding.module_onboarding import capture_step_update
+
+		capture_step_update("Dokos Telemetry Guard Step", "is_complete", 1)
+		self._assert_silent("updating an onboarding step")
+
+	def test_onboarding_completion_emits_no_telemetry(self):
+		from frappe.desk.doctype.module_onboarding.module_onboarding import capture_onboarding_completed
+
+		capture_onboarding_completed(frappe._dict(name="Dokos Telemetry Guard", module="Desk"))
+		self._assert_silent("completing an onboarding")
+
+
+class TestDokosTelemetryOptOut(FrappeTestCase):
+	"""@dokos: telemetry stays possible, but an opt-out sends nothing at all.
+
+	Founder decision (2026-11): Dokos has no telemetry backend yet, but Dodock must be
+	ready to plug one in, and "if the user opts out, NO telemetry event is sent". The
+	setup wizard stores the choice before its first event (upstream stores it after the
+	completion event, so setup events are always captured).
+	"""
+
+	def test_setup_wizard_stores_the_choice_before_the_first_event(self):
+		from unittest.mock import patch
+
+		from frappe.desk.page.setup_wizard import setup_wizard
+
+		calls = []
+		with (
+			patch.object(setup_wizard, "get_setup_wizard_completed_apps", return_value=[]),
+			patch.object(setup_wizard, "run_setup_success"),
+			patch.object(setup_wizard, "clear_cache_after_maintenance"),
+			patch.object(
+				setup_wizard, "apply_telemetry_preference", side_effect=lambda v: calls.append(("apply", v))
+			),
+			patch("frappe.utils.telemetry.capture", side_effect=lambda event, *a, **k: calls.append(event)),
+		):
+			setup_wizard.process_setup_stages([], frappe._dict(enable_telemetry=0))
+
+		self.assertEqual(calls[0], ("apply", False))
+
+
 class TestDokosDeskSaveEmitsNoTelemetry(FrappeTestCase):
 	"""@dokos: saving or discarding a document from the desk must not emit telemetry.
 
@@ -1020,3 +1140,379 @@ class TestDokosDeskSaveEmitsNoTelemetry(FrappeTestCase):
 		self.addCleanup(frappe.delete_doc, "ToDo", doc.name, force=True, ignore_permissions=True)
 		discard("ToDo", doc.name)
 		self._assert_no_capture("discard")
+
+
+class TestDokosRegionalJsHookCountry(FrappeTestCase):
+	"""@dokos: get_code_files_via_hooks() keeps its `country` argument.
+
+	FormMeta.add_code_via_hook("doctype_regional_js", "__js", system_country) passes the
+	site's country so a regional app can ship per-country form scripts, shaped
+	``{doctype: {country: [paths]}}``. The conditional-workflow port #42689 rewrote the
+	signature back to upstream's ``(hook, name)`` while the body still reads `country`
+	(Mode A): every form load of a site with a country set raised TypeError, and every
+	other call raised NameError.
+	"""
+
+	def _code_files(self, hook_value, *args):
+		from unittest.mock import patch
+
+		from frappe.desk.form.meta import get_code_files_via_hooks
+
+		with (
+			patch("frappe.get_active_apps", return_value=["frappe"]),
+			patch("frappe.get_hooks", return_value=hook_value),
+		):
+			return get_code_files_via_hooks(*args)
+
+	def test_country_selects_the_regional_entry(self):
+		files = self._code_files(
+			{"Sales Invoice": {"France": ["public/js/fr.js"], "Germany": ["public/js/de.js"]}},
+			"doctype_regional_js",
+			"Sales Invoice",
+			"France",
+		)
+		self.assertEqual(files, [frappe.get_app_path("frappe", "public", "js", "fr.js")])
+
+	def test_without_country_reads_the_doctype_entry(self):
+		files = self._code_files({"Note": "public/js/note.js"}, "doctype_js", "Note")
+		self.assertEqual(files, [frappe.get_app_path("frappe", "public", "js", "note.js")])
+
+
+class TestDokosUploadFileTags(FrappeTestCase):
+	"""@dokos: upload_file() applies the ``tags`` a desk user sends with the upload.
+
+	Origin 12740efac4 ("feat(upload): Add tags to file on upload for desk users"): the
+	FileUploader posts ``tags`` (JSON list) and ``frappe.handler.upload_file`` adds each
+	one to the new File. The upstream port a684116a94 ("add upload file hook") rewrote
+	the tail of upload_file() and dropped the ``doc.add_tag`` loop, leaving ``tags``
+	parsed but unused (ruff F841) — uploads silently lost their tags.
+	"""
+
+	def setUp(self):
+		from werkzeug.test import EnvironBuilder
+		from werkzeug.wrappers import Request
+
+		builder = EnvironBuilder(path="/", base_url="http://localhost")
+		frappe.local.request = Request(builder.get_environ())
+		frappe.set_user("Administrator")
+
+	def tearDown(self):
+		for key in ("file_url", "file_name", "tags"):
+			frappe.form_dict.pop(key, None)
+
+	def test_upload_applies_tags(self):
+		from frappe.handler import upload_file
+
+		frappe.form_dict.file_url = "https://dokos.io/assets/img/logo.png"
+		frappe.form_dict.file_name = "dokos_tagged_upload.png"
+		frappe.form_dict.tags = json.dumps(["dokos-upload-tag"])
+
+		file_doc = upload_file()
+		self.addCleanup(file_doc.delete)
+
+		self.assertIn(
+			"dokos-upload-tag",
+			(frappe.db.get_value("File", file_doc.name, "_user_tags") or "").split(","),
+			"@dokos: upload_file() must add the desk user's upload tags to the File "
+			"(the `doc.add_tag` loop after save was dropped).",
+		)
+
+
+class TestDokosHomePageLeavesSetupWizard(FrappeTestCase):
+	"""@dokos: the desk home page leaves "setup-wizard" once setup is complete.
+
+	Setup done outside the desk wizard never clears the ``desktop:home_page`` default, and
+	booting the desk to the wizard on a set-up site loops /desk requests forever.
+	``add_home_page`` swaps it for "desktop" (``# @dokos`` in boot.py). Its tests lived only in
+	``tests/test_boot.py``, and the port of #41709 deleted them while it rewrote that file.
+	"""
+
+	def home_page(self, setup_complete):
+		from unittest.mock import patch
+
+		from frappe.boot import add_home_page
+
+		frappe.set_user("Administrator")
+		previous = frappe.db.get_default("desktop:home_page")
+		self.addCleanup(frappe.db.set_default, "desktop:home_page", previous)
+		frappe.db.set_default("desktop:home_page", "setup-wizard")
+
+		bootinfo = frappe._dict()
+		with patch.object(frappe, "is_setup_complete", return_value=setup_complete):
+			add_home_page(bootinfo, [])
+		return bootinfo["home_page"]
+
+	def test_set_up_site_boots_to_the_desktop(self):
+		self.assertEqual(
+			self.home_page(setup_complete=True),
+			"desktop",
+			"@dokos: add_home_page() must not boot a set-up site to the setup wizard.",
+		)
+
+	def test_site_not_set_up_still_boots_to_the_wizard(self):
+		self.assertEqual(self.home_page(setup_complete=False), "setup-wizard")
+
+
+class DokosComputedTableExtension:
+	"""Extension class computing a virtual child table, the way an app does it.
+
+	`active_sessions` is the only virtual table field shipped by frappe itself.
+	"""
+
+	@property
+	def active_sessions(self):
+		return [{"id": "session-1"}, {"id": "session-2"}]
+
+
+class TestDokosDocumentMergeSpecificities(IntegrationTestCase):
+	"""@dokos: fork behaviour of ``frappe.model.document`` once BaseDocument merged into it.
+
+	The upstream merge of ``BaseDocument`` into ``Document`` (frappe#44686, !11971) was ported
+	by taking upstream's rewritten ``document.py`` wholesale: every fork hunk of the former
+	``base_document.py`` *and* ``document.py`` was dropped at once (Mode A for the tagged ones,
+	Mode B for the untagged ones). The ones not already guarded elsewhere are pinned here.
+	"""
+
+	def test_computed_child_table_is_converted_after_unpickling(self):
+		"""Rows of a computed child table must stay child documents through a pickle roundtrip
+		(origin 5979744085e): the doctype is part of the reduced state so the rebuilt extended
+		class gets its computed table properties rewrapped."""
+		import pickle
+
+		from frappe.core.doctype.user.user import User
+		from frappe.model.document import Document, _create_extended_class, _get_extended_class
+
+		extensions = [f"{__name__}.DokosComputedTableExtension"]
+		with self.patch_hooks({"extend_doctype_class": {"User": extensions}}):
+			extended_class = _get_extended_class(User, "User")
+			pickled_data = pickle.dumps(extended_class({"doctype": "User", "name": "Administrator"}))
+
+		# Rebuild the class from scratch, as a worker that never loaded a User would
+		_create_extended_class.cache_clear()
+		self.addCleanup(_create_extended_class.cache_clear)
+		unpickled_instance = pickle.loads(pickled_data)
+
+		rows = unpickled_instance.active_sessions
+		self.assertEqual(len(rows), 2)
+		for row in rows:
+			self.assertIsInstance(
+				row, Document, "@dokos: computed child table rows came back as plain dicts after unpickling"
+			)
+			self.assertEqual(row.doctype, "User Session Display")
+
+		self.assertEqual(len(unpickled_instance.as_dict()["active_sessions"]), 2)
+
+	def test_computed_ct_props_are_updated_for_extended_class(self):
+		"""An already processed base controller must not stop its extension from being
+		processed: the marker is read off the class ``__dict__``, not inherited."""
+		from frappe.core.doctype.user.user import User
+		from frappe.model.document import (
+			Document,
+			_create_extended_class,
+			_get_extended_class,
+			_update_computed_ct_props,
+			get_controller,
+		)
+
+		# Marks the base controller as processed, as loading any User does
+		get_controller("User")
+
+		extensions = [f"{__name__}.DokosComputedTableExtension"]
+		with self.patch_hooks({"extend_doctype_class": {"User": extensions}}):
+			extended_class = _get_extended_class(User, "User")
+
+		self.addCleanup(_create_extended_class.cache_clear)
+		_update_computed_ct_props(extended_class, "User")
+
+		instance = extended_class({"doctype": "User", "name": "Administrator"})
+		self.assertIsInstance(instance.active_sessions[0], Document)
+
+	def test_doc_event_handler_with_unresolvable_annotation_is_inspectable(self):
+		"""On Python 3.14+ ``inspect.signature`` evaluates annotations; a doc_event handler
+		annotated with a TYPE_CHECKING-only type must not raise NameError."""
+		from frappe.model.document import _accepts_method_argument
+
+		namespace = {}
+		exec("def handler(doc: OnlyImportedUnderTypeChecking, method=None):\n\tpass", namespace)
+		self.assertTrue(_accepts_method_argument(namespace["handler"]))
+
+	def test_notification_is_re_evaluated_until_it_actually_sends(self):
+		"""Document.run_notifications must not mark a notification as executed itself: the
+		fork appends to ``notifications_executed`` in notification.py only once an email was
+		sent (dc615e3f4b5), so a notification whose condition failed fires on the next save."""
+		from unittest.mock import patch
+
+		doc = frappe.new_doc("ToDo")
+		doc.name = "dokos-notification-guard"
+		alert = frappe._dict(name="Dokos Guard Notification", event="Save", method=None)
+
+		with (
+			patch.object(frappe.client_cache, "get_value", return_value=[alert]),
+			patch("frappe.email.doctype.notification.notification.evaluate_alert") as evaluate_alert,
+		):
+			doc.run_notifications("on_update")
+			doc.run_notifications("on_update")
+
+		self.assertEqual(evaluate_alert.call_count, 2)
+		self.assertNotIn(alert.name, doc.flags.notifications_executed)
+
+	def test_notify_update_can_target_all_users(self):
+		"""``notify_update(all_users=True)`` publishes the list_update without a user."""
+		from unittest.mock import patch
+
+		doc = frappe.new_doc("ToDo")
+		doc.name = "dokos-notify-guard"
+
+		with patch("frappe.publish_realtime") as publish_realtime:
+			doc.notify_update(all_users=True)
+			doc.notify_update()
+
+		list_updates = [c.args[1] for c in publish_realtime.call_args_list if c.args[0] == "list_update"]
+		self.assertEqual([data["user"] for data in list_updates], [None, frappe.session.user])
+
+	def test_python_block_code_fields_are_validated(self):
+		"""Code fields with ``PythonBlock`` options (safe_block_eval, origin 1b6620ddb13) are
+		validated on save, like Python/PythonExpression ones."""
+		from unittest.mock import patch
+
+		doc = frappe.new_doc("Notification")
+		doc.condition = "result = doc.name"
+
+		with patch("frappe.utils.safe_block_eval.validate") as validate:
+			doc._validate_code_fields()
+
+		validate.assert_called_once()
+		self.assertEqual(validate.call_args.args[0], "result = doc.name")
+
+	def test_draft_name_lifecycle_hooks_survive(self):
+		"""``name_after_submit``: Document starts with ``_draft_name`` and ``set_new_name``
+		takes the ``draft_name`` switch its insert/submit call sites pass."""
+		import inspect
+
+		from frappe.model.document import Document
+
+		self.assertIsNone(frappe.new_doc("ToDo")._draft_name)
+		self.assertIn("draft_name", inspect.signature(Document.set_new_name).parameters)
+
+	def test_timestamp_mismatch_message_translates_the_doctype(self):
+		"""The conflict message is a translatable template with the doctype translated, not
+		upstream's f-string inside ``_()``, which no translation can ever match."""
+		first = frappe.get_doc({"doctype": "ToDo", "description": "dokos timestamp guard"}).insert()
+		self.addCleanup(frappe.delete_doc, "ToDo", first.name, force=True)
+		second = frappe.get_doc("ToDo", first.name)
+
+		first.save()
+		frappe.clear_messages()
+		self.assertRaises(frappe.TimestampMismatchError, second.save)
+
+		expected = frappe._("Error: {1} {0} has been modified after you have opened it").format(
+			first.name, frappe._("ToDo")
+		)
+		messages = [m.get("message") for m in frappe.message_log]
+		self.assertTrue(
+			any(expected in m for m in messages), f"@dokos: conflict message lost its template: {messages}"
+		)
+
+
+class TestDokosDraftNameSetNewName(IntegrationTestCase):
+	"""@dokos: ``set_new_name`` keeps ``name_after_submit`` draft names apart from final names.
+
+	A draft name sets ``flags.draft_name_set``, a final name sets ``flags.name_set``, and each
+	early return reads its own flag. A prompted name is final: it sets ``name_set`` and is never
+	recorded as ``_draft_name``, so submit does not rename it. The Server Script environment
+	variables port (frappe#45005, !12264) took upstream's ``if self.flags.name_set`` guard and
+	prompt fall-through with -Xtheirs, which renamed already-named drafts again and turned
+	prompted names into draft names.
+	"""
+
+	def _new_doc(self, autoname="hash", name_after_submit=0):
+		doc = frappe.new_doc("ToDo")
+		doc.__dict__["meta"] = frappe._dict(autoname=autoname, name_after_submit=name_after_submit)
+		doc.__dict__["_non_computed_table_fieldnames"] = {}
+		return doc
+
+	def test_assigned_draft_name_is_kept(self):
+		doc = self._new_doc()
+		doc.name = "DOKOS-DRAFT-NAME"
+		doc.flags.draft_name_set = True
+
+		doc.set_new_name(draft_name=True)
+
+		self.assertEqual(doc.name, "DOKOS-DRAFT-NAME")
+
+	def test_prompted_name_is_final(self):
+		from unittest.mock import patch
+
+		doc = self._new_doc(autoname="Prompt", name_after_submit=1)
+		doc.set("__newname", "DOKOS-PROMPTED-NAME")
+
+		with patch.object(frappe.db, "set_value") as set_value:
+			doc.set_new_name(draft_name=True)
+
+		self.assertEqual(doc.name, "DOKOS-PROMPTED-NAME")
+		self.assertTrue(doc.flags.name_set)
+		self.assertFalse(doc.flags.draft_name_set)
+		set_value.assert_not_called()
+
+
+class DokosAssignmentMixin:
+	"""An app's `extend_doctype_class` mixin for ToDo."""
+
+	def dokos_mixin_marker(self):
+		return "mixin"
+
+
+class DokosOtherAppToDo(ToDo):
+	"""Another app's `override_doctype_class` for ToDo."""
+
+
+class DokosFallbackToDo(DokosAssignmentMixin, ToDo):
+	"""The same app's fallback override for Frappe < 16: the mixin baked into the controller."""
+
+
+class DokosStandaloneToDo(ToDo):
+	"""An override that does not carry the app's mixin, kept alongside the extension."""
+
+
+class TestDokosOverrideFallbackForExtension(IntegrationTestCase):
+	"""@dokos: an override that already inherits an extension class of the DocType is skipped.
+
+	Apps such as CRM declare an `extend_doctype_class` mixin and, when
+	`frappe.__version__ < 16`, an `override_doctype_class` fallback that is the mixin plus the
+	controller. Dodock reports its own major version (5, 6), so both hooks apply. The fallback then
+	replaces the overrides of other apps (Helpdesk's Assignment Rule), and the extended class
+	`(Mixin, Fallback)` has no consistent MRO: inbound emails failed to create HD Tickets.
+	"""
+
+	EXTENSION = "frappe.tests.dokos_specificities.document_runtime.DokosAssignmentMixin"
+	OTHER = "frappe.tests.dokos_specificities.document_runtime.DokosOtherAppToDo"
+	FALLBACK = "frappe.tests.dokos_specificities.document_runtime.DokosFallbackToDo"
+	STANDALONE = "frappe.tests.dokos_specificities.document_runtime.DokosStandaloneToDo"
+
+	def get_todo_controller(self, overrides):
+		hooks = {
+			"override_doctype_class": {"ToDo": overrides},
+			"extend_doctype_class": {"ToDo": [self.EXTENSION]},
+		}
+		with self.patch_hooks(hooks), patch.dict(frappe.controllers, {frappe.local.site: {}}):
+			return get_controller("ToDo")
+
+	def test_fallback_override_keeps_other_app_override(self):
+		controller = self.get_todo_controller([self.OTHER, self.FALLBACK])
+		self.assertTrue(issubclass(controller, DokosOtherAppToDo))
+		self.assertTrue(issubclass(controller, DokosAssignmentMixin))
+		self.assertFalse(issubclass(controller, DokosFallbackToDo))
+
+	def test_fallback_override_alone_does_not_break_the_mro(self):
+		controller = self.get_todo_controller([self.FALLBACK])
+		self.assertTrue(issubclass(controller, DokosAssignmentMixin))
+		self.assertEqual(controller({"doctype": "ToDo"}).dokos_mixin_marker(), "mixin")
+
+	def test_override_without_the_mixin_is_kept(self):
+		controller = self.get_todo_controller([self.STANDALONE])
+		self.assertTrue(issubclass(controller, DokosStandaloneToDo))
+		self.assertTrue(issubclass(controller, DokosAssignmentMixin))
+
+	def test_extension_already_inherited_by_the_base_is_skipped(self):
+		with self.patch_hooks({"extend_doctype_class": {"ToDo": [self.EXTENSION]}}):
+			self.assertIs(_get_extended_class(DokosFallbackToDo, "ToDo"), DokosFallbackToDo)

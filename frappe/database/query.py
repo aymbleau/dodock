@@ -23,11 +23,18 @@ from frappe.database.utils import (
 	is_order_by_in_select,
 )
 from frappe.model import CORE_DOCTYPES as PERMITTED_CORE_DOCTYPES
-from frappe.model import OPTIONAL_FIELDS, get_permitted_fields, numeric_fieldtypes
-from frappe.model.base_document import DOCTYPES_FOR_DOCTYPE
-from frappe.model.document import Document
+from frappe.model import (
+	DEFAULT_FIELDS,
+	OPTIONAL_FIELDS,
+	child_table_fields,
+	get_permitted_fields,
+	get_tracking_fields,  # @dokos
+	numeric_fieldtypes,
+)
+from frappe.model.document import DOCTYPES_FOR_DOCTYPE, Document
 from frappe.query_builder import Criterion, Field, Order, functions
 from frappe.query_builder.custom import Month, MonthName, Quarter, Year
+from frappe.query_builder.utils import render_criterion
 
 CORE_DOCTYPES = DOCTYPES_FOR_DOCTYPE | frozenset(
 	(
@@ -44,6 +51,7 @@ CORE_DOCTYPES = DOCTYPES_FOR_DOCTYPE | frozenset(
 
 
 TABLES_WITHOUT_DOCTYPE = frozenset(("Singles", "Sessions", "Series"))
+STANDARD_FIELDS = DEFAULT_FIELDS | OPTIONAL_FIELDS | frozenset(child_table_fields)
 
 # What MariaDB coerces `''` to in `is set`; postgres rejects `''` for these columns.
 # No real date equals MariaDB's zero date, so only NULL is empty for dates.
@@ -239,6 +247,15 @@ OPERATOR_MAPPING = {
 
 
 class Engine:
+	def __init__(self, db=None):
+		"""Build queries for `db`, defaulting to the site's primary connection.
+
+		A `Database` instance that is not `frappe.local.db` -- a replica, or the log
+		database -- needs its own dialect and its own `db_type` checks, otherwise it builds
+		MariaDB SQL and hands it to SQLite.
+		"""
+		self.db = db
+
 	def get_query(
 		self,
 		table: str | Table,
@@ -275,8 +292,9 @@ class Engine:
 			validate_filters: DEPRECATED. Will be removed in future versions.
 		"""
 
-		qb = frappe.local.qb
-		db_type = frappe.local.db.db_type
+		db = self.db or frappe.local.db
+		qb = db.qb
+		db_type = db.db_type
 
 		self.is_mariadb = db_type == "mariadb"
 		self.is_postgres = db_type == "postgres"
@@ -340,9 +358,10 @@ class Engine:
 			if not isinstance(offset, int) or offset < 0:
 				frappe.throw(_("Offset must be a non-negative integer"), TypeError)
 
-			# In MariaDB and SQLite, offset requires limit
+			# In MariaDB and SQLite, offset requires limit. MAX_LIMIT overflows SQLite's signed
+			# integers, but SQLite reads a negative limit as no limit.
 			if not self.is_postgres and not limit:
-				self.query = self.query.limit(MAX_LIMIT)
+				self.query = self.query.limit(-1 if self.is_sqlite else MAX_LIMIT)
 
 			self.query = self.query.offset(offset)
 
@@ -421,6 +440,8 @@ class Engine:
 		has_select_field = False
 		has_child_queries = False
 		has_name_field = False
+		# the main table's own name under any alias, not a joined table's: distinct rows map to documents
+		selects_own_name = False
 
 		for field in self.fields:
 			if isinstance(field, DynamicTableField):
@@ -437,10 +458,16 @@ class Engine:
 
 				if isinstance(field, Star) or (is_source_name and alias in (None, "name")):
 					has_name_field = True
+				# child queries need the `name` key; distinct rows only need the column, under any alias
+				if isinstance(field, Star) or is_source_name:
+					# an unbound name is the main table's: with a join, SQL rejects it as ambiguous
+					selects_own_name = selects_own_name or getattr(field, "table", None) in (None, self.table)
 
 		if not has_select_field:
 			self.query = self.query.select(self.table.name)
-			has_name_field = True
+			has_name_field = selects_own_name = True
+
+		self.query._selects_own_name = selects_own_name
 
 		if has_child_queries and not has_name_field:
 			self.query = self.query.select(self.table.name)
@@ -785,6 +812,10 @@ class Engine:
 			):
 				comparison_field = functions.Cast(comparison_field, "varchar")
 
+			if _operator.casefold() == "not in" and isinstance(_value, list | tuple | set) and None in _value:
+				fallback_value = self._get_ifnull_fallback(target_doctype, filter_field_name)
+				_value = tuple(fallback_value if v is None else v for v in _value)
+
 			return operator_fn(comparison_field, _value)
 
 	def _parse_nested_filters(self, nested_list: list | tuple) -> "Criterion | None":
@@ -987,8 +1018,6 @@ class Engine:
 			else:
 				# Field belongs to the main doctype or doctype wasn't specified differently
 				# If doctype wasn't specified, and the field isn't a standard field and doesn't exist in main doctype, check child tables
-				from frappe.model import child_table_fields, default_fields, optional_fields
-
 				if self.doctype in CORE_DOCTYPES:
 					meta = None
 				else:
@@ -1000,7 +1029,7 @@ class Engine:
 				if (
 					meta
 					and not doctype
-					and target_fieldname not in default_fields + optional_fields + child_table_fields
+					and target_fieldname not in STANDARD_FIELDS
 					and not meta.has_field(target_fieldname)
 				):
 					for df in meta.get_table_fields(include_computed=True):
@@ -1050,10 +1079,25 @@ class Engine:
 		if fieldname in OPTIONAL_FIELDS:
 			return
 
-		# Skip field permission check if doctype has no permissions defined
 		meta = frappe.get_meta(doctype)
+		if not parent_doctype and meta.istable:
+			parent_doctype = self.parent_doctype or self.doctype
+
+		# Skip field permission check if doctype has no permissions defined
 		if not meta.get_permissions(parenttype=parent_doctype):
 			return
+
+		if (
+			not meta.has_field(fieldname)
+			and fieldname not in meta.get_valid_columns()
+			and fieldname not in frappe.db.OPTIONAL_COLUMNS
+			and fieldname not in get_tracking_fields(meta)  # @dokos
+		):
+			frappe.throw(
+				_("Field not found: {0}").format(frappe.bold(f"{doctype}.{fieldname}")),
+				frappe.ValidationError,
+				title=_("Invalid Field"),
+			)
 
 		# Don't allow querying child table fields if user has only "select" permission
 		permission_type = self.get_permission_type(doctype, parent_doctype)
@@ -1651,8 +1695,8 @@ class Engine:
 			elif isinstance(field, Field):
 				if field.name == "*":
 					# Expand '*' to include all permitted fields
-					# Avoid reparsing '*' recursively by passing the actual list
-					allowed_fields.extend(self.parse_fields(list(permitted_fields_set)))
+					# Permitted fields are plain fieldnames from meta and need no parsing
+					allowed_fields.extend(self.table[fieldname] for fieldname in permitted_fields_set)
 				# Check if the field name is an optional field (like _user_tags) or in permitted fields
 				elif field.name in OPTIONAL_FIELDS or field.name in permitted_fields_set:
 					allowed_fields.append(field)
@@ -1910,10 +1954,7 @@ class Engine:
 		"""Build permission-based conditions for the doctype."""
 		if as_condition:
 			condition = self.get_permission_conditions(self.doctype, self.table)
-			if condition:
-				quote_char = "`" if self.is_mariadb else '"'
-				return condition.get_sql(with_namespace=True, quote_char=quote_char, subquery=True)
-			return ""
+			return render_criterion(condition) if condition else ""
 
 		if not self.ignore_user_permissions:
 			match_filters = []
@@ -2665,7 +2706,8 @@ class SQLFunctionParser:
 		elif "`" in arg:
 			if parsed := self.engine._parse_backtick_field_notation(arg):
 				table_name, field_name = parsed
-				self.engine.check_select_field_permission(table_name, field_name)
+				parent_doctype = self.engine.parent_doctype if table_name == self.engine.doctype else None
+				self.engine.check_select_field_permission(table_name, field_name, parent_doctype)
 				return Table(f"tab{table_name}")[field_name]
 			else:
 				frappe.throw(
@@ -2715,4 +2757,6 @@ class SQLFunctionParser:
 
 	def _check_function_field_permission(self, field_name: str):
 		if self.engine.apply_permissions and self.engine.doctype:
-			self.engine.check_select_field_permission(self.engine.doctype, field_name)
+			self.engine.check_select_field_permission(
+				self.engine.doctype, field_name, self.engine.parent_doctype
+			)

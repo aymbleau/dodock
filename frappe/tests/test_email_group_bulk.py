@@ -1,0 +1,305 @@
+# Copyright (c) 2026, Dokos SAS and contributors
+# License: MIT. See LICENSE
+
+from unittest.mock import patch
+
+import frappe
+from frappe.email.doctype.email_group.email_group_resolver import (
+	add_candidate_selection,
+	check_doctype_eligibility,
+	preview_candidates,
+)
+from frappe.email.doctype.email_group.email_group_service import create_opposition
+from frappe.email.doctype.email_group.test_utils import make_contact, make_email_group
+from frappe.tests import IntegrationTestCase
+
+
+# @dokos
+class TestEmailGroupBulk(IntegrationTestCase):
+	def setUp(self):
+		super().setUp()
+		frappe.set_user("Administrator")
+		self.addCleanup(frappe.set_user, "Administrator")
+		self.group = make_email_group(f"_Test Bulk {frappe.generate_hash(length=8)}")
+		self.reader = (
+			frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": f"bulk.reader.{frappe.generate_hash(length=8)}@example.com",
+					"first_name": "Bulk Reader",
+					"send_welcome_email": 0,
+					"roles": [{"role": "Desk User"}, {"role": "Newsletter Manager"}],
+				}
+			)
+			.insert()
+			.name
+		)
+		frappe.set_user(self.reader)
+
+	def contact(self, email=None, note=None):
+		return make_contact(
+			"Bulk",
+			email=email,
+			links=[{"link_doctype": "Note", "link_name": note.name}] if note else [],
+		)
+
+	def note(self):
+		return frappe.get_doc({"doctype": "Note", "title": f"Bulk {frappe.generate_hash(length=8)}"}).insert()
+
+	def references(self, *docs):
+		return [{"reference_doctype": doc.doctype, "reference_name": doc.name} for doc in docs]
+
+	def test_selection_summary_distinguishes_no_contact_and_no_email(self):
+		with_email, without_email, without_contact = self.note(), self.note(), self.note()
+		self.contact("selected@example.com", with_email)
+		self.contact(note=without_email)
+		names = [with_email.name, without_email.name, without_contact.name, with_email.name]
+		result = check_doctype_eligibility("Note", docnames=frappe.as_json(names))
+		self.assertTrue(result["eligible"])
+		self.assertEqual(result["summary"]["documents"], 3)
+		self.assertEqual(result["summary"]["contacts"], 2)
+		self.assertEqual(result["summary"]["no_contact"], 1)
+		self.assertEqual(result["summary"]["candidates"], 1)
+		preview = preview_candidates(
+			self.references(with_email, without_email, without_contact), self.group.name
+		)
+		self.assertEqual(preview["summary"]["candidates"], 1)
+		self.assertEqual(preview["summary"]["no_contact"], 1)
+		self.assertEqual(preview["summary"]["no_email"], 1)
+
+	def test_selection_summary_for_twelve_documents(self):
+		documents = [self.note() for _ in range(12)]
+		for document in documents[:-1]:
+			self.contact(f"bulk-{document.name}@example.com", document)
+		result = check_doctype_eligibility("Note", docnames=[document.name for document in documents])
+		self.assertEqual(result["summary"]["documents"], 12)
+		self.assertEqual(result["summary"]["contacts"], 11)
+		self.assertEqual(result["summary"]["no_contact"], 1)
+		self.assertEqual(result["summary"]["candidates"], 11)
+
+	def test_contact_and_user_selection_summary(self):
+		with_email, without_email = self.contact("person@example.com"), self.contact()
+		result = check_doctype_eligibility("Contact", docnames=[with_email.name, without_email.name])
+		self.assertEqual(result["summary"]["with_email"], 1)
+		self.assertEqual(result["summary"]["no_email"], 1)
+		self.assertEqual(result["summary"]["candidates"], 1)
+		user = check_doctype_eligibility("User", docnames=[self.reader])
+		self.assertEqual(user["summary"]["with_email"], 1)
+
+	def test_only_explicit_selection_is_added_and_shared_addresses_are_unique(self):
+		first, second, unselected = self.note(), self.note(), self.note()
+		first_contact = self.contact("shared.bulk@example.com", first)
+		second_contact = self.contact("SHARED.bulk@example.com", second)
+		self.contact("unselected@example.com", unselected)
+		refs = self.references(first, second)
+		preview = preview_candidates(refs, self.group.name)
+		self.assertEqual(preview["summary"]["documents"], 2)
+		self.assertEqual(preview["summary"]["candidates"], 1)
+		self.assertEqual(preview["counts"]["admissible"], 1)
+		self.assertEqual(preview["results"][1]["reason"], "duplicate_in_batch")
+		result = add_candidate_selection(refs, self.group.name, ["shared.bulk@example.com"] * 2)
+		self.assertEqual(result["summary"]["added"], 1)
+		self.assertEqual(result["summary"]["selected"], 1)
+		self.assertEqual(
+			frappe.get_list(
+				"Email Group Member", filters={"email_group": self.group.name}, pluck="canonical_email"
+			),
+			["shared.bulk@example.com"],
+		)
+		member = frappe.get_doc(
+			"Email Group Member",
+			frappe.db.get_value(
+				"Email Group Member", {"email_group": self.group.name, "email": "shared.bulk@example.com"}
+			),
+		)
+		self.assertEqual(
+			{(source.reference_doctype, source.reference_name) for source in member.sources},
+			{("Note", first.name), ("Note", second.name)},
+		)
+		self.assertEqual({source.origin_type for source in member.sources}, {"Manual"})
+		self.assertEqual(
+			{source.contact for source in member.sources}, {first_contact.name, second_contact.name}
+		)
+		repeated = add_candidate_selection(refs, self.group.name, ["shared.bulk@example.com"])
+		self.assertEqual(repeated["summary"]["added"], 0)
+		self.assertEqual(repeated["summary"]["not_added"], 1)
+
+	def test_permission_revoked_after_preview_excludes_only_that_document(self):
+		allowed = self.note()
+		self.contact("allowed.bulk@example.com", allowed)
+		frappe.set_user("Administrator")
+		restricted = self.note()
+		frappe.share.add("Note", restricted.name, self.reader, read=1)
+		frappe.set_user(self.reader)
+		self.contact("restricted.bulk@example.com", restricted)
+		refs = self.references(allowed, restricted)
+		preview = preview_candidates(refs, self.group.name)
+		self.assertEqual(preview["counts"]["admissible"], 2)
+		frappe.set_user("Administrator")
+		frappe.share.remove("Note", restricted.name, self.reader)
+		frappe.set_user(self.reader)
+		summary = check_doctype_eligibility("Note", docnames=[allowed.name, restricted.name])["summary"]
+		self.assertEqual(summary["contacts"], 1)
+		self.assertEqual(summary["no_permission"], 1)
+		result = add_candidate_selection(
+			refs, self.group.name, ["allowed.bulk@example.com", "restricted.bulk@example.com"]
+		)
+		self.assertEqual(result["summary"]["no_permission"], 1)
+		self.assertEqual(result["summary"]["added"], 1)
+		self.assertEqual(result["summary"]["not_added"], 1)
+		self.assertEqual(
+			frappe.get_list("Email Group Member", filters={"email_group": self.group.name}, pluck="email"),
+			["allowed.bulk@example.com"],
+		)
+		member = frappe.get_doc(
+			"Email Group Member",
+			frappe.db.get_value(
+				"Email Group Member", {"email_group": self.group.name, "email": "allowed.bulk@example.com"}
+			),
+		)
+		self.assertEqual({source.reference_name for source in member.sources}, {allowed.name})
+
+	def test_generic_fallback_keeps_its_document_reference(self):
+		note = frappe.get_doc({"doctype": "Note", "title": "fallback.bulk@example.com"}).insert()
+		refs = self.references(note)
+		# @dokos: the resolver only reads Email fields the user can read, so declare the title as one
+		self.enterContext(patch.object(frappe.get_meta("Note").get_field("title"), "options", "Email"))
+		result = add_candidate_selection(
+			refs,
+			self.group.name,
+			["fallback.bulk@example.com"],
+			generic_email_field="title",
+			allow_generic_fallback=True,
+		)
+		self.assertEqual(result["summary"]["added"], 1)
+		member = frappe.get_doc(
+			"Email Group Member",
+			frappe.db.get_value(
+				"Email Group Member", {"email_group": self.group.name, "email": "fallback.bulk@example.com"}
+			),
+		)
+		self.assertEqual(member.sources[0].reference_doctype, "Note")
+		self.assertEqual(member.sources[0].reference_name, note.name)
+		self.assertIsNone(member.sources[0].contact)
+		self.assertEqual(member.sources[0].origin_type, "Generic")
+
+	def test_filtered_documents_preview_exclusions_before_addition(self):
+		allowed, excluded = self.note(), self.note()
+		self.contact("filtered.allowed@example.com", allowed)
+		self.contact("filtered.excluded@example.com", excluded)
+		create_opposition("filtered.excluded@example.com", scope="List", email_group=self.group.name)
+		filtered_names = frappe.get_list(
+			"Note", filters={"name": ["in", [allowed.name, excluded.name]]}, pluck="name"
+		)
+		refs = [{"reference_doctype": "Note", "reference_name": name} for name in filtered_names]
+		preview = preview_candidates(refs, self.group.name)
+		self.assertEqual(
+			{(row["email"], row["status"], row["reason"]) for row in preview["results"]},
+			{
+				("filtered.allowed@example.com", "admissible", None),
+				("filtered.excluded@example.com", "excluded", "email_group"),
+			},
+		)
+		self.assertFalse(frappe.db.exists("Email Group Member", {"email_group": self.group.name}))
+
+	def test_source_mailing_list_preview_exclusions_before_addition(self):
+		source_group = make_email_group(f"_Test Source {frappe.generate_hash(length=8)}")
+		allowed = frappe.get_doc(
+			{
+				"doctype": "Email Group Member",
+				"email_group": source_group.name,
+				"email": "source.allowed@example.com",
+			}
+		).insert()
+		excluded = frappe.get_doc(
+			{
+				"doctype": "Email Group Member",
+				"email_group": source_group.name,
+				"email": "source.excluded@example.com",
+			}
+		).insert()
+		create_opposition("source.excluded@example.com", scope="List", email_group=self.group.name)
+		refs = self.references(allowed, excluded)
+		preview = preview_candidates(
+			refs,
+			self.group.name,
+			generic_email_field="email",
+			allow_generic_fallback=True,
+			source_email_group=source_group.name,
+		)
+		self.assertEqual(
+			{(row["email"], row["status"], row["reason"]) for row in preview["results"]},
+			{
+				("source.allowed@example.com", "admissible", None),
+				("source.excluded@example.com", "excluded", "email_group"),
+			},
+		)
+		self.assertFalse(frappe.db.exists("Email Group Member", {"email_group": self.group.name}))
+
+	def test_unsubscribe_after_preview_and_exclusion_reasons_are_preserved(self):
+		first, second = self.contact("opposed.bulk@example.com"), self.contact("opposed.bulk@example.com")
+		refs = self.references(first, second)
+		self.assertEqual(preview_candidates(refs, self.group.name)["counts"]["admissible"], 1)
+		create_opposition("opposed.bulk@example.com", scope="List", email_group=self.group.name)
+		preview = preview_candidates(refs, self.group.name)
+		self.assertTrue(all(row["reason"] == "email_group" for row in preview["results"]))
+		result = add_candidate_selection(refs, self.group.name, ["opposed.bulk@example.com"])
+		self.assertEqual(result["summary"]["excluded"], 1)
+		self.assertEqual(result["summary"]["added"], 0)
+		self.assertEqual(result["counts"]["excluded"], 1)
+
+	def test_disabled_doctype_selection_stays_disabled(self):
+		contact = self.contact("disabled.bulk@example.com")
+		frappe.set_user("Administrator")
+		settings = frappe.get_single("Email Group Settings")
+		previous = [row.as_dict() for row in settings.disabled_doctypes]
+		settings.append("disabled_doctypes", {"target_doctype": "Contact"})
+		settings.save()
+		self.addCleanup(self.restore_disabled_doctypes, previous)
+		frappe.set_user(self.reader)
+		self.assertEqual(
+			check_doctype_eligibility("Contact", docnames=[contact.name]),
+			{"eligible": False, "reason": "disabled_for_doctype"},
+		)
+
+	def restore_disabled_doctypes(self, previous):
+		frappe.set_user("Administrator")
+		settings = frappe.get_single("Email Group Settings")
+		settings.set("disabled_doctypes", previous)
+		settings.save()
+
+	def test_invalid_selection_is_rejected(self):
+		with self.assertRaises(frappe.ValidationError):
+			check_doctype_eligibility("Contact", docnames='{"name": "not a list"}')
+
+	def test_preview_rows_carry_contact_display_fields(self):
+		contact = make_contact(
+			"Display",
+			last_name="Case",
+			email="display.case@example.com",
+			designation="Responsable comptable",
+			is_primary_contact=1,
+		)
+		row = preview_candidates(self.references(contact), self.group.name)["results"][0]
+		self.assertEqual(row["status"], "admissible")
+		self.assertEqual(row["full_name"], "Display Case")
+		self.assertEqual(row["designation"], "Responsable comptable")
+		self.assertTrue(row["is_primary_contact"])
+		without_email = make_contact("NoMail", last_name="Person")
+		empty = preview_candidates(self.references(without_email), self.group.name)["results"][0]
+		self.assertEqual(empty["status"], "no_email")
+		self.assertEqual(empty["full_name"], "NoMail Person")
+
+	def test_selection_summary_counts_generic_fallback_addresses(self):
+		member = frappe.get_doc(
+			{
+				"doctype": "Email Group Member",
+				"email_group": self.group.name,
+				"email": "generic.fallback@example.com",
+			}
+		).insert()
+		result = check_doctype_eligibility("Email Group Member", docnames=[member.name])
+		self.assertTrue(result["eligible"])
+		self.assertEqual(result["summary"]["with_email"], 1)
+		self.assertEqual(result["summary"]["candidates"], 1)
+		self.assertEqual(result["summary"]["no_contact"], 1)

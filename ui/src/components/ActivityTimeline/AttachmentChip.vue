@@ -1,6 +1,6 @@
 <template>
 	<span class="inline-flex max-w-full">
-		<!-- previewable (image/text) opens a dialog; else a plain download link -->
+		<!-- previewable (image/text/markdown) opens a dialog; else a plain download link -->
 		<component :is="wrapper.tag" v-bind="wrapper.attrs" class="inline-flex max-w-full">
 			<Button
 				class="group max-w-full"
@@ -33,7 +33,7 @@
 		<Dialog v-if="preview && url" v-model:open="previewOpen" :title="label" size="4xl">
 			<template #default>
 				<div v-if="error" class="text-sm text-ink-red-6">
-					Couldn't load this file: {{ error }}
+					{{ __("Couldn't load this file: {0}", [error]) }}
 				</div>
 				<div
 					v-else-if="preview === 'text'"
@@ -41,7 +41,21 @@
 				>
 					{{ textContent }}
 				</div>
-				<img v-else-if="preview === 'image'" :src="url" class="m-auto rounded-4 border" />
+				<Editor
+					v-else-if="preview === 'markdown' && textContent"
+					:model-value="textContent"
+					format="markdown"
+					:extensions="markdownExtensions"
+					:editable="false"
+				>
+					<EditorContent class="max-w-none" />
+				</Editor>
+				<img
+					v-else-if="preview === 'image'"
+					:src="url"
+					:alt="label"
+					class="m-auto rounded-4 border"
+				/>
 				<video
 					v-else-if="preview === 'video'"
 					:src="url"
@@ -55,7 +69,9 @@
 
 <script setup lang="ts">
 import { Button, Dialog } from "frappe-ui";
+import { Editor, EditorContent, Markdown, RichTextKit } from "frappe-ui/editor";
 import { computed, ref, watch } from "vue";
+import { translate as __ } from "../../utils/translate";
 
 const props = withDefaults(
 	defineProps<{
@@ -68,15 +84,17 @@ const props = withDefaults(
 );
 
 const IMAGE_EXTS = new Set(["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp"]);
-const TEXT_EXTS = new Set(["txt", "md", "log"]);
+const TEXT_EXTS = new Set(["txt", "log"]);
+const MARKDOWN_EXTS = new Set(["md", "markdown"]);
 const VIDEO_EXTS = new Set(["mp4", "mov", "webm", "mkv", "avi", "m4v"]);
 
-// only images, text files, and video preview in a dialog; everything else downloads
-const preview = computed<"image" | "text" | "video" | null>(() => {
+// only images, text, markdown, and video preview in a dialog; everything else downloads
+const preview = computed<"image" | "text" | "markdown" | "video" | null>(() => {
 	if (!props.url) return null;
 	const ext = (props.label.split(".").pop() || "").toLowerCase();
 	if (IMAGE_EXTS.has(ext)) return "image";
 	if (TEXT_EXTS.has(ext)) return "text";
+	if (MARKDOWN_EXTS.has(ext)) return "markdown";
 	if (VIDEO_EXTS.has(ext)) return "video";
 	return null;
 });
@@ -88,6 +106,8 @@ const wrapper = computed(() =>
 		: { tag: "a", attrs: { href: props.url || undefined, target: "_blank" } }
 );
 
+const markdownExtensions = [RichTextKit, Markdown];
+
 const previewOpen = ref(false);
 function openPreview() {
 	if (preview.value) previewOpen.value = true;
@@ -98,7 +118,8 @@ const error = ref<string | null>(null);
 
 // fetch text lazily on first open
 watch(previewOpen, async (isOpen) => {
-	if (isOpen && preview.value === "text" && props.url && !textContent.value) {
+	const isText = preview.value === "text" || preview.value === "markdown";
+	if (isOpen && isText && props.url && !textContent.value) {
 		error.value = null;
 		try {
 			const res = await fetch(props.url);

@@ -4,7 +4,11 @@ from frappe.model.utils.rename_field import rename_field
 
 
 def execute():
-	if frappe.db.exists("DocType", "Incoming Webhook URL"):
+	# @dokos: upstream's rename_slack_webhook_url (top of pre_model_sync) may already have
+	# renamed "Slack Webhook URL" to "Notification Webhook URL"; then there is nothing to do.
+	if frappe.db.exists("DocType", "Incoming Webhook URL") or not frappe.db.exists(
+		"DocType", "Slack Webhook URL"
+	):
 		return
 
 	frappe.rename_doc("DocType", "Slack Webhook URL", "Incoming Webhook URL")

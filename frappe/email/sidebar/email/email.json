@@ -3,7 +3,7 @@
  "creation": "2026-08-03 19:24:16.567748",
  "docstatus": 0,
  "doctype": "Sidebar",
- "header_icon": "mail",
+ "header_icon": "email-envelope-duotone",
  "idx": 0,
  "items": [
   {
@@ -101,10 +101,27 @@
    "open_in_new_tab": 1,
    "show_arrow": 0,
    "type": "Link"
+  },
+  {
+   "added": 0,
+   "child": 0,
+   "collapsible": 1,
+   "doc_view": "",
+   "hidden": 0,
+   "icon": "mails",
+   "indent": 0,
+   "is_default_module": 0,
+   "keep_closed": 0,
+   "label": "Mailing List",
+   "link_to": "Email Group",
+   "link_type": "DocType",
+   "open_in_new_tab": 1,
+   "show_arrow": 0,
+   "type": "Link"
   }
  ],
  "merged_from": "[\"Email\"]",
- "modified": "2026-08-12 16:08:08.646656",
+ "modified": "2026-10-08 16:48:35.862236",
  "modified_by": "Administrator",
  "module": "Email",
  "name": "Email",

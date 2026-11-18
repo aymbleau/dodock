@@ -136,9 +136,7 @@ Last comment: {{ comments[-1].comment }} by {{ comments[-1].by }}
 &lt;/ul&gt;
 </code></pre>
 			`;
-		} else if (
-			["External Collaboration Tool", "System Notification", "SMS"].includes(frm.doc.channel)
-		) {
+		} else if (["Webhook", "System Notification", "SMS"].includes(frm.doc.channel)) {
 			template = `<h5>Message Example</h5>
 <pre>*Order Overdue*
 Transaction {{ doc.name }} has exceeded Due Date. Please take necessary action.
@@ -169,7 +167,7 @@ Last comment: {{ comments[-1].comment }} by {{ comments[-1].by }}
 	setup_editor_type_select: function (frm) {
 		if (in_list(["Email", "System Notification"], frm.doc.channel)) {
 			frm.set_df_property("message_type", "read_only", 0);
-		} else if (in_list(["External Collaboration Tool", "SMS"], frm.doc.channel)) {
+		} else if (in_list(["Webhook", "SMS"], frm.doc.channel)) {
 			frm.set_value("message_type", "Markdown");
 			frm.set_df_property("message_type", "read_only", 1);
 		}

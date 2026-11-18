@@ -50,6 +50,7 @@
 				</Button>
 				<Button
 					tooltip="Clear All Filters"
+					aria-label="Clear All Filters"
 					class="relative rounded-l-none border-l focus-visible:z-10"
 					icon="lucide-x"
 					@click.stop="clearAll(close)"
@@ -104,6 +105,7 @@
 							class="flex"
 							variant="ghost"
 							icon="lucide-x"
+							aria-label="Remove filter"
 							@click="removeFilter(i)"
 						/>
 					</template>
@@ -146,7 +148,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from "vue";
 import { Button, Combobox, Popover, Select } from "frappe-ui";
-import { useDoctypeMeta } from "../../composables/useDoctypeMeta";
+import { useListFieldMeta } from "../../composables/useListFieldMeta"; // @dokos: explicit portal fields
 import { getFilterableFields, pickFilterFields } from "./getFilterableFields";
 import { getOperators, conditionFor, carryOver, defaultValueFor } from "./operators";
 import type { Filter, FilterField, FilterOperator, FilterProps, FilterValue } from "./types";
@@ -168,11 +170,17 @@ const model = defineModel<Filter[]>({ default: () => [] });
 // row to set its operator/value instead of having to click "Filter" again.
 const popoverRef = ref<{ open: () => void } | null>(null);
 
-const { meta } = useDoctypeMeta(props.doctype);
+// @dokos: explicit portal fields avoid Desk metadata requests.
+const meta = useListFieldMeta(props.doctype, props.fieldOptions !== undefined);
 
-// Field Options derived client-side from Meta — no CRM endpoint.
+// @dokos: prefer host-provided fields; otherwise derive options from Meta.
 const allFields = computed<FilterField[]>(() =>
-	pickFilterFields(getFilterableFields(meta.value?.fields ?? [], props.doctype), props.fields)
+	props.fieldOptions !== undefined
+		? pickFilterFields([], props.fieldOptions)
+		: pickFilterFields(
+				getFilterableFields(meta.value?.fields ?? [], props.doctype),
+				props.fields
+		  )
 );
 
 // Both the empty-state picker and the in-row picker offer every filterable field.

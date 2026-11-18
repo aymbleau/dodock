@@ -9,6 +9,7 @@
 @import "dodock/notification.scss";
 @import "dodock/page.scss";
 @import "dodock/sidebar.scss";
+@import "dodock/dock.scss"; // @dokos
 @import "dodock/icons.scss";
 @import "dodock/quill.scss";
 @import "dodock/tint.scss";
@@ -19,9 +20,9 @@
 @import "dodock/forms.scss";
 @import "dodock/form_sidebar.scss"; // @dokos
 @import "dodock/form_dashboard.scss"; // @dokos
+@import "dodock/email_group_dashboard.scss"; // @dokos
 @import "dodock/document_timeline.scss";
 @import "dodock/background.scss";
-@import "dodock/desktop.scss";
 @import "dodock/list_dashboard";
 @import "dodock/indicator";
 @import "dodock/list";

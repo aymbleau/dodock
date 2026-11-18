@@ -1,5 +1,6 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import frappe
@@ -108,7 +109,7 @@ class TestAssign(IntegrationTestCase):
 		args = {"assign_to": [], "doctype": "ToDo", "name": "dummy"}
 		had_request = hasattr(frappe.local, "request")
 		previous_request = getattr(frappe.local, "request", None)
-		frappe.local.request = object()
+		frappe.local.request = SimpleNamespace(path="/api/method/frappe.desk.form.assign_to.add")
 		frappe.local.form_dict["ignore_permissions"] = 1
 		try:
 			with patch.object(frappe.desk.form.assign_to, "_add") as mock_add:

@@ -42,6 +42,7 @@ def render_context(doc, context=None):
 		"trigger": context.get("trigger_doc") or doc,
 		"payload": context.get("payload") or {},
 		"context": context,
+		"steps": context.get("steps") or {},  # @dokos: outputs of the earlier steps, by step key
 	}
 
 
@@ -71,6 +72,10 @@ class AutomationAction:
 	# False when executing reaches past the database, so a rollback cannot undo what the step did
 	# and the run must never be replayed from the top. See queue.mark_effects_delivered.
 	transactional: bool = True
+	# @dokos: the RQ queue ("long", "default", "short") of a job this action runs in, apart from the
+	# drain. Set it for a slow action (an LLM call, say): run inline, it holds the drain's commit group
+	# open and delays every other flow's row behind it. None runs the action inline in the drain.
+	job_queue: str | None = None
 	supported_trigger_types: list | None = None
 	params_schema: ClassVar[list] = []
 	output_schema: ClassVar[dict | None] = None
@@ -143,7 +148,9 @@ def get_action(action_type: str) -> AutomationAction:
 
 def _iter_action_classes():
 	from frappe.automation_engine.actions.core import CORE_ACTIONS
+	from frappe.automation_engine.actions.data import DATA_ACTIONS  # @dokos
 
 	yield from CORE_ACTIONS
+	yield from DATA_ACTIONS  # @dokos
 	for path in frappe.get_hooks("automation_actions"):
 		yield frappe.get_attr(path)

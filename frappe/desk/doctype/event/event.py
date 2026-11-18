@@ -278,7 +278,7 @@ class Event(WebsiteGenerator):
 		Args:
 		        contact (string): Contact name
 		"""
-		self.append(
+		return self.append(
 			"event_participants",
 			{
 				"contact": contact,
@@ -461,27 +461,6 @@ def update_attending_status(event_name: str, attendee: str, status: str):
 	frappe.throw(_("Attendee not found in this event."))
 
 
-@frappe.whitelist()
-def delete_communication(event: str | dict[str, Any], reference_doctype: str, reference_docname: str | int):
-	event = frappe.parse_json(event)
-
-	deleted_participant = frappe.get_doc(reference_doctype, reference_docname)
-
-	comms = frappe.get_list(
-		"Communication",
-		filters=[
-			["Communication", "reference_doctype", "=", event.get("doctype")],
-			["Communication", "reference_name", "=", event.get("name")],
-			["Communication Link", "link_doctype", "=", deleted_participant.reference_doctype],
-			["Communication Link", "link_name", "=", deleted_participant.reference_docname],
-		],
-		pluck="name",
-	)
-
-	for comm in comms:
-		frappe.delete_doc("Communication", comm)
-
-
 def get_permission_query_conditions(user):
 	if not user:
 		user = frappe.session.user
@@ -658,6 +637,7 @@ def _get_events(
 
 	event_table = frappe.qb.DocType("Event")
 	docshare = frappe.qb.DocType("DocShare")
+	event_participants = frappe.qb.DocType("Event Participants")
 	starts_on, ends_on = Date(event_table.starts_on), Date(event_table.ends_on)
 
 	in_window = (
@@ -680,6 +660,15 @@ def _get_events(
 				(docshare.share_doctype == "Event")
 				& (docshare.share_name == event_table.name)
 				& (docshare.user == target_user)
+			)
+		)
+		| ExistsCriterion(
+			frappe.qb.from_(event_participants)
+			.select(event_participants.name)
+			.where(
+				(event_participants.parenttype == "Event")
+				& (event_participants.parent == event_table.name)
+				& (event_participants.email == target_user)
 			)
 		)
 	)
@@ -770,24 +759,27 @@ def set_status_of_events(batch_size: int = 5000):
 
 
 def update_participants_in_event(calendar_event: "Event", google_event: dict):
-	google_event_participants = [
-		attendee["email"] for attendee in google_event.get("attendees", []) if not attendee.get("self")
-	]
-	in_system_participants = frappe.get_all(
-		"Contact",
-		filters={"email_id": ("in", google_event_participants)},
-		pluck="email_id",  # @dokos
-	)
+	"""Link the Google attendees that match a Contact to the event.
 
-	existing_calendar_participants = [
-		participant.reference_docname
-		for participant in calendar_event.event_participants
-		if participant.reference_doctype == "Contact"  # @dokos
+	@dokos: Event Participants links a Contact through `contact` (upstream uses a dynamic
+	reference). The pull calls this after the event is saved, so new rows are inserted
+	directly. A crash here made the event fail, which kept the sync token from advancing.
+	"""
+	attendee_emails = [
+		attendee["email"]
+		for attendee in google_event.get("attendees", [])
+		if attendee.get("email") and not attendee.get("self")
 	]
+	if not attendee_emails:
+		return
 
-	for participant in in_system_participants:
-		if participant not in existing_calendar_participants:
-			calendar_event.add_participant("Contact", participant)  # @dokos
+	contacts = frappe.get_all("Contact", filters={"email_id": ("in", attendee_emails)}, pluck="name")
+	existing_contacts = {participant.contact for participant in calendar_event.event_participants}
+
+	for contact in contacts:
+		if contact not in existing_contacts:
+			calendar_event.add_participant(contact).db_insert()
+			existing_contacts.add(contact)
 
 
 class EventGCalSync(GoogleCalendarSyncController):

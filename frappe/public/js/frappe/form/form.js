@@ -66,7 +66,7 @@ frappe.ui.form.get_breadcrumbs = function (frm) {
 	}
 
 	let title = frappe.model.get_doc_title(frm.doc);
-	title = __(title) || __(frm.doc.name);
+	title = __(title);
 	if (frappe.utils.is_html(title)) title = strip_html(title);
 	items.push({ label: title });
 
@@ -104,6 +104,7 @@ frappe.ui.form.Form = class FrappeForm {
 		this.debounced_reload_doc = frappe.utils.debounce(this.reload_doc.bind(this), 1000);
 
 		this.beforeUnloadListener = (event) => {
+			if (frappe.urllib.is_downloading) return;
 			event.preventDefault();
 			// A String is returned for compatability with older Browsers. Return Value has to be truthy to trigger "Leave Site" Dialog
 			return (event.returnValue =
@@ -366,8 +367,7 @@ frappe.ui.form.Form = class FrappeForm {
 						field.validate &&
 						field.validate(value);
 
-					me.layout.refresh_dependency();
-					me.layout.refresh_sections();
+					me.layout.schedule_refresh_dependency();
 					return me.script_manager.trigger(fieldname, doc.doctype, doc.name);
 				}
 			}
@@ -498,11 +498,6 @@ frappe.ui.form.Form = class FrappeForm {
 				frappe.show_not_permitted(__(this.doctype) + " " + __(cstr(this.docname)));
 				return;
 			}
-
-			// update grids with new permissions
-			this.grids.forEach((table) => {
-				table.grid.refresh();
-			});
 
 			// read only (workflow)
 			this.read_only = frappe.workflow.is_read_only(this.doctype, this.docname);
@@ -703,7 +698,7 @@ frappe.ui.form.Form = class FrappeForm {
 				() => this._resolve_layout(),
 				() => this.refresh_header(switched),
 				() => $(document).trigger("form-refresh", [this]),
-				() => this.refresh_fields(),
+				() => this.render_fields(),
 				() => this.script_manager.trigger("refresh"),
 				() => this.apply_layout_defaults(),
 				() => {
@@ -714,6 +709,7 @@ frappe.ui.form.Form = class FrappeForm {
 				},
 				() => this.cscript.is_onload && this.is_new() && this.focus_on_first_input(),
 				() => this.run_after_load_hook(),
+				() => this.show_upload_first_review(),
 				() => this.dashboard.after_refresh(),
 				() => (this.cscript.is_onload = false),
 				() => this.configure_breadcrumb_width(),
@@ -885,7 +881,55 @@ frappe.ui.form.Form = class FrappeForm {
 		}
 	}
 
+	show_upload_first_review() {
+		// The entry being reviewed rides in the route until the document's first save.
+		if (!this.meta.enable_upload_first_workflow || this.doc.docstatus !== 0) return;
+
+		// same as the layout param: route_options on a fresh route, the URL after that
+		const from_route_options = frappe.route_options?.attachment_queue;
+		const entry_name =
+			from_route_options ||
+			new URLSearchParams(window.location.search).get("attachment_queue");
+		if (from_route_options) delete frappe.route_options.attachment_queue;
+
+		if (!entry_name) return;
+		// already reviewing this document, including a pane the reader closed
+		if (this.upload_first_review?.docname === this.docname) return;
+		if (this._upload_first_review_docname === this.docname) return;
+		// One Form is shared by every document of its DocType, so this.docname moves on
+		// as the user does: the entry below belongs to the document asked about here.
+		const docname = (this._upload_first_review_docname = this.docname);
+
+		return frappe.db
+			.get_list("Attachment Queue", {
+				fields: ["name", "document_type", "source_file"],
+				filters: { name: entry_name, created_document: ["is", "not set"] },
+				limit: 1,
+			})
+			.then(([entry]) => {
+				if (!entry) return;
+
+				// the review ships as its own on-demand bundle
+				frappe.require("upload_first_review.bundle.js", () => {
+					// the form may have moved to another document while this loaded
+					if (this.docname !== docname) return;
+
+					frappe.ui.form.upload_first_review.open(this, entry);
+				});
+			});
+	}
+
 	refresh_fields() {
+		if (this.layout === undefined || this.refresh_fields_frame) {
+			return;
+		}
+
+		this.refresh_fields_frame = requestAnimationFrame(() => this.render_fields());
+	}
+
+	render_fields() {
+		cancelAnimationFrame(this.refresh_fields_frame);
+		this.refresh_fields_frame = null;
 		if (this.layout === undefined) {
 			return;
 		}
@@ -1004,6 +1048,10 @@ frappe.ui.form.Form = class FrappeForm {
 
 				me.script_manager.trigger("after_save");
 
+				if (me.upload_first_review) {
+					frappe.ui.form.upload_first_review.file(me);
+				}
+
 				if (frappe.route_hooks.after_save) {
 					let route_callback = frappe.route_hooks.after_save;
 					delete frappe.route_hooks.after_save;
@@ -1117,6 +1165,29 @@ frappe.ui.form.Form = class FrappeForm {
 	savecancel(btn, callback, on_error) {
 		const me = this;
 		this.validate_form_action("Cancel");
+		// @dokos: a form script can set `frm.cancel_warning` ({ message, primary_label,
+		// secondary_label }) to show its own warning in place of the generic confirmation
+		if (!this.cancel_warning) {
+			return this._savecancel(btn, callback, on_error, false);
+		}
+		const d = frappe.warn(
+			__("Warning"),
+			this.cancel_warning.message,
+			() => me._savecancel(btn, callback, on_error, true),
+			this.cancel_warning.primary_label || __("Yes"),
+			false,
+			this.cancel_warning.secondary_label || __("No")
+		);
+		d.onhide = () => {
+			if (!d.primary_action_fulfilled) {
+				me.handle_save_fail(btn, on_error);
+			}
+		};
+	}
+
+	// @dokos: split from savecancel so the cancel warning can skip the generic confirmation
+	_savecancel(btn, callback, on_error, skip_confirm) {
+		const me = this;
 		me.ignore_doctypes_on_cancel_all = me.ignore_doctypes_on_cancel_all || [];
 		frappe
 			.call({
@@ -1142,7 +1213,7 @@ frappe.ui.form.Form = class FrappeForm {
 						return me._cancel_all(r, btn, callback, on_error);
 					}
 				}
-				return me._cancel(btn, callback, on_error, false);
+				return me._cancel(btn, callback, on_error, skip_confirm); // @dokos
 			});
 	}
 
@@ -1393,8 +1464,13 @@ frappe.ui.form.Form = class FrappeForm {
 	}
 
 	_delete() {
-		frappe.model.delete_doc(this.doctype, this.docname, function () {
-			window.history.back();
+		frappe.model.delete_doc(this.doctype, this.docname, () => this._after_delete());
+	}
+
+	_after_delete() {
+		const url = window.location.href;
+		this.script_manager.trigger("after_delete").then(() => {
+			if (window.location.href === url) window.history.back();
 		});
 	}
 
@@ -1439,7 +1515,7 @@ frappe.ui.form.Form = class FrappeForm {
 				// the server deleted the root along with its links
 				frappe.utils.play_sound("delete");
 				frappe.model.delete_from_locals(me.doctype, me.docname);
-				window.history.back();
+				me._after_delete();
 			},
 		});
 	}
@@ -1613,7 +1689,7 @@ frappe.ui.form.Form = class FrappeForm {
 			this.perm[0].submit &&
 			!this.is_dirty() &&
 			!this.is_new() &&
-			!frappe.model.has_workflow(this.doctype) && // show only if no workflow
+			!frappe.workflow.has_workflow(this.doc) && // show only if no workflow
 			this.doc.docstatus === 0
 		) {
 			this.dashboard.clear_comment();
@@ -1694,6 +1770,11 @@ frappe.ui.form.Form = class FrappeForm {
 
 		delete this.opendocs[old];
 		this.opendocs[name] = true;
+
+		if (this.active_tab_map?.[old]) {
+			this.active_tab_map[name] = this.active_tab_map[old];
+			delete this.active_tab_map[old];
+		}
 
 		if (this.meta.in_dialog || !this.in_form) {
 			return;
@@ -1788,8 +1869,9 @@ frappe.ui.form.Form = class FrappeForm {
 		this.shared.show();
 	}
 
-	email_doc(message) {
+	email_doc(message, opts) {
 		return new frappe.views.CommunicationComposer({
+			...opts,
 			doc: this.doc,
 			frm: this,
 			subject: __(this.meta.name) + ": " + this.docname,
@@ -1827,8 +1909,7 @@ frappe.ui.form.Form = class FrappeForm {
 	refresh_field(fname) {
 		if (this.fields_dict[fname] && this.fields_dict[fname].refresh) {
 			this.fields_dict[fname].refresh();
-			this.layout.refresh_dependency();
-			this.layout.refresh_sections();
+			this.layout.schedule_refresh_dependency();
 		}
 	}
 
@@ -1901,7 +1982,7 @@ frappe.ui.form.Form = class FrappeForm {
 		this.footnote_area = frappe.utils.set_footnote(this.footnote_area, this.body, txt);
 	}
 
-	add_custom_button(label, fn, group) {
+	add_custom_button(label, fn, group, type = "default") {
 		// temp! old parameter used to be icon
 		if (
 			group &&
@@ -1911,7 +1992,7 @@ frappe.ui.form.Form = class FrappeForm {
 		)
 			group = null; // @dokos
 
-		let btn = this.page.add_inner_button(label, fn, group);
+		let btn = this.page.add_inner_button(label, fn, group, type);
 		if (btn) {
 			this.custom_buttons[label] = btn;
 		}
@@ -1989,7 +2070,10 @@ frappe.ui.form.Form = class FrappeForm {
 	set_currency_labels(fields_list, currency, parentfield) {
 		// To set the currency in the label
 		// For example Total Cost(INR), Total Cost(USD)
-		if (!currency) return;
+		if (!currency) {
+			this.reset_currency_labels(fields_list, parentfield);
+			return;
+		}
 		var me = this;
 		var doctype = parentfield ? this.fields_dict[parentfield].grid.doctype : this.doc.doctype;
 		var field_label_map = {};
@@ -2074,8 +2158,11 @@ frappe.ui.form.Form = class FrappeForm {
 			var fieldname = fnames[i];
 			var field = frappe.meta.get_docfield(this.doctype, fieldname, this.docname);
 			if (field) {
+				const before = { ...field };
 				fn(field);
-				this.refresh_field(fieldname);
+				if (Object.keys(field).some((key) => field[key] !== before[key])) {
+					this.refresh_field(fieldname);
+				}
 			}
 		}
 	}
@@ -2419,7 +2506,10 @@ frappe.ui.form.Form = class FrappeForm {
 						</a>
 					`;
 			} else {
-				return "";
+				// @dokos: a link formatter can label a blank value (e.g. the item name of a
+				// free-text line), show it as plain text since there is nothing to link to
+				const label = frappe.form.link_formatters[df.options]?.(value, doc || {}, df);
+				return label ? frappe.utils.escape_html(label) : "";
 			}
 		};
 	}
@@ -2568,42 +2658,51 @@ frappe.ui.form.Form = class FrappeForm {
 			frappe.realtime.doc_subscribe(doctype, docname);
 		}
 		frappe.realtime.off("docinfo_update");
-		frappe.realtime.on("docinfo_update", ({ doc, key, action = "update" }) => {
-			if (
-				!doc.reference_doctype ||
-				!doc.reference_name ||
-				doc.reference_doctype !== doctype ||
-				cstr(doc.reference_name) !== cstr(docname)
-			) {
-				return;
-			}
-			let doc_list = frappe.model.docinfo[doctype][docname][key] || [];
-			let docindex = doc_list.findIndex((old_doc) => {
-				return old_doc.name === doc.name;
-			});
+		frappe.realtime.on("docinfo_update", (data) => this.apply_docinfo_update(data));
+	}
 
-			if (action === "add") {
-				frappe.model.docinfo[doctype][docname][key].push(doc);
-			}
-			if (docindex > -1) {
-				if (action === "update") {
-					frappe.model.docinfo[doctype][docname][key].splice(docindex, 1, doc);
-				}
-				if (action === "delete") {
-					frappe.model.docinfo[doctype][docname][key].splice(docindex, 1);
-				}
-			}
+	// Also called with the server response by the user who made the change: the
+	// realtime event is not guaranteed to come back, so the same entry can arrive twice.
+	apply_docinfo_update({ doc, key, action = "update" }) {
+		let doctype = this.doctype;
+		let docname = this.docname;
 
-			this.timeline && this.timeline.refresh();
-
-			if (key === "attachments") {
-				this.attachments && this.attachments.refresh();
-			}
-
-			if (["add", "delete"].includes(action) && doc.doctype === "Comment") {
-				this.footer.refresh_comments_count();
-			}
+		if (
+			!doc.reference_doctype ||
+			!doc.reference_name ||
+			doc.reference_doctype !== doctype ||
+			cstr(doc.reference_name) !== cstr(docname)
+		) {
+			return;
+		}
+		let docinfo = frappe.model.docinfo[doctype]?.[docname];
+		if (!docinfo) {
+			return;
+		}
+		let doc_list = (docinfo[key] ??= []);
+		let docindex = doc_list.findIndex((old_doc) => {
+			return old_doc.name === doc.name;
 		});
+
+		if (docindex === -1) {
+			if (action === "add") {
+				doc_list.push(doc);
+			}
+		} else if (action === "delete") {
+			doc_list.splice(docindex, 1);
+		} else {
+			doc_list.splice(docindex, 1, doc);
+		}
+
+		this.timeline && this.timeline.refresh();
+
+		if (key === "attachments") {
+			this.attachments && this.attachments.refresh();
+		}
+
+		if (["add", "delete"].includes(action) && doc.doctype === "Comment") {
+			this.footer.refresh_comments_count();
+		}
 	}
 
 	// Filters fields from the reference doctype and sets them as options for a Select field

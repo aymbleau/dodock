@@ -9,7 +9,6 @@ from frappe.desk.doctype.notification_settings.notification_settings import (
 	is_notifications_enabled,
 )
 from frappe.model.document import Document
-from frappe.utils.caching import http_cache
 
 
 class NotificationLog(Document):
@@ -134,7 +133,8 @@ def get_title_html(title):
 
 def enqueue_create_notification(users: list[str] | str, doc: dict, dedupe_on: list[str] | None = None):
 	"""Send notification to users.
-	users: list of user emails or string of users with comma separated emails
+
+	users: user IDs or emails, as a list or a comma-separated string
 	doc: contents of `Notification` doc
 	dedupe_on: optional list of field names; for each recipient, skip creation if a
 	        Notification Log already exists matching those field values (prevents
@@ -167,6 +167,7 @@ def enqueue_create_notification(users: list[str] | str, doc: dict, dedupe_on: li
 def make_notification_logs(doc, users):
 	dedupe_on = doc.pop("dedupe_on", None) if isinstance(doc, dict) else None
 	self_notify_types = get_self_notify_types()
+	_drop_unknown_from_user(doc)
 
 	for user in _get_user_ids(users):
 		if dedupe_on and _notification_exists(doc, user, dedupe_on):
@@ -177,6 +178,18 @@ def make_notification_logs(doc, users):
 		notification.for_user = user
 		if notification.for_user != notification.from_user or doc.type in self_notify_types:
 			notification.insert(ignore_permissions=True)
+
+
+def _drop_unknown_from_user(doc) -> None:
+	"""Clear `from_user` when it is not a User.
+
+	Producers fill `from_user` from the reference document's owner, which can be the
+	email address of an external sender (e.g. a document created from an inbound
+	email). Such a value fails the Link validation and no recipient gets the log.
+	"""
+	from_user = doc.get("from_user")
+	if from_user and not frappe.db.exists("User", from_user):
+		doc["from_user"] = None
 
 
 def _notification_exists(doc, user, dedupe_on) -> bool:
@@ -192,9 +205,12 @@ def _notification_exists(doc, user, dedupe_on) -> bool:
 	return bool(frappe.db.exists("Notification Log", filters))
 
 
-def _get_user_ids(user_emails):
-	user_names = frappe.db.get_values(
-		"User", {"enabled": 1, "email": ("in", user_emails)}, "name", pluck=True
+def _get_user_ids(users):
+	user_names = frappe.get_all(
+		"User",
+		filters={"enabled": 1},
+		or_filters={"name": ("in", users), "email": ("in", users)},
+		pluck="name",
 	)
 	return [user for user in user_names if is_notifications_enabled(user)]
 
@@ -253,10 +269,19 @@ def format_email_header(header_map, language, docname):
 
 
 @frappe.whitelist()
-@http_cache(max_age=60, stale_while_revalidate=60 * 60)
-def get_notification_logs(limit: int = 20):
+def get_notification_logs(limit: int = 20, read: int | None = None):
+	# Administrator may read everyone's logs, but the panel and the badge are about their own
+	filters = {"for_user": frappe.session.user}
+	# the phone page lists read and unread logs apart, so neither crowds the other out of the limit
+	if read is not None:
+		filters["read"] = read
+
 	notification_logs = frappe.db.get_list(
-		"Notification Log", fields=["*"], limit=limit, order_by="creation desc"
+		"Notification Log",
+		fields=["*"],
+		filters=filters,
+		limit=limit,
+		order_by="creation desc",
 	)
 
 	users = [log.from_user for log in notification_logs]

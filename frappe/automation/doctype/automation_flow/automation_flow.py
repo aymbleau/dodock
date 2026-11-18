@@ -6,8 +6,8 @@ from frappe import _
 from frappe.automation_engine.registry import DOC_TRIGGER_TYPES, clear_automation_cache
 from frappe.model.document import Document
 
-STEP_TYPES = ("Action", "Wait", "WaitForEvent", "If")
-WAIT_STEP_TYPES = ("Wait", "WaitForEvent")
+STEP_TYPES = ("Action", "Wait", "WaitForEvent", "WaitForApproval", "If")
+WAIT_STEP_TYPES = ("Wait", "WaitForEvent", "WaitForApproval")
 WAIT_UNITS = ("Seconds", "Minutes", "Hours", "Days")
 
 
@@ -44,6 +44,7 @@ class AutomationFlow(Document):
 		next_run: DF.Datetime | None
 		revalidate_on_run: DF.Check
 		relationships: DF.JSON | None
+		rrule: DF.SmallText | None
 		run_as: DF.Literal["Triggering User", "Document Owner", "Automation User"]
 		stop_on_error: DF.Check
 		title: DF.Data
@@ -167,6 +168,8 @@ class AutomationFlow(Document):
 			self.validate_wait(row)
 		if row.step_type == "WaitForEvent":
 			self.validate_event_wait(row)
+		if row.step_type == "WaitForApproval":
+			self.validate_approval(row)
 
 	def validate_wait(self, row):
 		params = frappe.parse_json(row.params) if row.params else {}
@@ -179,6 +182,11 @@ class AutomationFlow(Document):
 		from frappe.automation_engine.events import validate_wait_params
 
 		validate_wait_params(frappe.parse_json(row.params) if row.params else {})
+
+	def validate_approval(self, row):
+		from frappe.automation_engine.approvals import validate_approval_params
+
+		validate_approval_params(frappe.parse_json(row.params) if row.params else {})
 
 	def validate_document_type(self):
 		if self.document_type and frappe.get_meta(self.document_type).istable:
@@ -194,9 +202,47 @@ class AutomationFlow(Document):
 			frappe.throw(_("Date Based trigger requires a Date Field and a Date Direction"))
 		if self.trigger_type == "Custom Event" and not self.custom_event:
 			frappe.throw(_("Custom Event trigger requires an event name"))
+		if self.trigger_type == "Field Value Changed":
+			self.validate_field_exists("trigger_field")
+		if self.trigger_type == "Date Based":
+			self.validate_field_exists("date_field", fieldtypes=("Date", "Datetime"))
 		if self.trigger_type == "Scheduled":
 			self.validate_cron()
+		self.validate_repeat_rule()  # @dokos
 		self.set_next_run()
+
+	# @dokos: repeat a Date Based trigger with an RRULE
+	def validate_repeat_rule(self):
+		from frappe.automation_engine.recurrence import is_bounded, validate_repeat_rule
+
+		if self.trigger_type != "Date Based" or not (self.rrule or "").strip():
+			self.rrule = None
+			return
+		self.rrule = validate_repeat_rule(self.rrule)
+		if not (is_bounded(self.rrule) or frappe.parse_json(self.filters or "[]") or self.condition):
+			frappe.msgprint(
+				_(
+					"This flow repeats forever: add a number of occurrences or an end date to the rule,"
+					" or a condition that stops it."
+				),
+				indicator="orange",
+				alert=True,
+			)
+
+	def validate_field_exists(self, fieldname, fieldtypes=None):
+		"""A field left over from another Document Type never matches, and a missing date column
+		fails the hourly sweep for every Date Based flow."""
+		from frappe.model import std_fields
+
+		value = self.get(fieldname)
+		df = frappe.get_meta(self.document_type).get_field(value)
+		df = df or next((f for f in std_fields if f["fieldname"] == value), None)
+		if not df or (fieldtypes and df.get("fieldtype") not in fieldtypes):
+			frappe.throw(
+				_("{0}: {1} is not a valid field on {2}").format(
+					_(self.meta.get_label(fieldname)), value, self.document_type
+				)
+			)
 
 	def set_next_run(self):
 		from frappe.automation_engine.scheduler import next_fire

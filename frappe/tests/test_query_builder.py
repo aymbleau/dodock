@@ -9,7 +9,7 @@ from pypika.terms import ValueWrapper
 import frappe
 from frappe.core.doctype.doctype.test_doctype import new_doctype
 from frappe.database.operator_map import func_in
-from frappe.query_builder import Case, Interval
+from frappe.query_builder import Case, Interval, get_query_builder
 from frappe.query_builder.builder import Function
 from frappe.query_builder.custom import ConstantColumn
 from frappe.query_builder.functions import (
@@ -332,6 +332,19 @@ class TestCustomFunctionsPostgres(IntegrationTestCase):
 			"NOT ILIKE",
 			frappe.qb.from_(user).select(user.name).where(user.name.not_like("%admin%")).get_sql(),
 		)
+
+	def test_sqlite_query_keeps_sqlite_operators(self):
+		qb = get_query_builder("sqlite")
+		user = qb.DocType("User")
+		sql = (
+			qb.from_(user)
+			.select(user.name)
+			.where(user.name.like("%a%") & user.name.not_like("%b%") & user.name.regex("c"))
+			.get_sql()
+		)
+		self.assertIn('"name" LIKE', sql)
+		self.assertIn('"name" NOT LIKE', sql)
+		self.assertIn('"name" REGEXP', sql)
 
 	def test_match(self):
 		# 'english' regconfig is pinned so a GIN index over to_tsvector('english', col) can back it
@@ -915,6 +928,18 @@ class TestParameterization(IntegrationTestCase):
 		self.assertEqual(params["param4"], "true_value")
 		self.assertEqual(params["param5"], "Overdue")
 
+	def test_a_term_in_select_and_group_by_keeps_one_parameter(self):
+		ToDo = frappe.qb.DocType("ToDo")
+		status = Coalesce(ToDo.status, "")
+		query = frappe.qb.from_(ToDo).select(status).groupby(status)
+
+		sql, params = query.walk()
+
+		self.assertEqual(params, {"param1": ""})
+		self.assertEqual(sql.count("%(param1)s"), 2)
+		# Postgres matches the GROUP BY expression only when both share the parameter.
+		query.run()
+
 	def test_named_parameter_wrapper(self):
 		from frappe.query_builder.terms import NamedParameterWrapper
 
@@ -1119,6 +1144,17 @@ class TestMisc(IntegrationTestCase):
 		self.assertTrue(days_since_last.is_aggregate)
 		# the default ORDER BY must be aggregated too, or postgres raises GroupingError
 		frappe.get_all("ToDo", fields=[days_since_last])
+
+	# @dokos
+	def test_subquery_in_arithmetic_expression(self):
+		todo = frappe.qb.DocType("ToDo")
+		subquery = frappe.qb.from_(todo).select(Max(todo.creation))
+
+		# The subquery sits on the right: on the left, `-`/`+` are set operations (MINUS/UNION).
+		for expression in (todo.creation - subquery, 1 + subquery):
+			self.assertIn("SELECT", expression.get_sql())
+
+		self.assertIsInstance(frappe.qb.from_(todo).select(1 + subquery).limit(1).run(), list | tuple)
 
 	def test_util_table(self):
 		from frappe.query_builder.utils import Table

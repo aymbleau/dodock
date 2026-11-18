@@ -84,7 +84,8 @@ $system-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
 		--background-pattern-color: hsla(40 33.3% 90%/100%);
 
 		// Sidebar
-		--sidebar-hover-color: white;
+		// A warm tint, so a hovered row stays on the beige sidebar instead of turning grey.
+		--sidebar-hover-color: hsl(40 25% 40% / 8%);
 		--sidebar-color: var(--secondary);
 
 		// Scrollbar
@@ -149,7 +150,10 @@ $system-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
 		--checkbox-bg: #3c3c3c;
 
 		// ── Sidebar ───────────────────────────────────────────────────────────
+		// Between the dock (#262626) and the page (#171717), as Dark+'s side bar is.
+		--sidebar-color: #1f1f1f;
 		--sidebar-select-color: #37373d;
+		--sidebar-hover-color: var(--surface-gray-2);
 		--sidebar-item-icon-color: var(--yellow-500);
 		--sidebar-item-icon-border-color: var(--yellow-500);
 		--sidebar-item-icon-bg-color: var(--subtle-accent);

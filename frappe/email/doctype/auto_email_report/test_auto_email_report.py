@@ -4,6 +4,7 @@
 
 import json
 from io import BytesIO
+from urllib.parse import parse_qs, urlparse
 
 from pypdf import PdfReader
 
@@ -37,6 +38,34 @@ class TestAutoEmailReport(IntegrationTestCase):
 
 		data = auto_email_report.get_report_content()
 		PdfReader(stream=BytesIO(data))
+
+	def test_mandatory_filters_come_from_validated_report(self):
+		auto_email_report = get_auto_email_report()
+		auto_email_report.filter_meta = None
+		auto_email_report.filters = json.dumps({"user": "Administrator"})
+
+		with self.assertRaisesRegex(frappe.ValidationError, "DocType.*is mandatory"):
+			auto_email_report.save()
+
+	def test_report_url_has_filters(self):  # @dokos
+		auto_email_report = get_auto_email_report()
+		auto_email_report.filters = json.dumps(
+			{"user": "Administrator", "doctype": "DocType", "show_roles": ["System Manager", "Guest"]}
+		)
+
+		url = auto_email_report.get_report_url()
+		self.assertIn("/desk/query-report/Permitted%20Documents%20For%20User?", url)
+		query = parse_qs(urlparse(url).query)
+		self.assertEqual(query["user"], ["Administrator"])
+		self.assertEqual(query["doctype"], ["DocType"])
+		self.assertEqual(json.loads(query["show_roles"][0]), ["System Manager", "Guest"])
+
+		auto_email_report.filters = json.dumps({"user": "Administrator", "doctype": "DocType"})
+		data = auto_email_report.get_report_content()
+		self.assertIn(auto_email_report.get_report_url(), data)
+
+		auto_email_report.filters = None
+		self.assertTrue(auto_email_report.get_report_url().endswith("/Permitted%20Documents%20For%20User"))
 
 	def test_dynamic_date_filters(self):
 		auto_email_report = get_auto_email_report()

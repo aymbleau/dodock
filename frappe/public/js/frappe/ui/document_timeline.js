@@ -90,45 +90,75 @@ frappe.ui.document_timeline = class DocumentTimeline {
 	}
 
 	timeline_model(doc, status, color, current = false) {
-		const timestamp = frappe.datetime.str_to_user(doc.date);
-		const component_wrapper_start = current
-			? "<div>"
-			: `<a href="${frappe.utils.get_form_link(doc.doctype, doc.docname, false)}">`;
-		const component_wrapper = current ? "</div>" : "</a>";
+		const card = frappe.ui.document_timeline.render_card(
+			{ ...doc, date: frappe.datetime.str_to_user(doc.date), status, color },
+			{ current, link: !current }
+		);
+		return `<div class="timeline-item">${card}</div>`;
+	}
 
-		const image_html = doc.image
-			? `<div class="timeline-item-image">
-				<img src="${encodeURI(doc.image)}" alt="" loading="lazy">
-			</div>`
+	/**
+	 * A linked-document card: image, header (label + date), title, status badge and amount.
+	 * Also used outside the form sidebar, e.g. by the calendar event popover.
+	 *
+	 * @param {object} entry { doctype, docname, title, image, date, header_label, status, color, amount,
+	 * amount_with_tax, currency }. With `amount_with_tax`, the card shows both amounts (excl. and incl. tax).
+	 * `date` is shown as given, so callers format it (a date, a time range, ...).
+	 * @param {object} [opts] { current, link, show_avatar } — `show_avatar` shows the
+	 * initials when there is no image.
+	 * @returns {string}
+	 */
+	static render_card(entry, { current = false, link = true, show_avatar = false } = {}) {
+		const escape = frappe.utils.escape_html;
+		const title = entry.title || entry.docname;
+		const avatar =
+			entry.image || show_avatar
+				? frappe.ui.avatar.html({
+						image: entry.image,
+						label: title,
+						size: "2xl",
+						shape: "square",
+				  })
+				: "";
+		const status = entry.status
+			? frappe.ui.badge.html({ label: entry.status, theme: entry.color, size: "sm" })
 			: "";
-		const title_html = frappe.utils.escape_html(doc.title);
+		const amount = frappe.ui.document_timeline.render_amounts(entry); // @dokos
 
-		return `<div class="timeline-item ${current ? "is-current" : ""}">
-				${component_wrapper_start}
-					<div class="timeline-content frappe-card">
-						<div class="timeline-item-inner ${doc.image ? "has-image" : ""}">
-							${image_html}
-							<div class="timeline-item-details">
-								<div class="timeline-item-header">
-									<div class="text-muted small">${__(doc.doctype)}</div>
-									<div class="text-muted small">${timestamp}</div>
-								</div>
-								<div class="timeline-item-title">${title_html}</div>
-								<div class="timeline-item-body">
-									<div class="d-flex align-items-center justify-content-between">
-										<span class="indicator-pill no-indicator-dot whitespace-nowrap ${color}">
-											<span>${status}</span>
-										</span>
-										<div class="timeline-item-amount font-weight-bold">
-											${doc.amount ? format_currency(doc.amount, doc.currency) : ""}
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
+		const tag = link ? "a" : "div";
+		const href = link
+			? ` href="${frappe.utils.get_form_link(entry.doctype, entry.docname)}"`
+			: "";
+		return `<${tag} class="dodock-timeline-card ${current ? "is-current" : ""}"${href}>
+				${avatar}
+				<div class="dodock-timeline-card__details">
+					<div class="dodock-timeline-card__header">
+						<span>${escape(entry.header_label || __(entry.doctype))}</span>
+						<span>${escape(entry.date || "")}</span>
 					</div>
-				${component_wrapper}
-			</div>`;
+					<div class="dodock-timeline-card__title">${escape(title)}</div>
+					<div class="dodock-timeline-card__body">
+						${status}
+						${amount}
+					</div>
+				</div>
+			</${tag}>`;
+	}
+
+	// @dokos: the main amount alone, or both amounts (excl. and incl. tax) when the config asks for it
+	static render_amounts(entry) {
+		const amount = entry.amount ? format_currency(entry.amount, entry.currency) : "";
+		if (entry.amount_with_tax == null || entry.amount_with_tax === "") {
+			return `<span class="dodock-timeline-card__amount">${amount}</span>`;
+		}
+
+		const line = (value, label) =>
+			`<span>${format_currency(value || 0, entry.currency)}
+				<span class="dodock-timeline-card__amount-label">${label}</span></span>`;
+		return `<span class="dodock-timeline-card__amount dodock-timeline-card__amount--with-tax">
+				${line(entry.amount, __("excl. tax"))}
+				${line(entry.amount_with_tax, __("incl. tax"))}
+			</span>`;
 	}
 
 	is_current_doc(doc) {

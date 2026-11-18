@@ -70,6 +70,12 @@ class LDAPSettings(Document):
 	def validate(self):
 		self.default_user_type = self.default_user_type or "Website User"
 
+		if self.default_user_type == "System User" and not self.default_role:
+			frappe.throw(
+				_("{0} is required").format(frappe.bold(_(self.meta.get_label("default_role")))),
+				frappe.MandatoryError,
+			)
+
 		if not self.enabled:
 			return
 
@@ -186,7 +192,7 @@ class LDAPSettings(Document):
 			setattr(user, key, value)
 		user.save(ignore_permissions=True)
 
-	def sync_roles(self, user: "User", additional_groups: list = None):
+	def sync_roles(self, user: "User", additional_groups: list | None = None):
 		current_roles = {d.role for d in user.get("roles")}
 		if self.default_user_type == "System User":
 			needed_roles = {self.default_role}

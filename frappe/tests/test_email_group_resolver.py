@@ -1,26 +1,20 @@
 # Copyright (c) 2026, Dokos SAS and contributors
 # License: MIT. See LICENSE
 
+from unittest.mock import patch
+
 import frappe
-from frappe.email.doctype.email_group.test_utils import make_email_group
+from frappe.email.doctype.email_group.test_utils import make_contact, make_email_group
 from frappe.tests import IntegrationTestCase
 
 
 def _make_contact(first_name, email=None, links=None):
-	contact = frappe.get_doc(
-		{
-			"doctype": "Contact",
-			"first_name": first_name,
-			"last_name": "Mailing",
-		}
-	).insert()
-	if email:
-		contact.append("email_ids", {"email_id": email, "is_primary": 1})
-	if links:
-		for link_doctype, link_name in links:
-			contact.append("links", {"link_doctype": link_doctype, "link_name": link_name})
-	contact.save()
-	return contact
+	return make_contact(
+		first_name,
+		last_name="Mailing",
+		email=email,
+		links=[{"link_doctype": doctype, "link_name": name} for doctype, name in (links or [])],
+	)
 
 
 def _make_user(email):
@@ -97,14 +91,12 @@ class TestEmailGroupResolver(IntegrationTestCase):
 
 		group = make_email_group(f"_Test Resolver Modes {frappe.generate_hash(length=8)}")
 		# Note is the generic business document (Dynamic Link discovery).
-		target = frappe.get_doc({"doctype": "Note", "title": f"Mailing {frappe.generate_hash(length=8)}"}).insert()
-		primary = _make_contact(
-			"Primary", email="primary@example.com", links=[("Note", target.name)]
-		)
+		target = frappe.get_doc(
+			{"doctype": "Note", "title": f"Mailing {frappe.generate_hash(length=8)}"}
+		).insert()
+		primary = _make_contact("Primary", email="primary@example.com", links=[("Note", target.name)])
 		primary.db_set("is_primary_contact", 1)
-		secondary = _make_contact(
-			"Secondary", email="secondary@example.com", links=[("Note", target.name)]
-		)
+		secondary = _make_contact("Secondary", email="secondary@example.com", links=[("Note", target.name)])
 
 		primary_result = resolve_candidates(
 			[{"reference_doctype": "Note", "reference_name": target.name}],
@@ -153,10 +145,10 @@ class TestEmailGroupResolver(IntegrationTestCase):
 		group = make_email_group(f"_Test Resolver Generic {frappe.generate_hash(length=8)}")
 		# Generic address stored in the Note title.
 		generic_email = f"generic.{frappe.generate_hash(length=6)}@example.com"
-		target = frappe.get_doc(
-			{"doctype": "Note", "title": generic_email}
-		).insert()
+		target = frappe.get_doc({"doctype": "Note", "title": generic_email}).insert()
 		ref = [{"reference_doctype": "Note", "reference_name": target.name}]
+		# @dokos: the resolver only reads Email fields the user can read, so declare the title as one
+		self.enterContext(patch.object(frappe.get_meta("Note").get_field("title"), "options", "Email"))
 
 		without_fallback = resolve_candidates(
 			ref,
@@ -197,8 +189,8 @@ class TestEmailGroupResolver(IntegrationTestCase):
 
 	# @dokos
 	def test_ineligible_candidates_are_identified(self):
-		from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition
 		from frappe.email.doctype.email_group.email_group_resolver import resolve_candidates
+		from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition
 
 		group = make_email_group(f"_Test Resolver Eligibility {frappe.generate_hash(length=8)}")
 		no_email = _make_contact("EligibilityNoEmail", email=None)
@@ -239,21 +231,38 @@ class TestEmailGroupResolver(IntegrationTestCase):
 		self.assertFalse(frappe.db.exists("Contact", {"first_name": "PureCreatedByResolver"}))
 
 	# @dokos
-	def test_only_primary_email_is_used(self):
+	def test_contact_selection_mode_uses_all_email_addresses(self):
 		from frappe.email.doctype.email_group.email_group_resolver import resolve_candidates
+		from frappe.email.doctype.email_group.email_group_service import add_members
 
-		group = make_email_group(f"_Test Resolver PrimaryOnly {frappe.generate_hash(length=8)}")
+		group = make_email_group(f"_Test Resolver ContactModes {frappe.generate_hash(length=8)}")
 		contact = _make_contact("Multi", email="primary.only@example.com")
 		contact.append("email_ids", {"email_id": "secondary.only@example.com", "is_primary": 0})
 		contact.save()
+		reference = [{"reference_doctype": "Contact", "reference_name": contact.name}]
 
-		result = resolve_candidates(
-			[{"reference_doctype": "Contact", "reference_name": contact.name}],
-			email_group=group.name,
+		primary = resolve_candidates(reference, email_group=group.name)
+		self.assertEqual(
+			[row["canonical_email"] for row in primary["results"] if row.get("canonical_email")],
+			["primary.only@example.com"],
 		)
 
-		emails = [row.get("canonical_email") for row in result["results"] if row.get("canonical_email")]
-		self.assertEqual(emails, ["primary.only@example.com"])
+		all_addresses = resolve_candidates(reference, email_group=group.name, selection_mode="All Contacts")
+		self.assertEqual(
+			sorted(row["canonical_email"] for row in all_addresses["results"]),
+			["primary.only@example.com", "secondary.only@example.com"],
+		)
+		self.assertEqual(
+			{row["canonical_email"]: row["is_primary_email"] for row in all_addresses["results"]},
+			{"primary.only@example.com": True, "secondary.only@example.com": False},
+		)
+
+		add_members(group.name, ["secondary.only@example.com"])
+		with_member = resolve_candidates(reference, email_group=group.name, selection_mode="All Contacts")
+		self.assertEqual(
+			{row["canonical_email"]: row["status"] for row in with_member["results"]},
+			{"primary.only@example.com": "admissible", "secondary.only@example.com": "duplicate"},
+		)
 
 	# @dokos
 	def test_shared_address_across_contacts_is_deduplicated(self):
@@ -284,7 +293,9 @@ class TestEmailGroupResolver(IntegrationTestCase):
 		group = make_email_group(f"_Test Resolver Opposed {frappe.generate_hash(length=8)}")
 		opposed = _make_contact("Opposed", email="opposed@example.com")
 		frappe.db.set_value("Contact", opposed.name, "unsubscribed", 1)
-		target = frappe.get_doc({"doctype": "Note", "title": f"Mailing {frappe.generate_hash(length=8)}"}).insert()
+		target = frappe.get_doc(
+			{"doctype": "Note", "title": f"Mailing {frappe.generate_hash(length=8)}"}
+		).insert()
 		linked = _make_contact(
 			"OpposedLinked", email="opposed.linked@example.com", links=[("Note", target.name)]
 		)
@@ -356,14 +367,14 @@ class TestEmailGroupResolver(IntegrationTestCase):
 			frappe.delete_doc("Contact", contact_name, force=True)
 		ref = [{"reference_doctype": "Customer", "reference_name": customer.name}]
 
-		without_fallback = resolve_candidates(
-			ref, email_group=group.name, generic_email_field="email_id"
-		)
+		without_fallback = resolve_candidates(ref, email_group=group.name, generic_email_field="email_id")
 		self.assertEqual(without_fallback["results"][0]["status"], "no_contact")
 
 		with_fallback = resolve_candidates(
 			ref, email_group=group.name, generic_email_field="email_id", allow_generic_fallback=True
 		)
 		row = with_fallback["results"][0]
-		self.assertEqual((row["canonical_email"], row["status"]), ("lonely.customer@example.com", "admissible"))
+		self.assertEqual(
+			(row["canonical_email"], row["status"]), ("lonely.customer@example.com", "admissible")
+		)
 		self.assertEqual((row["origin"], row["is_fallback"]), ("generic_fallback", True))

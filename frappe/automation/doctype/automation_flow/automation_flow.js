@@ -81,6 +81,58 @@ Object.assign(frappe.automation_flow, {
 });
 
 frappe.ui.form.on("Automation Flow", {
+	refresh: (frm) => frappe.automation_flow.load_capabilities(frm),
+	document_type(frm) {
+		frm.set_value({ trigger_field: "", date_field: "" });
+		frappe.automation_flow.load_capabilities(frm);
+	},
+	trigger_type: (frm) => frappe.automation_flow.load_capabilities(frm),
+});
+
+const DATE_FIELDTYPES = ["Date", "Datetime"];
+const STANDARD_DATE_FIELDS = [
+	{ fieldname: "creation", label: "Created On", fieldtype: "Datetime" },
+	{ fieldname: "modified", label: "Last Updated On", fieldtype: "Datetime" },
+];
+
+Object.assign(frappe.automation_flow, {
+	load_capabilities(frm) {
+		const args = { doctype: frm.doc.document_type, trigger_type: frm.doc.trigger_type };
+		frappe.call({
+			method: "frappe.automation_engine.api.get_automation_capabilities",
+			args,
+			callback: ({ message }) => {
+				// A slower response for an earlier selection must not replace the current options.
+				const current = frm.doc.document_type === args.doctype;
+				if (current && frm.doc.trigger_type === args.trigger_type) {
+					this.set_select_options(frm, message);
+				}
+			},
+		});
+	},
+
+	set_select_options(frm, { fields, actions }) {
+		const dates = fields.filter((df) => DATE_FIELDTYPES.includes(df.fieldtype));
+		if (fields.length) dates.push(...STANDARD_DATE_FIELDS);
+		frm.set_df_property("trigger_field", "options", this.field_options(fields));
+		frm.set_df_property("date_field", "options", this.field_options(dates));
+		const action_options = actions.map((a) => ({ label: __(a.label), value: a.action_type }));
+		frm.fields_dict.actions.grid.update_docfield_property("action_type", "options", [
+			"",
+			...action_options,
+		]);
+	},
+
+	field_options(fields) {
+		const options = fields.map((df) => ({
+			label: `${__(df.label || df.fieldname)} (${df.fieldname})`,
+			value: df.fieldname,
+		}));
+		return ["", ...options];
+	},
+});
+
+frappe.ui.form.on("Automation Flow", {
 	refresh(frm) {
 		if (frm.is_new()) return;
 		frm.add_custom_button(__("Test Run"), () => frappe.automation_flow.trial_run(frm));
@@ -133,7 +185,13 @@ Object.assign(frappe.automation_flow, {
 	},
 
 	render_step(step) {
-		const colors = { Success: "green", Skipped: "gray", Failed: "red", Waiting: "blue" };
+		const colors = {
+			Success: "green",
+			Skipped: "gray",
+			Failed: "red",
+			Waiting: "blue",
+			Rejected: "orange",
+		};
 		const lines = [
 			`<b>${frappe.utils.escape_html(step.action_type)}</b>
 			 <span class="indicator-pill ${colors[step.status] || "gray"}">${__(step.status)}</span>`,
@@ -153,5 +211,77 @@ Object.assign(frappe.automation_flow, {
 		return `<div class="text-muted small"><code>${frappe.utils.escape_html(
 			step.condition
 		)}</code></div>${read}`;
+	},
+});
+
+// @dokos: start a Manual flow for real from its form (flow editors only, checked again on the server)
+frappe.ui.form.on("Automation Flow", {
+	refresh(frm) {
+		const doc = frm.doc;
+		if (frm.is_new() || frm.is_dirty() || !frm.perm[0]?.write) return;
+		if (doc.trigger_type !== "Manual" || !doc.enabled) return;
+		frm.add_custom_button(__("Run now"), () => frappe.automation_flow.run_now(frm));
+	},
+});
+
+Object.assign(frappe.automation_flow, {
+	run_now(frm) {
+		if (!frm.doc.document_type) return this.queue_manual_run(frm, null);
+		const dialog = new frappe.ui.Dialog({
+			title: __("Run now"),
+			fields: [
+				{
+					fieldname: "docname",
+					label: __("Run on"),
+					fieldtype: "Link",
+					options: frm.doc.document_type,
+					reqd: 1,
+					description: __("The flow runs for real against this document."),
+				},
+			],
+			primary_action_label: __("Run"),
+			primary_action: ({ docname }) => {
+				dialog.hide();
+				this.queue_manual_run(frm, docname);
+			},
+		});
+		dialog.show();
+	},
+
+	queue_manual_run(frm, docname) {
+		frappe.call({
+			method: "frappe.automation_engine.api.run_manually",
+			args: { automation: frm.doc.name, docname },
+			freeze: true,
+			callback: () => {
+				const filters = { automation: frm.doc.name };
+				if (docname) filters.reference_name = docname;
+				frappe.msgprint({
+					title: __("Flow queued"),
+					indicator: "green",
+					message: __("The flow will run in a moment."),
+					primary_action: {
+						label: __("See the runs"),
+						action: () => {
+							frappe.msg_dialog.hide();
+							frappe.set_route("List", "Automation Run", filters);
+						},
+					},
+				});
+			},
+		});
+	},
+});
+
+// @dokos: edit the repeat rule of a Date Based trigger with the calendar's recurrence editor
+frappe.ui.form.on("Automation Flow", {
+	refresh: (frm) => frappe.automation_flow.setup_repeat(frm),
+	trigger_type: (frm) => frappe.automation_flow.setup_repeat(frm),
+});
+
+Object.assign(frappe.automation_flow, {
+	setup_repeat(frm) {
+		if (frm.doc.trigger_type !== "Date Based") return;
+		new frappe.RecurrenceButton(frm.get_field("rrule").wrapper, frm, { start: null });
 	},
 });

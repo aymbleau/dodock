@@ -118,11 +118,7 @@ frappe.prompt = function (fields, callback, title, primary_label) {
 	});
 	d.set_primary_action(
 		primary_label || __("Submit", null, "Primary action of prompt dialog"),
-		function () {
-			var values = d.get_values();
-			if (!values) {
-				return;
-			}
+		function (values) {
 			d.hide();
 			callback(values);
 		}
@@ -193,12 +189,7 @@ frappe.msgprint = function (msg, title, is_minimizable, re_route) {
 	}
 
 	if (frappe.msg_dialog && data.re_route) {
-		frappe.msg_dialog.custom_onhide = function () {
-			frappe.route_flags.replace_route = true;
-			let prev_route = frappe.get_prev_route();
-			if (prev_route.length == 0) frappe.set_route("");
-			frappe.set_route(prev_route);
-		};
+		frappe.re_route_on_msgprint_hide();
 	}
 	if (!frappe.msg_dialog) {
 		frappe.msg_dialog = new frappe.ui.Dialog({
@@ -221,6 +212,13 @@ frappe.msgprint = function (msg, title, is_minimizable, re_route) {
 		};
 
 		frappe.msg_dialog.indicator = frappe.msg_dialog.header.find(".indicator");
+	}
+
+	let msg_exists = false;
+	if (data.clear) {
+		frappe.msg_dialog.msg_area.empty();
+	} else {
+		msg_exists = frappe.msg_dialog.msg_area.html();
 	}
 
 	// setup and bind an action to the primary button
@@ -263,7 +261,7 @@ frappe.msgprint = function (msg, title, is_minimizable, re_route) {
 			data.primary_action.action
 		);
 	} else {
-		if (frappe.msg_dialog.has_primary_action) {
+		if (frappe.msg_dialog.has_primary_action && !msg_exists) {
 			frappe.msg_dialog.get_primary_btn().addClass("hide");
 			frappe.msg_dialog.has_primary_action = false;
 		}
@@ -282,13 +280,6 @@ frappe.msgprint = function (msg, title, is_minimizable, re_route) {
 
 	if (data.message.search(/<br>|<p>|<li>/) == -1) {
 		msg = frappe.utils.replace_newlines(data.message);
-	}
-
-	var msg_exists = false;
-	if (data.clear) {
-		frappe.msg_dialog.msg_area.empty();
-	} else {
-		msg_exists = frappe.msg_dialog.msg_area.html();
 	}
 
 	if (data.title || !msg_exists) {
@@ -333,6 +324,27 @@ frappe.msgprint = function (msg, title, is_minimizable, re_route) {
 
 window.msgprint = frappe.msgprint;
 
+frappe.re_route_on_msgprint_hide = function () {
+	// @dokos: a failed secondary call (e.g. an unknown link value) must not discard
+	// the unsaved document the user is editing.
+	if (frappe.is_editing_unsaved_form()) return;
+
+	frappe.msg_dialog.custom_onhide = function () {
+		frappe.route_flags.replace_route = true;
+		let prev_route = frappe.get_prev_route();
+		if (prev_route.length == 0) frappe.set_route("");
+		frappe.set_route(prev_route);
+	};
+};
+
+frappe.is_editing_unsaved_form = function () {
+	const frm = window.cur_frm;
+	if (!frm?.doc || !(frm.is_new() || frm.is_dirty())) return false;
+
+	const [view, doctype, docname] = frappe.get_route() || [];
+	return view === "Form" && doctype === frm.doctype && docname === frm.docname;
+};
+
 frappe.hide_msgprint = function (instant) {
 	// clear msgprint
 	if (frappe.msg_dialog && frappe.msg_dialog.msg_area) {
@@ -358,30 +370,19 @@ frappe.update_msgprint = function (html) {
 	}
 };
 
-frappe.verify_password = function (callback) {
-	frappe.prompt(
-		{
-			fieldname: "password",
-			label: __("Enter your password"),
-			fieldtype: "Password",
-			reqd: 1,
-		},
-		function (data) {
-			frappe.call({
-				method: "frappe.core.doctype.user.user.verify_password",
-				args: {
-					password: data.password,
-				},
-				callback: function (r) {
-					if (!r.exc) {
-						callback();
-					}
-				},
-			});
-		},
-		__("Verify Password"),
-		__("Verify")
+frappe.confirm_sensitive_action = function (callback, message) {
+	return frappe.warn(
+		__("Confirm Sensitive Action"),
+		message || __("This is a sensitive action. Are you sure you want to continue?"),
+		callback,
+		__("Continue")
 	);
+};
+
+// deprecated: a client-side password check guards nothing, use frappe.confirm_sensitive_action instead
+frappe.verify_password = function (callback) {
+	console.warn("frappe.verify_password is deprecated, use frappe.confirm_sensitive_action");
+	frappe.confirm_sensitive_action(callback);
 };
 
 frappe.show_progress = (title, count, total = 100, description, hide_on_completion = false) => {

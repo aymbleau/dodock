@@ -73,15 +73,16 @@ export default class LinksWidget extends Widget {
 
 			if (item.youtube_id)
 				return `
-					<span class="link-content help-video-link ellipsis" data-youtubeid="${item.youtube_id}">
+					<span class="link-content help-video-link ellipsis" data-youtubeid="${frappe.utils.escape_html(
+						item.youtube_id
+					)}">
 						${item.link_title}
 					</span>
 				`;
 
 			return `
-				<span class="link-content ellipsis">
+				<span class="link-content">
 					<span class="link-text">${item.link_title}</span>
-					${frappe.utils.icon("arrow-up-right", "xs", "", "", "ml-2")}
 				</span>
 			`;
 		};
@@ -103,7 +104,7 @@ export default class LinksWidget extends Widget {
 			item.link_title = item.label ? item.label : item.name;
 
 			const $link = $(`
-				<a href="${route}" class="link-item ellipsis
+				<a href="${route}" class="link-item
 					${item.onboard ? "onboard-spotlight" : ""} ${disabled_dependent(item)}"
 					type="${item.type}" title="${item.link_title}"
 				>

@@ -9,7 +9,13 @@
  "engine": "InnoDB",
  "field_order": [
   "print_heading",
-  "description"
+  "description",
+  "automatic_selection_section",
+  "document_type",
+  "condition_type",
+  "condition",
+  "filters_editor",
+  "filters"
  ],
  "fields": [
   {
@@ -32,12 +38,57 @@
    "oldfieldname": "description",
    "oldfieldtype": "Small Text",
    "width": "300px"
+  },
+  {
+   "collapsible": 1,
+   "collapsible_depends_on": "document_type",
+   "description": "Optional: the heading is set automatically on save when the document matches the condition and has no print heading yet. A heading without a condition can only be selected manually.",
+   "fieldname": "automatic_selection_section",
+   "fieldtype": "Section Break",
+   "label": "Automatic Selection"
+  },
+  {
+   "fieldname": "document_type",
+   "fieldtype": "Link",
+   "label": "Document Type",
+   "options": "DocType",
+   "search_index": 1
+  },
+  {
+   "default": "Filters",
+   "depends_on": "document_type",
+   "fieldname": "condition_type",
+   "fieldtype": "Select",
+   "label": "Condition Type",
+   "options": "Filters\nPython"
+  },
+  {
+   "depends_on": "eval:doc.document_type&&doc.condition_type===\"Python\"",
+   "description": "Python expression, e.g. <code>doc.is_return</code>",
+   "fieldname": "condition",
+   "fieldtype": "Code",
+   "label": "Condition",
+   "options": "Python"
+  },
+  {
+   "depends_on": "eval:doc.document_type&&doc.condition_type===\"Filters\"",
+   "fieldname": "filters_editor",
+   "fieldtype": "HTML",
+   "label": "Filters Editor"
+  },
+  {
+   "fieldname": "filters",
+   "fieldtype": "Code",
+   "hidden": 1,
+   "label": "Filters",
+   "options": "JSON",
+   "read_only": 1
   }
  ],
  "icon": "fa fa-font",
  "idx": 1,
  "links": [],
- "modified": "2025-06-26 05:40:55.559700",
+ "modified": "2026-10-30 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Printing",
  "name": "Print Heading",

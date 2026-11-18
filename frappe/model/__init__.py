@@ -64,6 +64,7 @@ no_value_fields = (
 	"Image",
 	"Fold",
 	"Heading",
+	"Vue Component",
 )
 NO_VALUE_FIELDS = frozenset(no_value_fields)
 
@@ -77,6 +78,7 @@ display_fieldtypes = (
 	"Image",
 	"Fold",
 	"Heading",
+	"Vue Component",
 )
 
 numeric_fieldtypes = ("Currency", "Int", "Long Int", "Float", "Percent", "Check")
@@ -100,6 +102,10 @@ child_table_fields = ("parent", "parentfield", "parenttype")
 optional_fields = ("_user_tags", "_assign", "_liked_by", "_seen")
 OPTIONAL_FIELDS = frozenset(optional_fields)
 
+# @dokos: columns added by frappe/database/schema.py to submittable and print-tracked DocTypes
+tracking_fields = ("_submitted", "_submitted_by", "_printed")
+TRACKING_FIELDS = frozenset(tracking_fields)
+
 table_fields = ("Table", "Table MultiSelect")
 
 core_doctypes_list = (
@@ -121,7 +127,6 @@ core_doctypes_list = (
 	"Property Setter",
 	"Custom Field",
 	"Client Script",
-	"Archived Document",
 )
 CORE_DOCTYPES = frozenset(core_doctypes_list)
 
@@ -140,7 +145,6 @@ log_types = (
 	"DocShare",
 	"Document Follow",
 	"Console Log",
-	"Archived Document",
 )
 
 std_fields = [
@@ -238,6 +242,29 @@ def delete_fields(args_dict, delete=0):
 			frappe.db.commit()
 
 
+# @dokos
+def get_tracking_fields(meta) -> tuple[str, ...]:
+	"""Return the Dokos tracking columns that exist on the table of `meta`.
+
+	`_submitted` and `_submitted_by` exist on submittable DocTypes, `_printed` on DocTypes with Track Print.
+	The table is checked too: a flag set without a schema sync has no column yet.
+	"""
+	if meta.istable or meta.issingle or meta.is_virtual:
+		return ()
+	fields = []
+	if meta.is_submittable:
+		fields.extend(("_submitted", "_submitted_by"))
+	if meta.track_print:
+		fields.append("_printed")
+	if not fields:
+		return ()
+	try:
+		columns = frappe.db.get_table_columns(meta.name)
+	except frappe.db.TableMissingError:
+		return ()
+	return tuple(fieldname for fieldname in fields if fieldname in columns)
+
+
 def get_permitted_fields(
 	doctype: str,
 	parenttype: str | None = None,
@@ -268,12 +295,17 @@ def get_permitted_fields(
 	)
 
 	if permission_type == "select":
-		return [*meta.default_fields, *permitted_fields]
+		select_fields = [*meta.default_fields, *permitted_fields]
+		# the User list needs this to show the status; at permlevel 0 it can already be filtered on
+		if doctype == "User" and meta.get_field("enabled").permlevel == 0:
+			select_fields.append("enabled")
+		return select_fields
 
 	valid_columns = set(valid_columns)
 	result = [
 		*meta.default_fields,
 		*(fieldname for fieldname in optional_fields if fieldname in valid_columns),
+		*get_tracking_fields(meta),  # @dokos
 	]
 
 	if not permitted_fields:

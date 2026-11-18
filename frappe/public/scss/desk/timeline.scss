@@ -116,6 +116,12 @@ $threshold: 34;
 
 			> .ql-editor {
 				display: inline-flex;
+
+				// a description of several paragraphs goes below the sentence;
+				// as flex items its paragraphs would be laid out as columns
+				&:has(> :nth-child(2)) {
+					display: block;
+				}
 			}
 
 			&.frappe-card {

@@ -12,14 +12,17 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 	static trigger_change_on_input_event = false;
 	make_input() {
 		var me = this;
+		// @dokos: the clear button must be a focusable <button>. Pressing the mouse on it
+		// blurs the input, and the dodock CSS hides the clear button unless the input or
+		// the button itself has focus. A plain <a> loses the click.
 		$(`<div class="link-field ui-front" style="position: relative;">
 			<input type="text" class="input-with-feedback form-control">
 			<span class="link-btn">
-				<a class="btn-clear" style="display: inline-flex;" title="${__("Clear Link")}">
-					${frappe.utils.icon("x", "xs")}
-				</a>
-				<a class="btn-open" style="display: inline-flex;" title="${__("Open Link")}">
-					${frappe.utils.icon("arrow-right", "xs")}
+				<button type="button" tabIndex='-1' class="btn-clear btn-reset" title="${__("Clear Link")}">
+					${frappe.utils.icon("x", "sm")}
+				</button>
+				<a class="btn-open no-decoration" tabIndex='-1' title="${__("Open Link")}">
+					${frappe.utils.icon("arrow-up-right", "sm")}
 				</a>
 			</span>
 		</div>`).prependTo(this.input_area);
@@ -72,6 +75,14 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		this.bind_change_event();
 		this.setup_icon(); // @dokos
 		this._setup_label_for_id(); // @dokos
+	}
+
+	bind_change_event() {
+		// Firefox fires change when the window loses focus
+		this.$input.on("change", (e) => {
+			if (e.originalEvent && !document.hasFocus()) e.stopImmediatePropagation();
+		});
+		super.bind_change_event();
 	}
 
 	show_link_and_clear_buttons() {
@@ -282,7 +293,8 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		this.set_link_title(value);
 	}
 	get_translated(value) {
-		return this.is_translatable() ? __(value) : value;
+		// @dokos: translated DocType names use their DocType as translation context
+		return this.is_translatable() ? __(value, null, this.get_options()) : value;
 	}
 	is_translatable() {
 		return (frappe.boot?.translated_doctypes || []).includes(this.get_options());
@@ -448,6 +460,13 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		this.$input.on("input", this._debounced_input_handler);
 
 		this.$input.on("blur", function () {
+			if (document.activeElement === me.input) {
+				if (me.autocomplete_open && me.$input.val()) {
+					me.$input.one("focus", () => me.on_input());
+				}
+				return;
+			}
+
 			if (me.selected) {
 				me.selected = false;
 				return;
@@ -643,7 +662,7 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 			cache: use_get,
 			args: args,
 			callback: async (r) => {
-				if (!window.Cypress && !this.$input.is(":focus")) {
+				if (!navigator.webdriver && !this.$input.is(":focus")) {
 					return;
 				}
 				r.message = this.merge_duplicates(r.message);
@@ -1013,23 +1032,12 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 			$.extend(args.filters, this.df.filters);
 		}
 
-		if (this.df.link_filters && !!this.df.link_filters.length) {
+		// @dokos: `apply_link_field_filters()` returns a LIST of triples, so upstream's dict-based
+		// object-spread merge must not be re-applied here — see `merge_link_field_filters()`.
+		if (this.df.link_filters) {
 			const link_filters = this.apply_link_field_filters();
-
-			if (Array.isArray(args.filters)) {
-				const doctype = this.get_options();
-				const fieldnames = Object.keys(link_filters);
-				args.filters = args.filters
-					.filter((filter) => {
-						const [filter_doctype, fieldname] =
-							filter.length >= 4 ? filter : [doctype, filter[0]];
-						return filter_doctype !== doctype || !fieldnames.includes(fieldname);
-					})
-					.concat(
-						fieldnames.map((fieldname) => [fieldname, ...link_filters[fieldname]])
-					);
-			} else {
-				args.filters = { ...(args.filters || {}), ...link_filters };
+			if (link_filters?.length) {
+				args.filters = this.merge_link_field_filters(args.filters, link_filters);
 			}
 		}
 	}
@@ -1064,10 +1072,12 @@ frappe.ui.form.ControlLink = class ControlLink extends frappe.ui.form.ControlDat
 		const link_fieldnames = new Set(link_filters.map(fieldname_of));
 
 		if (Array.isArray(existing)) {
-			return [
-				...existing.filter((f) => !link_fieldnames.has(fieldname_of(f))),
-				...link_filters,
-			];
+			// A 4-element filter on another doctype (child table) is not overridden by a
+			// link filter that happens to share its fieldname.
+			const doctype = this.get_options();
+			const is_overridden = (f) =>
+				(f.length < 4 || f[0] === doctype) && link_fieldnames.has(fieldname_of(f));
+			return [...existing.filter((f) => !is_overridden(f)), ...link_filters];
 		}
 
 		if ($.isPlainObject(existing) && !$.isEmptyObject(existing)) {

@@ -10,6 +10,7 @@ import traceback
 from contextlib import suppress
 from email.parser import Parser
 from email.policy import SMTP
+from functools import cached_property
 from typing import TYPE_CHECKING
 
 import frappe
@@ -28,6 +29,7 @@ from frappe.utils import (
 	add_days,
 	cint,
 	cstr,
+	extract_email_id,
 	get_hook_method,
 	get_string_between,
 	get_url,
@@ -60,6 +62,7 @@ class EmailQueue(Document):
 		attachments: DF.Code | None
 		communication: DF.Link | None
 		email_account: DF.Link | None
+		email_read_tracker_url: DF.SmallText | None
 		error: DF.Code | None
 		expose_recipients: DF.Data | None
 		message: DF.Code | None
@@ -195,6 +198,20 @@ class EmailQueue(Document):
 		if not self.can_send_now() and not force_send:
 			return
 
+		# @dokos
+		if self.reference_doctype == "Email Group":
+			eligible_recipients = self.get_current_email_group_recipients()
+			self.recipients = [
+				recipient
+				for recipient in self.recipients
+				if recipient.is_mail_sent() or recipient.recipient.strip().casefold() in eligible_recipients
+			]
+			if not any(recipient.is_mail_to_be_sent() for recipient in self.recipients):
+				self.update_status(status="Sent", commit=True)
+				# @dokos
+				notify_email_group_delivery_result(self)
+				return
+
 		with SendMailContext(self, smtp_server_instance, frappe_mail_client) as ctx:
 			ctx.fetch_outgoing_server()
 
@@ -252,7 +269,8 @@ class EmailQueue(Document):
 							sender=self.sender,
 							recipients=recipient.recipient,
 							message=message,
-							is_newsletter=self.reference_doctype == "Newsletter",
+							# @dokos
+							is_newsletter=self.is_newsletter_email(),
 						)
 					else:
 						msg_bytes = validate_and_prepare_message(message)
@@ -281,6 +299,39 @@ class EmailQueue(Document):
 			if last_message and ctx.email_account_doc.append_emails_to_sent_folder:
 				ctx.email_account_doc.append_email_to_sent_folder(last_message)
 
+	# @dokos
+	def get_current_email_group_recipients(self):
+		if not self.communication:
+			frappe.throw(_("Mailing list email must reference its Communication."))
+
+		communication = frappe.get_doc("Communication", self.communication)
+		if split_emails(communication.recipients or "") or split_emails(communication.cc or ""):
+			frappe.throw(_("Mailing list addresses must be sent in BCC."))
+		if split_emails(self.show_as_cc or ""):
+			frappe.throw(_("Mailing list addresses must be sent in BCC."))
+
+		previous_user = frappe.session.user
+		try:
+			if communication.owner:
+				frappe.set_user(communication.owner)
+			frappe.has_permission("Email Group", doc=self.reference_name, ptype="email", throw=True)
+			from frappe.email.doctype.email_group.email_group import get_copy_addresses_data
+
+			return {
+				email.strip().casefold() for email in get_copy_addresses_data(self.reference_name)["emails"]
+			}
+		finally:
+			frappe.set_user(previous_user)
+
+	# @dokos
+	def is_newsletter_email(self):
+		if self.reference_doctype == "Newsletter":
+			return True
+		return (
+			self.reference_doctype == "Email Group"
+			and frappe.db.get_value("Email Group", self.reference_name, "email_group_type") == "Marketing"
+		)
+
 	@staticmethod
 	def clear_old_logs(days=30):
 		"""Remove low priority older than 31 days in Outbox or configured in Log Settings.
@@ -303,6 +354,84 @@ class EmailQueue(Document):
 			.delete()
 			.where(email_recipient.creation < (Now() - Interval(days=days)))
 		).run()
+
+
+# @dokos
+def notify_email_group_delivery_result(queue_doc):
+	if queue_doc.reference_doctype != "Email Group" or not queue_doc.communication:
+		return
+
+	communication = frappe.db.get_value(
+		"Communication",
+		queue_doc.communication,
+		["owner", "reference_doctype", "reference_name", "subject"],
+		as_dict=True,
+	)
+	if not communication or communication.reference_doctype != "Email Group":
+		return
+
+	queues = frappe.get_all(
+		"Email Queue",
+		filters={"communication": queue_doc.communication},
+		fields=["name", "status"],
+		limit=0,
+	)
+	if not queues or any(queue.status not in ("Sent", "Error") for queue in queues):
+		return
+
+	recipients = frappe.get_all(
+		"Email Queue Recipient",
+		filters={"parent": ["in", [queue.name for queue in queues]]},
+		fields=["name", "recipient", "status", "parent"],
+		limit=0,
+	)
+	sent = sum(recipient.status == "Sent" for recipient in recipients)
+	failed = len(recipients) - sent
+	# @dokos
+	from frappe.email.doctype.email_group_member.email_group_member import record_member_event
+
+	for recipient in recipients:
+		if recipient.status == "Sent":
+			continue
+		member_name = frappe.db.get_value(
+			"Email Group Member",
+			{
+				"email_group": communication.reference_name,
+				"canonical_email": recipient.recipient.strip().casefold(),
+			},
+			"name",
+		)
+		if not member_name:
+			continue
+		member = frappe.get_doc("Email Group Member", member_name)
+		record_member_event(
+			member,
+			"Delivery Error",
+			reason=_("Email delivery failed."),
+			reference_doctype="Email Queue Recipient",
+			reference_name=recipient.name,
+			persist=True,
+		)
+	owner = communication.owner
+	if not owner:
+		return
+	subject = _("Mailing list email delivery: {0} sent, {1} failed").format(sent, failed)
+	filters = {
+		"for_user": owner,
+		"document_type": "Communication",
+		"document_name": queue_doc.communication,
+		"subject": subject,
+	}
+	if frappe.db.exists("Notification Log", filters):
+		return
+
+	notification = frappe.new_doc("Notification Log")
+	notification.for_user = owner
+	notification.from_user = owner
+	notification.document_type = "Communication"
+	notification.document_name = queue_doc.communication
+	notification.subject = subject
+	notification.insert(ignore_permissions=True)
 
 
 from frappe.deprecation_dumpster import send_mail as _send_mail
@@ -355,6 +484,9 @@ class SendMailContext:
 			update_fields = {"status": "Sent"}
 
 		self.queue_doc.update_status(**update_fields, commit=True)
+		# @dokos
+		if update_fields["status"] in ("Sent", "Error"):
+			notify_email_group_delivery_result(self.queue_doc)
 
 		if not exc_type and self.queue_doc.redact_message_after_send:
 			try:
@@ -471,9 +603,17 @@ class SendMailContext:
 
 	def include_attachments(self, message):
 		message_obj = self.get_message_object(message)
-		attachments = self.queue_doc.attachments_list
 
-		for attachment in attachments:
+		for attachment in self.attachments:
+			add_attachment(**attachment, parent=message_obj)
+
+		return safe_encode(message_obj.as_string())
+
+	@cached_property
+	def attachments(self) -> list[dict]:
+		attachments = []
+
+		for attachment in self.queue_doc.attachments_list:
 			if attachment.get("fcontent"):
 				continue
 
@@ -486,19 +626,26 @@ class SendMailContext:
 			if file_filters:
 				_file = frappe.get_doc("File", file_filters)
 				fcontent = _file.get_content()
-				attachment.update({"fname": _file.file_name, "fcontent": fcontent, "parent": message_obj})
+				attachment.update({"fname": _file.file_name, "fcontent": fcontent})
 				attachment.pop("fid", None)
 				attachment.pop("file_url", None)
-				add_attachment(**attachment)
+				attachments.append(attachment)
 
 			elif attachment.get("print_format_attachment") == 1:
 				attachment.pop("print_format_attachment", None)
-				print_format_file = frappe.attach_print(**attachment)
+				if attachment.pop("print_as_owner", None) and not frappe.request:
+					session_user = frappe.session.user
+					frappe.set_user(self.queue_doc.owner)  # nosemgrep: frappe-setuser
+					try:
+						print_format_file = frappe.attach_print(**attachment)
+					finally:
+						frappe.set_user(session_user)  # nosemgrep: frappe-setuser
+				else:
+					print_format_file = frappe.attach_print(**attachment)
 				self._store_file(print_format_file["fname"], print_format_file["fcontent"])
-				print_format_file.update({"parent": message_obj})
-				add_attachment(**print_format_file)
+				attachments.append(print_format_file)
 
-		return safe_encode(message_obj.as_string())
+		return attachments
 
 	def _store_file(self, file_name, content):
 		if not frappe.get_system_settings("store_attached_pdf_document"):
@@ -777,7 +924,7 @@ class QueueBuilder:
 		if self._unsubscribed_user_emails is not None:
 			return self._unsubscribed_user_emails
 
-		all_ids = list(set(self.recipients + self.cc + self.bcc))
+		all_ids = list({extract_email_id(email) for email in self.recipients + self.cc + self.bcc})
 
 		EmailUnsubscribe = DocType("Email Unsubscribe")
 
@@ -801,19 +948,44 @@ class QueueBuilder:
 			unsubscribed = None
 
 		self._unsubscribed_user_emails = unsubscribed or []
+		# @dokos
+		if self.reference_doctype == "Email Group" and self.reference_name:
+			communication_owner = (
+				frappe.db.get_value("Communication", self.communication, "owner")
+				if self.communication
+				else None
+			)
+			previous_user = frappe.session.user
+			try:
+				if communication_owner:
+					frappe.set_user(communication_owner)
+				frappe.has_permission("Email Group", doc=self.reference_name, ptype="email", throw=True)
+				from frappe.email.doctype.email_group.email_group import get_copy_addresses_data
+
+				eligible = {
+					email.strip().casefold()
+					for email in get_copy_addresses_data(self.reference_name)["emails"]
+				}
+				self._unsubscribed_user_emails.extend(
+					email for email in all_ids if email.strip().casefold() not in eligible
+				)
+			finally:
+				frappe.set_user(previous_user)
 		return self._unsubscribed_user_emails
 
 	def final_recipients(self):
 		unsubscribed_emails = self.get_unsubscribed_user_emails()
-		return [mail_id for mail_id in self.recipients if mail_id not in unsubscribed_emails]
+		return [
+			mail_id for mail_id in self.recipients if extract_email_id(mail_id) not in unsubscribed_emails
+		]
 
 	def final_cc(self):
 		unsubscribed_emails = self.get_unsubscribed_user_emails()
-		return [mail_id for mail_id in self.cc if mail_id not in unsubscribed_emails]
+		return [mail_id for mail_id in self.cc if extract_email_id(mail_id) not in unsubscribed_emails]
 
 	def final_bcc(self):
 		unsubscribed_emails = self.get_unsubscribed_user_emails()
-		return [mail_id for mail_id in self.bcc if mail_id not in unsubscribed_emails]
+		return [mail_id for mail_id in self.bcc if extract_email_id(mail_id) not in unsubscribed_emails]
 
 	def get_attachments(self):
 		attachments = []
@@ -824,6 +996,11 @@ class QueueBuilder:
 					attachments.append(att)
 				elif att.get("print_format_attachment") == 1:
 					if not att.get("lang", None):
+						# a background job resolves its user's language only on the first translation
+						job = getattr(frappe.local, "job", None)
+						if job is not None and not job.lang_resolved:
+							frappe.set_user_lang(job.user)
+							job.lang_resolved = True
 						att["lang"] = frappe.local.lang
 					att["print_letterhead"] = self.print_letterhead
 					attachments.append(att)
@@ -913,11 +1090,19 @@ class QueueBuilder:
 		"""
 		# This is used to bulk send emails from same sender to multiple recipients separately
 		# This re-uses smtp server instance to minimize the cost of new session creation
+		queue_names = [
+			EmailQueue.new(
+				{**queue_data, **{"recipients": list(set([r, *self.final_cc(), *self.final_bcc()]))}},
+				ignore_permissions=True,
+			).name
+			for r in final_recipients
+		]
+		frappe.db.commit()  # nosemgrep
+
 		frappe_mail_client = None
 		smtp_server_instance = None
-		for r in final_recipients:
-			recipients = list(set([r, *self.final_cc(), *self.final_bcc()]))
-			q = EmailQueue.new({**queue_data, **{"recipients": recipients}}, ignore_permissions=True)
+		for name in queue_names:
+			q = frappe.get_doc("Email Queue", name, for_update=True)
 			if not frappe_mail_client and not smtp_server_instance:
 				email_account = q.get_email_account(raise_error=True)
 

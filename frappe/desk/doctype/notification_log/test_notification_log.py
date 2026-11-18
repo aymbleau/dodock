@@ -1,10 +1,12 @@
 # Copyright (c) 2021, Frappe Technologies and Contributors
 # License: MIT. See LICENSE
 import frappe
+from frappe.core.doctype.user.test_user import test_user
 from frappe.core.doctype.user.user import get_system_users
 from frappe.desk.doctype.notification_log.notification_log import (
 	enqueue_create_notification,
 	get_email_header,
+	get_notification_logs,
 	get_title,
 )
 from frappe.desk.doctype.notification_type.notification_type import install_notification_types
@@ -95,6 +97,37 @@ class TestNotificationLog(IntegrationTestCase):
 				"Notification Log", {"for_user": recipient, "subject": "Hello there", "type": "Mention"}
 			)
 		)
+
+	def test_unknown_from_user_does_not_block_notification(self):  # @dokos
+		install_notification_types()
+		recipient = make_recipient("notify_external_sender@example.com")
+		enqueue_create_notification(
+			[recipient, "not_a_user@example.com"],
+			{"type": "Alert", "subject": "From outside", "from_user": "external_sender@example.com"},
+		)
+		logs = frappe.get_all(
+			"Notification Log", filters={"subject": "From outside"}, fields=["for_user", "from_user"]
+		)
+		self.assertEqual(len(logs), 1)
+		self.assertEqual(logs[0].for_user, recipient)
+		self.assertIsNone(logs[0].from_user)
+
+	def test_enqueue_create_notification_accepts_user_ids(self):
+		install_notification_types()
+		with test_user(roles=[], generated_id=True) as user:
+			enqueue_create_notification(
+				[user.name],
+				{
+					"type": "Mention",
+					"subject": "Sent by user ID",
+					"from_user": "Administrator",
+					"link": "/app",
+				},
+			)
+
+			self.assertTrue(
+				frappe.db.exists("Notification Log", {"for_user": user.name, "subject": "Sent by user ID"})
+			)
 
 	def test_dedupe_on_prevents_duplicate_rows(self):
 		install_notification_types()
@@ -214,6 +247,47 @@ class TestNotificationLog(IntegrationTestCase):
 		)
 		app = frappe.db.get_value("Notification Log", {"for_user": recipient, "subject": "No app"}, "app")
 		self.assertFalse(app)
+
+	def test_get_notification_logs_returns_only_your_own(self):
+		other = get_user()
+		frappe.get_doc(
+			{"doctype": "Notification Log", "subject": "for someone else", "for_user": other}
+		).insert(ignore_permissions=True)
+		frappe.get_doc(
+			{"doctype": "Notification Log", "subject": "for you", "for_user": "Administrator"}
+		).insert(ignore_permissions=True)
+
+		logs = get_notification_logs(limit=100)["notification_logs"]
+		self.assertTrue(logs)
+		self.assertEqual({log.for_user for log in logs}, {"Administrator"})
+
+	def test_get_notification_logs_as_a_normal_user(self):
+		you = make_recipient("notify_you@example.com")
+		other = make_recipient("notify_other@example.com")
+		for user in (you, other):
+			frappe.get_doc(
+				{"doctype": "Notification Log", "subject": f"for {user}", "for_user": user}
+			).insert(ignore_permissions=True)
+
+		with self.set_user(you):
+			logs = get_notification_logs(limit=100)["notification_logs"]
+
+		self.assertEqual([log.subject for log in logs], [f"for {you}"])
+
+	def test_get_notification_logs_by_read_state(self):
+		you = make_recipient("notify_read_state@example.com")
+		for subject, read in (("old unread", 0), ("newer read", 1)):
+			frappe.get_doc(
+				{"doctype": "Notification Log", "subject": subject, "for_user": you, "read": read}
+			).insert(ignore_permissions=True)
+
+		with self.set_user(you):
+			unread = get_notification_logs(limit=1, read=0)["notification_logs"]
+			read = get_notification_logs(limit=1, read=1)["notification_logs"]
+
+		# with one shared limit, the newer read log alone would fill it
+		self.assertEqual([log.subject for log in unread], ["old unread"])
+		self.assertEqual([log.subject for log in read], ["newer read"])
 
 
 def make_recipient(email: str) -> str:

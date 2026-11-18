@@ -3,12 +3,14 @@
 
 import re
 import time
+from contextlib import contextmanager
 
 import frappe
 from frappe.automation_engine import runner, settings
 from frappe.automation_engine.dispatch import kick_drainer
 from frappe.automation_engine.queue import (
 	DRAIN_QUEUE,
+	HANDED_OFF,
 	QUEUE,
 	WAITING_STATES,
 	clear_effects,
@@ -20,6 +22,7 @@ from frappe.utils.background_jobs import get_queues_timeout
 DEFAULT_BATCH_SIZE = 500
 # Share of the drain queue's timeout a drain will spend claiming, leaving room for the last batch.
 DRAIN_TIME_BUDGET = 0.6
+ISOLATION_LEVELS = ("READ UNCOMMITTED", "READ COMMITTED", "REPEATABLE READ", "SERIALIZABLE")
 
 
 def drain(batch_size=DEFAULT_BATCH_SIZE, max_batches=None, executor=None):
@@ -33,22 +36,60 @@ def drain(batch_size=DEFAULT_BATCH_SIZE, max_batches=None, executor=None):
 	# Resolved on the module, not imported by name: the tests swap runner.execute_automation out.
 	executor = executor or runner.execute_automation
 
-	promote_due_scheduled()
-	deadline = time.monotonic() + drain_time_budget()
-	batches = 0
-	while True:
-		names = claim_batch(batch_size)
-		if not names:
-			break
-		execute_batch(executor, names)
-		batches += 1
-		if max_batches and batches >= max_batches:
-			break
-		if time.monotonic() >= deadline:
-			break
+	with read_committed():
+		promote_due_scheduled()
+		deadline = time.monotonic() + drain_time_budget()
+		batches = 0
+		while True:
+			names = claim_batch(batch_size)
+			if not names:
+				break
+			execute_batch(executor, names)
+			batches += 1
+			if max_batches and batches >= max_batches:
+				break
+			if time.monotonic() >= deadline:
+				break
 
 	if _has_due_pending():
 		kick_drainer()
+
+
+@contextmanager
+def read_committed():
+	"""Run the drain's transactions at READ COMMITTED, then restore the session's level.
+
+	Runs read documents that other requests keep saving. Under a repeatable-read snapshot taken at
+	the start of a commit group, the TimestampMismatchError retry rereads the same stale row, and
+	MariaDB 11.6+ (innodb_snapshot_isolation) rejects the locking read in save() outright.
+	"""
+	if frappe.db.db_type not in ("mariadb", "postgres"):
+		yield
+		return
+	previous = _session_isolation()
+	_set_session_isolation("READ COMMITTED")
+	try:
+		yield
+	finally:
+		_set_session_isolation(previous)
+
+
+def _session_isolation() -> str:
+	if frappe.db.db_type == "postgres":
+		level = frappe.db.sql("SHOW default_transaction_isolation")[0][0]
+	else:
+		level = frappe.db.sql("SELECT @@SESSION.tx_isolation")[0][0]
+	return level.replace("-", " ").upper()
+
+
+def _set_session_isolation(level):
+	if level not in ISOLATION_LEVELS:
+		return
+	# Takes effect from the next transaction. `level` is one of the fixed ISOLATION_LEVELS.
+	if frappe.db.db_type == "postgres":
+		frappe.db.sql(f"SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL {level}")  # nosemgrep
+	else:
+		frappe.db.sql(f"SET SESSION TRANSACTION ISOLATION LEVEL {level}")  # nosemgrep
 
 
 def drain_time_budget() -> float:
@@ -184,6 +225,40 @@ def execute_claimed(executor, name):
 		clear_effects(name)
 
 
+def run_step_job(run: str, step_idx: int):
+	"""@dokos: run one handed-off step of `run` in this job, apart from the drain.
+
+	The row is claimed here, not when the job is enqueued: a job that finds nothing Queued for
+	its step lost the row to requeue_stale_running(), and the drain runs it instead.
+	"""
+	if not settings.is_enabled():
+		return
+	with read_committed():
+		name = _claim_step_row(run, step_idx)
+		if not name:
+			return
+		frappe.flags.automation_step_job = name
+		try:
+			execute_claimed(runner.execute_automation, name)
+		finally:
+			frappe.flags.automation_step_job = None
+
+
+def _claim_step_row(run, step_idx) -> str | None:
+	name = frappe.db.get_value(
+		QUEUE,
+		{"resume_run": run, "resume_from_idx": step_idx, "status": HANDED_OFF},
+		"name",
+		for_update=True,
+	)
+	if name:
+		# Stamps modified, so a job killed mid-step is released by requeue_stale_running().
+		frappe.db.set_value(QUEUE, name, "status", "Running")
+	# The claim has to be visible before the (slow) step starts.
+	frappe.db.commit()  # nosemgrep
+	return name
+
+
 def promote_due_scheduled():
 	"""Move rows whose run_after has arrived from Scheduled to Pending.
 
@@ -276,13 +351,17 @@ def drain_due():
 
 
 def requeue_stale_running():
-	"""Flip Running rows stuck past the claim timeout back to Pending"""
+	"""Flip Running rows stuck past the claim timeout back to Pending.
+
+	@dokos: Queued rows too, whose step job was lost before it claimed them. The drain hands the
+	step off again.
+	"""
 	cutoff = add_to_date(now(), minutes=-cint(settings.get("stale_running_minutes")))
 	queue = frappe.qb.DocType(QUEUE)
 	(
 		frappe.qb.update(queue)
 		.set(queue.status, "Pending")
-		.where(queue.status == "Running")
+		.where(queue.status.isin(("Running", HANDED_OFF)))  # @dokos
 		.where(queue.modified < cutoff)
 	).run()
 

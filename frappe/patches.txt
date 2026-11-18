@@ -1,4 +1,5 @@
 [pre_model_sync]
+frappe.patches.v16_0.rename_slack_webhook_url
 frappe.patches.v16_0.enable_setup_complete #01-07-2025 re-run-patch
 frappe.patches.v15_0.remove_implicit_primary_key
 frappe.patches.dokos.v3_0.force_reload_doctype_model
@@ -212,6 +213,8 @@ frappe.patches.v14_0.modify_value_column_size_for_singles
 frappe.integrations.doctype.oauth_bearer_token.patches.clear_old_tokens
 frappe.patches.v16_0.hash_oauth_bearer_tokens
 execute:frappe.db.truncate("Desktop Icon")
+frappe.patches.v16_0.merge_studio_into_frappe
+frappe.patches.v16_0.set_user_email_from_name
 
 # @dokos
 frappe.patches.dokos.v1_0.make_auto_repeat_non_submittable
@@ -222,6 +225,7 @@ frappe.patches.dokos.v2_0.add_submitted_field
 frappe.patches.dokos.v2_0.correct_desk_shortcuts_color
 frappe.patches.dokos.v2_0.add_masters_to_custom_workspaces
 frappe.patches.dokos.v2_2.slack_webhook_to_incoming_webhook
+frappe.patches.dokos.v5_0.rename_incoming_webhook_url
 frappe.patches.dokos.v2_3.remove_standard_event_webform
 frappe.patches.dokos.v2_4.remove_seen_internally_field
 execute:frappe.db.sql("""update `tabComment` set `seen`=1""")
@@ -238,6 +242,8 @@ frappe.patches.dokos.v4_0.migrate_from_message_editor_type_to_message_type
 
 
 [post_model_sync]
+frappe.patches.v16_0.migrate_slack_notifications
+frappe.patches.dokos.v5_0.migrate_external_collaboration_notifications
 execute:frappe.get_doc('Role', 'Guest').save() # remove desk access
 frappe.core.doctype.role.patches.v13_set_default_desk_properties
 frappe.patches.v14_0.update_workspace2 #2023-06-06
@@ -276,7 +282,6 @@ frappe.patches.dokos.v3_0.fix_symbol_on_right_for_euro_currency
 execute:frappe.delete_doc_if_exists("Workspace", "build", force=1)
 frappe.patches.dokos.v4_0.set_is_public_for_summary_card
 frappe.patches.dokos.v4_0.rename_home_and_attachments_folders
-frappe.patches.dokos.v4_0.correctly_init_domains
 frappe.patches.dokos.v4_0.delete_orphan_communication_links
 frappe.patches.dokos.v4_0.rename_event_references_to_links
 frappe.patches.dokos.v5_0.set_print_format_builder_flag
@@ -301,7 +306,6 @@ frappe.patches.v15_0.hide_print_labels_on_text_editor_fields
 frappe.patches.v16_0.move_role_desk_settings_to_user
 execute:frappe.db.set_single_value("Workspace Settings", "workspace_setup_completed", 1)
 frappe.patches.v14_0.fix_user_settings_collation
-frappe.printing.doctype.print_format.patches.sets_wkhtmltopdf_as_default_for_pdf_generator_field
 execute:frappe.call("frappe.core.doctype.system_settings.system_settings.sync_system_settings")
 frappe.patches.v15_0.migrate_to_utm
 frappe.patches.v16_0.add_module_deprecation_warning
@@ -319,6 +323,7 @@ frappe.patches.v16_0.rename_print_format_builder_beta_route
 frappe.patches.v16_0.sync_installed_apps_to_site_config
 frappe.patches.v16_0.backfill_notification_log_title_description
 frappe.patches.v16_0.backfill_notification_email_type_preferences
+frappe.patches.v15_0.disable_default_website_signups
 frappe.patches.v16_0.backfill_notification_log_app
 frappe.patches.v16_0.backfill_system_notification_rule_fields
 frappe.patches.v16_0.backfill_list_layout_route_signature
@@ -326,6 +331,10 @@ execute:frappe.db.create_sequence_table()  # backfill SQLite sequence emulation 
 frappe.desk.doctype.workspace.patches.set_standard_flag
 frappe.patches.v16_0.backfill_workspace_module
 frappe.patches.v16_0.convert_sidebars
+frappe.patches.v16_0.convert_custom_sidebars
+frappe.patches.v16_0.move_custom_sidebar_workspaces
+frappe.patches.v16_0.convert_personal_sidebars
+frappe.patches.v16_0.remove_modules_made_from_generated_sidebars
 frappe.patches.v16_0.notify_apps_to_convert_sidebar_fixtures
 frappe.patches.v16_0.clear_if_owner_above_permlevel_zero
 frappe.patches.v16_0.migrate_classic_print_formats
@@ -333,6 +342,8 @@ frappe.patches.v16_0.rename_lucide_workspace_icons
 frappe.patches.v16_0.trim_contact_email_ids
 frappe.patches.v16_0.repair_converted_print_formats
 frappe.patches.v16_0.repair_converted_print_formats #2026-08-02 section-spacing
+frappe.patches.v16_0.repair_converted_print_formats #2026-11-09 paper-size
+frappe.patches.v16_0.repair_converted_custom_paper_size
 execute:frappe.db.set_single_value("Contact Us Settings", "send_acknowledgement_email", 1)
 frappe.patches.v16_0.seed_sms_settings_allowed_roles
 execute:frappe.db.set_single_value("Website Settings", "max_signups_per_minute", 500)
@@ -341,14 +352,65 @@ frappe.patches.v16_0.seed_naming_rule_series
 frappe.patches.v16_0.backfill_print_settings_bulk_export_limits
 frappe.patches.v16_0.hash_session_ids
 frappe.patches.v16_0.set_print_format_for_doctype
+frappe.patches.v16_0.unescape_currency_number_format
+frappe.patches.v17_0.switch_wkhtmltopdf_to_chrome
+frappe.patches.v17_0.backfill_file_blobs
+frappe.patches.v17_0.keep_existing_sites_on_classic_charts
+frappe.patches.v17_0.delete_otp_qr_code_images
+frappe.patches.v17_0.encrypt_indexing_refresh_token
+frappe.studio.doctype.studio_page.patches.replace_frappeUI_namespace_references
+frappe.studio.doctype.studio_app.patches.rename_studio_app_based_on_app_title
+frappe.studio.doctype.studio_page.patches.migrate_studio_resource_to_studio_page_resource_child_table
+frappe.studio.doctype.studio_page.patches.move_text_block_style_props_to_classes
+frappe.studio.doctype.studio_page.patches.set_auto_to_true_in_studio_page_resources
+frappe.studio.doctype.studio_page.patches.update_old_global_utility_usage
+frappe.studio.doctype.studio_page.patches.migrate_dialog_to_frappe_ui_v1
+frappe.studio.doctype.studio_page.patches.migrate_watchers_to_page_script
+frappe.studio.doctype.studio_page.patches.migrate_espresso_color_tokens_v2
+frappe.studio.doctype.studio_page.patches.migrate_text_size_tokens_v2
+frappe.studio.doctype.studio_page.patches.migrate_event_actions_to_script
+frappe.studio.doctype.studio_ai_session.patches.migrate_ai_session_messages_to_doctype
+frappe.studio.doctype.studio_page.patches.migrate_slot_content_to_blocks
+frappe.studio.doctype.studio_page.patches.fold_raw_styles_into_base_styles
+frappe.studio.doctype.studio_page.patches.migrate_blocks_to_frappe_ui_v1
+frappe.studio.doctype.studio_page.patches.migrate_charts_to_frappe_ui_charts
+frappe.studio.doctype.studio_page.patches.migrate_get_icon_calls
+frappe.studio.doctype.studio_page.patches.convert_page_scripts_to_modules
+frappe.studio.doctype.studio_component.patches.move_inputs_to_script_props
+execute:frappe.db.set_single_value("System Settings", "enable_mcp", 1)
+frappe.patches.v17_0.remove_flow_suggest_replies_tool
+execute:frappe.db.get_single_value("Flow Settings", "search_provider") or frappe.db.set_single_value("Flow Settings", "search_provider", "DuckDuckGo")
+frappe.patches.v17_0.name_flow_app_rows_after_their_app
+frappe.patches.v17_0.free_app_names_from_site_flow_triggers
+frappe.patches.v17_0.make_flow_memories_of_non_managers_personal
+frappe.patches.v17_0.flow_session_approval_mode
+frappe.patches.v15_0.set_snapshot_report_frequency_to_weekly
+frappe.patches.v17_0.flow_server_session_approval_mode
+frappe.patches.v17_0.mark_flow_embedding_model
+frappe.patches.v10_0.reload_countries_and_currencies # 2026-11-12
+frappe.patches.v17_0.move_flow_lancedb_out_of_files
+frappe.patches.v17_0.drop_flow_lancedb
+frappe.patches.v17_0.strip_display_names_from_email_unsubscribe
 
 # @dokos
 # Runs after `convert_sidebars` so it sees the folded state.
 frappe.patches.dokos.v5_0.remove_orphan_navigation_records
 # @dokos
 frappe.patches.dokos.v5_0.migrate_legacy_email_groups
+# @dokos
+frappe.patches.dokos.v5_0.allow_own_email_group_member_read
 execute:frappe.db.set_value("Email Group Member", {"legal_basis_source": "Legacy"}, "legal_basis_source", "Historical", update_modified=False)
 frappe.patches.dokos.v5_0.delete_communication_versions
+frappe.patches.dokos.v5_0.remove_forced_open_event_filter
 # @dokos
+frappe.patches.dokos.v5_0.set_email_group_sync_log_cancelled_status
+frappe.patches.dokos.v5_0.add_email_group_import_source_field
+frappe.patches.dokos.v5_0.remove_orphan_domain_restrictions
+frappe.patches.dokos.v5_0.remove_document_sealing
+frappe.patches.dokos.v5_0.disable_data_retention_policies
+frappe.patches.dokos.v5_0.remove_google_analytics_settings
+frappe.patches.dokos.v5_0.move_repeating_notifications_to_automation_flows
 
 [post_fixture_sync]
+frappe.patches.v17_0.add_core_pdf_generators_to_option_overrides
+frappe.patches.v17_0.migrate_s3_blob_keys

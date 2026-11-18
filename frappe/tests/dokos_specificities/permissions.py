@@ -335,9 +335,6 @@ class TestDokosSelectGrantPortPreservesFixtures(FrappeTestCase):
 	- Dashboard Chart Source and Web Template each had `"translated_doctype": 1` (`# @dokos` in
 	  frappe/client.py, frappe/desk/search.py — governs whether Link/search results are shown
 	  translated) — silently dropped, since upstream has no such flag.
-	- Domain kept its `title` field but the whole-file swap flipped `title_field` from "title" to
-	  "domain" (upstream dropped the `title` field itself in a separate, unported commit) —
-	  Domain records would display the raw domain string as their title instead of the custom one.
 	- Help Category lost `make_attachments_public`, its `links` entry to Help Article, and its
 	  icon reverted from "list" to the old bootstrap-era "icon-list" class.
 
@@ -392,18 +389,6 @@ class TestDokosSelectGrantPortPreservesFixtures(FrappeTestCase):
 			1,
 			"@dokos: Web Template lost `translated_doctype` — Link/search results for this "
 			"DocType stop rendering translated (frappe/client.py, frappe/desk/search.py).",
-		)
-
-	def test_domain_title_field_stays_on_the_title_field(self):
-		fixture = self._fixture("core/doctype/domain/domain.json")
-		fieldnames = {f["fieldname"] for f in fixture["fields"]}
-		self.assertIn("title", fieldnames, "the `title` field itself must still exist")
-		self.assertEqual(
-			fixture.get("title_field"),
-			"title",
-			'@dokos: Domain\'s `title_field` was flipped to "domain" while the `title` field '
-			"is still present — the document title in the desk would show the raw domain "
-			"string instead of the user-entered title.",
 		)
 
 	def test_help_category_keeps_cover_image_customization(self):
@@ -469,6 +454,44 @@ class TestDokosContactPermissions(FrappeTestCase):
 			"row should grant unrestricted access.",
 		)
 
+	def test_recipient_avatars_no_access_case_also_revokes_desk_user(self):
+		"""`test_get_recipient_avatars` simulates "caller cannot read Contact". Revoking `All`
+		alone leaves the fork's `Desk User` grant in place, so the caller still reads every
+		contact and the test fails in CI. #43412 (MR !11650) rewrote the lines around the
+		revoke and dropped the `Desk User` one. Sites with Custom DocPerms on Contact hide the
+		failure, so pin the revoke here.
+		"""
+		import ast
+		import os
+
+		path = os.path.join(frappe.get_app_path("frappe"), "contacts/doctype/contact/test_contact.py")
+		tests = {
+			node.name: node
+			for node in ast.walk(ast.parse(open(path).read()))
+			if isinstance(node, ast.FunctionDef)
+		}
+		self.assertIn("test_get_recipient_avatars", tests)
+
+		revoked_roles = set()
+		for node in ast.walk(tests["test_get_recipient_avatars"]):
+			if not (
+				isinstance(node, ast.Call)
+				and getattr(node.func, "id", None) == "update_permission_property"
+				and len(node.args) >= 5
+			):
+				continue
+			doctype, role, _permlevel, ptype, value = (getattr(arg, "value", None) for arg in node.args[:5])
+			if doctype == "Contact" and ptype == "read" and value == 0:
+				revoked_roles.add(role)
+
+		self.assertIn("All", revoked_roles)
+		self.assertIn(
+			"Desk User",
+			revoked_roles,
+			"@dokos: test_get_recipient_avatars revokes Contact read from `All` only — on Dodock "
+			"every desk user still reads all contacts through `Desk User`, so revoke it there too.",
+		)
+
 
 class TestDokosUserDoctypePermissionsReportColumns(FrappeTestCase):
 	"""The *User Doctype Permissions* report must build its columns and rows from one list.
@@ -508,3 +531,116 @@ class TestDokosUserDoctypePermissionsReportColumns(FrappeTestCase):
 
 		self.assertIn("_dokos_custom_ptype", [c["fieldname"] for c in columns])
 		self.assertTrue(all(len(row) == len(columns) for row in data))
+
+
+class TestDokosBlockableModulesFromWorkspaces(FrappeTestCase):
+	"""@dokos: the block-module editor lists `{name, label}` rows from the modules that have a workspace.
+
+	The fork builds the User / Module Profile `all_modules` onload from the modules of the
+	Workspaces (origin a47a2e732ba, "fix: Get modules from workspaces"),
+	not from every app's Module Defs, and ships each one as a `{name, label}` row with a
+	translated label — the shape `frappe.ModuleEditor` reads (origin c0848f40abf).
+
+	Upstream PR #43881 ("list custom modules in the block-module editor") replaced both onloads
+	with bare module-name strings from every app. The editor then reads `module.name` /
+	`module.label` on a string: every checkbox renders without label or value, and saving the
+	form clears every blocked module. The fork keeps upstream's custom modules and kept-blocked
+	modules on top of the workspace list (`frappe.utils.modules.get_blockable_modules`).
+	"""
+
+	def test_rows_carry_name_and_translated_label(self):
+		from frappe.utils.modules import get_blockable_modules
+
+		rows = get_blockable_modules()
+		self.assertTrue(rows)
+		for row in rows:
+			self.assertEqual(set(row), {"name", "label"})
+			self.assertEqual(row["label"], frappe._(row["name"]))
+		self.assertEqual([r["label"] for r in rows], sorted(r["label"] for r in rows))
+
+	def test_lists_workspace_modules_not_every_app_module(self):
+		from frappe.utils.modules import get_blockable_module_names
+
+		names = get_blockable_module_names()
+		self.assertIn("Website", names)
+		# "Desk" is a frappe app module with no workspace: upstream lists it, the fork does not
+		self.assertFalse(frappe.db.exists("Workspace", {"module": "Desk"}))
+		self.assertNotIn("Desk", names)
+
+	def test_user_onload_ships_rows(self):
+		user = frappe.get_doc("User", "Administrator")
+		user.run_method("onload")
+		rows = user.get_onload().get("all_modules")
+		self.assertIsInstance(rows[0], dict)
+		self.assertIn("Website", [r["name"] for r in rows])
+
+
+class TestDokosDashboardChartChildTablePermission(FrappeTestCase):
+	"""@dokos: a document-type chart on a child table is readable when its parent is.
+
+	Child DocTypes carry no permission rows, so `get_doctypes_with_read()` never lists them.
+	The fork lets a chart point at a child table through `parent_document_type` (origin
+	74875fe3725, "allow child tables to be used in dashboard charts"), and both the list
+	query (get_permission_query_conditions) and has_permission() accept the parent's read
+	right. Upstream only checks `document_type`. The per-request cache port (#45218) took
+	the upstream side of has_permission() and dropped the parent check, so a non-System
+	Manager could list the chart but got a permission error when opening or rendering it.
+	"""
+
+	user = "dokos-chart-child-perm@example.com"
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		if not frappe.db.exists("User", cls.user):
+			frappe.get_doc(
+				{"doctype": "User", "email": cls.user, "first_name": "Chart", "send_welcome_email": 0}
+			).insert(ignore_permissions=True)
+		user = frappe.get_doc("User", cls.user)
+		user.add_roles("Desk User")
+
+	def _chart(self, document_type, parent_document_type):
+		return frappe._dict(
+			chart_type="Count",
+			roles=[],
+			document_type=document_type,
+			parent_document_type=parent_document_type,
+		)
+
+	def test_child_table_chart_is_readable_through_its_parent(self):
+		from frappe.desk.doctype.dashboard_chart.dashboard_chart import has_permission
+
+		self.assertNotIn("Contact Email", frappe.permissions.get_doctypes_with_read(self.user))
+		self.assertIn("Contact", frappe.permissions.get_doctypes_with_read(self.user))
+		self.assertTrue(
+			has_permission(self._chart("Contact Email", "Contact"), "read", self.user),
+			"@dokos: a chart on a child table must be readable through `parent_document_type`.",
+		)
+
+	def test_child_table_chart_stays_denied_without_parent_read(self):
+		from frappe.desk.doctype.dashboard_chart.dashboard_chart import has_permission
+
+		self.assertNotIn("Error Log", frappe.permissions.get_doctypes_with_read(self.user))
+		self.assertFalse(has_permission(self._chart("Has Role", "Error Log"), "read", self.user))
+
+
+class TestDokosDashboardSettingsConcurrentCreate(FrappeTestCase):
+	"""@dokos: create_dashboard_settings() tolerates a row inserted after its exists check.
+
+	Two desk pages loading at once both see no Dashboard Settings and both insert it. The
+	fork passes `ignore_if_duplicate=True` (origin cf7369f71ac, "Avoid error when dashboard
+	settings already exist"); upstream does not. The permission-hook port #45732 (!12387)
+	took upstream's insert and dropped the flag, so the slower page got a DuplicateEntryError.
+	"""
+
+	def test_duplicate_insert_is_ignored(self):
+		from unittest.mock import patch
+
+		from frappe.desk.doctype.dashboard_settings.dashboard_settings import create_dashboard_settings
+
+		user = "Administrator"
+		if not frappe.db.exists("Dashboard Settings", user):
+			frappe.get_doc({"doctype": "Dashboard Settings", "name": user}).insert(ignore_permissions=True)
+
+		with patch.object(frappe.db, "exists", return_value=False), patch.object(frappe.db, "commit"):
+			create_dashboard_settings(user)

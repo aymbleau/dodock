@@ -38,6 +38,7 @@ frappe.ui.form.QuickEntryForm = class QuickEntryForm extends frappe.ui.Dialog {
 	constructor(doctype, after_insert, init_callback, doc, force, skip_insert) {
 		super({
 			auto_make: false,
+			sheet_on_mobile: true,
 		});
 		this.doctype = doctype;
 		this.after_insert = after_insert;
@@ -196,61 +197,40 @@ frappe.ui.form.QuickEntryForm = class QuickEntryForm extends frappe.ui.Dialog {
 
 	register_primary_action() {
 		var me = this;
-		this.dialog.set_primary_action(__("Save"), function () {
+		this.set_primary_action(__("Save"), function (values) {
 			if (me.dialog.working) {
 				return;
 			}
-			var data = me.dialog.get_values();
+			me.dialog.working = true;
+			if (me.skip_insert) {
+				// Skip insert mode - just update the doc and trigger callbacks
+				me.update_doc(values);
+				me.dialog.animation_speed = "slow";
+				me.dialog.hide();
+				me.handle_after_callbacks();
+			} else {
+				// Normal insert mode
+				me.insert(values).then(() => {
+					let messagetxt = __("{1} saved", [__(me.doctype), me.doc.name.bold()]);
+					me.dialog.animation_speed = "slow";
+					me.dialog.hide();
+					if (frappe.route_hooks.after_save) {
+						let route_callback = frappe.route_hooks.after_save;
+						delete frappe.route_hooks.after_save;
 
-			if (data) {
-				me.dialog.working = true;
-				const callback = () => {
-					// @dokos: Optional script_manager
-					if (me.skip_insert) {
-						// Skip insert mode - just update the doc and trigger callbacks
-						me.update_doc();
-						me.dialog.animation_speed = "slow";
-						me.dialog.hide();
-
-						if (frappe.route_hooks.after_save) {
-							let route_callback = frappe.route_hooks.after_save;
-							delete frappe.route_hooks.after_save;
-
-							route_callback(me);
-						}
-
-						// Trigger after_save event
-						if (me.script_manager.has_handler("after_save")) {
-							me.script_manager.trigger("after_save").then(() => {
-								me.handle_after_callbacks();
-							});
-						} else {
-							me.handle_after_callbacks();
-						}
-					} else {
-						// Normal insert mode
-						me.insert().then(() => {
-							let messagetxt = __("{1} saved", [__(me.doctype), me.doc.name.bold()]);
-							me.dialog.animation_speed = "slow";
-							me.dialog.hide();
-							setTimeout(function () {
-								frappe.show_alert(
-									{
-										message: messagetxt,
-										indicator: "green",
-									},
-									3
-								);
-							}, 500);
-						});
+						route_callback(me);
 					}
-				};
-				if (me.script_manager) {
-					// @dokos: Optional script_manager
-					me.script_manager.trigger("validate").then(callback);
-				} else {
-					callback();
-				}
+
+					setTimeout(function () {
+						frappe.show_alert(
+							{
+								message: messagetxt,
+								indicator: "green",
+							},
+							3
+						);
+					}, 500);
+				});
 			}
 		});
 	}
@@ -264,10 +244,10 @@ frappe.ui.form.QuickEntryForm = class QuickEntryForm extends frappe.ui.Dialog {
 		}
 	}
 
-	insert() {
+	insert(values) {
 		let me = this;
 		return new Promise((resolve) => {
-			me.update_doc();
+			me.update_doc(values);
 			frappe.call({
 				method: "frappe.client.save",
 				args: {
@@ -363,9 +343,8 @@ frappe.ui.form.QuickEntryForm = class QuickEntryForm extends frappe.ui.Dialog {
 		}
 	}
 
-	update_doc() {
+	update_doc(data = this.get_values(true)) {
 		var me = this;
-		var data = this.dialog.get_values(true);
 		$.each(data, function (key, value) {
 			if (!is_null(value)) {
 				me.dialog.doc[key] = value;

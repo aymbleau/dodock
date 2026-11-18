@@ -88,12 +88,21 @@ def get_param_options(
 	return resolver(doctype, parsed_params, search_text) if resolver else []
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def run_manually(automation: str, docname: str | None = None) -> dict:
 	"""Queue a one-off run of `automation` against `docname` (Manual trigger / test button)."""
 	rule = frappe.get_doc("Automation Flow", automation)
+	# @dokos: only flow editors may start a run, and only of an enabled flow on an existing document
 	frappe.has_permission("Automation Flow", "write", doc=rule, throw=True)
+	if not rule.enabled:
+		frappe.throw(_("Enable the flow before you run it"))
 	if rule.document_type:
+		if not docname:
+			frappe.throw(_("Select a {0} to run this flow on").format(_(rule.document_type)))
+		if not frappe.db.exists(rule.document_type, docname):
+			frappe.throw(
+				_("{0} {1} not found").format(_(rule.document_type), docname), frappe.DoesNotExistError
+			)
 		frappe.has_permission(rule.document_type, "read", doc=docname, throw=True)
 	elif docname:
 		frappe.throw(_("Document-less automations do not accept a document name"))
@@ -208,7 +217,7 @@ OPTION_RESOLVERS = {
 TRIAL_SAVEPOINT = "automation_trial"
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def trial_run(
 	automation: str, docname: str | None = None, branch_overrides: dict | str | None = None
 ) -> dict:

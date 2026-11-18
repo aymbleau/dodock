@@ -5,19 +5,25 @@ from contextlib import contextmanager
 from contextvars import copy_context
 from unittest.mock import patch
 
+from redis.exceptions import ConnectionError
 from rq import Queue
+from rq.job import Job
 from werkzeug.local import Local
 
 import frappe
 from frappe.core.doctype.rq_job.rq_job import remove_failed_jobs
+from frappe.core.doctype.rq_worker.rq_worker import RQWorker
 from frappe.tests import IntegrationTestCase
 from frappe.tests.utils.test_capabilities import TestService, requires_test_service
 from frappe.utils.background_jobs import (
 	RQ_JOB_FAILURE_TTL,
 	RQ_RESULTS_TTL,
+	FrappeBaseWorker,
 	create_job_id,
 	execute_job,
 	generate_qname,
+	get_jobs,
+	get_queue,
 	get_queues_timeout,
 	get_redis_conn,
 )
@@ -27,14 +33,15 @@ class TestBackgroundJobs(IntegrationTestCase):
 	@requires_test_service(TestService.BACKGROUND_WORKER)
 	def test_remove_failed_jobs(self):
 		frappe.enqueue(method="frappe.tests.test_background_jobs.fail_function", queue="short")
-		# wait for enqueued job to execute
-		time.sleep(2)
 		conn = get_redis_conn()
 		queues = Queue.all(conn)
 
 		for queue in queues:
 			if queue.name == generate_qname("short"):
 				fail_registry = queue.failed_job_registry
+				deadline = time.monotonic() + 30
+				while not fail_registry.count and time.monotonic() < deadline:
+					time.sleep(0.2)
 				self.assertGreater(fail_registry.count, 0)
 
 		remove_failed_jobs()
@@ -60,6 +67,19 @@ class TestBackgroundJobs(IntegrationTestCase):
 		self.assertEqual(timeouts["long"], 1500)
 		self.assertLessEqual(builtin, set(timeouts))
 
+	def test_worker_reregisters_after_its_key_expires(self):
+		conn = get_redis_conn()
+		worker = FrappeBaseWorker([get_queue("short")], connection=conn)
+		worker.register_birth()
+		# What RQ leaves once the worker key has expired.
+		conn.delete(worker.key)
+		conn.hset(worker.key, "state", "idle")
+
+		# Short TTL so this worker does not show up in later worker checks.
+		worker.heartbeat(timeout=5)
+
+		self.assertIn(worker.name, [w.name for w in RQWorker.get_list()])
+
 	def test_enqueue_at_front(self):
 		kwargs = {
 			"method": "frappe.handler.ping",
@@ -75,6 +95,38 @@ class TestBackgroundJobs(IntegrationTestCase):
 
 		# lesser is earlier
 		self.assertTrue(high_priority_job.get_position() < low_priority_job.get_position())
+
+	def test_deduplicated_enqueue_runs_directly_in_migrate_without_redis(self):
+		calls = []
+		with (
+			patch("frappe.utils.background_jobs.get_redis_conn", side_effect=ConnectionError),
+			patch.dict(frappe.local.flags, in_migrate=True),
+			patch("frappe.call", side_effect=lambda method, **kwargs: calls.append(method)),
+		):
+			frappe.enqueue("frappe.ping", job_id="test-dedup-without-redis", deduplicate=True)
+		self.assertEqual(calls, ["frappe.ping"])
+
+		with (
+			patch("frappe.utils.background_jobs.get_redis_conn", side_effect=ConnectionError),
+			self.assertRaises(ConnectionError),
+		):
+			frappe.enqueue("frappe.ping", job_id="test-dedup-without-redis", deduplicate=True)
+
+	def test_enqueue_passes_retry_kwarg_to_method(self):
+		job = frappe.enqueue("frappe.tests.test_background_jobs.echo_retry", queue="short", retry=3)
+		self.assertEqual(job.kwargs["kwargs"]["retry"], 3)
+		self.assertIsNone(job.retries_left)
+
+	def test_get_jobs_skips_job_with_renamed_method(self):
+		job = frappe.enqueue(method=echo_retry, queue="short")
+		stale_job = Job.fetch(job.id, connection=get_redis_conn())
+		with (
+			patch.dict(globals()),
+			patch("frappe.utils.background_jobs.get_running_jobs_in_queue", return_value=[stale_job]),
+		):
+			del globals()["echo_retry"]
+			jobs = get_jobs(site=frappe.local.site, queue="short")
+		self.assertNotIn(echo_retry, jobs[frappe.local.site])
 
 	def test_job_translation_resolves_user_language(self):
 		real_get_cached_value = frappe.get_cached_value
@@ -236,6 +288,22 @@ class TestBackgroundJobs(IntegrationTestCase):
 			is_async=False,
 			retry=1,
 		)
+
+	def test_sync_job_does_not_leave_job_context_behind(self):
+		with self.set_user("test@example.com"):
+			execute_job(frappe.local.site, "frappe.ping", None, "ping", {}, is_async=False)
+			self.assertFalse(hasattr(frappe.local, "job"))
+
+			with (
+				patch("frappe.get_hooks", return_value=["frappe.tests.test_background_jobs.fail_function"]),
+				self.assertRaises(ZeroDivisionError),
+			):
+				execute_job(frappe.local.site, "frappe.ping", None, "ping", {}, is_async=False)
+			self.assertFalse(hasattr(frappe.local, "job"))
+
+
+def echo_retry(retry=None):
+	return retry
 
 
 def fail_function():

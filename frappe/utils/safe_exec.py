@@ -67,6 +67,19 @@ class NamespaceDict(frappe._dict):
 		return ret
 
 
+class UnavailableEnv:
+	"""`frappe.env` outside a Server Script. Raises on attribute access."""
+
+	def __getattr__(self, key: str):
+		if key.startswith("_"):
+			raise AttributeError(key)
+
+		frappe.throw(
+			_("Environment variables are only available in Server Scripts"),
+			title=_("Environment Variables Unavailable"),
+		)
+
+
 class FrappeTransformer(RestrictingNodeTransformer):
 	def check_name(self, node, name, *args, **kwargs):
 		if name == "_dict":
@@ -107,6 +120,7 @@ def safe_exec(
 	*,
 	restrict_commit_rollback: bool = False,
 	script_filename: str | None = None,
+	env: object | None = None,
 ):
 	if not is_safe_exec_enabled():
 		msg = _("Server Scripts are disabled. Please enable server scripts from bench configuration.")
@@ -124,6 +138,8 @@ def safe_exec(
 		exec_globals.frappe.db.pop("commit", None)
 		exec_globals.frappe.db.pop("rollback", None)
 		exec_globals.frappe.db.pop("add_index", None)
+
+	exec_globals.frappe.env = UnavailableEnv() if env is None else env
 
 	filename = SERVER_SCRIPT_FILE_PREFIX
 	if script_filename:
@@ -203,6 +219,15 @@ def safe_exec_flags(script=None):  # @dokos
 			frappe.flags.in_safe_exec = False
 
 
+# @dokos: on a Document, `doc.items` is the child table. On a SafeDoc it would be dict.items.
+_DICT_METHOD_NAMES = frozenset(name for name in dir(frappe._dict) if not name.startswith("_"))  # @dokos
+
+
+def is_safe_doc_field(obj, name) -> bool:  # @dokos
+	"""True when scripts and templates must read `obj.<name>` as a field of the SafeDoc."""
+	return isinstance(obj, SafeDoc) and name in _DICT_METHOD_NAMES and dict.__contains__(obj, name)
+
+
 class SafeDoc(frappe._dict):
 	"""An extension of frappe._dict that exposes safer subset of methods."""
 
@@ -268,6 +293,29 @@ class SafeDoc(frappe._dict):
 			val = abs(val)
 
 		return format_value(val, df=df, doc=doc, currency=currency, format=format)
+
+	# @dokos: notification conditions test what the save changed. The answer comes from the
+	# source Document, which scripts cannot reach (attributes that start with "_" are refused).
+	def has_value_changed(self, fieldname):
+		source = self.__dict__.get("_source_doc")
+		return source.has_value_changed(fieldname) if source else True
+
+	# @dokos: read from a SafeDoc copy, so child rows and internal attributes stay out of reach
+	def get_value_before_save(self, fieldname):
+		source = self.__dict__.get("_source_doc")
+		previous = source.get_doc_before_save() if source else None
+		return SafeDoc(previous.as_dict()).get(fieldname) if previous else None
+
+	# @dokos: the read helpers of Document that notification templates use
+	def get_url(self):
+		from frappe.utils.data import get_absolute_url
+
+		return get_absolute_url(self.get("doctype"), self.get("name"))
+
+	# @dokos
+	def get_title(self):
+		meta = frappe.get_meta(self.get("doctype")) if self.get("doctype") else None
+		return self.get(meta.get_title_field() if meta else "name") or ""
 
 	def get_label_from_fieldname(self, fieldname):
 		meta = frappe.get_meta(self.get("doctype")) if self.get("doctype") else None
@@ -931,31 +979,30 @@ def check_safe_sql_query(query: str, throw: bool = True) -> bool:
 	"""Check if SQL query is safe for running in restricted context.
 
 	Safe queries:
-	        1. Read only 'select' or 'explain' queries
+	        1. Read only 'select' or 'explain' (without analyze) queries
+	        2. That do not read __Auth (password hashes and encrypted secrets)
 	"""
 
 	query = query.strip().lower()
 	whitelisted_statements = ("select", "explain")
 
-	if re.search(r"\binto\s+(outfile|dumpfile)\b", query):
-		if throw:
-			frappe.throw(
-				_("Read-Only queries are allowed"),
-				title=_("Unsafe SQL query"),
-				exc=frappe.PermissionError,
-			)
-		return False
+	# match the keyword alone: comments and executable comments can separate it from INTO
+	if re.search(r"outfile|dumpfile", query) or not query.startswith(whitelisted_statements):
+		return _reject_sql_query(_("Read-Only queries are allowed"), throw)
 
-	if query.startswith(whitelisted_statements):
-		return True
+	# postgres runs the statement that EXPLAIN ANALYZE explains
+	if query.startswith("explain") and re.search(r"analy[sz]e", query):
+		return _reject_sql_query(_("Read-Only queries are allowed"), throw)
 
+	if "__auth" in query:
+		return _reject_sql_query(_("Reading passwords is not allowed"), throw)
+
+	return True
+
+
+def _reject_sql_query(message: str, throw: bool) -> bool:
 	if throw:
-		frappe.throw(
-			_("Read-Only queries are allowed"),
-			title=_("Unsafe SQL query"),
-			exc=frappe.PermissionError,
-		)
-
+		frappe.throw(message, title=_("Unsafe SQL query"), exc=frappe.PermissionError)
 	return False
 
 
@@ -1002,6 +1049,8 @@ def _getattr_for_safe_exec(object, name, default=None):
 	# 1. it does not start with an underscore (safer_getattr)
 	# 2. it is not an UNSAFE_ATTRIBUTES
 	_validate_attribute_read(object, name)
+	if is_safe_doc_field(object, name):  # @dokos
+		return object[name]  # @dokos
 
 	ret = RestrictedPython.Guards.safer_getattr(object, name, default=default)
 	if isinstance(ret, types.ModuleType | types.CodeType | types.TracebackType | types.FrameType):
@@ -1012,6 +1061,8 @@ def _getattr_for_safe_exec(object, name, default=None):
 
 def _get_attr_for_eval(object, name, default=ARGUMENT_NOT_SET):
 	_validate_attribute_read(object, name)
+	if is_safe_doc_field(object, name):  # @dokos
+		return object[name]  # @dokos
 
 	# Use vanilla getattr to raise correct attribute error. Safe exec has been supressing attribute
 	# error which is bad for DX/UX in general.

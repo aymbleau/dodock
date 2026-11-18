@@ -7,7 +7,9 @@ import frappe
 from frappe.automation_engine import api
 from frappe.automation_engine.registry import clear_automation_cache
 from frappe.automation_engine.runner import RUN
+from frappe.share import add as add_share  # @dokos
 from frappe.tests import IntegrationTestCase
+from frappe.tests.test_api import FrappeAPITestCase
 
 
 def make_automation():
@@ -98,6 +100,25 @@ class TestApi(IntegrationTestCase):
 		payload = frappe.db.get_value("Automation Trigger Queue", {"automation": auto}, "event_payload")
 		self.assertTrue(json.loads(payload)["manual"])
 
+	# @dokos
+	def test_run_manually_checks_flow_and_document(self):
+		auto = make_automation()
+		self.assertRaises(frappe.ValidationError, api.run_manually, auto)
+		self.assertRaises(frappe.DoesNotExistError, api.run_manually, auto, "no-such-todo")
+
+		todo = frappe.get_doc({"doctype": "ToDo", "description": "disabled flow"}).insert()
+		frappe.db.set_value("Automation Flow", auto, "enabled", 0)
+		self.assertRaises(frappe.ValidationError, api.run_manually, auto, todo.name)
+
+	# @dokos
+	def test_run_manually_requires_write_on_the_flow(self):
+		auto = make_automation()
+		todo = frappe.get_doc({"doctype": "ToDo", "description": "not a flow editor"}).insert()
+		add_share("ToDo", todo.name, "test1@example.com", read=1, notify=0)
+		frappe.set_user("test1@example.com")
+		self.assertRaises(frappe.PermissionError, api.run_manually, auto, todo.name)
+		self.assertFalse(frappe.db.exists("Automation Trigger Queue", {"automation": auto}))
+
 	def test_get_runs_returns_history(self):
 		todo = frappe.get_doc({"doctype": "ToDo", "description": "history"}).insert()
 		frappe.get_doc(
@@ -112,3 +133,23 @@ class TestApi(IntegrationTestCase):
 		runs = api.get_runs("ToDo", todo.name)
 		self.assertEqual(len(runs), 1)
 		self.assertEqual(runs[0].status, "Success")
+
+
+class TestWriteEndpointsArePostOnly(FrappeAPITestCase):
+	ENDPOINTS = ("run_manually", "trial_run")
+
+	def test_get_is_rejected(self):
+		for name in self.ENDPOINTS:
+			with self.subTest(name):
+				response = self.get(self.method(f"frappe.automation_engine.api.{name}"), {"sid": self.sid})
+				self.assertEqual(response.status_code, 403)
+
+	def test_post_reaches_the_endpoint(self):
+		# A missing flow gives 404 from the endpoint itself, so POST got past the method check.
+		for name in self.ENDPOINTS:
+			with self.subTest(name):
+				response = self.post(
+					self.method(f"frappe.automation_engine.api.{name}"),
+					{"sid": self.sid, "automation": "No Such Flow"},
+				)
+				self.assertEqual(response.status_code, 404)

@@ -59,7 +59,8 @@ class SMTPServer:
 
 	def secure_session(self, conn):
 		"""Secure the connection incase of TLS."""
-		if self.use_tls:
+		# @dokos: SMTP_SSL is already encrypted, STARTTLS on it fails
+		if self.use_tls and not self.use_ssl:
 			conn.ehlo()
 			conn.starttls()
 			conn.ehlo()

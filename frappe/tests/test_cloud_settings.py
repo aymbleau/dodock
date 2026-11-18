@@ -1,3 +1,4 @@
+from types import SimpleNamespace
 from typing import ClassVar
 from unittest import TestCase
 from unittest.mock import patch
@@ -5,11 +6,15 @@ from unittest.mock import patch
 import frappe
 from frappe.integrations.frappe_providers.cloud_settings import (
 	CloudMigrationConflictError,
+	PilotClient,  # @dokos
 	add_domain,
 	get_boot_context,
+	get_dokos_cloud_token,  # @dokos
 	get_domain_dns_records,
 	get_domains,
 	is_cloud_settings_enabled,
+	is_v2_site,  # @dokos
+	pilot_request,
 	remove_domain,
 	set_primary_domain,
 )
@@ -39,6 +44,82 @@ class _CloudTestCase(TestCase):
 
 	def configure_local(self):
 		pass
+
+
+class TestPilotRequest(_CloudTestCase):
+	def configure_local(self):
+		frappe.local.conf = frappe._dict(PILOT_CONF)
+		frappe.local.session = frappe._dict(user="Administrator")
+		frappe.local.site = "test.local"
+		frappe.local.flags = frappe._dict(mute_messages=True, print_messages=False)
+		frappe.local.message_log = []
+		self.roles = self.enterContext(patch("frappe.get_roles", return_value=["System Manager"]))
+		self.enterContext(patch("frappe.request", SimpleNamespace(method="POST")))
+		self.forward = self.enterContext(
+			patch(
+				"frappe.integrations.frappe_providers.cloud_settings.PilotClient._request",
+				return_value={"task_id": "test-task"},
+			)
+		)
+
+	def test_forwards_only_current_site(self):
+		pilot_request("GET", "monitoring?window=24h")
+		self.forward.assert_called_once_with("GET", "sites/test.local/monitoring?window=24h", None)
+
+	def test_preserves_method_and_path_normalization(self):
+		pilot_request("get", "/storage/")
+		self.forward.assert_called_once_with("GET", "sites/test.local/storage", None)
+
+	def test_rejects_payloads_outside_configuration(self):
+		with self.assertRaises(frappe.ValidationError):
+			pilot_request("GET", "storage", '{"site": "other.local"}')
+		self.forward.assert_not_called()
+
+	def test_rejects_non_manager(self):
+		self.roles.return_value = ["Desk User"]
+		with self.assertRaises(frappe.PermissionError):
+			pilot_request("GET", "storage")
+		self.forward.assert_not_called()
+
+	def test_rejects_cross_site_and_unknown_operations(self):
+		for path in [
+			"../other-site/storage",
+			"https://example.com/storage",
+			"configuration?secret=1",
+			"actions/drop",
+			"storage#fragment",
+			"backups/%2e%2e/download-links",
+		]:
+			with self.subTest(path=path), self.assertRaises(frappe.ValidationError):
+				pilot_request("GET", path)
+		self.forward.assert_not_called()
+
+	def test_rejects_mutation_over_get(self):
+		with (
+			patch("frappe.request", SimpleNamespace(method="GET")),
+			self.assertRaises(frappe.PermissionError),
+		):
+			pilot_request("POST", "actions/clear-cache")
+		self.forward.assert_not_called()
+
+	def test_validates_configuration_payload(self):
+		pilot_request("PATCH", "configuration", '{"maintenance_mode": 1}')
+		self.forward.assert_called_once_with(
+			"PATCH", "sites/test.local/configuration", {"maintenance_mode": 1}
+		)
+		with self.assertRaises(frappe.ValidationError):
+			pilot_request("PATCH", "configuration", '["invalid"]')
+
+	def test_rejects_invalid_time_window(self):
+		for query in [
+			"window=forever",
+			"window=24h&window=1h",
+			"window=24h&site=other.local",
+			"window=24h&unknown",
+		]:
+			with self.subTest(query=query), self.assertRaises(frappe.ValidationError):
+				pilot_request("GET", f"monitoring?{query}")
+		self.forward.assert_not_called()
 
 
 class TestCloudSettings(_CloudTestCase):
@@ -80,6 +161,9 @@ class TestCloudSettings(_CloudTestCase):
 			bundle = get_boot_context()["bundle"]
 
 		self.assertEqual(bundle["js"], "https://pilot.example.com/embed/cloud-settings/cloud-settings.js")
+		self.assertEqual(
+			bundle["module"], "https://pilot.example.com/embed/cloud-settings/esm/cloud-settings.js"
+		)
 
 	def test_bundle_embed_url_overrides_with_version(self):
 		conf = {
@@ -97,8 +181,12 @@ class TestCloudSettings(_CloudTestCase):
 			bundle["js"],
 			"https://cdn.example.com/embed/cloud-settings/cloud-settings.js?v=16.0.1",
 		)
+		self.assertEqual(
+			bundle["module"],
+			"https://cdn.example.com/embed/cloud-settings/esm/cloud-settings.js?v=16.0.1",
+		)
 		# The embed renders in a shadow root and adopts its own styles, so the
-		# bundle is one script with no stylesheet for desk to link.
+		# bundle has no stylesheet for desk to link.
 		self.assertNotIn("css", bundle)
 
 	def test_disabled_without_system_manager_role(self):
@@ -230,6 +318,26 @@ class TestCloudSettings(_CloudTestCase):
 		self.assertTrue(result["domains"][0]["is_default"])
 		self.assertTrue(result["domains"][1]["is_primary"])
 
+	def test_get_domains_flattens_pilot_routes_without_duplicating_site(self):
+		routes = [
+			{"domain": "ravibakes.frappe.cloud", "is_site": True, "tls": False, "public_scheme": "http"},
+			{"domain": "shop.example.com", "tls": True, "public_scheme": "https"},
+		]
+		with (
+			patch.dict(frappe.conf, PILOT_CONF),
+			patch("frappe.get_roles", return_value=["System Manager"]),
+			patch(
+				"requests.request", return_value=Response({"domains": routes, "primary": "shop.example.com"})
+			),
+		):
+			result = get_domains()
+		self.assertEqual(len(result["domains"]), 2)
+		self.assertTrue(result["domains"][0]["is_default"])
+		self.assertEqual(result["domains"][1]["domain"], "shop.example.com")
+		self.assertTrue(result["domains"][1]["is_primary"])
+		self.assertTrue(result["domains"][1]["tls"])
+		self.assertEqual(result["domains"][1]["public_scheme"], "https")
+
 	def test_add_domain_posts_to_pilot(self):
 		with (
 			patch.dict(frappe.conf, PILOT_CONF),
@@ -293,7 +401,7 @@ class TestCloudSettings(_CloudTestCase):
 	def test_dns_records_are_read_from_the_domain_resource(self):
 		result, call = self._pilot_call(
 			lambda: get_domain_dns_records(" Shop.Example.Com "),
-			{"records": {"cname": [{"type": "CNAME"}], "a": [{"type": "A"}]}},
+			{"cname": [{"type": "CNAME"}, {"type": "TXT"}], "a": [{"type": "A"}]},
 		)
 
 		method, url = call.args[:2]
@@ -303,7 +411,21 @@ class TestCloudSettings(_CloudTestCase):
 			"https://pilot.example.com/api/v1/sites/ravibakes.frappe.cloud"
 			"/domains/shop.example.com/dns-records",
 		)
-		self.assertEqual([record["type"] for record in result["records"]], ["CNAME", "A"])
+		self.assertEqual([record["type"] for record in result["records"]], ["CNAME", "TXT", "A"])
+
+	def test_dns_records_keep_pilot_record_sets(self):
+		result, _ = self._pilot_call(
+			lambda: get_domain_dns_records("shop.example.com"),
+			{"cname": [{"type": "CNAME"}], "a": [{"type": "TXT"}, {"type": "A"}]},
+		)
+
+		self.assertEqual(result["cname"], [{"type": "CNAME"}])
+		self.assertEqual(result["a"], [{"type": "TXT"}, {"type": "A"}])
+
+	def test_dns_records_without_record_sets_are_empty(self):
+		result, _ = self._pilot_call(lambda: get_domain_dns_records("shop.example.com"), {})
+
+		self.assertEqual(result, {"records": [], "cname": [], "a": []})
 
 	def test_remove_domain_deletes_the_domain_resource(self):
 		_, call = self._pilot_call(lambda: remove_domain("shop.example.com"), {"ok": True})
@@ -383,6 +505,24 @@ class TestCloudMarketplace(_CloudTestCase):
 		self.assertEqual(result["update_count"], 1)
 		self.assertEqual(set(result["categories"]), {"Applications", "Developer Tools"})
 
+	def test_an_installed_app_names_the_installed_apps_that_require_it(self):
+		from frappe.integrations.frappe_providers import cloud_marketplace
+
+		def get_hooks(hook=None, default=None, app_name=None):
+			return ["frappe/erpnext"] if (hook, app_name) == ("required_apps", "hrms") else []
+
+		client = FakeClient(
+			{
+				"sites/test.localhost/marketplace": self.CATALOG,
+				"sites/test.localhost/apps": {"apps": [{"name": "erpnext"}, {"name": "hrms"}]},
+			}
+		)
+		with patch("frappe.get_hooks", side_effect=get_hooks):
+			apps = {app["name"]: app for app in cloud_marketplace.list_apps(client)["apps"]}
+
+		self.assertEqual(apps["erpnext"]["required_by"], ["hrms"])
+		self.assertEqual(apps["crm"]["required_by"], [])
+
 	def test_installed_apps_sort_first(self):
 		self.assertEqual(self._list()["apps"][0]["name"], "erpnext")
 
@@ -443,6 +583,216 @@ class TestCloudTask(_CloudTestCase):
 		self.assertEqual(url, "https://pilot.example.com/api/v1/sites/ravibakes.frappe.cloud/tasks/task-1")
 		self.assertEqual(result["status"], "success")
 		self.assertEqual(result["task_id"], "task-1")
+
+	def test_get_task_reports_a_failed_task(self):
+		from frappe.integrations.frappe_providers.cloud_settings import get_task
+
+		failed = {"task_id": "task-1", "status": "failed", "exit_code": 1, "error": "Install failed."}
+		with (
+			patch.dict(frappe.conf, PILOT_CONF),
+			patch("frappe.get_roles", return_value=["System Manager"]),
+			patch("requests.request", return_value=Response(failed)),
+		):
+			result = get_task("task-1")
+
+		self.assertEqual(result["status"], "failed")
+		self.assertEqual(result["error"], "Install failed.")
+
+
+# @dokos: Dokos Cloud signs pilot calls with a short-lived OAuth token.
+DOKOS_CLOUD_CONF = {
+	"cloud_provider": "dokos_cloud",
+	"pilot_endpoint": "https://cloud-api.example.com",
+	"dokos_connector_token_uri": "https://cloud-api.example.com/api/method/frappe.integrations.oauth2.get_token",
+	"dokos_connector_client_id": "connector-client",
+	"dokos_connector_client_secret": "connector-secret",
+}
+
+
+class FakeCache:
+	"""In-memory stand-in for frappe.cache(), so the tests need no Redis and can
+	expire an entry on demand."""
+
+	def __init__(self):
+		self.values = {}
+		self.expiries = {}
+
+	def get_value(self, key):
+		return self.values.get(key)
+
+	def set_value(self, key, value, expires_in_sec=None):
+		self.values[key] = value
+		self.expiries[key] = expires_in_sec
+
+	def delete_value(self, key):
+		self.values.pop(key, None)
+
+	def expire_all(self):
+		self.values.clear()
+
+
+class HttpResponse:
+	def __init__(self, payload, status_code=200, text=""):
+		self.payload = payload
+		self.status_code = status_code
+		self.ok = status_code < 400
+		self.text = text
+
+	def json(self):
+		return self.payload
+
+
+class TestDokosCloudToken(_CloudTestCase):
+	"""@dokos: PilotClient on Dokos Cloud gets, caches and refreshes its bearer token."""
+
+	def configure_local(self):
+		frappe.local.conf = frappe._dict(DOKOS_CLOUD_CONF)
+		frappe.local.session = frappe._dict(user="Administrator")
+		frappe.local.site = "test.dokos.example"
+		frappe.local.flags = frappe._dict(mute_messages=True, print_messages=False)
+		frappe.local.message_log = []
+		self.cache = FakeCache()
+		self.enterContext(patch("frappe.cache", return_value=self.cache))
+		# Translations read the cache too; keep them out of the fake one.
+		self.enterContext(patch("frappe.translate.get_all_translations", return_value={}))
+		self.issued = []
+		self.token_post = self.enterContext(patch("requests.post", side_effect=self._issue_token))
+		self.pilot = self.enterContext(patch("requests.request", return_value=HttpResponse([])))
+
+	def _issue_token(self, url, data=None, timeout=None):
+		token = f"access-token-{len(self.issued) + 1}"
+		self.issued.append(token)
+		return HttpResponse({"access_token": token, "expires_in": 3600, "token_type": "Bearer"})
+
+	def _call(self):
+		client = PilotClient()
+		return client.get(client.site_path("storage"))
+
+	def _bearer(self, call):
+		return call.kwargs["headers"]["Authorization"]
+
+	def test_token_is_fetched_with_client_credentials_and_cached(self):
+		self._call()
+
+		self.token_post.assert_called_once()
+		args, kwargs = self.token_post.call_args
+		self.assertEqual(args[0], DOKOS_CLOUD_CONF["dokos_connector_token_uri"])
+		self.assertEqual(
+			kwargs["data"],
+			{
+				"grant_type": "client_credentials",
+				"client_id": "connector-client",
+				"client_secret": "connector-secret",
+			},
+		)
+		self.assertEqual(self._bearer(self.pilot.call_args), "Bearer access-token-1")
+		self.assertEqual(
+			self.pilot.call_args.args[1],
+			"https://cloud-api.example.com/api/v1/sites/test.dokos.example/storage",
+		)
+		# Cached until a minute before the token expires.
+		self.assertEqual(list(self.cache.expiries.values()), [3540])
+
+	def test_cached_token_is_reused(self):
+		self._call()
+		self._call()
+
+		self.token_post.assert_called_once()
+		self.assertEqual(
+			[self._bearer(call) for call in self.pilot.call_args_list],
+			["Bearer access-token-1", "Bearer access-token-1"],
+		)
+
+	def test_new_token_after_cache_expiry(self):
+		self._call()
+		self.cache.expire_all()
+		self._call()
+
+		self.assertEqual(self.token_post.call_count, 2)
+		self.assertEqual(self._bearer(self.pilot.call_args), "Bearer access-token-2")
+
+	def test_short_token_lifetime_is_not_cached_past_expiry(self):
+		self.token_post.side_effect = None
+		self.token_post.return_value = HttpResponse({"access_token": "short", "expires_in": 30})
+
+		get_dokos_cloud_token()
+
+		self.assertEqual(list(self.cache.expiries.values()), [15])
+
+	def test_unauthorized_refreshes_token_and_retries_once(self):
+		self.pilot.side_effect = [HttpResponse({}, 401), HttpResponse([])]
+
+		self._call()
+
+		self.assertEqual(self.token_post.call_count, 2)
+		self.assertEqual(
+			[self._bearer(call) for call in self.pilot.call_args_list],
+			["Bearer access-token-1", "Bearer access-token-2"],
+		)
+		self.assertEqual(self.cache.values, {"cloud_settings_dokos_connector_token": "access-token-2"})
+
+	def test_unauthorized_twice_fails_without_leaking_the_token(self):
+		self.pilot.return_value = HttpResponse(
+			{"error": {"code": "unauthorized", "message": "The token is not valid."}}, 401
+		)
+
+		with self.assertRaises(frappe.ValidationError) as raised:
+			self._call()
+
+		self.assertEqual(self.pilot.call_count, 2)
+		self.assertEqual(str(raised.exception), "The token is not valid.")
+		self._assert_no_secret(raised.exception)
+
+	def test_refused_credentials_do_not_leak_secrets(self):
+		self.token_post.side_effect = None
+		self.token_post.return_value = HttpResponse(
+			{"error": "invalid_client", "client_secret": "connector-secret"},
+			401,
+			text='{"error": "invalid_client", "client_secret": "connector-secret"}',
+		)
+
+		with self.assertRaises(frappe.ValidationError) as raised:
+			self._call()
+
+		self.pilot.assert_not_called()
+		self.assertIn("HTTP 401", str(raised.exception))
+		self._assert_no_secret(raised.exception)
+
+	def _assert_no_secret(self, exception):
+		logged = " ".join(str(message) for message in frappe.local.message_log)
+		for secret in ("connector-secret", "access-token-1", "access-token-2"):
+			self.assertNotIn(secret, str(exception))
+			self.assertNotIn(secret, logged)
+
+	def test_panel_is_enabled_without_pilot_auth_token(self):
+		with patch("frappe.get_roles", return_value=["System Manager"]):
+			self.assertTrue(is_cloud_settings_enabled())
+			self.assertEqual(get_boot_context()["provider"], "dokos_cloud")
+		# One-click mailbox sign-in stays off: Dokos Cloud does not serve it.
+		self.assertFalse(is_v2_site())
+
+	def test_frappe_cloud_keeps_the_fixed_token(self):
+		frappe.local.conf = frappe._dict(PILOT_CONF)
+
+		self._call()
+		self.pilot.return_value = HttpResponse({}, 401, text="unauthorized")
+		with self.assertRaises(frappe.ValidationError):
+			self._call()
+
+		self.token_post.assert_not_called()
+		self.assertEqual(self.pilot.call_count, 2)
+		self.assertEqual(
+			[self._bearer(call) for call in self.pilot.call_args_list],
+			["Bearer secret-token", "Bearer secret-token"],
+		)
+
+	def test_dokos_cloud_without_connector_keeps_the_fixed_token(self):
+		frappe.local.conf = frappe._dict(PILOT_CONF, cloud_provider="dokos_cloud")
+
+		self._call()
+
+		self.token_post.assert_not_called()
+		self.assertEqual(self._bearer(self.pilot.call_args), "Bearer secret-token")
 
 
 class Response:

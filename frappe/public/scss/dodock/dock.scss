@@ -1,0 +1,55 @@
+// The dock in the Dodock shell. desk/dock.scss paints the tray from the neutral Espresso sidebar
+// surface, which sits as a cold grey column beside the beige body sidebar. Here the tray joins the
+// shell instead: one step darker than the sidebar, which is one step darker than the page. Only the
+// --dock-* tokens and the states that depend on them are restated, so upstream ports of
+// desk/dock.scss keep applying cleanly.
+.dodock {
+	&[data-theme="light"] {
+		--dock-bg: hsl(42 30% 89%);
+		--dock-ink: var(--text-muted);
+		--dock-ink-strong: var(--text-color);
+		--dock-tile-hover: hsl(42 38% 93% / 70%);
+		// White, like the active sidebar item.
+		--dock-tile-active: #fff;
+		--dock-rule: hsl(40 25% 40% / 18%);
+		--dock-border: hsl(40 25% 84%);
+		--dock-ink-active: var(--primary);
+	}
+
+	// VS Code Dark+ order, as in css_variables.scss: activity bar, then side bar, then editor.
+	&[data-theme="dark"] {
+		--dock-bg: #262626;
+		--dock-tile-hover: var(--fg-hover-color);
+		--dock-tile-active: var(--sidebar-select-color);
+		--dock-rule: var(--border-color);
+		--dock-border: var(--border-color);
+		--dock-ink-active: #fff;
+	}
+
+	.dock-item {
+		&:hover {
+			background: var(--dock-tile-hover);
+		}
+
+		&.active {
+			background: var(--dock-tile-active);
+			color: var(--dock-ink-active);
+			box-shadow: var(--shadow-xs);
+		}
+
+		&:focus-visible {
+			outline-color: var(--dock-ink-active);
+		}
+	}
+
+	// The duotone module icons take the Dodock pair on the active tile: the primary ink and the
+	// sidebar's icon accent.
+	.dock-item--duotone.active {
+		--duotone-dark: var(--dock-ink-active);
+		--duotone-light: var(--sidebar-item-icon-color);
+	}
+
+	body.dock-pinned .dock {
+		border-right-color: var(--dock-border);
+	}
+}

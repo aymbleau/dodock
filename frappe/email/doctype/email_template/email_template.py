@@ -32,6 +32,11 @@ class EmailTemplate(Document):
 		return self.response_html if self.use_html else self.response
 
 	def validate(self):
+		if not self.use_html and not self.response:
+			frappe.throw(
+				_("{0} is required").format(frappe.bold(_(self.meta.get_label("response")))),
+				frappe.MandatoryError,
+			)
 		validate_template(self.subject)
 		validate_template(self.response_)
 
@@ -73,9 +78,8 @@ class EmailTemplate(Document):
 def get_email_template(template_name: str, doc: str | dict[str, Any], sender: str | None = None):
 	"""Return the processed HTML of a email template with the given doc"""
 
-	email_template = frappe.get_doc("Email Template", template_name)
-	email_template.check_permission("read")
-	return email_template.get_formatted_email(doc, sender=sender)
+	email_template = frappe.read_doc("Email Template", template_name)
+	return {**email_template.get_formatted_email(doc, sender=sender), "use_html": email_template.use_html}
 
 
 @frappe.whitelist()
@@ -86,7 +90,7 @@ def get_email_templates(
 	searchfield: str,
 	start: int,
 	page_len: int,
-	filters: dict,
+	filters: dict | str | None = None,
 	as_dict: bool = False,
 	reference_doctype: str | None = None,
 	ignore_user_permissions: bool = False,
@@ -97,6 +101,12 @@ def get_email_templates(
 	whereas the `reference_doctype` argument is the context in which the link field is
 	being searched (used for contextual user permissions).
 	"""
+	if isinstance(filters, str):
+		filters = json.loads(filters)
+
+	# @dokos: `as_dict`, `reference_doctype` and `ignore_user_permissions` are the context
+	# `search_widget` passes to custom queries; `frappe.call` drops the ones not declared
+	# here. They feed the permission-aware `get_list` below (origin 0130b957b93).
 	template_reference_doctype = (filters or {}).get("reference_doctype", "")
 
 	return frappe.get_list(

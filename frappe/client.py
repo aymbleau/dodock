@@ -104,14 +104,11 @@ def get(
 	:param filters: If name is not set, filter by these values and return the first match"""
 
 	if name:
-		doc = frappe.get_doc(doctype, name)
+		doc = frappe.read_doc(doctype, name)
 	elif filters or filters == {}:
-		doc = frappe.get_doc(doctype, frappe.parse_json(filters))
+		doc = frappe.read_doc(doctype, frappe.parse_json(filters))
 	else:
-		doc = frappe.get_doc(doctype)  # single
-
-	doc.check_permission()
-	doc.apply_fieldlevel_read_permissions()
+		doc = frappe.read_doc(doctype)  # single
 
 	return doc.as_dict(no_nulls=True)
 
@@ -173,10 +170,7 @@ def get_value(
 
 @frappe.whitelist()
 def get_single_value(doctype: str, field: str):
-	if not frappe.has_permission(doctype):
-		frappe.throw(_("No permission for {0}").format(_(doctype)), frappe.PermissionError)
-
-	return frappe.db.get_single_value(doctype, field)
+	return frappe.read_doc(doctype).get(field)
 
 
 @frappe.whitelist(methods=["POST", "PUT"])
@@ -222,7 +216,7 @@ def set_value(doctype: str, name: str | int, fieldname: str | dict[str, Any], va
 
 	doc.save()
 
-	return doc.as_dict()
+	return doc.copy_with_fieldlevel_read_permissions().as_dict()
 
 
 @frappe.whitelist(methods=["POST", "PUT"])
@@ -232,7 +226,7 @@ def insert(doc: str | dict[str, Any] | None = None):
 	:param doc: JSON or dict object to be inserted"""
 	doc = frappe.parse_json(doc)
 
-	return insert_doc(doc).as_dict()
+	return insert_doc(doc).copy_with_fieldlevel_read_permissions().as_dict()
 
 
 @frappe.whitelist(methods=["POST", "PUT"])
@@ -258,7 +252,7 @@ def save(doc: str | dict[str, Any]):
 	doc = frappe.get_doc(doc)
 	doc.save()
 
-	return doc.as_dict()
+	return doc.copy_with_fieldlevel_read_permissions().as_dict()
 
 
 @frappe.whitelist(methods=["POST", "PUT"])
@@ -282,7 +276,7 @@ def submit(doc: str | dict[str, Any]):
 	doc = frappe.get_doc(doc)
 	doc.submit()
 
-	return doc.as_dict()
+	return doc.copy_with_fieldlevel_read_permissions().as_dict()
 
 
 @frappe.whitelist(methods=["POST", "PUT"])
@@ -294,7 +288,7 @@ def cancel(doctype: str, name: str | int):
 	wrapper = frappe.get_doc(doctype, name)
 	wrapper.cancel()
 
-	return wrapper.as_dict()
+	return wrapper.copy_with_fieldlevel_read_permissions().as_dict()
 
 
 @frappe.whitelist(methods=["DELETE", "POST"])
@@ -342,8 +336,17 @@ def get_doc_permissions(doctype: str, docname: str | int):
 	:param doctype: DocType of the document to be evaluated
 	:param docname: `name` of the document to be evaluated
 	"""
-	doc = frappe.get_lazy_doc(doctype, docname)
-	return {"permissions": frappe.permissions.get_doc_permissions(doc)}
+	try:
+		doc = frappe.get_lazy_doc(doctype, docname)
+	except frappe.DoesNotExistError:
+		return {"permissions": {}}
+
+	permissions = frappe.permissions.get_doc_permissions(doc)
+	if not permissions.get("read"):
+		# same answer for missing and unreadable documents
+		return {"permissions": {}}
+
+	return {"permissions": permissions}
 
 
 @frappe.whitelist()
@@ -355,7 +358,7 @@ def get_password(doctype: str, name: str | int, fieldname: str):
 	:param fieldname: `fieldname` of the password property
 	"""
 	frappe.only_for("System Manager")
-	return frappe.get_lazy_doc(doctype, name, check_permission="read").get_password(fieldname)
+	return frappe.read_doc(doctype, name).get_password(fieldname)
 
 
 from frappe.deprecation_dumpster import get_js as _get_js
@@ -449,7 +452,7 @@ def validate_link_and_fetch(
 	# Use search_widget to validate - ensures filters/custom queries are respected
 	# in addition to standard permission checks
 	# we match the exact docname for non-custom queries and rely on txt for custom queries
-	translated_txt = _(docname) if (query and meta.translated_doctype) else None  # @dokos
+	translated_txt = _(docname, context=doctype) if (query and meta.translated_doctype) else None  # @dokos
 	search_args.update(
 		as_dict=False,
 		# when relying on txt (custom queries), we want to match "A" with "A" only and not "A1", "BA" etc.

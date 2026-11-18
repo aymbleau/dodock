@@ -25,7 +25,12 @@ def get_document_timeline(document: str | dict, configuration: str | list) -> li
 		meta = frappe.get_meta(config.get("doctype"))
 		fields = [
 			f
-			for f in [*config.get("fields"), config.get("timeline_date"), config.get("timeline_amount")]
+			for f in [
+				*config.get("fields"),
+				config.get("timeline_date"),
+				config.get("timeline_amount"),
+				config.get("timeline_amount_with_tax"),  # @dokos
+			]
 			if meta.has_field(f)
 		]
 
@@ -248,9 +253,23 @@ def get_document_timeline(document: str | dict, configuration: str | list) -> li
 		title_field = title_fields.get(entry["doctype"])
 		entry["title"] = (title_field and entry["data"].get(title_field)) or entry["docname"]
 
+	_resolve_timeline_amounts_with_tax(sorted_timeline, parsed_configuration)  # @dokos
 	_resolve_timeline_images(sorted_timeline, parsed_configuration)
 
 	return sorted_timeline
+
+
+# @dokos: a card can show the amount including taxes next to the main (net) amount
+def _resolve_timeline_amounts_with_tax(timeline: list, configuration: list) -> None:
+	"""Set `amount_with_tax` on the entries whose config declares a `timeline_amount_with_tax` field."""
+	with_tax_fields = {
+		c["doctype"]: c["timeline_amount_with_tax"]
+		for c in configuration
+		if c.get("timeline_amount_with_tax")
+	}
+	for entry in timeline:
+		if field := with_tax_fields.get(entry["doctype"]):
+			entry["amount_with_tax"] = entry["data"].get(field)
 
 
 def _resolve_timeline_images(timeline: list, configuration: list) -> None:

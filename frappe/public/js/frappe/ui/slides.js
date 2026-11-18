@@ -91,15 +91,18 @@ frappe.ui.Slide = class Slide {
 		}
 
 		this.$body = $(`<div class="slide-body">
-			<div class="content text-center">
-				<h1 class="title slide-title">${__(title)}</h1>
+			<div class="content">
+				<h1 class="title slide-title m-0 text-3xl-semibold text-ink-gray-9">${__(title)}</h1>
 			</div>
-			<div class="form-wrapper">
+			<div class="form-wrapper mt-6">
 				<div class="form"></div>
-				<div class="add-more text-center" style="margin-top: 5px;">
-					<button class="form-more-btn hide btn btn-default btn-xs">
-						<span>${__("Add More")}</span>
-					</button>
+				<div class="add-more mb-4">
+					${frappe.ui.button.html({
+						label: __("Add More"),
+						icon: "plus",
+						variant: "ghost",
+						css_class: "form-more-btn hide",
+					})}
 				</div>
 			</div>
 		</div>`).appendTo(this.$wrapper);
@@ -109,10 +112,12 @@ frappe.ui.Slide = class Slide {
 		this.$form_wrapper = this.$body.find(".form-wrapper");
 
 		if (this.image_src) {
-			this.$content.append($(`<img src="${this.image_src}" style="margin: 20px;">`));
+			this.$content.append($(`<img class="img-fluid mt-4" src="${this.image_src}">`));
 		}
 		if (this.help) {
-			this.$content.append($(`<p class="slide-help">${__(this.help)}</p>`));
+			this.$content.append(
+				$(`<p class="slide-help mt-2 mb-0 text-p-sm text-ink-gray-5">${__(this.help)}</p>`)
+			);
 		}
 
 		this.reqd_fields = [];
@@ -128,10 +133,14 @@ frappe.ui.Slide = class Slide {
 
 	attach_toggle_theme_btn() {
 		const toggle_icon = frappe.ui.get_current_theme() == "dark" ? "sun" : "moon";
-		this.$toggle_theme_btn =
-			$(`<button class="toggle-theme-btn btn btn-default btn-secondary btn-sm" data-label="Toggle Theme">
-				${frappe.utils.icon(toggle_icon, "sm")}
-			</button>`).appendTo(this.$wrapper);
+		this.$toggle_theme_btn = frappe.ui
+			.button({
+				icon: toggle_icon,
+				variant: "ghost",
+				tooltip: __("Toggle Theme"),
+				css_class: "toggle-theme-btn",
+			})
+			.appendTo(this.$wrapper);
 
 		this.$toggle_theme_btn.on("click", () => {
 			new frappe.ui.ThemeSwitcher().show();
@@ -387,7 +396,6 @@ frappe.ui.Slides = class Slides {
 	 *	starting_slide?: Number,
 	 *	unidirectional?: boolean,
 	 *	unidirectional_allow_back?: boolean,
-	 *	clickable_progress_dots?: boolean,
 	 *	done_state?: boolean,
 	 *	parent_form?: frappe.ui.form.Form,
 	 *	slide_class?: frappe.ui.Slide,
@@ -401,7 +409,6 @@ frappe.ui.Slides = class Slides {
 		starting_slide = 0,
 		unidirectional = false,
 		unidirectional_allow_back = true,
-		clickable_progress_dots = false,
 		done_state = false,
 		parent_form = undefined,
 		slide_class = frappe.ui.Slide,
@@ -411,7 +418,6 @@ frappe.ui.Slides = class Slides {
 		this.slide_settings = slides;
 		this.current_id = Math.min(slides.length - 1, cint(starting_slide) || 0);
 		this.unidirectional = Boolean(unidirectional);
-		this.clickable_progress_dots = Boolean(clickable_progress_dots);
 		this.done_state = Boolean(done_state);
 
 		/* Always allow_back if not unidirectional (because user can click next on invalid slides). */
@@ -468,22 +474,23 @@ frappe.ui.Slides = class Slides {
 	on_complete() {}
 
 	make() {
-		if (!this.$container)
-			this.$container = $('<div class="mx-auto slides-default-style">').appendTo(
-				this.parent
-			);
-		if (!this.$header) this.$header = $("<div>").insertBefore(this.$container);
+		// @dokos: callers may pre-supply $container/$header/$body/$footer/$slide_progress
+		// (fork Slides API); upstream always builds its own. The progress bar now sits
+		// inside the container, above the slide (upstream #43713 redesign).
+		if (!this.$container) this.$container = $("<div>").appendTo(this.parent);
+		if (!this.$header) this.$header = $("<div>").appendTo(this.$container);
 		if (!this.$body) this.$body = $("<div>").appendTo(this.$container);
 		if (!this.$footer) this.$footer = $("<div>").appendTo(this.$container);
 
-		this.$container.addClass("slides-wrapper");
+		this.$container
+			.addClass("slides-wrapper w-full max-w-lg ms-auto me-auto")
+			.attr({ tabindex: -1 });
 		this.$header.addClass("slide-header");
 		this.$body.addClass("slide-container");
 		this.$footer.addClass("slide-footer");
 
-		if (!this.$slide_progress)
-			this.$slide_progress = $('<div class="text-center">').appendTo(this.$header);
-		this.$slide_progress.addClass("slides-progress");
+		if (!this.$slide_progress) this.$slide_progress = $("<div>").appendTo(this.$header);
+		this.$slide_progress.addClass("slides-progress mb-6");
 
 		this.render_progress_dots();
 		this.make_prev_next_buttons();
@@ -561,93 +568,69 @@ frappe.ui.Slides = class Slides {
 	}
 
 	/**
-	 * Depends on this.unidirectional and this.done_state
+	 * Depends on this.done_state
 	 * Can be called by a slide
 	 */
-	render_progress_dots(no_active = false) {
-		if (this.slide_instances.length <= 1) {
-			this.$slide_progress.empty();
-			return;
-		}
+	render_progress_dots() {
+		this.$slide_progress.empty();
 
-		const shouldRemakeAll =
-			this.$slide_progress.find(".slide-step").length !== this.slide_instances.length;
-		if (shouldRemakeAll) {
-			this.$slide_progress.empty();
-		}
-
-		const states = [];
+		// @dokos: skipped slides (should_skip) are left out of both the step number and
+		// the total, and on_update gets the done/total counts of the fork Slides API.
 		const counts = {
 			completed: 0,
 			total: 0,
 		};
-
+		let step = 0;
 		this.slide_instances.forEach((slide, id) => {
-			const isCurrent = id === this.current_id && !no_active;
 			const state = slide.get_state();
-			states[id] = state;
-
-			let $dot;
-			if (!shouldRemakeAll) {
-				$dot = this.$slide_progress.find(`.slide-step[data-step-id="${id}"]`).first();
-				$dot.removeClass("active step-success step-skip step-error");
-			}
-			if (!$dot || $dot.length === 0) {
-				$dot = $(`<div class="slide-step">
-					<div class="slide-step-indicator"></div>
-					<div class="slide-step-complete">${frappe.utils.icon("check", "xs")}</div>
-				</div>`).attr({ "data-step-id": id });
-				this.$slide_progress.append($dot);
-			}
-
-			if (isCurrent) {
-				$dot.addClass("active");
-			}
-
-			if (state.skip) {
-				$dot.addClass("step-skip");
-				$dot.prop("title", __("This slide is skipped", null, "Slide View"));
-			} else if (state.seen) {
-				if (state.error) {
-					$dot.addClass("step-error");
-				} else if (this.done_state && state.done) {
-					$dot.addClass("step-success");
-				}
-			}
-
-			/**
-			 * `count.completed / (count.total - 1)` should represent the percentage of progression in the slides.
-			 *
-			 * Should we ignore skipped slides altogether? Should a skipped slide be counted in the total if it's before the current slide?
-			 */
-			if (!state.skip) {
-				counts.total++;
-				if (state.done) {
-					counts.completed++;
-				}
-			}
+			if (state.skip) return;
+			counts.total++;
+			if (state.done) counts.completed++;
+			if (id <= this.current_id) step = counts.total;
 		});
+
+		if (counts.total > 1) {
+			step = Math.max(step, 1);
+			this.$slide_progress.append(
+				frappe.ui.progress({
+					value: (step / counts.total) * 100,
+					intervals: true,
+					interval_count: counts.total,
+					label: __("Step {0} of {1}", [step, counts.total]),
+				})
+			);
+		}
 
 		if (this.on_update) {
 			this.on_update(counts.completed, counts.total);
-		}
-
-		if (this.clickable_progress_dots && shouldRemakeAll) {
-			this.bind_progress_dots();
 		}
 	}
 
 	make_prev_next_buttons() {
 		this.$footer.empty();
 
-		const $buttons = $(`<div class="flex flex-row">
-			<div class="col-sm-6 text-left prev-div">
-				<button class="btn btn-secondary prev-btn" tabindex="0">${this.text_prev_btn}</button>
-			</div>
-			<div class="col-sm-6 text-right next-div">
-				<button class="btn btn-primary next-btn" tabindex="0">${this.text_next_btn}</button>
-				<button class="btn btn-primary complete-btn" tabindex="0">${this.text_complete_btn}</button>
-			</div>
+		// @dokos: labels come from this.text_*_btn (overridable per Slides instance)
+		const $buttons = $(`<div class="flex gap-2 mt-4">
+			${frappe.ui.button.html({
+				label: this.text_prev_btn,
+				icon_left: "arrow-left",
+				size: "md",
+				css_class: "prev-btn",
+			})}
+			${frappe.ui.button.html({
+				label: this.text_complete_btn,
+				icon_right: "check",
+				variant: "solid",
+				size: "md",
+				css_class: "complete-btn ms-auto",
+			})}
+			${frappe.ui.button.html({
+				label: this.text_next_btn,
+				icon_right: "arrow-right",
+				variant: "solid",
+				size: "md",
+				css_class: "next-btn ms-auto",
+			})}
 		</div>`).appendTo(this.$footer);
 
 		this.$prev_btn = $buttons.find(".prev-btn").on("click", () => this.show_previous_slide());
@@ -664,7 +647,8 @@ frappe.ui.Slides = class Slides {
 	}
 
 	enable_disable_action_buttons(disable) {
-		const $btns = this.$footer.find(".btn.action");
+		// @dokos: es-buttons carry no `.btn` class — select on `.action` only
+		const $btns = this.$footer.find(".action");
 		if (disable) {
 			$btns.attr("disabled", true);
 		} else {
@@ -726,8 +710,7 @@ frappe.ui.Slides = class Slides {
 
 		this.update_values();
 
-		const no_active = true;
-		this.render_progress_dots(no_active);
+		this.render_progress_dots();
 		this.on_complete && this.on_complete(this);
 		this.action_on_complete && this.action_on_complete(this);
 	}
@@ -735,47 +718,22 @@ frappe.ui.Slides = class Slides {
 	set_in_progress() {
 		this.$container.addClass("state-loading");
 		this.$next_btn.attr("disabled", true);
-		this.$next_btn.text(this.text_in_progress);
+		this.set_button_label(this.$next_btn, this.text_in_progress);
 		this.$complete_btn.attr("disabled", true);
-		this.$complete_btn.text(this.text_in_progress);
+		this.set_button_label(this.$complete_btn, this.text_in_progress);
 	}
 
 	remove_in_progress() {
 		this.$container.removeClass("state-loading");
 		this.$next_btn.attr("disabled", false);
-		this.$next_btn.text(this.text_next_btn);
+		this.set_button_label(this.$next_btn, this.text_next_btn);
 		this.$complete_btn.attr("disabled", false);
-		this.$complete_btn.text(this.text_complete_btn);
+		this.set_button_label(this.$complete_btn, this.text_complete_btn);
 	}
 
-	bind_progress_dots() {
-		const me = this;
-		this.$slide_progress
-			.find(".slide-step")
-			.addClass("link")
-			.off("click")
-			.on("click", function () {
-				const id = this.getAttribute("data-step-id");
-
-				const skipped = $(this).hasClass("step-skip");
-				if (skipped) {
-					return;
-				}
-
-				if (me.unidirectional && +id >= +me.current_id) {
-					return;
-				}
-
-				const hasErrors = me.current_slide.has_errors(true);
-				if (!hasErrors && me.current_slide) {
-					me.current_slide.last_validation_result = true;
-					if (me.done_state) {
-						me.current_slide.done = true;
-					}
-				}
-
-				me.show_slide(id);
-			});
+	// @dokos: es-buttons hold icons next to the label, so `.text()` would wipe them
+	set_button_label($btn, label) {
+		$btn.find(".es-button__label").text(label);
 	}
 
 	show_previous_slide() {

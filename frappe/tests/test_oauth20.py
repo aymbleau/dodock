@@ -1,7 +1,9 @@
 # Copyright (c) 2022, Frappe Technologies Pvt. Ltd. and Contributors
 # License: MIT. See LICENSE
 
+import shutil
 from base64 import b64encode
+from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 from urllib.parse import parse_qs, urljoin, urlparse
@@ -12,11 +14,12 @@ from werkzeug.test import TestResponse
 import frappe
 from frappe.integrations.doctype.oauth_bearer_token.oauth_bearer_token import get_oauth_token_hash
 from frappe.integrations.oauth2 import encode_params, get_openid_configuration, get_resource_url
-from frappe.oauth import OAuthWebRequestValidator
+from frappe.oauth import AUTHORIZATION_CODE_EXPIRY_SECONDS, OAuthWebRequestValidator, get_url_delimiter
 from frappe.tests import IntegrationTestCase
 from frappe.tests.test_api import get_test_client, make_request, suppress_stdout
 from frappe.tests.utils import make_test_records
 from frappe.tests.utils.test_capabilities import TestService, requires_test_service
+from frappe.utils.data import add_to_date, get_datetime
 from frappe.utils.oauth import build_oauth_url
 
 if TYPE_CHECKING:
@@ -209,6 +212,185 @@ class TestOAuth20(FrappeRequestTestCase):
 		self.assertEqual(openid_response.status_code, 200)
 		self.assertEqual(openid_response.json.get("email"), "test@example.com")
 
+	def introspect(self, token, headers=None, **data):
+		# The HTTP request runs in another thread and only sees committed fixtures.
+		frappe.db.commit()  # nosemgrep: frappe-semgrep-rules.rules.frappe-manual-commit
+		return self.post(
+			"/api/method/frappe.integrations.oauth2.introspect_token",
+			headers=headers or self.form_header,
+			data={"token": token, **data},
+		)
+
+	def set_auth_method(self, method):
+		self.oauth_client.db_set("token_endpoint_auth_method", method)
+
+	def test_introspect_token_with_basic_credentials(self):
+		access_token, _token = self._make_bearer_token()
+
+		response = self.introspect(access_token, headers=self.get_client_auth_headers())
+
+		self.assertEqual(response.status_code, 200)
+		self.assertTrue(response.json.get("active"))
+		self.assertEqual(response.json.get("client_id"), self.client_id)
+		self.assertEqual(response.json.get("email"), "test@example.com")
+
+	def test_introspect_token_with_post_body_credentials(self):
+		self.set_auth_method("Client Secret Post")
+		access_token, _token = self._make_bearer_token()
+
+		response = self.introspect(access_token, client_id=self.client_id, client_secret=self.client_secret)
+
+		self.assertEqual(response.status_code, 200)
+		self.assertTrue(response.json.get("active"))
+		self.assertEqual(response.json.get("client_id"), self.client_id)
+
+	def test_introspect_unknown_token_is_inactive(self):
+		self._make_bearer_token()
+		cases = (
+			(frappe.generate_hash(), "access_token"),
+			(frappe.generate_hash(), "refresh_token"),
+			("", "refresh_token"),
+		)
+
+		for token, token_type_hint in cases:
+			with self.subTest(token=token, token_type_hint=token_type_hint):
+				response = self.introspect(
+					token,
+					headers=self.get_client_auth_headers(),
+					token_type_hint=token_type_hint,
+				)
+
+				self.assertEqual(response.status_code, 200)
+				self.assertEqual(response.json, {"active": False})
+
+	def test_introspect_token_rejects_missing_credentials(self):
+		access_token, _token = self._make_bearer_token()
+
+		for data in ({}, {"client_id": self.client_id}):
+			response = self.introspect(access_token, **data)
+			self.assertEqual(response.status_code, 401)
+			self.assertEqual(response.json.get("error"), "invalid_client")
+
+	def test_introspect_token_rejects_wrong_secret(self):
+		access_token, _token = self._make_bearer_token()
+
+		response = self.introspect(access_token, headers=self.get_client_auth_headers("wrong-secret"))
+		self.assertEqual(response.status_code, 401)
+
+		self.set_auth_method("Client Secret Post")
+		response = self.introspect(access_token, client_id=self.client_id, client_secret="wrong-secret")
+		self.assertEqual(response.status_code, 401)
+		self.assertEqual(response.json.get("error"), "invalid_client")
+
+	def test_introspect_token_non_ascii_secret_is_rejected_not_500(self):
+		self.set_auth_method("Client Secret Post")
+		access_token, _token = self._make_bearer_token()
+
+		response = self.introspect(access_token, client_id=self.client_id, client_secret="sécret")
+
+		self.assertEqual(response.status_code, 401)
+		self.assertEqual(response.json.get("error"), "invalid_client")
+
+	def test_introspect_token_rejects_basic_when_client_uses_post(self):
+		self.set_auth_method("Client Secret Post")
+		access_token, _token = self._make_bearer_token()
+
+		response = self.introspect(access_token, headers=self.get_client_auth_headers())
+
+		self.assertEqual(response.status_code, 401)
+
+	def test_introspect_token_rejects_public_client(self):
+		self.set_auth_method("None")
+		access_token, _token = self._make_bearer_token()
+
+		for data in ({"client_id": self.client_id}, {"client_id": self.client_id, "client_secret": ""}):
+			response = self.introspect(access_token, **data)
+			self.assertEqual(response.status_code, 401)
+
+	def test_introspect_token_does_not_identify_client_from_token_alone(self):
+		access_token, _token = self._make_bearer_token()
+		self.set_auth_method("None")
+
+		response = self.introspect(access_token)
+
+		self.assertEqual(response.status_code, 401)
+
+	def test_introspect_token_ignores_query_string_credentials(self):
+		self.set_auth_method("Client Secret Post")
+		access_token, _token = self._make_bearer_token()
+		frappe.db.commit()  # nosemgrep: frappe-semgrep-rules.rules.frappe-manual-commit
+
+		response = self.post(
+			f"/api/method/frappe.integrations.oauth2.introspect_token?client_id={self.client_id}"
+			f"&client_secret={self.client_secret}",
+			headers=self.form_header,
+			data={"token": access_token},
+		)
+
+		self.assertEqual(response.status_code, 401)
+
+	def test_introspect_token_other_clients_token_is_inactive(self):
+		other_client = frappe.copy_doc(self.oauth_client)
+		other_client.name = "other_test_client_id"
+		other_client.app_name = "_Test Other OAuth Client"
+		other_client.client_secret = "other_test_client_secret"
+		other_client.insert()
+		access_token, _token = self._make_bearer_token()
+		credentials = b64encode(f"{other_client.client_id}:other_test_client_secret".encode()).decode()
+
+		try:
+			response = self.introspect(
+				access_token, headers={**self.form_header, "Authorization": f"Basic {credentials}"}
+			)
+
+			self.assertEqual(response.status_code, 200)
+			self.assertEqual(response.json, {"active": False})
+		finally:
+			self._start_fresh_database_write()
+			other_client.delete(force=True)
+			frappe.db.commit()  # nosemgrep: frappe-semgrep-rules.rules.frappe-manual-commit
+
+	def test_introspect_token_reports_revoked_status_to_owner(self):
+		access_token, token = self._make_bearer_token()
+		token.db_set("status", "Revoked")
+
+		response = self.introspect(access_token, headers=self.get_client_auth_headers())
+
+		self.assertEqual(response.status_code, 200)
+		self.assertFalse(response.json.get("active"))
+		self.assertEqual(response.json.get("client_id"), self.client_id)
+
+	def test_introspect_token_unknown_token_is_inactive(self):
+		response = self.introspect("this-token-does-not-exist", headers=self.get_client_auth_headers())
+
+		self.assertEqual(response.status_code, 200)
+		self.assertFalse(response.json.get("active"))
+		self.assertIsNone(response.json.get("client_id"))
+
+	def test_introspect_token_metadata_advertises_auth_methods(self):
+		metadata = self.get("/.well-known/oauth-authorization-server").json
+		self.assertEqual(
+			metadata["introspection_endpoint_auth_methods_supported"],
+			["client_secret_basic", "client_secret_post"],
+		)
+
+	def test_wellknown_serves_app_files(self):
+		folder = Path(frappe.get_app_path("frappe", "www", ".well-known"))
+		folder.mkdir(exist_ok=True)
+		self.addCleanup(shutil.rmtree, folder)
+		(folder / "test-challenge").write_text("token-123")
+
+		response = self.get("/.well-known/test-challenge")
+		self.assertEqual(response.status_code, 200)
+		self.assertEqual(response.get_data(as_text=True), "token-123")
+		self.assertEqual(response.mimetype, "text/plain")
+
+		(folder / "mcp").mkdir()
+		(folder / "mcp" / "server-card.json").write_text("{}")
+		self.assertEqual(self.get("/.well-known/mcp/server-card.json").mimetype, "application/json")
+		self.assertEqual(self.get("/.well-known/missing").status_code, 404)
+		self.assertEqual(self.get("/.well-known/../hooks.py").status_code, 404)
+
 	def test_authorize_post_preserves_parameters_through_login(self):
 		params = {
 			"client_id": self.client_id,
@@ -248,6 +430,30 @@ class TestOAuth20(FrappeRequestTestCase):
 				)
 
 				self.assertEqual(response.status_code, 415)
+
+	def test_missing_oauth_records_do_not_queue_messages(self):
+		missing_name = frappe.generate_hash()
+		validator = OAuthWebRequestValidator()
+		request = frappe._dict(
+			headers={},
+			client_id=missing_name,
+			client_secret=None,
+			refresh_token=None,
+			token=None,
+		)
+		validations = (
+			(validator.validate_client_id, (missing_name, frappe._dict())),
+			(validator.authenticate_client, (request,)),
+			(validator.authenticate_client_id, (missing_name, frappe._dict())),
+			(validator.validate_id_token, (missing_name, None, frappe._dict())),
+			(validator.validate_jwt_bearer_token, (missing_name, None, frappe._dict())),
+		)
+
+		for validation, args in validations:
+			with self.subTest(validation=validation.__name__):
+				frappe.clear_messages()
+				self.assertFalse(validation(*args))
+				self.assertFalse(frappe.get_message_log())
 
 	def test_confidential_client_authentication(self):
 		basic_credentials = {"headers": self.get_client_auth_headers()}
@@ -365,9 +571,7 @@ class TestOAuth20(FrappeRequestTestCase):
 		self.assertFalse(self.authenticate_client(headers=self.get_client_auth_headers()))
 
 	def test_basic_client_auth_on_every_route_form(self):
-		"""Basic client credentials must not be rejected as an API key/secret pair."""
 		update_client_for_auth_code_grant(self.client_id)
-
 		for path in (
 			"/api/method/frappe.integrations.oauth2.get_token",
 			"/api/v1/method/frappe.integrations.oauth2.get_token",
@@ -393,6 +597,22 @@ class TestOAuth20(FrappeRequestTestCase):
 
 		decoded_token = self.decode_id_token(bearer_token.get("id_token"))
 		self.assertEqual(decoded_token["email"], "test@example.com")
+
+	def test_invalid_refresh_token_does_not_leak_lookup(self):
+		# The request thread needs to see the client created in setUp.
+		frappe.db.commit()  # nosemgrep: frappe-semgrep-rules.rules.frappe-manual-commit
+		refresh_response = self.post(
+			"/api/method/frappe.integrations.oauth2.get_token",
+			headers=self.get_client_auth_headers(),
+			data={
+				"grant_type": "refresh_token",
+				"refresh_token": frappe.generate_hash(),
+				"client_id": self.client_id,
+			},
+		)
+
+		self.assertEqual(refresh_response.json.get("error"), "invalid_grant")
+		self.assertNotIn("_server_messages", refresh_response.json)
 
 	def test_refresh_token_is_bound_to_client(self):
 		update_client_for_auth_code_grant(self.client_id)
@@ -517,6 +737,111 @@ class TestOAuth20(FrappeRequestTestCase):
 				**({"code_verifier": code_verifier} if code_verifier else {}),
 			},
 		)
+
+	def test_expired_authorization_code_is_rejected(self):
+		update_client_for_auth_code_grant(self.client_id)
+		self.TEST_CLIENT.set_cookie(key="sid", value=self.sid)
+
+		issued_at = get_datetime("2026-01-01 00:00:00")
+		with self.freeze_time(issued_at):
+			resp = self.get(
+				"/api/method/frappe.integrations.oauth2.authorize",
+				{
+					"client_id": self.client_id,
+					"scope": self.scope,
+					"response_type": "code",
+					"redirect_uri": self.redirect_uri,
+				},
+				follow_redirects=True,
+			)
+		query = parse_qs(resp.request.environ["QUERY_STRING"])
+		auth_code = query.get("code")[0]
+
+		frappe.db.commit()  # nosemgrep: frappe-semgrep-rules.rules.frappe-manual-commit
+
+		self.assertEqual(
+			frappe.db.get_value("OAuth Authorization Code", auth_code, "expiration_time"),
+			add_to_date(issued_at, seconds=AUTHORIZATION_CODE_EXPIRY_SECONDS, as_datetime=True),
+		)
+
+		# 20 minutes later: past the 10-minute expiry window.
+		with self.freeze_time(add_to_date(issued_at, minutes=20)):
+			token_response = self.post(
+				"/api/method/frappe.integrations.oauth2.get_token",
+				headers=self.get_client_auth_headers(),
+				data={
+					"grant_type": "authorization_code",
+					"code": auth_code,
+					"redirect_uri": self.redirect_uri,
+					"client_id": self.client_id,
+					"scope": self.scope,
+				},
+			)
+
+		self.assertEqual(token_response.status_code, 400)
+		self.assertEqual(token_response.json.get("error"), "invalid_grant")
+		self.assertIsNone(token_response.json.get("access_token"))
+
+		# Refresh this thread's transaction snapshot again: the get_token request
+		# above ran (and committed the validity flip) on its own thread/connection.
+		frappe.db.commit()  # nosemgrep: frappe-semgrep-rules.rules.frappe-manual-commit
+
+		# The expired code must also now be marked Invalid, so it can't be
+		# redeemed later even if a client retries after obtaining a fresh clock.
+		self.assertEqual(frappe.db.get_value("OAuth Authorization Code", auth_code, "validity"), "Invalid")
+
+	def test_authorization_code_rejects_mismatched_redirect_uri(self):
+		client = update_client_for_auth_code_grant(self.client_id)
+		other_redirect_uri = "http://localhost:8001"
+		# Register a second redirect_uri on the same client so both are valid
+		# for the client in general, but the code is only bound to one.
+		client.redirect_uris = get_url_delimiter().join([self.redirect_uri, other_redirect_uri])
+		client.save()
+		frappe.db.commit()  # nosemgrep: frappe-semgrep-rules.rules.frappe-manual-commit
+
+		self.TEST_CLIENT.set_cookie(key="sid", value=self.sid)
+		resp = self.get(
+			"/api/method/frappe.integrations.oauth2.authorize",
+			{
+				"client_id": self.client_id,
+				"scope": self.scope,
+				"response_type": "code",
+				"redirect_uri": self.redirect_uri,
+			},
+			follow_redirects=True,
+		)
+		query = parse_qs(resp.request.environ["QUERY_STRING"])
+		auth_code = query.get("code")[0]
+
+		# Redeeming with a *different but still client-registered* redirect_uri
+		# must fail: the code is bound to the exact URI it was issued for.
+		mismatched_response = self.post(
+			"/api/method/frappe.integrations.oauth2.get_token",
+			headers=self.get_client_auth_headers(),
+			data={
+				"grant_type": "authorization_code",
+				"code": auth_code,
+				"redirect_uri": other_redirect_uri,
+				"client_id": self.client_id,
+				"scope": self.scope,
+			},
+		)
+		self.assertEqual(mismatched_response.status_code, 400)
+		self.assertIsNone(mismatched_response.json.get("access_token"))
+
+		# Redeeming with the exact issuing redirect_uri still works.
+		correct_response = self.post(
+			"/api/method/frappe.integrations.oauth2.get_token",
+			headers=self.get_client_auth_headers(),
+			data={
+				"grant_type": "authorization_code",
+				"code": auth_code,
+				"redirect_uri": self.redirect_uri,
+				"client_id": self.client_id,
+				"scope": self.scope,
+			},
+		)
+		self.assertTrue(correct_response.json.get("access_token"))
 
 	def test_revoke_token_with_incorrect_hint(self):
 		bearer_token = self.get_bearer_token()

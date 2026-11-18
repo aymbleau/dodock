@@ -5,6 +5,8 @@
 .print-format-doc {
 	-webkit-print-color-adjust: exact;
 	print-color-adjust: exact;
+	font-weight: 400;
+	letter-spacing: normal;
 }
 .print-format-doc .label {
 	border: none;
@@ -50,6 +52,12 @@
 }
 
 .print-format-doc .field .value {
+	color: inherit;
+}
+
+.print-format-doc .field .value.value--colored a,
+.print-format-doc .field .value.value--colored pre,
+.print-format-doc .field .value.value--colored code {
 	color: inherit;
 }
 
@@ -171,8 +179,21 @@
 	border-spacing: 0;
 	margin: 0;
 	width: 100%;
-	table-layout: fixed;
-	word-break: break-word;
+	overflow-wrap: break-word;
+}
+
+.print-format-doc {
+	container-type: inline-size;
+}
+
+@container (min-width: 160mm) {
+	.print-format-doc .child-table td:is([data-fieldtype="Currency"], [data-fieldtype="Float"], [data-fieldtype="Int"], [data-fieldtype="Percent"]) {
+		white-space: nowrap;
+	}
+}
+
+.print-format-doc .child-table td:is([data-fieldtype="Text"], [data-fieldtype="Small Text"], [data-fieldtype="Long Text"], [data-fieldtype="Text Editor"], [data-fieldtype="HTML Editor"], [data-fieldtype="Code"]) {
+	overflow-wrap: anywhere;
 }
 
 @media print {
@@ -232,7 +253,7 @@
 .print-format-doc .child-table .table td {
 	padding: 0.5em 0.6667em;
 	border: none !important;
-	background-color: var(--white) !important;
+	background-color: var(--pfb-cell-bg, var(--white)) !important;
 	vertical-align: top;
 }
 
@@ -408,7 +429,7 @@
 }
 
 .print-format-doc .child-table .cell-line {
-	word-break: break-word;
+	overflow-wrap: break-word;
 }
 
 .print-format-doc .child-table .cell-line--primary,
@@ -428,6 +449,10 @@
 .print-format-doc .child-table .cell-line--muted-sm {
 	font-size: 0.85em;
 	color: var(--gray-600);
+}
+
+.print-format-doc .child-table .cell-line-label {
+	font-weight: 600;
 }
 
 .print-format-doc .child-table .cell-line * {
@@ -484,6 +509,17 @@
 	width: auto !important;
 }
 
+.print-format-doc .section-columns {
+	margin-left: 0;
+	margin-right: 0;
+}
+.print-format-doc .section-columns > .col:first-child {
+	padding-inline-start: 0;
+}
+.print-format-doc .section-columns > .col:last-child {
+	padding-inline-end: 0;
+}
+
 /* The shared Redesign print style gives .letter-head a 30px bottom margin for
    classic formats. Builder layouts space the letterhead through their own
    section margins, so neutralise it here. body. outranks the print style's
@@ -500,6 +536,12 @@ body.print-format-doc .letter-head,
 .print-format-doc .letter-head img {
 	max-width: 100%;
 	height: auto;
+}
+
+/* Fit images of HTML blocks and barcodes to their column. */
+.print-format-doc .custom-html img,
+.print-format-doc .print-barcode img {
+	max-width: 100%;
 }
 
 .print-format-doc .field[data-fieldtype="Rating"] .rating-star {
@@ -547,8 +589,6 @@ body.print-format-doc .letter-head,
 }
 .print-format-doc .section--grid .section-columns {
 	padding: 0;
-	margin-left: 0;
-	margin-right: 0;
 }
 .print-format-doc .section--grid .col {
 	padding: 0;
@@ -619,4 +659,105 @@ body.print-format-doc .letter-head,
 
 .print-format-doc .field .label.label--no-colon::after {
 	content: none;
+}
+
+.print-format-doc li[data-list] {
+	counter-set: list-1 list-2 list-3 list-4 list-5 list-6 list-7 list-8;
+}
+.print-format-doc li[data-list="bullet"] {
+	list-style-type: disc;
+	counter-increment: list-item 0;
+}
+.print-format-doc li[data-list="ordered"] {
+	list-style-type: decimal;
+}
+.print-format-doc li[data-list="checked"],
+.print-format-doc li[data-list="unchecked"] {
+	counter-increment: list-item 0;
+}
+.print-format-doc li[data-list="checked"]::marker {
+	content: "\2611  ";
+}
+.print-format-doc li[data-list="unchecked"]::marker {
+	content: "\2610  ";
+}
+.print-format-doc li[data-list].ql-indent-1 {
+	margin-inline-start: 1.5em;
+	counter-set: list-2 list-3 list-4 list-5 list-6 list-7 list-8;
+}
+.print-format-doc li[data-list].ql-indent-2 {
+	margin-inline-start: 3em;
+	counter-set: list-3 list-4 list-5 list-6 list-7 list-8;
+}
+.print-format-doc li[data-list].ql-indent-3 {
+	margin-inline-start: 4.5em;
+	counter-set: list-4 list-5 list-6 list-7 list-8;
+}
+.print-format-doc li[data-list].ql-indent-4 {
+	margin-inline-start: 6em;
+	counter-set: list-5 list-6 list-7 list-8;
+}
+.print-format-doc li[data-list].ql-indent-5 {
+	margin-inline-start: 7.5em;
+	counter-set: list-6 list-7 list-8;
+}
+.print-format-doc li[data-list].ql-indent-6 {
+	margin-inline-start: 9em;
+	counter-set: list-7 list-8;
+}
+.print-format-doc li[data-list].ql-indent-7 {
+	margin-inline-start: 10.5em;
+	counter-set: list-8;
+}
+.print-format-doc li[data-list].ql-indent-8 {
+	margin-inline-start: 12em;
+	counter-set: none;
+}
+.print-format-doc li[data-list="ordered"].ql-indent-1 {
+	counter-increment: list-item 0 list-1;
+}
+.print-format-doc li[data-list="ordered"].ql-indent-1::marker {
+	content: counter(list-1, lower-alpha) ". ";
+}
+.print-format-doc li[data-list="ordered"].ql-indent-2 {
+	counter-increment: list-item 0 list-2;
+}
+.print-format-doc li[data-list="ordered"].ql-indent-2::marker {
+	content: counter(list-2, lower-roman) ". ";
+}
+.print-format-doc li[data-list="ordered"].ql-indent-3 {
+	counter-increment: list-item 0 list-3;
+}
+.print-format-doc li[data-list="ordered"].ql-indent-3::marker {
+	content: counter(list-3, decimal) ". ";
+}
+.print-format-doc li[data-list="ordered"].ql-indent-4 {
+	counter-increment: list-item 0 list-4;
+}
+.print-format-doc li[data-list="ordered"].ql-indent-4::marker {
+	content: counter(list-4, lower-alpha) ". ";
+}
+.print-format-doc li[data-list="ordered"].ql-indent-5 {
+	counter-increment: list-item 0 list-5;
+}
+.print-format-doc li[data-list="ordered"].ql-indent-5::marker {
+	content: counter(list-5, lower-roman) ". ";
+}
+.print-format-doc li[data-list="ordered"].ql-indent-6 {
+	counter-increment: list-item 0 list-6;
+}
+.print-format-doc li[data-list="ordered"].ql-indent-6::marker {
+	content: counter(list-6, decimal) ". ";
+}
+.print-format-doc li[data-list="ordered"].ql-indent-7 {
+	counter-increment: list-item 0 list-7;
+}
+.print-format-doc li[data-list="ordered"].ql-indent-7::marker {
+	content: counter(list-7, lower-alpha) ". ";
+}
+.print-format-doc li[data-list="ordered"].ql-indent-8 {
+	counter-increment: list-item 0 list-8;
+}
+.print-format-doc li[data-list="ordered"].ql-indent-8::marker {
+	content: counter(list-8, lower-roman) ". ";
 }

@@ -1,0 +1,585 @@
+// Copyright (c) 2026, Dokos SAS and contributors
+// License: MIT. See LICENSE
+
+export function setupEmailGroupDashboard(frm, container, actions) {
+	const escape = (value) => frappe.utils.escape_html(String(value || ""));
+	const root = container.find(".email-group-dashboard");
+	frm.fields_dict.sends_dashboard.$wrapper.html("<div data-newsletters></div>");
+
+	const syncField = frm.fields_dict.synchronization_dashboard;
+	const syncDashboard = frappe.email_group_dashboard.mountSync(syncField.$wrapper[0], {
+		refresh: refreshSyncHistory,
+		run: runSync,
+		viewLog: viewSyncLog,
+		retryLog: retrySyncLog,
+		cancelLog: cancelSyncLog,
+	});
+	frm._email_group_sync_dashboard = syncDashboard;
+	const syncState = syncDashboard.state;
+	let query = {
+		category: "All",
+		search: "",
+		legal_basis: "",
+		legal_basis_source: "",
+		origin_type: "",
+		relationship: "",
+		start: 0,
+	};
+	let total = 0;
+	let loading = false;
+	let requestId = 0;
+	const selectedMembers = new Set();
+
+	// @dokos
+	const formatDateTime = (value) => (value ? frappe.datetime.str_to_user(value) : __("—"));
+	// @dokos
+	root.on("click.emailGroupDashboard", "[data-open-active-members]", () => {
+		frappe.set_route("List", "Email Group Member", {
+			email_group: frm.doc.name,
+			membership_status: "Active",
+			unsubscribed: 0,
+		});
+	});
+	// @dokos
+	root.on("click.emailGroupDashboard", "[data-open-sync-tab]", () => {
+		frm.fields_dict.synchronization_dashboard.tab.set_active();
+	});
+
+	// @dokos
+	function renderMembers(members, append = false) {
+		const rows = members.map((member) => {
+			const linked = member.sources.find((source) => source.reference_name);
+			const linkedLabel =
+				linked?.reference_doctype === "Contact"
+					? member.contact_label
+					: linked?.reference_doctype === "User"
+						? member.user_label
+						: linked?.reference_name;
+			const linkedText = linked
+				? `<a href="/desk/${escape(
+						frappe.router.slug(linked.reference_doctype),
+					)}/${encodeURIComponent(linked.reference_name)}">${escape(
+						linkedLabel || linked.reference_name,
+					)}</a><small>${escape(__(linked.reference_doctype))}</small>`
+				: member.contact_label || member.user_label
+					? `<span>${escape(member.contact_label || member.user_label)}</span><small>${
+							member.contact_label ? __("Contact") : __("User")
+						}</small>`
+					: escape("—");
+			// @dokos
+			const sourceTheme = {
+				Dynamic: "violet",
+				Generic: "gray",
+				Import: "cyan",
+				Manual: "blue",
+				Legacy: "amber",
+				Synchronized: "violet",
+			};
+			const sources = member.sources
+				.map((source) => {
+					const theme = sourceTheme[source.origin_type];
+					const sourceLink = source.source
+						? `<a href="/desk/${escape(
+								frappe.router.slug("Email Group Source"),
+							)}/${encodeURIComponent(source.source)}">${escape(source.source)}</a>`
+						: "";
+					const details = [formatDateTime(source.started_on), source.started_by]
+						.filter(Boolean)
+						.map(escape)
+						.join(" · ");
+					return `<div class="email-group-dashboard__source"><span class="es-badge" data-size="sm"${
+						theme ? ` data-theme="${theme}"` : ""
+					}><span class="es-badge__label">${escape(
+						__(source.origin_type),
+					)}</span></span>${sourceLink ? `<span>${sourceLink}</span>` : ""}<small>${
+						details || "—"
+					}</small></div>`;
+				})
+				.join("");
+			const memberLabel =
+				member.contact_label ||
+				member.user_label ||
+				(member.generic ? __("Generic Address") : "");
+			const initials =
+				memberLabel
+					.split(/\s+/)
+					.filter(Boolean)
+					.slice(0, 2)
+					.map((part) => Array.from(part)[0])
+					.join("") || Array.from(member.email || "?")[0];
+			const avatarImage = member.contact_image || member.user_image;
+			const avatar = `<span class="es-avatar" data-size="md" data-theme="blue"><span class="es-avatar__fallback">${escape(initials)}</span>${
+				avatarImage ? `<img src="${escape(avatarImage)}" alt="" loading="lazy">` : ""
+			}</span>`;
+
+			const status = member.unsubscribed
+				? `<span class="es-badge" data-size="sm" data-theme="amber"><span class="es-badge__label">${__(
+						"Unsubscribed",
+					)}</span></span><small>${
+						member.unsubscribed_on
+							? escape(formatDateTime(member.unsubscribed_on))
+							: ""
+					}</small>`
+				: member.membership_status === "Active"
+					? `<span class="es-badge" data-size="sm" data-theme="green"><span class="es-badge__label">${__(
+							"Active",
+						)}</span></span>`
+					: `<span class="es-badge" data-size="sm"><span class="es-badge__label">${__(
+							"Inactive",
+						)}</span></span>`;
+
+			return `<tr><td><input type="checkbox" data-select-member="${escape(
+				member.name,
+			)}" aria-label="${__("Select {0}", [escape(member.email)])}" ${
+				selectedMembers.has(member.name) ? "checked" : ""
+			}></td><td><div class="email-group-dashboard__member">${avatar}<div><a class="email-group-dashboard__member-link" href="/desk/email-group-member/${encodeURIComponent(
+				member.name,
+			)}" title="${__("View member details and history")}">${
+				memberLabel
+					? `<div class="email-group-dashboard__member-name">${escape(
+							memberLabel,
+						)}</div>`
+					: ""
+			}<div class="email-group-dashboard__email">${escape(
+				member.email,
+			)}</div></a></div></div>${
+				member.generic
+					? `<span class="es-badge" data-size="sm" data-theme="violet"><span class="es-badge__label">${__(
+							"Generic",
+						)}</span></span>`
+					: ""
+			}</td><td>${linkedText}</td><td><span>${escape(
+				member.legal_basis || "—",
+			)}</span><small>${escape(
+				member.legal_basis_source ? __(member.legal_basis_source) : "—",
+			)} · ${escape(formatDateTime(member.legal_basis_recorded_on))}</small></td><td>${
+				sources || "—"
+			}</td><td>${status}</td></tr>`;
+		});
+		const tbody = root.find("[data-members]");
+		if (append) tbody.append(rows.join(""));
+		else
+			tbody.html(
+				rows.length
+					? rows.join("")
+					: `<tr><td colspan="6" class="text-muted text-center">${__(
+							"No members found",
+						)}</td></tr>`,
+			);
+		tbody.find("img").on("error.emailGroupDashboard", function () {
+			$(this).remove();
+		});
+		updateSelectionSummary();
+	}
+
+	// @dokos
+	function updateSelectionSummary() {
+		root.find("[data-selected-count]").text(selectedMembers.size);
+		root.find("[data-selection-summary]").prop("hidden", selectedMembers.size === 0);
+		// @dokos
+		root.find("[data-remove-members]").prop(
+			"disabled",
+			selectedMembers.size === 0 || !frm.perm[0]?.write,
+		);
+		const visible = root.find("[data-select-member]");
+		const checked = visible.length > 0 && visible.filter(":checked").length === visible.length;
+		root.find("[data-select-all]").prop("checked", checked);
+	}
+
+	// @dokos
+	function renderAuxiliary(data) {
+		const sources = data.sources || [];
+		const latest = sources.find((source) => source.last_sync_at);
+		root.find('[data-count="active"]').text(data.counts.active);
+		root.find('[data-count="unsubscribed"]').text(data.counts.unsubscribed);
+		root.find('[data-count="generic"]').text(data.counts.generic);
+		root.find('[data-count="all"]').text(data.counts.all);
+		root.find('[data-count="failed-sources"]').text(data.failed_sources);
+		root.find("[data-last-sync]").text(
+			data.synchronization?.started_at
+				? formatDateTime(data.synchronization.started_at)
+				: latest
+					? formatDateTime(latest.last_sync_at)
+					: __("Not synchronized"),
+		);
+		root.find("[data-last-sync-summary]").text(
+			data.synchronization?.name
+				? __("{0} successful · {1} failed", [
+						data.synchronization.entries || 0,
+						data.synchronization.errors || 0,
+					])
+				: __("Open synchronization history"),
+		);
+		syncState.failures = data.failed_sources
+			? __("{0} source(s) failed during their last synchronization.", [data.failed_sources])
+			: __("No source synchronization failures.");
+		syncState.sources = sources;
+		refreshSyncHistory();
+		const newsletters = data.newsletters || [];
+		frm.fields_dict.sends_dashboard.tab.toggle(data.newsletters_available);
+		frm.fields_dict.sends_dashboard.$wrapper.find("[data-newsletters]").html(
+			newsletters.length
+				? `
+			<div class="email-group-dashboard__table-wrap"><table class="table email-group-dashboard__table"><thead><tr><th>${__(
+				"Newsletter",
+			)}</th><th>${__("Status")}</th><th>${__(
+				"Last Modified",
+			)}</th></tr></thead><tbody>${newsletters
+				.map(
+					(newsletter) =>
+						`<tr><td><a href="/desk/newsletter/${encodeURIComponent(
+							newsletter.name,
+						)}">${escape(newsletter.title || newsletter.name)}</a></td><td>${escape(
+							newsletter.status || "—",
+						)}</td><td>${escape(formatDateTime(newsletter.modified))}</td></tr>`,
+				)
+				.join("")}</tbody></table></div>
+		`
+				: `<p class="text-muted">${__("No linked newsletters")}</p>`,
+		);
+	}
+
+	// @dokos
+	function refreshSyncHistory() {
+		syncState.loading = true;
+		syncState.error = "";
+		return frappe
+			.xcall("frappe.email.doctype.email_group.email_group.get_email_group_sync_logs", {
+				email_group: frm.doc.name,
+			})
+			.then((rows) => {
+				syncState.runs = rows;
+				const wasActive = syncState.active;
+				syncState.active = rows.some((row) => ["Queued", "Running"].includes(row.status));
+				syncState.loading = false;
+				if (wasActive && !syncState.active) loadMembers(false);
+				clearTimeout(frm._email_group_sync_timer);
+				if (syncState.active && document.body.contains(syncField.$wrapper[0])) {
+					frm._email_group_sync_timer = setTimeout(refreshSyncHistory, 5000);
+				}
+			})
+			.catch((error) => {
+				syncState.loading = false;
+				syncState.error = error.message || __("Could not load synchronization history.");
+			});
+	}
+
+	// @dokos
+	async function runSync() {
+		syncState.active = true;
+		try {
+			const result = await frappe.xcall(
+				"frappe.email.doctype.email_group.email_group.synchronize_email_group_now",
+				{ email_group: frm.doc.name },
+			);
+			if (!result.queued)
+				frappe.show_alert({
+					message: __("A synchronization is already queued or running."),
+					indicator: "orange",
+				});
+			else frappe.show_alert({ message: __("Synchronization queued."), indicator: "blue" });
+			refreshSyncHistory();
+		} catch (error) {
+			syncState.active = false;
+			frappe.msgprint(error.message || __("Could not start synchronization."));
+		}
+	}
+
+	// @dokos
+	async function viewSyncLog(logName) {
+		const log = await frappe.xcall(
+			"frappe.email.doctype.email_group.email_group.get_email_group_sync_log",
+			{ log_name: logName },
+		);
+		let details = log.details || "{}";
+		try {
+			details = JSON.stringify(JSON.parse(details), null, 2);
+		} catch (error) {
+			details = log.details || "{}";
+		}
+		const errors = log.error_details
+			? `<h5>${__("Errors")}</h5><pre>${escape(log.error_details)}</pre>`
+			: "";
+		frappe.msgprint({
+			title: __("Synchronization Log"),
+			wide: true,
+			message: `<pre>${escape(details)}</pre>${errors}`,
+		});
+	}
+
+	// @dokos
+	async function retrySyncLog(logName) {
+		try {
+			await frappe.xcall(
+				"frappe.email.doctype.email_group.email_group.retry_email_group_sync",
+				{ log_name: logName },
+			);
+			refreshSyncHistory();
+		} catch (error) {
+			frappe.msgprint(error.message || __("Could not retry synchronization."));
+		}
+	}
+
+	// @dokos
+	async function cancelSyncLog(logName) {
+		clearTimeout(frm._email_group_sync_timer);
+		try {
+			await frappe.xcall(
+				"frappe.email.doctype.email_group.email_group.cancel_email_group_sync",
+				{ log_name: logName },
+			);
+			await refreshSyncHistory();
+		} catch (error) {
+			frappe.msgprint(error.message || __("Could not cancel synchronization."));
+		}
+	}
+	refreshSyncHistory();
+
+	// @dokos
+	async function loadMembers(append = false) {
+		if (append && loading) return;
+		loading = true;
+		const currentRequest = ++requestId;
+		const start = append ? query.start : 0;
+		root.find("[data-load-more]").prop("disabled", true);
+		try {
+			const data = await frappe.xcall(
+				"frappe.email.doctype.email_group.email_group.get_dashboard_data",
+				{
+					email_group: frm.doc.name,
+					category: query.category,
+					search: query.search,
+					legal_basis: query.legal_basis,
+					legal_basis_source: query.legal_basis_source,
+					origin_type: query.origin_type,
+					relationship: query.relationship,
+					start,
+					page_length: 20,
+				},
+			);
+			if (currentRequest !== requestId) return;
+			total = data.total;
+			query.start = start + data.members.length;
+			if (!append) renderMembers(data.members);
+			else renderMembers(data.members, true);
+			if (!append || start === 0) renderAuxiliary(data);
+			root.attr("data-empty", data.counts.all === 0 ? "true" : "false");
+			root.find("[data-empty-add-from]").prop("hidden", data.counts.all !== 0);
+			root.find("[data-result-count]").text(__("Showing {0} of {1}", [query.start, total]));
+			root.find("[data-load-more]")
+				.prop("hidden", query.start >= total)
+				.prop("disabled", false);
+		} catch (error) {
+			if (currentRequest !== requestId) return;
+			root.find("[data-members]").html(
+				`<tr><td colspan="6" class="text-danger text-center">${__("Could not load mailing list data")}</td></tr>`,
+			);
+			root.find("[data-load-more]").prop("hidden", true);
+			frappe.show_alert({
+				message: error.message || __("Could not load mailing list data"),
+				indicator: "red",
+			});
+		} finally {
+			if (currentRequest === requestId) loading = false;
+		}
+	}
+
+	// @dokos
+	root.on(
+		"click.emailGroupDashboard",
+		".email-group-dashboard__filter[data-category]",
+		function () {
+			query.category = $(this).data("category");
+			query.start = 0;
+			selectedMembers.clear();
+			root.attr("data-category", query.category);
+			root.find(".email-group-dashboard__filter").removeClass("is-active");
+			$(this).addClass("is-active");
+			loadMembers(false);
+		},
+	);
+
+	// @dokos
+	root.on(
+		"input.emailGroupDashboard",
+		"[data-search]",
+		frappe.utils.debounce(() => {
+			query.search = root.find("[data-search]").val();
+			query.start = 0;
+			selectedMembers.clear();
+			loadMembers(false);
+		}, 250),
+	);
+
+	// @dokos
+	root.on("click.emailGroupDashboard", "[data-load-more]", () => loadMembers(true));
+
+	// @dokos
+	root.on("click.emailGroupDashboard", '[data-empty-source="filter"]', () =>
+		actions.openAddFromDialog(),
+	);
+
+	// @dokos
+	root.on("click.emailGroupDashboard", '[data-empty-source="csv"]', () =>
+		actions.openCsvImportDialog(),
+	);
+
+	// @dokos
+	root.on("click.emailGroupDashboard", '[data-empty-source="customer-group"]', () => {
+		const source = frm.__email_group_add_from_sources?.find(
+			(item) => item.key === "customer_group",
+		);
+		if (source) actions.openAddFromSource(source);
+	});
+
+	// @dokos
+	root.on("click.emailGroupDashboard", "[data-open-member-filters]", () => {
+		const dialog = new frappe.ui.Dialog({
+			title: __("Filter Members"),
+			fields: [
+				{
+					fieldname: "legal_basis",
+					fieldtype: "Select",
+					label: __("Legal Basis"),
+					options:
+						"\nConsent (Opt-In)\nLegitimate Interest\nContractual Necessity\nLegacy - Undocumented",
+				},
+				{
+					fieldname: "legal_basis_source",
+					fieldtype: "Select",
+					label: __("Legal Basis Source"),
+					options: "\nList Default\nExplicit\nHistorical",
+				},
+				{
+					fieldname: "origin_type",
+					fieldtype: "Select",
+					label: __("Origin"),
+					options: "\nDynamic\nGeneric\nImport\nManual\nSynchronized\nLegacy",
+				},
+				{
+					fieldname: "relationship",
+					fieldtype: "Select",
+					label: __("Linked To"),
+					options: "\nContact\nUser\nUnlinked",
+				},
+			],
+			primary_action_label: __("Apply"),
+			primary_action(values) {
+				query.legal_basis = values.legal_basis || "";
+				query.legal_basis_source = values.legal_basis_source || "";
+				query.origin_type = values.origin_type || "";
+				query.relationship = values.relationship || "";
+				query.start = 0;
+				selectedMembers.clear();
+				root.find("[data-open-member-filters]").toggleClass(
+					"has-active-filter",
+					Boolean(
+						query.legal_basis ||
+						query.legal_basis_source ||
+						query.origin_type ||
+						query.relationship,
+					),
+				);
+				loadMembers(false);
+				dialog.hide();
+			},
+		});
+		dialog.set_values({
+			legal_basis: query.legal_basis,
+			legal_basis_source: query.legal_basis_source,
+			origin_type: query.origin_type,
+			relationship: query.relationship,
+		});
+		dialog.show();
+	});
+
+	// @dokos
+	root.on("change.emailGroupDashboard", "[data-select-member]", function () {
+		const name = $(this).data("select-member");
+		if (this.checked) selectedMembers.add(name);
+		else selectedMembers.delete(name);
+		updateSelectionSummary();
+	});
+
+	// @dokos
+	root.on("change.emailGroupDashboard", "[data-select-all]", function () {
+		root.find("[data-select-member]").each((_, checkbox) => {
+			checkbox.checked = this.checked;
+			const name = $(checkbox).data("select-member");
+			if (this.checked) selectedMembers.add(name);
+			else selectedMembers.delete(name);
+		});
+		updateSelectionSummary();
+	});
+
+	// @dokos
+	root.on("click.emailGroupDashboard", "[data-clear-selection]", () => {
+		selectedMembers.clear();
+		root.find("[data-select-member], [data-select-all]").prop("checked", false);
+		updateSelectionSummary();
+	});
+
+	// @dokos
+	root.on("click.emailGroupDashboard", "[data-add-members]", () => actions.openAddFromMenu());
+
+	// @dokos
+	root.on("click.emailGroupDashboard", "[data-remove-members]", () => {
+		if (!selectedMembers.size) return;
+		const unsubscribe_members = async (reason, dialog) => {
+			try {
+				const result = await frappe.xcall(
+					"frappe.email.doctype.email_group.email_group.remove_email_group_members",
+					{ email_group: frm.doc.name, member_names: [...selectedMembers], reason },
+				);
+				frappe.show_alert({
+					message: __("{0} member(s) unsubscribed from this mailing list.", [
+						result.removed,
+					]),
+					indicator: "green",
+				});
+				selectedMembers.clear();
+				loadMembers(false);
+				dialog?.hide();
+			} catch (error) {
+				frappe.msgprint(error.message || __("Could not unsubscribe selected members."));
+			}
+		};
+
+		if (frm.doc.email_group_type === "Service") {
+			const dialog = new frappe.ui.Dialog({
+				title: __("Unsubscribe members from this mailing list"),
+				fields: [
+					{
+						fieldname: "reason",
+						fieldtype: "Small Text",
+						label: __("Reason for unsubscription"),
+						reqd: 1,
+					},
+				],
+				primary_action_label: __("Unsubscribe members"),
+				primary_action: (values) => {
+					const reason = values.reason?.trim();
+					if (!reason) {
+						frappe.msgprint(
+							__("Please provide a reason for unsubscribing these members."),
+						);
+						return;
+					}
+					return unsubscribe_members(reason, dialog);
+				},
+			});
+			dialog.show();
+			return;
+		}
+
+		frappe.confirm(
+			__("Unsubscribe {0} selected member(s) from this mailing list?", [
+				selectedMembers.size,
+			]),
+			() => unsubscribe_members(),
+		);
+	});
+
+	// @dokos
+	loadMembers(false);
+}

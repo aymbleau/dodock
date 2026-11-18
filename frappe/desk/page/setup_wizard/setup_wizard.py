@@ -44,13 +44,13 @@ def get_setup_stages(args, include_app_input_stages=True):  # nosemgrep
 	# That is done by frappe after successful completion of all stages
 	stages = [
 		{
-			"status": _("Updating global settings"),
-			"fail_msg": _("Failed to update global settings"),
+			"status": _("Saving your language and region"),
+			"fail_msg": _("We couldn't save your language and region"),
 			"tasks": [
 				{
 					"fn": update_global_settings,
 					"args": args,
-					"fail_msg": "Failed to update global settings",
+					"fail_msg": _("We couldn't save your language and region"),
 					"app_name": "frappe",
 				}
 			],
@@ -64,9 +64,15 @@ def get_setup_stages(args, include_app_input_stages=True):  # nosemgrep
 	stages.append(
 		{
 			# post executing hooks
-			"status": _("Wrapping up"),
-			"fail_msg": _("Failed to complete setup"),
-			"tasks": [{"fn": run_post_setup_complete, "args": args, "fail_msg": "Failed to complete setup"}],
+			"status": _("Almost done"),
+			"fail_msg": _("We couldn't finish setting things up"),
+			"tasks": [
+				{
+					"fn": run_post_setup_complete,
+					"args": args,
+					"fail_msg": _("We couldn't finish setting things up"),
+				}
+			],
 		}
 	)
 
@@ -90,6 +96,63 @@ def setup_complete(args: str | dict[str, Any]):
 	except LockTimeoutError:
 		# Duplicate request
 		return {"status": "ok"}
+
+
+# Set after a failed attempt, so the next login gets the desk wizard instead of another attempt.
+PREFILLED_SETUP_FAILED = "prefilled_setup_failed"
+
+
+def complete_prefilled_setup(login_manager=None):
+	"""On login, finish setup with the region Frappe Cloud saved at sign-up, so the site owner
+	skips the desk wizard. Only when an installed app asks for it with `setup_wizard_auto_complete`;
+	a site set up any other way keeps the wizard."""
+	args = get_prefilled_setup_args()
+	if not args:
+		return
+	# A failed setup rolls back; the login's own rows must already be in.
+	frappe.db.commit(chain=True)
+	# A login through an email link is a GET, which the framework rolls back at the end
+	# unless told to keep it: the finished setup, or the note of its failure, must stay.
+	frappe.local.flags.commit = True
+	try:
+		complete_app_setup(**args)
+	except Exception:
+		# Whatever an app's setup hook raised, the login goes through; the wizard takes over.
+		frappe.log_error(title="Setup from the saved region failed")
+		frappe.db.set_default(PREFILLED_SETUP_FAILED, 1)
+		# The login still succeeded; keep the wizard's failure out of its response.
+		frappe.clear_messages()
+		frappe.response.pop("setup_wizard_failure_message", None)
+
+
+def get_prefilled_setup_args() -> dict | None:
+	from frappe.core.doctype.installed_applications.installed_applications import has_non_admin_user
+	from frappe.integrations.frappe_providers.cloud_settings import is_v2_site
+
+	if frappe.is_setup_complete() or frappe.conf.skip_setup_wizard:
+		return None
+	if not any(frappe.get_hooks("setup_wizard_auto_complete")):
+		return None
+	if frappe.db.get_default(PREFILLED_SETUP_FAILED):
+		return None
+	if "System Manager" not in frappe.get_roles():
+		return None
+	if frappe.get_hooks("setup_wizard_url") or site_requires_builtin_wizard():
+		return None
+
+	settings = frappe.get_single("System Settings")
+	prefilled = settings.country and settings.time_zone and settings.currency
+	# Frappe Cloud v2 creates the owner but saves no region.
+	if not has_non_admin_user() or not (prefilled or is_v2_site()):
+		return None
+
+	return {
+		"country": settings.country,
+		"currency": settings.currency,
+		"timezone": settings.time_zone,
+		"language": frappe.db.get_value("Language", settings.language, "language_name") or "English",
+		"enable_telemetry": settings.enable_telemetry,
+	}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -166,6 +229,8 @@ def _process_setup_stages(stages, user_input, is_background_task, deferred_jobs)
 
 	setup_wizard_completed_apps = get_setup_wizard_completed_apps()
 	telemetry_enabled = bool(cint(user_input.get("enable_telemetry")))
+	# @dokos: store the choice before the first event, so an opt-out sends nothing at all
+	apply_telemetry_preference(telemetry_enabled)
 
 	capture("initiated_server_side", "setup")
 	try:
@@ -195,13 +260,15 @@ def _process_setup_stages(stages, user_input, is_background_task, deferred_jobs)
 	except Exception:
 		deferred_jobs.cancel()
 		handle_setup_exception(user_input)
-		message = current_task.get("fail_msg") if current_task else "Failed to complete setup"
+		message = current_task.get("fail_msg") if current_task else _("We couldn't finish setting things up")
 		capture(
 			"setup_failed",
 			"setup",
 			properties={
 				"telemetry_enabled": telemetry_enabled,
-				"stage": message,
+				# function name, not the message: messages are translated and reworded
+				"stage": current_task["fn"].__name__ if current_task else None,
+				"app": current_task.get("app_name") if current_task else None,
 			},
 		)
 		frappe.log_error(title=f"Setup failed: {message}")
@@ -222,7 +289,6 @@ def _process_setup_stages(stages, user_input, is_background_task, deferred_jobs)
 				"telemetry_enabled": telemetry_enabled,
 			},
 		)
-		apply_telemetry_preference(telemetry_enabled)
 		if not is_background_task:
 			return {"status": "ok"}
 		frappe.publish_realtime("setup_task", {"status": "ok"}, user=frappe.session.user)
@@ -250,7 +316,6 @@ def enable_setup_wizard_complete(app_name):
 
 def update_global_settings(args):  # nosemgrep
 	if args.language and args.language != "English":
-		# @dokos: the wizard posts `language`, not `lang` (origin 372bfd3549)
 		set_default_language(get_language_code(args.language))
 	frappe.clear_cache()
 
@@ -266,8 +331,8 @@ def update_global_settings(args):  # nosemgrep
 
 
 def apply_telemetry_preference(telemetry_enabled):
-	# Applied only after the wizard's own completion event: setup events (funnel,
-	# persona) are always captured — this checkbox governs tracking after setup.
+	# @dokos: applied before the wizard's first event (upstream applies it after the
+	# completion event), so the checkbox governs every event, setup events included.
 	frappe.db.set_single_value("System Settings", "enable_telemetry", cint(telemetry_enabled))
 
 
@@ -323,13 +388,13 @@ def update_app_details_in_stages(_stages, app_name):
 def get_setup_complete_hooks(args):  # nosemgrep
 	return [
 		{
-			"status": _("Completing setup"),
-			"fail_msg": _("Failed to execute method"),
+			"status": _("Setting up your apps"),
+			"fail_msg": _("We couldn't finish setting up your apps"),
 			"tasks": [
 				{
 					"fn": frappe.get_attr(method),
 					"args": args,
-					"fail_msg": "Failed to execute method",
+					"fail_msg": _("We couldn't finish setting up your apps"),
 					"app_name": method.split(".")[0],
 				}
 			],
@@ -348,7 +413,16 @@ def handle_setup_exception(args):  # nosemgrep
 
 
 def update_system_settings(args):  # nosemgrep
+	defaults = {
+		"float_precision": 3,
+		"rounding_method": "Banker's Rounding",
+		"enable_scheduler": 1 if not frappe.in_test else 0,
+		"backup_limit": 3,  # Default for downloadable backups
+	}
 	if not args.get("country"):
+		# A site set up without a region (Frappe Cloud v2 saves none) still gets the site
+		# defaults, written directly: saving the doc would insist on a time zone and formats.
+		frappe.db.set_single_value("System Settings", defaults)
 		return
 
 	number_format = get_country_info(args.get("country")).get("number_format", "#,###.##")
@@ -363,17 +437,14 @@ def update_system_settings(args):  # nosemgrep
 	system_settings = frappe.get_doc("System Settings", "System Settings")
 	system_settings.update(
 		{
+			**defaults,
 			"country": args.get("country"),
 			"language": get_language_code(args.get("language")) or "en",
 			"time_zone": args.get("timezone"),
 			"currency": args.get("currency"),
-			"float_precision": 3,
-			"rounding_method": "Banker's Rounding",
 			"date_format": frappe.db.get_value("Country", args.get("country"), "date_format"),
 			"time_format": frappe.db.get_value("Country", args.get("country"), "time_format"),
 			"number_format": number_format,
-			"enable_scheduler": 1 if not frappe.in_test else 0,
-			"backup_limit": 3,  # Default for downloadable backups
 		}
 	)
 	system_settings.save()

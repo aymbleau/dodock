@@ -3,8 +3,8 @@
 
 # @dokos
 import csv
-from datetime import date
 from collections import Counter
+from datetime import date
 from io import StringIO
 from typing import Any
 
@@ -616,6 +616,7 @@ def get_dashboard_data(
 			"user",
 			"membership_status",
 			"unsubscribed",
+			"mailbox_not_found",
 			"legal_basis",
 			"legal_basis_recorded_on",
 			"legal_basis_source",
@@ -652,16 +653,17 @@ def get_dashboard_data(
 
 	visible_members = [member for member in members if sources_by_member.get(member.name)]
 	rows = []
-	counts = {"all": len(visible_members), "active": 0, "unsubscribed": 0, "generic": 0}
+	counts = {"all": len(visible_members), "active": 0, "unsubscribed": 0, "generic": 0, "error": 0}
 
 	for member in visible_members:
 		member_sources = sources_by_member[member.name]
 		is_unsubscribed = bool(member.unsubscribed)
-		is_active = member.membership_status == "Active" and not is_unsubscribed
+		is_active = member.membership_status == "Active" and not is_unsubscribed and not member.mailbox_not_found
 		is_generic = is_generic_email(member.email, member_sources)
 		counts["active"] += int(is_active)
 		counts["unsubscribed"] += int(is_unsubscribed)
 		counts["generic"] += int(is_generic)
+		counts["error"] += int(bool(member.mailbox_not_found))
 		row = {
 			"name": member.name,
 			"email": member.email,
@@ -674,6 +676,7 @@ def get_dashboard_data(
 			"user_image": (user_details.get(member.user) or {}).get("image"),
 			"membership_status": member.membership_status,
 			"unsubscribed": is_unsubscribed,
+			"mailbox_not_found": bool(member.mailbox_not_found),
 			"generic": is_generic,
 			"legal_basis": member.legal_basis,
 			"legal_basis_recorded_on": member.legal_basis_recorded_on,
@@ -802,7 +805,7 @@ def get_copy_addresses_data(
 	members = frappe.get_list(
 		"Email Group Member",
 		filters={"email_group": email_group},
-		fields=["name", "email", "canonical_email", "membership_status", "unsubscribed"],
+		fields=["name", "email", "canonical_email", "membership_status", "unsubscribed", "mailbox_not_found"],
 		limit=0,
 		order_by="email asc",
 	)
@@ -867,6 +870,9 @@ def get_copy_addresses_data(
 			counts["inactive"] += 1
 			continue
 		counts["active"] += 1
+		# @dokos
+		if member.mailbox_not_found:
+			continue
 		address = (member.email or "").strip()
 		validated = validate_email_address(address, throw=False)
 		valid_address = (
@@ -922,12 +928,28 @@ def get_dashboard_emails(email_group: str) -> list[str]:
 # @dokos
 def dashboard_category_matches(member: dict, category: str) -> bool:
 	if category == "Active":
-		return member["membership_status"] == "Active" and not member["unsubscribed"]
+		return member["membership_status"] == "Active" and not member["unsubscribed"] and not member["mailbox_not_found"]
 	if category == "Unsubscribed":
 		return member["unsubscribed"]
+	if category == "Error":
+		return member["mailbox_not_found"]
 	if category == "Generic":
 		return member["generic"]
 	return True
+
+
+# @dokos
+@frappe.whitelist(methods=["POST"])
+def reset_mailbox_error(email_group: str, member_name: str):
+	group = frappe.get_doc("Email Group", email_group)
+	group.check_permission("write")
+	member = frappe.get_doc("Email Group Member", member_name)
+	member.check_permission("write")
+	if member.email_group != group.name or not get_readable_member_sources(group.name, member.sources).get(member.name):
+		frappe.throw(_("Email group member not found."), frappe.PermissionError)
+	if not member.mailbox_not_found:
+		frappe.throw(_("This address is not marked as unavailable."))
+	member.db_set("mailbox_not_found", 0)
 
 
 # @dokos

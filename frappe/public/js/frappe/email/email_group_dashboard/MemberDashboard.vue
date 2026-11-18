@@ -12,6 +12,11 @@
 				<strong data-count="unsubscribed">—</strong>
 				<small>{{ __("Not automatically re-subscribed") }}</small>
 			</div>
+			<button type="button" data-open-error-members>
+				<span>{{ __("Addresses in Error") }}</span>
+				<strong data-count="error">—</strong>
+				<small>{{ __("View addresses to check") }}</small>
+			</button>
 			<div>
 				<span>{{ __("Synchronization Failures") }}</span>
 				<strong data-count="failed-sources">—</strong>
@@ -62,6 +67,10 @@
 				</button>
 				<button type="button" class="email-group-dashboard__filter" data-category="Unsubscribed">
 					{{ __("Unsubscribed") }} <span data-count="unsubscribed">—</span>
+				</button>
+				<!-- @dokos -->
+				<button type="button" class="email-group-dashboard__filter" data-category="Error">
+					{{ __("In Error") }} <span data-count="error">—</span>
 				</button>
 				<!-- @dokos -->
 				<button type="button" class="email-group-dashboard__filter" data-category="Generic">

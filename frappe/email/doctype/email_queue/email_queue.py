@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import json
 import quopri
+import re  # @dokos
+import smtplib  # @dokos
 import traceback
 from contextlib import suppress
 from email.parser import Parser
@@ -272,13 +274,18 @@ class EmailQueue(Document):
 						msg_bytes = validate_and_prepare_message(message)
 						mail_options, rcpt_options = get_smtp_options()
 
-						ctx.smtp_server.session.sendmail(
-							from_addr=self.sender,
-							to_addrs=recipient.recipient,
-							msg=msg_bytes,
-							mail_options=mail_options,
-							rcpt_options=rcpt_options,
-						)
+						# @dokos
+						try:
+							ctx.smtp_server.session.sendmail(
+								from_addr=self.sender,
+								to_addrs=recipient.recipient,
+								msg=msg_bytes,
+								mail_options=mail_options,
+								rcpt_options=rcpt_options,
+							)
+						except smtplib.SMTPRecipientsRefused as error:
+							self.record_missing_mailbox(recipient.recipient, error)
+							raise
 
 				ctx.update_recipient_status_to_sent(recipient)
 
@@ -288,6 +295,23 @@ class EmailQueue(Document):
 
 			if last_message and ctx.email_account_doc.append_emails_to_sent_folder:
 				ctx.email_account_doc.append_email_to_sent_folder(last_message)
+
+	# @dokos
+	def record_missing_mailbox(self, email: str, error: smtplib.SMTPRecipientsRefused):
+		if self.reference_doctype != "Email Group":
+			return
+		for rejected_email, (code, message) in error.recipients.items():
+			if rejected_email.strip().casefold() != email.strip().casefold() or not 500 <= code < 600:
+				continue
+			message = message.decode("utf-8", errors="replace") if isinstance(message, bytes) else str(message)
+			if re.search(r"\b5\.1\.1\b", message):
+				frappe.db.set_value(
+					"Email Group Member",
+					{"email_group": self.reference_name, "canonical_email": email.strip().casefold()},
+					"mailbox_not_found",
+					1,
+					update_modified=False,
+				)
 
 	# @dokos
 	def get_current_email_group_recipients(self):

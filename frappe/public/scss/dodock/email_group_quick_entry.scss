@@ -1,0 +1,260 @@
+// @dokos: Scoped styling for the mailing-list quick entry, based on the supplied Espresso mockup.
+.modal.email-group-quick-entry {
+	.modal-dialog {
+		width: min(960px, calc(100% - 32px));
+		max-width: 960px;
+	}
+
+	.modal-content {
+		background-color: var(--modal-bg, var(--card-bg));
+		border: 0;
+		border-radius: var(--radius-2xl);
+		box-shadow: var(--shadow-xl);
+		overflow: hidden;
+	}
+
+	.modal-header {
+		align-items: center;
+		border-bottom: 0;
+		padding: 30px 40px 12px;
+
+		.modal-title {
+			color: var(--heading-color);
+			font-size: 1.5rem;
+			font-weight: 600;
+			line-height: 1.25;
+		}
+	}
+
+	.modal-body {
+		max-height: calc(100vh - 170px);
+		overflow-y: auto;
+		padding: 20px 40px 28px;
+	}
+
+	.modal-footer {
+		align-items: center;
+		border-top: 1px solid var(--border-color);
+		background-color: var(--control-bg);
+		justify-content: flex-end;
+		padding: 18px 40px;
+
+		.custom-actions {
+			display: none;
+		}
+
+		.standard-actions {
+			align-items: center;
+			display: flex;
+			gap: 12px;
+			justify-content: flex-end;
+		}
+	}
+}
+
+// @dokos
+.email-group-quick-entry .frappe-control[data-fieldname="title"] {
+	margin-bottom: 22px;
+
+	.control-label {
+		color: var(--heading-color);
+		font-size: 1.125rem;
+		font-weight: 600;
+		margin-bottom: 8px;
+	}
+
+	.form-control {
+		border-radius: var(--radius-md);
+		font-size: 1.125rem;
+	min-height: 52px;
+		padding: 10px 16px;
+	}
+}
+
+// @dokos
+.email-group-quick-entry .frappe-control[data-fieldname="default_legal_basis"] {
+	margin: 22px 0 24px;
+
+	.control-label {
+		color: var(--heading-color);
+		font-size: 1.125rem;
+		font-weight: 600;
+		margin-bottom: 8px;
+	}
+
+	.form-control {
+		border-radius: var(--radius-md);
+		font-size: 1.125rem;
+		min-height: 48px;
+		padding: 8px 16px;
+		padding-inline-end: 44px;
+	}
+
+	.control-input .select-icon {
+		top: 50%;
+		right: 16px;
+		transform: translateY(-50%);
+	}
+
+	.help-box {
+		color: var(--text-muted);
+		font-size: 0.95rem;
+		line-height: 1.45;
+		margin-top: 8px;
+	}
+}
+
+// @dokos
+.mailing-list-choice-group {
+	border: 0;
+	margin: 0;
+	min-width: 0;
+	padding: 0;
+
+	&__label {
+		color: var(--heading-color);
+		font-size: 1.125rem;
+		font-weight: 600;
+		margin-bottom: 10px;
+	}
+
+	&__help {
+		color: var(--text-muted);
+		font-size: 0.95rem;
+		line-height: 1.45;
+		margin: 10px 0 0;
+	}
+}
+
+// @dokos
+.mailing-list-choice-grid {
+	display: grid;
+	gap: 14px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+// @dokos
+.mailing-list-choice-group--email-group-type .mailing-list-choice {
+	min-height: 150px;
+}
+
+// @dokos
+.mailing-list-choice {
+	align-items: center;
+	background-color: var(--card-bg);
+	border: 1px solid var(--border-color);
+	border-radius: var(--radius-xl);
+	cursor: pointer;
+	display: flex;
+	gap: 16px;
+	min-height: 112px;
+	padding: 18px 22px;
+	transition:
+		background-color 140ms ease-out,
+		border-color 140ms ease-out;
+
+	&:hover {
+		border-color: color-mix(in srgb, var(--primary) 48%, var(--border-color));
+	}
+
+	&:focus-within {
+		outline: 3px solid color-mix(in srgb, var(--primary) 30%, transparent);
+		outline-offset: 2px;
+	}
+
+	&.is-selected {
+		background-color: color-mix(in srgb, var(--primary) 6%, var(--card-bg));
+		border-color: var(--primary);
+	}
+
+	input[type="radio"] {
+		accent-color: var(--primary);
+		flex: 0 0 auto;
+		height: 20px;
+		margin: 0;
+		width: 20px;
+	}
+
+	&__content {
+		display: grid;
+		gap: 4px;
+	}
+
+	&__title {
+		color: var(--heading-color);
+		font-size: 1.125rem;
+		font-weight: 600;
+		line-height: 1.3;
+	}
+
+	&__description {
+		color: var(--text-muted);
+		font-size: 1rem;
+		line-height: 1.35;
+	}
+}
+
+// @dokos
+.email-group-hidden-control {
+	display: none !important;
+}
+
+// @dokos
+.mailing-list-primary-action {
+	--bt-solid-bg: var(--btn-primary);
+	--bt-solid-bg-hover: var(--btn-primary);
+	--bt-solid-bg-active: var(--btn-primary);
+	--bt-solid-fg: var(--btn-color-primary, #fff);
+	--bt-disabled-bg: color-mix(in srgb, var(--btn-primary) 35%, var(--card-bg));
+	--bt-disabled-fg: var(--text-muted);
+	height: 44px;
+	border-radius: var(--radius-md);
+	font-size: 1rem;
+	font-weight: 600;
+	padding-inline: 22px;
+}
+
+// @dokos
+.mailing-list-secondary-action {
+	--bt-fg: var(--text-color);
+	--bt-border: var(--border-color);
+	--bt-border-hover: var(--primary);
+	height: 44px;
+	border-radius: var(--radius-md);
+	font-size: 1rem;
+	padding-inline: 22px;
+}
+
+@media (max-width: 600px) {
+	// @dokos
+	.mailing-list-choice-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	// @dokos
+	.mailing-list-choice {
+		min-height: 96px;
+		padding: 16px;
+	}
+
+	// @dokos
+	.modal.email-group-quick-entry {
+		.modal-dialog {
+			margin: 8px;
+			width: calc(100% - 16px);
+		}
+
+		.modal-header {
+			padding: 24px 22px 10px;
+		}
+
+		.modal-body {
+			max-height: calc(100vh - 150px);
+			padding: 18px 22px 24px;
+		}
+
+		.modal-footer {
+			padding: 14px 22px;
+		}
+	}
+}

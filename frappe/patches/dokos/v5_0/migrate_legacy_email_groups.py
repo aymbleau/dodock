@@ -125,7 +125,10 @@ def migrate_legacy_members(email_groups: list[str]) -> dict:
 			valid_email = validate_email_address((row.email or "").strip(), throw=False)
 			if not valid_email:
 				frappe.db.set_value(
-					"Email Group Member", member_name, "unsubscribed", 1, update_modified=False
+					"Email Group Member",
+					member_name,
+					{"unsubscribed": 1, "membership_status": "Inactive"},
+					update_modified=False,
 				)
 				result["anomalies"] += 1
 				if len(result["anomaly_samples"]) < ANOMALY_SAMPLE_SIZE:

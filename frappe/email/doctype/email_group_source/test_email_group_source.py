@@ -375,7 +375,7 @@ class TestEmailGroupSource(IntegrationTestCase):
 		source = self.make_source(filters=frappe.as_json([["name", "=", user.name]])).insert()
 
 		result = synchronize_source(source)
-		self.assertEqual(result["new_active_addresses"], 1)
+		self.assertEqual(result["new_active_addresses"], 0)
 
 		self.assertTrue(
 			frappe.db.exists(

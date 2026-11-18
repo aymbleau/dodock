@@ -1,5 +1,5 @@
 <template>
-	<div class="email-group-dashboard" data-category="All" data-start="0">
+	<div ref="dashboard" class="email-group-dashboard" data-category="All" data-start="0">
 		<!-- Member and synchronization indicators -->
 		<div class="email-group-dashboard__indicators">
 			<button type="button" class="email-group-dashboard__active-members" data-open-active-members>
@@ -96,11 +96,12 @@
 						<th>{{ __("Legal Basis") }}</th>
 						<th>{{ __("Sources") }}</th>
 						<th>{{ __("Status") }}</th>
+						<th><span class="sr-only">{{ __("Actions") }}</span></th>
 					</tr>
 				</thead>
 				<tbody data-members>
 					<tr>
-						<td colspan="6" class="text-muted text-center">{{ __("Loading…") }}</td>
+						<td colspan="7" class="text-muted text-center">{{ __("Loading…") }}</td>
 					</tr>
 				</tbody>
 			</table>
@@ -122,7 +123,7 @@
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue"; // @dokos
 
 defineProps({
 	hasCustomerGroup: Boolean,
@@ -131,4 +132,18 @@ defineProps({
 	removeButton: String,
 });
 const includingGeneric = computed(() => window.__("including {0} generic addresses", ["<span data-count='generic'>—</span>"]));
+
+// @dokos
+const dashboard = ref(null);
+
+// @dokos
+function closeMemberMenus(event) {
+	dashboard.value?.querySelectorAll(".email-group-dashboard__member-actions-menu[open]").forEach((menu) => {
+		if (!menu.contains(event.target)) menu.open = false;
+	});
+}
+
+// @dokos
+onMounted(() => document.addEventListener("click", closeMemberMenus));
+onBeforeUnmount(() => document.removeEventListener("click", closeMemberMenus)); // @dokos
 </script>

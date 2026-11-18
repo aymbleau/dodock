@@ -72,7 +72,7 @@ class TestLegacyEmailGroupMigration(IntegrationTestCase):
 		self.assertEqual(group.email_group_type, migration.LEGACY_GROUP_TYPE)
 		self.assertEqual(group.default_legal_basis, migration.LEGACY_LEGAL_BASIS)
 		self.assertEqual(group.membership_mode, "Static")
-		self.assertEqual(group.total_subscribers, 3)
+		self.assertEqual(group.total_subscribers, 1)
 
 		self.assertTrue(frappe.db.exists("Email Group Member", first.name))
 		self.assertTrue(frappe.db.exists("Email Group Member", second.name))
@@ -80,7 +80,8 @@ class TestLegacyEmailGroupMigration(IntegrationTestCase):
 		duplicate = frappe.get_doc("Email Group Member", second.name)
 		self.assertEqual(survivor.email, "Member@Example.com")
 		self.assertEqual(survivor.canonical_email, "member@example.com")
-		self.assertFalse(survivor.unsubscribed)
+		self.assertTrue(survivor.unsubscribed)
+		self.assertEqual(survivor.membership_status, "Inactive")
 		self.assertEqual(survivor.legal_basis, migration.LEGACY_LEGAL_BASIS)
 		self.assertEqual(survivor.legal_basis_source, migration.LEGACY_LEGAL_BASIS_SOURCE)
 		# @dokos: the patch bypasses validation, so prove migrated members stay saveable.
@@ -116,6 +117,7 @@ class TestLegacyEmailGroupMigration(IntegrationTestCase):
 		invalid_member = frappe.get_doc("Email Group Member", invalid.name)
 		self.assertEqual(invalid_member.canonical_email, "invalid address")
 		self.assertTrue(invalid_member.unsubscribed)
+		self.assertEqual(invalid_member.membership_status, "Inactive")
 		self.assertFalse(
 			frappe.db.exists(
 				"Email Group Unsubscribe", {"email_group": group.name, "email": "invalid address"}

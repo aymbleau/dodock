@@ -136,11 +136,13 @@ class TestEmailGroupMember(IntegrationTestCase):
 
 		member.unsubscribed = 1
 		member.save()
+		self.assertEqual(member.membership_status, "Inactive")
 		member.save()
 		self.assertEqual([event.event_type for event in member.events], ["Subscribed", "Unsubscribed"])
 
 		member.unsubscribed = 0
 		member.save()
+		self.assertEqual(member.membership_status, "Active")
 		self.assertEqual(
 			[event.event_type for event in member.events], ["Subscribed", "Unsubscribed", "Subscribed"]
 		)

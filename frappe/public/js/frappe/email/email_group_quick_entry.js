@@ -336,8 +336,7 @@ frappe.ui.form.EmailGroupQuickEntryForm = class extends frappe.ui.form.QuickEntr
 				{ email_group: this.doc.name, responsible_user: this.doc.owner },
 				(source_dialog) => {
 					if (source_dialog instanceof frappe.ui.form.QuickEntryForm) {
-						source_dialog.after_insert = (source) =>
-							frappe.set_route("Form", "Email Group", source.email_group);
+						source_dialog.after_insert = () => source_dialog.open_form_if_not_list();
 						source_dialog.skip_redirect_on_error = true;
 					}
 				},

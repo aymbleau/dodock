@@ -111,6 +111,9 @@ frappe.ui.form.EmailGroupSourceQuickEntryForm = class extends frappe.ui.form.Qui
 
 	// @dokos
 	open_form_if_not_list() {
+		if (cur_frm?.doctype === "Email Group" && cur_frm.docname === this.doc.email_group) {
+			return cur_frm.reload_doc();
+		}
 		return frappe.set_route("Form", "Email Group", this.doc.email_group);
 	}
 

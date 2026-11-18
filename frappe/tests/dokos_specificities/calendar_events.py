@@ -922,3 +922,42 @@ class TestDokosEventSharedParticipantCommunication(FrappeTestCase):
 			Event.after_insert(doc)
 
 		doc.db_set.assert_called_once_with("owner", "calendar.user@example.com")
+
+
+class TestDokosEventParticipantContactMatch(FrappeTestCase):
+	"""Event participants match a user through their Contact, never through upstream's
+	reference_doctype/reference_docname columns, which the dokos Event Participants lacks.
+
+	The frappe#47563 port (!13281) brought upstream's `_is_participant` and
+	`_participant_condition`, which read `ep.reference_doctype`: every Event list query
+	failed with an unknown column. The -Xtheirs resolution also replaced the fork's
+	query-builder `_get_events` with upstream's raw SQL.
+	"""
+
+	def test_contact_user_and_email_match(self):
+		from frappe.core.doctype.user.test_user import test_user
+		from frappe.desk.doctype.event.event import (
+			_is_participant,
+			get_events,
+			get_permission_query_conditions,
+		)
+
+		with test_user(roles=[], generated_id=True) as user:
+			linked = frappe.get_doc(
+				doctype="Contact", first_name=frappe.generate_hash(length=8), user=user.name
+			).insert(ignore_permissions=True)
+			event = frappe.get_doc(
+				doctype="Event",
+				subject="_Test Contact Participant",
+				event_type="Private",
+				starts_on="2025-06-10 10:00:00",
+				event_participants=[{"contact": linked.name}],
+			).insert()
+
+			self.assertTrue(_is_participant(frappe._dict(contact=linked.name), user.name))
+			self.assertTrue(_is_participant(frappe._dict(contact=None, email=user.email.upper()), user.name))
+			self.assertNotIn("reference_doc", get_permission_query_conditions(user.name))
+
+			with self.set_user(user.name):
+				self.assertIn(event.name, frappe.get_list("Event", pluck="name"))
+				self.assertIn(event.name, [e.name for e in get_events(start="2025-06-01", end="2025-06-30")])

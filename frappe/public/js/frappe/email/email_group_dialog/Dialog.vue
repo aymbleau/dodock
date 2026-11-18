@@ -1,20 +1,16 @@
 <template>
 	<div>
 		<!-- @dokos -->
-		<div class="text-muted small mb-2" aria-live="polite">
-			{{ __("{0} accessible records", [docnames.length]) }}
-			<span v-if="list_loaded && is_sample">
-				· {{ __("Counts below apply to the preview only.") }}</span
-			>
-			<span v-if="list_loaded">
-				· {{ __("{0} unique candidate addresses", [candidate_count]) }}</span
-			>
-			<span v-if="list_loaded">
-				· {{ __("{0} admissible addresses", [admissible_emails.length]) }}</span
-			>
-			<span v-if="list_loaded && !is_sample">
-				· {{ __("{0} addresses selected", [selectable_checked.length]) }}</span
-			>
+		<div v-if="list_loaded" class="mb-2" aria-live="polite">
+			<div class="font-weight-bold">{{ add_summary }}</div>
+			<div v-if="is_sample" class="text-muted small">{{ __("Counts below apply to the preview only.") }}</div>
+			<div class="email-group-dialog__counts">
+				<span class="es-badge" data-theme="blue">{{ __("{0} contacts", [preview_counts.contacts], "Mailing list preview") }}</span>
+				<span class="es-badge" data-theme="blue">{{ __("{0} generic addresses", [preview_counts.generic], "Mailing list preview") }}</span>
+				<span class="es-badge">{{ __("{0} already members", [preview_counts.members], "Mailing list preview") }}</span>
+				<span class="es-badge" data-theme="orange">{{ __("{0} unsubscribed", [preview_counts.unsubscribed], "Mailing list preview") }}</span>
+				<span class="es-badge" data-theme="orange">{{ __("{0} without an email address", [preview_counts.no_email], "Mailing list preview") }}</span>
+			</div>
 		</div>
 		<!-- @dokos -->
 		<div v-if="list_info" class="text-muted small mb-2">
@@ -326,6 +322,18 @@ export default {
 		this.preview_version++;
 	},
 	computed: {
+		// @dokos
+		preview_counts() {
+			const groups = { contacts: new Set(), generic: new Set(), members: new Set(), unsubscribed: new Set(), no_email: new Set() };
+			for (const row of this.candidates) {
+				const email = row.canonical_email;
+				if (row.status === "admissible" && email) groups[row.is_fallback ? "generic" : "contacts"].add(email);
+				if (row.reason === "already_member" && email) groups.members.add(email);
+				if (row.status === "excluded" && email && row.reason !== "doctype_disabled") groups.unsubscribed.add(email);
+				if (row.status === "no_email") groups.no_email.add(JSON.stringify([row.reference_doctype, row.reference_name, row.contact]));
+			}
+			return Object.fromEntries(Object.entries(groups).map(([key, values]) => [key, values.size]));
+		},
 		// @dokos
 		is_sample() {
 			return Boolean(this.preview_info?.truncated);
@@ -869,6 +877,14 @@ export default {
 </script>
 
 <style>
+/* @dokos */
+.email-group-dialog__counts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--spacing-1, 4px);
+	margin-top: var(--spacing-2, 8px);
+}
+
 /* @dokos */
 .email-group-dialog__show-all {
 	margin-top: var(--spacing-2, 8px);

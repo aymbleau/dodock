@@ -51,6 +51,25 @@ before(async () => {
 });
 
 // @dokos
+test("preview counts distinct addresses and separates exclusions", () => {
+  const candidates = [
+    { status: "admissible", canonical_email: "person@example.com" },
+    { status: "admissible", canonical_email: "person@example.com" },
+    { status: "admissible", canonical_email: "info@example.com", is_fallback: true },
+    { status: "duplicate", reason: "already_member", canonical_email: "member@example.com" },
+    { status: "excluded", reason: "email_group", canonical_email: "optout@example.com" },
+    { status: "no_email", reference_doctype: "Customer", reference_name: "C1" },
+  ];
+  assert.deepEqual(Dialog.computed.preview_counts.call({ candidates }), {
+    contacts: 1,
+    generic: 1,
+    members: 1,
+    unsubscribed: 1,
+    no_email: 1,
+  });
+});
+
+// @dokos
 test("customer names prefill contact fields without inventing a company person's name", () => {
   assert.deepEqual(
     customer_contact_name({

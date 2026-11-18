@@ -24,7 +24,10 @@ async function loadSources() {
 			doctype: "Email Group Source",
 			filters: { email_group: props.emailGroup },
 			// @dokos
-			fields: ["name", "source_doctype", "filters", "enabled", "last_sync_at", "responsible_user"],
+			fields: [
+				"name", "source_doctype", "filters", "enabled", "last_sync_at", "responsible_user",
+				"selection_mode", "contact_discovery", "generic_email_field",
+			],
 			order_by: "modified desc",
 			limit_page_length: 0,
 		});
@@ -150,16 +153,30 @@ async function toggleSource(source, event) {
 				<div class="email-group-source__filters">
 					<span class="text-muted">{{ __("Filters") }}</span>
 					<p v-if="source.filterRows === null" class="text-muted">{{ __("Unable to display filters") }}</p>
-					<p v-else-if="!source.filterRows.length" class="text-muted">{{ __("No filters") }}</p>
+					<p v-else-if="!source.filterRows.length" class="text-muted">{{ __("None") }}</p>
 					<ul v-else class="email-group-source__filter-list">
 						<li v-for="(condition, index) in source.filterRows" :key="index">
 							<span v-for="(part, partIndex) in condition" :key="partIndex">{{ formatFilterPart(part) }}</span>
 						</li>
 					</ul>
 				</div>
+				<div class="email-group-source__resolution">
+					<div>
+						<span class="text-muted">{{ __("Selection Mode") }}: </span>
+						<strong>{{ __(source.selection_mode, null, "Email Group Source") }}</strong>
+					</div>
+					<div>
+						<span class="text-muted">{{ __("Contact Discovery") }}: </span>
+						<strong>{{ __(source.contact_discovery, null, "Email Group Source") }}</strong>
+					</div>
+					<div v-if="source.generic_email_field">
+						<span class="text-muted">{{ __("Generic Email Field") }}: </span>
+						<strong>{{ source.generic_email_field }}</strong>
+					</div>
+				</div>
 				<div class="email-group-source__details text-muted">
 					<span>{{ __("Last Source Update") }}: {{ formatDateTime(source.last_sync_at) }}</span>
-					<span>{{ __("Auto Update By") }}: {{ source.responsible_user || "—" }}</span>
+					<span>{{ __("Responsible User") }}: {{ source.responsible_user || "—" }}</span>
 				</div>
 			</div>
 		</div>

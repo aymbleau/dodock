@@ -1010,6 +1010,14 @@
 }
 
 // @dokos
+.email-group-source__resolution {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--spacing-4, 16px);
+	margin-top: var(--spacing-4, 16px);
+}
+
+// @dokos
 .email-group-source__details {
 	flex-wrap: wrap;
 	margin-top: var(--spacing-3, 12px);

@@ -187,20 +187,24 @@ async function toggleSource(source, event) {
 							<span v-for="(part, partIndex) in condition" :key="partIndex">{{ formatFilterPart(part) }}</span>
 						</li>
 					</ul>
-				</div>
-				<div class="email-group-source__resolution">
-					<fieldset v-if="canEdit && source.contact_discovery !== 'None' && source.selection_mode !== 'Direct Email'" class="email-group-source__selection">
-						<legend class="email-group-source__selection-label">{{ __("Selection Mode") }}</legend>
-						<div class="email-group-source__selection-options">
-							<label v-for="mode in ['Primary Contact', 'All Contacts']" :key="mode">
+					<div v-if="canEdit && source.contact_discovery !== 'None' && source.selection_mode !== 'Direct Email'" class="email-group-source__selection-row">
+						<span class="text-muted" aria-hidden="true">{{ __("Selection Mode") }}</span>
+						<fieldset class="email-group-source__selection">
+						<legend class="sr-only">{{ __("Selection Mode") }}</legend>
+						<div class="email-group-source__selection-options es-tab-buttons">
+							<label v-for="mode in ['Primary Contact', 'All Contacts']" :key="mode" class="es-pill"
+								:data-state="source.selection_mode === mode ? 'active' : 'inactive'">
 								<input type="radio" :name="`selection-${source.name}`" :value="mode"
 									:checked="source.selection_mode === mode" :disabled="source.selectionSaving"
 									@change="updateSelectionMode(source, $event)" />
 								<span>{{ __(mode, null, "Email Group Source") }}</span>
 							</label>
 						</div>
-					</fieldset>
-					<div v-else>
+						</fieldset>
+					</div>
+				</div>
+				<div class="email-group-source__resolution">
+					<div v-if="!canEdit || source.contact_discovery === 'None' || source.selection_mode === 'Direct Email'">
 						<span class="text-muted">{{ __("Selection Mode") }}: </span>
 						<strong>{{ __(source.selection_mode, null, "Email Group Source") }}</strong>
 					</div>

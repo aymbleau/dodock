@@ -1050,31 +1050,48 @@
 }
 
 // @dokos
+.email-group-source__selection-row {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	flex-wrap: wrap;
+	gap: var(--spacing-2, 8px);
+	margin-top: var(--spacing-3, 12px);
+}
+
+// @dokos
 .email-group-source__selection {
 	margin: 0;
 	padding: 0;
 	border: 0;
 
-	.email-group-source__selection-label {
-		float: none;
-		width: auto;
-		margin: 0 0 var(--spacing-2, 8px);
-		font-size: var(--text-base, 14px);
-		font-weight: 400;
-		color: var(--text-muted);
-	}
-
 	.email-group-source__selection-options {
-		display: flex;
 		flex-wrap: wrap;
-		gap: var(--spacing-4, 16px);
+		max-width: 100%;
+		padding: var(--spacing-1, 4px);
+		background: var(--surface-gray-2);
 	}
 
 	label {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--spacing-2, 8px);
+		position: relative;
 		margin: 0;
+
+		&:has(input:focus-visible) {
+			outline: var(--focus-outline-default, 2px solid var(--outline-gray-3));
+		}
+
+		&:has(input:disabled) {
+			cursor: wait;
+			opacity: 0.6;
+		}
+	}
+
+	input {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
 	}
 }
 

@@ -76,6 +76,43 @@ class TestEmailQueue(IntegrationTestCase):
 			queue.send()
 
 		self.assertEqual(mail_context.build_message.call_args_list[0].args, (allowed_email,))
+		member = frappe.db.get_value(
+			"Email Group Member", {"email_group": email_group.name, "canonical_email": allowed_email}, "name"
+		)
+		mail_context.__exit__.return_value = False
+		mail_context.smtp_server.session.has_extn.return_value = False
+		frappe.flags.testing_email = True
+		try:
+			for code, message, expected in (
+				(450, b"4.2.0 Mailbox busy", 0),
+				(550, b"5.7.1 Delivery not authorized", 0),
+				(550, b"5.1.1 User unknown", 1),
+			):
+				mail_context.smtp_server.session.sendmail.side_effect = smtplib.SMTPRecipientsRefused(
+					{allowed_email: (code, message)}
+				)
+				with patch("frappe.email.doctype.email_queue.email_queue.SendMailContext", return_value=mail_context):
+					with self.assertRaises(smtplib.SMTPRecipientsRefused):
+						queue.send(force_send=True)
+				self.assertEqual(frappe.db.get_value("Email Group Member", member, "mailbox_not_found"), expected)
+		finally:
+			frappe.flags.testing_email = False
+
+		new_builder = QueueBuilder(
+			recipients=[], bcc=[allowed_email, blocked_email], reference_doctype="Email Group",
+			reference_name=email_group.name, communication=communication.name,
+		)
+		self.assertEqual(new_builder.final_bcc(), [])
+		self.assertEqual(queue.get_current_email_group_recipients(), set())
+		from frappe.email.doctype.email_group.email_group import get_copy_addresses_data
+
+		with self.assertRaises(frappe.ValidationError):
+			get_copy_addresses_data(email_group.name, selected_emails=[allowed_email], for_sending=True)
+		with patch.object(queue, "update_status"), patch(
+			"frappe.email.doctype.email_queue.email_queue.notify_email_group_delivery_result"
+		), patch("frappe.email.doctype.email_queue.email_queue.SendMailContext") as context:
+			queue.send(force_send=True)
+			context.assert_not_called()
 
 	# @dokos
 	def test_email_group_delivery_notification_waits_for_all_queues_and_summarizes(self):

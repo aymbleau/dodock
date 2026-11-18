@@ -10,7 +10,7 @@ from frappe.core.doctype.installed_applications.installed_applications import ge
 from frappe.geo.country_info import get_country_info
 from frappe.permissions import AUTOMATIC_ROLES
 from frappe.translate import send_translations, set_default_language
-from frappe.utils import cint, get_user_by_email, now, strip
+from frappe.utils import cint, get_user_by_email, strip
 from frappe.utils.background_jobs import defer_enqueue_after_commit
 from frappe.utils.password import update_password
 from frappe.utils.synchronization import LockTimeoutError, filelock
@@ -507,8 +507,9 @@ def set_timezone(timezone=None, email=None):
 	# reshaped set_timezone(args) into set_timezone(timezone=None) and enqueued it; this fork also
 	# needs the initial admin (identified by email) to get the chosen time zone, so we thread `email`
 	# through the signature and the enqueue call instead of relying on the now-removed `args`.
-	if email:
-		frappe.db.set_value("User", email, "time_zone", timezone)
+	# The admin's user ID can differ from their email (frappe#46538): look it up by email.
+	if email and (user_id := get_user_by_email(email)):
+		frappe.db.set_value("User", user_id, "time_zone", timezone)  # @dokos
 
 
 def parse_args(args):  # nosemgrep

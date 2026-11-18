@@ -16,7 +16,6 @@ from frappe.model.document import Document
 from frappe.utils import (
 	convert_utc_to_system_timezone,
 	get_datetime,
-	get_email_address,
 	get_request_site_address,
 	get_system_timezone,
 )
@@ -418,55 +417,14 @@ def sync_events_from_google_calendar(g_calendar, method=None, page_length=500):
 		return _("{0} Google Calendar Events synced.").format(len(results))
 
 
-def insert_event_to_calendar(account, event, recurrence=None):
-	"""
-	Inserts event in Frappe Calendar during Sync
-	"""
-	calendar_event = {
-		"doctype": "Event",
-		"subject": event.get("summary") or "No Title",
-		"description": event.get("description"),
-		"google_calendar_event": 1,
-		"google_calendar": account.name,
-		"google_calendar_id": account.google_calendar_id,
-		"google_calendar_event_id": event.get("id"),
-		"google_meet_link": event.get("hangoutLink"),
-		"pulled_from_google_calendar": 1,
-		"event_type": "Public" if account.sync_as_public else "Private",
-	} | google_calendar_to_repeat_on(recurrence=recurrence, start=event.get("start"), end=event.get("end"))
-
-	e: Event = frappe.get_doc(calendar_event)
-	update_participants_in_event(calendar_event=e, google_event=event)
-	e.insert(ignore_permissions=True)
-	e.db_set("owner", account.user, update_modified=False)
-
-
-def update_participants_in_event(calendar_event: "Event", google_event: dict):
-	google_event_participants = [
-		attendee["email"] for attendee in google_event.get("attendees", []) if not attendee.get("self")
-	]
-	in_system_participants = frappe.get_all(
-		"User",
-		filters={
-			"email": ("in", [email.lower() for email in google_event_participants]),
-			"name": ("!=", "Guest"),
-		},
-		pluck="name",
-	)
-
-	existing_calendar_participants = [
-		participant.reference_docname
-		for participant in calendar_event.event_participants
-		if participant.reference_doctype == "User"
-	]
-
-	for participant in in_system_participants:
-		if participant not in existing_calendar_participants:
-			calendar_event.add_participant("User", participant)
-
-	# Add a Guest user to indicate participants not in the system
-	if len(in_system_participants) < len(google_event_participants):
-		calendar_event.add_participant("User", "Guest")
+#: Google 403 reasons that mean "come back later" rather than "this integration is broken".
+GCAL_TRANSIENT_403_REASONS = {
+	"rateLimitExceeded",
+	"userRateLimitExceeded",
+	"quotaExceeded",
+	"dailyLimitExceeded",
+	"backendError",
+}
 
 
 def classify_gcal_error(err: "HttpError") -> str:
@@ -583,68 +541,8 @@ def format_date_according_to_google_calendar(all_day, starts_on, ends_on=None):
 def get_timezone_naive_datetime(gcalendar_date_object):
 	import pytz
 
-	return [recurrence]
-
-
-def get_week_number(dt: date):
-	"""Return the week number of the month for the specified date.
-
-	https://stackoverflow.com/questions/3806473/python-week-number-of-the-month/16804556
-	"""
-	first_day = dt.replace(day=1)
-
-	dom = dt.day
-	adjusted_dom = dom + first_day.weekday()
-
-	return ceil(adjusted_dom / 7.0)
-
-
-def get_recurrence_parameters(recurrence: str) -> RecurrenceParameters:
-	recurrence = recurrence.split(";")
-	frequency, until, byday = None, None, []
-
-	for token in recurrence:
-		if "RRULE:FREQ" in token:
-			frequency = token
-
-		elif "UNTIL" in token:
-			_until = token.replace("UNTIL=", "").rstrip("Z")
-			fmt = "%Y%m%dT%H%M%S" if "T" in _until else "%Y%m%d"
-			until = datetime.strptime(_until, fmt)
-
-		elif "BYDAY" in token:
-			byday = token.split("=", 1)[1].split(",")
-
-	return frequency, until, byday
-
-
-def get_conference_data(doc):
-	return {
-		"createRequest": {"requestId": doc.name, "conferenceSolutionKey": {"type": "hangoutsMeet"}},
-		"notes": doc.description,
-	}
-
-
-def get_attendees(doc):
-	"""Return a list of dicts with attendee emails, if available in event_participants table."""
-	attendees, email_not_found = [], []
-	owner = get_email_address(frappe.db.get_value("Google Calendar", doc.google_calendar, "user"))
-
-	for participant in doc.event_participants:
-		p_email = participant.get("email")
-		if p_email and p_email != owner:
-			attendees.append({"email": p_email})
-		else:
-			email_not_found.append({"dt": participant.reference_doctype, "dn": participant.reference_docname})
-
-	if email_not_found:
-		frappe.msgprint(
-			_("Contact / email not found. Did not add attendee for -<br>{0}").format(
-				"<br>".join(f"{d.get('dt')} {d.get('dn')}" for d in email_not_found)
-			),
-			alert=True,
-			indicator="yellow",
-		)
+	if not gcalendar_date_object.get("dateTime"):
+		return None
 
 	if aware_dt := get_datetime(gcalendar_date_object.get("dateTime")):
 		naive_dt = aware_dt.astimezone(pytz.utc).replace(tzinfo=None)

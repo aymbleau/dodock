@@ -94,7 +94,8 @@
    "in_global_search": 1,
    "is_personal_identification_data": 1,
    "label": "User Id",
-   "options": "User"
+   "options": "User",
+   "search_index": 1
   },
   {
    "fieldname": "cb00",
@@ -299,7 +300,7 @@
  "image_field": "image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-09 17:31:05.302716",
+ "modified": "2026-11-17 11:13:11.868270",
  "modified_by": "Administrator",
  "module": "Contacts",
  "name": "Contact",

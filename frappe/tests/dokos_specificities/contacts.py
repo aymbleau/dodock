@@ -192,3 +192,41 @@ class TestDokosContactEmailGroupTrimming(FrappeTestCase):
 
 		with self.assertRaises(frappe.ValidationError):
 			add_to_email_group(contact.name, group.name, "someone.else@example.com")
+
+
+class TestDokosAddressNoAutoLinkForSystemUser(FrappeTestCase):
+	"""@dokos: an Address created by a System User is not auto-linked to the parties of
+	that user's own Contact (origin e8b505804ca). System Users manage addresses for many
+	parties. The frappe#46595 port (!13283, -Xtheirs) dropped the user_type check while it
+	replaced the email lookup with `get_user_contacts`.
+	"""
+
+	def _link_address_as(self, user_type):
+		from frappe.core.doctype.user.test_user import test_user
+
+		roles = ["System Manager"] if user_type == "System User" else []
+		with test_user(roles=roles, generated_id=True) as user:
+			self.assertEqual(user.user_type, user_type)
+			# the User's own Contact is created synchronously only when frappe.in_test is set
+			if not frappe.db.exists("Contact", {"user": user.name}):
+				frappe.get_doc(
+					doctype="Contact",
+					first_name=frappe.generate_hash(length=8),
+					user=user.name,
+					email_ids=[{"email_id": user.email, "is_primary": 1}],
+				).insert(ignore_permissions=True)
+			for name in frappe.get_all("Contact", {"user": user.name}, pluck="name"):
+				contact = frappe.get_doc("Contact", name)
+				contact.append("links", {"link_doctype": "User", "link_name": "Administrator"})
+				contact.save(ignore_permissions=True)
+
+			address = frappe.new_doc("Address")
+			address.owner = user.name
+			linked = address.link_address()
+			return linked, [(link.link_doctype, link.link_name) for link in address.links]
+
+	def test_system_user_address_is_not_auto_linked(self):
+		self.assertEqual(self._link_address_as("System User"), (False, []))
+
+	def test_website_user_address_is_auto_linked(self):
+		self.assertEqual(self._link_address_as("Website User"), (True, [("User", "Administrator")]))

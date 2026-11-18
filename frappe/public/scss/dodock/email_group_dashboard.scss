@@ -1060,6 +1060,23 @@
 }
 
 // @dokos
+.email-group-source__fallback {
+	margin-top: var(--spacing-3, 12px);
+
+	label {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-2, 8px);
+		margin: 0 0 var(--spacing-2, 8px);
+	}
+
+	select {
+		width: auto;
+		max-width: 100%;
+	}
+}
+
+// @dokos
 .email-group-source__selection {
 	margin: 0;
 	padding: 0;

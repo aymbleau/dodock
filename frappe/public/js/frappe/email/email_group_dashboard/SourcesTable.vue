@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import SourceFilters from "./SourceFilters.vue"; // @dokos
+import SourceFallback from "./SourceFallback.vue"; // @dokos
 
 const props = defineProps({
 	emailGroup: { type: String, required: true },
@@ -202,6 +203,8 @@ async function toggleSource(source, event) {
 						</div>
 						</fieldset>
 					</div>
+					<SourceFallback v-if="canEdit && source.contact_discovery !== 'None' && source.selection_mode !== 'Direct Email'"
+						:source="source" @saved="onChanged" />
 				</div>
 				<div class="email-group-source__resolution">
 					<div v-if="!canEdit || source.contact_discovery === 'None' || source.selection_mode === 'Direct Email'">

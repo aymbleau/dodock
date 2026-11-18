@@ -285,6 +285,11 @@ frappe.ui.form.EmailGroupQuickEntryForm = class extends frappe.ui.form.QuickEntr
 	}
 
 	// @dokos
+	open_form_if_not_list() {
+		return frappe.set_route("Form", "Email Group", this.doc.name);
+	}
+
+	// @dokos
 	async process_after_insert(response) {
 		if (response.message.membership_mode !== "Dynamic") {
 			super.process_after_insert(response);
@@ -302,6 +307,7 @@ frappe.ui.form.EmailGroupQuickEntryForm = class extends frappe.ui.form.QuickEntr
 			} else if (this.after_insert) {
 				await this.after_insert(this.doc);
 			}
+			await frappe.set_route("Form", "Email Group", this.doc.name);
 			await new Promise((resolve) => setTimeout(resolve, 0));
 			if (!frappe.model.can_create("Email Group Source")) {
 				frappe.msgprint(__("The mailing list was created. You do not have permission to add a source."));
@@ -330,7 +336,8 @@ frappe.ui.form.EmailGroupQuickEntryForm = class extends frappe.ui.form.QuickEntr
 				{ email_group: this.doc.name, responsible_user: this.doc.owner },
 				(source_dialog) => {
 					if (source_dialog instanceof frappe.ui.form.QuickEntryForm) {
-						source_dialog.after_insert = () => {};
+						source_dialog.after_insert = (source) =>
+							frappe.set_route("Form", "Email Group", source.email_group);
 						source_dialog.skip_redirect_on_error = true;
 					}
 				},

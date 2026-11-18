@@ -748,7 +748,6 @@ class TestPrivateWorkspacesReachTheirOwner(IntegrationTestCase):
 				"content": "[]",
 			}
 		).insert(ignore_permissions=True)
-		# cleanups run in reverse, so this one runs before `setUp` resets the user to Administrator
 		self.addCleanup(
 			frappe.delete_doc,
 			"Workspace",

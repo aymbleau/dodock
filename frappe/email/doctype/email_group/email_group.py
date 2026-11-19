@@ -13,6 +13,9 @@ from frappe import _
 from frappe.model.document import Document
 
 # @dokos
+from frappe.email.doctype.email_group.member_dashboard_filters import MemberDashboardFilters
+
+# @dokos
 from frappe.query_builder.functions import Lower, Trim
 from frappe.utils import split_emails, validate_email_address
 
@@ -597,17 +600,19 @@ def get_dashboard_data(
 	legal_basis_source: str = "",
 	origin_type: str = "",
 	relationship: str = "",
+	dashboard_filters: str = "",
 ) -> dict:
 	group = frappe.get_doc("Email Group", email_group)
 	group.check_permission("read")
 	start = max(int(start or 0), 0)
-	page_length = min(max(int(page_length or 20), 1), 100)
+	page_length = min(max(int(page_length or 20), 1), 500)  # @dokos
 
 	members = frappe.get_list(
 		"Email Group Member",
 		filters={"email_group": email_group},
 		fields=[
 			"name",
+			"creation",
 			"email",
 			"first_name",
 			"last_name",
@@ -666,6 +671,7 @@ def get_dashboard_data(
 		counts["error"] += int(bool(member.mailbox_not_found))
 		row = {
 			"name": member.name,
+			"creation": member.creation,
 			"email": member.email,
 			"member_label": " ".join(filter(None, (member.first_name, member.last_name)))
 			if not member.contact
@@ -721,8 +727,12 @@ def get_dashboard_data(
 				for source in row["sources"]
 			)
 		]
+
 	if relationship:
 		filtered_rows = [row for row in filtered_rows if row["relationship"] == relationship]
+	# @dokos
+	member_filters = MemberDashboardFilters(frappe.parse_json(dashboard_filters) if dashboard_filters else [])
+	filtered_rows = [row for row in filtered_rows if member_filters.matches(row)]
 	if search:
 		needle = search.strip().casefold()
 		filtered_rows = [

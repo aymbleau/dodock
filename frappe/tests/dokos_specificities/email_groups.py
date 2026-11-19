@@ -14,6 +14,7 @@ import frappe
 from frappe import scrub
 from frappe.email.doctype.email_group.test_utils import make_email_group
 from frappe.modules.utils import get_doc_path
+from frappe.tests import IntegrationTestCase
 from frappe.tests.utils import FrappeTestCase
 
 
@@ -41,6 +42,36 @@ class TestDokosEmailGroupSourcesDisplay(FrappeTestCase):
 		)
 		self.assertTrue(fields["import_doctype"]["hidden"])
 		self.assertTrue(fields["import_filters_display"]["hidden"])
+
+
+# @dokos
+class TestDokosEmailGroupSendingPreferences(IntegrationTestCase):
+	"""Keep the mailing-list sending preferences and their per-message tracking choice."""
+
+	def test_preferences_are_available_in_settings(self):
+		path = Path(frappe.get_app_path("frappe", "email", "doctype", "email_group", "email_group.json"))
+		definition = json.loads(path.read_text())
+		fields = {field["fieldname"]: field for field in definition["fields"]}
+		order = definition["field_order"]
+		for fieldname in ("track_opens_by_default", "preferred_email_account"):
+			self.assertLess(order.index("settings_tab"), order.index(fieldname))
+			self.assertLess(order.index(fieldname), order.index("synchronization_tab"))
+		self.assertEqual(fields["track_opens_by_default"]["default"], "0")
+		self.assertEqual(fields["preferred_email_account"]["options"], "Email Account")
+
+	def test_send_preserves_choice_and_defaults_to_disabled(self):
+		from frappe.core.doctype.communication import email
+		from frappe.email.doctype.email_group import email_group as email_group_module
+
+		with (
+			patch.object(frappe.permissions, "is_system_user", return_value=True),
+			patch.object(frappe, "has_permission"),
+			patch.object(email_group_module, "validate_email_group_recipients"),
+			patch.object(email, "_make") as make,
+		):
+			for value, expected in ((None, 0), (0, 0), (1, 1)):
+				email.make(doctype="Email Group", name="test-list", send_email=1, track_email_opens=value)
+				self.assertEqual(make.call_args.kwargs["track_email_opens"], expected)
 
 
 class TestDokosEmailGroupImportSource(FrappeTestCase):

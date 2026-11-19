@@ -615,6 +615,7 @@ Mailing lists (Email Group service, resolver, oppositions)
   ContactQuickEntryForm to map a contact_email field).
 
 Email Group (distribution lists)
+- Sending preferences stay in settings and open tracking is captured for each message.    -> email_groups.py (TestDokosEmailGroupSendingPreferences)
 - Dynamic lists keep the HTML mount for SourcesTable in their settings, while the legacy   -> email_groups.py (TestDokosEmailGroupSourcesDisplay)
   import DocType and filters stay hidden. The form cannot mount the table without its field.
 - EmailGroup.import_data raises "No Email field found" when the import doctype has no      -> email_groups.py (TestDokosEmailGroupImportSource)
@@ -1220,6 +1221,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 from frappe.tests.dokos_specificities.document_model import TestDokosDocumentModelMerge
 from frappe.tests.dokos_specificities.email_groups import (
 	TestDokosContactCommunicationPreferences,
+	TestDokosEmailGroupSendingPreferences,
 	TestDokosEmailGroupSourcesDisplay,
 )
 from frappe.tests.utils import FrappeTestCase

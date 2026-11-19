@@ -95,9 +95,8 @@ def get_unsubcribed_url(reference_doctype, reference_name, email, unsubscribe_me
 	return get_url(unsubscribe_method + "?" + get_signed_params(params))
 
 
-# @dokos
-@frappe.whitelist(allow_guest=True, methods=["GET", "POST"])
-def unsubscribe(doctype: str, name: str, email: str | None = None):
+@frappe.whitelist(allow_guest=True, methods=["GET"], rate_limit=None)
+def unsubscribe(doctype: str, name: str, email: str):
 	# unsubsribe from comments and communications
 	# @dokos
 	request_method = getattr(getattr(frappe.local, "request", None), "method", "GET")

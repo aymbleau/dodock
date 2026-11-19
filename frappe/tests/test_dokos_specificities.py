@@ -615,6 +615,9 @@ Mailing lists (Email Group service, resolver, oppositions)
   ContactQuickEntryForm to map a contact_email field).
 
 Email Group (distribution lists)
+- A mailing list nature is locked once used to send an email.                              -> email_groups.py (TestDokosEmailGroupNatureLock)
+- Sending preferences stay in settings and open tracking is captured for each message.    -> email_groups.py (TestDokosEmailGroupSendingPreferences)
+- The composer keeps the list sender and the per-message open tracking choice.             -> inline @dokos in frappe/views/communication.js
 - Dynamic lists keep the HTML mount for SourcesTable in their settings, while the legacy   -> email_groups.py (TestDokosEmailGroupSourcesDisplay)
   import DocType and filters stay hidden. The form cannot mount the table without its field.
 - EmailGroup.import_data raises "No Email field found" when the import doctype has no      -> email_groups.py (TestDokosEmailGroupImportSource)
@@ -1220,6 +1223,8 @@ from frappe.tests.dokos_specificities.desk_ui import (
 from frappe.tests.dokos_specificities.document_model import TestDokosDocumentModelMerge
 from frappe.tests.dokos_specificities.email_groups import (
 	TestDokosContactCommunicationPreferences,
+	TestDokosEmailGroupSendingPreferences,
+	TestDokosEmailGroupNatureLock,
 	TestDokosEmailGroupSourcesDisplay,
 )
 from frappe.tests.utils import FrappeTestCase

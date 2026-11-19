@@ -214,11 +214,21 @@ function render_email_group_choices(frm) {
 		const control = frm.fields_dict[group.field];
 		const container = frm.fields_dict[group.container]?.$wrapper?.[0];
 		if (!control || !container) continue;
+		const natureLocked = group.field === "email_group_type" && frm.doc.__onload?.nature_locked;
 		const showNative =
 			group.field === "email_group_type" && frm.doc.email_group_type === "Legacy";
 		control.$wrapper[0].classList.toggle("email-group-native-choice-hidden", !showNative);
+		if (group.field === "email_group_type") frm.set_df_property(group.field, "read_only", Boolean(natureLocked));
 		container.replaceChildren();
-		if (showNative) continue;
+		if (showNative) {
+			if (natureLocked) {
+				const explanation = document.createElement("p");
+				explanation.className = "text-muted";
+				explanation.textContent = __("The list nature is locked because the list has been used for an email.", null, "Email Group");
+				container.append(explanation);
+			}
+			continue;
+		}
 
 		const fieldset = document.createElement("fieldset");
 		fieldset.className = "email-group-choices";
@@ -226,7 +236,9 @@ function render_email_group_choices(frm) {
 		legend.textContent = group.legend;
 		const description = document.createElement("p");
 		description.className = "text-muted";
-		description.textContent = group.description;
+		description.textContent = natureLocked
+			? __("The list nature is locked because the list has been used for an email.", null, "Email Group")
+			: group.description;
 		const choices = document.createElement("div");
 		choices.className = "email-group-choices__options";
 		for (const [value, label, detail] of group.choices) {

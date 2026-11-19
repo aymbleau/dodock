@@ -113,6 +113,7 @@ frappe.email_group_copy_addresses.write_to_list = async (
 		const composer = new frappe.views.CommunicationComposer({
 			doc: frm.doc,
 			bcc: addresses,
+			preferred_email_account: frm.doc.preferred_email_account,
 			// @dokos
 			recipient_group: {
 				label: frm.doc.title || frm.doc.name,

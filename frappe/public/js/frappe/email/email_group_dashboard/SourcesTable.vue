@@ -111,7 +111,7 @@ async function updateSelectionMode(source, event) {
 		input.checked = false;
 		const previousInput = input.closest("fieldset").querySelector(`input[value="${previous}"]`);
 		if (previousInput) previousInput.checked = true;
-		frappe.msgprint(__("Unable to update the source. Check your permissions and try again.", null, "Email Group Source"));
+		frappe.show_alert({ message: __("Unable to update the source. Check your permissions and try again.", null, "Email Group Source"), indicator: "red" });
 	} finally {
 		source.selectionSaving = false;
 	}
@@ -132,7 +132,7 @@ async function toggleSource(source, event) {
 		props.onChanged();
 	} catch {
 		input.checked = Boolean(source.enabled);
-		frappe.msgprint(__("Unable to update the source. Check your permissions and try again.", null, "Email Group Source"));
+		frappe.show_alert({ message: __("Unable to update the source. Check your permissions and try again.", null, "Email Group Source"), indicator: "red" });
 	} finally {
 		source.saving = false;
 	}

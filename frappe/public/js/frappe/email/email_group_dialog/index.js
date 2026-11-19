@@ -9,8 +9,8 @@ frappe.email_group_dialog.show ??= async (options = {}) => {
 	try {
 		await frappe.require("email_group_dialog.bundle.js");
 	} catch (error) {
-		frappe.msgprint({
-			message: __("Unable to open the mailing list dialog. Please try again."),
+		frappe.show_alert({
+			message: __("Unable to open the mailing list dialog. Please try again.", null, "Email Group"),
 			indicator: "red",
 		});
 		throw error;

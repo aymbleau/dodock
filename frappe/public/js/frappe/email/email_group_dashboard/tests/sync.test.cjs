@@ -65,7 +65,7 @@ test("start failures are visible and allow another attempt", async () => {
 	assert.equal(sync.state.active, false);
 	assert.equal(sync.state.starting, false);
 	assert.equal(sync.state.activity, "");
-	assert.match(sync.errors[0].message, /&lt;queue unavailable>/);
+	assert.match(sync.alerts[0].message, /&lt;queue unavailable>/);
 	assert.equal(sync.getRefreshes(), 0);
 });
 

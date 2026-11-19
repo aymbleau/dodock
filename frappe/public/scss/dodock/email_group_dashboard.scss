@@ -15,67 +15,115 @@
 	}
 
 	&__empty-state {
-		padding: var(--spacing-6, 24px);
-		border: 1px solid var(--outline-gray-1);
-		border-radius: var(--radius-md, 8px);
-		background: var(--surface-white, var(--card-bg));
+		padding-bottom: var(--spacing-5, 20px);
 	}
 
-	&__empty-state h3 {
+	&__empty-state[hidden] {
+		display: none;
+	}
+
+	&__empty-heading {
+		padding: var(--spacing-4, 16px) 0 var(--spacing-5, 20px);
+		text-align: center;
+	}
+
+	&__empty-heading h3 {
 		margin: 0 0 var(--spacing-2, 8px);
 		font-size: var(--text-lg, 1.125rem);
-		font-weight: var(--font-weight-medium, 500);
+		font-weight: var(--font-weight-semibold, 600);
 	}
 
-	&__empty-state > p {
-		margin-bottom: var(--spacing-4, 16px);
-		color: var(--ink-gray-5, var(--text-muted));
+	&__empty-heading p {
+		margin: 0;
+		color: var(--text-muted);
+	}
+
+	&__empty-icon,
+	&__source-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex: 0 0 auto;
+		border-radius: var(--radius-md, 8px);
+		background: var(--surface-gray-1, var(--control-bg));
+	}
+
+	&__empty-icon {
+		width: 48px;
+		height: 48px;
+		margin-bottom: var(--spacing-3, 12px);
 	}
 
 	&__source-cards {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: var(--spacing-3, 12px);
-		margin-bottom: var(--spacing-4, 16px);
 	}
 
 	&__source-card {
 		display: flex;
-		flex-direction: column;
 		align-items: flex-start;
-		gap: var(--spacing-2, 8px);
-		min-height: 136px;
+		gap: var(--spacing-3, 12px);
+		min-width: 0;
 		padding: var(--spacing-4, 16px);
 		border: 1px solid var(--outline-gray-1);
 		border-radius: var(--radius-md, 8px);
 		background: var(--surface-white, var(--card-bg));
 		color: var(--text-color);
+		font: inherit;
 		text-align: left;
 	}
 
-	&__source-card:not(:disabled):hover {
+	&__source-card[hidden] {
+		display: none;
+	}
+
+	&__source-card:not(:disabled):hover,
+	&__source-card:not(:disabled):focus-visible {
 		border-color: var(--outline-blue-3, var(--outline-gray-2));
 		background: var(--surface-gray-1, var(--control-bg));
 	}
 
-	&__source-card strong {
-		font-weight: var(--font-weight-medium, 500);
+	&__source-icon {
+		width: 38px;
+		height: 38px;
 	}
 
-	&__source-card span {
-		color: var(--ink-gray-5, var(--text-muted));
+	&__source-card strong,
+	&__source-card span span,
+	&__source-card small {
+		display: block;
+	}
+
+	&__source-card strong {
+		margin-bottom: var(--spacing-1, 4px);
+		font-weight: var(--font-weight-semibold, 600);
+	}
+
+	&__source-card span span,
+	&__source-card small {
+		color: var(--text-muted);
 		font-size: var(--text-sm, 0.875rem);
 	}
 
-	&__source-card small {
-		color: var(--ink-blue-7, var(--text-muted));
-		font-weight: var(--font-weight-medium, 500);
+	&__source-card:disabled {
+		cursor: not-allowed;
 	}
 
-	&__source-card:disabled {
+	&__empty-note {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--spacing-2, 8px);
+		margin: var(--spacing-5, 20px) 0 0;
+		padding: var(--spacing-3, 12px);
+		border-radius: var(--radius-md, 8px);
 		background: var(--surface-gray-1, var(--control-bg));
-		color: var(--ink-gray-5, var(--text-muted));
-		cursor: not-allowed;
+	}
+
+	@media (max-width: 480px) {
+		&__source-cards {
+			grid-template-columns: 1fr;
+		}
 	}
 
 	&__member-tools,
@@ -1291,5 +1339,44 @@
 		height: 1px;
 		overflow: hidden;
 		clip-path: inset(50%);
+	}
+}
+
+// @dokos
+.form-sidebar .email-group-sidebar-settings {
+	h3 {
+		margin: 0 0 var(--spacing-3, 12px);
+		font-size: var(--text-sm, 0.875rem);
+		font-weight: var(--font-weight-semibold, 600);
+	}
+
+	dl {
+		margin: 0 0 var(--spacing-3, 12px);
+	}
+
+	dt {
+		margin-top: var(--spacing-2, 8px);
+		color: var(--text-muted);
+		font-weight: normal;
+	}
+
+	dd {
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+
+	&__created {
+		margin: var(--spacing-3, 12px) 0 0;
+		color: var(--text-muted);
+	}
+
+	&__link {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--text-color);
+		text-align: left;
+		text-decoration: underline;
+		text-underline-offset: 2px;
 	}
 }

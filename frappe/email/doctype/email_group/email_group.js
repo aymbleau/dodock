@@ -20,6 +20,12 @@ frappe.ui.form.on("Email Group", {
 	// @dokos
 	email_group_type(frm) {
 		render_email_group_choices(frm);
+		if (!frm.is_new()) setup_email_group_sidebar(frm);
+	},
+
+	// @dokos
+	default_legal_basis(frm) {
+		if (!frm.is_new()) setup_email_group_sidebar(frm);
 	},
 
 	// @dokos
@@ -294,6 +300,8 @@ async function setup_email_group_dashboard(frm, container) {
 		return;
 	frm._email_group_member_app = frappe.email_group_dashboard.mount(container[0], {
 		hasCustomerGroup: Boolean(frm.__email_group_has_customer_group),
+		// @dokos
+		canWrite: Boolean(frm.perm[0]?.write),
 		addButton: frappe.ui.button.html({
 			title: __("Add Subscribers"),
 			icon: "user-plus",
@@ -318,6 +326,8 @@ async function setup_email_group_dashboard(frm, container) {
 	});
 	frappe.email_group_dashboard.setup(frm, container, {
 		openAddFromDialog: () => open_add_members_dialog(frm, "filter"),
+		// @dokos
+		openManualAdd: () => open_add_members_dialog(frm, "manual"),
 		openCsvImportDialog: () => open_csv_import_dialog(frm),
 		openAddFromSource: (source) => source.key === "customer_group" ? open_add_members_dialog(frm, "group") : open_add_from_source_dialog(frm, source),
 		openAddFromMenu: () => open_add_members_dialog(frm),
@@ -452,11 +462,56 @@ function setup_email_group_sidebar(frm) {
 	sidebar.find(".email-group-sidebar-settings, .email-group-sidebar-preview").remove();
 	frm._email_group_invalidate_preview = null;
 	frm._email_group_update_preview_sync = null;
+	setup_email_group_sidebar_settings(frm, assignments[0]);
 	if (frm.doc.membership_mode !== "Dynamic") return;
 	const container = document.createElement("div");
 	container.className = "sidebar-section email-group-sidebar-preview border-bottom";
 	assignments[0].before(container);
 	setup_email_group_preview(frm, container);
+}
+
+// @dokos
+function setup_email_group_sidebar_settings(frm, before) {
+	const container = document.createElement("section");
+	container.className = "sidebar-section email-group-sidebar-settings border-bottom";
+	const heading = document.createElement("h3");
+	heading.textContent = __("Mailing list settings", null, "Email Group");
+	container.append(heading);
+
+	const listType = frm.doc.email_group_type === "Service"
+		? __("Service Information", null, "Email Group")
+		: __(frm.doc.email_group_type || "", null, "Email Group");
+	const details = [
+		[__("Type", null, "Email Group"), listType],
+		[__("Legal basis", null, "Email Group"), __(frm.doc.default_legal_basis || "", null, "Email Group")],
+		[__("Update", null, "Email Group"), __(frm.doc.membership_mode || "", null, "Email Group")],
+	];
+	const list = document.createElement("dl");
+	for (const [label, value] of details) {
+		const term = document.createElement("dt");
+		const description = document.createElement("dd");
+		term.textContent = label;
+		description.textContent = value || "—";
+		list.append(term, description);
+	}
+	container.append(list);
+
+	const settings = document.createElement("button");
+	settings.type = "button";
+	settings.className = "email-group-sidebar-settings__link";
+	settings.textContent = __("View settings", null, "Email Group");
+	settings.addEventListener("click", () => frm.fields_dict.title.tab.set_active());
+	container.append(settings);
+	if (frm.doc.owner && frm.doc.creation) {
+		const created = document.createElement("p");
+		created.className = "email-group-sidebar-settings__created";
+		created.textContent = __("Created by {0}, {1}", [
+			frappe.user.full_name(frm.doc.owner),
+			frappe.datetime.prettyDate(frm.doc.creation),
+		], "Email Group");
+		container.append(created);
+	}
+	before.before(container);
 }
 
 // @dokos

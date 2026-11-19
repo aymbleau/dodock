@@ -28,33 +28,35 @@
 				<small data-last-sync-summary></small>
 			</button>
 		</div>
-		<!-- Empty list guidance and source shortcuts -->
+		<!-- @dokos -->
 		<div class="email-group-dashboard__empty-state" data-empty-add-from hidden>
-			<h3>{{ __("Add people to your mailing list") }}</h3>
-			<p>{{ __("Choose a source to preview eligible people before adding them.") }}</p>
-			<div class="email-group-dashboard__source-cards">
-				<button
-					type="button"
-					class="email-group-dashboard__source-card"
-					data-empty-source="customer-group"
-					:hidden="!hasCustomerGroup"
-				>
-					<strong>{{ __("From a customer group") }}</strong>
-					<span>{{ __("Include customers and their contacts, with child groups if needed.") }}</span>
-					<small>{{ __("Recommended") }}</small>
-				</button>
-				<button type="button" class="email-group-dashboard__source-card" data-empty-source="filter">
-					<strong>{{ __("From a custom filter") }}</strong>
-					<span>{{ __("Choose a document type and define who to include.") }}</span>
-				</button>
-				<button type="button" class="email-group-dashboard__source-card" data-empty-source="csv" disabled>
-					<strong>{{ __("From a CSV file") }}</strong>
-					<span>{{ __("Preview email addresses from a CSV file.") }}</span>
-					<small>{{ __("Coming soon") }}</small>
-				</button>
+			<div class="email-group-dashboard__empty-main">
+				<div class="email-group-dashboard__empty-heading">
+					<span class="email-group-dashboard__empty-icon" aria-hidden="true" v-html="icons.mail"></span>
+					<h3>{{ __("No members yet", null, "Email Group") }}</h3>
+					<p>{{ __("Preview eligible and excluded people before adding them from a source.", null, "Email Group") }}</p>
+				</div>
+				<div class="email-group-dashboard__source-cards">
+					<button type="button" class="email-group-dashboard__source-card" data-empty-source="customer-group" :hidden="!hasCustomerGroup" :disabled="!canWrite">
+						<span class="email-group-dashboard__source-icon" aria-hidden="true" v-html="icons.home"></span>
+						<span><strong>{{ __("From a customer group", null, "Email Group") }}</strong><span>{{ __("Include customers from a group and their contacts.", null, "Email Group") }}</span></span>
+					</button>
+					<button type="button" class="email-group-dashboard__source-card" data-empty-source="filter" :disabled="!canWrite">
+						<span class="email-group-dashboard__source-icon" aria-hidden="true" v-html="icons.filter"></span>
+						<span><strong>{{ __("With a filter", null, "Email Group") }}</strong><span>{{ __("Choose customers, suppliers or leads using your criteria.", null, "Email Group") }}</span></span>
+					</button>
+					<button type="button" class="email-group-dashboard__source-card" data-empty-source="csv" disabled>
+						<span class="email-group-dashboard__source-icon" aria-hidden="true" v-html="icons.file"></span>
+						<span><strong>{{ __("From a CSV file", null, "Email Group") }}</strong><span>{{ __("Import email addresses from a file.", null, "Email Group") }}</span><small>{{ __("Coming soon", null, "Email Group") }}</small></span>
+					</button>
+					<button type="button" class="email-group-dashboard__source-card" data-empty-source="manual" :disabled="!canWrite">
+						<span class="email-group-dashboard__source-icon" aria-hidden="true" v-html="icons.user"></span>
+						<span><strong>{{ __("Enter addresses", null, "Email Group") }}</strong><span>{{ __("Add people who are not yet in Dokos.", null, "Email Group") }}</span></span>
+					</button>
+				</div>
+				<p class="email-group-dashboard__empty-note"><span aria-hidden="true" v-html="icons.info"></span>{{ __("To add one person, use the Actions menu on a Customer, Supplier or Contact.", null, "Email Group") }}</p>
 			</div>
-			<span v-html="addButton"></span>
-			<p class="text-muted small">{{ __("You can also add one person from a Contact, Customer, or Supplier form.") }}</p>
+
 		</div>
 		<!-- Member filters and bulk actions -->
 		<div class="email-group-dashboard__member-tools">
@@ -136,10 +138,17 @@ import { computed, onBeforeUnmount, onMounted, ref } from "vue"; // @dokos
 
 defineProps({
 	hasCustomerGroup: Boolean,
+	canWrite: Boolean,
 	addButton: String,
 	filterButton: String,
 	removeButton: String,
 });
+// @dokos
+const icons = Object.fromEntries(
+	Object.entries({ mail: "mail", home: "home", filter: "list-filter", file: "file-text", user: "user-plus", info: "info" })
+		.map(([key, name]) => [key, window.frappe.utils.icon(name, "sm")])
+);
+
 const includingGeneric = computed(() => window.__("including {0} generic addresses", ["<span data-count='generic'>—</span>"]));
 
 // @dokos

@@ -588,6 +588,11 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 	);
 
 	// @dokos
+	root.on("click.emailGroupDashboard", '[data-empty-source="manual"]', () =>
+		actions.openManualAdd()
+	);
+
+	// @dokos
 	root.on("click.emailGroupDashboard", '[data-empty-source="csv"]', () =>
 		actions.openCsvImportDialog()
 	);

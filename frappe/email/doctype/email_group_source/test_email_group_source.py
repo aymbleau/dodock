@@ -170,6 +170,7 @@ class TestEmailGroupSource(IntegrationTestCase):
 		self.assertEqual(result["resolution_errors"], [expected])
 		self.assertEqual(preview["resolution_errors"], [expected])
 		self.assertEqual(preview["counts"]["errors"], 1)
+		self.assertIsNone(preview["projection"])
 		self.assertIn("1 error", result["summary"])
 		for user in users:
 			member = frappe.db.get_value("Email Group Member", {"email_group": self.email_group.name, "email": user.email}, "name")
@@ -344,10 +345,44 @@ class TestEmailGroupSource(IntegrationTestCase):
 		self.assertEqual(rows[new_email]["status"], "new")
 		self.assertEqual(rows[manual_email]["status"], "manual_retained")
 		self.assertEqual(first_page["counts"]["manual_retained"], 1)
+		self.assertEqual(first_page["projection"], {"current": 2, "entries": 1, "exits": 0, "total": 3})
 		self.assertEqual(
 			frappe.db.count("Email Group Member", {"email_group": self.email_group.name}),
 			member_count,
 		)
+
+	# @dokos
+	def test_preview_projects_entries_and_exits_without_changing_members(self):
+		from frappe.email.doctype.email_group.email_group_service import add_members
+		from frappe.email.doctype.email_group_source.email_group_source import preview_sources, synchronize_sources
+
+		users = []
+		for label in ("retained", "leaving", "entering"):
+			users.append(frappe.get_doc({
+				"doctype": "User",
+				"email": f"projection.{label}.{frappe.generate_hash(length=8)}@example.com",
+				"first_name": label,
+				"send_welcome_email": 0,
+			}).insert(ignore_permissions=True))
+		source = self.make_source(filters=frappe.as_json([["name", "in", [users[0].name, users[1].name]]])).insert()
+		synchronize_sources(self.email_group.name)
+		add_members(self.email_group.name, [users[0].email])
+		source.filters = frappe.as_json([["name", "=", users[2].name]])
+		source.save()
+
+		preview = preview_sources(self.email_group.name)
+		self.assertEqual(preview["projection"], {"current": 2, "entries": 1, "exits": 1, "total": 2})
+		self.assertEqual(frappe.db.count("Email Group Member", {"email_group": self.email_group.name, "membership_status": "Active"}), 2)
+		self.assertIn(users[1].email, [row["email"] for row in preview["rows"] if row.get("change") == "exit"])
+		synchronize_sources(self.email_group.name)
+		self.assertEqual(frappe.db.count("Email Group Member", {"email_group": self.email_group.name, "membership_status": "Active"}), preview["projection"]["total"])
+
+		source.db_set("enabled", 0)
+		self.make_source(filters=frappe.as_json([["name", "=", "missing-user"]])).insert()
+		preview = preview_sources(self.email_group.name)
+		self.assertEqual(preview["projection"], {"current": 2, "entries": 0, "exits": 1, "total": 1})
+		synchronize_sources(self.email_group.name)
+		self.assertEqual(frappe.db.count("Email Group Member", {"email_group": self.email_group.name, "membership_status": "Active"}), 1)
 
 	# @dokos
 	def test_preview_returns_empty_result_when_no_sources_are_enabled(self):
@@ -358,6 +393,7 @@ class TestEmailGroupSource(IntegrationTestCase):
 		self.assertEqual(result["sources"], [])
 		self.assertEqual(result["rows"], [])
 		self.assertEqual(result["total"], 0)
+		self.assertIsNone(result["projection"])
 
 	# @dokos
 	def test_synchronization_preserves_source_unsubscribe_flags(self):

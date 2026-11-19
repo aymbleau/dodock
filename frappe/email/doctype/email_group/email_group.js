@@ -447,6 +447,8 @@ function setup_email_group_sidebar(frm) {
 	const sidebar = frm.sidebar?.sidebar;
 	const assignments = sidebar?.find(".form-assignments");
 	if (!assignments?.length) return;
+	frm._email_group_preview_tooltip?.destroy();
+	frm._email_group_preview_tooltip = null;
 	sidebar.find(".email-group-sidebar-settings, .email-group-sidebar-preview").remove();
 	frm._email_group_invalidate_preview = null;
 	frm._email_group_update_preview_sync = null;
@@ -550,11 +552,24 @@ function setup_email_group_preview(frm, container) {
 	let request_id = 0;
 	const preview = document.createElement("section");
 	preview.className = "email-group-preview";
+	const header = document.createElement("div");
+	header.className = "email-group-preview__header";
 	const heading = document.createElement("h3");
 	heading.textContent = __("Preview");
-	const explanation = document.createElement("p");
-	explanation.className = "text-muted";
-	explanation.textContent = __("Calculate a preview using the saved sources and criteria.", null, "Email Group");
+	const help = document.createElement("button");
+	help.type = "button";
+	help.className = "email-group-preview__help";
+	help.setAttribute("aria-label", __("Preview information", null, "Email Group"));
+	help.innerHTML = frappe.utils.icon("info", "xs");
+	const help_text = () => [
+		__("Calculate a preview using the saved sources and criteria.", null, "Email Group"),
+		__("Categories can overlap. Recalculate after changing sources or criteria.", null, "Email Group"),
+		...(frm.doc.auto_update ? [__("Sync results might differ from preview.", null, "Email Group")] : []),
+	].join("\n\n");
+	const tooltip = frappe.ui.tooltip(help, { text: help_text(), text_align: "start" }).data("es-tooltip");
+	frm._email_group_preview_tooltip = tooltip;
+	help.addEventListener("click", () => tooltip.show());
+	header.append(heading, help);
 	const result = document.createElement("div");
 	result.setAttribute("aria-live", "polite");
 	const sync_status = document.createElement("p");
@@ -587,6 +602,7 @@ function setup_email_group_preview(frm, container) {
 	actions.append(calculate, details);
 	frm._email_group_invalidate_preview = () => {
 		request_id++;
+		preview.classList.remove("is-calculated");
 		if (result.textContent) {
 			result.textContent = __("Sources changed. Calculate the preview again.", null, "Email Group");
 		}
@@ -595,6 +611,8 @@ function setup_email_group_preview(frm, container) {
 	};
 	calculate.addEventListener("click", async () => {
 		const current_request = ++request_id;
+		tooltip.set_text(help_text());
+		preview.classList.remove("is-calculated");
 		calculate.disabled = true;
 		details.classList.add("d-none");
 		result.textContent = __("Calculating…", null, "Email Group");
@@ -606,14 +624,32 @@ function setup_email_group_preview(frm, container) {
 			if (!preview.isConnected || current_request !== request_id) return;
 			result.replaceChildren();
 			const counts = response.counts;
+			const projection = response.projection;
+			if (projection) {
+				const total = document.createElement("p");
+				total.className = "email-group-preview__projection";
+				const total_value = document.createElement("strong");
+				total_value.textContent = projection.total;
+				const total_label = document.createElement("span");
+				total_label.textContent = __("Members after synchronization", null, "Email Group");
+				total.append(total_value, document.createTextNode(" "), total_label);
+				result.append(total);
+				preview.classList.add("is-calculated");
+			} else {
+				const warning = document.createElement("p");
+				warning.textContent = __("The projected total is unavailable. Check the sources and permissions.", null, "Email Group");
+				result.append(warning);
+			}
 			const list = document.createElement("dl");
 			for (const [label, value, tone] of [
-				[__("New recipients"), counts.new],
-				[__("Active members"), counts.active],
+				...(projection ? [
+					[__("Current"), projection.current],
+					[__("Entries"), `+${projection.entries}`, "retained"],
+					[__("Exits"), `−${projection.exits}`, "excluded"],
+				] : []),
 				[__("Manual additions retained"), counts.manual_retained, "retained"],
 				[__("Excluded"), counts.excluded, "excluded"],
 				[__("No Contact"), counts.no_contact],
-				[__("No email"), counts.no_email],
 				[__("Errors"), counts.errors, "error"],
 			]) {
 				const term = document.createElement("dt");
@@ -628,19 +664,22 @@ function setup_email_group_preview(frm, container) {
 			result.append(list);
 			const note = document.createElement("p");
 			note.className = "text-muted";
-			note.textContent = __("Calculated at {0}. Categories can overlap. Recalculate after changing sources or criteria.", [
+			note.textContent = __("Calculated at {0}", [
 				frappe.datetime.str_to_user(frappe.datetime.now_datetime()),
 			], "Email Group");
 			result.append(note);
 			details.classList.remove("d-none");
 		} catch (error) {
-			if (preview.isConnected && current_request === request_id) result.textContent = __("Unable to calculate the preview. Try again.", null, "Email Group");
+			if (preview.isConnected && current_request === request_id) {
+				preview.classList.remove("is-calculated");
+				result.textContent = __("Unable to calculate the preview. Try again.", null, "Email Group");
+			}
 		} finally {
 			if (current_request === request_id) calculate.disabled = false;
 		}
 	});
-	preview.append(heading);
-	if (frm.perm[0]?.write) preview.append(explanation, result, actions);
+	preview.append(header);
+	if (frm.perm[0]?.write) preview.append(result, actions);
 	preview.append(sync_status);
 	container.append(preview);
 }
@@ -653,6 +692,7 @@ function open_dynamic_sources_preview(frm) {
 		active: __("Active member"),
 		excluded: __("Excluded"),
 		manual_retained: __("Manual addition retained"),
+		leaving: __("Will leave", null, "Email Group"),
 	};
 	const reason_labels = {
 		invalid_email: __("Invalid email address"),
@@ -669,6 +709,7 @@ function open_dynamic_sources_preview(frm) {
 		global_email_unsubscribe: __("Global email unsubscribe"),
 		inactive_membership: __("Inactive membership"),
 		legacy_unsubscribe: __("Unsubscribed"),
+		manually_removed: __("Manually removed", null, "Email Group"),
 	};
 	const dialog = new frappe.ui.Dialog({
 		title: __("Dynamic Sources Preview"),
@@ -698,6 +739,7 @@ function open_dynamic_sources_preview(frm) {
 			);
 			if (current_request !== request_id) return;
 			const counts = result.counts;
+			const projection = result.projection;
 			const errors = (result.resolution_errors || []).map((error) => {
 				const name = escape(error.reference_name);
 				const url = `/desk/${encodeURIComponent(frappe.router.slug(error.reference_doctype))}/${encodeURIComponent(error.reference_name)}`;
@@ -736,6 +778,8 @@ function open_dynamic_sources_preview(frm) {
 			dialog.fields_dict.summary.$wrapper.html(`
 				<div class="email-group-source-preview">
 					<p class="text-muted small">${__("This preview does not change subscriptions. After synchronization, documents that no longer match lose their origin from that source; other active origins remain. Unsubscribed people are not resubscribed.")}</p>
+					${projection ? `<p><strong>${__("{0} members after synchronization", [projection.total], "Email Group")}</strong><br>${__("Current: {0} · Entries: +{1} · Exits: −{2}", [projection.current, projection.entries, projection.exits], "Email Group")}</p>` : `<p>${__("The projected total is unavailable. Check the sources and permissions.", null, "Email Group")}</p>`}
+					${projection && frm.doc.auto_update ? `<p class="text-muted small">${__("This estimate uses your permissions. Scheduled synchronization uses each source's responsible user.", null, "Email Group")}</p>` : ""}
 					<h4>${__("Configured sources")} <span class="text-muted">${result.sources.length}</span></h4>
 					<ul class="email-group-source-preview__sources">${source_rows || `<li class="text-muted">${__("No enabled sources")}</li>`}</ul>
 					<h4>${__("Recipients", null, "Email Group Source")}</h4>
@@ -757,13 +801,16 @@ function open_dynamic_sources_preview(frm) {
 					const retained = row.manual_retained
 						? ` · ${__("Manual addition retained")}`
 						: "";
+					const change = row.change === "exit" && row.status !== "leaving"
+						? ` · ${__("Will leave", null, "Email Group")}`
+						: "";
 					const reason = (row.reason || "")
 						.split(", ")
 						.map((item) => reason_labels[item] || item)
 						.join(", ");
 					return `<tr>
 						<td>${escape(row.email)}</td>
-						<td>${escape(status_labels[row.status] || row.status)}${retained}</td>
+						<td>${escape(status_labels[row.status] || row.status)}${escape(retained)}${escape(change)}</td>
 						<td>${escape(source_names)}</td>
 						<td>${escape(reason)}</td>
 					</tr>`;

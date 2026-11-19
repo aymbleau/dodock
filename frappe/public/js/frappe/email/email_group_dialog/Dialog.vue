@@ -1,23 +1,7 @@
 <template>
+	<!-- @dokos -->
 	<div>
-		<!-- @dokos -->
-		<div class="text-muted small mb-2" aria-live="polite">
-			{{ __("{0} accessible records", [docnames.length]) }}
-			<span v-if="list_loaded && is_sample">
-				· {{ __("Counts below apply to the preview only.") }}</span
-			>
-			<span v-if="list_loaded">
-				· {{ __("{0} unique candidate addresses", [candidate_count]) }}</span
-			>
-			<span v-if="list_loaded">
-				· {{ __("{0} admissible addresses", [admissible_emails.length]) }}</span
-			>
-			<span v-if="list_loaded && !is_sample">
-				· {{ __("{0} addresses selected", [selectable_checked.length]) }}</span
-			>
-		</div>
-		<!-- @dokos -->
-		<div v-if="list_info" class="text-muted small mb-2">
+		<div v-if="list_info && !embedded" class="text-muted small mb-2">
 			<span>{{ __(list_info.nature, null, "Email Group") }}</span>
 			<span class="es-badge ml-2">{{ __(list_info.mode) }}</span>
 			<span class="ml-2">{{ list_info.active_count }}</span>
@@ -33,7 +17,7 @@
 			<small v-if="keep_updated" class="text-muted">{{ __("Future synchronized additions use the mailing list's default legal basis.") }}</small>
 		</div>
 
-		<div class="d-flex justify-content-between align-items-center mb-2">
+		<div v-if="!source_email_group" class="email-group-dialog__selection-mode mb-2">
 			<span>{{ __("People to subscribe") }}</span>
 			<div
 				class="email-group-dialog__radio-group"
@@ -68,6 +52,22 @@
 					/>
 					<span>{{ __("All contacts") }}</span>
 				</label>
+			</div>
+			<label v-if="show_generic_fallback" class="email-group-dialog__fallback">
+				<input v-model="allow_generic_fallback" type="checkbox" :disabled="submitting" @change="load_preview(list_name)" />
+				{{ __("Without a contact, use the address on the record", null, "Email Group") }}
+			</label>
+		</div>
+
+		<div v-if="list_loaded" class="mb-2" aria-live="polite">
+			<div class="font-weight-bold">{{ add_summary }} <span class="text-muted font-weight-normal">{{ __("out of {0} records", [docnames.length], "Email Group") }}</span></div>
+			<div v-if="is_sample" class="text-muted small">{{ __("Counts below apply to the preview only.") }}</div>
+			<div class="email-group-dialog__counts">
+				<span class="es-badge" data-theme="blue">{{ __("{0} contacts", [preview_counts.contacts], "Email Group") }}</span>
+				<span class="es-badge" data-theme="blue">{{ __("{0} generic addresses", [preview_counts.generic], "Email Group") }}</span>
+				<span class="es-badge">{{ __("{0} already members", [preview_counts.members], "Email Group") }}</span>
+				<span class="es-badge" data-theme="orange">{{ __("{0} unsubscribed", [preview_counts.unsubscribed], "Email Group") }}</span>
+				<span class="es-badge" data-theme="orange">{{ __("{0} without an email address", [preview_counts.no_email], "Email Group") }}</span>
 			</div>
 		</div>
 
@@ -107,6 +107,7 @@
 		<div v-else-if="load_error" class="text-muted p-3" role="alert">{{ load_error }}</div>
 
 		<template v-else>
+			<div v-if="visible_candidate_rows.length" class="email-group-dialog__results">
 			<candidate-row
 				v-for="item in visible_candidate_rows"
 				:key="item.key"
@@ -119,6 +120,7 @@
 				@create-contact="create_missing_contact"
 				@generic-choice="set_generic_choice"
 			/>
+			</div>
 
 			<button
 				v-if="displayable_candidate_rows.length > preview_row_limit"
@@ -175,7 +177,6 @@
 					{{ __("Back to filters") }}
 				</button>
 				<div class="email-group-dialog__footer-summary">
-					<div class="font-weight-bold">{{ add_summary }}</div>
 					<div class="text-muted small">{{ exclusion_summary }}</div>
 				</div>
 			</div>
@@ -233,6 +234,15 @@ export default {
 		CandidateRow
 	},
 	props: {
+		show_generic_fallback: {
+			type: Boolean,
+			default: false
+		},
+		// @dokos
+		embedded: {
+			type: Boolean,
+			default: false
+		},
 		doctype: {
 			type: String,
 			required: true
@@ -307,6 +317,7 @@ export default {
 			legal_basis: "",
 			legal_basis_list: null,
 			selection_mode: "Primary Contact",
+			allow_generic_fallback: true,
 			generic_field: null,
 			generic_choices: {},
 			candidates: [],
@@ -326,6 +337,18 @@ export default {
 		this.preview_version++;
 	},
 	computed: {
+		// @dokos
+		preview_counts() {
+			const groups = { contacts: new Set(), generic: new Set(), members: new Set(), unsubscribed: new Set(), no_email: new Set() };
+			for (const row of this.candidates) {
+				const email = row.canonical_email;
+				if (row.status === "admissible" && email) groups[row.is_fallback ? "generic" : "contacts"].add(email);
+				if (row.reason === "already_member" && email) groups.members.add(email);
+				if (row.status === "excluded" && email && row.reason !== "doctype_disabled") groups.unsubscribed.add(email);
+				if (row.status === "no_email") groups.no_email.add(JSON.stringify([row.reference_doctype, row.reference_name, row.contact]));
+			}
+			return Object.fromEntries(Object.entries(groups).map(([key, values]) => [key, values.size]));
+		},
 		// @dokos
 		is_sample() {
 			return Boolean(this.preview_info?.truncated);
@@ -588,7 +611,7 @@ export default {
 						email_group: list_name,
 						selection_mode,
 						generic_email_field: this.generic_field,
-						allow_generic_fallback: true,
+						allow_generic_fallback: Number(this.allow_generic_fallback),
 						source_email_group: this.source_email_group,
 						sample_limit: PREVIEW_SAMPLE_LIMIT
 					}
@@ -809,7 +832,7 @@ export default {
 					selection: this.selectable_checked,
 					selection_mode: this.selection_mode,
 					generic_email_field: this.generic_field,
-					allow_generic_fallback: true,
+					allow_generic_fallback: Number(this.allow_generic_fallback),
 					source_email_group: this.source_email_group,
 					filter_context: this.filter_context,
 					// @dokos
@@ -869,6 +892,100 @@ export default {
 </script>
 
 <style>
+/* @dokos */
+.email-group-dialog__selection-mode {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--spacing-2, 8px);
+	padding: var(--spacing-3, 12px);
+	border-radius: var(--radius-md);
+	background: var(--control-bg);
+}
+
+/* @dokos */
+.email-group-dialog__fallback {
+	display: flex;
+	align-items: center;
+	gap: var(--spacing-2, 8px);
+	flex-basis: 100%;
+	margin: var(--spacing-2, 8px) 0 0;
+	font-weight: normal;
+}
+
+/* @dokos */
+.email-group-add-tabs {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: var(--spacing-1, 4px);
+	max-width: 100%;
+	padding: var(--spacing-1, 4px);
+	margin-bottom: var(--spacing-4, 16px);
+	border-radius: var(--radius-md);
+	background: var(--control-bg);
+}
+
+/* @dokos */
+.email-group-add-tabs .es-button[aria-pressed="true"] {
+	background: var(--card-bg);
+	box-shadow: var(--shadow-sm);
+	font-weight: var(--weight-semibold, 600);
+}
+
+/* @dokos */
+.email-group-add-dialog .modal-dialog { max-width: min(800px, calc(100% - 2rem)); }
+
+/* @dokos */
+@media (min-width: 576px) {
+	.email-group-add-dialog[data-source-tab="group"] .form-column > form {
+		display: grid;
+		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+		column-gap: var(--spacing-4, 16px);
+		align-items: end;
+	}
+	.email-group-add-dialog[data-source-tab="group"] .form-column > form > * {
+		grid-column: 1 / -1;
+	}
+	.email-group-add-dialog[data-source-tab="group"] .frappe-control[data-fieldname="source_group"] {
+		grid-column: 1;
+	}
+	.email-group-add-dialog[data-source-tab="group"] .frappe-control[data-fieldname="include_children"] {
+		grid-column: 2;
+	}
+	.email-group-add-dialog[data-source-tab="group"] .frappe-control[data-fieldname="include_children"] .checkbox {
+		display: flex;
+		align-items: center;
+		min-height: var(--input-height, 30px);
+	}
+}
+
+/* @dokos */
+.email-group-add-dialog__subtitle {
+	margin-top: var(--spacing-1, 4px);
+	color: var(--text-muted);
+	font-size: var(--text-sm);
+	font-weight: var(--weight-regular, 400);
+}
+
+/* @dokos */
+.email-group-dialog__results {
+	border: 1px solid var(--border-color);
+	border-radius: var(--radius-md);
+	overflow: hidden;
+}
+
+/* @dokos */
+.email-group-dialog__results .email-group-dialog-row:last-child { border-bottom: 0; }
+
+/* @dokos */
+.email-group-dialog__counts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--spacing-1, 4px);
+	margin-top: var(--spacing-2, 8px);
+}
+
 /* @dokos */
 .email-group-dialog__show-all {
 	margin-top: var(--spacing-2, 8px);

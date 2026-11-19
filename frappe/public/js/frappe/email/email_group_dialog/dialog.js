@@ -4,11 +4,21 @@
 import { createApp } from "vue";
 import EmailGroupDialog from "./Dialog.vue";
 import customer_contact_name from "./customer_contact_name";
+// @dokos
+import AddMembersDialog from "./add_members_dialog";
 
 frappe.provide("frappe.email_group_dialog");
 
 // @dokos
 class DialogOpener {
+	open_for_list(options) {
+		return new AddMembersDialog({
+			...options,
+			component: EmailGroupDialog,
+			create_contact: open_create_contact,
+		}).show();
+	}
+
 	show({
 		doctype,
 		docname,

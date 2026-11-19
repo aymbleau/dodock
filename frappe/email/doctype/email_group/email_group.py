@@ -1109,7 +1109,7 @@ def import_from(name: str | int, doctype: str, filters: Any = None, auto_update:
 # @dokos
 @frappe.whitelist()
 def save_import_source_config(
-	name: str, doctype: str, filters: Any = None, selection_mode: str = "Primary Contact"
+	name: str, doctype: str, filters: Any = None, selection_mode: str = "Primary Contact", allow_generic_fallback: bool = True
 ) -> str:
 	group = frappe.get_doc("Email Group", name)
 	group.check_permission("write")
@@ -1118,7 +1118,7 @@ def save_import_source_config(
 	frappe.has_permission(doctype, "read", throw=True)
 	parsed_filters = frappe.parse_json(filters) if isinstance(filters, str) else filters or []
 	filters = frappe.as_json(parsed_filters)
-	generic_field = _first_email_field(doctype)
+	generic_field = _first_email_field(doctype) if allow_generic_fallback else None
 	sources = frappe.get_list(
 		"Email Group Source",
 		filters={"email_group": group.name, "source_doctype": doctype, "enabled": 1},

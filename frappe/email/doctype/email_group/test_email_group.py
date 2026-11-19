@@ -215,6 +215,43 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertEqual(next(row.filter_snapshot for row in persisted.sources if row.origin_type == "Dynamic"), filters)
 
 	# @dokos
+	def test_preview_respects_generic_fallback_flag(self):
+		from frappe.email.doctype.email_group import email_group_resolver as resolver
+		from frappe.email.doctype.email_group import email_group_service as service
+
+		with (
+			patch.object(service, "get_writable_group"),
+			patch.object(resolver, "validate_source_email_group"),
+			patch.object(resolver, "resolve_candidates", return_value={"results": []}) as resolve,
+		):
+			resolver.preview_candidates([], "Example", allow_generic_fallback="0")
+			self.assertFalse(resolve.call_args.kwargs["allow_generic_fallback"])
+			resolver.preview_candidates([], "Example", allow_generic_fallback="1")
+			self.assertTrue(resolve.call_args.kwargs["allow_generic_fallback"])
+
+	# @dokos
+	def test_eligible_doctype_list_excludes_submittable_documents(self):
+		from frappe.email.doctype.email_group import email_group_resolver as resolver
+		from frappe.email.doctype.email_group_settings import email_group_settings
+
+		def get_records(doctype, filters=None, pluck=None):
+			if doctype == "DocType":
+				self.assertEqual(filters["is_submittable"], 0)
+				return ["Contact", "Customer"]
+			if doctype == "DocField":
+				return ["Customer", "Delivery Note", "Subcontracting Order"]
+			return []
+
+		with (
+			patch.object(email_group_settings, "is_enabled", return_value=True),
+			patch.object(frappe, "get_all", side_effect=get_records),
+			patch.object(frappe, "has_permission", return_value=True),
+			patch.object(resolver, "check_doctype_eligibility", return_value={"eligible": True}),
+		):
+			names = {row["doctype"] for row in resolver.get_eligible_doctypes()}
+		self.assertEqual(names, {"Contact", "Customer"})
+
+	# @dokos
 	def test_eligible_doctype_search_filters_and_pages_results(self):
 		from frappe.desk.search import search_widget
 		from frappe.email.doctype.email_group import email_group_resolver as resolver
@@ -1698,10 +1735,29 @@ class TestEmailGroup(IntegrationTestCase):
 		):
 			with self.set_user(manager.name):
 				sources = get_add_from_sources(email_group.name)
-			self.assertEqual([source["label"] for source in sources], ["Test Source"])
+			self.assertIn("Test Source", [source["label"] for source in sources])
 			frappe.set_user("Guest")
 			try:
 				with self.assertRaises(frappe.PermissionError):
 					get_add_from_sources(email_group.name)
 			finally:
 				frappe.set_user("Administrator")
+
+	# @dokos
+	def test_customer_group_source_available_without_app_hook(self):
+		from frappe.email.doctype.email_group import email_group_resolver as resolver
+		from frappe.email.doctype.email_group import email_group_service as service
+
+		with (
+			patch.object(service, "get_writable_group"),
+			patch.object(frappe, "get_hooks", return_value=[]),
+			patch.object(frappe.db, "exists", return_value=True),
+			patch.object(frappe, "has_permission", return_value=True),
+			patch.object(frappe, "get_meta") as get_meta,
+		):
+			get_meta.return_value.has_field.return_value = True
+			sources = resolver.get_add_from_sources("Example")
+			self.assertEqual(sources[0]["key"], "customer_group")
+			self.assertTrue(sources[0]["include_children"])
+			frappe.has_permission.side_effect = lambda doctype, *args: doctype != "Customer Group"
+			self.assertEqual(resolver.get_add_from_sources("Example"), [])

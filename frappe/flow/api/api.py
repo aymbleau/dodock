@@ -16,6 +16,7 @@ from frappe.flow.daemon.client import DaemonClient
 from frappe.flow.lib.model import is_enabled as flow_is_enabled
 from frappe.flow.lib.session import new_session, sync_with_retry
 from frappe.query_builder.functions import Locate, Lower
+from frappe.rate_limiter import rate_limit
 from frappe.utils import cint, escape_html, get_fullname, get_url
 
 if TYPE_CHECKING:
@@ -27,6 +28,8 @@ TITLE_LIMIT = 140
 LIST_LIMIT = 100
 RUN_FIELDS = ["name", "daemon_run_id", "status", "error"]
 FEEDBACK_FIELDS = ["feedback_rating", "feedback_comment"]
+# @dokos: requests per user and minute to the endpoints that start a run, on a shared bench
+RUN_RATE_LIMIT = 30
 # What the /flow page's settings manage; boot reports the caller's rights on each.
 SETTINGS_DOCTYPES = (
 	"Flow Provider",
@@ -108,6 +111,7 @@ def is_enabled() -> bool:
 
 
 @frappe.whitelist(methods=["POST"])
+@rate_limit(limit=RUN_RATE_LIMIT, seconds=60, user_based=True, ip_based=False)  # @dokos
 def create_session(
 	agent: str | None = None,
 	model: str | None = None,
@@ -182,6 +186,7 @@ def skills(session: str | None = None, agent: str | None = None) -> dict[str, An
 
 
 @frappe.whitelist(methods=["POST"])
+@rate_limit(limit=RUN_RATE_LIMIT, seconds=60, user_based=True, ip_based=False)  # @dokos
 def run(session: str, message: str, attachments: list[str] | str | None = None) -> dict[str, Any]:
 	"""Start a turn and answer at once: "started" with its new run, or "steered" with the
 	active run the message joined. `attachments` are File names staged with attach_file;
@@ -200,6 +205,7 @@ def run(session: str, message: str, attachments: list[str] | str | None = None) 
 
 
 @frappe.whitelist(methods=["POST"])
+@rate_limit(limit=RUN_RATE_LIMIT, seconds=60, user_based=True, ip_based=False)  # @dokos
 def resume(
 	session: str, answers: dict[str, Any] | str, approval_seq: int | str | None = None
 ) -> dict[str, Any]:

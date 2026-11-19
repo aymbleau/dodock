@@ -159,7 +159,7 @@ class FlowSession(Document):
 	def server_config(self) -> dict[str, Any]:
 		"""This session's flow server config. Tools go as schemas; the server calls back to run them."""
 		from frappe.flow.daemon import lifecycle
-		from frappe.flow.doctype.flow_agent.flow_agent import DEFAULT_MAX_ITERATIONS
+		from frappe.flow.doctype.flow_agent.flow_agent import max_turns
 		from frappe.flow.lib.model import model_config
 		from frappe.flow.tools.builtins import SCREEN_TOOL_SLUG
 
@@ -181,7 +181,7 @@ class FlowSession(Document):
 			"skills_enabled": False,
 			"approval_mode": APPROVAL_MODES[self.approval_mode],
 			"review_instructions": REVIEW_INSTRUCTIONS,
-			"max_turns": agent.max_iterations or DEFAULT_MAX_ITERATIONS,
+			"max_turns": max_turns(agent.max_iterations),  # @dokos
 			"auto_compact": True,
 			"callback_url": lifecycle.callback_url(),
 			"callback_token": frappe.conf.flow_server_secret,

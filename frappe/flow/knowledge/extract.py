@@ -67,12 +67,13 @@ def extract_file(file_doc, max_ocr_pages: int | None = None) -> str:
 
 
 def _extract_url_source(source) -> list[ExtractedDoc]:
-	import requests
+	from frappe.utils.safe_exec import get_safe_request_session
 
 	url = (source.url or "").strip()
 	_validate_public_url(url)
 	# a redirect could point a validated public URL at an internal service
-	response = requests.get(
+	# @dokos: the guarded session checks the address it connects to, so DNS rebinding fails too
+	response = get_safe_request_session().get(
 		url,
 		timeout=URL_TIMEOUT,
 		stream=True,
@@ -341,33 +342,21 @@ def _render_rich_text(df, value: str) -> str:
 
 
 def _validate_public_url(url: str) -> None:
-	"""Block non-http(s) schemes and hosts that resolve to internal addresses (SSRF)."""
-	import ipaddress
-	import socket
+	"""Block non-http(s) schemes and hosts that resolve to non-global addresses (SSRF)."""
+	# @dokos: Frappe's own guard checks is_global, so shared (100.64.0.0/10) addresses are blocked too
 	from urllib.parse import urlparse
+
+	from frappe.utils.safe_exec import BlockedRequest, validate_request_url
 
 	parsed = urlparse(url)
 	if parsed.scheme not in ("http", "https"):
 		frappe.throw(_("URL must use http or https."), title=_("Invalid URL"))
 	if not parsed.hostname:
 		frappe.throw(_("URL has no host."), title=_("Invalid URL"))
-
 	try:
-		infos = socket.getaddrinfo(parsed.hostname, None)
-	except socket.gaierror:
-		frappe.throw(_("Could not resolve URL host."), title=_("Invalid URL"))
-
-	for info in infos:
-		ip = ipaddress.ip_address(info[4][0])
-		if (
-			ip.is_private
-			or ip.is_loopback
-			or ip.is_link_local
-			or ip.is_reserved
-			or ip.is_multicast
-			or ip.is_unspecified
-		):
-			frappe.throw(_("URL resolves to a non-public address."), title=_("Blocked URL"))
+		validate_request_url(url)
+	except BlockedRequest:
+		frappe.throw(_("URL resolves to a non-public address."), title=_("Blocked URL"))
 
 
 def _read_capped(response) -> bytes:

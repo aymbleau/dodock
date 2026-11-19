@@ -295,6 +295,23 @@ class TestFlowSessionOnTheServer(IntegrationTestCase):
 	"""The session's verbs, against a scripted flow server."""
 
 	def setUp(self):
+		# @dokos: the test hosts do not resolve, so the bench allows them like a private model server
+		self.enterContext(
+			patch.dict(
+				frappe.local.conf,
+				{
+					"flow_allow_private_model_hosts": [
+						"llm.example.com",
+						"provider.example.com",
+						"other.example.com",
+						"gateway.local",
+						"models.example.com",
+						"gw.example.com",
+						"api.example.com",
+					]
+				},
+			)
+		)
 		sync_builtin_tools()
 		self.enterContext(patch.dict(frappe.local.conf, {"flow_server_secret": "site-token"}))
 		self.enterContext(patch("frappe.flow.lib.model.resolve_provider_credentials", return_value={}))
@@ -475,6 +492,23 @@ class TestFlowSessionServerConfig(IntegrationTestCase):
 	"""The flow server session a Flow Session describes."""
 
 	def setUp(self):
+		# @dokos: the test hosts do not resolve, so the bench allows them like a private model server
+		self.enterContext(
+			patch.dict(
+				frappe.local.conf,
+				{
+					"flow_allow_private_model_hosts": [
+						"llm.example.com",
+						"provider.example.com",
+						"other.example.com",
+						"gateway.local",
+						"models.example.com",
+						"gw.example.com",
+						"api.example.com",
+					]
+				},
+			)
+		)
 		sync_builtin_tools()
 		self.enterContext(patch("frappe.utils.safe_exec.is_safe_exec_enabled", return_value=True))
 		self.enterContext(patch.dict(frappe.local.conf, {"flow_server_secret": "site-token"}))
@@ -518,6 +552,7 @@ class TestFlowSessionServerConfig(IntegrationTestCase):
 		return self.session(**fields).server_config()
 
 	def test_the_config_is_valid_for_the_server(self):
+		self.enterContext(patch.object(lifecycle, "app_sources_readable", return_value=True))  # @dokos
 		frappe.get_doc(
 			{
 				"doctype": "Flow Skill",
@@ -651,6 +686,8 @@ class TestFlowSessionServerConfig(IntegrationTestCase):
 		self.assertEqual(config["subagents"][0]["model_params"], {"route": "fallback"})
 
 	def test_the_prompt_notes_the_app_source_only_for_enabled_code_tools(self):
+		# @dokos: app sources are read only where the bench allows it
+		self.enterContext(patch.object(lifecycle, "app_sources_readable", return_value=True))
 		frappe.db.set_value("Flow Agent", self.agent.name, "instructions", "")
 		# an empty prompt is still verbatim
 		self.assertEqual(self.config()["system_prompt"], lifecycle.app_source_prompt(["read", "grep"]))
@@ -686,6 +723,23 @@ class TestFlowSessionModelPermission(IntegrationTestCase):
 	"""A session runs only on a model its user may read."""
 
 	def setUp(self):
+		# @dokos: the test hosts do not resolve, so the bench allows them like a private model server
+		self.enterContext(
+			patch.dict(
+				frappe.local.conf,
+				{
+					"flow_allow_private_model_hosts": [
+						"llm.example.com",
+						"provider.example.com",
+						"other.example.com",
+						"gateway.local",
+						"models.example.com",
+						"gw.example.com",
+						"api.example.com",
+					]
+				},
+			)
+		)
 		sync_builtin_tools()
 		self.enterContext(patch.dict(frappe.local.conf, {"flow_server_secret": "site-token"}))
 		self.enterContext(patch("frappe.flow.lib.model.resolve_provider_credentials", return_value={}))

@@ -101,6 +101,7 @@ def make(
 		frappe.has_permission(doctype, doc=name, ptype="email", throw=True)
 		# @dokos
 		if doctype == "Email Group" and cint(send_email):
+			frappe.db.get_value("Email Group", name, "name", for_update=True)  # @dokos
 			from frappe.email.doctype.email_group.email_group import validate_email_group_recipients
 
 			validate_email_group_recipients(name, recipients or "", cc or "", bcc or "")
@@ -269,6 +270,10 @@ def _make(
 			raw_html=raw_html,
 			add_css=add_css,
 		)
+
+	# @dokos
+	if doctype == "Email Group" and cint(send_email):
+		frappe.db.set_value("Email Group", name, "nature_locked", 1, update_modified=False)
 
 	emails_not_sent_to = comm.exclude_emails_list(include_sender=send_me_a_copy)
 

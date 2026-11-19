@@ -16,6 +16,7 @@
     "title",
     "list_type_choices",
     "email_group_type",
+    "nature_locked",
     "default_legal_basis",
     "membership_mode_choices",
     "membership_mode",
@@ -84,6 +85,14 @@
       "reqd": 1,
       "search_index": 1,
       "show_description_on_click": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "nature_locked",
+      "fieldtype": "Check",
+      "hidden": 1,
+      "label": "Nature Locked",
+      "read_only": 1
     },
     {
       "allow_in_quick_entry": 1,

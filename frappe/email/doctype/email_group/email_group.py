@@ -47,8 +47,8 @@ class EmailGroup(Document):
 	def validate(self):
 		if not self.is_new():
 			self.total_subscribers = self.get_total_subscribers()
+			self.validate_nature_lock()
 
-		# @dokos
 		if self.email_group_type == "Legacy":
 			previous = self.get_doc_before_save()
 			if not previous or previous.email_group_type != "Legacy":
@@ -66,6 +66,20 @@ class EmailGroup(Document):
 		if self.email_group_type == "Marketing":
 			self.default_legal_basis = "Consent (Opt-In)"
 
+	# @dokos
+	def validate_nature_lock(self):
+		frappe.db.get_value("Email Group", self.name, "name", for_update=True)
+		previous = self.get_doc_before_save()
+		if previous and previous.email_group_type != self.email_group_type and previous.has_been_used():
+			frappe.throw(_("The list nature cannot be changed after an email has been sent.", context="Email Group"))
+		self.nature_locked = bool(previous and previous.nature_locked)
+
+	# @dokos
+	def has_been_used(self):
+		return bool(self.nature_locked or frappe.db.exists("Email Queue", {
+			"reference_doctype": "Email Group", "reference_name": self.name,
+		}))
+
 	def onload(self):
 		singles = [d.name for d in frappe.get_all("DocType", "name", {"issingle": 1})]
 		import_types = [
@@ -75,6 +89,8 @@ class EmailGroup(Document):
 		]
 		import_types.sort(key=lambda x: x["label"])
 		self.get("__onload").import_types = import_types
+		# @dokos
+		self.get("__onload").nature_locked = not self.is_new() and self.has_been_used()
 
 	# @dokos
 	def import_from(self, doctype, filters=None, auto_update=False):

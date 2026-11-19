@@ -167,6 +167,7 @@ frappe.views.CommunicationComposer = class {
 										<span>${__("Send read receipt")}</span>
 										<span class="switch-visual"><span class="switch-thumb"></span></span>
 									</div>
+									<!-- @dokos: Each mailing list message keeps its own tracking choice. -->
 									${this.doc.doctype === "Email Group" ? `<div class="dropdown-item email-composer-menu-toggle switch-control" data-action="track-email-opens" role="switch" tabindex="0" aria-checked="false">${frappe.utils.icon("eye", "sm")}<span>${__("Track opens", null, "Email Group")}</span><span class="switch-visual"><span class="switch-thumb"></span></span></div>` : ""}
 									<div class="dropdown-item email-composer-menu-toggle switch-control" data-action="send-me-a-copy" role="switch" tabindex="0" aria-checked="false">
 										${frappe.utils.icon("copy", "sm")}
@@ -698,7 +699,7 @@ frappe.views.CommunicationComposer = class {
 			const preferred_sender = email_accounts.find(
 				(account) => account.email_account === this.preferred_email_account
 			)?.email_id;
-			//Preselect email senders if there is only one
+			// @dokos: Prefer the list sender only when the current user can send from it.
 			if (preferred_sender) {
 				this.sender = preferred_sender;
 			} else if (this.user_email_accounts.length == 1) {

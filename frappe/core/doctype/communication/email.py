@@ -49,6 +49,7 @@ def make(
 	cc: str | list[str] | None = None,
 	bcc: str | list[str] | None = None,
 	read_receipt: str | int | bool | None = None,
+	track_email_opens: str | int | bool | None = None,  # @dokos
 	print_letterhead: int | bool = True,
 	letterhead: str | None = None,
 	email_template: str | None = None,
@@ -139,6 +140,7 @@ def make(
 		cc=cc,
 		bcc=bcc,
 		read_receipt=cint(read_receipt),
+		track_email_opens=cint(track_email_opens) if doctype == "Email Group" else None,  # @dokos
 		print_letterhead=print_letterhead,
 		letterhead=letterhead,
 		email_template=email_template,
@@ -173,6 +175,7 @@ def _make(
 	cc=None,
 	bcc=None,
 	read_receipt=None,
+	track_email_opens=None,  # @dokos
 	print_letterhead=True,
 	letterhead=None,
 	email_template=None,
@@ -210,6 +213,10 @@ def _make(
 			"email_template": email_template,
 			"message_id": get_string_between("<", get_message_id(), ">"),
 			"read_receipt": read_receipt,
+			# @dokos
+			"mailing_list_open_tracking": (
+				"Enabled" if cint(track_email_opens) else "Disabled"
+			) if doctype == "Email Group" and track_email_opens is not None else "Default",
 			"has_attachment": 1 if attachments else 0,
 			"communication_type": communication_type,
 			"send_after": send_after,

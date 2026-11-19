@@ -34,6 +34,7 @@
     "import_filters",
     "import_filters_display",
     "sending_settings_section",
+    "track_opens_by_default",
     "preferred_email_account",
     "synchronization_tab",
     "synchronization_dashboard",
@@ -203,6 +204,13 @@
       "fieldname": "sending_settings_section",
       "fieldtype": "Section Break",
       "label": "Sending Settings"
+    },
+    {
+      "default": "0",
+      "description": "You can change this for each email.",
+      "fieldname": "track_opens_by_default",
+      "fieldtype": "Check",
+      "label": "Track Opens by Default"
     },
     {
       "fieldname": "preferred_email_account",

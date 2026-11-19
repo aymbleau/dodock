@@ -167,6 +167,7 @@ frappe.views.CommunicationComposer = class {
 										<span>${__("Send read receipt")}</span>
 										<span class="switch-visual"><span class="switch-thumb"></span></span>
 									</div>
+									${this.doc.doctype === "Email Group" ? `<div class="dropdown-item email-composer-menu-toggle switch-control" data-action="track-email-opens" role="switch" tabindex="0" aria-checked="false">${frappe.utils.icon("eye", "sm")}<span>${__("Track opens", null, "Email Group")}</span><span class="switch-visual"><span class="switch-thumb"></span></span></div>` : ""}
 									<div class="dropdown-item email-composer-menu-toggle switch-control" data-action="send-me-a-copy" role="switch" tabindex="0" aria-checked="false">
 										${frappe.utils.icon("copy", "sm")}
 										<span>${__("Send me a copy")}</span>
@@ -391,6 +392,8 @@ frappe.views.CommunicationComposer = class {
 
 		bindCheckIcon("send-me-a-copy", "send_me_a_copy");
 		bindCheckIcon("send-read-receipt", "send_read_receipt");
+		// @dokos
+		if (this.doc.doctype === "Email Group") bindCheckIcon("track-email-opens", "track_email_opens");
 
 		const $formatBtn = frappe.ui.button({
 			icon: "type",
@@ -627,6 +630,13 @@ frappe.views.CommunicationComposer = class {
 				fieldname: "send_read_receipt",
 				default: frappe.boot.user.send_read_receipt,
 			},
+			// @dokos
+			...(this.doc.doctype === "Email Group" ? [{
+				label: __("Track opens", null, "Email Group"),
+				fieldtype: "Check",
+				fieldname: "track_email_opens",
+				default: this.doc.track_opens_by_default || 0,
+			}] : []),
 			{
 				label: __("Attach Document Print"),
 				fieldtype: "Check",
@@ -1793,6 +1803,7 @@ frappe.views.CommunicationComposer = class {
 				email_template: form_values.email_template,
 				attachments: selected_attachments,
 				read_receipt: form_values.send_read_receipt,
+				track_email_opens: me.doc.doctype === "Email Group" ? form_values.track_email_opens : undefined, // @dokos
 				print_letterhead: letterhead ? me.is_print_letterhead_checked() : 0,
 				letterhead: letterhead || null,
 				send_after: form_values.send_after ? form_values.send_after : null,

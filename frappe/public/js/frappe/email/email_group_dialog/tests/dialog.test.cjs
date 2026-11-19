@@ -138,6 +138,57 @@ test("filter changes invalidate the preview without handling every click", () =>
 });
 
 // @dokos
+test("repeated document changes do not rebuild or replace the active filter group", () => {
+  const callbacks = [];
+  const groups = [];
+  const wrapper = {
+    off() {
+      return this;
+    },
+    empty() {
+      return this;
+    },
+    on() {
+      return this;
+    },
+    find() {
+      return { hide() {} };
+    },
+  };
+  frappe.model.with_doctype = (doctype, callback) =>
+    callbacks.push({ doctype, callback });
+  frappe.ui = {
+    FilterGroup: class {
+      constructor(args) {
+        groups.push(args.doctype);
+        this.wrapper = wrapper;
+      }
+    },
+  };
+  let doctype = "Contact";
+  const dialog = new AddMembersDialog({ email_group: "List" });
+  dialog.dialog = {
+    get_value: () => doctype,
+    fields_dict: { filters: { $wrapper: wrapper } },
+    footer: { show() {} },
+    get_primary_btn: () => ({ removeClass() {} }),
+  };
+  dialog.render_filters();
+  dialog.render_filters();
+  assert.equal(callbacks.length, 1);
+  doctype = "Customer";
+  dialog.render_filters();
+  doctype = "Contact";
+  dialog.render_filters();
+  callbacks[0].callback();
+  callbacks[1].callback();
+  callbacks[2].callback();
+  assert.deepEqual(groups, ["Contact"]);
+  dialog.render_filters();
+  assert.equal(callbacks.length, 3);
+});
+
+// @dokos
 test("selecting a tab updates fields through the dialog API", () => {
   global.__ = (message) => message;
   const fields = {};

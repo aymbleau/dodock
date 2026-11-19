@@ -848,8 +848,8 @@ export default {
 				}
 				this.show_add_result(result);
 			} catch {
-				frappe.msgprint({
-					message: __("Unable to add the selected addresses. Please try again."),
+				frappe.show_alert({
+					message: __("Unable to add the selected addresses. Please try again.", null, "Email Group"),
 					indicator: "red"
 				});
 			} finally {

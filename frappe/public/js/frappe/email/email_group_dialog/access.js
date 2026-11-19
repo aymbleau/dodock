@@ -338,7 +338,7 @@ async function open_self_service_unsubscribe(email, email_group = null) {
 		}
 	} catch (error) {
 		tab?.close();
-		frappe.msgprint(error.message || __("Could not open email preferences."));
+		frappe.show_alert({ message: error.message || __("Could not open email preferences.", null, "Email Group"), indicator: "red" });
 	}
 }
 
@@ -375,12 +375,10 @@ function withdraw_from_list(frm, list) {
 			});
 			setup_form_access(frm);
 		} catch (error) {
-			frappe.msgprint(
-				error.message ||
-					__(
-						"Could not remove Contact email addresses from this commercial mailing list.",
-					),
-			);
+			frappe.show_alert({
+				message: error.message || __("Could not remove Contact email addresses from this commercial mailing list.", null, "Email Group"),
+				indicator: "red",
+			});
 		}
 	});
 }

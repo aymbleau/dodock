@@ -29,9 +29,9 @@ export async function startEmailGroupSync(frm, state, refreshHistory) {
 		state.active = false;
 		state.starting = false;
 		state.activity = "";
-		frappe.msgprint({
-			title: __("Could not start synchronization"),
-			message: frappe.utils.escape_html(error?.message || __("Please try again.")),
+		frappe.show_alert({
+			message: __("Could not start synchronization", null, "Email Group") + ": " +
+				frappe.utils.escape_html(error?.message || __("Please try again.", null, "Email Group")),
 			indicator: "red",
 		});
 	}

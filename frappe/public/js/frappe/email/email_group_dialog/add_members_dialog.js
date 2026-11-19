@@ -269,8 +269,8 @@ export default class AddMembersDialog {
 				["group", "filter"].includes(this.tab) && Boolean(values.keep_updated)
 			);
 		} catch (error) {
-			frappe.msgprint({
-				message: error.message || __("Unable to load the candidates."),
+			frappe.show_alert({
+				message: error.message || __("Unable to load the candidates.", null, "Email Group"),
 				indicator: "red"
 			});
 		} finally {

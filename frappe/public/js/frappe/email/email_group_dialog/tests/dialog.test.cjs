@@ -426,7 +426,7 @@ test("queued addition starts tracking without reporting success", async () => {
 test("interrupted addition shows an error and keeps the dialog open", async () => {
   let message;
   let closed = false;
-  frappe.msgprint = (value) => {
+  frappe.show_alert = (value) => {
     message = value;
   };
   frappe.xcall = async (method) => {

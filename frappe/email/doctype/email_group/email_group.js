@@ -280,8 +280,8 @@ async function setup_email_group_dashboard(frm, container) {
 	try {
 		await frappe.require("email_group_dashboard.bundle.js");
 	} catch (error) {
-		frappe.msgprint({
-			message: __("Could not load mailing list dashboard."),
+		frappe.show_alert({
+			message: __("Could not load mailing list dashboard.", null, "Email Group"),
 			indicator: "red",
 		});
 		return;
@@ -417,8 +417,8 @@ function open_add_from_source_dialog(frm, source) {
 					on_added: () => frm.reload_doc(),
 				});
 			} catch (error) {
-				frappe.msgprint({
-					message: error.message || __("Unable to load this group."),
+				frappe.show_alert({
+					message: error.message || __("Unable to load this group.", null, "Email Group"),
 					indicator: "red",
 				});
 			} finally {
@@ -964,8 +964,8 @@ function open_csv_import_dialog(frm) {
 						.text(__("Showing {0} of {1} rows", [previewRowsLoaded, page.total_rows]));
 				} catch (error) {
 					button.prop("disabled", false);
-					frappe.msgprint({
-						message: error.message || __("Unable to load more CSV rows."),
+					frappe.show_alert({
+						message: error.message || __("Unable to load more CSV rows.", null, "Email Group"),
 						indicator: "red",
 					});
 				}
@@ -1119,12 +1119,12 @@ function open_csv_import_dialog(frm) {
 			previewResult = preview;
 			previewed = true;
 		} catch (error) {
-			frappe.msgprint({
+			frappe.show_alert({
 				message:
 					error.message ||
 					(action === "import"
-						? __("Unable to import this CSV file.")
-						: __("Unable to preview this CSV file.")),
+						? __("Unable to import this CSV file.", null, "Email Group")
+						: __("Unable to preview this CSV file.", null, "Email Group")),
 				indicator: "red",
 			});
 		} finally {

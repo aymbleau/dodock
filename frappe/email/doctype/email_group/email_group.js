@@ -308,20 +308,6 @@ async function setup_email_group_dashboard(frm, container) {
 		hasCustomerGroup: Boolean(frm.__email_group_has_customer_group),
 		// @dokos
 		canWrite: Boolean(frm.perm[0]?.write),
-		addButton: frappe.ui.button.html({
-			title: __("Add Subscribers"),
-			icon: "user-plus",
-			variant: "outline",
-			disabled: !frm.perm[0]?.write,
-			attrs: { "data-add-members": "" },
-		}),
-		removeButton: frappe.ui.button.html({
-			title: __("Unsubscribe Selected"),
-			icon: "user-round-minus",
-			variant: "outline",
-			disabled: true,
-			attrs: { "data-remove-members": "" },
-		}),
 	});
 	frappe.email_group_dashboard.setup(frm, container, {
 		openAddFromDialog: () => open_add_members_dialog(frm, "filter"),
@@ -329,7 +315,6 @@ async function setup_email_group_dashboard(frm, container) {
 		openManualAdd: () => open_add_members_dialog(frm, "manual"),
 		openCsvImportDialog: () => open_csv_import_dialog(frm),
 		openAddFromSource: (source) => source.key === "customer_group" ? open_add_members_dialog(frm, "group") : open_add_from_source_dialog(frm, source),
-		openAddFromMenu: () => open_add_members_dialog(frm),
 	});
 }
 

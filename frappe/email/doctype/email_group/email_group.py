@@ -605,7 +605,7 @@ def get_dashboard_data(
 	group = frappe.get_doc("Email Group", email_group)
 	group.check_permission("read")
 	start = max(int(start or 0), 0)
-	page_length = min(max(int(page_length or 20), 1), 100)
+	page_length = min(max(int(page_length or 20), 1), 500)  # @dokos
 
 	members = frappe.get_list(
 		"Email Group Member",

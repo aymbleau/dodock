@@ -84,9 +84,9 @@
 				/>
 				<span data-member-filter-group></span>
 			</div>
-			<div class="email-group-dashboard__member-actions">
-				<span v-html="addButton"></span>
-				<span v-html="removeButton"></span>
+			<div class="email-group-dashboard__page-navigation" role="group" :aria-label="__(`Member pages`, null, `Email Group`)">
+				<button type="button" class="btn btn-default btn-sm" data-previous-page :aria-label="__(`Previous page`, null, `Email Group`)" disabled><span aria-hidden="true" v-html="icons.previous"></span></button>
+				<button type="button" class="btn btn-default btn-sm" data-next-page :aria-label="__(`Next page`, null, `Email Group`)" disabled><span aria-hidden="true" v-html="icons.next"></span></button>
 			</div>
 		</div>
 		<div class="email-group-dashboard__table-wrap">
@@ -100,7 +100,15 @@
 						<th>{{ __("Linked To") }}</th>
 						<th>{{ __("Origin", null, "Email Group Member Source") }}</th>
 						<th>{{ __("Status") }}</th>
-						<th><span class="sr-only">{{ __("Actions") }}</span></th>
+						<th>
+							<div class="email-group-dashboard__bulk-menu" data-bulk-menu>
+								<button type="button" class="btn btn-default btn-sm" data-bulk-toggle :aria-label="__(`Actions for selected members`, null, `Email Group`)" aria-expanded="false" disabled>···</button>
+								<div data-bulk-options hidden>
+									<button type="button" data-bulk-remove>{{ __("Remove from list", null, "Email Group") }}</button>
+									<button type="button" data-bulk-unsubscribe>{{ __("Unsubscribe", null, "Email Group") }}</button>
+								</div>
+							</div>
+						</th>
 					</tr>
 				</thead>
 				<tbody data-members>
@@ -110,18 +118,20 @@
 				</tbody>
 			</table>
 		</div>
-		<!-- Result count, selection summary, and pagination -->
+		<!-- @dokos -->
 		<div class="email-group-dashboard__table-footer">
-			<span data-result-count></span>
+			<span data-page-size></span>
+			<span data-result-count aria-live="polite"></span>
+			<div class="email-group-dashboard__page-navigation" role="group" :aria-label="__(`Member pages`, null, `Email Group`)">
+				<button type="button" class="btn btn-default btn-sm" data-previous-page :aria-label="__(`Previous page`, null, `Email Group`)" disabled><span aria-hidden="true" v-html="icons.previous"></span></button>
+				<button type="button" class="btn btn-default btn-sm" data-next-page :aria-label="__(`Next page`, null, `Email Group`)" disabled><span aria-hidden="true" v-html="icons.next"></span></button>
+			</div>
 			<span data-selection-summary hidden>
 				<span data-selected-count>0</span> {{ __("selected") }}
 				<button type="button" class="btn btn-link btn-xs" data-clear-selection>
 					{{ __("Clear") }}
 				</button>
 			</span>
-			<button type="button" class="btn btn-default btn-sm" data-load-more hidden>
-				{{ __("Load More") }}
-			</button>
 		</div>
 	</div>
 </template>
@@ -132,12 +142,10 @@ import { computed, onBeforeUnmount, onMounted, ref } from "vue"; // @dokos
 defineProps({
 	hasCustomerGroup: Boolean,
 	canWrite: Boolean,
-	addButton: String,
-	removeButton: String,
 });
 // @dokos
 const icons = Object.fromEntries(
-	Object.entries({ mail: "mail", home: "home", filter: "list-filter", file: "file-text", user: "user-plus", info: "info" })
+	Object.entries({ mail: "mail", home: "home", filter: "list-filter", file: "file-text", user: "user-plus", info: "info", previous: "chevron-left", next: "chevron-right" })
 		.map(([key, name]) => [key, window.frappe.utils.icon(name, "sm")])
 );
 
@@ -151,11 +159,25 @@ function closeMemberMenus(event) {
 	dashboard.value?.querySelectorAll(".email-group-dashboard__member-actions-menu[open]").forEach((menu) => {
 		if (!menu.contains(event.target)) menu.open = false;
 	});
+	const bulkMenu = dashboard.value?.querySelector("[data-bulk-menu]");
+	if (bulkMenu && !bulkMenu.contains(event.target)) closeBulkMenu(bulkMenu);
+}
+
+// @dokos
+function closeBulkMenu(menu) {
+	menu.querySelector("[data-bulk-options]").hidden = true;
+	menu.querySelector("[data-bulk-toggle]").setAttribute("aria-expanded", "false");
 }
 
 // @dokos
 function closeMemberMenusOnEscape(event) {
 	if (event.key !== "Escape") return;
+	const bulkMenu = event.target.closest("[data-bulk-menu]");
+	if (bulkMenu && !bulkMenu.querySelector("[data-bulk-options]").hidden) {
+		closeBulkMenu(bulkMenu);
+		bulkMenu.querySelector("[data-bulk-toggle]").focus();
+		return;
+	}
 	const menu = event.target.closest(".email-group-dashboard__member-actions-menu[open]");
 	if (!menu) return;
 	menu.open = false;

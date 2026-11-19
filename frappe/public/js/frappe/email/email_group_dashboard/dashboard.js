@@ -5,6 +5,8 @@ import { startEmailGroupSync } from "./sync.js";
 // @dokos
 import { setupMemberFilters } from "./member_filters.js";
 // @dokos
+import { pageBounds } from "./pagination.mjs";
+// @dokos
 import { formatFilterSnapshot } from "./filter_format.mjs";
 import { sourceSyncMessage, syncLogMessage } from "./sync_messages.mjs";
 
@@ -37,6 +39,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 		legal_basis_source: "",
 		dashboard_filters: [],
 		relationship: "",
+		page_length: 20,
 		start: 0
 	};
 	let total = 0;
@@ -45,11 +48,24 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 	const selectedMembers = new Set();
 
 	// @dokos
+	const pageSizes = new frappe.ui.TabButtons({
+		label: __("Page Size"),
+		options: [20, 50, 100, 500].map(value => ({ label: String(value), value })),
+		value: query.page_length,
+		on_change: value => {
+			query.page_length = value;
+			query.start = 0;
+			loadMembers();
+		},
+	});
+	root.find("[data-page-size]").append(pageSizes.$el);
+
+	// @dokos
 	frm._email_group_member_filters = setupMemberFilters(root.find("[data-member-filter-group]"), filters => {
 		query.dashboard_filters = filters.map(([, field, operator, value]) => [field, operator, value]);
 		query.start = 0;
 		selectedMembers.clear();
-		loadMembers(false);
+		loadMembers();
 	});
 
 	// @dokos
@@ -78,7 +94,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 	});
 
 	// @dokos
-	function renderMembers(members, append = false) {
+	function renderMembers(members) {
 		const rows = members.map(member => {
 			// @dokos
 			const chevron = `<span class="email-group-dashboard__source-chevron" aria-hidden="true">${frappe.utils.icon(
@@ -285,9 +301,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 			}</td></tr>`;
 		});
 		const tbody = root.find("[data-members]");
-		if (append) tbody.append(rows.join(""));
-		else
-			tbody.html(
+		tbody.html(
 				rows.length
 					? rows.join("")
 					: `<tr><td colspan="6" class="text-muted text-center">${__(
@@ -305,13 +319,19 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 		root.find("[data-selected-count]").text(selectedMembers.size);
 		root.find("[data-selection-summary]").prop("hidden", selectedMembers.size === 0);
 		// @dokos
-		root.find("[data-remove-members]").prop(
+		root.find("[data-bulk-toggle], [data-bulk-remove], [data-bulk-unsubscribe]").prop(
 			"disabled",
 			selectedMembers.size === 0 || !frm.perm[0]?.write
 		);
+		if (!selectedMembers.size || !frm.perm[0]?.write) {
+			root.find("[data-bulk-options]").prop("hidden", true);
+			root.find("[data-bulk-toggle]").attr("aria-expanded", "false");
+		}
 		const visible = root.find("[data-select-member]");
-		const checked = visible.length > 0 && visible.filter(":checked").length === visible.length;
-		root.find("[data-select-all]").prop("checked", checked);
+		const checkedCount = visible.filter(":checked").length;
+		root.find("[data-select-all]")
+			.prop("checked", visible.length > 0 && checkedCount === visible.length)
+			.prop("indeterminate", checkedCount > 0 && checkedCount < visible.length);
 	}
 
 	// @dokos
@@ -397,7 +417,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 						: "";
 				}
 				syncState.loading = false;
-				if (wasActive && !syncState.active) loadMembers(false);
+				if (wasActive && !syncState.active) loadMembers();
 				clearTimeout(frm._email_group_sync_timer);
 				if (syncState.active && document.body.contains(syncField.$wrapper[0])) {
 					frm._email_group_sync_timer = setTimeout(refreshSyncHistory, 5000);
@@ -497,12 +517,11 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 	refreshSyncHistory();
 
 	// @dokos
-	async function loadMembers(append = false) {
-		if (append && loading) return;
+	async function loadMembers() {
 		loading = true;
 		const currentRequest = ++requestId;
-		const start = append ? query.start : 0;
-		root.find("[data-load-more]").prop("disabled", true);
+		const start = query.start;
+		root.find("[data-previous-page], [data-next-page]").prop("disabled", true);
 		try {
 			const data = await frappe.xcall(
 				"frappe.email.doctype.email_group.email_group.get_dashboard_data",
@@ -515,7 +534,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 					dashboard_filters: JSON.stringify(query.dashboard_filters),
 					relationship: query.relationship,
 					start,
-					page_length: 20
+					page_length: query.page_length
 				}
 			);
 			// @dokos
@@ -535,16 +554,18 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 			);
 			if (currentRequest !== requestId) return;
 			total = data.total;
-			query.start = start + data.members.length;
-			if (!append) renderMembers(data.members);
-			else renderMembers(data.members, true);
-			if (!append || start === 0) renderAuxiliary(data);
+			const page = pageBounds(start, query.page_length, total);
+			if (page.start !== start) {
+				query.start = page.start;
+				return loadMembers();
+			}
+			renderMembers(data.members);
+			renderAuxiliary(data);
 			root.attr("data-empty", data.counts.all === 0 ? "true" : "false");
 			root.find("[data-empty-add-from]").prop("hidden", data.counts.all !== 0);
-			root.find("[data-result-count]").text(__("Showing {0} of {1}", [query.start, total]));
-			root.find("[data-load-more]")
-				.prop("hidden", query.start >= total)
-				.prop("disabled", false);
+			root.find("[data-result-count]").text(__("Showing {0}–{1} of {2}", [page.first, page.last, total], "Email Group"));
+			root.find("[data-previous-page]").prop("disabled", !page.hasPrevious);
+			root.find("[data-next-page]").prop("disabled", !page.hasNext);
 		} catch (error) {
 			if (currentRequest !== requestId) return;
 			root.find("[data-members]").html(
@@ -552,7 +573,8 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 					"Could not load mailing list data"
 				)}</td></tr>`
 			);
-			root.find("[data-load-more]").prop("hidden", true);
+			root.find("[data-previous-page]").prop("disabled", start === 0);
+			root.find("[data-next-page]").prop("disabled", true);
 			frappe.show_alert({
 				message: error.message || __("Could not load mailing list data"),
 				indicator: "red"
@@ -573,7 +595,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 			root.attr("data-category", query.category);
 			root.find(".email-group-dashboard__filter").removeClass("is-active").attr("aria-pressed", "false");
 			$(this).addClass("is-active").attr("aria-pressed", "true");
-			loadMembers(false);
+			loadMembers();
 		}
 	);
 
@@ -585,12 +607,23 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 			query.search = root.find("[data-search]").val();
 			query.start = 0;
 			selectedMembers.clear();
-			loadMembers(false);
+			loadMembers();
 		}, 250)
 	);
 
 	// @dokos
-	root.on("click.emailGroupDashboard", "[data-load-more]", () => loadMembers(true));
+	root.on("click.emailGroupDashboard", "[data-previous-page]", () => {
+		if (loading || query.start === 0) return;
+		query.start = Math.max(0, query.start - query.page_length);
+		loadMembers();
+	});
+
+	// @dokos
+	root.on("click.emailGroupDashboard", "[data-next-page]", () => {
+		if (loading || query.start + query.page_length >= total) return;
+		query.start += query.page_length;
+		loadMembers();
+	});
 
 	// @dokos
 	root.on("click.emailGroupDashboard", '[data-empty-source="filter"]', () =>
@@ -643,9 +676,6 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 	});
 
 	// @dokos
-	root.on("click.emailGroupDashboard", "[data-add-members]", () => actions.openAddFromMenu());
-
-	// @dokos
 	root.on("click.emailGroupDashboard", "[data-reset-mailbox]", function() {
 		const member_name = $(this).data("reset-mailbox");
 		frappe.confirm(__("Re-enable this address for mailing list emails?"), async () => {
@@ -657,7 +687,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 						member_name
 					}
 				);
-				loadMembers(false);
+				loadMembers();
 			} catch (error) {
 				frappe.show_alert({ message: error.message || __("Could not re-enable this address.", null, "Email Group"), indicator: "red" });
 			}
@@ -678,7 +708,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 					}
 				);
 				selectedMembers.delete(member_name);
-				loadMembers(false);
+				loadMembers();
 			} catch (error) {
 				frappe.show_alert({ message: error.message || __("Could not remove this member.", null, "Email Group"), indicator: "red" });
 			}
@@ -686,71 +716,75 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 	});
 
 	// @dokos
-	root.on("click.emailGroupDashboard", "[data-unsubscribe-member]", function() {
-		selectedMembers.clear();
-		selectedMembers.add($(this).data("unsubscribe-member"));
-		updateSelectionSummary();
-		root.find("[data-remove-members]").trigger("click");
+	root.on("click.emailGroupDashboard", "[data-bulk-toggle]", () => {
+		if (!selectedMembers.size || !frm.perm[0]?.write) return;
+		const options = root.find("[data-bulk-options]");
+		const open = options.prop("hidden");
+		options.prop("hidden", !open);
+		root.find("[data-bulk-toggle]").attr("aria-expanded", String(open));
 	});
 
 	// @dokos
-	root.on("click.emailGroupDashboard", "[data-remove-members]", () => {
-		if (!selectedMembers.size) return;
-		const unsubscribe_members = async (reason, dialog) => {
+	root.on("click.emailGroupDashboard", "[data-bulk-remove], [data-bulk-unsubscribe]", function() {
+		if (!selectedMembers.size || !frm.perm[0]?.write) return;
+		root.find("[data-bulk-options]").prop("hidden", true);
+		root.find("[data-bulk-toggle]").attr("aria-expanded", "false").trigger("focus");
+		const action = this.hasAttribute("data-bulk-remove") ? "remove" : "unsubscribe";
+		confirmMemberAction([...selectedMembers], action);
+	});
+
+	// @dokos
+	root.on("click.emailGroupDashboard", "[data-unsubscribe-member]", function() {
+		if (!frm.perm[0]?.write) return;
+		confirmMemberAction([$(this).data("unsubscribe-member")], "unsubscribe");
+	});
+
+	// @dokos
+	function confirmMemberAction(memberNames, action) {
+		const perform = async (reason, dialog) => {
 			try {
 				const result = await frappe.xcall(
 					"frappe.email.doctype.email_group.email_group.remove_email_group_members",
-					{ email_group: frm.doc.name, member_names: [...selectedMembers], reason }
+					{ email_group: frm.doc.name, member_names: memberNames, action, reason }
 				);
 				frappe.show_alert({
-					message: __("{0} member(s) unsubscribed from this mailing list.", [
-						result.removed
-					], "Email Group"),
+					message: action === "remove"
+						? __("{0} member(s) removed from this mailing list.", [result.removed], "Email Group")
+						: __("{0} member(s) unsubscribed from this mailing list.", [result.removed], "Email Group"),
 					indicator: "green"
 				});
-				selectedMembers.clear();
-				loadMembers(false);
+				memberNames.forEach(name => selectedMembers.delete(name));
+				loadMembers();
 				dialog?.hide();
 			} catch (error) {
-				frappe.show_alert({ message: error.message || __("Could not unsubscribe selected members.", null, "Email Group"), indicator: "red" });
+				frappe.show_alert({ message: error.message || __("Could not update selected members.", null, "Email Group"), indicator: "red" });
 			}
 		};
 
-		if (frm.doc.email_group_type === "Service") {
+		if (action === "unsubscribe" && frm.doc.email_group_type === "Service") {
 			const dialog = new frappe.ui.Dialog({
 				title: __("Unsubscribe members from this mailing list"),
-				fields: [
-					{
-						fieldname: "reason",
-						fieldtype: "Small Text",
-						label: __("Reason for unsubscription"),
-						reqd: 1
-					}
-				],
+				fields: [{ fieldname: "reason", fieldtype: "Small Text", label: __("Reason for unsubscription"), reqd: 1 }],
 				primary_action_label: __("Unsubscribe members"),
 				primary_action: values => {
 					const reason = values.reason?.trim();
 					if (!reason) {
-						frappe.msgprint(
-							__("Please provide a reason for unsubscribing these members.")
-						);
+						frappe.msgprint(__("Please provide a reason for unsubscribing these members."));
 						return;
 					}
-					return unsubscribe_members(reason, dialog);
+					return perform(reason, dialog);
 				}
 			});
 			dialog.show();
 			return;
 		}
 
-		frappe.confirm(
-			__("Unsubscribe {0} selected member(s) from this mailing list?", [
-				selectedMembers.size
-			]),
-			() => unsubscribe_members()
-		);
-	});
+		const message = action === "remove"
+			? __("Remove {0} selected member(s) from this mailing list?", [memberNames.length], "Email Group")
+			: __("Unsubscribe {0} selected member(s) from this mailing list?", [memberNames.length]);
+		frappe.confirm(message, () => perform());
+	}
 
 	// @dokos
-	loadMembers(false);
+	loadMembers();
 }

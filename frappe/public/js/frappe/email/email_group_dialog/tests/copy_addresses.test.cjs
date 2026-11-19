@@ -38,7 +38,7 @@ test("write to list sends an omitted, empty, or partial selection distinctly", a
     { exports: {} }, {}, (name) => name === "vue" ? {} : { default: {} },
   );
   const write = frappe.email_group_copy_addresses.write_to_list;
-  const frm = { doc: { name: "List" } };
+  const frm = { doc: { name: "List", preferred_email_account: "Mail Account" } };
   await write(frm);
   await write(frm, []);
   await write(frm, ["one@example.com", "two@example.com"]);
@@ -47,6 +47,7 @@ test("write to list sends an omitted, empty, or partial selection distinctly", a
   assert.equal(calls[2].selected_emails, "one@example.com, two@example.com");
   assert.deepEqual(alerts, ["No email addresses selected"]);
   assert.deepEqual(composers[0].bcc, ["one@example.com"]);
+  assert.equal(composers[0].preferred_email_account, "Mail Account");
 });
 
 // @dokos

@@ -567,7 +567,15 @@ class SendMailContext:
 
 	def get_tracker_str(self, recipient_email) -> str:
 		tracker_url = ""
-		if self.queue_doc.get("email_read_tracker_url"):
+		# @dokos
+		tracking = None
+		if self.queue_doc.reference_doctype == "Email Group" and self.queue_doc.communication:
+			tracking = frappe.db.get_value("Communication", self.queue_doc.communication, "mailing_list_open_tracking")
+		if tracking == "Disabled":  # @dokos
+			return ""
+		if tracking == "Enabled":  # @dokos
+			tracker_url = f"{get_url()}/api/method/frappe.core.doctype.communication.email.mark_email_as_seen?name={self.queue_doc.communication}"
+		elif self.queue_doc.get("email_read_tracker_url"):
 			email_read_tracker_url = self.queue_doc.email_read_tracker_url
 			params = {
 				"recipient_email": recipient_email,

@@ -25,6 +25,97 @@ def eligible_user_emails(filters=None):
 
 class TestEmailGroup(IntegrationTestCase):
 	# @dokos
+	def test_bulk_service_unsubscribe_requires_reason(self):
+		from frappe.email.doctype.email_group.email_group import remove_email_group_members
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		group = frappe.get_doc({
+			"doctype": "Email Group",
+			"title": f"Service bulk {frappe.generate_hash(length=8)}",
+			"email_group_type": "Service",
+			"default_legal_basis": "Contractual Necessity",
+		}).insert()
+		domain = f"{frappe.generate_hash(length=8)}.example.com"
+		emails = [f"member-{index}@{domain}" for index in range(2)]
+		members = [row["member"] for row in add_members(group.name, emails)["results"]]
+		with self.assertRaises(frappe.ValidationError):
+			remove_email_group_members(group.name, members, action="unsubscribe")
+		result = remove_email_group_members(group.name, members, reason="Requested", action="unsubscribe")
+		self.assertEqual(result["removed"], 2)
+		for email in emails:
+			self.assertTrue(frappe.db.exists("Email Group Unsubscribe", {"email": email, "email_group": group.name}))
+
+	# @dokos
+	def test_bulk_actions_accept_members_selected_from_different_pages(self):
+		from frappe.email.doctype.email_group.email_group import get_dashboard_data, remove_email_group_members
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		group = make_email_group(f"Dashboard bulk pages {frappe.generate_hash(length=8)}")
+		domain = f"{frappe.generate_hash(length=8)}.example.com"
+		emails = [f"member-{index}@{domain}" for index in range(4)]
+		add_members(group.name, emails)
+		first = get_dashboard_data(group.name, page_length=2)["members"]
+		second = get_dashboard_data(group.name, start=2, page_length=2)["members"]
+		selected = [first[0]["name"], second[0]["name"]]
+		self.assertEqual(remove_email_group_members(group.name, selected, action="remove"), {"removed": 2})
+		self.assertFalse(frappe.db.exists("Email Group Unsubscribe", {"email": emails[0], "email_group": group.name}))
+		add_members(group.name, [emails[0], emails[2]])
+		self.assertEqual(remove_email_group_members(group.name, selected, action="unsubscribe"), {"removed": 2})
+		for email in (emails[0], emails[2]):
+			self.assertTrue(frappe.db.exists("Email Group Unsubscribe", {"email": email, "email_group": group.name}))
+
+	# @dokos
+	def test_dashboard_page_size_and_pagination(self):
+		from frappe.email.doctype.email_group.email_group import get_dashboard_data
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		group = make_email_group(f"Dashboard pages {frappe.generate_hash(length=8)}")
+		domain = f"{frappe.generate_hash(length=8)}.example.com"
+		emails = [f"member-{index:03d}@{domain}" for index in range(55)]
+		add_members(group.name, emails, origin={"origin_type": "Manual", "active": 1})
+
+		for size, expected in [(20, 20), (50, 50), (100, 55), (500, 55)]:
+			with self.subTest(size=size):
+				result = get_dashboard_data(group.name, page_length=size, relationship="Unlinked")
+				self.assertEqual(len(result["members"]), expected)
+				self.assertEqual(result["total"], 55)
+				self.assertEqual(result["page_length"], size)
+		first = get_dashboard_data(group.name, page_length=50)
+		second = get_dashboard_data(group.name, start=50, page_length=50)
+		self.assertEqual(len(second["members"]), 5)
+		self.assertFalse({row["name"] for row in first["members"]} & {row["name"] for row in second["members"]})
+		self.assertEqual(get_dashboard_data(group.name, page_length=9999)["page_length"], 500)
+		self.assertEqual(get_dashboard_data(group.name, page_length=-1)["page_length"], 1)
+
+	# @dokos
+	def test_dashboard_filters_registration_date(self):
+		from frappe.email.doctype.email_group.email_group import get_dashboard_data
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		group = make_email_group(f"Dashboard registration {frappe.generate_hash(length=8)}")
+		email = f"registration.{frappe.generate_hash(length=8)}@example.com"
+		member = add_members(group.name, [email])["results"][0]["member"]
+		frappe.db.set_value("Email Group Member", member, "creation", "2026-11-17 12:00:00")
+		filters = [["creation", "Between", ["2026-11-17", "2026-11-18"]]]
+		self.assertEqual(get_dashboard_data(group.name, dashboard_filters=json.dumps(filters))["total"], 1)
+		filters.append(["creation", ">", "2026-11-17"])
+		self.assertEqual(get_dashboard_data(group.name, dashboard_filters=json.dumps(filters))["total"], 0)
+
+	# @dokos
+	def test_dashboard_filters_multiple_member_origins(self):
+		from frappe.email.doctype.email_group.email_group import get_dashboard_data
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		group = make_email_group(f"Dashboard origins {frappe.generate_hash(length=8)}")
+		email = f"multiple-origins.{frappe.generate_hash(length=8)}@example.com"
+		add_members(group.name, [email], origin={"origin_type": "Manual", "active": 1})
+		add_members(group.name, [email], origin={"origin_type": "Import", "active": 1})
+		filters = [["origin_type", "=", "Manual"], ["origin_type", "=", "Import"]]
+		self.assertEqual(get_dashboard_data(group.name, dashboard_filters=json.dumps(filters))["total"], 1)
+		filters.append(["origin_type", "!=", "Import"])
+		self.assertEqual(get_dashboard_data(group.name, dashboard_filters=json.dumps(filters))["total"], 0)
+
+	# @dokos
 	def test_saving_stale_group_preserves_current_subscriber_total(self):
 		from frappe.email.doctype.email_group.email_group_service import add_members
 
@@ -1475,6 +1566,13 @@ class TestEmailGroup(IntegrationTestCase):
 			)
 			other_legal_basis_data = get_dashboard_data(email_group.name, legal_basis="Legacy - Undocumented")
 			generic_origin_data = get_dashboard_data(email_group.name, origin_type="Generic")
+			# @dokos
+			origin_equals = get_dashboard_data(email_group.name, dashboard_filters=json.dumps([["origin_type", "=", "Generic"]]))
+			origin_differs = get_dashboard_data(email_group.name, dashboard_filters=json.dumps([["origin_type", "!=", "Generic"]]))
+			origin_contains = get_dashboard_data(email_group.name, dashboard_filters=json.dumps([["origin_type", "like", "%ner%"]]))
+			combined = get_dashboard_data(email_group.name, category="Unsubscribed", dashboard_filters=json.dumps([["origin_type", "=", "Generic"], ["relationship", "=", "Unlinked"]]))
+			with self.assertRaises(frappe.ValidationError):
+				get_dashboard_data(email_group.name, dashboard_filters=json.dumps([["origin_type", ">", "Generic"]]))
 			unlinked_data = get_dashboard_data(email_group.name, relationship="Unlinked")
 			search_data = get_dashboard_data(email_group.name, search=active_email)
 			name_search_data = get_dashboard_data(email_group.name, search="Ada Lovelace")
@@ -1494,6 +1592,11 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertEqual(legal_basis_data["total"], 2)
 		self.assertEqual(other_legal_basis_data["total"], 0)
 		self.assertEqual([member["email"] for member in generic_origin_data["members"]], [generic_email])
+		# @dokos
+		self.assertEqual([member["email"] for member in origin_equals["members"]], [generic_email])
+		self.assertEqual([member["email"] for member in origin_differs["members"]], [active_email])
+		self.assertEqual([member["email"] for member in origin_contains["members"]], [generic_email])
+		self.assertEqual([member["email"] for member in combined["members"]], [generic_email])
 		self.assertEqual(unlinked_data["total"], 2)
 		self.assertTrue(generic_data["members"][0]["unsubscribed_on"])
 		self.assertEqual([member["email"] for member in search_data["members"]], [active_email])

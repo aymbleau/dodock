@@ -684,8 +684,14 @@ frappe.views.CommunicationComposer = class {
 					this.setup_recipients_if_reply();
 				},
 			});
+			// @dokos
+			const preferred_sender = email_accounts.find(
+				(account) => account.email_account === this.preferred_email_account
+			)?.email_id;
 			//Preselect email senders if there is only one
-			if (this.user_email_accounts.length == 1) {
+			if (preferred_sender) {
+				this.sender = preferred_sender;
+			} else if (this.user_email_accounts.length == 1) {
 				this["sender"] = this.user_email_accounts;
 			} else if (this.user_email_accounts.includes(frappe.session.user_email)) {
 				this["sender"] = frappe.session.user_email;

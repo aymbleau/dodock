@@ -33,6 +33,8 @@
     "import_doctype",
     "import_filters",
     "import_filters_display",
+    "sending_settings_section",
+    "preferred_email_account",
     "synchronization_tab",
     "synchronization_dashboard",
     "sends_tab",
@@ -196,6 +198,17 @@
     {
       "fieldname": "auto_update_section",
       "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "sending_settings_section",
+      "fieldtype": "Section Break",
+      "label": "Sending Settings"
+    },
+    {
+      "fieldname": "preferred_email_account",
+      "fieldtype": "Link",
+      "label": "Preferred Sender",
+      "options": "Email Account"
     },
     {
       "fieldname": "synchronization_tab",

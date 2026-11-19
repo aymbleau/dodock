@@ -3,6 +3,8 @@
 
 import { startEmailGroupSync } from "./sync.js";
 // @dokos
+import { setupMemberFilters } from "./member_filters.js";
+// @dokos
 import { formatFilterSnapshot } from "./filter_format.mjs";
 import { sourceSyncMessage, syncLogMessage } from "./sync_messages.mjs";
 
@@ -33,7 +35,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 		search: "",
 		legal_basis: "",
 		legal_basis_source: "",
-		origin_type: "",
+		dashboard_filters: [],
 		relationship: "",
 		start: 0
 	};
@@ -41,6 +43,14 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 	let loading = false;
 	let requestId = 0;
 	const selectedMembers = new Set();
+
+	// @dokos
+	frm._email_group_member_filters = setupMemberFilters(root.find("[data-member-filter-group]"), filters => {
+		query.dashboard_filters = filters.map(([, field, operator, value]) => [field, operator, value]);
+		query.start = 0;
+		selectedMembers.clear();
+		loadMembers(false);
+	});
 
 	// @dokos
 	const formatDateTime = value => (value ? frappe.datetime.str_to_user(value) : __("—"));
@@ -502,7 +512,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 					search: query.search,
 					legal_basis: query.legal_basis,
 					legal_basis_source: query.legal_basis_source,
-					origin_type: query.origin_type,
+					dashboard_filters: JSON.stringify(query.dashboard_filters),
 					relationship: query.relationship,
 					start,
 					page_length: 20
@@ -605,68 +615,6 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 		if (source) actions.openAddFromSource(source);
 	});
 
-	// @dokos
-	root.on("click.emailGroupDashboard", "[data-open-member-filters]", () => {
-		const dialog = new frappe.ui.Dialog({
-			title: __("Filter Members"),
-			fields: [
-				{
-					fieldname: "legal_basis",
-					fieldtype: "Select",
-					label: __("Legal Basis"),
-					context: "Email Group",
-					options:
-						"\nConsent (Opt-In)\nLegitimate Interest\nContractual Necessity\nLegacy - Undocumented"
-				},
-				{
-					fieldname: "legal_basis_source",
-					fieldtype: "Select",
-					label: __("Legal Basis Source"),
-					options: "\nList Default\nExplicit\nHistorical"
-				},
-				{
-					fieldname: "origin_type",
-					fieldtype: "Select",
-					label: __("Origin"),
-					context: "Email Group Member Source",
-					options: "\nDynamic\nFilter\nGeneric\nImport\nManual\nSynchronized\nLegacy"
-				},
-				{
-					fieldname: "relationship",
-					fieldtype: "Select",
-					label: __("Linked To"),
-					options: "\nContact\nUser\nUnlinked"
-				}
-			],
-			primary_action_label: __("Apply"),
-			primary_action(values) {
-				query.legal_basis = values.legal_basis || "";
-				query.legal_basis_source = values.legal_basis_source || "";
-				query.origin_type = values.origin_type || "";
-				query.relationship = values.relationship || "";
-				query.start = 0;
-				selectedMembers.clear();
-				root.find("[data-open-member-filters]").toggleClass(
-					"has-active-filter",
-					Boolean(
-						query.legal_basis ||
-							query.legal_basis_source ||
-							query.origin_type ||
-							query.relationship
-					)
-				);
-				loadMembers(false);
-				dialog.hide();
-			}
-		});
-		dialog.set_values({
-			legal_basis: query.legal_basis,
-			legal_basis_source: query.legal_basis_source,
-			origin_type: query.origin_type,
-			relationship: query.relationship
-		});
-		dialog.show();
-	});
 
 	// @dokos
 	root.on("change.emailGroupDashboard", "[data-select-member]", function() {

@@ -25,6 +25,34 @@ def eligible_user_emails(filters=None):
 
 class TestEmailGroup(IntegrationTestCase):
 	# @dokos
+	def test_dashboard_filters_registration_date(self):
+		from frappe.email.doctype.email_group.email_group import get_dashboard_data
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		group = make_email_group(f"Dashboard registration {frappe.generate_hash(length=8)}")
+		email = f"registration.{frappe.generate_hash(length=8)}@example.com"
+		member = add_members(group.name, [email])["results"][0]["member"]
+		frappe.db.set_value("Email Group Member", member, "creation", "2026-11-17 12:00:00")
+		filters = [["creation", "Between", ["2026-11-17", "2026-11-18"]]]
+		self.assertEqual(get_dashboard_data(group.name, dashboard_filters=json.dumps(filters))["total"], 1)
+		filters.append(["creation", ">", "2026-11-17"])
+		self.assertEqual(get_dashboard_data(group.name, dashboard_filters=json.dumps(filters))["total"], 0)
+
+	# @dokos
+	def test_dashboard_filters_multiple_member_origins(self):
+		from frappe.email.doctype.email_group.email_group import get_dashboard_data
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		group = make_email_group(f"Dashboard origins {frappe.generate_hash(length=8)}")
+		email = f"multiple-origins.{frappe.generate_hash(length=8)}@example.com"
+		add_members(group.name, [email], origin={"origin_type": "Manual", "active": 1})
+		add_members(group.name, [email], origin={"origin_type": "Import", "active": 1})
+		filters = [["origin_type", "=", "Manual"], ["origin_type", "=", "Import"]]
+		self.assertEqual(get_dashboard_data(group.name, dashboard_filters=json.dumps(filters))["total"], 1)
+		filters.append(["origin_type", "!=", "Import"])
+		self.assertEqual(get_dashboard_data(group.name, dashboard_filters=json.dumps(filters))["total"], 0)
+
+	# @dokos
 	def test_saving_stale_group_preserves_current_subscriber_total(self):
 		from frappe.email.doctype.email_group.email_group_service import add_members
 
@@ -1475,6 +1503,13 @@ class TestEmailGroup(IntegrationTestCase):
 			)
 			other_legal_basis_data = get_dashboard_data(email_group.name, legal_basis="Legacy - Undocumented")
 			generic_origin_data = get_dashboard_data(email_group.name, origin_type="Generic")
+			# @dokos
+			origin_equals = get_dashboard_data(email_group.name, dashboard_filters=json.dumps([["origin_type", "=", "Generic"]]))
+			origin_differs = get_dashboard_data(email_group.name, dashboard_filters=json.dumps([["origin_type", "!=", "Generic"]]))
+			origin_contains = get_dashboard_data(email_group.name, dashboard_filters=json.dumps([["origin_type", "like", "%ner%"]]))
+			combined = get_dashboard_data(email_group.name, category="Unsubscribed", dashboard_filters=json.dumps([["origin_type", "=", "Generic"], ["relationship", "=", "Unlinked"]]))
+			with self.assertRaises(frappe.ValidationError):
+				get_dashboard_data(email_group.name, dashboard_filters=json.dumps([["origin_type", ">", "Generic"]]))
 			unlinked_data = get_dashboard_data(email_group.name, relationship="Unlinked")
 			search_data = get_dashboard_data(email_group.name, search=active_email)
 			name_search_data = get_dashboard_data(email_group.name, search="Ada Lovelace")
@@ -1494,6 +1529,11 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertEqual(legal_basis_data["total"], 2)
 		self.assertEqual(other_legal_basis_data["total"], 0)
 		self.assertEqual([member["email"] for member in generic_origin_data["members"]], [generic_email])
+		# @dokos
+		self.assertEqual([member["email"] for member in origin_equals["members"]], [generic_email])
+		self.assertEqual([member["email"] for member in origin_differs["members"]], [active_email])
+		self.assertEqual([member["email"] for member in origin_contains["members"]], [generic_email])
+		self.assertEqual([member["email"] for member in combined["members"]], [generic_email])
 		self.assertEqual(unlinked_data["total"], 2)
 		self.assertTrue(generic_data["members"][0]["unsubscribed_on"])
 		self.assertEqual([member["email"] for member in search_data["members"]], [active_email])

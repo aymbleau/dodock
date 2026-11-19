@@ -212,6 +212,14 @@
 		width: min(100%, 240px);
 	}
 
+	&__search-tools .filter-button {
+		border: 1px solid var(--outline-gray-2, var(--border-color));
+	}
+
+	&__search-tools .filter-button:not(:hover):not(:active):not(:disabled) {
+		background: var(--surface-white, var(--card-bg));
+	}
+
 	&__open-filters.has-active-filter {
 		border-color: var(--outline-blue-3, var(--outline-gray-2));
 		color: var(--ink-blue-8, var(--text-color));

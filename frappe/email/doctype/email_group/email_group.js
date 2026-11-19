@@ -277,6 +277,12 @@ async function setup_email_group_dashboard(frm, container) {
 	frm._email_group_run_sync = null;
 	const docname = frm.doc.name;
 	const dashboard = container[0];
+	// @dokos
+	if (frm._email_group_member_filters?.popover) {
+		frm._email_group_member_filters.popover.opts.on_close = null;
+		frm._email_group_member_filters.popover.destroy();
+	}
+	frm._email_group_member_filters = null;
 	frm._email_group_member_app?.unmount();
 	frm._email_group_member_app = null;
 	frm._email_group_sync_dashboard?.app.unmount();
@@ -308,13 +314,6 @@ async function setup_email_group_dashboard(frm, container) {
 			variant: "outline",
 			disabled: !frm.perm[0]?.write,
 			attrs: { "data-add-members": "" },
-		}),
-		filterButton: frappe.ui.button.html({
-			label: __("Filter"),
-			icon: "list-filter",
-			variant: "outline",
-			css_class: "email-group-dashboard__open-filters",
-			attrs: { "data-open-member-filters": "" },
 		}),
 		removeButton: frappe.ui.button.html({
 			title: __("Unsubscribe Selected"),

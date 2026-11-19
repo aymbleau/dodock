@@ -82,7 +82,7 @@
 					:placeholder="__(`Search members`)"
 					:aria-label="__(`Search members`)"
 				/>
-				<span v-html="filterButton"></span>
+				<span data-member-filter-group></span>
 			</div>
 			<div class="email-group-dashboard__member-actions">
 				<span v-html="addButton"></span>
@@ -133,7 +133,6 @@ defineProps({
 	hasCustomerGroup: Boolean,
 	canWrite: Boolean,
 	addButton: String,
-	filterButton: String,
 	removeButton: String,
 });
 // @dokos

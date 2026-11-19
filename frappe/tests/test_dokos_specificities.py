@@ -58,6 +58,8 @@ Desk UI
 - List filters (frappe#44063 port): the filter banner's Filter.get_filter_button_text(),    -> desk_ui.py (TestDokosFilterPanelPortSpecificities)
   the virtual child-table field skip in FieldSelect (326277669a8) and the
   has-active-filters tint of the Filter / dashboard chart button. The port dropped all three.
+  The frappe#47986 port (!13320) dropped the JSON / Code / Markdown Editor / HTML Editor
+  -> Data coercion of Filter.make_field() (819f988cacb, untagged); restored and tagged.
 - Form Builder: .form-container keeps no background-color (21e13503ffe).                 -> desk_ui.py (TestDokosFormBuilderContainerBackground)
   The frappe#45027 port (!12166) turned it back on.
 - A number card sets --card-color from its color in render_card(), island cards too    -> desk_ui.py (TestDokosNumberCardColorVariable)
@@ -231,6 +233,9 @@ Datetime control (datepicker selection kept in sync with the field value) — JS
   -> the #40970 feature was dead for Date fields. Moved the reset into the reachable branch.
   The v3 port #46237 did it again (v2 `.date =` kept, v3 clear after the return); the branch
   now calls clear_datepicker() + setViewDate().
+- ControlDate keeps one parse(), the fork's (origin 99996b6fec). The frappe#47986 port     -> HERE (TestDokosDatepickerControls)
+  (!13320) added upstream's parse() after it; that one calls eval_expression(), which         + inline // @dokos in
+  ControlDate does not have here, so every typed date threw TypeError. Removed.               public/js/frappe/form/controls/date.js
 - get_datepicker_locale() falls back to `frappe.boot.lang` before English (origin          -> HERE (TestDokosDatepickerControls)
   a6e6fb91e2c): web forms have no frappe.boot.user. The v3 port #46237 replaced the fork's        + inline // @dokos in
   get_datepicker_language() with upstream's helper, which skipped the page language.             public/js/frappe/form/controls/datepicker_i18n.js

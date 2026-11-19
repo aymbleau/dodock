@@ -2748,6 +2748,9 @@ class TestDokosFilterPanelPortSpecificities(FrappeTestCase):
 	  (326277669a8): virtual child fields came back as filters that match nothing.
 	- ``update_filter_button`` stopped setting ``has-active-filters``, so neither the list
 	  Filter button nor the dashboard chart button was tinted while filters applied.
+	- ``Filter.make_field`` lost the JSON / Code / Markdown Editor / HTML Editor -> Data
+	  coercion (819f988cacb, untagged) in the frappe#47986 port (!13320): a filter on such a
+	  field drew a code editor in the filter row.
 	"""
 
 	def _source(self, relpath):
@@ -2776,6 +2779,17 @@ class TestDokosFilterPanelPortSpecificities(FrappeTestCase):
 			"if (df.is_virtual)",
 			child_loop,
 			"@dokos: FieldSelect offers virtual child-table fields as filters again (326277669a8).",
+		)
+
+	def test_editor_fields_are_filtered_as_plain_text(self):
+		source = self._source("public/js/frappe/ui/filters/filter.js")
+		block = self._method(source, "make_field(df, old_fieldtype) {")
+		self.assertRegex(
+			block,
+			r'\["JSON", "Code", "Markdown Editor", "HTML Editor"\]\.includes\(df\.fieldtype\)\) \{'
+			r'\s*df = \{ \.\.\.df, fieldtype: "Data" \};',
+			"@dokos: Filter.make_field() must turn JSON, Code, Markdown Editor and HTML Editor "
+			"fields into Data, or their filter row draws a code editor (819f988cacb).",
 		)
 
 	def test_filter_button_is_tinted_while_filters_apply(self):
@@ -2912,6 +2926,10 @@ class TestDokosDatepickerControls(FrappeTestCase):
 	- ``ControlDate.set_formatted_input()`` returns early on an empty value (origin
 	  99996b6fec). That branch still used the v2 ``datepicker.date = ...`` view reset, which
 	  does nothing in v3, and upstream's v3 clear landed after it where it never runs.
+
+	The frappe#47986 port (!13320) added upstream's ``parse()`` after the fork's one (origin
+	99996b6fec). The second definition won, and it calls ``eval_expression()``, which
+	``ControlDate`` does not have in the fork: every typed date threw ``TypeError``.
 	"""
 
 	def read(self, relpath: str) -> str:
@@ -2945,6 +2963,21 @@ class TestDokosDatepickerControls(FrappeTestCase):
 			r"\.datepicker\.date\s*=",
 			"air-datepicker v3 has no `date` property; use setViewDate().",
 		)
+
+	def test_date_control_has_one_parse_that_calls_only_defined_methods(self):
+		source = self.read("public/js/frappe/form/controls/date.js")
+		self.assertEqual(
+			len(re.findall(r"^\tparse\(value\) \{", source, flags=re.MULTILINE)),
+			1,
+			"@dokos: ControlDate must define parse() once; a second definition replaces the "
+			"fork's one (99996b6fec).",
+		)
+		if "this.eval_expression(" in source:
+			self.assertRegex(
+				source,
+				r"(?m)^\teval_expression\(",
+				"@dokos: ControlDate.parse() calls eval_expression(), which date.js does not define.",
+			)
 
 
 class TestDokosNavbarStandardItems(FrappeTestCase):

@@ -62,6 +62,7 @@ frappe.ui.form.ControlDateRange = class ControlDateRange extends frappe.ui.form.
 			return [from_date, to_date];
 		}
 	}
+
 	validate(value) {
 		if (Array.isArray(value) && !value.every((date) => frappe.datetime.validate(date))) {
 			return "";

@@ -439,7 +439,7 @@ class TestMoney(IntegrationTestCase):
 				(0, "Naira Zero."),  # @dokos
 				("Fail", ""),
 			],
-			"MRO": [
+			"MRU": [
 				(5000, "Ouguiya Five Thousand."),  # @dokos
 				(5000.0, "Ouguiya Five Thousand."),  # @dokos
 				(1.4, "Ouguiya One and Two Khoums."),  # @dokos

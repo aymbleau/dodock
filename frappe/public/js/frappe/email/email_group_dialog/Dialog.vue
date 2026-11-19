@@ -866,16 +866,13 @@ export default {
 		// @dokos
 		show_add_result(result, close = true) {
 			if (result.filter_changed) {
-				frappe.msgprint(
-					__("The matching documents have changed. Preview the filter again.")
-				);
+				frappe.show_alert({
+					message: __("The matching documents have changed. Preview the filter again.", null, "Email Group"),
+					indicator: "orange"
+				});
 				return;
 			}
-			frappe.email_group_background_add.show_result(result, {
-				documents: this.docnames.length,
-				candidates: this.candidate_count,
-				selected: this.selectable_checked.length
-			});
+			frappe.email_group_background_add.show_result(result);
 			if (this.on_added) {
 				this.on_added(result);
 			}

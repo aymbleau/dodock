@@ -343,8 +343,8 @@ test("changed filter keeps the dialog open and asks for a new preview", async ()
   let closed = false;
   let added = false;
   let submittedContext;
-  frappe.msgprint = (value) => {
-    message = value;
+  frappe.show_alert = (value) => {
+    message = value.message;
   };
   frappe.xcall = async (method, args) => {
     if (method.endsWith("preview_candidates"))

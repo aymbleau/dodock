@@ -52,7 +52,7 @@ test("reloading resumes only the current user's tasks and displays the result", 
 				return { status: "finished", result: { summary: { documents: 100, selected: 1, added: 1 } } };
 			},
 			msgprint: (message) => messages.push(message),
-			show_alert() {},
+			show_alert: (message) => messages.push(message),
 		},
 		sessionStorage: { getItem: (key) => saved.get(key), setItem: (key, value) => saved.set(key, value) },
 		__: (text, values = []) => text.replace(/\{(\d+)\}/g, (_, i) => values[i]),
@@ -65,8 +65,8 @@ test("reloading resumes only the current user's tasks and displays the result", 
 	await new Promise(setImmediate);
 	assert.equal(calls.length, 1);
 	assert.equal(calls[0].job_id, "email_group_add_one");
-	assert.match(messages[0].description, /Documents analyzed: 100/);
-	assert.equal(messages[0].duration, 25000);
+	assert.equal(messages[0].message, "1 addresses added");
+	assert.equal(messages[0].duration, 7000);
 	assert.equal(progress_toasts[0].options.duration, 0);
 	assert.equal(progress_toasts[0].dismissed, 1);
 	assert.deepEqual(JSON.parse(saved.get(key)).map((job) => job.user), ["bob"]);
@@ -84,7 +84,7 @@ test("uncertain activity warns once and continues checking until the result arri
 			ui: make_ui(messages, progress_toasts),
 			xcall: async () => ({ status: statuses.shift(), result: { summary: { added: 1 } } }),
 			msgprint: (message) => messages.push(message),
-			show_alert() {},
+			show_alert: (message) => messages.push(message),
 		},
 		sessionStorage: { getItem: (key) => saved.get(key), setItem: (key, value) => saved.set(key, value) },
 		__: (text) => text,
@@ -139,7 +139,7 @@ test("progress shows actual processed addresses and stays closed after dismissal
 	assert.equal(toast.updates.length, 1);
 	// @dokos
 	assert.equal(toast.dismissed, 0);
-	assert.equal(messages[0].duration, 25000);
+	assert.equal(messages[0].duration, 7000);
 });
 
 // @dokos
@@ -157,6 +157,7 @@ test("partial completion closes progress but failure leaves it visible", async (
 			ui: make_ui(messages, progress_toasts),
 			xcall: async () => responses.shift(),
 			msgprint: (message) => messages.push(message),
+			show_alert: (message) => messages.push(message),
 		},
 		sessionStorage: { getItem: (key) => saved.get(key), setItem: (key, value) => saved.set(key, value) },
 		__: (text, values = []) => text.replace(/\{(\d+)\}/g, (_, i) => values[i]),
@@ -176,13 +177,12 @@ test("partial completion closes progress but failure leaves it visible", async (
 });
 
 // @dokos
-test("partial result uses a warning toast with the full breakdown", () => {
+test("partial result uses a brief warning toast", () => {
 	let toast;
-	let white_space;
 	const context = {
 		frappe: { ui: { toast: (options) => {
 			toast = options;
-			return { $el: { find: () => ({ css: (_property, value) => { white_space = value; } }) } };
+			return {};
 		} } },
 		__: (text, values = []) => text.replace(/\{(\d+)\}/g, (_, i) => values[i]),
 		$: () => ({ on() {} }),
@@ -192,15 +192,8 @@ test("partial result uses a warning toast with the full breakdown", () => {
 	context.frappe.email_group_background_add.show_result({ summary: {
 		documents: 500, candidates: 10, selected: 1, added: 0, not_added: 1, excluded: 1,
 	} });
-	assert.equal(toast.duration, 25000);
+	assert.equal(toast.duration, 7000);
 	assert.equal(toast.type, "warning");
-	assert.deepEqual(toast.description.split("\n"), [
-		"Documents analyzed: 500",
-		"Unique addresses found: 10",
-		"Addresses selected: 1",
-		"Addresses added: 0",
-		"Addresses not added: 1",
-		"Excluded addresses: 1",
-	]);
-	assert.equal(white_space, "pre-line");
+	assert.equal(toast.message, "0 addresses added");
+	assert.equal(toast.description, "1 addresses not added");
 });

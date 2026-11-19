@@ -207,15 +207,18 @@ export default class AddMembersDialog {
 	}
 
 	render_filters() {
-		this.invalidate();
 		const doctype = this.dialog.get_value("source_doctype");
+		if (doctype === this.filter_doctype) return;
+		this.invalidate();
 		this.filter_doctype = doctype;
+		this.filter_version = (this.filter_version || 0) + 1;
+		const version = this.filter_version;
 		this.filter_group = null;
 		const wrapper = this.dialog.fields_dict.filters.$wrapper;
 		wrapper.off(".emailGroupFilters").empty();
 		if (!doctype) return;
 		frappe.model.with_doctype(doctype, () => {
-			if (doctype !== this.filter_doctype) return;
+			if (version !== this.filter_version) return;
 			this.filter_group = new frappe.ui.FilterGroup({
 				parent: wrapper,
 				doctype,
@@ -269,8 +272,8 @@ export default class AddMembersDialog {
 				["group", "filter"].includes(this.tab) && Boolean(values.keep_updated)
 			);
 		} catch (error) {
-			frappe.msgprint({
-				message: error.message || __("Unable to load the candidates."),
+			frappe.show_alert({
+				message: error.message || __("Unable to load the candidates.", null, "Email Group"),
 				indicator: "red"
 			});
 		} finally {

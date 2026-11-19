@@ -467,7 +467,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 			);
 			refreshSyncHistory();
 		} catch (error) {
-			frappe.msgprint(error.message || __("Could not retry synchronization."));
+			frappe.show_alert({ message: error.message || __("Could not retry synchronization.", null, "Email Group"), indicator: "red" });
 		}
 	}
 
@@ -481,7 +481,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 			);
 			await refreshSyncHistory();
 		} catch (error) {
-			frappe.msgprint(error.message || __("Could not cancel synchronization."));
+			frappe.show_alert({ message: error.message || __("Could not cancel synchronization.", null, "Email Group"), indicator: "red" });
 		}
 	}
 	refreshSyncHistory();
@@ -706,7 +706,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 				);
 				loadMembers(false);
 			} catch (error) {
-				frappe.msgprint(error.message || __("Could not re-enable this address."));
+				frappe.show_alert({ message: error.message || __("Could not re-enable this address.", null, "Email Group"), indicator: "red" });
 			}
 		});
 	});
@@ -727,7 +727,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 				selectedMembers.delete(member_name);
 				loadMembers(false);
 			} catch (error) {
-				frappe.msgprint(error.message || __("Could not remove this member."));
+				frappe.show_alert({ message: error.message || __("Could not remove this member.", null, "Email Group"), indicator: "red" });
 			}
 		});
 	});
@@ -752,14 +752,14 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 				frappe.show_alert({
 					message: __("{0} member(s) unsubscribed from this mailing list.", [
 						result.removed
-					]),
+					], "Email Group"),
 					indicator: "green"
 				});
 				selectedMembers.clear();
 				loadMembers(false);
 				dialog?.hide();
 			} catch (error) {
-				frappe.msgprint(error.message || __("Could not unsubscribe selected members."));
+				frappe.show_alert({ message: error.message || __("Could not unsubscribe selected members.", null, "Email Group"), indicator: "red" });
 			}
 		};
 

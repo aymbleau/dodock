@@ -121,9 +121,10 @@ frappe.email_group_copy_addresses.write_to_list = async (
 		});
 		return composer;
 	} catch (error) {
-		frappe.msgprint(
-			(typeof error === "string" ? error : error?.message) ||
-				__("Could not load eligible email addresses.")
-		);
+		frappe.show_alert({
+			message: (typeof error === "string" ? error : error?.message) ||
+				__("Could not load eligible email addresses.", null, "Email Group"),
+			indicator: "red"
+		});
 	}
 };

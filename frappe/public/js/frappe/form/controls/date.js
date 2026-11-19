@@ -144,6 +144,9 @@ frappe.ui.form.ControlDate = class ControlDate extends frappe.ui.form.ControlDat
 		});
 	}
 
+	// @dokos: the fork's parse (origin 99996b6fec) always returns a string, "" for an empty
+	// box. Do not add upstream's parse next to it: it calls eval_expression(), which
+	// ControlDate does not have here.
 	/** @param {string | null} value */
 	parse(value) {
 		value = typeof value === "string" ? value : "";

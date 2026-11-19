@@ -159,6 +159,7 @@ def set_new_name(doc, draft_name=False):
 	"""
 
 	doc.run_method("before_naming")
+	doc.flags.name_from_hash = False
 
 	if draft_name:
 		doc.name = "({})".format(make_autoname("hash", doc.doctype))
@@ -206,6 +207,7 @@ def set_new_name(doc, draft_name=False):
 	# at this point, we fall back to name generation with the hash option
 	if not doc.name:
 		doc.name = make_autoname("hash", doc.doctype)
+		doc.flags.name_from_hash = True
 
 	doc.name = validate_name(doc.doctype, doc.name)
 

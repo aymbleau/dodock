@@ -16,6 +16,7 @@ from frappe.utils import (
 	get_datetime,
 	get_email_addresses,
 	get_fullname,
+	get_url,  # @dokos
 	get_user_by_email,
 	now_datetime,
 	time_diff_in_hours,

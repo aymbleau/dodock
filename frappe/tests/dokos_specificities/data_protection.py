@@ -6,6 +6,7 @@ See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
 import json
+from datetime import date
 from pathlib import Path
 from typing import ClassVar
 
@@ -194,4 +195,35 @@ class TestDokosDocFieldDataRetentionSchema(FrappeTestCase):
 			orphans,
 			f"@dokos: docfield.json field_order references fields with no definition: {orphans}. "
 			"A partial JSON re-import removed the definitions but kept the ordering entries.",
+		)
+
+
+class TestDokosUserRetentionNoticeArgs(FrappeTestCase):
+	"""@dokos: UserRetentionHandler keeps the names its inactive-account notice needs.
+
+	The handler is fork-only code at the end of personal_data_deletion_request.py, a file that
+	also exists upstream. It builds the notice with ``get_url`` and ``format_date``, two imports
+	the fork adds to the upstream ``from frappe.utils import (...)`` block. The frappe#47929 port
+	(!13295) resolved a conflict on that block to the upstream side and dropped ``get_url``: the
+	module still imports, and the daily retention job raises NameError when it warns a user.
+	"""
+
+	def test_notice_args_resolve(self):
+		from frappe.utils import format_date, get_url
+		from frappe.website.doctype.personal_data_deletion_request.personal_data_deletion_request import (
+			UserRetentionHandler,
+		)
+
+		handler = object.__new__(UserRetentionHandler)
+		action_date = date(2030, 1, 15)
+		args = handler.get_notice_args(frappe._dict(email="retention_notice@example.com"), action_date)
+
+		self.assertEqual(
+			args,
+			{
+				"email": "retention_notice@example.com",
+				"host_name": get_url(),
+				"deletion_date": format_date(action_date),
+				"login_url": get_url("/login"),
+			},
 		)

@@ -159,7 +159,6 @@ def set_new_name(doc, draft_name=False):
 	"""
 
 	doc.run_method("before_naming")
-	doc.flags.name_from_hash = False
 
 	if draft_name:
 		doc.name = "({})".format(make_autoname("hash", doc.doctype))

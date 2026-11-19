@@ -86,7 +86,7 @@
 							<td>{{ run.errors || 0 }}</td>
 							<td>
 								<button type="button" class="es-button" data-variant="ghost" data-size="sm" @click="emit('view-log', run.name)">
-									{{ __("View Log") }}
+									{{ __("View Log", null, "Email Group") }}
 								</button>
 								<button
 									v-if="state.canWrite && ['Failed', 'Interrupted', 'Cancelled'].includes(run.status)"

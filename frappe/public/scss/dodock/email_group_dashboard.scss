@@ -110,6 +110,14 @@
 		cursor: not-allowed;
 	}
 
+	&__source-card[data-empty-source="csv"] {
+		background: var(--surface-gray-1, var(--control-bg));
+	}
+
+	&__source-card[data-empty-source="csv"] small {
+		color: color-mix(in srgb, var(--ink-blue-3) 80%, var(--text-color));
+	}
+
 	&__empty-note {
 		display: flex;
 		align-items: flex-start;
@@ -137,7 +145,7 @@
 
 	&__indicators {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); // @dokos
+		grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); // @dokos
 		gap: var(--spacing-3, 12px);
 		margin-bottom: var(--spacing-5, 20px);
 	}
@@ -213,6 +221,9 @@
 		justify-content: flex-start;
 		flex-wrap: wrap;
 		gap: var(--spacing-1, 4px);
+		padding: var(--spacing-1, 4px);
+		border-radius: var(--radius-md, 8px);
+		background: var(--surface-gray-1, var(--control-bg));
 	}
 
 	&__filter {
@@ -226,8 +237,13 @@
 
 	&__filter:hover,
 	&__filter.is-active {
-		background: var(--surface-gray-2, var(--control-bg));
-		color: var(--ink-gray-9, var(--text-color));
+		background: var(--surface-white, var(--card-bg));
+		color: var(--text-color);
+	}
+
+	&__filter:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: 2px;
 	}
 
 	&__table-wrap {
@@ -251,56 +267,30 @@
 	}
 
 	&__member-table {
+		border: 1px solid var(--outline-gray-1);
 		width: 100%;
-		min-width: 980px;
+		min-width: 960px;
 		table-layout: fixed;
-		overflow: visible; // @dokos
-		overflow: visible; // @dokos
+		overflow: visible;
 	}
 
 	&__member-table th:nth-child(1),
-	&__member-table td:nth-child(1) {
-		width: 4%;
-	}
+	&__member-table td:nth-child(1) { width: 5%; }
 
 	&__member-table th:nth-child(2),
-	&__member-table td:nth-child(2) {
-		width: 22%; // @dokos
-		width: 22%; // @dokos
-	}
+	&__member-table td:nth-child(2) { width: 27%; }
 
 	&__member-table th:nth-child(3),
-	&__member-table td:nth-child(3) {
-		width: 18%;
-	}
+	&__member-table td:nth-child(3) { width: 23%; }
 
-	// @dokos
 	&__member-table th:nth-child(4),
-	&__member-table td:nth-child(4) {
-		width: 20%; // @dokos
-	}
+	&__member-table td:nth-child(4) { width: 18%; }
 
-	// @dokos
 	&__member-table th:nth-child(5),
-	&__member-table td:nth-child(5) {
-		width: 18%;
-	}
+	&__member-table td:nth-child(5) { width: 22%; }
 
 	&__member-table th:nth-child(6),
-	&__member-table td:nth-child(6) {
-		width: 12%; // @dokos
-	}
-
-	// @dokos
-	&__member-table td:nth-child(6) &__disclosure > summary {
-		flex-wrap: nowrap;
-	}
-
-	// @dokos
-	&__member-table th:nth-child(7),
-	&__member-table td:nth-child(7) {
-		width: 6%;
-	}
+	&__member-table td:nth-child(6) { width: 5%; }
 
 	// @dokos
 	&__member-actions-menu {
@@ -458,7 +448,35 @@
 	// @dokos
 	&__origin-details > summary {
 		flex-wrap: nowrap;
+		align-items: flex-start;
 	}
+
+	&__origin-heading {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--spacing-1, 4px);
+		max-width: 100%;
+	}
+
+	&__origin-label {
+		min-width: 0;
+	}
+
+	&__member-table td:nth-child(5) &__disclosure > summary {
+		flex-wrap: nowrap;
+		align-items: center;
+	}
+
+	&__member-table td:nth-child(5) &__disclosure > summary > span:first-child {
+		min-width: 0;
+	}
+
+	&__legal-basis {
+		margin-top: var(--spacing-1, 4px);
+		color: var(--text-muted);
+		font-size: var(--text-sm, 0.875rem);
+	}
+
 
 	// @dokos
 	&__origin-details[open] {
@@ -497,6 +515,11 @@
 		font-size: var(--text-xs, 0.75rem);
 		font-weight: var(--font-weight-medium, 500);
 		white-space: nowrap;
+	}
+
+	&__member-table th,
+	&__member-table td {
+		padding: var(--spacing-3, 12px);
 	}
 
 	// @dokos

@@ -1,6 +1,6 @@
 <template>
 	<div ref="dashboard" class="email-group-dashboard" data-category="All" data-start="0">
-		<!-- Member and synchronization indicators -->
+		<!-- @dokos -->
 		<div class="email-group-dashboard__indicators">
 			<button type="button" class="email-group-dashboard__active-members" data-open-active-members>
 				<span>{{ __("Active Members") }}</span>
@@ -17,15 +17,11 @@
 				<strong data-count="error">—</strong>
 				<small>{{ __("View addresses to check") }}</small>
 			</button>
-			<div>
-				<span>{{ __("Synchronization Failures") }}</span>
-				<strong data-count="failed-sources">—</strong>
-				<small>{{ __("Sources with a failed last run") }}</small>
-			</div>
 			<button type="button" class="email-group-dashboard__last-sync" data-open-sync-tab>
 				<span>{{ __("Last Synchronization") }}</span>
 				<strong data-last-sync>{{ __("Not synchronized") }}</strong>
 				<small data-last-sync-summary></small>
+				<small>{{ __("Synchronization Failures") }}: <span data-count="failed-sources">—</span></small>
 			</button>
 		</div>
 		<!-- @dokos -->
@@ -58,24 +54,23 @@
 			</div>
 
 		</div>
-		<!-- Member filters and bulk actions -->
 		<div class="email-group-dashboard__member-tools">
 			<div class="email-group-dashboard__filters" role="group" :aria-label="__(`Member filters`)">
-				<button type="button" class="email-group-dashboard__filter is-active" data-category="All">
+				<button type="button" class="email-group-dashboard__filter is-active" data-category="All" aria-pressed="true">
 					{{ __("All") }} <span data-count="all">—</span>
 				</button>
-				<button type="button" class="email-group-dashboard__filter" data-category="Active">
+				<button type="button" class="email-group-dashboard__filter" aria-pressed="false" data-category="Active">
 					{{ __("Active") }} <span data-count="active">—</span>
 				</button>
-				<button type="button" class="email-group-dashboard__filter" data-category="Unsubscribed">
+				<button type="button" class="email-group-dashboard__filter" aria-pressed="false" data-category="Unsubscribed">
 					{{ __("Unsubscribed") }} <span data-count="unsubscribed">—</span>
 				</button>
 				<!-- @dokos -->
-				<button type="button" class="email-group-dashboard__filter" data-category="Error">
+				<button type="button" class="email-group-dashboard__filter" aria-pressed="false" data-category="Error">
 					{{ __("In Error") }} <span data-count="error">—</span>
 				</button>
 				<!-- @dokos -->
-				<button type="button" class="email-group-dashboard__filter" data-category="Generic">
+				<button type="button" class="email-group-dashboard__filter" aria-pressed="false" data-category="Generic">
 					{{ __("Generic", null, "Email Group Member Source") }} <span data-count="generic">—</span>
 				</button>
 			</div>
@@ -94,7 +89,6 @@
 				<span v-html="removeButton"></span>
 			</div>
 		</div>
-		<!-- Paginated member table -->
 		<div class="email-group-dashboard__table-wrap">
 			<table class="table email-group-dashboard__table email-group-dashboard__member-table">
 				<thead>
@@ -104,15 +98,14 @@
 						</th>
 						<th>{{ __("Member") }}</th>
 						<th>{{ __("Linked To") }}</th>
-						<th>{{ __("Legal Basis") }}</th>
-						<th>{{ __("Sources") }}</th>
+						<th>{{ __("Origin", null, "Email Group Member Source") }}</th>
 						<th>{{ __("Status") }}</th>
 						<th><span class="sr-only">{{ __("Actions") }}</span></th>
 					</tr>
 				</thead>
 				<tbody data-members>
 					<tr>
-						<td colspan="7" class="text-muted text-center">{{ __("Loading…") }}</td>
+						<td colspan="6" class="text-muted text-center">{{ __("Loading…") }}</td>
 					</tr>
 				</tbody>
 			</table>
@@ -162,6 +155,21 @@ function closeMemberMenus(event) {
 }
 
 // @dokos
-onMounted(() => document.addEventListener("click", closeMemberMenus));
-onBeforeUnmount(() => document.removeEventListener("click", closeMemberMenus)); // @dokos
+function closeMemberMenusOnEscape(event) {
+	if (event.key !== "Escape") return;
+	const menu = event.target.closest(".email-group-dashboard__member-actions-menu[open]");
+	if (!menu) return;
+	menu.open = false;
+	menu.querySelector("summary")?.focus();
+}
+
+// @dokos
+onMounted(() => {
+	document.addEventListener("click", closeMemberMenus);
+	document.addEventListener("keydown", closeMemberMenusOnEscape);
+});
+onBeforeUnmount(() => {
+	document.removeEventListener("click", closeMemberMenus);
+	document.removeEventListener("keydown", closeMemberMenusOnEscape);
+}); // @dokos
 </script>

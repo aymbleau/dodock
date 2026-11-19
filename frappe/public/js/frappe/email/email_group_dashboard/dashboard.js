@@ -45,6 +45,11 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 	// @dokos
 	const formatDateTime = value => (value ? frappe.datetime.str_to_user(value) : __("—"));
 	// @dokos
+	const formatOriginDate = value => moment.tz(value, frappe.defaultDatetimeFormat, frappe.boot.time_zone.system)
+		.tz(frappe.boot.time_zone.user)
+		.locale(frappe.boot.lang)
+		.format("D MMM YYYY");
+	// @dokos
 	root.on("click.emailGroupDashboard", "[data-open-active-members]", () => {
 		frappe.set_route("List", "Email Group Member", {
 			email_group: frm.doc.name,
@@ -110,7 +115,6 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 						source.filter_snapshot
 							? "Filter"
 							: source.origin_type;
-					const theme = sourceTheme[displayOrigin];
 					// @dokos
 					const originLabel =
 						displayOrigin === "Filter"
@@ -124,10 +128,6 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 								frappe.router.slug("Email Group Source")
 						  )}/${encodeURIComponent(source.source)}">${escape(source.source)}</a>`
 						: "";
-					const details = [formatDateTime(source.started_on), source.started_by]
-						.filter(Boolean)
-						.map(escape)
-						.join(" · ");
 					// @dokos
 					const formattedFilters = source.filter_snapshot
 						? formatFilterSnapshot(
@@ -159,7 +159,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 					// @dokos
 					const content = `<div class="email-group-dashboard__source">${
 						sourceLink ? `<span>${sourceLink}</span>` : ""
-					}<small>${details || "—"}</small><small>${escape(sourceStatus)}</small>${
+					}${source.started_by ? `<small>${escape(source.started_by)}</small>` : ""}<small>${escape(sourceStatus)}</small>${
 						source.import_filename
 							? `<small>${escape(__("File"))}: ${escape(
 									source.import_filename
@@ -167,11 +167,11 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 							: ""
 					}${filterDetails}</div>`;
 					// @dokos
-					return `<details class="email-group-dashboard__origin-details"><summary><span class="es-badge" data-size="sm"${
-						theme ? ` data-theme="${theme}"` : ""
-					}><span class="es-badge__label">${escape(
-						label
-					)}</span></span>${chevron}</summary>${content}</details>`;
+					return `<details class="email-group-dashboard__origin-details"><summary><span class="email-group-dashboard__origin-label"><span class="email-group-dashboard__origin-heading"><span class="es-badge" data-size="sm"${
+						sourceTheme[displayOrigin] ? ` data-theme="${sourceTheme[displayOrigin]}"` : ""
+					}><span class="es-badge__label">${escape(label)}</span></span>${chevron}</span>${
+						source.started_on ? `<small>${escape(formatOriginDate(source.started_on))}</small>` : ""
+					}</span></summary>${content}</details>`;
 				})
 				.join("");
 			// @dokos
@@ -182,7 +182,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 				member.contact_label ||
 				member.member_label ||
 				member.user_label ||
-				(member.generic ? __("Generic Address") : "");
+				(member.generic ? member.email : "");
 			const initials =
 				memberLabel
 					.split(/\s+/)
@@ -220,9 +220,9 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 				  )}</span></span>`;
 
 			// @dokos
-			const legalBasis = `<details class="email-group-dashboard__disclosure"><summary>${escape(
+			const legalBasis = `<details class="email-group-dashboard__disclosure email-group-dashboard__legal-basis"><summary><span>${escape(
 				member.legal_basis ? __(member.legal_basis, null, "Email Group") : "—"
-			)}${chevron}<span class="sr-only">${escape(
+			)}</span>${chevron}<span class="sr-only">${escape(
 				__("Show legal basis details")
 			)}</span></summary><small>${escape(
 				member.legal_basis_source ? __(member.legal_basis_source) : "—"
@@ -241,7 +241,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 					  )}</div>`
 					: ""
 			}<div class="email-group-dashboard__email">${escape(
-				member.email
+				member.generic && memberLabel === member.email ? __("Generic Address") : member.email
 			)}</div></a></div></div>${
 				member.generic
 					? `<span class="es-badge" data-size="sm" data-theme="violet"><span class="es-badge__label">${__(
@@ -250,8 +250,8 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 							"Email Group Member Source"
 					  )}</span></span>`
 					: ""
-			}</td><td>${linkedText}</td><td>${legalBasis}</td><td>${sources ||
-				"—"}</td><td>${status}${
+			}</td><td>${linkedText}</td><td>${sources ||
+				"—"}</td><td>${status}${legalBasis}${
 				member.unsubscribed && member.mailbox_not_found
 					? `<small>${__("Mailbox Not Found")}</small>`
 					: ""
@@ -280,7 +280,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 			tbody.html(
 				rows.length
 					? rows.join("")
-					: `<tr><td colspan="7" class="text-muted text-center">${__(
+					: `<tr><td colspan="6" class="text-muted text-center">${__(
 							"No members found"
 					  )}</td></tr>`
 			);
@@ -538,7 +538,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 		} catch (error) {
 			if (currentRequest !== requestId) return;
 			root.find("[data-members]").html(
-				`<tr><td colspan="7" class="text-danger text-center">${__(
+				`<tr><td colspan="6" class="text-danger text-center">${__(
 					"Could not load mailing list data"
 				)}</td></tr>`
 			);
@@ -561,8 +561,8 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 			query.start = 0;
 			selectedMembers.clear();
 			root.attr("data-category", query.category);
-			root.find(".email-group-dashboard__filter").removeClass("is-active");
-			$(this).addClass("is-active");
+			root.find(".email-group-dashboard__filter").removeClass("is-active").attr("aria-pressed", "false");
+			$(this).addClass("is-active").attr("aria-pressed", "true");
 			loadMembers(false);
 		}
 	);

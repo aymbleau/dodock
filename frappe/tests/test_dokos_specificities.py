@@ -1590,6 +1590,11 @@ Data protection (GDPR / data retention)
   after migrate the tabDocField column and every stored flag would be dropped, so
   DataRetentionPolicy.get_pii_fields() could never anonymize anything again. Also
   guards field_order against orphan entries generally.
+- UserRetentionHandler (fork-only, in personal_data_deletion_request.py) builds its      -> HERE (TestDokosUserRetention
+  inactive-account notice with get_url and format_date, two fork imports in the           NoticeArgs)
+  upstream `from frappe.utils import (...)` block. The frappe#47929 port (!13295)
+  resolved a conflict there to the upstream side and dropped get_url: NameError in
+  the daily retention job as soon as a user is warned.
 
 Emails (transactional templates)
 - The standard email masthead (templates/emails/standard.html) falls back to Dokos       -> HERE (TestDokosEmailMastheadBranding)
@@ -2282,7 +2287,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosWebFormTableMultiSelectLinkFilters,
                           TestDokosWebFormFieldTypeHints,
   data_protection.py   -> TestDokosAddressPIIFields, TestDokosDocFieldDataRetentionSchema,
-                          TestDokosPIIFieldManifest
+                          TestDokosPIIFieldManifest, TestDokosUserRetentionNoticeArgs
   email_templates.py   -> TestDokosEmailMastheadBranding, TestDokosEmailTemplatePermissions
   fieldtypes.py        -> TestDokosBlockEditorFieldtype
   formatters.py        -> TestDokosCurrencyPrecisionFloatFallback, TestDokosCurrencyControlPrecision
@@ -2380,6 +2385,7 @@ from frappe.tests.dokos_specificities.data_protection import (
 	TestDokosAddressPIIFields,
 	TestDokosDocFieldDataRetentionSchema,
 	TestDokosPIIFieldManifest,
+	TestDokosUserRetentionNoticeArgs,
 )
 from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosAboutDialogBranding,
@@ -2756,6 +2762,7 @@ __all__ = [
 	"TestDokosUpdatePasswordExpiredLink",
 	"TestDokosUploadFileTags",
 	"TestDokosUserDoctypePermissionsReportColumns",
+	"TestDokosUserRetentionNoticeArgs",
 	"TestDokosViewSelectGroupPlaceholder",
 	"TestDokosViewSwitcherCustomViews",
 	"TestDokosViewSwitcherPlanningView",

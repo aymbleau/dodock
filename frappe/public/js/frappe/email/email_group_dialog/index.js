@@ -17,3 +17,9 @@ frappe.email_group_dialog.show ??= async (options = {}) => {
 	}
 	return frappe.email_group_dialog.show(snapshot);
 };
+
+// @dokos
+frappe.email_group_dialog.open_for_list ??= async (options = {}) => {
+	await frappe.require("email_group_dialog.bundle.js");
+	return frappe.email_group_dialog.open_for_list(options);
+};

@@ -158,6 +158,8 @@ def preview_sources(email_group: str, start: int = 0, page_length: int = 50) -> 
 		limit=0,
 	)
 	aggregated = {}
+	projection_candidates = {}
+	projection_uncertain = False
 	resolution_errors = []
 	source_summaries = []
 	resolution_counts = Counter()
@@ -165,8 +167,12 @@ def preview_sources(email_group: str, start: int = 0, page_length: int = 50) -> 
 
 	for source_row in source_docs:
 		source = frappe.get_doc("Email Group Source", source_row.name)
+		projection_candidates[source.name] = []
+		if source.contact_discovery == "None" and not source.generic_email_field:
+			projection_uncertain = True
 		frappe.has_permission(source.source_doctype, "read", throw=True)
 		filters = frappe.parse_json(source.filters or "[]")
+		unsubscribe_field = frappe.get_meta(source.source_doctype).get_field("unsubscribed")
 		source_counts = Counter()
 		record_count = 0
 		doctype_start = 0
@@ -176,13 +182,15 @@ def preview_sources(email_group: str, start: int = 0, page_length: int = 50) -> 
 			documents = frappe.get_list(
 				source.source_doctype,
 				filters=filters,
-				fields=["name"],
+				fields=["name", "unsubscribed"] if unsubscribe_field else ["name"],
 				order_by="name asc",
 				limit_start=doctype_start,
 				limit=page_size,
 			)
 			if not documents:
 				break
+			if unsubscribe_field and any(document.get("unsubscribed") for document in documents):
+				projection_uncertain = True
 
 			record_count += len(documents)
 			references.extend(
@@ -206,6 +214,9 @@ def preview_sources(email_group: str, start: int = 0, page_length: int = 50) -> 
 				),
 			)
 			source_counts.update(resolved["counts"])
+			projection_candidates[source.name] = resolved["results"]
+			if resolved["counts"].get("error") or resolved["counts"].get("no_permission"):
+				projection_uncertain = True
 			resolution_counts.update(resolved["counts"])
 			for candidate in resolved["results"]:
 				if candidate["status"] in ("error", "no_permission"):
@@ -323,9 +334,35 @@ def preview_sources(email_group: str, start: int = 0, page_length: int = 50) -> 
 			}
 		)
 
+	projection = project_synchronization(group, projection_candidates) if not projection_uncertain else None
+	if projection is not None:
+		blocked = projection.pop("blocked")
+		for row in rows:
+			if row["status"] == "new" and row["canonical_email"] in blocked:
+				row["status"] = "excluded"
+				row["reason"] = "manually_removed"
+			row["change"] = "exit" if row["canonical_email"] in projection["exits"] else (
+				"entry" if row["canonical_email"] in projection["entries"] else "unchanged"
+			)
+		existing_emails = {row["canonical_email"] for row in rows}
+		for member in projection.pop("departing"):
+			if (member.canonical_email or member.email.casefold()) in existing_emails:
+				continue
+			rows.append({
+				"email": member.email,
+				"canonical_email": member.canonical_email or member.email.casefold(),
+				"status": "leaving",
+				"change": "exit",
+				"reason": "",
+				"sources": [],
+				"manual_retained": False,
+			})
+		projection["entries"] = len(projection["entries"])
+		projection["exits"] = len(projection["exits"])
 	rows.sort(key=lambda row: row["canonical_email"])
 	counts = Counter(row["status"] for row in rows)
 	return {
+		"projection": projection,
 		"sources": source_summaries,
 		"resolution_errors": resolution_errors,
 		"rows": rows[start : start + page_length],
@@ -344,6 +381,94 @@ def preview_sources(email_group: str, start: int = 0, page_length: int = 50) -> 
 			"no_email": resolution_counts.get("no_email", 0),
 			"errors": resolution_counts.get("error", 0) + resolution_counts.get("no_permission", 0),
 		},
+	}
+
+
+# @dokos
+def project_synchronization(group, candidates_by_source):
+	from frappe.email.doctype.email_group.email_group_service import get_origin_key
+
+	source_names = set(
+		frappe.get_all("Email Group Source", filters={"email_group": group.name}, pluck="name", limit=0)
+	)
+	visible_sources = set(
+		frappe.get_list("Email Group Source", filters={"email_group": group.name}, pluck="name", limit=0)
+	)
+	members = frappe.get_all(
+		"Email Group Member",
+		filters={"email_group": group.name},
+		fields=["name", "email", "canonical_email", "membership_status", "manually_removed"],
+		limit=0,
+	)
+	visible_members = set(
+		frappe.get_list("Email Group Member", filters={"email_group": group.name}, pluck="name", limit=0)
+	)
+	if (
+		not candidates_by_source
+		or visible_sources != source_names
+		or visible_members != {member.name for member in members}
+	):
+		return None
+
+	by_email = {(member.canonical_email or member.email).casefold(): member for member in members}
+	before = {email for email, member in by_email.items() if member.membership_status == "Active"}
+	matched_origins = set()
+	retained_excluded = set()
+	after = set()
+	for source, candidates in candidates_by_source.items():
+		for candidate in candidates:
+			email = candidate.get("canonical_email")
+			if not email:
+				continue
+			origin = get_origin_key({
+				"origin_type": "Dynamic",
+				"source": source,
+				"reference_doctype": candidate.get("reference_doctype"),
+				"reference_name": candidate.get("reference_name"),
+			})
+			if candidate["status"] == "excluded":
+				retained_excluded.add((email, origin))
+			elif candidate["status"] in ("admissible", "duplicate"):
+				matched_origins.add(origin)
+				if not (by_email.get(email) and by_email[email].manually_removed):
+					after.add(email)
+
+	if members:
+		origins = frappe.get_all(
+			"Email Group Member Source",
+			filters={
+				"parenttype": "Email Group Member",
+				"parent": ["in", [member.name for member in members]],
+				"active": 1,
+			},
+			fields=["parent", "origin_type", "source", "origin_key"],
+			limit=0,
+		)
+		by_name = {member.name: (member.canonical_email or member.email).casefold() for member in members}
+		parents_with_origins = {origin.parent for origin in origins}
+		after.update(
+			by_name[member.name]
+			for member in members
+			if member.membership_status == "Active" and member.name not in parents_with_origins
+		)
+		for origin in origins:
+			email = by_name[origin.parent]
+			if email not in before:
+				continue
+			if origin.origin_type != "Dynamic" or origin.source not in source_names:
+				after.add(email)
+			elif origin.source in candidates_by_source and (
+				origin.origin_key in matched_origins or (email, origin.origin_key) in retained_excluded
+			):
+				after.add(email)
+	entries, exits = after - before, before - after
+	return {
+		"current": len(before),
+		"total": len(after),
+		"entries": entries,
+		"exits": exits,
+		"departing": [by_email[email] for email in exits],
+		"blocked": {email for email, member in by_email.items() if member.manually_removed},
 	}
 
 

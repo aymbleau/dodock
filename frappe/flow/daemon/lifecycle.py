@@ -35,6 +35,10 @@ EXTENSIONS_DIR = "extensions"
 STOP_TIMEOUT = 5
 UMASK = 0o077  # session transcripts and the socket are the bench user's alone
 LOCK = "flow_server"
+# @dokos: the flow server has one template for every site of the bench, so read and grep cannot
+# be held to the apps a site installs. <bench>/apps holds the apps of every site, so it is left
+# out unless the bench, used by one customer only, sets this key in common_site_config.json.
+APP_SOURCES_KEY = "flow_read_app_sources"
 # The daemon inherits only these names: no bench credentials or stray FLOW_* switches.
 INHERITED_ENV = (
 	"PATH",
@@ -110,7 +114,7 @@ def site_data_dir() -> Path:
 
 
 def app_source_prompt(tools: list[str]) -> str:
-	if not tools:
+	if not tools or not app_sources_readable():  # @dokos
 		return ""
 	sources = app_sources()
 	if not sources:
@@ -118,6 +122,11 @@ def app_source_prompt(tools: list[str]) -> str:
 	paths = "\n".join(f"- {app}: {root}" for app, root in sources)
 	available = ", ".join(tools)
 	return f"\n\nAPP SOURCE CODE\nUse {available} to inspect these installed apps:\n{paths}"
+
+
+def app_sources_readable() -> bool:  # @dokos
+	"""Whether the flow server's read and grep reach <bench>/apps."""
+	return bool(frappe.get_common_site_config(cached=True).get(APP_SOURCES_KEY))
 
 
 def app_sources() -> list[tuple[str, Path]]:
@@ -261,10 +270,13 @@ def _prepare() -> tuple[list[str], dict[str, str]]:
 def tenant_template() -> dict:
 	"""The daemon's settings for every site; {site} stands for the site name."""
 	site = _sites_dir() / "{site}"
+	allowed_roots = [str(site / "public" / "files")]
+	if app_sources_readable():  # @dokos
+		allowed_roots.append(str(Path(get_bench_path()).resolve() / "apps"))
 	return {
 		"token_file": str(site / "site_config.json"),
 		"token_key": "flow_server_secret",
-		"allowed_roots": [str(site / "public" / "files"), str(Path(get_bench_path()).resolve() / "apps")],
+		"allowed_roots": allowed_roots,
 		"ignore_hidden_files": True,
 		"callback_hosts": [urlsplit(_callback_base()).netloc],
 		# Frappe serves the site this header names

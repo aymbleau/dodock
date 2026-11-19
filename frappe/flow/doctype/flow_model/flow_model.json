@@ -82,7 +82,7 @@
    "label": "Base URL"
   },
   {
-   "description": "Extra LiteLLM params sent with every call to this model, e.g. <code>{\"provider\": {\"zdr\": true}}</code> for OpenRouter's zero data retention. Flow Users can read them, so keep keys out.",
+   "description": "Extra LiteLLM params sent with every call to this model, e.g. <code>{\"provider\": {\"zdr\": true}}</code> for OpenRouter's zero data retention. Only sampling and generation options are accepted (temperature, top_p, max_tokens, reasoning_effort, ...). Flow Users can read them, so keep keys out.",
    "fieldname": "extra_params",
    "fieldtype": "JSON",
    "label": "Extra Params"

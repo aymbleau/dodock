@@ -15,6 +15,23 @@ from frappe.tests import IntegrationTestCase
 
 class TestFlowSetup(IntegrationTestCase):
 	def setUp(self):
+		# @dokos: the test hosts do not resolve, so the bench allows them like a private model server
+		self.enterContext(
+			patch.dict(
+				frappe.local.conf,
+				{
+					"flow_allow_private_model_hosts": [
+						"llm.example.com",
+						"provider.example.com",
+						"other.example.com",
+						"gateway.local",
+						"models.example.com",
+						"gw.example.com",
+						"api.example.com",
+					]
+				},
+			)
+		)
 		# start as a site that never connected Anthropic, whatever this one has; undone in tearDown
 		frappe.db.delete("Flow Model", {"provider": "anthropic"})
 		frappe.db.delete("Flow Provider", {"name": "anthropic"})

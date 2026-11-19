@@ -1184,16 +1184,16 @@ def add_subscribers(  # @dokos
 		send_welcome_email(welcome_email, item["email"], name)
 
 	# @dokos
-	messages = [_("{0} subscribers added").format(len(added))]
+	messages = [_("{0} subscribers added", context="Email Group").format(len(added))]
 	if already_subscribed:
-		messages.append(_("{0} already subscribed to this group").format(already_subscribed))
+		messages.append(_("{0} already subscribed to this group", context="Email Group").format(already_subscribed))
 	if result["counts"]["excluded"]:
-		messages.append(_("{0} excluded").format(result["counts"]["excluded"]))
+		messages.append(_("{0} excluded", context="Email Group").format(result["counts"]["excluded"]))
 	if result["counts"]["error"]:
-		messages.append(_("{0} invalid").format(result["counts"]["error"]))
+		messages.append(_("{0} invalid", context="Email Group").format(result["counts"]["error"]))
 
 	# @dokos
-	frappe.msgprint("<br>".join(messages))
+	frappe.msgprint("<br>".join(messages), alert=True, indicator="green")
 
 	return frappe.get_doc("Email Group", name).update_total_subscribers()
 

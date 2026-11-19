@@ -366,12 +366,11 @@ function withdraw_from_list(frm, list) {
 				list.entries.map((entry) => entry.email),
 				list.email_group,
 			);
-			frappe.msgprint({
-				title: __("Commercial mailing lists"),
+			frappe.show_alert({
 				message: __("{0} new opposition(s) created; {1} already existed.", [
 					result.created,
 					result.existing,
-				]),
+				], "Email Group"),
 				indicator: "green",
 			});
 			setup_form_access(frm);

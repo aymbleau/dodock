@@ -752,7 +752,7 @@ export function setupEmailGroupDashboard(frm, container, actions) {
 				frappe.show_alert({
 					message: __("{0} member(s) unsubscribed from this mailing list.", [
 						result.removed
-					]),
+					], "Email Group"),
 					indicator: "green"
 				});
 				selectedMembers.clear();

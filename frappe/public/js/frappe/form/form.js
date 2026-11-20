@@ -1842,7 +1842,13 @@ frappe.ui.form.Form = class FrappeForm {
 
 	add_custom_button(label, fn, group, type = "default") {
 		// temp! old parameter used to be icon
-		if (group && group.indexOf("fa fa-") !== -1) group = null;
+		if (
+			group &&
+			(group.indexOf("fa fa-") !== -1 ||
+				group.indexOf("fas fa-") !== -1 ||
+				group.indexOf("uil uil-") !== -1)
+		)
+			group = null; // @dokos
 
 		let btn = this.page.add_inner_button(label, fn, group, type);
 		if (btn) {

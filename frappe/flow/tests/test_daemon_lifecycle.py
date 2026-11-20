@@ -59,7 +59,7 @@ class TestDaemonLifecycle(UnitTestCase):
 				{
 					"token_file": str(site / "site_config.json"),
 					"token_key": "flow_server_secret",
-					"allowed_roots": [str(site / "public" / "files"), str(self.sites.parent / "apps")],
+					"allowed_roots": [str(site / "public" / "files")],  # @dokos: no apps by default
 					"ignore_hidden_files": True,
 					"callback_hosts": ["127.0.0.1:8001"],
 					"callback_headers": {"X-Frappe-Site-Name": "{site}"},
@@ -110,10 +110,24 @@ class TestDaemonLifecycle(UnitTestCase):
 
 	def test_app_source_prompt_is_only_added_when_an_app_code_tool_is_selected(self):
 		self.assertEqual(lifecycle.app_source_prompt([]), "")
-		with patch.object(lifecycle, "app_sources", return_value=[("custom_app", Path("/apps/custom"))]):
+		with (
+			patch.object(lifecycle, "app_sources", return_value=[("custom_app", Path("/apps/custom"))]),
+			patch.object(lifecycle, "app_sources_readable", return_value=True),
+		):
 			prompt = lifecycle.app_source_prompt(["grep"])
 		self.assertIn("Use grep", prompt)
 		self.assertIn("custom_app: /apps/custom", prompt)
+
+	# @dokos
+	def test_app_sources_are_out_of_reach_unless_the_bench_allows_them(self):
+		apps = str(Path(lifecycle.get_bench_path()).resolve() / "apps")
+		with patch.object(frappe, "get_common_site_config", return_value=frappe._dict()):
+			self.assertNotIn(apps, lifecycle.tenant_template()["allowed_roots"])
+			self.assertEqual(lifecycle.app_source_prompt(["read", "grep"]), "")
+		bench = frappe._dict(flow_read_app_sources=1)
+		with patch.object(frappe, "get_common_site_config", return_value=bench):
+			self.assertIn(apps, lifecycle.tenant_template()["allowed_roots"])
+			self.assertIn("APP SOURCE CODE", lifecycle.app_source_prompt(["read", "grep"]))
 
 	def test_start_launches_a_scrubbed_server(self):
 		self.install_flow_bin()

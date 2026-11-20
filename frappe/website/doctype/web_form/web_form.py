@@ -1059,21 +1059,6 @@ def process_link_field(
 		docfield = frappe.get_meta(web_form_doctype).get_field(field.fieldname)
 		ignore_user_permissions = docfield.ignore_user_permissions if docfield else None
 
-
-def process_link_field(
-	field,
-	web_form_name,
-	web_form_request_key=None,
-	docname=None,
-	allow_read_on_all_link_options=False,
-	apply_user_permissions=False,
-):
-	ignore_user_permissions = field.get("ignore_user_permissions")
-	if field.get("doctype") == "Web Form Field":
-		web_form_doctype = frappe.get_cached_doc("Web Form", web_form_name).doc_type
-		docfield = frappe.get_meta(web_form_doctype).get_field(field.fieldname)
-		ignore_user_permissions = docfield.ignore_user_permissions if docfield else None
-
 	field.fieldtype = "Autocomplete"
 	field.options = get_link_options(
 		web_form_name,

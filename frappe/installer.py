@@ -37,6 +37,9 @@ def _is_scheduler_enabled(site) -> bool:
 	return bool(enable_scheduler)
 
 
+APP_MAP = {"dodock": "frappe", "dokos": "erpnext"}
+
+
 def _new_site(
 	db_name,
 	site,
@@ -201,6 +204,11 @@ def find_org(org_repo: str) -> tuple[str, str]:
 
 	from frappe.exceptions import InvalidRemoteException
 
+	for org in ["dokos"]:
+		response = requests.head(f"https://gitlab.com/{org}/{org_repo}")
+		if response.ok:
+			return org, org_repo
+
 	for org in ["frappe", "erpnext"]:
 		response = requests.head(f"https://api.github.com/repos/{org}/{org_repo}")
 		if response.status_code == 400:
@@ -298,6 +306,7 @@ def install_app(name, verbose=False, set_as_patched=True, force=False):
 	from frappe.modules.utils import sync_customizations
 	from frappe.utils.fixtures import sync_fixtures
 
+	name = APP_MAP.get(name, name).replace("-", "_")  # @dokos
 	frappe.flags.in_install = name
 	frappe.flags.ignore_in_install = False
 
@@ -333,6 +342,8 @@ def install_app(name, verbose=False, set_as_patched=True, force=False):
 
 	if name != "frappe":
 		frappe.only_for("System Manager")
+
+	monkey_patch_before_install_version_check(name)  # @dokos
 
 	for before_install in app_hooks.before_install or []:
 		out = frappe.get_attr(before_install)()
@@ -409,7 +420,6 @@ def add_to_installed_apps(app_name, rebuild_website=True):
 
 	frappe.get_single("Installed Applications").update_versions()
 	frappe.db.commit()
-	_sync_installed_apps_to_site_config()
 
 
 def remove_from_installed_apps(app_name):
@@ -425,7 +435,6 @@ def remove_from_installed_apps(app_name):
 		frappe.db.commit()
 		if frappe.flags.in_install:
 			post_install()
-		_sync_installed_apps_to_site_config()
 
 
 def remove_app(app_name, dry_run=False, yes=False, no_backup=False, force=False):
@@ -682,14 +691,6 @@ def make_site_config(
 
 		with open(site_file, "w") as f:
 			f.write(json.dumps(site_config, indent=1, sort_keys=True))
-
-
-def _sync_installed_apps_to_site_config():
-	"""Mirror the installed-apps list into site_config.json for fast reads without a DB round-trip."""
-	try:
-		update_site_config("installed_apps", frappe.get_installed_apps())
-	except Exception:
-		pass
 
 
 def update_site_config(key, value, validate=True, site_config_path=None):
@@ -1198,3 +1199,28 @@ def get_db_dump_header(file_path: str, file_bytes: int = 256) -> str:
 
 	with open(file_path, "rb") as f:
 		return f.read(file_bytes).decode()
+
+
+def monkey_patch_before_install_version_check(name):
+	# @dokos
+	"""
+	Some Frappeverse applications check the version of the framework.
+	Since Dodock version is lower than Frappe version, we skip this verification
+	"""
+	if name in ["print_designer", "gameplan"]:
+		module = frappe.get_module(name + ".install")
+		module.check_frappe_version = make_check_frappe_version(name)
+
+
+def make_check_frappe_version(name):
+	# @dokos
+	def _check_frappe_version():
+		from semantic_version import Version
+
+		from frappe import __version__
+
+		frappe_version = Version(__version__)
+		if (frappe_version.major or 0) < 4:
+			raise SystemExit(f"{frappe.unscrub(name)} requires Dodock version 4 or above")
+
+	return _check_frappe_version

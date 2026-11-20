@@ -20974,14 +20974,6 @@ msgstr ""
 msgid "Mailbox reconnected"
 msgstr ""
 
-#: frappe/email/doctype/email_account/email_account_list.js:168
-msgid "Mailbox connected"
-msgstr ""
-
-#: frappe/email/doctype/email_account/email_account_list.js:171
-msgid "Mailbox reconnected"
-msgstr ""
-
 #. Label of the main_section (Text Editor) field in DocType 'Web Page'
 #: frappe/website/doctype/web_page/web_page.json:135
 msgid "Main Section"
@@ -24946,10 +24938,6 @@ msgstr ""
 
 #: frappe/public/js/frappe/ui/keyboard.js:230
 msgid "Open Global Search"
-msgstr ""
-
-#: frappe/email/doctype/email_account/email_account_list.js:201
-msgid "Open Gmail settings"
 msgstr ""
 
 #: frappe/email/doctype/email_account/email_account_list.js:201

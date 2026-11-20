@@ -934,17 +934,13 @@ def check_safe_sql_query(query: str, throw: bool = True) -> bool:
 
 	Safe queries:
 	        1. Read only 'select' or 'explain' queries
-			2. CTE on mariadb where writes are not allowed.
-	        3. That do not read __Auth (password hashes and encrypted secrets)
+	        2. That do not read __Auth (password hashes and encrypted secrets)
 	"""
 
 	query = query.strip().lower()
 	whitelisted_statements = ("select", "explain")
 
-	if re.search(r"\binto\s+(outfile|dumpfile)\b", query) or not (
-		query.startswith(whitelisted_statements)
-		or (query.startswith("with") and frappe.db.db_type == "mariadb")
-	):
+	if re.search(r"\binto\s+(outfile|dumpfile)\b", query) or not query.startswith(whitelisted_statements):
 		return _reject_sql_query(_("Read-Only queries are allowed"), throw)
 
 	if "__auth" in query:

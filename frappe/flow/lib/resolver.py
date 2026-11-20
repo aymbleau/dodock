@@ -44,6 +44,15 @@ def resolve_tool(doc: FlowTool, *, restrict_commit_rollback: bool = False) -> To
 
 
 def _resolve_module(doc: FlowTool) -> Tool:
+	from frappe.flow.doctype.flow_tool.flow_tool import imported_tools_allowed
+
+	# @dokos: a row the apps did not write (saved from Desk before the check) does not run
+	if not doc.is_system_generated and not imported_tools_allowed():
+		frappe.throw(
+			_("Imported tool {0} was not written by an app, so it cannot run.").format(doc.name),
+			frappe.PermissionError,
+			title=_("Imported Tool Not Allowed"),
+		)
 	try:
 		obj = frappe.get_attr(doc.import_path)
 	except Exception as e:

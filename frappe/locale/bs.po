@@ -5276,6 +5276,10 @@ msgstr "Gotovina"
 msgid "Cache Cleared"
 msgstr "Predmemorija obrisana"
 
+#: frappe/core/report/postgres_query_stats/postgres_query_stats.py:23
+msgid "Cache Hit %"
+msgstr ""
+
 #. Option for the 'Select List View' (Select) field in DocType 'Form Tour'
 #. Option for the 'DocType View' (Select) field in DocType 'Workspace Shortcut'
 #: frappe/desk/doctype/form_tour/form_tour.json:154
@@ -9396,15 +9400,6 @@ msgstr "Izbriši"
 #: frappe/www/me.html:65
 msgid "Delete Account"
 msgstr "Izbriši Račun"
-
-#: frappe/public/js/frappe/form/form.js:1267
-#: frappe/public/js/frappe/form/form.js:1326
-msgid "Delete All"
-msgstr "Obriši sve"
-
-#: frappe/public/js/frappe/form/form.js:1318
-msgid "Delete All Documents"
-msgstr "Izbriši Sve Dokumente"
 
 #: frappe/public/js/frappe/form/form.js:1267
 #: frappe/public/js/frappe/form/form.js:1326
@@ -20874,14 +20869,6 @@ msgstr "MIT Licenca"
 #: frappe/desk/page/setup_wizard/install_fixtures.py:48
 msgid "Madam"
 msgstr "Gospođa"
-
-#: frappe/email/doctype/email_account/email_account_list.js:168
-msgid "Mailbox connected"
-msgstr "Poštanski sandučić povezan"
-
-#: frappe/email/doctype/email_account/email_account_list.js:171
-msgid "Mailbox reconnected"
-msgstr "Poštanski sandučić je ponovo povezan"
 
 #: frappe/email/doctype/email_account/email_account_list.js:168
 msgid "Mailbox connected"

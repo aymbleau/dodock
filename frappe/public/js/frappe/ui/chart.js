@@ -2,8 +2,6 @@ import { Chart } from "frappe-charts/dist/frappe-charts.esm.js";
 
 import { is_legacy_chart_config } from "./island/chart/legacy_config.js";
 
-import { is_legacy_chart_config } from "./island/chart/legacy_config.js";
-
 frappe.provide("frappe.ui");
 
 frappe.Chart = class extends Chart {

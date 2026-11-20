@@ -8,11 +8,6 @@ const LONG_PRESS_SLOP_PX = 10;
 // the phone card layout in list.scss
 const PHONE_CARD_QUERY = "(max-width: 576px)";
 
-const LONG_PRESS_MS = 500;
-const LONG_PRESS_SLOP_PX = 10;
-// the phone card layout in list.scss
-const PHONE_CARD_QUERY = "(max-width: 576px)";
-
 frappe.provide("frappe.views");
 
 frappe.views.ListView = class ListView extends frappe.views.BaseList {
@@ -675,6 +670,41 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 
 	is_partly_checked() {
 		return this.checked_docnames.size > 0 && this.checked_docnames.size < this.data.length;
+	}
+
+	setup_selection_buttons() {
+		// @dokos: Add shortcuts for basic actions in list view header
+		const actions = [];
+
+		const selection_actions = ["Delete", "Duplicate"];
+		const labels_to_find = selection_actions.map((txt) => __(txt));
+		const style_map = {
+			Cancel: ["close-alt", "btn-text-danger"],
+			Delete: ["delete", "btn-text-danger"],
+			Duplicate: ["duplicate", "btn-text-primary"],
+		};
+		for (const menu_item of this.actions_menu_items) {
+			const i = labels_to_find.indexOf(menu_item.label);
+			if (i >= 0) {
+				const name = selection_actions[i];
+				const [icon, btn_class] = style_map[name] ?? ["", "btn-default"];
+				actions.push({
+					name: name,
+					icon,
+					btn_class,
+					menu_item,
+				});
+			}
+		}
+
+		const container = this.$checkbox_actions.find(".list-selection-buttons").empty().show();
+		for (const { menu_item, btn_class, icon } of actions) {
+			const btn = $(`<button class="btn btn-xs ${btn_class}">`)
+				.html(icon ? frappe.utils.icon(icon, "xs") : "")
+				.append(menu_item.label)
+				.on("click", menu_item.action)
+				.appendTo(container);
+		}
 	}
 
 	setup_freeze_area() {
@@ -3188,10 +3218,18 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 				label: __("Clear Assignment", null, "Button in list view actions menu"),
 				icon: "user-minus",
 				action: () => {
-					frappe.confirm(__("Are you sure you want to clear the assignments?"), () => {
-						this.disable_list_update = true;
-						bulk_operations.clear_assignment(this.get_checked_items(true), () => {
-							this.disable_list_update = false;
+					frappe.confirm(
+						__("Are you sure you want to clear the assignments?"),
+						() => {
+							this.disable_list_update = true;
+							bulk_operations.clear_assignment(this.get_checked_items(true), () => {
+								this.disable_list_update = false;
+								this.clear_checked_items();
+								this.refresh();
+							});
+						},
+						() => {
+							this.clear_checked_items();
 							this.refresh();
 						}
 					);

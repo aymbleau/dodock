@@ -62,17 +62,6 @@ const COMBOBOX_FIELDTYPES = new Set([
 	"MultiSelect",
 ]);
 
-// fieldtypes with a combobox variant behind the System Settings toggle; the email
-// composer's "MultiSelect Pills" stays classic, as it builds on the classic pills
-const COMBOBOX_FIELDTYPES = new Set([
-	"Link",
-	"Dynamic Link",
-	"Autocomplete",
-	"Table MultiSelect",
-	"MultiSelectPills",
-	"MultiSelect",
-]);
-
 frappe.ui.form.make_control = function (opts) {
 	var control_class_name = "Control" + opts.df.fieldtype.replace(/ /g, "");
 	if (COMBOBOX_FIELDTYPES.has(opts.df.fieldtype) && frappe.ui.form.is_combobox_link_enabled()) {

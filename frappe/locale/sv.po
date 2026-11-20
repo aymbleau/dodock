@@ -24809,10 +24809,6 @@ msgstr "Öppna Global Sökning"
 msgid "Open Gmail settings"
 msgstr "Öppna Gmail Inställningar"
 
-#: frappe/email/doctype/email_account/email_account_list.js:201
-msgid "Open Gmail settings"
-msgstr "Öppna Gmail Inställningar"
-
 #: frappe/public/js/frappe/form/controls/data.js:84
 #: frappe/public/js/frappe/form/controls/link.js:20
 msgid "Open Link"
@@ -29606,6 +29602,11 @@ msgstr "Begäran till interna nätverksadresser är inte tillåtna"
 #: frappe/integrations/doctype/ldap_settings/ldap_settings.json:155
 msgid "Require Trusted Certificate"
 msgstr "Erfodra Betrodd Intyg"
+
+#. Label of the reqd (Check) field in DocType 'DocType Layout Field'
+#: frappe/core/doctype/doctype_layout_field/doctype_layout_field.json
+msgid "Required"
+msgstr "Erfordras"
 
 #. Description of the 'LDAP search path for Groups' (Data) field in DocType
 #. 'LDAP Settings'

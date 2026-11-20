@@ -28,6 +28,10 @@ class TestFlowModelValidation(IntegrationTestCase):
 		frappe.db.rollback()
 
 	def test_a_valid_model_is_saved_trimmed(self):
+		# @dokos: the test host does not resolve, so the bench allows it like a private model server
+		self.enterContext(
+			patch.dict(frappe.local.conf, {"flow_allow_private_model_hosts": ["api.example.com"]})
+		)
 		doc = frappe.get_doc(
 			_model(
 				title="  Padded  ", model_id="  openai/gpt-4o-mini  ", base_url="  https://api.example.com  "
@@ -43,7 +47,10 @@ class TestFlowModelValidation(IntegrationTestCase):
 				("openai/gpt-4o-mini", "http://localhost:11434"),
 			)
 		):
-			doc = frappe.get_doc(_model(title=f"Valid {i}", model_id=model_id, base_url=base_url)).insert()
+			with patch.dict(frappe.local.conf, {"flow_allow_private_model_hosts": ["localhost"]}):  # @dokos
+				doc = frappe.get_doc(
+					_model(title=f"Valid {i}", model_id=model_id, base_url=base_url)
+				).insert()
 			with self.subTest(model_id=model_id, base_url=base_url):
 				self.assertEqual((doc.model_id, doc.base_url), (model_id, base_url))
 
@@ -73,6 +80,101 @@ class TestFlowModelValidation(IntegrationTestCase):
 		doc.extra_params = ""  # what Desk sends for an emptied editor
 		doc.save()
 		self.assertIsNone(frappe.db.get_value("Flow Model", doc.name, "extra_params"))
+
+	# @dokos
+	def test_extra_params_take_only_sampling_options(self):
+		doc = frappe.get_doc(_model(extra_params='{"temperature": 0.2, "thinking": {"type": "enabled"}}'))
+		doc.insert()
+		self.assertEqual(doc.model_params(), {"temperature": 0.2, "thinking": {"type": "enabled"}})
+		for bad in (
+			'{"vertex_credentials": {"type": "external_account"}}',
+			'{"api_base": "http://127.0.0.1"}',
+			'{"aws_web_identity_token": "x"}',
+			'{"temperature": 0.2, "headers": {}}',
+			'{"thinking": {"budget": "os.environ/OPENAI_API_KEY"}}',
+			'{"stop": ["os.environ/SECRET"]}',
+		):
+			with self.subTest(bad), self.assertRaisesRegex(frappe.ValidationError, "Extra Params"):
+				frappe.get_doc(_model(title="Refused", extra_params=bad)).insert()
+
+	def test_a_row_saved_before_the_check_reaches_no_caller(self):
+		from frappe.flow.knowledge.embedder import _model_config
+		from frappe.flow.lib.model import model_config
+
+		doc = frappe.get_doc(_model()).insert()
+		doc.db_set("extra_params", '{"vertex_credentials": "{}"}')
+		doc.reload()
+		with patch("litellm.completion") as completion, self.assertRaises(frappe.ValidationError):
+			doc.test_connection()
+		completion.assert_not_called()
+		for build in (model_config, _model_config):
+			with self.subTest(build.__module__), self.assertRaises(frappe.ValidationError):
+				build(doc.name)
+
+
+# @dokos
+class TestModelHostGuard(IntegrationTestCase):
+	def tearDown(self):
+		frappe.db.rollback()
+
+	def test_a_base_url_on_this_server_or_its_network_is_refused(self):
+		for i, base_url in enumerate(
+			(
+				"http://127.0.0.1:11434",
+				"http://localhost:8000",
+				"http://169.254.169.254/latest",
+				"http://10.0.0.5/v1",
+				"http://100.64.0.1/v1",
+				"http://[::1]/v1",
+			)
+		):
+			with self.subTest(base_url), self.assertRaisesRegex(frappe.ValidationError, "public address"):
+				frappe.get_doc(_model(title=f"Private {i}", base_url=base_url)).insert()
+
+	def test_the_bench_may_allow_its_own_model_servers(self):
+		key = "flow_allow_private_model_hosts"
+		with patch.dict(frappe.local.conf, {key: ["LocalHost"]}):
+			frappe.get_doc(_model(title="Allowed host", base_url="http://localhost:11434")).insert()
+			with self.assertRaisesRegex(frappe.ValidationError, "public address"):
+				frappe.get_doc(_model(title="Other host", base_url="http://127.0.0.1:11434")).insert()
+		with patch.dict(frappe.local.conf, {key: True}):
+			frappe.get_doc(_model(title="All hosts", base_url="http://10.0.0.5/v1")).insert()
+
+	def test_no_call_goes_to_a_private_url_saved_before_the_check(self):
+		from frappe.flow.knowledge.embedder import _model_config
+		from frappe.flow.lib.model import model_config
+
+		doc = frappe.get_doc(_model()).insert()
+		doc.db_set("base_url", "http://127.0.0.1:6379")
+		doc.reload()
+		with patch("litellm.completion") as completion, self.assertRaises(frappe.ValidationError):
+			doc.test_connection()
+		completion.assert_not_called()
+		for build in (model_config, _model_config):
+			with self.subTest(build.__module__), self.assertRaises(frappe.ValidationError):
+				build(doc.name)
+
+	def test_a_failed_test_connection_does_not_echo_the_answer(self):
+		doc = frappe.get_doc(_model()).insert()
+		with (
+			patch("litellm.completion", side_effect=RuntimeError("root:x:0:0 from the remote")),
+			patch("frappe.log_error") as log_error,
+			self.assertRaises(frappe.ValidationError) as raised,
+		):
+			doc.test_connection()
+		self.assertNotIn("root:x", str(raised.exception))
+		self.assertIn("RuntimeError", str(raised.exception))
+		log_error.assert_called_once()
+
+	def test_provider_models_are_not_asked_from_a_private_url(self):
+		frappe.get_doc({"doctype": "Flow Provider", "provider": "litellm_proxy"}).insert()
+		frappe.db.set_value("Flow Provider", "litellm_proxy", "base_url", "http://127.0.0.1:4000")
+		with (
+			patch("requests.get") as get,
+			patch.dict(litellm.models_by_provider, {"litellm_proxy": set()}),
+		):
+			self.assertEqual(get_provider_models("litellm_proxy"), [])
+		get.assert_not_called()
 
 
 class TestFlowModelProvider(IntegrationTestCase):
@@ -135,6 +237,12 @@ class TestContextWindow(IntegrationTestCase):
 
 
 class TestProviderModels(IntegrationTestCase):
+	def setUp(self):
+		# @dokos: the test host does not resolve, so the bench allows it like a private model server
+		self.enterContext(
+			patch.dict(frappe.local.conf, {"flow_allow_private_model_hosts": ["gw.example.com"]})
+		)
+
 	def tearDown(self):
 		frappe.set_user("Administrator")
 		frappe.db.rollback()

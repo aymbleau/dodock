@@ -34,6 +34,7 @@ class TestFlowProviderValidation(IntegrationTestCase):
 		for overrides, error in (
 			({"provider": "not-a-real-provider"}, "Unknown provider"),
 			({"base_url": "not-a-url"}, "Base URL"),
+			({"base_url": "http://127.0.0.1:11434"}, "public address"),  # @dokos
 		):
 			with self.subTest(**overrides), self.assertRaisesRegex(frappe.ValidationError, error):
 				frappe.get_doc(_provider(**overrides)).insert()
@@ -49,6 +50,12 @@ class TestFlowProviderValidation(IntegrationTestCase):
 
 
 class TestProviderCredentialResolution(IntegrationTestCase):
+	def setUp(self):
+		# @dokos: the test host does not resolve, so the bench allows it like a private model server
+		self.enterContext(
+			patch.dict(frappe.local.conf, {"flow_allow_private_model_hosts": ["gateway.local"]})
+		)
+
 	def tearDown(self):
 		frappe.db.rollback()
 

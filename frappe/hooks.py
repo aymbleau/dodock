@@ -83,6 +83,7 @@ website_route_rules = [
 	{"from_route": "/kb/<category>", "to_route": "Help Article"},
 	{"from_route": "/profile", "to_route": "me"},
 	{"from_route": "/desk/<path:app_path>", "to_route": "desk"},
+	{"from_route": "/events", "to_route": "Event"},
 	{"from_route": "/studio/<path:app_path>", "to_route": "studio"},
 	{"from_route": "/flow/<path:app_path>", "to_route": "flow"},
 ]
@@ -192,6 +193,11 @@ permission_query_conditions = {
 	"Flow Skill": "frappe.flow.permissions.skill_query_conditions",
 }
 
+# @dokos
+child_permission_query_conditions = {
+	"Email Group Member Source": "frappe.email.doctype.email_group_member_source.email_group_member_source.get_permission_query_conditions",
+}
+
 has_permission = {
 	# @dokos
 	"Email Group Sync Log": "frappe.email.doctype.email_group_sync_log.email_group_sync_log.has_permission",
@@ -254,6 +260,7 @@ standard_queries = {"User": "frappe.core.doctype.user.user.user_query"}
 
 doc_events = {
 	"*": {
+		"validate": "frappe.printing.doctype.print_heading.print_heading.set_print_heading",  # @dokos
 		"after_insert": "frappe.flow.triggers.dispatch",
 		"on_update": [
 			"frappe.desk.notifications.clear_doctype_notifications",
@@ -320,6 +327,9 @@ doc_events = {
 	},
 	"Page": {
 		"on_update": "frappe.cache_manager.build_domain_restricted_page_cache",
+	},
+	"Report": {
+		"on_update": "frappe.cache_manager.build_domain_restricted_report_cache",
 	},
 	"DocShare": {"on_trash": "frappe.flow.doctype.flow_session.flow_session.on_share_removed"},
 }
@@ -395,6 +405,10 @@ scheduler_events = {
 		"frappe.email.doctype.notification.notification.trigger_daily_alerts",
 		"frappe.desk.form.document_follow.send_daily_updates",
 		"frappe.flow.knowledge.ingest.sync_due_sources",
+	],
+	"daily_long": [
+		"frappe.core.doctype.data_retention_policy.data_retention_policy.execute_all_policies",
+		"frappe.integrations.doctype.google_calendar.google_calendar.reconcile_deleted_events",  # @dokos
 	],
 	"daily_maintenance": [
 		"frappe.email.doctype.auto_email_report.auto_email_report.send_daily",
@@ -715,6 +729,13 @@ after_app_build = [
 	# exported studio apps of the built apps; the editor itself is built by esbuild
 	"frappe.studio.build.after_app_build",
 ]
+
+
+importable_doctypes = ["Data Retention Policy"]
+
+data_retention_handlers = {
+	"User": "frappe.website.doctype.personal_data_deletion_request.personal_data_deletion_request.UserRetentionHandler",
+}
 
 
 add_to_apps_screen = [  # @dokos

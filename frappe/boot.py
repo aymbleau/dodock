@@ -21,6 +21,7 @@ from frappe.desk.doctype.form_tour.form_tour import get_onboarding_ui_tours
 from frappe.desk.doctype.route_history.route_history import frequently_visited_links
 from frappe.desk.form.load import get_meta_bundle
 from frappe.desk.page.setup_wizard.setup_wizard import get_setup_wizard_url
+from frappe.desk.utils import is_item_allowed
 from frappe.email.inbox import get_email_accounts
 from frappe.integrations.frappe_providers.cloud_settings import (
 	get_boot_context as get_cloud_settings_boot_context,
@@ -313,6 +314,29 @@ def load_desktop_data(bootinfo, desk_views: DeskViews | None = None):
 
 	bootinfo.app_data = get_app_data()
 	bootinfo.studio_apps = get_desktop_apps()
+
+
+def _has_app_screen_permission(has_permission: str, app_info: dict) -> bool:
+	"""Evaluate an ``add_to_apps_screen`` ``has_permission`` callback.
+
+	@dokos: callbacks may optionally accept ``app_info`` for more granular checks, so
+	the argument is passed only when the callback's signature actually accepts one
+	(detected via :mod:`inspect`, instead of catching ``TypeError`` which would also
+	mask genuine ``TypeError``s raised inside the callback).
+
+	A broken callback in a third-party app must never abort the whole desk boot, so any
+	failure is logged and treated as "no permission" for that app only.
+	"""
+	try:
+		method = frappe.get_attr(has_permission)
+		try:
+			accepts_argument = bool(inspect.signature(method).parameters)
+		except (TypeError, ValueError):
+			accepts_argument = False
+		return bool(method(app_info) if accepts_argument else method())
+	except Exception:
+		frappe.log_error(title=f"Failed to evaluate app screen permission: {has_permission}")
+		return False
 
 
 def get_app_data() -> list[dict]:

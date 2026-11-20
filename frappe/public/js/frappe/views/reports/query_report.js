@@ -2349,7 +2349,8 @@ frappe.views.QueryReport = class QueryReport extends frappe.views.BaseList {
 						],
 						primary_action: (values) => {
 							const resized_widths = this.datatable.getResizedColumnWidths();
-							frappe.call({
+							// @dokos: return the call, the dialog shows the button as busy until it resolves
+							return frappe.call({
 								method: "frappe.desk.query_report.save_report",
 								args: {
 									reference_report: this.report_name,

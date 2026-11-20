@@ -558,17 +558,6 @@ class TestCloudTask(_CloudTestCase):
 		self.assertEqual(result["status"], "failed")
 		self.assertEqual(result["error"], "Install failed.")
 
-		failed = {"task_id": "task-1", "status": "failed", "exit_code": 1, "error": "Install failed."}
-		with (
-			patch.dict(frappe.conf, PILOT_CONF),
-			patch("frappe.get_roles", return_value=["System Manager"]),
-			patch("requests.request", return_value=Response(failed)),
-		):
-			result = get_task("task-1")
-
-		self.assertEqual(result["status"], "failed")
-		self.assertEqual(result["error"], "Install failed.")
-
 
 # @dokos: Dokos Cloud signs pilot calls with a short-lived OAuth token.
 DOKOS_CLOUD_CONF = {

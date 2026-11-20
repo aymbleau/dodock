@@ -96,6 +96,7 @@ Scheduler
   hooked. Origin: the automation-engine port (PR #43590) overwrote both entries.
 
 Install-time setup
+- App installation resolves Dokos aliases and adapts app version checks.               -> HERE (TestDokosInstallerCompatibility)
 - after_install() still calls update_domains(): after_migrate only covers upgrading      -> HERE (TestDokosAfterInstallUpdatesDomains)
   sites, so replacing (rather than extending) the call leaves fresh sites with no
   Domain Settings — silently, since nothing raises. Origin: PR #41513.
@@ -6849,3 +6850,28 @@ class TestDokosFirstPasswordSizeMessage(FrappeTestCase):
 			str(raised.exception),
 			"La taille du mot de passe dépasse la taille maximum autorisée.",
 		)
+
+
+class TestDokosInstallerCompatibility(FrappeTestCase):
+	"""@dokos: app aliases and Dodock version compatibility survive upstream ports."""
+
+	def test_dokos_alias_is_normalized_before_installation(self):
+		from frappe.installer import install_app
+
+		with (
+			patch.dict(frappe.local.flags, {"in_install": None}),
+			patch("frappe.clear_cache", side_effect=RuntimeError("stop")),
+		):
+			with self.assertRaisesRegex(RuntimeError, "stop"):
+				install_app("dokos")
+			self.assertEqual(frappe.flags.in_install, "erpnext")
+
+	def test_supported_apps_use_dodock_version_check(self):
+		from types import SimpleNamespace
+
+		from frappe.installer import monkey_patch_before_install_version_check
+
+		module = SimpleNamespace()
+		with patch("frappe.get_module", return_value=module), patch("frappe.__version__", "5.0.0"):
+			monkey_patch_before_install_version_check("gameplan")
+			module.check_frappe_version()

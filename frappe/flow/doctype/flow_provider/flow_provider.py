@@ -65,3 +65,6 @@ class FlowProvider(Document):
 		parsed = urlparse(self.base_url)
 		if parsed.scheme not in ("http", "https") or not parsed.netloc:
 			frappe.throw(_("Base URL must be an absolute http(s) URL."), title=_("Invalid Base URL"))
+		from frappe.flow.lib.model import validate_model_base_url
+
+		validate_model_base_url(self.base_url)  # @dokos

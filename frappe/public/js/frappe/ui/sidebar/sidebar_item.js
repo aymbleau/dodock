@@ -184,7 +184,7 @@ frappe.ui.sidebar_item.TypeLink = class SidebarItem {
 			frappe.render_template("sidebar_item", {
 				item: this.item,
 				path: this.path,
-				hide_icon,
+				hide_icon: false, // @dokos: nested items still draw the icon they set; hide_icon only skips the default one
 			})
 		);
 		$(this.container).append(this.wrapper);

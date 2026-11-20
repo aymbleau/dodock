@@ -79,7 +79,7 @@ class TestToolCallback(IntegrationTestCase):
 			frappe.get_doc(
 				{"doctype": "User", "email": OWNER, "first_name": "Callback", "send_welcome_email": 0}
 			).insert(ignore_permissions=True)
-		for slug in ("whoami", "maybe_later", "write_then_fail", "write_todo", "callback_context", "later"):
+		for slug in ("whoami", "maybe_later", "write_then_fail", "callback_context", "later"):
 			self.flow_tool(slug, type="Imported", import_path=f"{MODULE}.{slug}", is_system_generated=1)
 		self.flow_tool("boom", type="Script", code=BOOM)
 		self.flow_tool("whoami_later", type="Script", code=WHOAMI, background=1)

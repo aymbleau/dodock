@@ -575,6 +575,8 @@ Gantt view (Today button, result height)
   Upstream's version does the same job (paging bar pinned); the fork's copy was deleted.
 
 Printing (NF525 fiscal print certification)
+- Print format lists exclude report formats and hide Standard when the default is usable. -> inline // @dokos in frappe/public/js/frappe/model/meta.js
+- Email raw HTML requires an HTML-enabled template. -> HERE (TestDokosEmailRawHtml)
 - frappe.utils.print_utils wraps get_print and attach_print with the @sas hook               -> HERE (TestDokosPrintCertificationHook)
   (sas_hook_get_print, resolved from the optional `certification_caisse` app inside a
   try/except ImportError with a no-op fallback). The Chromium extraction #40089
@@ -1224,8 +1226,8 @@ from frappe.tests.dokos_specificities.desk_ui import (
 from frappe.tests.dokos_specificities.document_model import TestDokosDocumentModelMerge
 from frappe.tests.dokos_specificities.email_groups import (
 	TestDokosContactCommunicationPreferences,
-	TestDokosEmailGroupSendingPreferences,
 	TestDokosEmailGroupNatureLock,
+	TestDokosEmailGroupSendingPreferences,
 	TestDokosEmailGroupSourcesDisplay,
 )
 from frappe.tests.utils import FrappeTestCase
@@ -6875,3 +6877,18 @@ class TestDokosInstallerCompatibility(FrappeTestCase):
 		with patch("frappe.get_module", return_value=module), patch("frappe.__version__", "5.0.0"):
 			monkey_patch_before_install_version_check("gameplan")
 			module.check_frappe_version()
+
+
+class TestDokosEmailRawHtml(FrappeTestCase):
+	def test_raw_html_without_template_is_disabled(self):
+		from frappe.core.doctype.communication.email import make
+
+		with (
+			patch("frappe.permissions.is_system_user", return_value=True),
+			patch("frappe.has_permission"),
+			patch("frappe.core.doctype.communication.email._make") as make_communication,
+			self.assertWarns(UserWarning),
+		):
+			make(raw_html=True)
+
+		self.assertFalse(make_communication.call_args.kwargs["raw_html"])

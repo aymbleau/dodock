@@ -3,7 +3,7 @@ import json
 
 def extract(fileobj, *args, **kwargs):
 	"""
-	Extract messages from Module Onboarding JSON files.
+	Extract messages from Dashboard Chart JSON files.
 
 	:param fileobj: the file-like object the messages should be extracted from
 	:rtype: `iterator`
@@ -18,3 +18,6 @@ def extract(fileobj, *args, **kwargs):
 
 	if dashboard_chart := data.get("name"):
 		yield None, "_", dashboard_chart, [f"Name of the Dashboard Chart'{dashboard_chart}'"]
+
+	if message := data.get("empty_state_message"):
+		yield None, "_", message, [f"Empty state message of Dashboard Chart '{data.get('name', '')}'"]

@@ -80,7 +80,7 @@ class TestToolCallback(IntegrationTestCase):
 				{"doctype": "User", "email": OWNER, "first_name": "Callback", "send_welcome_email": 0}
 			).insert(ignore_permissions=True)
 		for slug in ("whoami", "maybe_later", "write_then_fail", "callback_context", "later"):
-			self.flow_tool(slug, type="Imported", import_path=f"{MODULE}.{slug}")
+			self.flow_tool(slug, type="Imported", import_path=f"{MODULE}.{slug}", is_system_generated=1)
 		self.flow_tool("boom", type="Script", code=BOOM)
 		self.flow_tool("whoami_later", type="Script", code=WHOAMI, background=1)
 		model = frappe.get_doc(
@@ -134,7 +134,7 @@ class TestToolCallback(IntegrationTestCase):
 			"enabled": 1,
 			**fields,
 		}
-		frappe.get_doc(doc).insert()
+		frappe.get_doc(doc).insert(ignore_permissions=True)  # @dokos: as an app writes Imported tools
 
 	def call(
 		self,

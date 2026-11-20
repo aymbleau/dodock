@@ -168,7 +168,18 @@ frappe.views.CommunicationComposer = class {
 										<span class="switch-visual"><span class="switch-thumb"></span></span>
 									</div>
 									<!-- @dokos: Each mailing list message keeps its own tracking choice. -->
-									${this.doc.doctype === "Email Group" ? `<div class="dropdown-item email-composer-menu-toggle switch-control" data-action="track-email-opens" role="switch" tabindex="0" aria-checked="false">${frappe.utils.icon("eye", "sm")}<span>${__("Track opens", null, "Email Group")}</span><span class="switch-visual"><span class="switch-thumb"></span></span></div>` : ""}
+									${
+										this.doc.doctype === "Email Group"
+											? `<div class="dropdown-item email-composer-menu-toggle switch-control" data-action="track-email-opens" role="switch" tabindex="0" aria-checked="false">${frappe.utils.icon(
+													"eye",
+													"sm"
+											  )}<span>${__(
+													"Track opens",
+													null,
+													"Email Group"
+											  )}</span><span class="switch-visual"><span class="switch-thumb"></span></span></div>`
+											: ""
+									}
 									<div class="dropdown-item email-composer-menu-toggle switch-control" data-action="send-me-a-copy" role="switch" tabindex="0" aria-checked="false">
 										${frappe.utils.icon("copy", "sm")}
 										<span>${__("Send me a copy")}</span>
@@ -394,7 +405,8 @@ frappe.views.CommunicationComposer = class {
 		bindCheckIcon("send-me-a-copy", "send_me_a_copy");
 		bindCheckIcon("send-read-receipt", "send_read_receipt");
 		// @dokos
-		if (this.doc.doctype === "Email Group") bindCheckIcon("track-email-opens", "track_email_opens");
+		if (this.doc.doctype === "Email Group")
+			bindCheckIcon("track-email-opens", "track_email_opens");
 
 		const $formatBtn = frappe.ui.button({
 			icon: "type",
@@ -632,12 +644,16 @@ frappe.views.CommunicationComposer = class {
 				default: frappe.boot.user.send_read_receipt,
 			},
 			// @dokos
-			...(this.doc.doctype === "Email Group" ? [{
-				label: __("Track opens", null, "Email Group"),
-				fieldtype: "Check",
-				fieldname: "track_email_opens",
-				default: this.doc.track_opens_by_default || 0,
-			}] : []),
+			...(this.doc.doctype === "Email Group"
+				? [
+						{
+							label: __("Track opens", null, "Email Group"),
+							fieldtype: "Check",
+							fieldname: "track_email_opens",
+							default: this.doc.track_opens_by_default || 0,
+						},
+				  ]
+				: []),
 			{
 				label: __("Attach Document Print"),
 				fieldtype: "Check",
@@ -1151,6 +1167,10 @@ frappe.views.CommunicationComposer = class {
 		$more.remove();
 	}
 
+	is_own_email(sender) {
+		return [cstr(sender), frappe.session.user_email].includes(this.last_email.sender);
+	}
+
 	setup_recipients_if_reply() {
 		if (!this.is_a_reply || !this.last_email) return;
 		let sender = this.dialog.get_value("sender");
@@ -1161,7 +1181,7 @@ frappe.views.CommunicationComposer = class {
 			bcc: this.dialog.fields_dict.bcc,
 		};
 		// If same user replies to their own email, set recipients to last email recipients
-		if (this.last_email.sender == sender) {
+		if (this.is_own_email(sender)) {
 			fields.recipients.set_value(this.as_recipient_list(this.last_email.recipients));
 			if (this.reply_all) {
 				fields.cc.set_value(this.as_recipient_list(this.last_email.cc));
@@ -1194,7 +1214,7 @@ frappe.views.CommunicationComposer = class {
 		if (!this.forward && !this.recipients && this.last_email) {
 			this.recipients = this.last_email.sender;
 			// If same user replies to their own email, set recipients to last email recipients
-			if (this.last_email.sender == this.sender) {
+			if (this.is_own_email(this.sender)) {
 				this.recipients = this.last_email.recipients;
 			}
 
@@ -1804,7 +1824,8 @@ frappe.views.CommunicationComposer = class {
 				email_template: form_values.email_template,
 				attachments: selected_attachments,
 				read_receipt: form_values.send_read_receipt,
-				track_email_opens: me.doc.doctype === "Email Group" ? form_values.track_email_opens : undefined, // @dokos
+				track_email_opens:
+					me.doc.doctype === "Email Group" ? form_values.track_email_opens : undefined, // @dokos
 				print_letterhead: letterhead ? me.is_print_letterhead_checked() : 0,
 				letterhead: letterhead || null,
 				send_after: form_values.send_after ? form_values.send_after : null,

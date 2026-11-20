@@ -1338,6 +1338,18 @@ def get_web_form_filters(web_form_name: str):
 	return [field for field in web_form.web_form_fields if field.show_in_filter]
 
 
+# @dokos: preserve the fork helper across upstream endpoint ports.
+def make_route_string(parameters):
+	route_string = ""
+	delimeter = "?"
+	if isinstance(parameters, dict):
+		for key in parameters:
+			if key != "web_form_name":
+				route_string += route_string + delimeter + key + "=" + cstr(parameters[key])
+				delimeter = "&"
+	return (route_string, delimeter)
+
+
 @frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(key="web_form", limit=10, seconds=60)
 @frappe.read_only()

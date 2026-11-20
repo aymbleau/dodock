@@ -157,6 +157,24 @@ def clear_knowledge_base_cache():
 	frappe.cache.delete_value("knowledge_base:faq")
 
 
+# @dokos: preserve the fork helper across upstream endpoint ports.
+def get_category_list(doctype, txt=None, filters=None, limit_start=0, limit_page_length=20, order_by=None):
+	if not filters:
+		filters = []
+
+	if filters.get("category"):
+		filters["name"] = filters["category"]
+		filters.pop("category")
+
+	filters.published = 1
+
+	return frappe.get_all(
+		"Help Category",
+		filters=filters,
+		fields=["name", "route", "category_name", "category_description", "help_articles", "cover_image"],
+	)
+
+
 @frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(key="article", limit=5, seconds=60 * 60)
 def add_feedback(article: str, helpful: str):

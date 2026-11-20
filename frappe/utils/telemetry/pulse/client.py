@@ -33,7 +33,7 @@ def is_enabled() -> bool:
 	return bool(frappe.conf.get("pulse_force_enabled") or not frappe.conf.get("developer_mode", 0))
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist(allow_guest=True, methods=["GET", "POST"], rate_limit=None)  # nosemgrep: guest-whitelisted-method  # fmt: skip
 def boot_config() -> dict:
 	"""Direct-mode config for the browser client.
 

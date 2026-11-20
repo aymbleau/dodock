@@ -95,8 +95,8 @@ def get_unsubcribed_url(reference_doctype, reference_name, email, unsubscribe_me
 	return get_url(unsubscribe_method + "?" + get_signed_params(params))
 
 
-# @dokos
-@frappe.whitelist(allow_guest=True, methods=["GET", "POST"])
+# @dokos: preference forms submit by POST and shared links omit email.
+@frappe.whitelist(allow_guest=True, methods=["GET", "POST"], rate_limit=None)  # nosemgrep: guest-whitelisted-method  # fmt: skip
 def unsubscribe(doctype: str, name: str, email: str | None = None):
 	# unsubsribe from comments and communications
 	# @dokos

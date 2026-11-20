@@ -187,7 +187,8 @@
    "in_standard_filter": 1,
    "is_personal_identification_data": 1,
    "label": "Full Name",
-   "read_only": 1
+   "read_only": 1,
+   "search_index": 1
   },
   {
    "allow_in_quick_entry": 1,
@@ -1005,7 +1006,7 @@
   }
  ],
  "make_attachments_public": 1,
- "modified": "2026-11-04 11:04:34.776148",
+ "modified": "2026-11-20 12:25:54.661851",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "User",
@@ -1039,10 +1040,11 @@
  "quick_entry": 1,
  "route": "user",
  "row_format": "Dynamic",
- "search_fields": "full_name",
+ "search_fields": "full_name,email",
  "show_image_in_link": 1,
  "show_name_in_global_search": 1,
  "show_preview_popup": 1,
+ "show_title_field_in_link": 1,
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],

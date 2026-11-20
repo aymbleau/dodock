@@ -197,6 +197,9 @@ Link control (`link_filters` with operators + `eval:`) — JS, no runtime Python
   dict branch. Restored merge_link_field_filters(); upstream's intent (a 4-element filter on
   ANOTHER doctype sharing the fieldname is kept) folded into its list branch.
 
+Email receiver
+- The incoming email module imports successfully with its fork-only type hints. -> HERE (TestDokosEmailReceiverImport)
+
 Email Account (per-folder IMAP sync)
 - EmailAccount's per-folder IMAP sync (`# @dokos`): build_email_sync_rule(folder) reads    -> frappe/email/doctype/email_account/
   each folder's own UID cursor rather than one account-wide cursor, update_folder_sync_       test_email_account.py
@@ -1201,6 +1204,7 @@ import textwrap
 from collections import Counter
 from pathlib import Path
 from typing import ClassVar
+from unittest import TestCase
 from unittest.mock import patch
 
 import frappe
@@ -6892,3 +6896,12 @@ class TestDokosEmailRawHtml(FrappeTestCase):
 			make(raw_html=True)
 
 		self.assertFalse(make_communication.call_args.kwargs["raw_html"])
+
+
+class TestDokosEmailReceiverImport(TestCase):
+	"""@dokos: incoming email keeps its type-checking imports."""
+
+	def test_email_receiver_imports(self):
+		from frappe.email.receive import Email
+
+		self.assertTrue(callable(Email))

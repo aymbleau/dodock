@@ -363,6 +363,10 @@ class TestHybridRetrieval(MemoryCase):
 	def test_the_index_is_rebuilt_only_when_the_embedding_model_or_server_changes(self):
 		_settings(embedding_model="", embedding_dimension=0)
 		added = save_memory(self.agent.name, content=ACME, scope="agent")
+		# @dokos: the test host does not resolve, so the bench allows it like a private model server
+		self.enterContext(
+			patch.dict(frappe.local.conf, {"flow_allow_private_model_hosts": ["embed.example.com"]})
+		)
 		self_hosted = frappe.get_doc(
 			{
 				"doctype": "Flow Model",

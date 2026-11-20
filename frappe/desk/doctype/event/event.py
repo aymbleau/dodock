@@ -28,6 +28,7 @@ from frappe.model import default_fields, optional_fields
 from frappe.model.utils.user_settings import get_user_settings, sync_user_settings, update_user_settings
 from frappe.query_builder import Criterion, Order
 from frappe.query_builder.functions import Coalesce, Date, Lower  # @dokos
+from frappe.rate_limiter import rate_limit  # @dokos
 from frappe.utils import (
 	cint,
 	format_datetime,
@@ -993,7 +994,8 @@ def delete_event_in_google_calendar(doc, method=None):
 	_gcal_sync.push_delete(doc)
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist(allow_guest=True, methods=["GET", "POST"])  # nosemgrep: guest-whitelisted-method  # @dokos
+@rate_limit(limit=60, seconds=60)  # @dokos
 def get_prepared_events(
 	start: str | datetime.date,
 	end: str | datetime.date,

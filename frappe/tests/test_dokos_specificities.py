@@ -2501,6 +2501,7 @@ from frappe.tests.dokos_specificities.formatters import (
 	TestDokosCurrencyPrecisionFloatFallback,
 )
 from frappe.tests.dokos_specificities.gettext_extractors import TestDokosGettextExtractors
+from frappe.tests.dokos_specificities.guest_endpoints import TestDokosGuestPort
 from frappe.tests.dokos_specificities.integrations import (
 	TestDokosClientCredentialsGrant,
 	TestDokosConnectedAppForkTests,
@@ -2596,10 +2597,7 @@ from frappe.tests.dokos_specificities.website import (
 	TestDokosWebSearchPhraseMatch,
 )
 
-from frappe.tests.dokos_specificities.guest_endpoints import TestDokosGuestPort
-
 __all__ = [
-	"TestDokosGuestPort",
 	"TestDokosAboutDialogBranding",
 	"TestDokosActionIconAriaLabel",
 	"TestDokosAddSubscribersAlreadyActive",
@@ -2691,6 +2689,7 @@ __all__ = [
 	"TestDokosGoogleCalendarSyncGuards",
 	"TestDokosGridPaginationButtons",
 	"TestDokosGridRowSpecificities",
+	"TestDokosGuestPort",
 	"TestDokosHelpArticleSidebarTitle",
 	"TestDokosHomePageLeavesSetupWizard",
 	"TestDokosHooksIdentity",

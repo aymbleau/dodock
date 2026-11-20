@@ -185,7 +185,7 @@ def get_messages_for_boot():
 	return messages
 
 
-@frappe.whitelist(allow_guest=True, methods=["GET"])
+@frappe.whitelist(allow_guest=True, methods=["GET"], rate_limit=None)  # nosemgrep: guest-whitelisted-method  # fmt: skip  # @dokos
 def load_all_translations(lang: str, hash: str | None = None):
 	from werkzeug.wrappers import Response
 
@@ -1154,7 +1154,7 @@ def write_translations_file(app, lang, full_dict=None, app_messages=None):
 	write_csv_file(os.path.join(tpath, lang + ".csv"), app_messages, full_dict or get_all_translations(lang))
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist(allow_guest=True, methods=["GET", "POST"], rate_limit=None)  # nosemgrep: guest-whitelisted-method  # fmt: skip  # @dokos
 def get_required_file_messages(file: str):  # @dokos
 	filepath = file[1:]
 	translations = get_dict("jsfile", filepath)

@@ -11,8 +11,48 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.model.naming import validate_name
+from frappe.utils import escape_html
 
 MODEL_ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9_\-]*\/~?[A-Za-z0-9][A-Za-z0-9_\-:.\/]*$")
+
+# @dokos: Extra Params go to LiteLLM as keyword arguments. Some LiteLLM keywords read files or
+# call URLs on this server (vertex_credentials, aws_* keys, api_base, ...), so only sampling and
+# generation options pass. A value "os.environ/NAME" makes LiteLLM read the environment: refused.
+ALLOWED_MODEL_PARAMS = frozenset(
+	{
+		"temperature",
+		"top_p",
+		"top_k",
+		"min_p",
+		"max_tokens",
+		"max_completion_tokens",
+		"max_output_tokens",
+		"stop",
+		"seed",
+		"presence_penalty",
+		"frequency_penalty",
+		"repetition_penalty",
+		"logit_bias",
+		"logprobs",
+		"top_logprobs",
+		"reasoning_effort",
+		"thinking",
+		"verbosity",
+		"response_format",
+		"parallel_tool_calls",
+		"service_tier",
+		"timeout",
+		"num_retries",
+		"dimensions",
+		"encoding_format",
+		# OpenRouter routing preferences, sent in the request body
+		"provider",
+		"route",
+		"models",
+		"transforms",
+	}
+)
+ENVIRON_REFERENCE_PREFIX = "os.environ/"
 
 
 class FlowModel(Document):
@@ -96,19 +136,21 @@ class FlowModel(Document):
 				_("Base URL must be an absolute http(s) URL."),
 				title=_("Invalid Base URL"),
 			)
+		from frappe.flow.lib.model import validate_model_base_url
+
+		validate_model_base_url(self.base_url)  # @dokos
 
 	def _validate_extra_params(self):
 		self.extra_params = self.extra_params or None  # a JSON column rejects ""
 		try:
-			params = self.model_params()
+			self.model_params()
 		except ValueError:
 			frappe.throw(_("Extra Params must be valid JSON."), title=_("Invalid Extra Params"))
-		if not isinstance(params, dict):
-			frappe.throw(_("Extra Params must be a JSON object."), title=_("Invalid Extra Params"))
 
 	def model_params(self) -> dict[str, Any]:
-		"""Extra Params as a dict, sent with every call to this model."""
-		return frappe.parse_json(self.extra_params) if self.extra_params else {}
+		"""Extra Params as a dict, sent with every call to this model. Every caller gets the
+		checked dict, so a row saved before the check cannot reach LiteLLM either."""
+		return clean_model_params(frappe.parse_json(self.extra_params) if self.extra_params else {})
 
 	def _resolve_context_window(self):
 		# Always derived from the model — never user input. Keeps the last detected value when
@@ -141,9 +183,17 @@ class FlowModel(Document):
 				title=_("Missing Dependency"),
 			)
 
-		from frappe.flow.lib.model import litellm_route, resolve_provider_credentials
+		from frappe.flow.lib.model import (
+			SITE_PROVIDER,
+			connection_error,
+			litellm_route,
+			resolve_provider_credentials,
+			validate_model_base_url,
+		)
 
 		provider_creds = resolve_provider_credentials(self.model_id, self.provider)
+		if self.provider != SITE_PROVIDER:  # @dokos
+			validate_model_base_url(self.base_url or provider_creds.get("base_url"))
 		api_key = self.get_password("api_key", raise_exception=False) or provider_creds.get("api_key") or None
 		model, base_url = litellm_route(self.model_id, self.base_url or provider_creds.get("base_url"))
 
@@ -161,9 +211,41 @@ class FlowModel(Document):
 		try:
 			litellm.completion(**kwargs)
 		except Exception as e:
-			frappe.throw(str(e)[:500] or type(e).__name__, title=_(type(e).__name__))
+			connection_error(e, _("Connection Failed"))  # @dokos: never echo the remote answer
 
 		return {"ok": True, "message": _("Connection OK")}
+
+
+def clean_model_params(params: Any) -> dict[str, Any]:  # @dokos
+	"""`params` when it is a JSON object of allowed keys without environment references, else throws."""
+	if not isinstance(params, dict):
+		frappe.throw(_("Extra Params must be a JSON object."), title=_("Invalid Extra Params"))
+	if refused := sorted(key for key in params if key not in ALLOWED_MODEL_PARAMS):
+		frappe.throw(
+			_("Extra Params cannot set {0}. Allowed keys: {1}.").format(
+				", ".join(frappe.bold(escape_html(str(key))) for key in refused),
+				", ".join(sorted(ALLOWED_MODEL_PARAMS)),
+			),
+			title=_("Invalid Extra Params"),
+		)
+	if _has_environ_reference(params):
+		frappe.throw(
+			_("Extra Params cannot refer to environment variables ({0}...).").format(
+				ENVIRON_REFERENCE_PREFIX
+			),
+			title=_("Invalid Extra Params"),
+		)
+	return params
+
+
+def _has_environ_reference(value: Any) -> bool:
+	if isinstance(value, str):
+		return value.strip().startswith(ENVIRON_REFERENCE_PREFIX)
+	if isinstance(value, dict):
+		return any(_has_environ_reference(v) for v in value.values())
+	if isinstance(value, list | tuple):
+		return any(_has_environ_reference(v) for v in value)
+	return False
 
 
 def _detect_context_window(model_id: str) -> int:
@@ -203,6 +285,8 @@ def _live_models(provider: str) -> list[str]:
 	"""The provider's /models list for its key and Base URL, like the harness's model picker."""
 	from flow_harness.model.discovery import MODEL_ENDPOINTS
 
+	from frappe.flow.lib.model import validate_model_base_url
+
 	doc = frappe.get_doc("Flow Provider", provider)
 	api_key = doc.get_password("api_key", raise_exception=False) or ""
 	base = (doc.base_url or "").rstrip("/")
@@ -221,7 +305,9 @@ def _live_models(provider: str) -> list[str]:
 		headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
 	if provider == "openrouter":
 		params = {"output_modalities": "text,embeddings"}  # its list is chat models alone by default
-	response = requests.get(url, headers=headers, params=params, timeout=10)
+	validate_model_base_url(url)  # @dokos
+	# @dokos: a redirect could lead the checked URL to a private address
+	response = requests.get(url, headers=headers, params=params, timeout=10, allow_redirects=False)
 	response.raise_for_status()
 	data = response.json()
 	ids = (row.get("id") or row.get("name") for row in data.get("data", data.get("models")))

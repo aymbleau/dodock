@@ -15,6 +15,7 @@ import requests
 
 import frappe
 from frappe import _
+from frappe.flow.lib.model import model_host_allowed, validate_model_base_url
 from frappe.utils import escape_html, sbool
 
 # Beside the site, a model server needs no key
@@ -60,9 +61,13 @@ def connect(provider: str, api_key: str | None = None, base_url: str | None = No
 		if parsed.scheme not in ("http", "https") or not parsed.netloc:
 			frappe.throw(_("Enter the server's address, starting with http:// or https://."))
 		base_url = base_url.removesuffix("/models")
+		validate_model_base_url(base_url)  # @dokos
 		try:
 			headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
-			requests.get(f"{base_url}/models", headers=headers, timeout=10).raise_for_status()
+			# @dokos: a redirect could lead the checked URL to a private address
+			requests.get(
+				f"{base_url}/models", headers=headers, timeout=10, allow_redirects=False
+			).raise_for_status()
 		except requests.HTTPError as e:
 			if e.response is not None and e.response.status_code in (401, 403):
 				return _refused(
@@ -261,7 +266,10 @@ def _ask_with_key(url: str, provider: str, api_key: str) -> None:
 
 
 def _ollama_models() -> list[str]:
-	"""The models an Ollama beside the site has pulled; none when it isn't running."""
+	"""The models an Ollama beside the site has pulled; none when it isn't running, or when
+	the bench doesn't allow model servers on this machine."""
+	if not model_host_allowed(OLLAMA_URL):  # @dokos
+		return []
 	try:
 		response = requests.get(f"{OLLAMA_URL}/api/tags", timeout=0.5)
 		response.raise_for_status()
@@ -277,9 +285,11 @@ def _check(
 	didn't."""
 	import litellm
 
-	from frappe.flow.lib.model import litellm_route
+	from frappe.flow.lib.model import SITE_PROVIDER, litellm_route
 
 	provider, _sep, model = model_id.partition("/")
+	if provider != SITE_PROVIDER:  # @dokos: Grove's gateway comes from site config
+		validate_model_base_url(base_url)
 	route, base_url = litellm_route(model_id, base_url)  # a Grove model is behind its gateway's API
 	kwargs: dict[str, Any] = {"model": route, "api_key": api_key, "timeout": 20}
 	if base_url:

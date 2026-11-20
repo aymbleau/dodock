@@ -1623,6 +1623,9 @@ Fieldtypes (fork-only "Block Editor" control)
   compared and logged raw, never through get_formatted. The Ignore Versioning port         Fieldtype)
   #42624 copied upstream's list verbatim and dropped it (Mode B, no marker).
   Restored + tagged `# @dokos`.
+- "Block Editor" keeps a column type in the type_map of MariaDB and Postgres. The       -> HERE (TestDokosBlockEditor
+  PyMySQL removal port #47981 replaced mariadb/database.py with upstream's                Fieldtype)
+  mysqlclient module, which never had the entry: a Block Editor field gets no column.
 
 Form sidebar attachments (configurable attachments folder) — JS, source-read guard
 - Attachments.new_attachment() uploads into frappe.boot.attachments_folder (the       -> HERE (TestDokosAttachments

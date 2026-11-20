@@ -232,6 +232,7 @@ class MariaDBDatabase(MariaDBConnectionUtil, MariaDBExceptionUtil, Database):
 			"Long Text": ("longtext", ""),
 			"Code": ("longtext", ""),
 			"Text Editor": ("longtext", ""),
+			"Block Editor": ("json", ""),  # @dokos
 			"Markdown Editor": ("longtext", ""),
 			"HTML Editor": ("longtext", ""),
 			"Date": ("date", ""),

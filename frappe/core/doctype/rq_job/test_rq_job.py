@@ -237,10 +237,6 @@ class TestRQJob(IntegrationTestCase):
 		# offending imports/function calls.
 		# Refer this PR: https://github.com/frappe/frappe/pull/21467
 		LAST_MEASURED_USAGE = 55  # @dokos TODO: Why is memory usage higher than Frappe ?
-		if frappe.conf.get("use_mysqlclient", 1):
-			# TEMP: Add extra allowance for running two connectors, this should be rolled back before v16
-			LAST_MEASURED_USAGE += 2
-
 		# Observed higher usage on 3.14. Temporarily raising the limit
 		LAST_MEASURED_USAGE += 9  # @dokos
 

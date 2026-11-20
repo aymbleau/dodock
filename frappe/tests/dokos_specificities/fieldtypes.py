@@ -69,3 +69,17 @@ class TestDokosBlockEditorFieldtype(FrappeTestCase):
 			"@dokos: 'Block Editor' left get_diff's blacklisted_fields — its JSON is run "
 			"through the formatter before being compared and stored in the Version log.",
 		)
+
+	def test_block_editor_has_a_column_type_on_every_database(self):
+		from frappe.database.mariadb.database import MariaDBDatabase
+		from frappe.database.postgres.database import PostgresDatabase
+
+		for database in (MariaDBDatabase, PostgresDatabase):
+			db = database.__new__(database)
+			db.setup_type_map()
+			self.assertEqual(
+				db.type_map.get("Block Editor"),
+				("json", ""),
+				f"@dokos: 'Block Editor' left {database.__name__}.type_map — a Block Editor "
+				"field gets no column and its content is not saved.",
+			)

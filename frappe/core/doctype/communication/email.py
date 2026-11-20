@@ -111,7 +111,13 @@ def make(
 	if letterhead:
 		frappe.has_permission("Letter Head", doc=letterhead, ptype="read", throw=True)
 
-	if raw_html and not (
+	if print_format:
+		from frappe.utils.print_utils import _print_format_doc_or_none
+
+		print_format_doc = _print_format_doc_or_none(print_format, doctype)
+		print_format = print_format_doc.name if print_format_doc else "Standard"
+
+	if raw_html and not (  # @dokos: Raw HTML requires an HTML-enabled template.
 		email_template and frappe.get_cached_value("Email Template", email_template, "use_html")
 	):
 		warn(
@@ -215,9 +221,9 @@ def _make(
 			"message_id": get_string_between("<", get_message_id(), ">"),
 			"read_receipt": read_receipt,
 			# @dokos
-			"mailing_list_open_tracking": (
-				"Enabled" if cint(track_email_opens) else "Disabled"
-			) if doctype == "Email Group" and track_email_opens is not None else "Default",
+			"mailing_list_open_tracking": ("Enabled" if cint(track_email_opens) else "Disabled")
+			if doctype == "Email Group" and track_email_opens is not None
+			else "Default",
 			"has_attachment": 1 if attachments else 0,
 			"communication_type": communication_type,
 			"send_after": send_after,

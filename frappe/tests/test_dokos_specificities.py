@@ -34,6 +34,8 @@ Coverage catalog — every identified specificity and where it is guarded.
 otherwise the existing test file that exercises it, or "inline // @dokos in <path>" for
 JS/Vue/HTML behaviour that has no runtime Python test.
 
+- Auto email report links retain encoded filters -> email/doctype/auto_email_report/test_auto_email_report.py (test_report_url_has_filters)
+
 Desk UI
 - Web-form uploads and table controls retain Vue and Sortable globals -> inline // @dokos in frappe/public/js/web_form.bundle.js
 - Studio repository builds include only published page scripts -> frappe/studio/doctype/studio_app/test_studio_app.py (TestStudioAppBuilder)

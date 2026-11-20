@@ -47,6 +47,26 @@ class TestAutoEmailReport(IntegrationTestCase):
 		with self.assertRaisesRegex(frappe.ValidationError, "DocType.*is mandatory"):
 			auto_email_report.save()
 
+	def test_report_url_has_filters(self):  # @dokos
+		auto_email_report = get_auto_email_report()
+		auto_email_report.filters = json.dumps(
+			{"user": "Administrator", "doctype": "DocType", "show_roles": ["System Manager", "Guest"]}
+		)
+
+		url = auto_email_report.get_report_url()
+		self.assertIn("/desk/query-report/Permitted%20Documents%20For%20User?", url)
+		query = parse_qs(urlparse(url).query)
+		self.assertEqual(query["user"], ["Administrator"])
+		self.assertEqual(query["doctype"], ["DocType"])
+		self.assertEqual(json.loads(query["show_roles"][0]), ["System Manager", "Guest"])
+
+		auto_email_report.filters = json.dumps({"user": "Administrator", "doctype": "DocType"})
+		data = auto_email_report.get_report_content()
+		self.assertIn(auto_email_report.get_report_url(), data)
+
+		auto_email_report.filters = None
+		self.assertTrue(auto_email_report.get_report_url().endswith("/Permitted%20Documents%20For%20User"))
+
 	def test_run_as_user_permission(self):
 		test1 = frappe.get_doc("User", "test1@example.com")
 		test1.add_roles("System Manager")

@@ -67,6 +67,8 @@ frappe.ui.PrintPreviewBar = class PrintPreviewBar {
 		const doc = frame.contentDocument;
 		this.frame = frame;
 		this.zoom_style = doc.head.appendChild(doc.createElement("style"));
+		doc.head.appendChild(doc.createElement("style")).textContent =
+			"@media screen { :root { background: none; } }";
 		doc.addEventListener("scroll", () => this.update_page_label());
 		doc.addEventListener(
 			"wheel",

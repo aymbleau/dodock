@@ -35,6 +35,7 @@ otherwise the existing test file that exercises it, or "inline // @dokos in <pat
 JS/Vue/HTML behaviour that has no runtime Python test.
 
 - Auto email report links retain encoded filters -> email/doctype/auto_email_report/test_auto_email_report.py (test_report_url_has_filters)
+- User links retain their preview alongside the title field -> user_preview.py (TestDokosUserPreview)
 
 Desk UI
 - Web-form uploads and table controls retain Vue and Sortable globals -> inline // @dokos in frappe/public/js/web_form.bundle.js
@@ -2595,7 +2596,10 @@ from frappe.tests.dokos_specificities.website import (
 	TestDokosWebSearchPhraseMatch,
 )
 
+from frappe.tests.dokos_specificities.user_preview import TestDokosUserPreview
+
 __all__ = [
+	"TestDokosUserPreview",
 	"TestDokosAboutDialogBranding",
 	"TestDokosActionIconAriaLabel",
 	"TestDokosAddSubscribersAlreadyActive",

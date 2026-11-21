@@ -185,7 +185,7 @@ class TestCompleteAppSetup(IntegrationTestCase):
 			frappe.db.get_single_value("System Settings", "rounding_method"), "Banker's Rounding"
 		)
 		self.assertEqual(frappe.db.get_single_value("System Settings", "language"), "en")
-		self.assertEqual(frappe.db.get_single_value("System Settings", "time_zone"), "Asia/Kolkata")
+		self.assertEqual(frappe.db.get_single_value("System Settings", "time_zone"), "UTC")  # @dokos
 		self.assertEqual(frappe.db.get_single_value("System Settings", "date_format"), "yyyy-mm-dd")
 		self.assertEqual(frappe.db.get_single_value("System Settings", "number_format"), "#,###.##")
 		# An app's setup saves a single setting, like the telemetry choice, through the doc.

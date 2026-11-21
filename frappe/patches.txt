@@ -300,6 +300,7 @@ frappe.patches.v16_0.switch_default_sort_order
 frappe.patches.v16_0.add_app_launcher_in_navbar_settings
 frappe.patches.v15_0.hide_print_labels_on_text_editor_fields
 frappe.patches.v16_0.move_role_desk_settings_to_user
+frappe.patches.dokos.v5_0.fix_invalid_user_dock_mode
 frappe.patches.v14_0.fix_user_settings_collation
 frappe.printing.doctype.print_format.patches.sets_wkhtmltopdf_as_default_for_pdf_generator_field
 execute:frappe.call("frappe.core.doctype.system_settings.system_settings.sync_system_settings")

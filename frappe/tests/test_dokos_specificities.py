@@ -393,6 +393,7 @@ JSON response serialization
   registerCustomListView was updated to write both maps.
 
 Desk UI / Setup Wizard
+- Role desk migration copies legacy checkboxes and skips the Dock select. -> HERE (TestDokosRoleDeskMigration)
 - SetupWizard.translate_buttons() translates the wizard nav buttons                  -> HERE (TestDokosSetupWizardTranslateButtons)
   (Complete Setup / Next / Previous); upstream has no such method (origin
   f6196bcfd3, "fix: translations in setup wizard"). The telemetry-opt-out port
@@ -2572,6 +2573,7 @@ from frappe.tests.dokos_specificities.reportview import (
 	TestDokosListDashboardData,
 	TestDokosStandardReportColumns,
 )
+from frappe.tests.dokos_specificities.role_desk_migration import TestDokosRoleDeskMigration
 from frappe.tests.dokos_specificities.route_history import (
 	TestDokosFrecencyIsPermittedLink,
 	TestDokosFrecencyScoreVisits,
@@ -2744,6 +2746,7 @@ __all__ = [
 	"TestDokosReportPrintDefaultsPort",
 	"TestDokosResolverGenericEmailField",
 	"TestDokosRevokeApiKeys",
+	"TestDokosRoleDeskMigration",
 	"TestDokosRunCustomColumnsParsing",
 	"TestDokosSafeExecNamespace",
 	"TestDokosSaferGetVisibleColumnsRehydration",

@@ -18,6 +18,7 @@ Document controllers
   emails failed to create HD Tickets.
 
 User / password
+- Legacy role desk settings survive metadata sync without overwriting Dock.          -> HERE (TestDokosRoleDeskSettingsMigration)
 - update_password() refuses a new password equal to the current one through            -> HERE (TestDokosPasswordReuseCheck)
   frappe.utils.password.is_password_reused (fork backport, dokos/dodock!9146). The
   setup-flow port (PR #47520, dokos/dodock!13125, -Xtheirs) deleted the helper and its
@@ -1222,6 +1223,7 @@ from frappe.tests.dokos_specificities.email_groups import (
 	TestDokosContactCommunicationPreferences,
 	TestDokosEmailGroupSourcesDisplay,
 )
+from frappe.tests.dokos_specificities.role_migration import TestDokosRoleDeskSettingsMigration
 from frappe.tests.utils import FrappeTestCase
 from frappe.translate import print_language
 from frappe.utils.formatters import format_value

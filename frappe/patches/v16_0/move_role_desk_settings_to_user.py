@@ -7,10 +7,9 @@ from frappe.core.doctype.user.user import desk_properties
 
 def execute():
 	roles = {role.name: role for role in frappe.get_all("Role", fields=["*"])}
-	# @dokos: only the checkboxes a Role carries. `dock_mode` is a Select that exists on User only,
-	# and copying a role's missing value as 1 into it made every user unsaveable.
-	role_checks = {df.fieldname for df in frappe.get_meta("Role").fields if df.fieldtype == "Check"}
-	keys = [key for key in desk_properties if key in role_checks]
+	# @dokos: Role metadata has already lost the legacy fields after model sync.
+	# Dock is a User-only Select, not a legacy role checkbox.
+	keys = [key for key in desk_properties if key != "dock_mode"]
 
 	for user in frappe.get_list("User"):
 		user_desk_settings = {}

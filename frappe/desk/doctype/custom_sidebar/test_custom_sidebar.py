@@ -2,6 +2,7 @@
 # License: MIT. See LICENSE
 
 import json
+from unittest.mock import patch  # @dokos
 
 import frappe
 from frappe.desk.doctype.custom_sidebar.custom_sidebar import (
@@ -9,6 +10,7 @@ from frappe.desk.doctype.custom_sidebar.custom_sidebar import (
 	get_layers_for,
 	get_site_sidebar_layer,
 	get_user_sidebar_layer,
+	layers_holding,  # @dokos
 	remove_workspace_rows,
 	reset_site_sidebar,
 	reset_to_standard,
@@ -1351,6 +1353,23 @@ class TestAPrivatePageWritesItsRows(CustomizationTestCase):
 				},
 			)
 			layer.insert(ignore_permissions=True)
+
+	def test_deleting_a_page_before_the_sidebar_tables_exist(self):  # @dokos
+		"""A site that upgrades from v4 deletes workspaces in its patches (`migrate_venue_module`)
+		before the model sync creates `Sidebar Item`. The delete must not query a missing table.
+		"""
+		page = self.make_page("Test Rows Before Tables", for_user="", public=1)
+		table_exists = frappe.db.table_exists
+
+		def without_sidebar_tables(doctype, *args, **kwargs):
+			if doctype in ("Sidebar Item", "Custom Sidebar"):
+				return False
+			return table_exists(doctype, *args, **kwargs)
+
+		with patch.object(frappe.db, "table_exists", without_sidebar_tables):
+			self.assertEqual(layers_holding(page.name), [])
+			with self.assertQueryCount(0):
+				remove_workspace_rows(page.name)
 
 	def test_deleting_a_page_costs_the_same_however_many_layers_hold_it(self):
 		"""A shared page is referenced by everyone who has arranged the module that lists it, so a

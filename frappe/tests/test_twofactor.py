@@ -31,11 +31,15 @@ class TestTwoFactor(IntegrationTestCase):
 		self.http_requests = create_http_request()
 		self.login_manager = frappe.local.login_manager
 		self.user = self.login_manager.user
+		self.user_ip_settings = frappe.db.get_value(
+			"User", self.user, ["restrict_ip", "bypass_restrict_ip_check_if_2fa_enabled"], as_dict=True
+		)
 		self.enterContext(self.change_settings("System Settings", {"allow_consecutive_login_attempts": 2}))
 
 	def tearDown(self):
 		frappe.local.response["verification"] = None
 		frappe.local.response["tmp_id"] = None
+		frappe.db.set_value("User", self.user, self.user_ip_settings, update_modified=False)
 		disable_2fa()
 		frappe.clear_cache(user=self.user)
 

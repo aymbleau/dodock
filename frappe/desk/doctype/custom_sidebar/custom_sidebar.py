@@ -618,6 +618,11 @@ def layers_holding(
 	`user` narrows it to one person's layers, `added_only` to rows that carry an item rather than
 	reference one, and `not_labelled` to rows whose label is out of date.
 	"""
+	# @dokos: a site that upgrades from v4 deletes and renames workspaces in its patches before
+	# the model sync creates these tables. No table means no layer can name the workspace.
+	if not (frappe.db.table_exists("Sidebar Item") and frappe.db.table_exists("Custom Sidebar")):
+		return []
+
 	item = frappe.qb.DocType("Sidebar Item")
 	layer = frappe.qb.DocType("Custom Sidebar")
 

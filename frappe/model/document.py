@@ -1855,10 +1855,13 @@ class Document(_DocumentBase):
 		previous_modified = get_datetime(previous.modified) if previous.modified else None
 		original_modified = get_datetime(self._original_modified) if self._original_modified else None
 		if previous_modified != original_modified:
+			# @dokos: preserve the translated doctype and French message templates.
 			frappe.msgprint(
-				_(
-					"Error: {0} ({1}) has been modified after you have opened it. Please refresh to get the latest document."
-				).format(self.name, self.doctype),
+				_("Error: {1} {0} has been modified after you have opened it").format(
+					self.name, _(self.doctype)
+				)
+				+ (f" ({previous.modified}, {self.modified}). ")
+				+ _("Please refresh to get the latest document."),
 				raise_exception=frappe.TimestampMismatchError,
 			)
 

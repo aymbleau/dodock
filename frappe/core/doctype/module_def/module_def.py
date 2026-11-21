@@ -140,15 +140,19 @@ class ModuleDef(Document):
 		# and deleting by name would leave the rest pointing at a module that is gone. This is
 		# unconditional; the developer_mode guard below is about editing modules.txt on disk, not
 		# about data.
-		for name in frappe.get_all("Sidebar", filters={"module": self.name}, pluck="name"):
-			frappe.delete_doc("Sidebar", name, ignore_missing=True, force=True)
+		# @dokos: a site that upgrades from v4 deletes modules in its patches, before the model sync
+		# creates these tables. A missing table holds nothing to delete.
+		if frappe.db.table_exists("Sidebar"):
+			for name in frappe.get_all("Sidebar", filters={"module": self.name}, pluck="name"):
+				frappe.delete_doc("Sidebar", name, ignore_missing=True, force=True)
 
 		# The site's and every user's customizations go too, since they are anchored to the module
 		# rather than to the sidebar document. Navigation links are in `ignore_links_on_delete`, so
 		# no Link refuses this delete on a customization's behalf, and refusing was never right for
 		# a module going away.
-		for name in frappe.get_all("Custom Sidebar", filters={"module": self.name}, pluck="name"):
-			frappe.delete_doc("Custom Sidebar", name, ignore_permissions=True, force=True)
+		if frappe.db.table_exists("Custom Sidebar"):  # @dokos
+			for name in frappe.get_all("Custom Sidebar", filters={"module": self.name}, pluck="name"):
+				frappe.delete_doc("Custom Sidebar", name, ignore_permissions=True, force=True)
 
 		if not frappe.conf.get("developer_mode") or frappe.flags.in_uninstall or self.custom:
 			return

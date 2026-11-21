@@ -902,6 +902,11 @@ def add_to_sidebar(workspace):
 		add_site_sidebar_item,
 	)
 
+	# @dokos: a site that upgrades from v4 saves workspaces in its patches, before the model sync
+	# creates these tables. There is no sidebar to add a row to yet.
+	if not (frappe.db.table_exists("Sidebar") and frappe.db.table_exists("Custom Sidebar")):
+		return
+
 	# A Link or URL workspace is a shortcut to somewhere the sidebar already lists, so only a page
 	# of its own gets a link. `type` is empty on pages that predate the field, and those are
 	# ordinary workspaces, the same reading `sidebar.get_private_workspaces` uses.

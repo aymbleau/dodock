@@ -834,6 +834,7 @@ Fork identity (hooks.py)
   Restored + tagged inline.
 
 Build / dependency manifest (package.json)
+- The frappe-charts 2.3.0 port (!13415) must preserve the Dodock manifest.               -> HERE (TestDokosPackageJson)
 - The frappe-datatable 1.22.0 port (!12570) must preserve the Dodock manifest.             -> HERE (TestDokosPackageJson)
 - package.json keeps the whole Dodock identity block, not just "name": author            -> HERE (TestDokosPackageJson)
   ("Dokos SAS"), homepage (dokos.io) and the repository/bugs URLs on gitlab.com/dokos.

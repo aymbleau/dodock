@@ -30,7 +30,8 @@ function framework_landing(page) {
 
 async function framework_tile_href(page) {
 	await page.evaluate(() => frappe.set_route("desktop"));
-	const tile = page.locator(".desktop-icon", { hasText: "Framework" });
+	// @dokos: the framework tile uses the fork's app title.
+	const tile = page.locator(".desktop-icon", { hasText: "Dodock" });
 	await expect(tile.locator(".icon-title")).toBeVisible();
 	return tile.locator("a.icon-title, .module-folder-app").first().getAttribute("href");
 }

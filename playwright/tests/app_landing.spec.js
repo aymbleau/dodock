@@ -30,10 +30,10 @@ function framework_landing(page) {
 
 async function framework_tile_href(page) {
 	await page.evaluate(() => frappe.set_route("desktop"));
-	// @dokos: the framework's tile carries the fork's `app_title`, "Dodock", not "Framework".
-	const tile = page.locator(".desktop-icon", { hasText: "Dodock" }).locator(".icon-title");
-	await expect(tile).toBeVisible();
-	return tile.getAttribute("href");
+	// @dokos: the framework tile uses the fork's app title.
+	const tile = page.locator(".desktop-icon", { hasText: "Dodock" });
+	await expect(tile.locator(".icon-title")).toBeVisible();
+	return tile.locator("a.icon-title, .module-folder-app").first().getAttribute("href");
 }
 
 test.describe("Where an app's icon leads", () => {

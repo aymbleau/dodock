@@ -38,6 +38,7 @@ JS/Vue/HTML behaviour that has no runtime Python test.
 - Mailing-list preference links accept POST and omit email; help categories retain their list provider -> guest_endpoints.py (TestDokosGuestPort)
 
 Desk UI
+- Playwright locates the framework tile by the Dodock title -> inline // @dokos in playwright/tests/app_landing.spec.js
 - Web-form uploads and table controls retain Vue and Sortable globals -> inline // @dokos in frappe/public/js/web_form.bundle.js
 - Studio repository builds include only published page scripts -> frappe/studio/doctype/studio_app/test_studio_app.py (TestStudioAppBuilder)
 - Studio custom component discovery is scoped to the active app -> inline // @dokos in studio/frontend/src/renderer.ts and src/data/vueComponents.ts

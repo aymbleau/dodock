@@ -708,7 +708,7 @@ def get_add_from_sources(email_group: str) -> list[dict[str, Any]]:
 
 	get_writable_group(email_group)
 	sources = frappe.get_hooks("email_group_add_from_sources") or []
-	return [
+	available = [
 		{
 			"key": source.get("key"),
 			"label": source["label"],
@@ -724,6 +724,23 @@ def get_add_from_sources(email_group: str) -> list[dict[str, Any]]:
 		and source.get("method")
 		and frappe.db.exists("DocType", source["doctype"])
 	]
+	if (
+		not any(source.get("key") == "customer_group" for source in available)
+		and frappe.db.exists("DocType", "Customer Group")
+		and frappe.db.exists("DocType", "Customer")
+		and frappe.has_permission("Customer Group", "read")
+		and frappe.has_permission("Customer", "read")
+		and frappe.get_meta("Customer").has_field("customer_group")
+	):
+		available.insert(0, {
+			"key": "customer_group",
+			"label": "Customer Group",
+			"doctype": "Customer Group",
+			"reference_doctype": "Customer",
+			"method": None,
+			"include_children": True,
+		})
+	return available
 
 
 # @dokos
@@ -815,7 +832,7 @@ def preview_candidates(
 		explicit_generic_emails=frappe.parse_json(explicit_generic_emails)
 		if isinstance(explicit_generic_emails, str)
 		else explicit_generic_emails,
-		allow_generic_fallback=bool(allow_generic_fallback),
+		allow_generic_fallback=bool(cint(allow_generic_fallback)),
 	)
 	if sample_limit:
 		result["preview"] = {
@@ -956,7 +973,7 @@ def add_candidate_selection(
 		"contact_fields": contact_fields,
 		"generic_email_field": generic_email_field,
 		"explicit_generic_emails": explicit_generic_emails,
-		"allow_generic_fallback": allow_generic_fallback,
+		"allow_generic_fallback": bool(cint(allow_generic_fallback)),
 		"legal_basis": legal_basis,
 		"source_email_group": source_email_group,
 		"filter_context": filter_context,
@@ -1126,7 +1143,7 @@ def _add_candidate_selection(
 		from frappe.email.doctype.email_group.email_group import save_import_source_config
 
 		source_name = save_import_source_config(
-			email_group, context["doctype"], context.get("filters"), selection_mode
+			email_group, context["doctype"], context.get("filters"), selection_mode, allow_generic_fallback
 		)
 		requested = list(set(requested) | set(candidates_by_email))
 	seen: set[str] = set()
@@ -1316,7 +1333,8 @@ def get_eligible_doctypes() -> list[dict[str, str]]:
 		)
 	)
 	candidates.intersection_update(
-		frappe.get_all("DocType", filters={"istable": 0, "issingle": 0}, pluck="name")
+		# @dokos: recipient sources are master records, not transactional documents.
+		frappe.get_all("DocType", filters={"istable": 0, "issingle": 0, "is_submittable": 0}, pluck="name")
 	)
 	eligible = [
 		name

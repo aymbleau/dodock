@@ -4,11 +4,21 @@
 import { createApp } from "vue";
 import EmailGroupDialog from "./Dialog.vue";
 import customer_contact_name from "./customer_contact_name";
+// @dokos
+import AddMembersDialog from "./add_members_dialog";
 
 frappe.provide("frappe.email_group_dialog");
 
 // @dokos
 class DialogOpener {
+	open_for_list(options) {
+		return new AddMembersDialog({
+			...options,
+			component: EmailGroupDialog,
+			create_contact: open_create_contact,
+		}).show();
+	}
+
 	show({
 		doctype,
 		docname,
@@ -104,8 +114,8 @@ class DialogOpener {
 			vm = app.mount(area);
 		} catch (error) {
 			app.unmount();
-			frappe.msgprint({
-				message: __("Unable to open the mailing list dialog. Please try again."),
+			frappe.show_alert({
+				message: __("Unable to open the mailing list dialog. Please try again.", null, "Email Group"),
 				indicator: "red",
 			});
 			throw error;
@@ -167,8 +177,8 @@ function open_create_list(parent_dialog) {
 				})
 				.catch(() => {
 					create_dialog.get_primary_btn().prop("disabled", false);
-					frappe.msgprint({
-						message: __("Unable to create the mailing list. Please try again."),
+					frappe.show_alert({
+						message: __("Unable to create the mailing list. Please try again.", null, "Email Group"),
 						indicator: "red",
 					});
 				});
@@ -184,7 +194,7 @@ async function open_create_contact(row) {
 		try {
 			customer = await frappe.db.get_doc("Customer", row.reference_name);
 		} catch {
-			frappe.msgprint(__("Unable to load the customer record."));
+			frappe.show_alert({ message: __("Unable to load the customer record.", null, "Email Group"), indicator: "red" });
 			return null;
 		}
 	}

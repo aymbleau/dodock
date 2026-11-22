@@ -97,6 +97,7 @@ Scheduler
   hooked. Origin: the automation-engine port (PR #43590) overwrote both entries.
 
 Install-time setup
+- App installation resolves Dokos aliases and adapts app version checks.               -> HERE (TestDokosInstallerCompatibility)
 - after_install() still calls update_domains(): after_migrate only covers upgrading      -> HERE (TestDokosAfterInstallUpdatesDomains)
   sites, so replacing (rather than extending) the call leaves fresh sites with no
   Domain Settings — silently, since nothing raises. Origin: PR #41513.
@@ -196,6 +197,9 @@ Link control (`link_filters` with operators + `eval:`) — JS, no runtime Python
   Object.keys() on the triples list (-> filters on column "0") and object-spread it in the
   dict branch. Restored merge_link_field_filters(); upstream's intent (a 4-element filter on
   ANOTHER doctype sharing the fieldname is kept) folded into its list branch.
+
+Email receiver
+- The incoming email module imports successfully with its fork-only type hints. -> HERE (TestDokosEmailReceiverImport)
 
 Email Account (per-folder IMAP sync)
 - EmailAccount's per-folder IMAP sync (`# @dokos`): build_email_sync_rule(folder) reads    -> frappe/email/doctype/email_account/
@@ -575,6 +579,8 @@ Gantt view (Today button, result height)
   Upstream's version does the same job (paging bar pinned); the fork's copy was deleted.
 
 Printing (NF525 fiscal print certification)
+- Print format lists exclude report formats and hide Standard when the default is usable. -> inline // @dokos in frappe/public/js/frappe/model/meta.js
+- Email raw HTML requires an HTML-enabled template. -> HERE (TestDokosEmailRawHtml)
 - frappe.utils.print_utils wraps get_print and attach_print with the @sas hook               -> HERE (TestDokosPrintCertificationHook)
   (sas_hook_get_print, resolved from the optional `certification_caisse` app inside a
   try/except ImportError with a no-op fallback). The Chromium extraction #40089
@@ -616,6 +622,9 @@ Mailing lists (Email Group service, resolver, oppositions)
   ContactQuickEntryForm to map a contact_email field).
 
 Email Group (distribution lists)
+- A mailing list nature is locked once used to send an email.                              -> email_groups.py (TestDokosEmailGroupNatureLock)
+- Sending preferences stay in settings and open tracking is captured for each message.    -> email_groups.py (TestDokosEmailGroupSendingPreferences)
+- The composer keeps the list sender and the per-message open tracking choice.             -> inline @dokos in frappe/views/communication.js
 - Dynamic lists keep the HTML mount for SourcesTable in their settings, while the legacy   -> email_groups.py (TestDokosEmailGroupSourcesDisplay)
   import DocType and filters stay hidden. The form cannot mount the table without its field.
 - EmailGroup.import_data raises "No Email field found" when the import doctype has no      -> email_groups.py (TestDokosEmailGroupImportSource)
@@ -1196,6 +1205,7 @@ import textwrap
 from collections import Counter
 from pathlib import Path
 from typing import ClassVar
+from unittest import TestCase
 from unittest.mock import patch
 
 import frappe
@@ -1221,6 +1231,8 @@ from frappe.tests.dokos_specificities.desk_ui import (
 from frappe.tests.dokos_specificities.document_model import TestDokosDocumentModelMerge
 from frappe.tests.dokos_specificities.email_groups import (
 	TestDokosContactCommunicationPreferences,
+	TestDokosEmailGroupNatureLock,
+	TestDokosEmailGroupSendingPreferences,
 	TestDokosEmailGroupSourcesDisplay,
 )
 from frappe.tests.dokos_specificities.role_migration import TestDokosRoleDeskSettingsMigration
@@ -6846,3 +6858,52 @@ class TestDokosFirstPasswordSizeMessage(FrappeTestCase):
 			str(raised.exception),
 			"La taille du mot de passe dépasse la taille maximum autorisée.",
 		)
+
+
+class TestDokosInstallerCompatibility(FrappeTestCase):
+	"""@dokos: app aliases and Dodock version compatibility survive upstream ports."""
+
+	def test_dokos_alias_is_normalized_before_installation(self):
+		from frappe.installer import install_app
+
+		with (
+			patch.dict(frappe.local.flags, {"in_install": None}),
+			patch("frappe.clear_cache", side_effect=RuntimeError("stop")),
+		):
+			with self.assertRaisesRegex(RuntimeError, "stop"):
+				install_app("dokos")
+			self.assertEqual(frappe.flags.in_install, "erpnext")
+
+	def test_supported_apps_use_dodock_version_check(self):
+		from types import SimpleNamespace
+
+		from frappe.installer import monkey_patch_before_install_version_check
+
+		module = SimpleNamespace()
+		with patch("frappe.get_module", return_value=module), patch("frappe.__version__", "5.0.0"):
+			monkey_patch_before_install_version_check("gameplan")
+			module.check_frappe_version()
+
+
+class TestDokosEmailRawHtml(FrappeTestCase):
+	def test_raw_html_without_template_is_disabled(self):
+		from frappe.core.doctype.communication.email import make
+
+		with (
+			patch("frappe.permissions.is_system_user", return_value=True),
+			patch("frappe.has_permission"),
+			patch("frappe.core.doctype.communication.email._make") as make_communication,
+			self.assertWarns(UserWarning),
+		):
+			make(raw_html=True)
+
+		self.assertFalse(make_communication.call_args.kwargs["raw_html"])
+
+
+class TestDokosEmailReceiverImport(TestCase):
+	"""@dokos: incoming email keeps its type-checking imports."""
+
+	def test_email_receiver_imports(self):
+		from frappe.email.receive import Email
+
+		self.assertTrue(callable(Email))

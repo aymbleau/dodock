@@ -9,11 +9,17 @@ frappe.email_group_dialog.show ??= async (options = {}) => {
 	try {
 		await frappe.require("email_group_dialog.bundle.js");
 	} catch (error) {
-		frappe.msgprint({
-			message: __("Unable to open the mailing list dialog. Please try again."),
+		frappe.show_alert({
+			message: __("Unable to open the mailing list dialog. Please try again.", null, "Email Group"),
 			indicator: "red",
 		});
 		throw error;
 	}
 	return frappe.email_group_dialog.show(snapshot);
+};
+
+// @dokos
+frappe.email_group_dialog.open_for_list ??= async (options = {}) => {
+	await frappe.require("email_group_dialog.bundle.js");
+	return frappe.email_group_dialog.open_for_list(options);
 };

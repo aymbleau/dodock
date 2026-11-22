@@ -10,6 +10,7 @@ let Dialog;
 let ListAccess;
 let CandidateRow;
 let customer_contact_name;
+let AddMembersDialog;
 
 // @dokos
 async function load(filename) {
@@ -48,6 +49,204 @@ before(async () => {
   ListAccess = await load("list_access.js");
   CandidateRow = await load("CandidateRow.vue");
   customer_contact_name = await load("customer_contact_name.js");
+  AddMembersDialog = await load("add_members_dialog.js");
+});
+
+// @dokos
+test("customer group selection includes descendants only when requested", async () => {
+  const calls = [];
+  frappe.xcall = async (method, args) => { calls.push(args); return ["Customer 1"]; };
+  const dialog = new AddMembersDialog({ email_group: "List", customer_source: { reference_doctype: "Customer" } });
+  dialog.tab = "group";
+  const all = await dialog.get_selection({ source_group: "Retail", include_children: true });
+  const exact = await dialog.get_selection({ source_group: "Retail", include_children: false });
+  assert.deepEqual(all.filters, [["Customer", "customer_group", "descendants of (inclusive)", "Retail"]]);
+  assert.deepEqual(exact.filters, [["Customer", "customer_group", "=", "Retail"]]);
+  assert.deepEqual(calls.map((call) => call.email_group), ["List", "List"]);
+});
+
+// @dokos
+test("customer group changes schedule only the latest preview", async () => {
+  const dialog = new AddMembersDialog({ email_group: "List" });
+  let group = "Retail";
+  let runs = 0;
+  dialog.tab = "group";
+  dialog.dialog = {
+    get_value: () => group,
+    footer: { show() {} },
+    get_primary_btn: () => ({ removeClass() {} }),
+  };
+  dialog.run = () => { runs++; };
+  dialog.source_changed();
+  dialog.source_changed();
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  assert.equal(runs, 1);
+  dialog.source_changed();
+  group = "";
+  dialog.source_changed();
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  assert.equal(runs, 1);
+});
+
+// @dokos
+test("mailing list selection keeps the source list for the preview", async () => {
+  let argumentsSent;
+  frappe.xcall = async (method, args) => { argumentsSent = args; return ["Member 1"]; };
+  const dialog = new AddMembersDialog({ email_group: "Destination" });
+  dialog.tab = "mailing_list";
+  const selection = await dialog.get_selection({ source_email_group: "Source" });
+  assert.deepEqual(selection, { doctype: "Email Group Member", names: ["Member 1"], source_email_group: "Source" });
+  assert.equal(argumentsSent.source_email_group, "Source");
+});
+
+// @dokos
+test("contact email filters use clear labels only in the mailing list context", () => {
+  global.__ = (message) => message;
+  const dialog = new AddMembersDialog({ email_group: "List" });
+  assert.deepEqual(dialog.filter_field_option("Contact", { doctype: "Contact Email", fieldname: "is_primary" }), {
+    label: "Primary email address", selected_label: "Primary email address",
+  });
+  assert.deepEqual(dialog.filter_field_option("Customer", { doctype: "Contact Email", fieldname: "is_primary" }), {});
+});
+
+// @dokos
+test("filter changes invalidate the preview without handling every click", () => {
+  const events = [];
+  let options;
+  const wrapper = {
+    off(name) { events.push(["off", name]); return this; },
+    empty() { return this; },
+    on(...args) { events.push(["on", ...args]); return this; },
+    find() { return { hide() {} }; },
+  };
+  frappe.model.with_doctype = (_doctype, callback) => callback();
+  frappe.ui = { FilterGroup: class { constructor(args) { options = args; this.wrapper = wrapper; } } };
+  const dialog = new AddMembersDialog({ email_group: "List" });
+  dialog.dialog = {
+    get_value: () => "Contact",
+    fields_dict: { filters: { $wrapper: wrapper } },
+    footer: { show() {} },
+    get_primary_btn: () => ({ removeClass() {} }),
+  };
+  dialog.render_filters();
+  assert.equal(typeof options.on_change, "function");
+  const version = dialog.version;
+  options.on_change();
+  assert.equal(dialog.version, version + 1);
+  assert.ok(events.some((event) => event[0] === "on" && event[2] === ".add-filter, .remove-filter, .clear-filters"));
+  assert.ok(events.some((event) => event[0] === "off" && event[1] === ".emailGroupFilters"));
+});
+
+// @dokos
+test("repeated document changes do not rebuild or replace the active filter group", () => {
+  const callbacks = [];
+  const groups = [];
+  const wrapper = {
+    off() {
+      return this;
+    },
+    empty() {
+      return this;
+    },
+    on() {
+      return this;
+    },
+    find() {
+      return { hide() {} };
+    },
+  };
+  frappe.model.with_doctype = (doctype, callback) =>
+    callbacks.push({ doctype, callback });
+  frappe.ui = {
+    FilterGroup: class {
+      constructor(args) {
+        groups.push(args.doctype);
+        this.wrapper = wrapper;
+      }
+    },
+  };
+  let doctype = "Contact";
+  const dialog = new AddMembersDialog({ email_group: "List" });
+  dialog.dialog = {
+    get_value: () => doctype,
+    fields_dict: { filters: { $wrapper: wrapper } },
+    footer: { show() {} },
+    get_primary_btn: () => ({ removeClass() {} }),
+  };
+  dialog.render_filters();
+  dialog.render_filters();
+  assert.equal(callbacks.length, 1);
+  doctype = "Customer";
+  dialog.render_filters();
+  doctype = "Contact";
+  dialog.render_filters();
+  callbacks[0].callback();
+  callbacks[1].callback();
+  callbacks[2].callback();
+  assert.deepEqual(groups, ["Contact"]);
+  dialog.render_filters();
+  assert.equal(callbacks.length, 3);
+});
+
+// @dokos
+test("selecting a tab updates fields through the dialog API", () => {
+  global.__ = (message) => message;
+  const fields = {};
+  const dialog = new AddMembersDialog({ email_group: "List" });
+  dialog.dialog = {
+    footer: { show() {} },
+    fields_dict: { tabs: { $wrapper: [{ querySelectorAll: () => [] }] } },
+    get_primary_btn: () => ({ removeClass() {} }),
+    set_df_property: (field, property, value) => { fields[field] = { property, value }; },
+    set_primary_action() {},
+  };
+  dialog.select_tab("filter");
+  assert.deepEqual(fields.source_doctype, { property: "hidden", value: 0 });
+  assert.deepEqual(fields.email_list, { property: "hidden", value: 1 });
+});
+
+// @dokos
+test("preview counts distinct addresses and separates exclusions", () => {
+  const candidates = [
+    { status: "admissible", canonical_email: "person@example.com" },
+    { status: "admissible", canonical_email: "person@example.com" },
+    { status: "admissible", canonical_email: "info@example.com", is_fallback: true },
+    { status: "duplicate", reason: "already_member", canonical_email: "member@example.com" },
+    { status: "excluded", reason: "email_group", canonical_email: "optout@example.com" },
+    { status: "no_email", reference_doctype: "Customer", reference_name: "C1" },
+  ];
+  assert.deepEqual(Dialog.computed.preview_counts.call({ candidates }), {
+    contacts: 1,
+    generic: 1,
+    members: 1,
+    unsubscribed: 1,
+    no_email: 1,
+  });
+});
+
+// @dokos
+test("row status reflects selection, generic addresses, and exclusions", () => {
+  global.__ = (message) => message;
+  const vm = {
+    checkedEmails: ["one@example.com"],
+    badge: CandidateRow.methods.badge,
+    generic_choice: CandidateRow.methods.generic_choice,
+  };
+  const row = { status: "admissible", canonical_email: "one@example.com" };
+  assert.equal(CandidateRow.methods.row_status.call(vm, row), "Will be added");
+  assert.equal(CandidateRow.methods.row_status.call(vm, { ...row, is_fallback: true }), "Generic address");
+  assert.equal(CandidateRow.methods.row_status.call(vm, { ...row, canonical_email: "other@example.com" }), "Not selected");
+  assert.equal(CandidateRow.methods.row_status.call(vm, { ...row, status: "excluded", reason: "email_group", is_fallback: true }), "Unsubscribed from this list");
+});
+
+// @dokos
+test("missing email status offers completion only for an accessible target", () => {
+  global.__ = (message) => message;
+  const vm = { show_complete: CandidateRow.methods.show_complete };
+  const email = { status: "no_email", can_complete: true, completion_target: { doctype: "Contact", name: "Contact 1" } };
+  assert.equal(CandidateRow.methods.row_status.call(vm, email), "Complete the record");
+  assert.equal(CandidateRow.methods.row_status.call(vm, { ...email, can_complete: false }), "No email address");
+  assert.equal(CandidateRow.methods.row_status.call(vm, { ...email, completion_target: null }), "No email address");
 });
 
 // @dokos
@@ -174,13 +373,29 @@ function candidate(name, status = "admissible", reason = null) {
 }
 
 // @dokos
+test("generic fallback choice is sent to preview and addition", async () => {
+  const calls = [];
+  frappe.xcall = async (method, args) => {
+    calls.push({ method, args });
+    return method.endsWith("preview_candidates")
+      ? { results: [candidate("One")] }
+      : { summary: { added: 1 } };
+  };
+  const vm = component({ allow_generic_fallback: false, preselect_admissible: true });
+  await vm.load_preview("List");
+  await vm.submit();
+  assert.equal(calls[0].args.allow_generic_fallback, 0);
+  assert.equal(calls[1].args.allow_generic_fallback, 0);
+});
+
+// @dokos
 test("changed filter keeps the dialog open and asks for a new preview", async () => {
   let message;
   let closed = false;
   let added = false;
   let submittedContext;
-  frappe.msgprint = (value) => {
-    message = value;
+  frappe.show_alert = (value) => {
+    message = value.message;
   };
   frappe.xcall = async (method, args) => {
     if (method.endsWith("preview_candidates"))
@@ -262,7 +477,7 @@ test("queued addition starts tracking without reporting success", async () => {
 test("interrupted addition shows an error and keeps the dialog open", async () => {
   let message;
   let closed = false;
-  frappe.msgprint = (value) => {
+  frappe.show_alert = (value) => {
     message = value;
   };
   frappe.xcall = async (method) => {
@@ -391,6 +606,13 @@ test("exclusive generic choices require one admissible fallback and contact perm
     no_permission.generic_rows[0].show_exclusive_generic_choice,
     false
   );
+  const mailing_list = component({
+    can_create_contact: true,
+    source_email_group: "Source list",
+    docnames: ["Source"],
+  });
+  await mailing_list.load_preview("First list");
+	assert.equal(mailing_list.generic_rows[0].show_exclusive_generic_choice, true);
 });
 
 test("creating a contact refreshes candidates and automatically subscribes it", async () => {

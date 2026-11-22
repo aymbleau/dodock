@@ -144,4 +144,5 @@ class TestDokosAddSubscribersAlreadyActive(FrappeTestCase):
 
 		messages = " ".join(msg.get("message", "") for msg in frappe.get_message_log())
 		self.assertIn("already subscribed", messages)
+		self.assertTrue(frappe.get_message_log()[-1].get("alert"))
 		send_welcome_email.assert_not_called()

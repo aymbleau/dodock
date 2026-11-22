@@ -10649,7 +10649,7 @@ msgstr "Consentement"
 #: frappe/public/js/frappe/email/email_group_dialog/Dialog.vue:29
 msgctxt "Email Group"
 msgid "Consent (Opt-In)"
-msgstr "Consentement (opt-in)"
+msgstr "Consentement"
 
 #. Label of the consent_date (Date) field in DocType 'Email Group Member'
 #: frappe/email/doctype/email_group_member/email_group_member.json:64
@@ -54899,10 +54899,14 @@ msgstr "Voir la liste"
 #. Name of a DocType
 #. Label of a Sidebar Item
 #: frappe/core/doctype/view_log/view_log.json:38
-#: frappe/public/js/frappe/email/email_group_dashboard/SyncDashboard.vue:89
 #: frappe/system/sidebar/system/system.json:246
 msgid "View Log"
 msgstr "Journal des vues"
+
+#: frappe/public/js/frappe/email/email_group_dashboard/SyncDashboard.vue:90
+msgctxt "Email Group"
+msgid "View Log"
+msgstr "Voir le journal"
 
 #: frappe/flow/doctype/flow_session/flow_session.py:90
 msgid "View Only"
@@ -61959,3 +61963,682 @@ msgstr "← Retour au chargement de fichier"
 msgid "⏎ send · esc cancel"
 msgstr "⏎ envoyer · Échap pour annuler"
 
+
+#: frappe/email/doctype/email_group/email_group.js:78
+msgctxt "Email Group"
+msgid "Add Members"
+msgstr "Ajouter des membres"
+
+#: frappe/public/js/frappe/email/email_group_dialog/add_members_dialog.js:35 frappe/public/js/frappe/email/email_group_dialog/add_members_dialog.js:116
+msgctxt "Email Group"
+msgid "Add members"
+msgstr "Ajouter des membres"
+
+#: frappe/public/js/frappe/email/email_group_dashboard/MemberDashboard.vue:50
+msgctxt "Email Group"
+msgid "Add people who are not yet in Dokos."
+msgstr "Ajoutez des personnes qui ne sont pas encore dans Dokos."
+
+#: frappe/public/js/frappe/email/email_group_dashboard/MemberDashboard.vue:16
+msgid "Addresses in Error"
+msgstr "Adresses en erreur"
+
+#: frappe/public/js/frappe/email/email_group_dialog/CandidateRow.vue:201
+msgid "Already subscribed"
+msgstr "Déjà inscrit"
+
+#: frappe/email/doctype/email_group/email_group.js:196
+msgctxt "Email Group"
+msgid "An unsubscribe link is added to each message."
+msgstr "Un lien de désinscription est ajouté à chaque message."
+
+#: frappe/email/doctype/email_group/email_group.js:645
+msgctxt "Email Group"
+msgid "Calculate Preview"
+msgstr "Calculer l’aperçu"
+
+#: frappe/email/doctype/email_group/email_group.js:616
+msgctxt "Email Group"
+msgid "Calculate a preview using the saved sources and criteria."
+msgstr "Calculez un aperçu à partir des sources et critères enregistrés."
+
+#: frappe/email/doctype/email_group/email_group.js:719
+msgctxt "Email Group"
+msgid "Calculated at {0}"
+msgstr "Calculé à {0}"
+
+#: frappe/email/doctype/email_group/email_group.js:669
+msgctxt "Email Group"
+msgid "Calculating…"
+msgstr "Calcul en cours…"
+
+#: frappe/email/doctype/email_group/email_group.js:617
+msgctxt "Email Group"
+msgid "Categories can overlap. Recalculate after changing sources or criteria."
+msgstr "Les catégories peuvent se chevaucher. Recalculez après avoir modifié les sources ou les critères."
+
+#: frappe/email/doctype/email_group/email_group.js:207
+msgctxt "Email Group"
+msgid "Changed only by manual additions and removals."
+msgstr "Modifiée uniquement par des ajouts et retraits manuels."
+
+#: frappe/public/js/frappe/email/email_group_dialog/Dialog.vue:718
+msgid "Checking records: {0} of {1}"
+msgstr "Vérification des documents : {0} sur {1}"
+
+#: frappe/public/js/frappe/email/email_group_dashboard/MemberDashboard.vue:42
+msgctxt "Email Group"
+msgid "Choose customers, suppliers or leads using your criteria."
+msgstr "Choisissez des clients, fournisseurs ou prospects selon vos critères."
+
+#: frappe/public/js/frappe/email/email_group_dashboard/SourceFilters.vue:45
+msgctxt "Email Group Source"
+msgid "Complete or remove unfinished filters before saving."
+msgstr "Complétez ou supprimez les filtres incomplets avant d’enregistrer."
+
+#: frappe/public/js/frappe/email/email_group_dialog/CandidateRow.vue:179
+msgctxt "Email Group"
+msgid "Contact to create"
+msgstr "Contact à créer"
+
+#: frappe/public/js/frappe/email/email_group_dialog/CandidateRow.vue:228
+msgid "Could not be processed"
+msgstr "N’a pas pu être traité"
+
+#: frappe/public/js/frappe/email/email_group_dashboard/dashboard.js:692
+msgctxt "Email Group"
+msgid "Could not re-enable this address."
+msgstr "Impossible de réactiver cette adresse."
+
+#: frappe/public/js/frappe/email/email_group_dashboard/dashboard.js:713
+msgctxt "Email Group"
+msgid "Could not remove this member."
+msgstr "Impossible de retirer ce membre."
+
+#: frappe/public/js/frappe/email/email_group_dashboard/dashboard.js:760
+msgctxt "Email Group"
+msgid "Could not update selected members."
+msgstr "Impossible de mettre à jour les membres sélectionnés."
+
+#: frappe/email/doctype/email_group/email_group.js:506
+msgctxt "Email Group"
+msgid "Created by {0}, {1}"
+msgstr "Créé par {0}, {1}"
+
+#: frappe/email/doctype/email_group/email_group.js:832
+msgctxt "Email Group"
+msgid "Current: {0} · Entries: +{1} · Exits: −{2}"
+msgstr "Actuel : {0} · Entrées : +{1} · Sorties : −{2}"
+
+#: frappe/public/js/frappe/email/email_group_dialog/add_members_dialog.js:41 frappe/public/js/frappe/email/email_group_dialog/add_members_dialog.js:118 frappe/public/js/frappe/email/email_group_dialog/add_members_dialog.js:151
+msgid "Customer Group"
+msgstr "Groupe de clients"
+
+#: frappe/email/doctype/email_group/email_group.js:191
+msgctxt "Email Group"
+msgid "Determines whether messages include an unsubscribe link."
+msgstr "Détermine si les messages contiennent un lien de désinscription."
+
+#: frappe/email/doctype/email_group/email_group.js:587
+msgctxt "Email Group"
+msgid "Eligible members with another active origin, including a manual addition, remain subscribed."
+msgstr "Les membres éligibles ayant une autre origine active, y compris un ajout manuel, restent inscrits."
+
+#: frappe/public/js/frappe/email/email_group_dialog/add_members_dialog.js:121 frappe/public/js/frappe/email/email_group_dashboard/MemberDashboard.vue:50
+msgctxt "Email Group"
+msgid "Enter addresses"
+msgstr "Saisir des adresses"
+
+#: frappe/public/js/frappe/email/email_group_dialog/add_members_dialog.js:252
+msgid "Enter email addresses."
+msgstr "Saisissez des adresses e-mail."
+
+#: frappe/public/js/frappe/email/email_group_dashboard/MemberDashboard.vue:46
+msgctxt "Email Group"
+msgid "Import email addresses from a file."
+msgstr "Importez des adresses e-mail depuis un fichier."
+
+#: frappe/public/js/frappe/email/email_group_dashboard/MemberDashboard.vue:70
+msgid "In Error"
+msgstr "En erreur"
+
+#: frappe/public/js/frappe/email/email_group_dashboard/MemberDashboard.vue:38
+msgctxt "Email Group"
+msgid "Include customers from a group and their contacts."
+msgstr "Inclure les clients d’un groupe et leurs contacts."
+
+#: frappe/email/doctype/email_group/email_group.py:1235
+msgid "Invalid member action."
+msgstr "Action non valide."
+
+#: frappe/email/doctype/email_group/member_dashboard_filters.py:102
+msgid "Invalid member filters."
+msgstr "Filtres des membres non valides."
+
+#: frappe/email/doctype/email_group/email_group.js:637
+msgctxt "Email Group"
+msgid "Last synchronization: {0}"
+msgstr "Dernière synchronisation : {0}"
+
+#: frappe/email/doctype/email_group/email_group.js:636
+msgctxt "Email Group"
+msgid "Last synchronization: {0} · {1}"
+msgstr "Dernière synchronisation : {0} · {1}"
+
+#: frappe/email/doctype/email_group/email_group.js:190
+msgctxt "Email Group"
+msgid "List Nature"
+msgstr "Nature de la liste"
+
+#: frappe/email/doctype/email_group_member/email_group_member.json frappe/public/js/frappe/email/email_group_dashboard/dashboard.js:282
+msgid "Mailbox Not Found"
+msgstr "Boîte mail introuvable"
+
+#: frappe/email/doctype/email_group/email_group.js:474
+msgctxt "Email Group"
+msgid "Mailing list settings"
+msgstr "Paramètres de la liste de diffusion"
+
+#: frappe/email/doctype/email_group_member/email_group_member.json
+msgid "Manually Removed"
+msgstr "Retiré manuellement"
+
+#: frappe/email/doctype/email_group/email_group.js:763
+msgctxt "Email Group"
+msgid "Manually removed"
+msgstr "Retiré manuellement"
+
+#: frappe/email/doctype/email_group/email_group.js:195
+msgctxt "Email Group"
+msgid "Marketing Communication"
+msgstr "Communication commerciale"
+
+#: frappe/email/doctype/email_group/email_group.js:685
+msgctxt "Email Group"
+msgid "Members after synchronization"
+msgstr "Membres après synchronisation"
+
+#: frappe/email/doctype/email_group/email_group.js:198
+msgctxt "Email Group"
+msgid "Messages necessary for the service."
+msgstr "Messages nécessaires au service."
+
+#: frappe/email/doctype/email_group/email_group.json
+msgid "Nature Locked"
+msgstr "Nature verrouillée"
+
+#: frappe/public/js/frappe/email/email_group_dashboard/SourceFallback.vue:76
+msgctxt "Email Group Source"
+msgid "No email field is available on this source."
+msgstr "Aucun champ e-mail n’est disponible sur cette source."
+
+#: frappe/public/js/frappe/email/email_group_dashboard/MemberDashboard.vue:32
+msgctxt "Email Group"
+msgid "No members yet"
+msgstr "Aucun membre pour le moment"
+
+#: frappe/public/js/frappe/email/email_group_dialog/CandidateRow.vue:180
+msgctxt "Email Group"
+msgid "Not selected"
+msgstr "Non sélectionné"
+
+#: frappe/email/doctype/email_group/email_group.json
+msgid "Preferred Sender"
+msgstr "Expéditeur préféré"
+
+#: frappe/public/js/frappe/email/email_group_dashboard/MemberDashboard.vue:33
+msgctxt "Email Group"
+msgid "Preview eligible and excluded people before adding them from a source."
+msgstr "Consultez les personnes éligibles et exclues avant de les ajouter depuis une source."
+
+#: frappe/email/doctype/email_group/email_group.js:613
+msgctxt "Email Group"
+msgid "Preview information"
+msgstr "Informations sur l’aperçu"
+
+#: frappe/public/js/frappe/email/email_group_dialog/add_members_dialog.js:238
+msgctxt "Email Group"
+msgid "Primary email address"
+msgstr "Adresse e-mail principale"
+
+#: frappe/public/js/frappe/email/email_group_dashboard/dashboard.js:681
+msgid "Re-enable this address for mailing list emails?"
+msgstr "Réactiver cette adresse pour les e-mails de la liste de diffusion ?"
+
+#: frappe/public/js/frappe/email/email_group_dashboard/member_filters.js:24
+msgctxt "Email Group"
+msgid "Registration date"
+msgstr "Date d’inscription"
+
+#: frappe/public/js/frappe/email/email_group_dashboard/dashboard.js:295
+msgid "Remove from list"
+msgstr "Retirer de la liste"
+
+#: frappe/public/js/frappe/email/email_group_dashboard/MemberDashboard.vue:107
+msgctxt "Email Group"
+msgid "Remove from list"
+msgstr "Retirer de la liste"
+
+#: frappe/public/js/frappe/email/email_group_dashboard/dashboard.js:700
+msgid "Remove this member from the mailing list?"
+msgstr "Retirer ce membre de la liste de diffusion ?"
+
+#: frappe/public/js/frappe/email/email_group_dashboard/dashboard.js:783
+msgctxt "Email Group"
+msgid "Remove {0} selected member(s) from this mailing list?"
+msgstr "Retirer {0} membre(s) sélectionné(s) de cette liste de diffusion ?"
+
+#: frappe/email/doctype/email_group/email_group.js:100
+msgctxt "Email Group"
+msgid "Save the mailing list before synchronizing."
+msgstr "Enregistrez la liste de diffusion avant de la synchroniser."
+
+#: frappe/public/js/frappe/email/email_group_dialog/add_members_dialog.js:316
+msgid "Select a customer group."
+msgstr "Sélectionnez un groupe de clients."
+
+#: frappe/public/js/frappe/email/email_group_dialog/add_members_dialog.js:331
+msgid "Select a document type."
+msgstr "Sélectionnez un type de document."
+
+#: frappe/public/js/frappe/email/email_group_dialog/add_members_dialog.js:288
+msgid "Select a source mailing list."
+msgstr "Sélectionnez une liste de diffusion source."
+
+#: frappe/public/js/frappe/email/email_group_dialog/add_members_dialog.js:305
+msgid "Select a source."
+msgstr "Sélectionnez une source."
+
+#: frappe/public/js/frappe/email/email_group_dashboard/SourceFallback.vue:71
+msgctxt "Email Group Source"
+msgid "Select an email field"
+msgstr "Sélectionner un champ e-mail"
+
+#: frappe/email/doctype/email_group/email_group.json
+msgid "Sending Settings"
+msgstr "Paramètres d’envoi"
+
+#: frappe/email/doctype/email_group/email_group.js:198 frappe/email/doctype/email_group/email_group.js:478
+msgctxt "Email Group"
+msgid "Service Information"
+msgstr "Information de service"
+
+#: frappe/public/js/frappe/email/email_group_dashboard/dashboard.js:566
+msgctxt "Email Group"
+msgid "Showing {0}–{1} of {2}"
+msgstr "Affichage de {0} à {1} sur {2}"
+
+#: frappe/email/doctype/email_group/email_group.js:205
+msgctxt "Email Group"
+msgid "Sources and criteria for members."
+msgstr "Sources et critères des membres."
+
+#: frappe/email/doctype/email_group/email_group.js:658
+msgctxt "Email Group"
+msgid "Sources changed. Calculate the preview again."
+msgstr "Les sources ont changé. Recalculez l’aperçu."
+
+#: frappe/email/doctype/email_group/email_group.js:618
+msgctxt "Email Group"
+msgid "Sync results might differ from preview."
+msgstr "Les résultats de la synchronisation peuvent différer de l’aperçu."
+
+#: frappe/email/doctype/email_group/email_group.js:583
+msgctxt "Email Group"
+msgid "Synchronization Rules"
+msgstr "Règles de synchronisation"
+
+#: frappe/email/doctype/email_group/email_group.py:77
+msgid "The list nature cannot be changed after an email has been sent."
+msgstr "La nature de la liste ne peut plus être modifiée après l’envoi d’un e-mail."
+
+#: frappe/email/doctype/email_group/email_group.js:227 frappe/email/doctype/email_group/email_group.js:240
+msgctxt "Email Group"
+msgid "The list nature is locked because the list has been used for an email."
+msgstr "La nature de la liste est verrouillée car elle a déjà servi à envoyer un e-mail."
+
+#: frappe/email/doctype/email_group/email_group.js:691 frappe/email/doctype/email_group/email_group.js:832
+msgctxt "Email Group"
+msgid "The projected total is unavailable. Check the sources and permissions."
+msgstr "Le total prévisionnel est indisponible. Vérifiez les sources et les permissions."
+
+#: frappe/email/doctype/email_group/email_group.py:977
+msgid "This address is not marked as unavailable."
+msgstr "Cette adresse n’est pas marquée comme indisponible."
+
+#: frappe/email/doctype/email_group/email_group.js:833
+msgctxt "Email Group"
+msgid "This estimate uses your permissions. Scheduled synchronization uses each source's responsible user."
+msgstr "Cette estimation utilise vos permissions. La synchronisation planifiée utilise celles de l’utilisateur responsable de chaque source."
+
+#: frappe/public/js/frappe/email/email_group_dashboard/MemberDashboard.vue:53
+msgctxt "Email Group"
+msgid "To add one person, use the Actions menu on a Customer, Supplier or Contact."
+msgstr "Pour ajouter une personne, allez directement sur la fiche d’un client, fournisseur ou contact."
+
+#: frappe/email/doctype/email_group/email_group.json
+msgid "Track Opens by Default"
+msgstr "Suivre les ouvertures par défaut"
+
+#: frappe/email/doctype/email_group/email_group.js:726
+msgctxt "Email Group"
+msgid "Unable to calculate the preview. Try again."
+msgstr "Impossible de calculer l’aperçu. Réessayez."
+
+#: frappe/public/js/frappe/email/email_group_dialog/add_members_dialog.js:276
+msgctxt "Email Group"
+msgid "Unable to load the candidates."
+msgstr "Impossible de charger les candidats."
+
+#: frappe/email/doctype/email_group/email_group.js:588
+msgctxt "Email Group"
+msgid "Unsubscribed people are not resubscribed by synchronization."
+msgstr "La synchronisation ne réinscrit pas les personnes désinscrites."
+
+#: frappe/email/doctype/email_group/email_group.js:183
+msgctxt "Email Group"
+msgid "Updated daily at {0} in the site time zone."
+msgstr "Mise à jour quotidienne à {0}, selon le fuseau horaire du site."
+
+#: frappe/email/doctype/email_group/email_group.js:180
+msgctxt "Email Group"
+msgid "Updated from configured sources."
+msgstr "Mise à jour à partir des sources configurées."
+
+#: frappe/email/doctype/email_group/email_group.js:185
+msgctxt "Email Group"
+msgid "Updated manually from configured sources."
+msgstr "Mise à jour manuelle à partir des sources configurées."
+
+#: frappe/public/js/frappe/email/email_group_dashboard/SourceFallback.vue:66
+msgctxt "Email Group Source"
+msgid "Use the source email address when no contact is found"
+msgstr "Utiliser l’adresse e-mail de la source si aucun contact n’est trouvé"
+
+#: frappe/email/doctype/email_group/email_group.js:649
+msgctxt "Email Group"
+msgid "View Recipients"
+msgstr "Voir les destinataires"
+
+#: frappe/public/js/frappe/email/email_group_dashboard/MemberDashboard.vue:18
+msgid "View addresses to check"
+msgstr "Voir les adresses à vérifier"
+
+#: frappe/email/doctype/email_group/email_group.js:498
+msgctxt "Email Group"
+msgid "View settings"
+msgstr "Voir les paramètres"
+
+#: frappe/email/doctype/email_group/email_group.js:586
+msgctxt "Email Group"
+msgid "When a record no longer matches a source, its origin from that source is removed."
+msgstr "Lorsqu’un document ne correspond plus à une source, son origine liée à cette source est supprimée."
+
+#: frappe/public/js/frappe/email/email_group_dialog/CandidateRow.vue:181
+msgctxt "Email Group"
+msgid "Will be added"
+msgstr "Sera ajouté"
+
+#: frappe/email/doctype/email_group/email_group.js:746
+msgctxt "Email Group"
+msgid "Will leave"
+msgstr "Seront retirés"
+
+#: frappe/public/js/frappe/email/email_group_dashboard/MemberDashboard.vue:42
+msgctxt "Email Group"
+msgid "With a filter"
+msgstr "Avec un filtre"
+
+#: frappe/public/js/frappe/email/email_group_dialog/Dialog.vue:58
+msgctxt "Email Group"
+msgid "Without a contact, use the address on the record"
+msgstr "Sans contact, utiliser l’adresse du document"
+
+#: frappe/email/doctype/email_group/email_group.json
+msgid "You can change this for each email."
+msgstr "Vous pouvez modifier ce réglage pour chaque e-mail."
+
+#: frappe/email/doctype/email_group/email_group.js:807
+msgctxt "Email Group Source"
+msgid "contains"
+msgstr "contient"
+
+#: frappe/email/doctype/email_group/email_group.js:808
+msgctxt "Email Group Source"
+msgid "does not contain"
+msgstr "ne contient pas"
+
+#: frappe/public/js/frappe/email/email_group_dialog/Dialog.vue:63
+msgctxt "Email Group"
+msgid "out of {0} records"
+msgstr "sur {0} documents"
+
+#: frappe/public/js/frappe/email/email_group_dialog/background_add.js:35
+msgctxt "Email Group"
+msgid "{0} addresses added"
+msgstr "{0} adresses ajoutées"
+
+#: frappe/public/js/frappe/email/email_group_dialog/background_add.js:37
+msgctxt "Email Group"
+msgid "{0} addresses not added"
+msgstr "{0} adresses non ajoutées"
+
+#: frappe/public/js/frappe/email/email_group_dialog/Dialog.vue:68
+msgctxt "Email Group"
+msgid "{0} already members"
+msgstr "{0} déjà membres"
+
+#: frappe/public/js/frappe/email/email_group_dialog/Dialog.vue:66
+msgctxt "Email Group"
+msgid "{0} contacts"
+msgstr "{0} contacts"
+
+#: frappe/public/js/frappe/email/email_group_dialog/Dialog.vue:67
+msgctxt "Email Group"
+msgid "{0} generic addresses"
+msgstr "{0} adresses génériques"
+
+#: frappe/public/js/frappe/email/email_group_dashboard/dashboard.js:752
+msgctxt "Email Group"
+msgid "{0} member(s) removed from this mailing list."
+msgstr "{0} membre(s) retiré(s) de cette liste de diffusion."
+
+#: frappe/email/doctype/email_group/email_group.js:832
+msgctxt "Email Group"
+msgid "{0} members after synchronization"
+msgstr "{0} membres après synchronisation"
+
+#: frappe/public/js/frappe/email/email_group_dialog/Dialog.vue:69
+msgctxt "Email Group"
+msgid "{0} unsubscribed"
+msgstr "{0} désinscrits"
+
+#: frappe/email/doctype/email_group/email_group.js:308
+msgctxt "Email Group"
+msgid "Could not load mailing list dashboard."
+msgstr "Impossible de charger le tableau de bord de la liste de diffusion."
+
+#: frappe/email/doctype/email_group/email_group.js:427
+msgctxt "Email Group"
+msgid "Unable to load this group."
+msgstr "Impossible de charger cette liste."
+
+#: frappe/email/doctype/email_group/email_group.js:481
+msgctxt "Email Group"
+msgid "Type"
+msgstr "Type"
+
+#: frappe/email/doctype/email_group/email_group.js:482
+msgctxt "Email Group"
+msgid "Legal basis"
+msgstr "Base légale"
+
+#: frappe/email/doctype/email_group/email_group.js:483
+msgctxt "Email Group"
+msgid "Update"
+msgstr "Mise à jour"
+
+#: frappe/email/doctype/email_group/email_group.js:1019
+msgctxt "Email Group"
+msgid "Unable to load more CSV rows."
+msgstr "Impossible de charger plus de lignes CSV."
+
+#: frappe/email/doctype/email_group/email_group.js:1177
+msgctxt "Email Group"
+msgid "Unable to import this CSV file."
+msgstr "Impossible d'importer ce fichier CSV."
+
+#: frappe/email/doctype/email_group/email_group.js:1178
+msgctxt "Email Group"
+msgid "Unable to preview this CSV file."
+msgstr "Impossible de prévisualiser ce fichier CSV."
+
+#: frappe/public/js/frappe/email/email_group_dialog/index.js:13 frappe/public/js/frappe/email/email_group_dialog/dialog.js:118
+msgctxt "Email Group"
+msgid "Unable to open the mailing list dialog. Please try again."
+msgstr "Impossible d'ouvrir la boîte de dialogue des listes de diffusion. Veuillez réessayer."
+
+#: frappe/public/js/frappe/email/email_group_dialog/Dialog.vue:70
+msgctxt "Email Group"
+msgid "{0} without an email address"
+msgstr "{0} sans adresse e-mail"
+
+#: frappe/public/js/frappe/email/email_group_dialog/Dialog.vue:852
+msgctxt "Email Group"
+msgid "Unable to add the selected addresses. Please try again."
+msgstr "Impossible d'ajouter les adresses sélectionnées. Veuillez réessayer."
+
+#: frappe/public/js/frappe/email/email_group_dialog/Dialog.vue:870 frappe/public/js/frappe/email/email_group_dialog/background_add.js:30
+msgctxt "Email Group"
+msgid "The matching documents have changed. Preview the filter again."
+msgstr "Les documents correspondants ont changé. Prévisualisez à nouveau le filtre."
+
+#: frappe/public/js/frappe/email/email_group_dialog/access.js:341
+msgctxt "Email Group"
+msgid "Could not open email preferences."
+msgstr "Impossible d'ouvrir les préférences d'e-mail."
+
+#: frappe/public/js/frappe/email/email_group_dialog/access.js:370
+msgctxt "Email Group"
+msgid "{0} new opposition(s) created; {1} already existed."
+msgstr "{0} nouvelle(s) opposition(s) créée(s) ; {1} existai(en)t déjà."
+
+#: frappe/public/js/frappe/email/email_group_dialog/access.js:379
+msgctxt "Email Group"
+msgid "Could not remove Contact email addresses from this commercial mailing list."
+msgstr "Impossible de retirer les adresses e-mail du contact de cette liste de diffusion commerciale."
+
+#: frappe/public/js/frappe/email/email_group_dialog/add_members_dialog.js:49
+msgctxt "Email Group"
+msgid "Include child groups"
+msgstr "Inclure les groupes enfants"
+
+#: frappe/public/js/frappe/email/email_group_dialog/add_members_dialog.js:237
+msgctxt "Email Group"
+msgid "Email address"
+msgstr "Adresse e-mail"
+
+#: frappe/public/js/frappe/email/email_group_dialog/CandidateRow.vue:176
+msgctxt "Email Group"
+msgid "Complete the record"
+msgstr "Compléter l'enregistrement"
+
+#: frappe/public/js/frappe/email/email_group_dialog/dialog.js:181
+msgctxt "Email Group"
+msgid "Unable to create the mailing list. Please try again."
+msgstr "Impossible de créer la liste de diffusion. Veuillez réessayer."
+
+#: frappe/public/js/frappe/email/email_group_dialog/dialog.js:197
+msgctxt "Email Group"
+msgid "Unable to load the customer record."
+msgstr "Impossible de charger la fiche client."
+
+#: frappe/public/js/frappe/email/email_group_dialog/background_add.js:102
+msgctxt "Email Group"
+msgid "The background task's result is uncertain and it may still be running. Check the list before trying again."
+msgstr "Le résultat de la tâche en arrière-plan est incertain et elle peut encore être en cours. Vérifiez la liste avant de réessayer."
+
+#: frappe/public/js/frappe/email/email_group_dialog/background_add.js:115
+msgctxt "Email Group"
+msgid "The background add failed or its result is no longer available. Check the list before trying again."
+msgstr "L'ajout en arrière-plan a échoué ou son résultat n'est plus disponible. Vérifiez la liste avant de réessayer."
+
+#: frappe/public/js/frappe/email/email_group_dialog/background_add.js:121
+msgctxt "Email Group"
+msgid "Unable to check the background add. Reload this page to retry the status check."
+msgstr "Impossible de vérifier l'ajout en arrière-plan. Rechargez cette page pour relancer la vérification du statut."
+
+#: frappe/public/js/frappe/email/email_group_dashboard/SourceFilters.vue:60 frappe/public/js/frappe/email/email_group_dashboard/SourcesTable.vue:114 frappe/public/js/frappe/email/email_group_dashboard/SourcesTable.vue:135 frappe/public/js/frappe/email/email_group_dashboard/SourceFallback.vue:41
+msgctxt "Email Group Source"
+msgid "Unable to update the source. Check your permissions and try again."
+msgstr "Impossible de mettre à jour la source. Vérifiez vos permissions et réessayez."
+
+#: frappe/public/js/frappe/email/email_group_dashboard/MemberDashboard.vue:38
+msgctxt "Email Group"
+msgid "From a customer group"
+msgstr "Depuis un groupe de clients"
+
+#: frappe/public/js/frappe/email/email_group_dashboard/MemberDashboard.vue:46
+msgctxt "Email Group"
+msgid "From a CSV file"
+msgstr "Depuis un fichier CSV"
+
+#: frappe/public/js/frappe/email/email_group_dashboard/MemberDashboard.vue:46
+msgctxt "Email Group"
+msgid "Coming soon"
+msgstr "Bientôt disponible"
+
+#: frappe/public/js/frappe/email/email_group_dashboard/MemberDashboard.vue:101
+msgctxt "Email Group Member Source"
+msgid "Origin"
+msgstr "Origine"
+
+#: frappe/public/js/frappe/email/email_group_dashboard/MemberDashboard.vue:108
+msgctxt "Email Group"
+msgid "Unsubscribe"
+msgstr "Désinscrire"
+
+#: frappe/public/js/frappe/email/email_group_dashboard/sync.js:33
+msgctxt "Email Group"
+msgid "Could not start synchronization"
+msgstr "Impossible de démarrer la synchronisation"
+
+#: frappe/public/js/frappe/email/email_group_dashboard/sync.js:34
+msgctxt "Email Group"
+msgid "Please try again."
+msgstr "Veuillez réessayer."
+
+#: frappe/public/js/frappe/email/email_group_dashboard/SourcesTable.vue:153
+msgctxt "Email Group Source"
+msgid "Configuration incomplete: this dynamic list has no source. Add a source to synchronize it."
+msgstr "Configuration incomplète : cette liste dynamique n'a aucune source. Ajoutez une source pour la synchroniser."
+
+#: frappe/public/js/frappe/email/email_group_dashboard/SourcesTable.vue:157
+msgctxt "Email Group Source"
+msgid "Configuration incomplete: this dynamic list has no enabled source. Enable a source to synchronize it."
+msgstr "Configuration incomplète : cette liste dynamique n'a aucune source activée. Activez une source pour la synchroniser."
+
+#: frappe/public/js/frappe/email/email_group_dashboard/SourcesTable.vue:178
+msgctxt "Email Group Source"
+msgid "Unable to display filters"
+msgstr "Impossible d'afficher les filtres"
+
+#: frappe/public/js/frappe/email/email_group_dashboard/dashboard.js:500
+msgctxt "Email Group"
+msgid "Could not retry synchronization."
+msgstr "Impossible de relancer la synchronisation."
+
+#: frappe/public/js/frappe/email/email_group_dashboard/dashboard.js:514
+msgctxt "Email Group"
+msgid "Could not cancel synchronization."
+msgstr "Impossible d'annuler la synchronisation."
+
+#: frappe/public/js/frappe/email/email_group_dashboard/dashboard.js:753
+msgctxt "Email Group"
+msgid "{0} member(s) unsubscribed from this mailing list."
+msgstr "{0} membre(s) désinscrit(s) de cette liste de diffusion."
+
+#: frappe/public/js/frappe/email/email_group_copy_addresses/dialog.js:127
+msgctxt "Email Group"
+msgid "Could not load eligible email addresses."
+msgstr "Impossible de charger les adresses e-mail éligibles."

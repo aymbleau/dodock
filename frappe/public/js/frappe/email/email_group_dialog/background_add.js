@@ -25,30 +25,20 @@ function write_jobs(jobs) {
 }
 
 // @dokos
-function show_result(result, fallback = {}) {
+function show_result(result) {
 	if (result.filter_changed) {
-		frappe.msgprint(__("The matching documents have changed. Preview the filter again."));
+		frappe.show_alert({ message: __("The matching documents have changed. Preview the filter again.", null, "Email Group"), indicator: "orange" });
 		return;
 	}
 	const summary = result.summary || {};
-	const parts = [
-		__("Documents analyzed: {0}", [summary.documents ?? fallback.documents ?? 0]),
-		__("Unique addresses found: {0}", [summary.candidates ?? fallback.candidates ?? 0]),
-		__("Addresses selected: {0}", [summary.selected ?? fallback.selected ?? 0]),
-		__("Addresses added: {0}", [summary.added ?? 0]),
-		__("Addresses not added: {0}", [summary.not_added ?? 0]),
-	];
-	if (summary.no_permission) parts.push(__("Documents not permitted: {0}", [summary.no_permission]));
-	if (summary.excluded) parts.push(__("Excluded addresses: {0}", [summary.excluded]));
-	if (summary.no_contact) parts.push(__("Without a contact: {0}", [summary.no_contact]));
-	if (summary.no_email) parts.push(__("Without an email address: {0}", [summary.no_email]));
-	const toast = frappe.ui.toast({
-		message: __("Mailing list update"),
-		description: parts.join("\n"),
+	frappe.ui.toast({
+		message: __("{0} addresses added", [summary.added ?? 0], "Email Group"),
+		description: summary.not_added
+			? __("{0} addresses not added", [summary.not_added], "Email Group")
+			: undefined,
 		type: summary.not_added ? "warning" : "success",
-		duration: 25000,
+		duration: 7000,
 	});
-	toast.$el.find(".es-toast__description").css("white-space", "pre-line");
 }
 
 // @dokos
@@ -84,7 +74,7 @@ async function track(job, on_result) {
 			description = __("The task failed or its result is unavailable. Check the list before trying again.");
 			type = "error";
 		}
-		const options = { message: __("Adding to {0}", [job.email_group]), description, type, duration: 0 };
+		const options = { message: __("Adding to {0}", [job.email_group]), description, type, duration: ["failed", "filter_changed", "uncertain"].includes(status) ? 8000 : 0 };
 		if (progress_toast) progress_toast.update(options);
 		else progress_toast = frappe.ui.toast(options);
 		const bar = new frappe.ui.Progress({ value, label: __("Address processing") });
@@ -108,8 +98,8 @@ async function track(job, on_result) {
 				update_progress(response.result?.filter_changed ? "filter_changed" : response.status, response.progress, response.result);
 			}
 			if (response.status === "uncertain" && response.status !== last_status) {
-				frappe.msgprint({
-					message: __("The background task's result is uncertain and it may still be running. Check the list before trying again."),
+				frappe.show_alert({
+					message: __("The background task's result is uncertain and it may still be running. Check the list before trying again.", null, "Email Group"),
 					indicator: "orange",
 				});
 			}
@@ -122,13 +112,13 @@ async function track(job, on_result) {
 			if (["failed", "unavailable", "finished"].includes(response.status)) {
 				update_progress("failed");
 				write_jobs(read_jobs().filter((item) => item.job_id !== job.job_id));
-				frappe.msgprint({ message: __("The background add failed or its result is no longer available. Check the list before trying again."), indicator: "red" });
+				frappe.show_alert({ message: __("The background add failed or its result is no longer available. Check the list before trying again.", null, "Email Group"), indicator: "red" });
 				return;
 			}
 		}
 	} catch {
 		update_progress("uncertain");
-		frappe.msgprint({ message: __("Unable to check the background add. Reload this page to retry the status check."), indicator: "red" });
+		frappe.show_alert({ message: __("Unable to check the background add. Reload this page to retry the status check.", null, "Email Group"), indicator: "red" });
 	} finally {
 		active.delete(job.job_id);
 	}

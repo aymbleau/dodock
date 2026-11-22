@@ -40,6 +40,7 @@ frappe.ui.FieldSelect = class FieldSelect {
 	}
 
 	get_label(item) {
+		if (item.selected_label) return item.selected_label; // @dokos
 		return item.group ? `${item.label} (${item.group})` : item.label;
 	}
 
@@ -233,13 +234,15 @@ frappe.ui.FieldSelect = class FieldSelect {
 			frappe.model.no_value_type.indexOf(df.fieldtype) == -1 &&
 			!(me.fields_by_name[df.parent] && me.fields_by_name[df.parent][df.fieldname])
 		) {
-			this.options.push({
+			// @dokos
+			const option = {
 				label: label,
 				value: table + "." + df.fieldname,
 				fieldname: df.fieldname,
 				doctype: df.parent,
 				group: group,
-			});
+			};
+			this.options.push({ ...option, ...this.field_option?.(option) }); // @dokos
 			if (!me.fields_by_name[df.parent]) me.fields_by_name[df.parent] = {};
 			me.fields_by_name[df.parent][df.fieldname] = df;
 		}

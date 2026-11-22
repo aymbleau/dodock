@@ -13,6 +13,24 @@ from frappe.tests import IntegrationTestCase
 
 class TestEmailQueue(IntegrationTestCase):
 	# @dokos
+	def test_mailing_list_open_tracking_overrides_account_setting(self):
+		from frappe.email.doctype.email_queue.email_queue import SendMailContext
+
+		context = object.__new__(SendMailContext)
+		context.queue_doc = frappe._dict(reference_doctype="Email Group", communication="test-message")
+		context.email_account_doc = frappe._dict(track_email_status=1)
+		with patch("frappe.email.doctype.email_queue.email_queue.frappe.db.get_value") as get_value:
+			get_value.return_value = "Disabled"
+			self.assertEqual(context.get_tracker_str("test@example.com"), "")
+			get_value.return_value = "Enabled"
+			context.email_account_doc.track_email_status = 0
+			self.assertIn("mark_email_as_seen", context.get_tracker_str("test@example.com"))
+			get_value.return_value = "Default"
+			self.assertEqual(context.get_tracker_str("test@example.com"), "")
+			context.email_account_doc.track_email_status = 1
+			self.assertIn("mark_email_as_seen", context.get_tracker_str("test@example.com"))
+
+	# @dokos
 	def test_mailing_list_queue_rechecks_current_eligibility(self):
 		from frappe.email.doctype.email_group.email_group_service import add_members, create_opposition
 		from frappe.email.doctype.email_group.test_utils import make_email_group

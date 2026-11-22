@@ -25,6 +25,97 @@ def eligible_user_emails(filters=None):
 
 class TestEmailGroup(IntegrationTestCase):
 	# @dokos
+	def test_bulk_service_unsubscribe_requires_reason(self):
+		from frappe.email.doctype.email_group.email_group import remove_email_group_members
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		group = frappe.get_doc({
+			"doctype": "Email Group",
+			"title": f"Service bulk {frappe.generate_hash(length=8)}",
+			"email_group_type": "Service",
+			"default_legal_basis": "Contractual Necessity",
+		}).insert()
+		domain = f"{frappe.generate_hash(length=8)}.example.com"
+		emails = [f"member-{index}@{domain}" for index in range(2)]
+		members = [row["member"] for row in add_members(group.name, emails)["results"]]
+		with self.assertRaises(frappe.ValidationError):
+			remove_email_group_members(group.name, members, action="unsubscribe")
+		result = remove_email_group_members(group.name, members, reason="Requested", action="unsubscribe")
+		self.assertEqual(result["removed"], 2)
+		for email in emails:
+			self.assertTrue(frappe.db.exists("Email Group Unsubscribe", {"email": email, "email_group": group.name}))
+
+	# @dokos
+	def test_bulk_actions_accept_members_selected_from_different_pages(self):
+		from frappe.email.doctype.email_group.email_group import get_dashboard_data, remove_email_group_members
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		group = make_email_group(f"Dashboard bulk pages {frappe.generate_hash(length=8)}")
+		domain = f"{frappe.generate_hash(length=8)}.example.com"
+		emails = [f"member-{index}@{domain}" for index in range(4)]
+		add_members(group.name, emails)
+		first = get_dashboard_data(group.name, page_length=2)["members"]
+		second = get_dashboard_data(group.name, start=2, page_length=2)["members"]
+		selected = [first[0]["name"], second[0]["name"]]
+		self.assertEqual(remove_email_group_members(group.name, selected, action="remove"), {"removed": 2})
+		self.assertFalse(frappe.db.exists("Email Group Unsubscribe", {"email": emails[0], "email_group": group.name}))
+		add_members(group.name, [emails[0], emails[2]])
+		self.assertEqual(remove_email_group_members(group.name, selected, action="unsubscribe"), {"removed": 2})
+		for email in (emails[0], emails[2]):
+			self.assertTrue(frappe.db.exists("Email Group Unsubscribe", {"email": email, "email_group": group.name}))
+
+	# @dokos
+	def test_dashboard_page_size_and_pagination(self):
+		from frappe.email.doctype.email_group.email_group import get_dashboard_data
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		group = make_email_group(f"Dashboard pages {frappe.generate_hash(length=8)}")
+		domain = f"{frappe.generate_hash(length=8)}.example.com"
+		emails = [f"member-{index:03d}@{domain}" for index in range(55)]
+		add_members(group.name, emails, origin={"origin_type": "Manual", "active": 1})
+
+		for size, expected in [(20, 20), (50, 50), (100, 55), (500, 55)]:
+			with self.subTest(size=size):
+				result = get_dashboard_data(group.name, page_length=size, relationship="Unlinked")
+				self.assertEqual(len(result["members"]), expected)
+				self.assertEqual(result["total"], 55)
+				self.assertEqual(result["page_length"], size)
+		first = get_dashboard_data(group.name, page_length=50)
+		second = get_dashboard_data(group.name, start=50, page_length=50)
+		self.assertEqual(len(second["members"]), 5)
+		self.assertFalse({row["name"] for row in first["members"]} & {row["name"] for row in second["members"]})
+		self.assertEqual(get_dashboard_data(group.name, page_length=9999)["page_length"], 500)
+		self.assertEqual(get_dashboard_data(group.name, page_length=-1)["page_length"], 1)
+
+	# @dokos
+	def test_dashboard_filters_registration_date(self):
+		from frappe.email.doctype.email_group.email_group import get_dashboard_data
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		group = make_email_group(f"Dashboard registration {frappe.generate_hash(length=8)}")
+		email = f"registration.{frappe.generate_hash(length=8)}@example.com"
+		member = add_members(group.name, [email])["results"][0]["member"]
+		frappe.db.set_value("Email Group Member", member, "creation", "2026-11-17 12:00:00")
+		filters = [["creation", "Between", ["2026-11-17", "2026-11-18"]]]
+		self.assertEqual(get_dashboard_data(group.name, dashboard_filters=json.dumps(filters))["total"], 1)
+		filters.append(["creation", ">", "2026-11-17"])
+		self.assertEqual(get_dashboard_data(group.name, dashboard_filters=json.dumps(filters))["total"], 0)
+
+	# @dokos
+	def test_dashboard_filters_multiple_member_origins(self):
+		from frappe.email.doctype.email_group.email_group import get_dashboard_data
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		group = make_email_group(f"Dashboard origins {frappe.generate_hash(length=8)}")
+		email = f"multiple-origins.{frappe.generate_hash(length=8)}@example.com"
+		add_members(group.name, [email], origin={"origin_type": "Manual", "active": 1})
+		add_members(group.name, [email], origin={"origin_type": "Import", "active": 1})
+		filters = [["origin_type", "=", "Manual"], ["origin_type", "=", "Import"]]
+		self.assertEqual(get_dashboard_data(group.name, dashboard_filters=json.dumps(filters))["total"], 1)
+		filters.append(["origin_type", "!=", "Import"])
+		self.assertEqual(get_dashboard_data(group.name, dashboard_filters=json.dumps(filters))["total"], 0)
+
+	# @dokos
 	def test_saving_stale_group_preserves_current_subscriber_total(self):
 		from frappe.email.doctype.email_group.email_group_service import add_members
 
@@ -213,6 +304,43 @@ class TestEmailGroup(IntegrationTestCase):
 		persisted = frappe.get_doc("Email Group Member", member_name)
 		self.assertEqual({row.origin_type for row in persisted.sources}, {"Manual", "Dynamic"})
 		self.assertEqual(next(row.filter_snapshot for row in persisted.sources if row.origin_type == "Dynamic"), filters)
+
+	# @dokos
+	def test_preview_respects_generic_fallback_flag(self):
+		from frappe.email.doctype.email_group import email_group_resolver as resolver
+		from frappe.email.doctype.email_group import email_group_service as service
+
+		with (
+			patch.object(service, "get_writable_group"),
+			patch.object(resolver, "validate_source_email_group"),
+			patch.object(resolver, "resolve_candidates", return_value={"results": []}) as resolve,
+		):
+			resolver.preview_candidates([], "Example", allow_generic_fallback="0")
+			self.assertFalse(resolve.call_args.kwargs["allow_generic_fallback"])
+			resolver.preview_candidates([], "Example", allow_generic_fallback="1")
+			self.assertTrue(resolve.call_args.kwargs["allow_generic_fallback"])
+
+	# @dokos
+	def test_eligible_doctype_list_excludes_submittable_documents(self):
+		from frappe.email.doctype.email_group import email_group_resolver as resolver
+		from frappe.email.doctype.email_group_settings import email_group_settings
+
+		def get_records(doctype, filters=None, pluck=None):
+			if doctype == "DocType":
+				self.assertEqual(filters["is_submittable"], 0)
+				return ["Contact", "Customer"]
+			if doctype == "DocField":
+				return ["Customer", "Delivery Note", "Subcontracting Order"]
+			return []
+
+		with (
+			patch.object(email_group_settings, "is_enabled", return_value=True),
+			patch.object(frappe, "get_all", side_effect=get_records),
+			patch.object(frappe, "has_permission", return_value=True),
+			patch.object(resolver, "check_doctype_eligibility", return_value={"eligible": True}),
+		):
+			names = {row["doctype"] for row in resolver.get_eligible_doctypes()}
+		self.assertEqual(names, {"Contact", "Customer"})
 
 	# @dokos
 	def test_eligible_doctype_search_filters_and_pages_results(self):
@@ -1438,6 +1566,13 @@ class TestEmailGroup(IntegrationTestCase):
 			)
 			other_legal_basis_data = get_dashboard_data(email_group.name, legal_basis="Legacy - Undocumented")
 			generic_origin_data = get_dashboard_data(email_group.name, origin_type="Generic")
+			# @dokos
+			origin_equals = get_dashboard_data(email_group.name, dashboard_filters=json.dumps([["origin_type", "=", "Generic"]]))
+			origin_differs = get_dashboard_data(email_group.name, dashboard_filters=json.dumps([["origin_type", "!=", "Generic"]]))
+			origin_contains = get_dashboard_data(email_group.name, dashboard_filters=json.dumps([["origin_type", "like", "%ner%"]]))
+			combined = get_dashboard_data(email_group.name, category="Unsubscribed", dashboard_filters=json.dumps([["origin_type", "=", "Generic"], ["relationship", "=", "Unlinked"]]))
+			with self.assertRaises(frappe.ValidationError):
+				get_dashboard_data(email_group.name, dashboard_filters=json.dumps([["origin_type", ">", "Generic"]]))
 			unlinked_data = get_dashboard_data(email_group.name, relationship="Unlinked")
 			search_data = get_dashboard_data(email_group.name, search=active_email)
 			name_search_data = get_dashboard_data(email_group.name, search="Ada Lovelace")
@@ -1457,6 +1592,11 @@ class TestEmailGroup(IntegrationTestCase):
 		self.assertEqual(legal_basis_data["total"], 2)
 		self.assertEqual(other_legal_basis_data["total"], 0)
 		self.assertEqual([member["email"] for member in generic_origin_data["members"]], [generic_email])
+		# @dokos
+		self.assertEqual([member["email"] for member in origin_equals["members"]], [generic_email])
+		self.assertEqual([member["email"] for member in origin_differs["members"]], [active_email])
+		self.assertEqual([member["email"] for member in origin_contains["members"]], [generic_email])
+		self.assertEqual([member["email"] for member in combined["members"]], [generic_email])
 		self.assertEqual(unlinked_data["total"], 2)
 		self.assertTrue(generic_data["members"][0]["unsubscribed_on"])
 		self.assertEqual([member["email"] for member in search_data["members"]], [active_email])
@@ -1698,10 +1838,29 @@ class TestEmailGroup(IntegrationTestCase):
 		):
 			with self.set_user(manager.name):
 				sources = get_add_from_sources(email_group.name)
-			self.assertEqual([source["label"] for source in sources], ["Test Source"])
+			self.assertIn("Test Source", [source["label"] for source in sources])
 			frappe.set_user("Guest")
 			try:
 				with self.assertRaises(frappe.PermissionError):
 					get_add_from_sources(email_group.name)
 			finally:
 				frappe.set_user("Administrator")
+
+	# @dokos
+	def test_customer_group_source_available_without_app_hook(self):
+		from frappe.email.doctype.email_group import email_group_resolver as resolver
+		from frappe.email.doctype.email_group import email_group_service as service
+
+		with (
+			patch.object(service, "get_writable_group"),
+			patch.object(frappe, "get_hooks", return_value=[]),
+			patch.object(frappe.db, "exists", return_value=True),
+			patch.object(frappe, "has_permission", return_value=True),
+			patch.object(frappe, "get_meta") as get_meta,
+		):
+			get_meta.return_value.has_field.return_value = True
+			sources = resolver.get_add_from_sources("Example")
+			self.assertEqual(sources[0]["key"], "customer_group")
+			self.assertTrue(sources[0]["include_children"])
+			frappe.has_permission.side_effect = lambda doctype, *args: doctype != "Customer Group"
+			self.assertEqual(resolver.get_add_from_sources("Example"), [])

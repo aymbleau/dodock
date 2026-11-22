@@ -13,6 +13,9 @@ from frappe import _
 from frappe.model.document import Document
 
 # @dokos
+from frappe.email.doctype.email_group.member_dashboard_filters import MemberDashboardFilters
+
+# @dokos
 from frappe.query_builder.functions import Lower, Trim
 from frappe.utils import split_emails, validate_email_address
 
@@ -47,8 +50,8 @@ class EmailGroup(Document):
 	def validate(self):
 		if not self.is_new():
 			self.total_subscribers = self.get_total_subscribers()
+			self.validate_nature_lock()
 
-		# @dokos
 		if self.email_group_type == "Legacy":
 			previous = self.get_doc_before_save()
 			if not previous or previous.email_group_type != "Legacy":
@@ -66,6 +69,20 @@ class EmailGroup(Document):
 		if self.email_group_type == "Marketing":
 			self.default_legal_basis = "Consent (Opt-In)"
 
+	# @dokos
+	def validate_nature_lock(self):
+		frappe.db.get_value("Email Group", self.name, "name", for_update=True)
+		previous = self.get_doc_before_save()
+		if previous and previous.email_group_type != self.email_group_type and previous.has_been_used():
+			frappe.throw(_("The list nature cannot be changed after an email has been sent.", context="Email Group"))
+		self.nature_locked = bool(previous and previous.nature_locked)
+
+	# @dokos
+	def has_been_used(self):
+		return bool(self.nature_locked or frappe.db.exists("Email Queue", {
+			"reference_doctype": "Email Group", "reference_name": self.name,
+		}))
+
 	def onload(self):
 		singles = [d.name for d in frappe.get_all("DocType", "name", {"issingle": 1})]
 		import_types = [
@@ -75,6 +92,8 @@ class EmailGroup(Document):
 		]
 		import_types.sort(key=lambda x: x["label"])
 		self.get("__onload").import_types = import_types
+		# @dokos
+		self.get("__onload").nature_locked = not self.is_new() and self.has_been_used()
 
 	# @dokos
 	def import_from(self, doctype, filters=None, auto_update=False):
@@ -597,17 +616,19 @@ def get_dashboard_data(
 	legal_basis_source: str = "",
 	origin_type: str = "",
 	relationship: str = "",
+	dashboard_filters: str = "",
 ) -> dict:
 	group = frappe.get_doc("Email Group", email_group)
 	group.check_permission("read")
 	start = max(int(start or 0), 0)
-	page_length = min(max(int(page_length or 20), 1), 100)
+	page_length = min(max(int(page_length or 20), 1), 500)  # @dokos
 
 	members = frappe.get_list(
 		"Email Group Member",
 		filters={"email_group": email_group},
 		fields=[
 			"name",
+			"creation",
 			"email",
 			"first_name",
 			"last_name",
@@ -666,6 +687,7 @@ def get_dashboard_data(
 		counts["error"] += int(bool(member.mailbox_not_found))
 		row = {
 			"name": member.name,
+			"creation": member.creation,
 			"email": member.email,
 			"member_label": " ".join(filter(None, (member.first_name, member.last_name)))
 			if not member.contact
@@ -721,8 +743,12 @@ def get_dashboard_data(
 				for source in row["sources"]
 			)
 		]
+
 	if relationship:
 		filtered_rows = [row for row in filtered_rows if row["relationship"] == relationship]
+	# @dokos
+	member_filters = MemberDashboardFilters(frappe.parse_json(dashboard_filters) if dashboard_filters else [])
+	filtered_rows = [row for row in filtered_rows if member_filters.matches(row)]
 	if search:
 		needle = search.strip().casefold()
 		filtered_rows = [
@@ -1109,7 +1135,7 @@ def import_from(name: str | int, doctype: str, filters: Any = None, auto_update:
 # @dokos
 @frappe.whitelist()
 def save_import_source_config(
-	name: str, doctype: str, filters: Any = None, selection_mode: str = "Primary Contact"
+	name: str, doctype: str, filters: Any = None, selection_mode: str = "Primary Contact", allow_generic_fallback: bool = True
 ) -> str:
 	group = frappe.get_doc("Email Group", name)
 	group.check_permission("write")
@@ -1118,7 +1144,7 @@ def save_import_source_config(
 	frappe.has_permission(doctype, "read", throw=True)
 	parsed_filters = frappe.parse_json(filters) if isinstance(filters, str) else filters or []
 	filters = frappe.as_json(parsed_filters)
-	generic_field = _first_email_field(doctype)
+	generic_field = _first_email_field(doctype) if allow_generic_fallback else None
 	sources = frappe.get_list(
 		"Email Group Source",
 		filters={"email_group": group.name, "source_doctype": doctype, "enabled": 1},
@@ -1184,16 +1210,16 @@ def add_subscribers(  # @dokos
 		send_welcome_email(welcome_email, item["email"], name)
 
 	# @dokos
-	messages = [_("{0} subscribers added").format(len(added))]
+	messages = [_("{0} subscribers added", context="Email Group").format(len(added))]
 	if already_subscribed:
-		messages.append(_("{0} already subscribed to this group").format(already_subscribed))
+		messages.append(_("{0} already subscribed to this group", context="Email Group").format(already_subscribed))
 	if result["counts"]["excluded"]:
-		messages.append(_("{0} excluded").format(result["counts"]["excluded"]))
+		messages.append(_("{0} excluded", context="Email Group").format(result["counts"]["excluded"]))
 	if result["counts"]["error"]:
-		messages.append(_("{0} invalid").format(result["counts"]["error"]))
+		messages.append(_("{0} invalid", context="Email Group").format(result["counts"]["error"]))
 
 	# @dokos
-	frappe.msgprint("<br>".join(messages))
+	frappe.msgprint("<br>".join(messages), alert=True, indicator="green")
 
 	return frappe.get_doc("Email Group", name).update_total_subscribers()
 

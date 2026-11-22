@@ -8,12 +8,13 @@ See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 import json
 import re
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch  # @dokos
 
 import frappe
 from frappe import scrub
 from frappe.email.doctype.email_group.test_utils import make_email_group
 from frappe.modules.utils import get_doc_path
+from frappe.tests import IntegrationTestCase
 from frappe.tests.utils import FrappeTestCase
 
 
@@ -41,6 +42,119 @@ class TestDokosEmailGroupSourcesDisplay(FrappeTestCase):
 		)
 		self.assertTrue(fields["import_doctype"]["hidden"])
 		self.assertTrue(fields["import_filters_display"]["hidden"])
+
+
+# @dokos
+class TestDokosEmailGroupSendingPreferences(IntegrationTestCase):
+	"""Keep the mailing-list sending preferences and their per-message tracking choice."""
+
+	# @dokos
+	def test_preferences_are_available_in_settings(self):
+		path = Path(frappe.get_app_path("frappe", "email", "doctype", "email_group", "email_group.json"))
+		definition = json.loads(path.read_text())
+		fields = {field["fieldname"]: field for field in definition["fields"]}
+		order = definition["field_order"]
+		for fieldname in ("track_opens_by_default", "preferred_email_account"):
+			self.assertLess(order.index("settings_tab"), order.index(fieldname))
+			self.assertLess(order.index(fieldname), order.index("synchronization_tab"))
+		self.assertEqual(fields["track_opens_by_default"]["default"], "0")
+		self.assertEqual(fields["preferred_email_account"]["options"], "Email Account")
+
+	# @dokos
+	def test_communication_keeps_per_message_tracking_field(self):
+		path = Path(frappe.get_app_path("frappe", "core", "doctype", "communication", "communication.json"))
+		definition = json.loads(path.read_text())
+		fields = {field["fieldname"]: field for field in definition["fields"]}
+		self.assertIn("mailing_list_open_tracking", definition["field_order"])
+		field = fields["mailing_list_open_tracking"]
+		self.assertEqual(field["fieldtype"], "Select")
+		self.assertEqual(field["default"], "Default")
+		self.assertEqual(field["options"], "Default\nEnabled\nDisabled")
+		self.assertTrue(field["hidden"])
+		self.assertTrue(field["read_only"])
+
+	# @dokos
+	def test_send_preserves_choice_and_defaults_to_disabled(self):
+		from frappe.core.doctype.communication import email
+		from frappe.email.doctype.email_group import email_group as email_group_module
+
+		with (
+			patch.object(frappe.permissions, "is_system_user", return_value=True),
+			patch.object(frappe, "has_permission"),
+			patch.object(frappe.db, "get_value"),
+			patch.object(email_group_module, "validate_email_group_recipients"),
+			patch.object(email, "_make") as make,
+		):
+			for value, expected in ((None, 0), (0, 0), (1, 1)):
+				email.make(doctype="Email Group", name="test-list", send_email=1, track_email_opens=value)
+				self.assertEqual(make.call_args.kwargs["track_email_opens"], expected)
+
+	# @dokos
+	def test_queued_email_keeps_its_tracking_choice(self):
+		from frappe.email.doctype.email_queue.email_queue import SendMailContext
+
+		context = object.__new__(SendMailContext)
+		context.queue_doc = frappe._dict(reference_doctype="Email Group", communication="test-message")
+		context.email_account_doc = frappe._dict(track_email_status=1)
+		with patch.object(frappe.db, "get_value") as get_value:
+			get_value.return_value = "Disabled"
+			self.assertEqual(context.get_tracker_str("person@example.com"), "")
+			context.email_account_doc.track_email_status = 0
+			get_value.return_value = "Enabled"
+			self.assertIn("mark_email_as_seen", context.get_tracker_str("person@example.com"))
+			get_value.return_value = "Default"
+			self.assertEqual(context.get_tracker_str("person@example.com"), "")
+
+
+# @dokos
+class TestDokosEmailGroupNatureLock(IntegrationTestCase):
+	"""A list cannot change nature after an email has been queued."""
+
+	# @dokos
+	def test_nature_lock_field_is_protected(self):
+		path = Path(frappe.get_app_path("frappe", "email", "doctype", "email_group", "email_group.json"))
+		definition = json.loads(path.read_text())
+		fields = {field["fieldname"]: field for field in definition["fields"]}
+		self.assertIn("nature_locked", definition["field_order"])
+		field = fields["nature_locked"]
+		self.assertEqual(field["fieldtype"], "Check")
+		self.assertEqual(field["default"], "0")
+		self.assertTrue(field["hidden"])
+		self.assertTrue(field["read_only"])
+
+	# @dokos
+	def test_existing_queue_locks_nature_and_empty_queue_does_not(self):
+		from frappe.email.doctype.email_group.email_group import EmailGroup
+
+		group = frappe._dict(name="test-list", nature_locked=0)
+		with patch.object(frappe.db, "exists", return_value=False):
+			self.assertFalse(EmailGroup.has_been_used(group))
+		with patch.object(frappe.db, "exists", return_value=True):
+			self.assertTrue(EmailGroup.has_been_used(group))
+		group.nature_locked = 1
+		with patch.object(frappe.db, "exists", return_value=False):
+			self.assertTrue(EmailGroup.has_been_used(group))
+
+	# @dokos
+	def test_locked_nature_cannot_be_changed_or_cleared(self):
+		from frappe.email.doctype.email_group.email_group import EmailGroup
+
+		previous = MagicMock(email_group_type="Marketing", nature_locked=1)
+		previous.has_been_used.return_value = True
+		group = MagicMock(name="test-list", email_group_type="Service", nature_locked=0)
+		group.name = "test-list"
+		group.get_doc_before_save.return_value = previous
+		with patch.object(frappe.db, "get_value"):
+			with self.assertRaises(frappe.ValidationError):
+				EmailGroup.validate_nature_lock(group)
+			group.email_group_type = "Marketing"
+			EmailGroup.validate_nature_lock(group)
+			self.assertTrue(group.nature_locked)
+			previous.nature_locked = 0
+			previous.has_been_used.return_value = False
+			group.email_group_type = "Service"
+			EmailGroup.validate_nature_lock(group)
+			self.assertFalse(group.nature_locked)
 
 
 class TestDokosEmailGroupImportSource(FrappeTestCase):

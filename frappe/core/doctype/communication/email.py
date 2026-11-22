@@ -49,6 +49,7 @@ def make(
 	cc: str | list[str] | None = None,
 	bcc: str | list[str] | None = None,
 	read_receipt: str | int | bool | None = None,
+	track_email_opens: str | int | bool | None = None,  # @dokos
 	print_letterhead: int | bool = True,
 	letterhead: str | None = None,
 	email_template: str | None = None,
@@ -100,6 +101,7 @@ def make(
 		frappe.has_permission(doctype, doc=name, ptype="email", throw=True)
 		# @dokos
 		if doctype == "Email Group" and cint(send_email):
+			frappe.db.get_value("Email Group", name, "name", for_update=True)  # @dokos
 			from frappe.email.doctype.email_group.email_group import validate_email_group_recipients
 
 			validate_email_group_recipients(name, recipients or "", cc or "", bcc or "")
@@ -109,7 +111,13 @@ def make(
 	if letterhead:
 		frappe.has_permission("Letter Head", doc=letterhead, ptype="read", throw=True)
 
-	if raw_html and not (
+	if print_format:
+		from frappe.utils.print_utils import _print_format_doc_or_none
+
+		print_format_doc = _print_format_doc_or_none(print_format, doctype)
+		print_format = print_format_doc.name if print_format_doc else "Standard"
+
+	if raw_html and not (  # @dokos: Raw HTML requires an HTML-enabled template.
 		email_template and frappe.get_cached_value("Email Template", email_template, "use_html")
 	):
 		warn(
@@ -139,6 +147,7 @@ def make(
 		cc=cc,
 		bcc=bcc,
 		read_receipt=cint(read_receipt),
+		track_email_opens=cint(track_email_opens) if doctype == "Email Group" else None,  # @dokos
 		print_letterhead=print_letterhead,
 		letterhead=letterhead,
 		email_template=email_template,
@@ -173,6 +182,7 @@ def _make(
 	cc=None,
 	bcc=None,
 	read_receipt=None,
+	track_email_opens=None,  # @dokos
 	print_letterhead=True,
 	letterhead=None,
 	email_template=None,
@@ -210,6 +220,10 @@ def _make(
 			"email_template": email_template,
 			"message_id": get_string_between("<", get_message_id(), ">"),
 			"read_receipt": read_receipt,
+			# @dokos
+			"mailing_list_open_tracking": ("Enabled" if cint(track_email_opens) else "Disabled")
+			if doctype == "Email Group" and track_email_opens is not None
+			else "Default",
 			"has_attachment": 1 if attachments else 0,
 			"communication_type": communication_type,
 			"send_after": send_after,
@@ -262,6 +276,10 @@ def _make(
 			raw_html=raw_html,
 			add_css=add_css,
 		)
+
+	# @dokos
+	if doctype == "Email Group" and cint(send_email):
+		frappe.db.set_value("Email Group", name, "nature_locked", 1, update_modified=False)
 
 	emails_not_sent_to = comm.exclude_emails_list(include_sender=send_me_a_copy)
 

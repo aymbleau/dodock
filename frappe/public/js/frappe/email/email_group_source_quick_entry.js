@@ -91,7 +91,7 @@ frappe.ui.form.EmailGroupSourceQuickEntryForm = class extends frappe.ui.form.Qui
 						: Object.entries(saved).map(([field, value]) => [doctype, field, ...(Array.isArray(value) ? value : ["=", value])]);
 					this.source_filter_group.add_filters_to_filter_group(filters);
 				} catch {
-					frappe.msgprint(__("The saved filters could not be loaded."));
+					frappe.show_alert({ message: __("The saved filters could not be loaded.", null, "Email Group Source"), indicator: "red" });
 					return;
 				}
 			}

@@ -31,6 +31,7 @@
   "additional_info",
   "communication_date",
   "read_receipt",
+  "mailing_list_open_tracking",
   "send_after",
   "column_break_14",
   "sender_full_name",
@@ -211,6 +212,15 @@
    "fieldname": "read_receipt",
    "fieldtype": "Check",
    "label": "Sent Read Receipt",
+   "read_only": 1
+  },
+  {
+   "default": "Default",
+   "fieldname": "mailing_list_open_tracking",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Mailing List Open Tracking",
+   "options": "Default\nEnabled\nDisabled",
    "read_only": 1
   },
   {

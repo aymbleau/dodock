@@ -97,6 +97,29 @@
 			background-color: var(--fg-hover-color);
 		}
 	}
+
+	.shortcut-widget-box {
+		border-color: var(--dark-border-color);
+
+		&:is(:hover, :focus-visible) {
+			background-color: var(--fg-hover-color);
+		}
+	}
+
+	[data-page-route="Workspaces"]
+		.codex-editor
+		.codex-editor__redactor
+		.ce-block
+		.ce-block__content
+		.shortcut-widget-box:focus-visible {
+		outline: 2px solid var(--dodock-nav-active-color);
+		outline-offset: 2px;
+	}
+
+	.number-widget-box .widget-head .widget-title {
+		color: var(--text-muted);
+		font-weight: var(--weight-semibold);
+	}
 }
 
 :is(.widget.dashboard-widget-box, .widget.number-widget-box, .summary-card, .links-widget-box) {

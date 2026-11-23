@@ -111,6 +111,9 @@ frappe.ui.sidebar_item.get_route = function (item, edit_mode = false, shell = nu
 			name: item.link_to,
 			tab: item.tab,
 		};
+		// @dokos: doc_view drives which DocType view (Calendar, Planning, Kanban...) the link
+		// opens; it takes precedence over the "List" fallbacks below.
+		if (item.doc_view) args.doc_view = item.doc_view;
 		const filters_json = filters_as_options(item);
 		if (filters_json) {
 			if (item.link_type == "DocType") {

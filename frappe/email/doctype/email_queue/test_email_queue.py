@@ -109,16 +109,23 @@ class TestEmailQueue(IntegrationTestCase):
 				mail_context.smtp_server.session.sendmail.side_effect = smtplib.SMTPRecipientsRefused(
 					{allowed_email: (code, message)}
 				)
-				with patch("frappe.email.doctype.email_queue.email_queue.SendMailContext", return_value=mail_context):
+				with patch(
+					"frappe.email.doctype.email_queue.email_queue.SendMailContext", return_value=mail_context
+				):
 					with self.assertRaises(smtplib.SMTPRecipientsRefused):
 						queue.send(force_send=True)
-				self.assertEqual(frappe.db.get_value("Email Group Member", member, "mailbox_not_found"), expected)
+				self.assertEqual(
+					frappe.db.get_value("Email Group Member", member, "mailbox_not_found"), expected
+				)
 		finally:
 			frappe.flags.testing_email = False
 
 		new_builder = QueueBuilder(
-			recipients=[], bcc=[allowed_email, blocked_email], reference_doctype="Email Group",
-			reference_name=email_group.name, communication=communication.name,
+			recipients=[],
+			bcc=[allowed_email, blocked_email],
+			reference_doctype="Email Group",
+			reference_name=email_group.name,
+			communication=communication.name,
 		)
 		self.assertEqual(new_builder.final_bcc(), [])
 		self.assertEqual(queue.get_current_email_group_recipients(), set())
@@ -126,9 +133,11 @@ class TestEmailQueue(IntegrationTestCase):
 
 		with self.assertRaises(frappe.ValidationError):
 			get_copy_addresses_data(email_group.name, selected_emails=[allowed_email], for_sending=True)
-		with patch.object(queue, "update_status"), patch(
-			"frappe.email.doctype.email_queue.email_queue.notify_email_group_delivery_result"
-		), patch("frappe.email.doctype.email_queue.email_queue.SendMailContext") as context:
+		with (
+			patch.object(queue, "update_status"),
+			patch("frappe.email.doctype.email_queue.email_queue.notify_email_group_delivery_result"),
+			patch("frappe.email.doctype.email_queue.email_queue.SendMailContext") as context,
+		):
 			queue.send(force_send=True)
 			context.assert_not_called()
 
@@ -397,6 +406,15 @@ class TestEmailQueue(IntegrationTestCase):
 
 		self.assertIn(link, mock_session.sendmail.call_args.kwargs["msg"].decode())
 		self.assertNotIn(link, frappe.db.get_value("Email Queue", email_record.name, "message"))
+
+	def test_notification_keeps_large_recipient_list_in_one_queue(self):
+		recipients = [f"notify{index}@example.com" for index in range(101)]
+
+		queue = frappe.sendmail(
+			recipients=recipients, subject="Notification", message="Body", is_notification=True
+		)
+
+		self.assertCountEqual([row.recipient for row in queue.recipients], recipients)
 
 	@IntegrationTestCase.change_settings("System Settings", store_attached_pdf_document=0)
 	def test_print_attachment_renders_once_for_every_recipient(self):

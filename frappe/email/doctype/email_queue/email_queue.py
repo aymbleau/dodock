@@ -303,7 +303,9 @@ class EmailQueue(Document):
 		for rejected_email, (code, message) in error.recipients.items():
 			if rejected_email.strip().casefold() != email.strip().casefold() or not 500 <= code < 600:
 				continue
-			message = message.decode("utf-8", errors="replace") if isinstance(message, bytes) else str(message)
+			message = (
+				message.decode("utf-8", errors="replace") if isinstance(message, bytes) else str(message)
+			)
 			if re.search(r"\b5\.1\.1\b", message):
 				frappe.db.set_value(
 					"Email Group Member",
@@ -570,7 +572,9 @@ class SendMailContext:
 		# @dokos
 		tracking = None
 		if self.queue_doc.reference_doctype == "Email Group" and self.queue_doc.communication:
-			tracking = frappe.db.get_value("Communication", self.queue_doc.communication, "mailing_list_open_tracking")
+			tracking = frappe.db.get_value(
+				"Communication", self.queue_doc.communication, "mailing_list_open_tracking"
+			)
 		if tracking == "Disabled":  # @dokos
 			return ""
 		if tracking == "Enabled":  # @dokos
@@ -1070,7 +1074,9 @@ class QueueBuilder:
 		Sends email incase if it is requested to send now.
 		"""
 		final_recipients = self.final_recipients()
-		queue_separately = (final_recipients and self.queue_separately) or len(final_recipients) > 100
+		queue_separately = (final_recipients and self.queue_separately) or (
+			len(final_recipients) > 100 and not self.is_notification
+		)
 		if not (final_recipients + self.final_cc() + self.final_bcc()):
 			return []
 

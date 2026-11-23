@@ -186,6 +186,7 @@ frappe.ui.form.ControlDate = class ControlDate extends frappe.ui.form.ControlDat
 		});
 	}
 
+	// @dokos: always returns a string, "" for an empty box; no eval_expression (99996b6fec8)
 	/** @param {string | null} value */
 	parse(value) {
 		value = typeof value === "string" ? value : "";

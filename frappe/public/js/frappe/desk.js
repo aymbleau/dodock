@@ -432,6 +432,7 @@ frappe.Application = class Application {
 			);
 			frappe.container = new frappe.views.Container();
 			frappe.ui.setup_site_banners();
+			frappe.ui.setup_google_calendar_banner(); // @dokos
 		}
 	}
 	make_nav_bar() {

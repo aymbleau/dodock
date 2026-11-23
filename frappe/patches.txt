@@ -414,6 +414,7 @@ frappe.patches.dokos.v5_0.remove_document_sealing
 frappe.patches.dokos.v5_0.disable_data_retention_policies
 frappe.patches.dokos.v5_0.remove_google_analytics_settings
 frappe.patches.dokos.v5_0.move_repeating_notifications_to_automation_flows
+frappe.patches.dokos.v5_0.set_google_calendar_authorization_status
 
 [post_fixture_sync]
 frappe.patches.v17_0.add_core_pdf_generators_to_option_overrides

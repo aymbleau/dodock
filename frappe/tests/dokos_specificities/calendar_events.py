@@ -931,7 +931,8 @@ class TestDokosEventParticipantContactMatch(FrappeTestCase):
 	The frappe#47563 port (!13281) brought upstream's `_is_participant` and
 	`_participant_condition`, which read `ep.reference_doctype`: every Event list query
 	failed with an unknown column. The -Xtheirs resolution also replaced the fork's
-	query-builder `_get_events` with upstream's raw SQL.
+	query-builder `_get_events` with upstream's raw SQL. The frappe#48163 port (!13474)
+	resolved `_is_participant` to upstream's side again and dropped the Contact match.
 	"""
 
 	def test_contact_user_and_email_match(self):
@@ -940,6 +941,7 @@ class TestDokosEventParticipantContactMatch(FrappeTestCase):
 			_is_participant,
 			get_events,
 			get_permission_query_conditions,
+			has_permission,
 		)
 
 		with test_user(roles=[], generated_id=True) as user:
@@ -954,8 +956,12 @@ class TestDokosEventParticipantContactMatch(FrappeTestCase):
 				event_participants=[{"contact": linked.name}],
 			).insert()
 
-			self.assertTrue(_is_participant(frappe._dict(contact=linked.name), user.name))
-			self.assertTrue(_is_participant(frappe._dict(contact=None, email=user.email.upper()), user.name))
+			self.assertTrue(_is_participant(frappe._dict(contact=linked.name), user.name, user.email))
+			self.assertTrue(
+				_is_participant(frappe._dict(contact=None, email=user.email.upper()), user.name, user.email)
+			)
+			self.assertTrue(has_permission(event, "read", user.name))
+			self.assertFalse(has_permission(event, "write", user.name))
 			self.assertNotIn("reference_doc", get_permission_query_conditions(user.name))
 
 			with self.set_user(user.name):

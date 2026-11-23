@@ -961,3 +961,60 @@ class TestDokosEventParticipantContactMatch(FrappeTestCase):
 			with self.set_user(user.name):
 				self.assertIn(event.name, frappe.get_list("Event", pluck="name"))
 				self.assertIn(event.name, [e.name for e in get_events(start="2025-06-01", end="2025-06-30")])
+
+
+class TestDokosPlanningInactiveResources(FrappeTestCase):
+	"""PlanningView rows skip disabled records and records excluded by `active_record_filters`."""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.active_user = cls._make_user("planning-active@example.com", enabled=1)
+		cls.disabled_user = cls._make_user("planning-disabled@example.com", enabled=0)
+		for user in (cls.active_user, cls.disabled_user):
+			frappe.get_doc(
+				{
+					"doctype": "ToDo",
+					"description": "Planning resource test",
+					"allocated_to": user,
+					"reference_type": "Event",
+				}
+			).insert(ignore_permissions=True)
+
+	@staticmethod
+	def _make_user(email, enabled):
+		if not frappe.db.exists("User", email):
+			frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": email,
+					"first_name": email.split("@")[0],
+					"send_welcome_email": 0,
+				}
+			).insert(ignore_permissions=True)
+		frappe.db.set_value("User", email, "enabled", enabled)
+		return email
+
+	def _resource_ids(self, doctype, resource):
+		from frappe.desk.calendar import get_resource_ids
+
+		with self.set_user("test@example.com"):
+			return [r["id"] for r in get_resource_ids(doctype=doctype, resource=resource)]
+
+	def test_link_resource_skips_disabled_records(self):
+		ids = self._resource_ids("ToDo", "allocated_to")
+		self.assertIn(self.active_user, ids)
+		self.assertNotIn(self.disabled_user, ids)
+
+	def test_assign_resource_skips_disabled_users(self):
+		ids = self._resource_ids("Event", "_assign")
+		self.assertIn(self.active_user, ids)
+		self.assertNotIn(self.disabled_user, ids)
+
+	def test_active_record_filters_hook_is_applied(self):
+		from frappe.tests.classes.context_managers import patch_hooks
+
+		hook = {"User": [["User", "name", "!=", self.active_user]]}
+		with patch_hooks({"active_record_filters": hook}):
+			ids = self._resource_ids("ToDo", "allocated_to")
+		self.assertNotIn(self.active_user, ids)

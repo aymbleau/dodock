@@ -1017,6 +1017,10 @@ CSV export (configurable quoting)
   DocField, Custom Field, Customize Form Field, Report Column, Report Filter, Web Form         TranslatedAsCheckbox)
   Field and Web Template Field. Without one, the lookup falls back to the context-free
   "Check", which ERPNext's fr catalog translates as "Chèque" (Customize Form showed it).
+- fr.po defines each (msgctxt, msgid) once. Backport bots resolve fr.po conflicts with     -> dokos_specificities/
+  -Xtheirs and append the source's entries even when the target has them (dodock!13470       translations.py
+  added a second "Connected"); gettext then rejects the catalog.                             (TestDokosFrenchCatalog
+                                                                                              HasNoDuplicateEntry)
 
 DocType JSON permission grants (link-target `select` port, upstream #42018/#42014)
 - Domain / Dashboard Chart Source / Email Account / Currency / Help Category /              -> HERE

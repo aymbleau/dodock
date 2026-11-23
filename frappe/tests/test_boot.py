@@ -1,3 +1,5 @@
+from unittest.mock import patch  # @dokos
+
 import frappe
 from frappe.desk.desk_views import DeskViews
 from frappe.desk.doctype.note.note import _get_unseen_notes, get_unseen_notes, mark_as_seen
@@ -91,6 +93,45 @@ class TestBootData(IntegrationTestCase):
 			.insert()
 			.name
 		)
+
+	# @dokos: a desk app is on the apps screen only for a user who can open something in it
+	def _apps_screen_frappe_row(self, route: str, module_sidebars: dict | None, dock=()):
+		import frappe.boot
+
+		real_get_hooks = frappe.get_hooks
+
+		def fake_get_hooks(hook=None, *args, **kwargs):
+			if hook == "add_to_apps_screen" and kwargs.get("app_name") == "frappe":
+				return [{"name": "frappe", "title": "Test Desk App", "route": route}]
+			return real_get_hooks(hook, *args, **kwargs)
+
+		frappe.set_user("test@example.com")
+		with (
+			patch.object(frappe, "get_hooks", side_effect=fake_get_hooks),
+			patch("frappe.desk.doctype.dock.dock.get_app_entry_set", return_value=list(dock)),
+		):
+			rows = frappe.boot.get_app_data(module_sidebars)
+
+		return next(row for row in rows if row["app_name"] == "frappe")
+
+	# @dokos
+	def test_desk_app_the_user_can_open_nothing_of_is_off_the_apps_screen(self):
+		self.assertFalse(self._apps_screen_frappe_row("/desk/test", {})["on_apps_screen"])
+
+	# @dokos
+	def test_desk_app_stays_for_a_user_who_can_open_one_of_its_sidebars(self):
+		row = self._apps_screen_frappe_row("/app/test", {"Core": {"module": "Core", "app": "frappe"}})
+		self.assertTrue(row["on_apps_screen"])
+
+	# @dokos
+	def test_desk_app_stays_for_a_user_who_can_open_one_of_its_dock_entries(self):
+		dock = [{"link_type": "Sidebar", "link_to": "Test Docked Shell", "url": None}]
+		row = self._apps_screen_frappe_row("/desk/test", {"Test Docked Shell": {"app": "other"}}, dock)
+		self.assertTrue(row["on_apps_screen"])
+
+	# @dokos
+	def test_portal_app_is_left_to_its_has_permission_hook(self):
+		self.assertTrue(self._apps_screen_frappe_row("/test-portal", {})["on_apps_screen"])
 
 
 class TestDeskViewModules(IntegrationTestCase):

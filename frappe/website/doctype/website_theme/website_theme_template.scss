@@ -49,6 +49,7 @@ body {
 	{% if primary_color %}
 	--primary: #{$primary};
 	--primary-color: #{$primary};
+	--btn-primary: #{$primary};
 	{% endif -%}
 	{% if light_color %}
 	--light: #{$light};

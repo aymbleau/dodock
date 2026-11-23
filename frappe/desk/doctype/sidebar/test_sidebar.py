@@ -26,6 +26,7 @@ from frappe.desk.doctype.sidebar.sidebar import (
 	home_shell,
 	item_key,
 	mark_as_standard,
+	merge_items,  # @dokos
 	reset_app_sidebar,
 	resolve_sidebar,
 	routable_entities,
@@ -276,6 +277,21 @@ class TestItemIdentity(IntegrationTestCase):
 		kept = filter_sidebar_items(rows, None, check_permission=False)
 
 		self.assertEqual([row["label"] for row in kept], ["Users", "Disabled Users"])
+
+	# @dokos: two views of one doctype (Planning, Calendar) are two items
+	def test_each_view_of_one_doctype_survives_conversion_and_filtering(self):
+		views = [
+			frappe._dict(type="Link", link_type="DocType", link_to="ToDo", label=view, doc_view=view)
+			for view in ("Planning", "Calendar")
+		]
+
+		converted = merge_items(frappe._dict(rows=views), [])
+		kept = filter_sidebar_items([frappe._dict(row) for row in converted], None, check_permission=False)
+
+		self.assertEqual(
+			[(row["label"], row["doc_view"]) for row in kept],
+			[("Planning", "Planning"), ("Calendar", "Calendar")],
+		)
 
 	def test_identity_follows_a_renamed_target(self):
 		"""The other half: the identity does move when the target does, which is why base row and delta

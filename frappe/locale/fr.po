@@ -22894,7 +22894,7 @@ msgstr "Masquer le Menu Standard"
 msgid "Hide Empty Rows"
 msgstr "Masquer les lignes vides"
 
-#: frappe/public/js/frappe/views/calendar/calendar.js:398
+#: frappe/public/js/frappe/views/calendar/calendar.js:407
 #: frappe/public/js/frappe/views/planning/planning_view.js:315
 msgid "Hide Weekends"
 msgstr "Masquer les week-ends"
@@ -45271,15 +45271,11 @@ msgstr "Afficher la visite"
 msgid "Show Values over Chart"
 msgstr "Afficher les valeurs sur le graphique"
 
-#: frappe/public/js/frappe/data_import/import_preview.js:243
-msgid "Show Warnings"
-msgstr "Afficher les avertissements"
-
 #: frappe/public/js/frappe/views/planning/planning_view.js:323
 msgid "Show Empty Rows"
 msgstr "Afficher les lignes vides"
 
-#: frappe/public/js/frappe/views/calendar/calendar.js:398
+#: frappe/public/js/frappe/views/calendar/calendar.js:407
 #: frappe/public/js/frappe/views/planning/planning_view.js:315
 msgid "Show Weekends"
 msgstr "Afficher les week-ends"

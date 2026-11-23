@@ -617,6 +617,53 @@ class TestDokosDesktopNotificationImport(FrappeTestCase):
 		)
 
 
+class TestDokosDesktopIconSeeding(FrappeTestCase):
+	"""@dokos: seeding the icon grid gives each app one App icon, with its workspaces under it.
+
+	The seeding fixes went to v5 only and develop never had them, so a site switching to the grid
+	got two App icons for frappe ("Dodock" and the shipped "Administration") and every frappe
+	workspace icon hidden. Four pieces have to hold together: shipped icons are imported before
+	the generated ones, an app that ships an App icon gets no generated one (`ships_app_icon`), a
+	workspace icon finds its App icon by `app` (`get_app_desktop_icon`), and a `/desk` link is a
+	desk link (`is_desk_link`).
+	"""
+
+	def test_seeding_parents_frappes_workspaces_to_its_shipped_app_icon(self):
+		from frappe.desk.doctype.desktop_settings.desktop_settings import seed_desktop_icons
+
+		frappe.db.savepoint("dokos_desktop_icon_seeding")
+		try:
+			with patch.object(frappe.local.db, "commit"):
+				frappe.db.delete("Desktop Icon")
+				frappe.db.set_single_value("Desktop Settings", "desktop_page", "Desktop Icons")
+				frappe.clear_cache()
+
+				seed_desktop_icons()
+
+				self.assertEqual(
+					frappe.get_all(
+						"Desktop Icon", filters={"icon_type": "App", "app": "frappe"}, pluck="name"
+					),
+					["Administration"],
+					"@dokos: frappe must have only the App icon it ships (ships_app_icon).",
+				)
+				workspace_icons = frappe.get_all(
+					"Desktop Icon",
+					filters={"icon_type": "Link", "app": "frappe"},
+					fields=["name", "parent_icon", "hidden"],
+				)
+				self.assertTrue(workspace_icons, "sanity: frappe's public workspaces were seeded")
+				self.assertEqual(
+					{(icon.parent_icon, icon.hidden) for icon in workspace_icons},
+					{("Administration", 0)},
+					"@dokos: frappe's workspace icons must sit, visible, under its shipped App icon "
+					"(seed order, get_app_desktop_icon, is_desk_link).",
+				)
+		finally:
+			frappe.db.rollback(save_point="dokos_desktop_icon_seeding")
+			frappe.clear_cache()
+
+
 class TestDokosDesktopPageDefaultsToApps(FrappeTestCase):
 	"""@dokos: /app/desktop stays on the Apps screen unless a system manager switches it.
 

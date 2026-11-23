@@ -543,6 +543,9 @@ Desk boot (Frappe Cloud / marketplace features disabled)
 - `desktop.py`'s desktop-icon item counts call `get_notification_for_doctype()`               -> HERE (TestDokosDesktopNotificationImport)
   (`frappe.desk.notifications`) but ft-pr-41636 dropped the import while leaving the call
   site — Mode A, `NameError` on the first item with a notification count. Import restored.
+- Seeding the icon grid gives each app one App icon, with its workspace icons visible under  -> HERE (TestDokosDesktopIconSeeding)
+  it: shipped icons first, no generated icon for an app that ships one, App icon found by
+  `app`, `/desk` read as a desk link. These went to v5 only; develop never had them.
 - /app/desktop stays on the Apps screen unless a system manager switches it: no migration    -> HERE (TestDokosDesktopPageDefaultsToApps)
   may write `Desktop Settings.desktop_page`. Upstream frappe v16 shipped the Desktop Icon
   grid, so an upstream-shaped port carries a patch that moves existing sites *onto*
@@ -2247,6 +2250,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosSidebarEntryVisibility,
                           TestDokosSidebarItemTypeNormalization,
                           TestDokosLinklessSidebarItemIsDenied,
+                          TestDokosDesktopIconSeeding,
                           TestDokosDesktopPageDefaultsToApps,
                           TestDokosDraftNameClientRename, TestDokosDashboardClearsSidebarBase,
                           TestDokosDocumentGetTags, TestDokosRegionalJsHookCountry,
@@ -2461,6 +2465,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosCachedLinkFields,
 	TestDokosDashboardClearsSidebarBase,
 	TestDokosDeskSaveEmitsNoTelemetry,
+	TestDokosDesktopIconSeeding,
 	TestDokosDesktopPageDefaultsToApps,
 	TestDokosDocumentFollowThrowFeedback,
 	TestDokosDocumentGetTags,
@@ -2653,6 +2658,7 @@ __all__ = [
 	"TestDokosDeskSaveEmitsNoTelemetry",
 	"TestDokosDeskTheme",
 	"TestDokosDesktopIconArgumentShape",
+	"TestDokosDesktopIconSeeding",
 	"TestDokosDesktopOpenCount",
 	"TestDokosDesktopPageDefaultsToApps",
 	"TestDokosDisabledAppQueryConditions",

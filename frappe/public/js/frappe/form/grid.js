@@ -1279,18 +1279,14 @@ export default class Grid {
 				if (!this.df.data) {
 					this.df.data = this.get_data() || [];
 				}
-				// @dokos: Don't reinvent set_default_values
-				const defaults = {};
-				if (this.doctype) {
-					defaults.doctype = this.doctype;
-					frappe.model.set_default_values(defaults);
-				} else {
-					for (const df of this.docfields) {
-						if (df.default && df.fieldname) {
-							defaults[df.fieldname] = df.default;
-						}
-					}
-				}
+				const defaults = this.docfields.reduce((acc, d) => {
+					acc[d.fieldname] =
+						d.default && frappe.model.is_numeric_field(d.fieldtype)
+							? flt(d.default, null, "#,###.##")
+							: d.default;
+					return acc;
+				}, {});
+
 				const row_idx = this.df.data.length + 1;
 				this.df.data.push({ idx: row_idx, __islocal: true, ...defaults });
 				this.df.on_add_row && this.df.on_add_row(row_idx);

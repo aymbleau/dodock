@@ -339,6 +339,53 @@ class TestTheGridWorksExactlyAsItDoesToday(IconGridTestCase):
 			self.assertIn("Test Icon Folder", visible)
 			self.assertIn("Test Foldered Icon", visible)
 
+	# @dokos: an App icon opening the desk needs something the user can open in its app
+	def make_desk_app_icon(self, **kwargs):
+		return self.make_icon(
+			"Test Desk App Icon", icon_type="App", app="frappe", link="/desk/build", **kwargs
+		)
+
+	# @dokos
+	def test_a_desk_app_icon_with_nothing_to_open_stays_off_the_desktop(self):
+		with desktop_page(DESKTOP_ICONS):
+			self.make_desk_app_icon()
+
+			frappe.set_user(USER)
+
+			self.assertNotIn("Test Desk App Icon", self.visible_icons())
+
+	# @dokos
+	def test_a_desk_app_icon_reaches_a_user_who_can_open_its_app(self):
+		with desktop_page(DESKTOP_ICONS):
+			self.make_desk_app_icon()
+
+			frappe.set_user(USER)
+
+			self.assertIn(
+				"Test Desk App Icon", self.visible_icons({MODULE: {"module": MODULE, "app": "frappe"}})
+			)
+
+	# @dokos
+	def test_a_desk_app_icon_with_a_permitted_child_reaches_the_desktop(self):
+		with desktop_page(DESKTOP_ICONS):
+			self.make_desk_app_icon()
+			self.make_icon("Test Shared Custom Icon", icon_type="Link", parent_icon="Test Desk App Icon")
+
+			frappe.set_user(USER)
+			visible = self.visible_icons(SHARED_SIDEBAR)
+
+			self.assertIn("Test Desk App Icon", visible)
+			self.assertIn("Test Shared Custom Icon", visible)
+
+	# @dokos
+	def test_a_portal_app_icon_is_left_to_its_apps_hook(self):
+		with desktop_page(DESKTOP_ICONS):
+			self.make_icon("Test Portal App Icon", icon_type="App", app="frappe", link="/wiki")
+
+			frappe.set_user(USER)
+
+			self.assertIn("Test Portal App Icon", self.visible_icons())
+
 	def test_an_external_url_icon_reaches_the_desktop(self):
 		"""It resolves to a URL rather than to a sidebar, so nothing about the module model decides
 		whether it belongs there.

@@ -333,8 +333,31 @@ def load_desktop_data(bootinfo, desk_views: DeskViews | None = None):
 
 		bootinfo.desktop_icons = get_desktop_icons(bootinfo=bootinfo)
 
-	bootinfo.app_data = get_app_data()
+	bootinfo.app_data = get_app_data(bootinfo.module_sidebars)  # @dokos
 	bootinfo.studio_apps = get_desktop_apps()
+
+
+# @dokos
+def opens_anything(app_name: str, app_info: dict, dock: list[dict], module_sidebars: dict | None) -> bool:
+	"""Whether the user can open anything the app's icon on the apps screen leads to.
+
+	A desk app whose `has_permission` hook allows every desk user, or that declares none, would
+	otherwise send a user who can open none of it to a permission error. `module_sidebars` is the
+	user's resolved sidebar payload; without it, nothing is checked.
+	"""
+	from frappe.desk.doctype.desktop_icon.desktop_icon import is_desk_link
+
+	if module_sidebars is None:
+		return True
+
+	route = app_info.get("route") or (frappe.get_hooks("app_home", app_name=app_name) or [None])[0]
+	if route and not is_desk_link(route):
+		return True
+
+	if any(entry.get("app") == app_name for entry in module_sidebars.values()):
+		return True
+
+	return any(entry["link_type"] != "Sidebar" or entry["link_to"] in module_sidebars for entry in dock)
 
 
 def _has_app_screen_permission(has_permission: str, app_info: dict) -> bool:
@@ -360,7 +383,7 @@ def _has_app_screen_permission(has_permission: str, app_info: dict) -> bool:
 		return False
 
 
-def get_app_data() -> list[dict]:
+def get_app_data(module_sidebars: dict | None = None) -> list[dict]:  # @dokos
 	"""Return the apps the desk knows about, each with the ordered set of entries its dock offers.
 
 	This backs the apps (desktop) screen and the workspace dock: the dock renders
@@ -427,7 +450,9 @@ def get_app_data() -> list[dict]:
 					# Whether the app opts into the apps screen via the add_to_apps_screen hook. An app
 					# that pins into a host app's dock never takes a slot of its own, even if it still
 					# declares add_to_apps_screen from before the dock existed: the pin wins.
-					on_apps_screen=bool(apps) and app_name not in app_rail_host,
+					on_apps_screen=bool(apps)
+					and app_name not in app_rail_host
+					and opens_anything(app_name, app_info, dock, module_sidebars),  # @dokos
 					# Sort order for the apps (desktop) screen; lower shows first, Framework is pinned
 					# last (sequence_id 1000). Apps that don't declare one fall to a middle default.
 					sequence_id=app_info.get("sequence_id") or DEFAULT_APP_SEQUENCE_ID,

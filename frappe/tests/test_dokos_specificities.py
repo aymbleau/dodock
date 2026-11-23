@@ -982,6 +982,7 @@ Update password (expired reset-link UX)
   inline via // @dokos in www/update-password.html.
 
 Query builder (postgres support)
+- Link searches sort drafts first for submittable DocTypes.                            -> HERE (TestDokosLinkSearchDraftOrder)
 - The date-part query functions Month/Quarter/Year (frappe/query_builder/custom.py)        -> HERE (TestDokosPostgresDatePartFunctions)
   emit dialect-specific SQL: on MariaDB the native YEAR()/MONTH()/QUARTER(), on
   postgres CAST(date_part(...) AS INTEGER) via the _IntegerDatePart mixin so the
@@ -2262,7 +2263,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosNoFrappeCloudMigrateCommand,
                           TestDokosCommandsDatabaseTestsStaySkipped,
                           TestDokosParallelShardsByRecordedDuration
-  query_builder.py     -> TestDokosPostgresDatePartFunctions,
+  query_builder.py     -> TestDokosLinkSearchDraftOrder, TestDokosPostgresDatePartFunctions,
                           TestDokosPostgresQueryEngineCasts
   log_storage.py       -> TestDokosLogReadersUseTheLogDatabase, TestDokosWebsiteAnalyticsLabels
   route_history.py     -> TestDokosFrecencyScoreVisits, TestDokosFrecencyVisitKey,
@@ -2561,6 +2562,7 @@ from frappe.tests.dokos_specificities.printing import (
 	TestPrintEditorPortIntegrity,
 )
 from frappe.tests.dokos_specificities.query_builder import (
+	TestDokosLinkSearchDraftOrder,
 	TestDokosPostgresDatePartFunctions,
 	TestDokosPostgresQueryEngineCasts,
 )

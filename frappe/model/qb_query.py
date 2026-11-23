@@ -394,12 +394,16 @@ def get_order_by(doctype, meta) -> str:
 	"""Return the default `order by` clause of a DocType, from its sort settings."""
 	if meta.sort_field and "," in meta.sort_field:
 		# multiple sort given in doctype definition, e.g. `idx desc, creation desc`
-		return ", ".join(
+		order_by = ", ".join(  # @dokos
 			f"{f_split[0].strip()} {f_split[1].strip()}"
 			for f in meta.sort_field.split(",")
 			if (f_split := f.split(maxsplit=2))
 		)
+	else:  # @dokos
+		sort_field = meta.sort_field or "creation"  # @dokos
+		sort_order = (meta.sort_field and meta.sort_order) or "desc"  # @dokos
+		order_by = f"{sort_field} {sort_order}"  # @dokos
 
-	sort_field = meta.sort_field or "creation"
-	sort_order = (meta.sort_field and meta.sort_order) or "desc"
-	return f"{sort_field} {sort_order}"
+	if meta.is_submittable:  # @dokos: keep draft documents first in link searches.
+		order_by = f"`tab{doctype}`.docstatus asc, {order_by}"  # @dokos
+	return order_by  # @dokos

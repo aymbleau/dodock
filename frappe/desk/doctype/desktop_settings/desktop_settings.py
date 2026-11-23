@@ -62,8 +62,10 @@ def seed_desktop_icons():
 		import_desktop_icon_fixtures,
 	)
 
-	create_desktop_icons()
+	# @dokos: shipped rows first, so the workspace icons generated next find the App icon an app
+	# ships (ships_app_icon keeps the generator from making one) and are parented to it.
 	import_desktop_icon_fixtures()
+	create_desktop_icons()
 
 	# Anyone who booted between the save and this job cached an empty grid, and the rows
 	# themselves clear nothing useful: a generated icon is not `standard`, so its own `on_update`

@@ -186,6 +186,7 @@ frappe.ui.form.ControlDate = class ControlDate extends frappe.ui.form.ControlDat
 		});
 	}
 
+	// @dokos: always returns a string, "" for an empty box; no eval_expression (99996b6fec8)
 	/** @param {string | null} value */
 	parse(value) {
 		value = typeof value === "string" ? value : "";
@@ -203,15 +204,6 @@ frappe.ui.form.ControlDate = class ControlDate extends frappe.ui.form.ControlDat
 		return value.substring(0, 10);
 	}
 
-	parse(value) {
-		if (value) {
-			if (value == "Invalid date") {
-				return "";
-			}
-			return this.eval_expression(value, "date");
-		}
-		return value;
-	}
 	format_for_input(value) {
 		if (value) {
 			return frappe.datetime.str_to_user(value, false, true);

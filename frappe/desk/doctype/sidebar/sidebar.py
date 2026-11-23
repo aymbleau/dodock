@@ -51,6 +51,7 @@ SIDEBAR_ITEM_FIELDS = (
 	"label",
 	"link_type",
 	"link_to",
+	"doc_view",  # @dokos: drives which DocType view (Calendar, Planning, Kanban...) opens
 	"icon",
 	"child",
 	"indent",
@@ -87,7 +88,8 @@ SIDEBAR_ITEM_FIELDS = (
 #
 # `route` tells apart two items linking one page, as `filters` does for one doctype. It is last
 # because `item_key` appends it only when set, which keeps every older key unchanged.
-LINKED_IDENTITY_FIELDS = ("type", "link_type", "link_to", "url", "filters", "route")
+# @dokos: `doc_view` tells apart the Planning and Calendar views of one doctype, appended like `route`
+LINKED_IDENTITY_FIELDS = ("type", "link_type", "link_to", "url", "filters", "route", "doc_view")
 
 # Flags that mean the system is installing app content, not that a user is editing.
 #
@@ -1029,9 +1031,11 @@ def item_key(item) -> str:
 	import, which is why a customization can never point at a row's `name`.
 	"""
 	if is_linked(item):
-		*columns, route = (item.get(field) or "" for field in LINKED_IDENTITY_FIELDS)
+		# @dokos: doc_view is appended after route, only when set, like route
+		*columns, route, doc_view = (item.get(field) or "" for field in LINKED_IDENTITY_FIELDS)
 		key = "|".join(columns)
-		return f"{key}|{route}" if route else key
+		key = f"{key}|{route}" if route else key
+		return f"{key}|{doc_view}" if doc_view else key
 
 	return item.get("key") or unlinked_key(item)
 

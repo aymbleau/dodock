@@ -726,7 +726,7 @@ def workspace_payload(**extra):
 	module_sidebars = get_module_sidebars()
 	return {
 		"workspace_pages": workspaces,
-		"app_data": get_app_data(),
+		"app_data": get_app_data(module_sidebars),  # @dokos
 		# The module-keyed payload, so a caller swapping state in place updates both keyspaces.
 		"module_sidebars": module_sidebars,
 		"entity_module": build_entity_module_map(module_sidebars),

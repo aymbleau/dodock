@@ -458,8 +458,9 @@ def update_attending_status(event_name: str, attendee: str, status: str):
 		return
 
 	user = caller if is_caller else attendee
+	user_email = get_email_address(user) or user
 	for participant in event_doc.event_participants:
-		if _is_participant(participant, user):
+		if _is_participant(participant, user, user_email):
 			frappe.db.set_value("Event Participants", participant.name, "attending", status)
 			return
 
@@ -469,13 +470,12 @@ def update_attending_status(event_name: str, attendee: str, status: str):
 # @dokos: Event Participants link a mandatory Contact, not a User (upstream's
 # reference_doctype/reference_docname don't exist here). The Contact's `user` stands in for
 # upstream's User reference; querying the upstream columns fails with an unknown column.
-def _is_participant(participant, user: str) -> bool:
+def _is_participant(participant, user: str, user_email: str) -> bool:
 	"""Whether the Event Participants row has the user's email or links the user's Contact.
 
 	`user` can also be an email that isn't a user's.
 	"""
-	email = get_email_address(user) or user
-	if participant.email and participant.email.lower() == email.lower():
+	if participant.email and participant.email.lower() == user_email.lower():
 		return True
 
 	return bool(
@@ -520,8 +520,9 @@ def has_permission(doc, ptype=None, user=None):
 	if doc.event_type == "Public" or doc.owner == user:
 		return True
 
+	user_email = get_email_address(user) or user
 	for participant in doc.event_participants:
-		if _is_participant(participant, user):
+		if _is_participant(participant, user, user_email):
 			if ptype in ["write", "create", "delete"]:
 				return False
 			return True

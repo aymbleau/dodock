@@ -4,16 +4,18 @@
 import json
 from typing import TYPE_CHECKING
 
-from google.auth.exceptions import RefreshError
 from googleapiclient.errors import HttpError
 
 import frappe
 from frappe import _
 from frappe.integrations.doctype.google_calendar.google_calendar import (
+	PAUSED_AUTHORIZATION_STATUSES,
 	classify_gcal_error,
 	format_date_according_to_google_calendar,
 	get_google_calendar_object,
 	get_timezone_naive_datetime,
+	is_authorization_error,
+	mark_disconnected,
 )
 from frappe.utils import get_datetime
 
@@ -110,11 +112,7 @@ class GoogleCalendarSyncController:
 			return False
 		if not doc.get("sync_with_google_calendar"):
 			return False
-		if not frappe.db.exists(
-			"Google Calendar", {"name": doc.get("google_calendar"), "push_to_google_calendar": 1}
-		):
-			return False
-		return True
+		return can_push_to(doc.get("google_calendar"))
 
 	def cancel_occurrence(self, account: "Document", event: dict) -> None:
 		"""
@@ -274,7 +272,14 @@ class GoogleCalendarSyncController:
 		if not self.reconcile_enabled:
 			return {"checked": 0, "cancelled": 0, "skipped": True}
 
-		google_calendar, account = get_google_calendar_object(account.name)
+		try:
+			google_calendar, account = get_google_calendar_object(account.name)
+		except Exception as err:
+			if not is_authorization_error(err):
+				raise
+			mark_disconnected(account, "Disconnected", str(err))
+			return {"checked": 0, "cancelled": 0, "skipped": True}
+
 		names = self.get_reconcile_candidates(account, self.reconcile_batch_size)
 
 		if len(names) == self.reconcile_batch_size:
@@ -326,7 +331,9 @@ class GoogleCalendarSyncController:
 		if not self.should_push(doc):
 			return
 
-		google_calendar, account = get_google_calendar_object(doc.google_calendar)
+		if not (connection := self._connect(doc)):
+			return
+		google_calendar, account = connection
 		body = self._build_full_event_body(doc)
 
 		extra = self._get_extra_push_params()
@@ -355,7 +362,9 @@ class GoogleCalendarSyncController:
 			self.push_insert(doc)
 			return
 
-		google_calendar, account = get_google_calendar_object(doc.google_calendar)
+		if not (connection := self._connect(doc)):
+			return
+		google_calendar, account = connection
 		extra = self._get_extra_push_params()
 
 		try:
@@ -384,9 +393,7 @@ class GoogleCalendarSyncController:
 			return
 		if not doc.get("sync_with_google_calendar"):
 			return
-		if not frappe.db.exists(
-			"Google Calendar", {"name": doc.get("google_calendar"), "push_to_google_calendar": 1}
-		):
+		if not can_push_to(doc.get("google_calendar")):
 			return
 
 		try:
@@ -404,9 +411,11 @@ class GoogleCalendarSyncController:
 			).execute()
 		except HttpError as err:
 			frappe.msgprint(f"{_('Google Error')}: {json.loads(err.content)['error']['message']}")
-		except RefreshError:
+		except Exception as err:
+			if not is_authorization_error(err):
+				raise
 			# @dokos: an expired or revoked authorization must never block the deletion of the document
-			frappe.log_error(title=_("Google Calendar - Authorization is no longer valid"))
+			self._mark_disconnected(doc, err)
 			frappe.msgprint(
 				_(
 					"The Google Calendar authorization is no longer valid. The event was not cancelled in Google Calendar: reconnect Google Calendar and remove it manually."
@@ -417,6 +426,29 @@ class GoogleCalendarSyncController:
 	# ------------------------------------------------------------------
 	# Private helpers
 	# ------------------------------------------------------------------
+
+	def _connect(self, doc: "Document"):
+		"""Return the Google service and account, or None when Google refused the authorization.
+
+		@dokos: a lost authorization pauses the calendar instead of blocking the save of the document.
+		"""
+		try:
+			return get_google_calendar_object(doc.google_calendar)
+		except Exception as err:
+			if not is_authorization_error(err):
+				raise
+			self._mark_disconnected(doc, err)
+			frappe.msgprint(
+				_(
+					"The Google Calendar authorization is no longer valid. {0} was saved but not synced with Google Calendar."
+				).format(doc.name),
+				indicator="orange",
+			)
+
+	@staticmethod
+	def _mark_disconnected(doc: "Document", err: Exception) -> None:
+		account = frappe.get_doc("Google Calendar", doc.google_calendar)
+		mark_disconnected(account, "Disconnected", str(err))
 
 	def _build_full_event_body(self, doc: "Document") -> dict:
 		body = self.build_gcal_event_body(doc)
@@ -449,3 +481,21 @@ class GoogleCalendarSyncController:
 				doc.name, account.name, err.resp.status
 			)
 		)
+
+
+def can_push_to(google_calendar: str | None) -> bool:
+	"""Whether documents of this calendar are pushed: never while it is paused. @dokos"""
+	if not google_calendar:
+		return False
+
+	calendar = frappe.db.get_value(
+		"Google Calendar",
+		google_calendar,
+		["push_to_google_calendar", "authorization_status"],
+		as_dict=True,
+	)
+	return bool(
+		calendar
+		and calendar.push_to_google_calendar
+		and calendar.authorization_status not in PAUSED_AUTHORIZATION_STATUSES
+	)

@@ -57760,3 +57760,103 @@ msgstr "Google Agenda - L'autorisation n'est plus valide"
 #: frappe/integrations/doctype/google_calendar/google_calendar_sync.py
 msgid "The Google Calendar authorization is no longer valid. The event was not cancelled in Google Calendar: reconnect Google Calendar and remove it manually."
 msgstr "L'autorisation Google Agenda n'est plus valide. L'événement n'a pas été annulé dans Google Agenda : reconnectez Google Agenda et supprimez-le manuellement."
+
+#: frappe/integrations/doctype/google_calendar/google_calendar.json
+msgid "Authorization Status"
+msgstr "Statut de l'autorisation"
+
+#: frappe/integrations/doctype/google_calendar/google_calendar.json
+msgid "Disconnected On"
+msgstr "Déconnecté le"
+
+#: frappe/integrations/doctype/google_calendar/google_calendar.json
+msgid "Connected"
+msgstr "Connecté"
+
+#: frappe/integrations/doctype/google_calendar/google_calendar.json
+msgid "Not authorized"
+msgstr "Non autorisé"
+
+#: frappe/integrations/doctype/google_calendar/google_calendar.json
+msgid "Disconnected"
+msgstr "Déconnecté"
+
+#: frappe/integrations/doctype/google_calendar/google_calendar.json
+msgid "Calendar not found"
+msgstr "Calendrier introuvable"
+
+#: frappe/integrations/doctype/google_calendar/google_calendar.py
+msgid "You are not allowed to change the authorization of Google Calendar {0}."
+msgstr "Vous n'êtes pas autorisé à modifier l'autorisation du Google Agenda {0}."
+
+#: frappe/integrations/doctype/google_calendar/google_calendar.py
+msgid "This Google authorization link has expired. Start the authorization again."
+msgstr "Ce lien d'autorisation Google a expiré. Recommencez l'autorisation."
+
+#: frappe/integrations/doctype/google_calendar/google_calendar.py
+msgid "Google did not return an authorization for {0}: {1}"
+msgstr "Google n'a pas renvoyé d'autorisation pour {0} : {1}"
+
+#: frappe/integrations/doctype/google_calendar/google_calendar.py
+msgid "Google Calendar - {0} is disconnected"
+msgstr "Google Agenda - {0} est déconnecté"
+
+#: frappe/integrations/doctype/google_calendar/google_calendar.py
+msgid "Google Calendar {0} is disconnected. Reconnect it to sync its events again."
+msgstr "Le Google Agenda {0} est déconnecté. Reconnectez-le pour synchroniser à nouveau ses événements."
+
+#: frappe/integrations/doctype/google_calendar/google_calendar.py
+msgid "since {0}"
+msgstr "depuis le {0}"
+
+#: frappe/integrations/doctype/google_calendar/google_calendar.py
+msgid "{0} Google Calendars are disconnected"
+msgstr "{0} Google Agendas sont déconnectés"
+
+#: frappe/integrations/doctype/google_calendar/google_calendar.py
+msgid "1 Google Calendar is disconnected"
+msgstr "1 Google Agenda est déconnecté"
+
+#: frappe/integrations/doctype/google_calendar/google_calendar_sync.py
+msgid "The Google Calendar authorization is no longer valid. {0} was saved but not synced with Google Calendar."
+msgstr "L'autorisation Google Agenda n'est plus valide. {0} a été enregistré mais n'a pas été synchronisé avec Google Agenda."
+
+#: frappe/integrations/doctype/google_calendar/google_calendar.js
+msgid "Google can no longer find this calendar since {0}. Sync is paused."
+msgstr "Google ne trouve plus ce calendrier depuis le {0}. La synchronisation est suspendue."
+
+#: frappe/integrations/doctype/google_calendar/google_calendar.js
+msgid "Google refused the stored authorization on {0} (expired or revoked). Sync is paused."
+msgstr "Google a refusé l'autorisation enregistrée le {0} (expirée ou révoquée). La synchronisation est suspendue."
+
+#: frappe/integrations/doctype/google_calendar/google_calendar.js
+msgid "Reconnect Google"
+msgstr "Reconnecter Google"
+
+#: frappe/public/js/frappe/ui/google_calendar_banner.js
+msgid "Stop syncing Google Calendar {0}? It can be enabled again from its settings."
+msgstr "Arrêter la synchronisation du Google Agenda {0} ? Vous pourrez la réactiver depuis ses paramètres."
+
+#: frappe/public/js/frappe/ui/google_calendar_banner.js
+msgid "Google Calendar {0} is disabled."
+msgstr "Le Google Agenda {0} est désactivé."
+
+#: frappe/public/js/frappe/ui/google_calendar_banner.js
+msgid "Google can no longer find your Google Calendar {0}."
+msgstr "Google ne trouve plus votre Google Agenda {0}."
+
+#: frappe/public/js/frappe/ui/google_calendar_banner.js
+msgid "Your Google Calendar {0} is disconnected."
+msgstr "Votre Google Agenda {0} est déconnecté."
+
+#: frappe/public/js/frappe/ui/google_calendar_banner.js
+msgid "Events have not been synced since {0}. Reconnect it to sync them again."
+msgstr "Les événements ne sont plus synchronisés depuis le {0}. Reconnectez-le pour les synchroniser à nouveau."
+
+#: frappe/public/js/frappe/ui/google_calendar_banner.js
+msgid "Events have not been synced since {0}. Ask your administrator to reconnect it."
+msgstr "Les événements ne sont plus synchronisés depuis le {0}. Demandez à votre administrateur de le reconnecter."
+
+#: frappe/public/js/frappe/ui/google_calendar_banner.js
+msgid "Remind me later"
+msgstr "Me le rappeler plus tard"

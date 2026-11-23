@@ -210,16 +210,16 @@ class TestGoogleCalendarSyncControllerBase(FrappeTestCase):
 		doc.flags.pulled_from_google_calendar = False
 		self.assertFalse(self.sync.should_push(doc))
 
-	@patch.object(frappe.db, "exists")
+	@patch("frappe.integrations.doctype.google_calendar.google_calendar_sync.can_push_to")
 	def test_should_push_blocked_when_calendar_has_no_push_enabled(self, mock_exists):
-		mock_exists.return_value = None
+		mock_exists.return_value = False
 		doc = _MockDoc(sync_with_google_calendar=1, google_calendar="test-cal")
 		doc.flags.pulled_from_google_calendar = False
 		self.assertFalse(self.sync.should_push(doc))
 
-	@patch.object(frappe.db, "exists")
+	@patch("frappe.integrations.doctype.google_calendar.google_calendar_sync.can_push_to")
 	def test_should_push_returns_true_for_valid_doc(self, mock_exists):
-		mock_exists.return_value = "test-cal"
+		mock_exists.return_value = True
 		doc = _MockDoc(sync_with_google_calendar=1, google_calendar="test-cal")
 		doc.flags.pulled_from_google_calendar = False
 		self.assertTrue(self.sync.should_push(doc))
@@ -369,10 +369,10 @@ class TestGoogleCalendarSyncControllerBase(FrappeTestCase):
 			self.sync.push_delete(doc)
 			mock_get_cal.assert_not_called()
 
-	@patch.object(frappe.db, "exists")
+	@patch("frappe.integrations.doctype.google_calendar.google_calendar_sync.can_push_to")
 	@patch("frappe.integrations.doctype.google_calendar.google_calendar_sync.get_google_calendar_object")
 	def test_push_delete_cancels_event_in_google_calendar(self, mock_get_cal, mock_exists):
-		mock_exists.return_value = "test-cal"
+		mock_exists.return_value = True
 		mock_gcal = MagicMock()
 		mock_get_cal.return_value = (mock_gcal, MagicMock())
 		mock_gcal.events.return_value.get.return_value.execute.return_value = {
@@ -390,11 +390,11 @@ class TestGoogleCalendarSyncControllerBase(FrappeTestCase):
 		mock_gcal.events.return_value.update.assert_called_once()
 
 	@patch("frappe.integrations.doctype.google_calendar.google_calendar_sync.frappe.msgprint")
-	@patch("frappe.integrations.doctype.google_calendar.google_calendar_sync.frappe.log_error")
-	@patch.object(frappe.db, "exists", return_value="test-cal")
+	@patch.object(GoogleCalendarSyncController, "_mark_disconnected")
+	@patch("frappe.integrations.doctype.google_calendar.google_calendar_sync.can_push_to", return_value=True)
 	@patch("frappe.integrations.doctype.google_calendar.google_calendar_sync.get_google_calendar_object")
 	def test_push_delete_survives_expired_authorization(self, mock_get_cal, mock_exists, mock_log, mock_msg):
-		# @dokos: RefreshError (invalid_grant) must be logged, not raised
+		# @dokos: RefreshError (invalid_grant) pauses the calendar, it is not raised
 		from google.auth.exceptions import RefreshError
 
 		mock_get_cal.side_effect = RefreshError("invalid_grant: Bad Request")
@@ -408,10 +408,10 @@ class TestGoogleCalendarSyncControllerBase(FrappeTestCase):
 		mock_log.assert_called_once()
 		mock_msg.assert_called_once()
 
-	@patch.object(frappe.db, "exists")
+	@patch("frappe.integrations.doctype.google_calendar.google_calendar_sync.can_push_to")
 	@patch("frappe.integrations.doctype.google_calendar.google_calendar_sync.get_google_calendar_object")
 	def test_push_delete_skips_when_calendar_has_no_push_enabled(self, mock_get_cal, mock_exists):
-		mock_exists.return_value = None
+		mock_exists.return_value = False
 		doc = _MockDoc(
 			google_calendar_event_id="evt_001",
 			sync_with_google_calendar=1,
@@ -978,3 +978,202 @@ class TestGoogleSyncedRecurrenceIsNotMaterialized(FrappeTestCase):
 			frappe.db.get_value("Event", {"google_calendar_event_id": google_event["id"]}, "rrule"),
 			self.RRULE,
 		)
+
+
+GCAL_MODULE = "frappe.integrations.doctype.google_calendar.google_calendar"
+
+
+class TestGoogleCalendarAuthorization(FrappeTestCase):
+	"""@dokos: a calendar that Google refuses is paused and shown to its user, not retried forever."""
+
+	def setUp(self):
+		google_settings = frappe.get_doc("Google Settings")
+		google_settings.enable = 1
+		google_settings.client_id = "test-client-id"
+		google_settings.client_secret = "test-client-secret"
+		google_settings.save()
+
+		self.account = self._make_calendar()
+		self.user = self._make_user()
+
+		# the redirect URI is built from the HTTP request, which tests do not have
+		redirect_uri = patch(f"{GCAL_MODULE}.get_redirect_uri", return_value="https://example.com/callback")
+		redirect_uri.start()
+		self.addCleanup(redirect_uri.stop)
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def _make_calendar(self, **values):
+		return frappe.get_doc(
+			{
+				"doctype": "Google Calendar",
+				"calendar_name": f"Authorization Test {frappe.generate_hash(length=8)}",
+				"reference_document": "Event",
+				"google_calendar_id": "primary@example.com",
+				"refresh_token": "test-refresh-token",
+				**values,
+			}
+		).insert()
+
+	def _make_user(self):
+		email = f"gcal-{frappe.generate_hash(length=8)}@example.com"
+		return frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": email,
+				"first_name": "Calendar",
+				"user_type": "System User",
+				"send_welcome_email": 0,
+				"roles": [{"role": "Blogger"}],
+			}
+		).insert(ignore_permissions=True)
+
+	def _sync_with_token_response(self, response: dict):
+		with patch(f"{GCAL_MODULE}.requests.post") as mock_post, patch.object(frappe.db, "commit"):
+			mock_post.return_value.json.return_value = response
+			return sync_events_from_google_calendar(self.account.name)
+
+	def test_new_calendar_without_token_is_not_authorized(self):
+		account = self._make_calendar(refresh_token=None)
+		self.assertEqual(account.authorization_status, "Not authorized")
+		self.assertEqual(self.account.authorization_status, "Connected")
+
+	def test_revoked_token_pauses_the_calendar_and_logs_once(self):
+		from frappe.integrations.doctype.google_calendar.google_calendar import get_syncable_calendars
+
+		revoked = {"error": "invalid_grant", "error_description": "Token has been expired or revoked."}
+		with patch.object(frappe, "log_error") as mock_log:
+			message = self._sync_with_token_response(revoked)
+			self._sync_with_token_response(revoked)
+
+		mock_log.assert_called_once()
+		self.assertEqual(mock_log.call_args.kwargs["reference_name"], self.account.name)
+
+		self.account.reload()
+		self.assertEqual(self.account.authorization_status, "Disconnected")
+		self.assertIn("invalid_grant", self.account.authorization_error)
+		self.assertTrue(self.account.authorization_failed_on)
+		self.assertIn(self.account.name, message)
+		self.assertNotIn(self.account.name, get_syncable_calendars())
+		self.assertIn(self.account.name, get_syncable_calendars(self.account.name))
+
+	def test_refresh_error_during_the_pull_pauses_the_calendar(self):
+		from google.auth.exceptions import RefreshError
+
+		google_calendar = MagicMock()
+		google_calendar.events.return_value.list.return_value.execute.side_effect = RefreshError(
+			"invalid_grant: Bad Request"
+		)
+		with patch(f"{GCAL_MODULE}.get_google_calendar_object", return_value=(google_calendar, self.account)):
+			sync_events_from_google_calendar(self.account.name)
+
+		self.assertEqual(self.account.reload().authorization_status, "Disconnected")
+
+	def test_missing_calendar_in_google_is_reported(self):
+		google_calendar = MagicMock()
+		google_calendar.events.return_value.list.return_value.execute.side_effect = _make_http_error(
+			404, "Not Found"
+		)
+		with patch(f"{GCAL_MODULE}.get_google_calendar_object", return_value=(google_calendar, self.account)):
+			sync_events_from_google_calendar(self.account.name)
+
+		self.assertEqual(self.account.reload().authorization_status, "Calendar not found")
+
+	def test_a_user_without_write_permission_cannot_reconnect_or_disable(self):
+		from frappe.integrations.doctype.google_calendar.google_calendar import (
+			disable_calendar,
+			get_disconnected_calendars_for_boot,
+			mark_disconnected,
+			reconnect,
+		)
+
+		self.account.db_set("user", self.user.name)
+		mark_disconnected(self.account, "Disconnected", "invalid_grant")
+
+		frappe.set_user(self.user.name)
+		bootinfo = frappe._dict()
+		get_disconnected_calendars_for_boot(bootinfo)
+		self.assertEqual([c.name for c in bootinfo.disconnected_google_calendars], [self.account.name])
+		self.assertFalse(bootinfo.disconnected_google_calendars[0].can_manage)
+
+		self.assertRaises(frappe.PermissionError, reconnect, self.account.name)
+		self.assertRaises(frappe.PermissionError, disable_calendar, self.account.name)
+
+	def test_owner_can_reconnect_and_disable(self):
+		from frappe.integrations.doctype.google_calendar.google_calendar import (
+			disable_calendar,
+			get_disconnected_calendars_for_boot,
+			mark_disconnected,
+			reconnect,
+		)
+
+		frappe.set_user(self.user.name)
+		account = frappe.get_doc(
+			{
+				"doctype": "Google Calendar",
+				"calendar_name": f"Owned Calendar {frappe.generate_hash(length=8)}",
+				"reference_document": "Event",
+				"user": self.user.name,
+				"refresh_token": "test-refresh-token",
+			}
+		).insert()
+		mark_disconnected(account, "Disconnected", "invalid_grant")
+
+		bootinfo = frappe._dict()
+		get_disconnected_calendars_for_boot(bootinfo)
+		self.assertTrue(bootinfo.disconnected_google_calendars[0].can_manage)
+		self.assertIn("state=", reconnect(account.name)["url"])
+
+		disable_calendar(account.name)
+		self.assertEqual(account.reload().enable, 0)
+
+	def test_callback_reconnects_the_calendar_named_in_its_state(self):
+		from frappe.integrations.doctype.google_calendar.google_calendar import (
+			google_callback,
+			mark_disconnected,
+			reconnect,
+		)
+
+		other = self._make_calendar()
+		mark_disconnected(self.account, "Calendar not found", "404")
+		mark_disconnected(other, "Disconnected", "invalid_grant")
+
+		state = reconnect(self.account.name, redirect_to="/desk/event")["url"].split("state=")[1]
+		reconnect(other.name)
+
+		with patch(f"{GCAL_MODULE}.requests.post") as mock_post, patch.object(frappe.db, "commit"):
+			mock_post.return_value.json.return_value = {"refresh_token": "new-refresh-token"}
+			google_callback(code="auth-code", state=state)
+
+		self.account.reload()
+		self.assertEqual(self.account.authorization_status, "Connected")
+		self.assertEqual(self.account.refresh_token, "new-refresh-token")
+		self.assertFalse(self.account.authorization_failed_on)
+		self.assertFalse(self.account.google_calendar_id)
+		self.assertEqual(frappe.local.response["location"], "/desk/event")
+		self.assertEqual(other.reload().authorization_status, "Disconnected")
+
+		# a state is single use
+		self.assertRaises(frappe.ValidationError, google_callback, code="auth-code", state=state)
+
+	def test_daily_digest_lists_disconnected_calendars(self):
+		from frappe.integrations.doctype.google_calendar.google_calendar import (
+			mark_disconnected,
+			notify_disconnected_calendars,
+		)
+
+		frappe.db.set_value("Google Calendar", {"name": ("!=", self.account.name)}, "enable", 0)
+		with patch(
+			"frappe.desk.doctype.notification_log.notification_log.enqueue_create_notification"
+		) as mock_notify:
+			notify_disconnected_calendars()
+			mock_notify.assert_not_called()
+
+			mark_disconnected(self.account, "Disconnected", "invalid_grant")
+			notify_disconnected_calendars()
+
+		mock_notify.assert_called_once()
+		notification = mock_notify.call_args[0][1]
+		self.assertEqual(notification["subject"], "1 Google Calendar is disconnected")
+		self.assertIn(self.account.name, notification["email_content"])

@@ -3,7 +3,7 @@
 
 	--dodock-nav-active-color: var(--primary);
 	&[data-theme="dark"] {
-		--dodock-nav-active-color: var(--invert-neutral);
+		--dodock-nav-active-color: var(--text-color);
 	}
 	// feat: Increase active form tab contrast
 	.form-tabs-list {
@@ -26,7 +26,7 @@
 
 				&.active {
 					color: var(--dodock-nav-active-color);
-					background: transparent;
+					background: var(--subtle-fg);
 					box-shadow: inset 0 -3px 0 var(--dodock-nav-active-color);
 					border: none;
 				}
@@ -50,11 +50,33 @@
 		margin: unset !important;
 	}
 
+	.form-page .form-section .section-head {
+		color: var(--heading-color);
+		font-weight: var(--weight-semibold);
+	}
+
+	.form-page
+		.form-column
+		> form
+		> .frappe-control:not(.has-error)
+		.form-control:not([type="checkbox"]):not([readonly]):not(:disabled) {
+		border-color: var(--ink-gray-5);
+
+		&:hover {
+			border-color: var(--ink-gray-6);
+		}
+
+		&:focus {
+			border-color: var(--dodock-nav-active-color);
+			outline-color: var(--dodock-nav-active-color);
+		}
+	}
+
 	// ── Form Labels ───────────────────────────────────────────────────────────
 
 	// style(input): Increase font weight for labels
 	.control-label {
-		font-weight: var(--weight-medium);
+		font-weight: var(--weight-semibold);
 	}
 
 	.checkbox .label-area {

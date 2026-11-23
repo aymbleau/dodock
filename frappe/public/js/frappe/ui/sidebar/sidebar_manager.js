@@ -295,7 +295,9 @@ frappe.ui.SidebarManager = class SidebarManager extends frappe.ui.ArrangementEdi
 
 		// A Page item's route is part of where it points, and the server appends it the same
 		// way: only when it is set, so an item without one keeps the key it has always had.
-		return item.route ? `${key}|${item.route}` : key;
+		// @dokos: doc_view is appended after route, only when set, like route
+		const routed = item.route ? `${key}|${item.route}` : key;
+		return item.doc_view ? `${routed}|${item.doc_view}` : routed;
 	}
 
 	// Whether an entry leads anywhere. A section does not, which is what makes it a different

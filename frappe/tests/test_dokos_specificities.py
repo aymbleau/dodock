@@ -198,6 +198,15 @@ Link control (`link_filters` with operators + `eval:`) — JS, no runtime Python
   dict branch. Restored merge_link_field_filters(); upstream's intent (a 4-element filter on
   ANOTHER doctype sharing the fieldname is kept) folded into its list branch.
 
+Date control and list filters — JS, no runtime Python test
+- ControlDate.parse() is the fork's own (99996b6fec8): it always returns a string,     -> inline // @dokos in
+  "" for an empty box, and never calls eval_expression. The PR #47992 port              public/js/frappe/form/controls/date.js
+  (dokos/dodock!13443, -Xtheirs) appended upstream's parse() as a second method of        + playwright/tests/list_filter.spec.js
+  the class, which silently replaced the fork's ("today"/"now" stopped working).
+- Filter.make_field() gives JSON / Code / Markdown Editor / HTML Editor fields a plain    -> inline // @dokos in
+  Data box (819f988cacb); set_fieldtype() skips JSON and any given fieldtype. The         public/js/frappe/ui/filters/filter.js
+  same port dropped it with the same_field change.
+
 Email receiver
 - The incoming email module imports successfully with its fork-only type hints. -> HERE (TestDokosEmailReceiverImport)
 

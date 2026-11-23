@@ -106,6 +106,7 @@ frappe.ui.form.ControlTime = class ControlTime extends frappe.ui.form.ControlDat
 			}
 			return frappe.datetime.user_to_str(value, true);
 		}
+		return value;
 	}
 
 	format_for_input(value) {

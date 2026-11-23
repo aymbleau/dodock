@@ -830,6 +830,10 @@ class TestDBQuery(IntegrationTestCase):
 		create_nested_doctype()
 		create_nested_doctype_records()
 		clear_user_permissions_for_doctype("Nested DocType")
+		test_user = frappe.get_doc("User", "test2@example.com")  # @dokos
+		if "Blogger" not in frappe.get_roles(test_user.name):  # @dokos
+			test_user.add_roles("Blogger")  # @dokos
+			self.addCleanup(test_user.remove_roles, "Blogger")  # @dokos
 
 		# user permission for only one root folder
 		add_user_permission("Nested DocType", "Level 1 A", "test2@example.com")

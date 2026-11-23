@@ -111,3 +111,36 @@ class TestDokosWebPageTextAlignTranslatedInFrench(FrappeTestCase):
 			if getattr(catalog.get(option, context="Web Page"), "string", None) != expected
 		}
 		self.assertFalse(wrong, f"@dokos: fr.po has the wrong Web Page alignment translations: {wrong}")
+
+
+class TestDokosFrenchCatalogHasNoDuplicateEntry(FrappeTestCase):
+	"""@dokos: ``fr.po`` defines each ``(msgctxt, msgid)`` once.
+
+	Backport bots resolve ``fr.po`` conflicts with ``-Xtheirs``, and a cherry-pick appends the
+	source branch's entries even when the target branch already has them (dodock!13470 added a
+	second ``Connected``). gettext rejects the file, and babel keeps only the last copy.
+	"""
+
+	def test_no_message_is_defined_twice(self):
+		import re
+
+		po_path = Path(frappe.get_app_path("frappe", "locale", "fr.po"))
+		seen, duplicates = set(), []
+		for entry in re.split(r"\n\s*\n", po_path.read_text(encoding="utf-8")):
+			lines = [line for line in entry.splitlines() if not line.startswith("#")]
+			fields, current = {}, None
+			for line in lines:
+				keyword = re.match(r'(msgctxt|msgid|msgid_plural|msgstr(?:\[\d+\])?) "(.*)"$', line)
+				if keyword:
+					current = keyword.group(1)
+					fields[current] = keyword.group(2)
+				elif current and line.startswith('"'):
+					fields[current] += line[1:-1]
+			if "msgid" not in fields or fields["msgid"] == "":
+				continue
+			key = (fields.get("msgctxt"), fields["msgid"])
+			if key in seen:
+				duplicates.append(key)
+			seen.add(key)
+
+		self.assertFalse(duplicates, f"@dokos: fr.po defines these messages twice: {duplicates}")

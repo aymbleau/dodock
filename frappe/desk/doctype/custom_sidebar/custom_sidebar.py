@@ -29,6 +29,7 @@ ADDED_ITEM_FIELDS = (
 	"label",
 	"link_type",
 	"link_to",
+	"doc_view",  # @dokos: drives which DocType view (Calendar, Planning, Kanban...) opens
 	"icon",
 	"child",
 	"indent",

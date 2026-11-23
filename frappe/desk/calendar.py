@@ -286,6 +286,7 @@ def get_resource_ids(doctype: str, resource: str, filters: str | list | None = N
 			.select(todo.allocated_to.as_("id"), user.full_name.as_("title"))
 			.distinct()
 		)
+		query = _exclude_inactive_resources(query, todo.allocated_to, "User")  # @dokos
 
 		for filter in filters:
 			if filter[0] == doctype and filter[1] == "_assign":
@@ -315,8 +316,26 @@ def get_resource_ids(doctype: str, resource: str, filters: str | list | None = N
 		title_field = frappe.get_meta(rsrc_doctype).get_title_field()
 		R = frappe.qb.DocType(rsrc_doctype)
 		query = query.from_(R).select(R[title_field].as_("title")).where(R.name == qb_id).distinct()
+		if field.fieldtype in ("Link", "Table", "Table MultiSelect"):  # @dokos
+			query = _exclude_inactive_resources(query, R.name, rsrc_doctype)  # @dokos
 
 	return query.run(as_dict=True)
+
+
+# @dokos: planning rows skip disabled records and those excluded by the `active_record_filters` hook
+def _exclude_inactive_resources(query, resource_column, doctype: str):
+	"""Apps declare active records in hooks: `active_record_filters = {"Employee": [["Employee", "status", "=", "Active"]]}`."""
+	meta = frappe.get_meta(doctype)
+	filters = list(frappe.get_hooks("active_record_filters", {}).get(doctype, []))
+	if meta.get("fields", {"fieldname": "enabled", "fieldtype": "Check"}):
+		filters.append([doctype, "enabled", "=", 1])
+	if meta.get("fields", {"fieldname": "disabled", "fieldtype": "Check"}):
+		filters.append([doctype, "disabled", "!=", 1])
+
+	if not filters:
+		return query
+
+	return query.where(resource_column.isin(frappe.qb.get_query(doctype, filters=filters, fields=["name"])))
 
 
 @frappe.whitelist()

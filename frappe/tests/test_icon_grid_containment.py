@@ -235,6 +235,23 @@ class TestTheFlagIsWhatSeedsTheGrid(IconGridTestCase):
 			self.assertTrue(frappe.db.count("Desktop Icon") > 0, "the site landed on an empty grid")
 			self.assertTrue(frappe.db.exists("Desktop Icon", SHIPPED), "shipped rows did not arrive")
 
+	# @dokos
+	def test_seeding_puts_an_apps_workspaces_under_the_app_icon_it_ships(self):
+		"""frappe ships "Administration" as its App icon, labelled apart from its title "Dodock"."""
+		with desktop_page(DESKTOP_ICONS):
+			workspace = self.make_public_workspace("Test Seeded Workspace")
+
+			seed_desktop_icons()
+
+			self.assertEqual(
+				frappe.get_all("Desktop Icon", filters={"icon_type": "App", "app": "frappe"}, pluck="name"),
+				["Administration"],
+			)
+			self.assertEqual(
+				frappe.db.get_value("Desktop Icon", workspace.name, ["parent_icon", "hidden"]),
+				("Administration", 0),
+			)
+
 	def test_the_seeding_does_not_block_the_settings_save(self):
 		with desktop_page(APPS):
 			with patch("frappe.enqueue") as enqueue:

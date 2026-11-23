@@ -88,17 +88,16 @@
 	font-weight: var(--font-weight-semibold);
 }
 
-// Form sidebar: the cards stacked on a light vertical line
 .dodock-document-timeline {
 	padding: 1rem 0;
 	width: 100%;
 
 	.new-timeline {
-		padding-top: 0 !important;
-		border-top: 1px solid var(--border-color) !important;
+		padding-top: 0;
+		border-top: 1px solid var(--border-color);
 
 		&:before {
-			display: none !important;
+			display: none;
 		}
 
 		.timeline-title {
@@ -109,14 +108,29 @@
 		}
 
 		.timeline-item {
-			padding: 0 !important;
-			margin: 0 !important;
+			padding: 0 0 0 calc(var(--spacing) * 6);
+			margin: 0;
 			position: relative;
-			z-index: 1; // Stay above the link line
 
-			&::before,
+			&::before {
+				content: "";
+				position: absolute;
+				left: calc(var(--spacing) * 1.5);
+				top: calc(var(--spacing) * 4);
+				width: calc(var(--spacing) * 2.5);
+				height: calc(var(--spacing) * 2.5);
+				border: 2px solid var(--outline-gray-4);
+				border-radius: 50%;
+				background: var(--surface-elevation-2);
+			}
+
 			&::after {
-				display: none !important;
+				display: none;
+			}
+
+			&.is-current::before {
+				background: var(--ink-gray-7);
+				border-color: var(--ink-gray-7);
 			}
 		}
 	}
@@ -124,21 +138,31 @@
 	.timeline-items {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: calc(var(--spacing) * 1);
 		position: relative;
 		padding: 0 0.75rem;
 
-		// The light link between documents
 		&::before {
 			content: "";
 			position: absolute;
-			top: 0;
-			bottom: 0;
-			left: 50%;
+			top: calc(var(--spacing) * 5);
+			bottom: calc(var(--spacing) * 5);
+			left: calc(0.75rem + var(--spacing) * 2.75);
 			width: 1px;
 			background-color: var(--outline-gray-2);
-			transform: translateX(-50%);
-			z-index: 0;
+		}
+	}
+
+	.dodock-timeline-card {
+		border-color: transparent;
+		background: transparent;
+
+		&.is-current {
+			background: var(--surface-gray-1);
+		}
+
+		&:is(a):hover {
+			background: var(--surface-gray-1);
 		}
 	}
 }

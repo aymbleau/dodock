@@ -467,16 +467,20 @@ def update_attending_status(event_name: str, attendee: str, status: str):
 	frappe.throw(_("Attendee not found in this event."))
 
 
+# @dokos: Event Participants link a mandatory Contact, not a User (upstream's
+# reference_doctype/reference_docname don't exist here). The Contact's `user` stands in for
+# upstream's User reference; querying the upstream columns fails with an unknown column.
 def _is_participant(participant, user: str, user_email: str) -> bool:
-	"""Whether the Event Participants row references the user or has their email.
+	"""Whether the Event Participants row has the user's email or links the user's Contact.
 
 	`user` can also be an email that isn't a user's.
 	"""
-	email = get_email_address(user) or user
-	if participant.email and participant.email.lower() == email.lower():
+	if participant.email and participant.email.lower() == user_email.lower():
 		return True
 
-	return bool(participant.email and participant.email.lower() == user_email.lower())
+	return bool(
+		participant.contact and frappe.db.get_value("Contact", participant.contact, "user") == user
+	)  # @dokos
 
 
 def _participant_criterion(event_participants, user: str) -> Criterion:  # @dokos

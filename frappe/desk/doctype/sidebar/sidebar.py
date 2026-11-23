@@ -807,6 +807,7 @@ ARRANGED_ITEM_FIELDS = (
 	"label",
 	"link_type",
 	"link_to",
+	"doc_view",  # @dokos: drives which DocType view (Calendar, Planning, Kanban...) opens
 	"icon",
 	"child",
 	"indent",
@@ -1988,6 +1989,7 @@ def get_sidebar_items(sidebar_names):
 			"label",
 			"link_type",
 			"link_to",
+			"doc_view",  # @dokos: drives which DocType view (Calendar, Planning, Kanban...) opens
 			"icon",
 			"child",
 			"indent",
@@ -2128,6 +2130,7 @@ def filter_sidebar_items(items, perm_ctx, check_permission: bool = True):
 			"label": _(item.label),
 			"link_to": item.link_to,
 			"link_type": item.link_type,
+			"doc_view": item.doc_view,  # @dokos: drives which DocType view (Calendar, Planning, Kanban...) opens
 			"type": item.type,
 			"icon": item.icon,
 			"child": item.child,

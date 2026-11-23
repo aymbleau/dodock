@@ -9,6 +9,9 @@ Coverage catalog — every identified specificity and where it is guarded.
 "HERE" = a test in this module; otherwise the existing test file that exercises it,
 or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no runtime Python test.
 
+List dashboard
+- Native list filters and cards remain accepted by get_list_dashboard_data.            -> test_reportview.py (test_get_list_dashboard_data_accepts_native)
+
 Document controllers
 - `import_controller()` skips an `override_doctype_class` path whose class already      -> HERE (TestDokosOverrideFallbackForExtension)
   inherits an `extend_doctype_class` mixin of the DocType, and `_get_extended_class()`

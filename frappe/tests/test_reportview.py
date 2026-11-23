@@ -22,7 +22,7 @@ class TestReportview(IntegrationTestCase):
 		self.addCleanup(setattr, frappe.local, "form_dict", previous_form_dict)
 
 	def test_get_list_dashboard_data_accepts_native(self):
-		# list_dashboard.js posts get_filters_for_args() and its cards as native lists
+		# @dokos: list dashboard sends filters and cards as native lists.
 		todo = frappe.get_doc({"doctype": "ToDo", "description": "list dashboard native args"}).insert()
 
 		out = get_list_dashboard_data(
@@ -34,6 +34,25 @@ class TestReportview(IntegrationTestCase):
 
 		self.assertEqual(out["Open"]["count"], 1)
 		self.assertEqual(out["open"]["count"], 1)
+
+	def test_get_leaves_out_comments_field(self):
+		with self.set_user("test@example.com"):
+			todo = self.make_todo("Report view comments field")
+			todo.add_comment("Comment", "First comment")
+			frappe.local.form_dict = frappe._dict(
+				doctype="ToDo",
+				fields=["name", "_comments", "`tabToDo`.`_comments`"],
+				filters={"name": todo.name},
+				with_comment_count=1,
+			)
+			result = get()
+			self.assertEqual(result["keys"], ["name", "_comment_count"])
+			self.assertEqual(result["values"], [[todo.name, 1]])
+
+			frappe.local.form_dict = frappe._dict(
+				doctype="ToDo", fields=["name"], filters=[["ToDo", "_comments", "like", "%a%"]]
+			)
+			self.assertRaises(frappe.DataError, get)
 
 	def test_csv(self):
 		from csv import QUOTE_ALL, QUOTE_MINIMAL, QUOTE_NONE, QUOTE_NONNUMERIC, DictReader

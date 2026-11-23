@@ -151,3 +151,19 @@ class TestDokosPostgresQueryEngineCasts(FrappeTestCase):
 			"_cast_json_column: postgres `json` has no comparison operators, so a filter on a "
 			"JSON field raises. MariaDB cannot see this.",
 		)
+
+
+class TestDokosLinkSearchDraftOrder(FrappeTestCase):
+	def test_submittable_documents_sort_drafts_first(self):
+		from types import SimpleNamespace
+
+		from frappe.model.qb_query import get_order_by
+
+		for sort_field, expected in (
+			("modified", "modified desc"),
+			("modified desc, name asc", "modified desc, name asc"),
+		):
+			meta = SimpleNamespace(sort_field=sort_field, sort_order="desc", is_submittable=1)
+			self.assertEqual(get_order_by("Example", meta), f"`tabExample`.docstatus asc, {expected}")
+		meta.is_submittable = 0
+		self.assertEqual(get_order_by("Example", meta), "modified desc, name asc")

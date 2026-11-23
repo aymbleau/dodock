@@ -2709,6 +2709,7 @@ __all__ = [
 	"TestDokosLinkClearSettingHidden",
 	"TestDokosLinkFiltersListMerge",
 	"TestDokosLinkPreviewFollowsTheElement",
+	"TestDokosLinkSearchDraftOrder",
 	"TestDokosLinkTargetDocTypeIcons",
 	"TestDokosLinklessSidebarItemIsDenied",
 	"TestDokosListColumnWidthSpecFocusWait",

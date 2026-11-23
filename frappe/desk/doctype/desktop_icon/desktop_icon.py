@@ -10,6 +10,7 @@ This is being retired. It goes with the icon-grid batch, on one of the two trigg
 import json
 import os
 import random
+import re  # @dokos
 
 import frappe
 from frappe import _
@@ -241,6 +242,35 @@ def get_private_workspaces(icons: list[dict]) -> set[str]:
 	return set(frappe.get_all("Workspace", filters={"name": ("in", list(linked)), "public": 0}, pluck="name"))
 
 
+# @dokos: `/app` is the old name for `/desk`, and App icons are still shipped with either.
+DESK_LINK_PATTERN = re.compile(r"^/(desk|app)(/.*)?$")
+
+
+# @dokos
+def is_desk_link(link: str | None) -> bool:
+	"""Whether `link` opens the desk, rather than an app's own portal."""
+	return bool(link and DESK_LINK_PATTERN.match(link))
+
+
+# @dokos
+def drop_unreachable_app_icons(icons: list[dict], bootinfo) -> list[dict]:
+	"""Drop each App icon that opens the desk where the user can open nothing of its app.
+
+	The app's `has_permission` hook can allow every desk user, or be missing. An App icon with no
+	child to show opens its own link, and the user lands on a permission error.
+	"""
+	apps_with_sidebar = {entry.get("app") for entry in (bootinfo.module_sidebars or {}).values()}
+	parents = {icon.parent_icon for icon in icons if icon.parent_icon and not icon.hidden}
+	return [
+		icon
+		for icon in icons
+		if icon.icon_type != "App"
+		or icon.label in parents
+		or not (icon.link_type == "Workspace Sidebar" or is_desk_link(icon.link))
+		or icon.app in apps_with_sidebar
+	]
+
+
 def get_desktop_icons(user=None, bootinfo=None):
 	"""Return desktop icons for user"""
 	if not user:
@@ -282,7 +312,6 @@ def get_desktop_icons(user=None, bootinfo=None):
 		user_icons.sort(key=lambda a: a.idx)
 
 		permitted_icons = []
-		permitted_parent_labels = set()
 		if bootinfo:
 			# Prefetched for the whole grid: the check runs per icon on every cache miss, and
 			# reaching this data through a `frappe.get_doc` each made the boot payload cost a
@@ -303,9 +332,9 @@ def get_desktop_icons(user=None, bootinfo=None):
 					s.module = icon_module
 					permitted_icons.append(s)
 
-					if not s.parent_icon:
-						permitted_parent_labels.add(s.label)
+			permitted_icons = drop_unreachable_app_icons(permitted_icons, bootinfo)  # @dokos
 
+		permitted_parent_labels = {s.label for s in permitted_icons if not s.parent_icon}  # @dokos
 		user_icons = [
 			s for s in permitted_icons if not s.parent_icon or s.parent_icon in permitted_parent_labels
 		]

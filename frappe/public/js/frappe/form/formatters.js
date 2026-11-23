@@ -54,14 +54,14 @@ frappe.form.formatters = {
 		return frappe.form.formatters._apply_custom_formatter(value, df);
 	},
 	Autocomplete: function (value, df) {
-		return __(frappe.form.formatters["Data"](value, df));
+		return frappe.form.formatters.Select(value, df);
 	},
 	Select: function (value, df) {
-		const txt = frappe.form.formatters["Data"](value, df);
-		if (df.fieldname === "fieldtype") {
-			return __(txt, null, "DocField");
+		if (Array.isArray(df?.options) && !is_null(value)) {
+			const option = df.options.find((o) => o?.label && cstr(o.value) === cstr(value));
+			if (option) value = option.label;
 		}
-		return __(txt, null, df.parent);
+		return __(frappe.form.formatters["Data"](value, df));
 	},
 	Float: function (value, docfield, options, doc) {
 		if (value === null) {

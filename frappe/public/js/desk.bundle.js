@@ -61,6 +61,7 @@ import "./frappe/module_editor.js";
 import "./frappe/microtemplate.js";
 
 import "./frappe/ui/site_banners.js";
+import "./frappe/ui/google_calendar_banner.js"; // @dokos
 import "./frappe/ui/page.html";
 import "./frappe/ui/page.js";
 import "./frappe/ui/print_preview_bar.js";

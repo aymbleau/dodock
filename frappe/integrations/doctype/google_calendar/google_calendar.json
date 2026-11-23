@@ -18,6 +18,11 @@
   "sync_as_public",
   "cb_01",
   "push_to_google_calendar",
+  "authorization_section",
+  "authorization_status",
+  "authorization_failed_on",
+  "cb_authorization",
+  "authorization_error",
   "section_break_3",
   "google_calendar_id",
   "refresh_token",
@@ -122,11 +127,49 @@
    "fieldtype": "Select",
    "label": "Reference Document",
    "reqd": 1
+  },
+  {
+   "collapsible": 1,
+   "collapsible_depends_on": "eval: doc.authorization_status != 'Connected'",
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "authorization_section",
+   "fieldtype": "Section Break",
+   "label": "Authorization"
+  },
+  {
+   "fieldname": "authorization_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Authorization Status",
+   "no_copy": 1,
+   "options": "\nNot authorized\nConnected\nDisconnected\nCalendar not found",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval: doc.authorization_failed_on",
+   "fieldname": "authorization_failed_on",
+   "fieldtype": "Datetime",
+   "label": "Disconnected On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_authorization",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval: doc.authorization_error",
+   "fieldname": "authorization_error",
+   "fieldtype": "Small Text",
+   "label": "Reason",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "icon": "calendar",
  "links": [],
- "modified": "2025-01-27 13:06:00.000000",
+ "modified": "2026-11-23 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Integrations",
  "name": "Google Calendar",

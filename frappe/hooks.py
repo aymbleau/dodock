@@ -432,6 +432,7 @@ scheduler_events = {
 	"daily_long": [
 		"frappe.core.doctype.data_retention_policy.data_retention_policy.execute_all_policies",
 		"frappe.integrations.doctype.google_calendar.google_calendar.reconcile_deleted_events",
+		"frappe.integrations.doctype.google_calendar.google_calendar.notify_disconnected_calendars",  # @dokos
 	],
 	"daily_maintenance": [
 		"frappe.email.doctype.auto_email_report.auto_email_report.send_daily",
@@ -682,6 +683,7 @@ extend_bootinfo = [
 	"frappe.utils.telemetry.add_bootinfo",  # @dokos: see frappe.utils.telemetry.pulse.client.is_enabled
 	"frappe.core.doctype.user_permission.user_permission.send_user_permissions",
 	"frappe.flow.boot.boot_session",
+	"frappe.integrations.doctype.google_calendar.google_calendar.get_disconnected_calendars_for_boot",  # @dokos
 ]
 
 export_python_type_annotations = True

@@ -133,11 +133,10 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 	}
 
 	get_feature_properties(row) {
-		// return { // @dokos
-		// 	name: row.name,
-		// };
-
-		return row;
+		return {
+			name: row.name,
+			title: this.meta.show_title_field_in_link ? row[this.meta.title_field] : null,
+		};
 	}
 
 	parse_location_field(row) {
@@ -172,10 +171,15 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 		};
 	}
 
-	// get_popup_content(feature) { // @dokos
-	// 	return frappe.utils.get_form_link(this.doctype, feature.properties.name, true);
-
-	// }
+	get_popup_content(feature) {
+		const { name, title } = feature.properties;
+		return frappe.utils.get_form_link(
+			this.doctype,
+			name,
+			true,
+			frappe.utils.escape_html(title)
+		);
+	}
 
 	get_popup(value, latlng) {
 		let text = Object.keys(this.list_fields).reduce((prev, f) => {

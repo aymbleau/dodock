@@ -78,8 +78,9 @@ class TestReportview(IntegrationTestCase):
 				with_comment_count=1,
 			)
 			result = get()
-			self.assertEqual(result["keys"], ["name", "_comment_count"])
-			self.assertEqual(result["values"], [[todo.name, 1]])
+			# @dokos: list rows also carry the fork's unseen-communications flag
+			self.assertEqual(result["keys"], ["name", "_has_unseen_communications", "_comment_count"])
+			self.assertEqual(result["values"], [[todo.name, True, 1]])
 
 			frappe.local.form_dict = frappe._dict(
 				doctype="ToDo", fields=["name"], filters=[["ToDo", "_comments", "like", "%a%"]]

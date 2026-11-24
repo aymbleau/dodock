@@ -365,3 +365,55 @@ class TestDokosContactCommunicationPreferences(FrappeTestCase):
 			self.assertTrue(callable(method), f"@dokos: Contact is missing the {name} endpoint.")
 			self.assertIn(method, frappe.whitelisted, f"@dokos: Contact.{name} must be callable from the form.")
 			self.assertIn(name, contact_js, f"@dokos: the Contact form must call {name}.")
+
+
+class TestDokosEmailGroupUnsubscribeEndpoint(FrappeTestCase):
+	"""@dokos: frappe.email.queue.unsubscribe sends an Email Group link to the mailing-list
+	preference pages (List/Marketing oppositions), accepts POST from their forms, and keeps
+	the TTL constants the preference links import.
+
+	The port of frappe#48305 (dokos/dodock!13559, -Xtheirs) deleted the Email Group branch,
+	the constants and methods=["GET", "POST"]: a newsletter link then wrote a plain
+	Email Unsubscribe on the group. Its encrypted `token` must be decoded before that branch.
+	"""
+
+	def setUp(self):
+		previous_form_dict = frappe.local.form_dict
+		previous_request = getattr(frappe.local, "request", None)
+		self.addCleanup(setattr, frappe.local, "form_dict", previous_form_dict)
+		self.addCleanup(setattr, frappe.local, "request", previous_request)
+		self.group = make_email_group(f"Guard unsubscribe {frappe.generate_hash(length=8)}")
+		self.email = f"guard.{frappe.generate_hash(length=8)}@example.com"
+
+	def call(self, method, action=None):
+		from frappe.email.queue import UNSUBSCRIBE_METHOD, get_unsubcribed_url, unsubscribe
+		from frappe.utils.password import encrypt
+
+		url = get_unsubcribed_url("Email Group", self.group.name, self.email, UNSUBSCRIBE_METHOD, None)
+		self.assertNotIn("guard.", url)
+		frappe.local.form_dict = frappe._dict(action=action) if action else frappe._dict()
+		frappe.local.request = frappe._dict(method=method)
+		unsubscribe("Email Group", self.group.name, token=encrypt(self.email))
+
+	def test_token_link_opens_preferences(self):
+		with patch("frappe.email.queue.return_mailing_list_preferences") as preferences:
+			self.call("GET")
+		preferences.assert_called_once_with(self.email, self.group.name)
+		self.assertFalse(frappe.db.exists("Email Unsubscribe", {"email": self.email}))
+
+	def test_confirmed_post_creates_list_opposition(self):
+		with patch.object(frappe.db, "commit"):
+			self.call("POST", action="confirm-list")
+		self.assertTrue(
+			frappe.db.exists(
+				"Email Group Unsubscribe",
+				{"canonical_email": self.email, "scope": "List", "email_group": self.group.name},
+			)
+		)
+
+	def test_endpoint_contract(self):
+		from frappe.email import queue
+
+		self.assertIn("POST", frappe.allowed_http_methods_for_whitelisted_func[queue.unsubscribe])
+		self.assertEqual(queue.MAILING_LIST_PREFERENCE_TOKEN_TTL, 1800)
+		self.assertEqual(queue.MAILING_LIST_PREFERENCE_REQUEST_TTL, 300)

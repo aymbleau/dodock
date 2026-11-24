@@ -630,6 +630,10 @@ Mailing lists (Email Group service, resolver, oppositions)
   Email Campaign, Newsletter): preserve_legacy_unsubscribes turns it into a List
   opposition before refresh_legacy_unsubscribed rebuilds the flag from oppositions.
 - has_global_email_unsubscribe matches case/space-insensitively (frappe.qb, no raw SQL). -> HERE (TestDokosGlobalUnsubscribeMatch)
+- frappe.email.queue.unsubscribe routes an Email Group link to the preference pages      -> email_groups.py (TestDokosEmailGroupUnsubscribeEndpoint)
+  (List/Marketing oppositions), accepts POST and keeps MAILING_LIST_PREFERENCE_*_TTL. The
+  frappe#48305 port (!13559, -Xtheirs) deleted all three; upstream's encrypted `token` is
+  decoded after the "request"/"verify" actions, whose `token` is a cache token.
 - The mailing-list dialog resumes after "Complete the record" through                     -> inline // @dokos in email_group_dialog/dialog.js
   frappe.route_hooks.after_save, and "Create a contact" pre-fills email_ids (v5 has no
   ContactQuickEntryForm to map a contact_email field).
@@ -1258,6 +1262,7 @@ from frappe.tests.dokos_specificities.email_groups import (
 	TestDokosEmailGroupNatureLock,
 	TestDokosEmailGroupSendingPreferences,
 	TestDokosEmailGroupSourcesDisplay,
+	TestDokosEmailGroupUnsubscribeEndpoint,
 )
 from frappe.tests.dokos_specificities.role_migration import TestDokosRoleDeskSettingsMigration
 from frappe.tests.utils import FrappeTestCase

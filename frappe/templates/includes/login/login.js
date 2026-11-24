@@ -92,10 +92,12 @@ login.bind_events = function () {
 		return false;
 	});
 
-	$("#signup_fullname, #signup_email").on("input", function () {
-		var name = $("#signup_fullname").val().trim();
+	$("#signup_firstname, #signup_lastname, #signup_email").on("input", function () {
+		var first_name = $("#signup_firstname").val().trim();
+		var last_name = $("#signup_lastname").val().trim();
 		var email = $("#signup_email").val().trim();
-		$(".form-signup .btn-signup").text({{ _("Create Account") | tojson }}).prop("disabled", !(name && email));
+		$(".form-signup .btn-signup").text({{ _("Create Account") | tojson }})
+			.prop("disabled", !(first_name && last_name && email));
 	});
 
 	$(".btn-resend-link").on("click", function (e) {
@@ -203,7 +205,7 @@ login.signup = function () {
 
 	login.reset_sections();
 	$(".for-signup").toggle(true);
-	$("#signup_fullname").focus();
+	$("#signup_firstname").focus();
 }
 
 

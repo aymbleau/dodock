@@ -9,6 +9,7 @@ from frappe import _, msgprint
 from frappe.rate_limiter import rate_limit
 from frappe.utils import cint, cstr, escape_html, get_url, now_datetime
 from frappe.utils.data import add_to_date, getdate
+from frappe.utils.password import decrypt, encrypt
 from frappe.utils.verified_command import get_signed_params, verify_request
 
 # After this percent of failures in every batch, entire batch is aborted.
@@ -16,9 +17,7 @@ from frappe.utils.verified_command import get_signed_params, verify_request
 EMAIL_QUEUE_BATCH_FAILURE_THRESHOLD_PERCENT = 0.33
 EMAIL_QUEUE_BATCH_FAILURE_THRESHOLD_COUNT = 10
 
-# @dokos
-MAILING_LIST_PREFERENCE_TOKEN_TTL = 1800
-MAILING_LIST_PREFERENCE_REQUEST_TTL = 300
+UNSUBSCRIBE_METHOD = "/api/method/frappe.email.queue.unsubscribe"
 
 
 def get_emails_sent_this_month(email_account=None):
@@ -84,8 +83,13 @@ def get_unsubscribe_message(unsubscribe_message: str, expose_recipients: str) ->
 
 
 def get_unsubcribed_url(reference_doctype, reference_name, email, unsubscribe_method, unsubscribe_params):
+	recipient = (
+		{"token": encrypt(cstr(email))}
+		if unsubscribe_method == UNSUBSCRIBE_METHOD
+		else {"email": cstr(email)}
+	)
 	params = {
-		"email": cstr(email),
+		**recipient,
 		"doctype": cstr(reference_doctype),
 		"name": cstr(reference_name),
 	}
@@ -95,9 +99,8 @@ def get_unsubcribed_url(reference_doctype, reference_name, email, unsubscribe_me
 	return get_url(unsubscribe_method + "?" + get_signed_params(params))
 
 
-# @dokos: preference forms submit by POST and shared links omit email.
-@frappe.whitelist(allow_guest=True, methods=["GET", "POST"], rate_limit=None)  # nosemgrep: guest-whitelisted-method  # fmt: skip
-def unsubscribe(doctype: str, name: str, email: str | None = None):
+@frappe.whitelist(allow_guest=True, methods=["GET"], rate_limit=None)  # nosemgrep: guest-whitelisted-method
+def unsubscribe(doctype: str, name: str, email: str | None = None, token: str | None = None):
 	# unsubsribe from comments and communications
 	# @dokos
 	request_method = getattr(getattr(frappe.local, "request", None), "method", "GET")
@@ -134,59 +137,8 @@ def unsubscribe(doctype: str, name: str, email: str | None = None):
 	elif not frappe.in_test and not verify_request():
 		return
 
-	# @dokos
-	if doctype == "Email Group":
-		group = frappe.db.get_value("Email Group", name, ["name", "email_group_type"], as_dict=True)
-		if (not group and not (not name and action == "confirm-marketing")) or (
-			group and group.email_group_type != "Marketing"
-		):
-			frappe.throw(_("This unsubscribe link is invalid."))
-		if action in ("confirm-list", "confirm-marketing") and request_method != "POST":
-			return return_mailing_list_confirmation(
-				email, name, "list" if action == "confirm-list" else "marketing"
-			)
-		if action in ("list", "marketing"):
-			return return_mailing_list_confirmation(email, name, action)
-		if action not in ("confirm-list", "confirm-marketing"):
-			return return_mailing_list_preferences(email, name)
-
-		from frappe.email.doctype.email_group.email_group_service import (
-			normalize_email,
-			preserve_legacy_unsubscribes,
-			refresh_legacy_unsubscribed,
-		)
-
-		normalized_email = normalize_email(email)
-		canonical_email = normalized_email.casefold()
-		scope = "List" if action == "confirm-list" else "Type"
-		target = name if scope == "List" else "Marketing"
-		active_key = "|".join([canonical_email, scope, target])
-		if not frappe.db.exists("Email Group Unsubscribe", {"active_key": active_key}):
-			preserve_legacy_unsubscribes(canonical_email)
-			try:
-				frappe.get_doc(
-					{
-						"doctype": "Email Group Unsubscribe",
-						"email": normalized_email,
-						"scope": scope,
-						"email_group": name if scope == "List" else None,
-						"email_group_type": "Marketing" if scope == "Type" else None,
-						"status": "Active",
-						"source": "Self Service",
-					}
-				).insert(ignore_permissions=True)
-			except frappe.DuplicateEntryError:
-				frappe.db.rollback()
-			else:
-				refresh_legacy_unsubscribed(canonical_email)
-				frappe.db.commit()
-		if not name and action == "confirm-marketing":
-			return frappe.respond_as_web_page(
-				_("Unsubscribed"),
-				_("This email address has been opted out of all commercial communications."),
-				indicator_color="green",
-			)
-		return return_unsubscribed_page(email, doctype, name)
+	if token:
+		email = decrypt(token)
 
 	try:
 		frappe.get_doc(

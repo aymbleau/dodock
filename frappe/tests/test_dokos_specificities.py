@@ -1281,6 +1281,12 @@ List row activity (comment-count icon/highlight)
   The frappe#48224 port (!13547) deleted the five fork tests in test_email_account.py
   (Mode A); restored. Upstream's own is_auto_submitted() runs first and lets
   Precedence: list through; the fork's helper still blocks it.
+- The form footer adds a posted comment to the timeline from the add_comment response    -> HERE (TestDokosCommentAppliedFromResponse)
+  (origin 06ec8a398b4). The frappe#48204 port (!13546) made the callback drop the        + inline // @dokos in
+  response, so apply_docinfo_update got the HTML content and ignored it (Mode B).          public/js/frappe/form/footer/footer.js
+- The Select formatter translates `fieldtype` with the "DocField" context and other       -> HERE (TestDokosSelectFormatterTranslationContext)
+  Selects with df.parent (origin 4563a32282f). The frappe#48204 port (!13546) resolved     + inline // @dokos in
+  its conflict to upstream's context-free __() (Mode A); restored after the label lookup.  public/js/frappe/form/formatters.js
 - Email Template link search (get_email_templates) applies User Permissions yet stays      -> HERE (TestDokosEmailTemplatePermissions)
   readable to every plain desk user; get_email_template checks read (origin 0130b957b93).
   Its tests lived in the upstream email_template/test_email_template.py, which #42170
@@ -2327,14 +2333,15 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   email_templates.py   -> TestDokosEmailMastheadBranding, TestDokosEmailSubjectHeader,
                           TestDokosEmailTemplatePermissions
   fieldtypes.py        -> TestDokosBlockEditorFieldtype
-  formatters.py        -> TestDokosCurrencyPrecisionFloatFallback, TestDokosCurrencyControlPrecision
+  formatters.py        -> TestDokosCurrencyPrecisionFloatFallback, TestDokosCurrencyControlPrecision,
+                          TestDokosSelectFormatterTranslationContext
   contacts.py          -> TestDokosAddressListHidesDisabled, TestDokosContactEmailGroupTrimming,
                           TestDokosAddressNoAutoLinkForSystemUser
   contact_us.py        -> TestDokosContactFormRevealsSenderEmail,
                           TestDokosContactFormAcknowledgementTemplate
   communication.py     -> TestDokosCommunicationDoctypeSearch,
                           TestDokosInboundMailReloadsAfterAttachments, TestDokosCommentCacheSeenFlag,
-                          TestDokosComposerDraftDropsAddressing,
+                          TestDokosComposerDraftDropsAddressing, TestDokosCommentAppliedFromResponse,
                           TestDokosAutoReplySkipsAutomaticMail
   translations.py      -> TestDokosTranslationContextKey, TestDokosJsExtendTranslations,
                           TestDokosStdFieldLabelsLazyTranslated
@@ -2406,6 +2413,7 @@ from frappe.tests.dokos_specificities.cli_commands import (
 )
 from frappe.tests.dokos_specificities.communication import (
 	TestDokosAutoReplySkipsAutomaticMail,
+	TestDokosCommentAppliedFromResponse,
 	TestDokosCommentCacheSeenFlag,
 	TestDokosCommunicationDoctypeSearch,
 	TestDokosComposerDraftDropsAddressing,
@@ -2530,6 +2538,7 @@ from frappe.tests.dokos_specificities.fieldtypes import TestDokosBlockEditorFiel
 from frappe.tests.dokos_specificities.formatters import (
 	TestDokosCurrencyControlPrecision,
 	TestDokosCurrencyPrecisionFloatFallback,
+	TestDokosSelectFormatterTranslationContext,
 )
 from frappe.tests.dokos_specificities.gettext_extractors import TestDokosGettextExtractors
 from frappe.tests.dokos_specificities.guest_endpoints import TestDokosGuestPort
@@ -2663,6 +2672,7 @@ __all__ = [
 	"TestDokosCalendarViewHeaderLegend",
 	"TestDokosChartWidgetForkMethods",
 	"TestDokosClientCredentialsGrant",
+	"TestDokosCommentAppliedFromResponse",
 	"TestDokosCommentCacheSeenFlag",
 	"TestDokosCommunicationDoctypeSearch",
 	"TestDokosComposerDraftDropsAddressing",
@@ -2786,6 +2796,7 @@ __all__ = [
 	"TestDokosSafeExecNamespace",
 	"TestDokosSaferGetVisibleColumnsRehydration",
 	"TestDokosSchedulerLazyImports",
+	"TestDokosSelectFormatterTranslationContext",
 	"TestDokosSelectGrantPortPreservesFixtures",
 	"TestDokosSetupWizardSlideApi",
 	"TestDokosSetupWizardTimezone",

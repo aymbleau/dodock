@@ -83,3 +83,36 @@ switch. It renders one child at a time. For a runtime choice, use
 - Use a `.css` file only when block styles cannot express the rule. Examples
   include `:hover`, `:focus`, `::before`, `::after`, child or sibling selectors,
   and `@keyframes`.
+
+## Accessibility
+
+<!-- @dokos -->
+
+Build pages to WCAG 2.2 level AA. `attributes` below is a block's HTML
+attributes; the compact block format of Studio's AI calls it `attrs`.
+
+- Structure: one `header`, one `nav` for the page links, one `main`. Put each
+  part of the page in a `section` that starts with its heading. Name a `nav`,
+  `section` or `aside` with `attributes`: `aria-labelledby` (the `id` of its
+  heading) or `aria-label`.
+- Headings: a `TextBlock` with `tag` `h1` for the page title, then `h2` for
+  sections and `h3` inside them. Do not skip a level. Use `tag: "p"` for a
+  paragraph.
+- Navigation: a `Button` with `route` or `href`. Set `aria-current: "page"`
+  in `attributes` on the link to the current page. Use `click` events for
+  actions, not for navigation.
+- Lists: `ul` or `ol` containers with `li` children, or a `Repeater` with
+  the list roles (see BUILT_IN_COMPONENTS.md).
+- Inputs: give each input its `label` prop. A placeholder is not a label.
+  Give `TabButtons` an `aria-label` in `attributes`.
+- Meaning: never show a status with color alone. Put the status in text, for
+  example in a `Badge` label.
+- Changes: put `{"aria-live": "polite"}` on a text that changes when the data
+  reloads, such as a subtitle with totals. Show a load error in a text block
+  with `{"role": "alert"}`.
+- Wide tables: wrap them in a `figure` container with `overflowX: "auto"` and
+  `attributes` `{"tabindex": "0", "aria-labelledby": "<heading id>"}`, so a
+  keyboard user can scroll them.
+- Decoration: set `{"aria-hidden": "true"}` on a block that repeats
+  information already given in text, such as a progress bar next to its
+  percentage.

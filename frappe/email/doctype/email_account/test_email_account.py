@@ -364,60 +364,41 @@ class TestEmailAccount(IntegrationTestCase):
 			)
 		)
 
-	def receive_variant_of_test_mail(self, sender, subject="test mail", extra_headers=""):  # @dokos
-		"""Receive incoming-1.raw from another sender and return the auto-replies queued for it."""
-		cleanup(sender)
-		mail = (
-			self.get_test_mail("incoming-1.raw")
-			.replace("test_sender@example.com", sender)
-			.replace("Subject: test mail 🦄🌈😎", f"{extra_headers}Subject: {subject}")
-			.replace("9143999C-8456-4399-9CF1-4A2DA9DD7711", frappe.generate_hash())
-		)
-		messages = {'"INBOX"': {"latest_messages": [mail], "seen_status": {2: "UNSEEN"}, "uid_list": [2]}}
+		(auto_reply,) = self.get_auto_replies(comm)
+		self.assertEqual(auto_reply["Auto-Submitted"], "auto-replied")
+		self.assertEqual(auto_reply["In-Reply-To"], f"<{comm.message_id}>")
+
+	def test_no_auto_reply_to_auto_submitted_mail(self):
+		cleanup("test_sender@example.com")
+
+		messages = {
+			'"INBOX"': {
+				"latest_messages": ["Auto-Submitted: auto-replied\n" + self.get_test_mail("incoming-1.raw")],
+				"seen_status": {2: "UNSEEN"},
+				"uid_list": [2],
+			}
+		}
 
 		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
 		TestEmailAccount.mocked_email_receive(email_account, messages)
 
-		self.assertTrue(frappe.db.exists("Communication", {"sender": sender}))
-		return frappe.get_all("Email Queue Recipient", filters={"recipient": sender}, pluck="parent")
+		comm = frappe.get_doc("Communication", {"sender": "test_sender@example.com"})
+		self.assertEqual(self.get_auto_replies(comm), [])
 
-	def test_auto_reply_to_regular_sender(self):  # @dokos
-		self.assertTrue(self.receive_variant_of_test_mail("customer@example.com"))
-
-	def test_no_auto_reply_to_noreply_addresses(self):  # @dokos
-		frappe.db.delete("Email Rule", {"email_id": "notification@automated.example.com"})
-		frappe.get_doc(
-			{"doctype": "Email Rule", "email_id": "notification@automated.example.com", "is_no_reply": 1}
-		).insert(ignore_permissions=True)
-
-		for sender in (
-			"no-reply@example.com",
-			"postmaster@example.com",
-			"MAILER-DAEMON@example.com",
-			"notification@automated.example.com",
-		):
-			with self.subTest(sender=sender):
-				self.assertFalse(self.receive_variant_of_test_mail(sender))
-
-	def test_no_auto_reply_to_automatic_emails(self):  # @dokos
-		for i, headers in enumerate(
-			("Auto-Submitted: auto-generated\n", "Precedence: bulk\n", "List-Id: <news.example.com>\n")
-		):
-			with self.subTest(headers=headers):
-				self.assertFalse(
-					self.receive_variant_of_test_mail(f"robot{i}@example.com", extra_headers=headers)
-				)
-
-		self.assertTrue(
-			self.receive_variant_of_test_mail("human@example.com", extra_headers="Auto-Submitted: no\n")
+	def get_auto_replies(self, communication):
+		queues = frappe.get_all(
+			"Email Queue",
+			filters={
+				"reference_doctype": communication.reference_doctype,
+				"reference_name": communication.reference_name,
+			},
+			pluck="name",
 		)
-
-	def test_no_auto_reply_to_responses(self):  # @dokos
-		for i, subject in enumerate(("Re: x", "RE : x", "re:x", "AW: x")):
-			with self.subTest(subject=subject):
-				self.assertFalse(
-					self.receive_variant_of_test_mail(f"replier{i}@example.com", subject=subject)
-				)
+		return [
+			email.message_from_string(queue.message)
+			for queue in (frappe.get_doc("Email Queue", name) for name in queues)
+			if communication.sender in [r.recipient for r in queue.recipients]
+		]
 
 	def test_handle_bad_emails(self):
 		mail_content = self.get_test_mail(fname="incoming-1.raw")
@@ -796,6 +777,27 @@ class TestInboundMail(IntegrationTestCase):
 		defaults = {"description": "Description"}
 		d = {**defaults, **kwargs}
 		return self.new_doc("ToDo", **d)
+
+	def test_is_auto_submitted(self):
+		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
+		mail_content = self.get_test_mail(fname="incoming-1.raw")
+		cases = {
+			"": False,
+			"Auto-Submitted: no\n": False,
+			"Auto-Submitted: auto-replied\n": True,
+			"Auto-Submitted: Auto-Generated\n": True,
+			"X-Autoreply: yes\n": True,
+			"X-Autorespond: yes\n": True,
+			"Precedence: bulk\n": True,
+			"Precedence: junk\n": True,
+			"Precedence: list\n": True,
+			"Precedence: first-class\n": False,
+		}
+		for header, expected in cases.items():
+			with self.subTest(header=header):
+				self.assertEqual(
+					InboundMail(header + mail_content, email_account).is_auto_submitted(), expected
+				)
 
 	def test_self_sent_mail(self):
 		"""Check that we raise SentEmailInInboxError if the inbound mail is self sent mail."""

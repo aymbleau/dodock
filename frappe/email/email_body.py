@@ -7,6 +7,7 @@ import email.utils
 import os
 import re
 from email import policy
+from email.header import Header  # @dokos
 from email.mime.multipart import MIMEMultipart
 from email.utils import formataddr
 from typing import TYPE_CHECKING

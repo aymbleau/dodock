@@ -9,6 +9,7 @@ from frappe import _, msgprint
 from frappe.rate_limiter import rate_limit
 from frappe.utils import cint, cstr, escape_html, get_url, now_datetime
 from frappe.utils.data import add_to_date, getdate
+from frappe.utils.password import decrypt, encrypt
 from frappe.utils.verified_command import get_signed_params, verify_request
 
 # After this percent of failures in every batch, entire batch is aborted.
@@ -19,6 +20,8 @@ EMAIL_QUEUE_BATCH_FAILURE_THRESHOLD_COUNT = 10
 # @dokos
 MAILING_LIST_PREFERENCE_TOKEN_TTL = 1800
 MAILING_LIST_PREFERENCE_REQUEST_TTL = 300
+
+UNSUBSCRIBE_METHOD = "/api/method/frappe.email.queue.unsubscribe"
 
 
 def get_emails_sent_this_month(email_account=None):
@@ -84,8 +87,13 @@ def get_unsubscribe_message(unsubscribe_message: str, expose_recipients: str) ->
 
 
 def get_unsubcribed_url(reference_doctype, reference_name, email, unsubscribe_method, unsubscribe_params):
+	recipient = (
+		{"token": encrypt(cstr(email))}
+		if unsubscribe_method == UNSUBSCRIBE_METHOD
+		else {"email": cstr(email)}
+	)
 	params = {
-		"email": cstr(email),
+		**recipient,
 		"doctype": cstr(reference_doctype),
 		"name": cstr(reference_name),
 	}
@@ -95,9 +103,9 @@ def get_unsubcribed_url(reference_doctype, reference_name, email, unsubscribe_me
 	return get_url(unsubscribe_method + "?" + get_signed_params(params))
 
 
-# @dokos
-@frappe.whitelist(allow_guest=True, methods=["GET", "POST"])
-def unsubscribe(doctype: str, name: str, email: str | None = None):
+# @dokos: GET and POST, the mailing-list preference forms post back here
+@frappe.whitelist(allow_guest=True, methods=["GET", "POST"])  # nosemgrep: guest-whitelisted-method
+def unsubscribe(doctype: str, name: str, email: str | None = None, token: str | None = None):
 	# unsubsribe from comments and communications
 	# @dokos
 	request_method = getattr(getattr(frappe.local, "request", None), "method", "GET")
@@ -121,6 +129,10 @@ def unsubscribe(doctype: str, name: str, email: str | None = None):
 		if not verify_request():
 			return
 		return return_mailing_list_preference_form(name, token)
+	# @dokos: decrypt after the "request"/"verify" actions above, whose `token` is a
+	# preference-verification cache token, not an encrypted address.
+	if token:
+		email = decrypt(token)
 	if not email:
 		return invalid_mailing_list_link()
 	if request_method == "POST":

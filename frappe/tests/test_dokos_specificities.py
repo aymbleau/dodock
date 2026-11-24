@@ -1210,6 +1210,11 @@ SBOM (frappe/utils/sbom/spdx.py)
 - An app's repository purl is "pkg:gitlab/<owner>/<repo>@<commit>", not "pkg:github/":    -> HERE (TestDokosSBOMGitLabPurl)
   the fork's parse_github_url() matches gitlab.com URLs only. Origin: the SBOM port
   (PR #46772, dokos/dodock!12839) labelled every GitLab-hosted Dokos app as GitHub.
+Email Account auto-replies (frappe/email/doctype/email_account/email_account.py)
+- send_auto_reply() skips no-reply/bounce senders, "Re:"/"RE :"/"AW:" subjects and        -> dokos_specificities/email_auto_reply.py
+  automatic mails, Precedence: list and List-Id included (upstream's is_auto_submitted()     (TestDokosAutoReplyFilters)
+  auto-replies to lists). The backport of frappe#48224 (dokos/dodock!13524, -Xtheirs)     + test_email_account.py
+  deleted the fork's tests for these filters.                                               (test_no_auto_reply_to_*)
 """
 
 import inspect
@@ -1246,6 +1251,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosQueryReportTabulatorAndCsv,
 )
 from frappe.tests.dokos_specificities.document_model import TestDokosDocumentModelMerge
+from frappe.tests.dokos_specificities.email_auto_reply import TestDokosAutoReplyFilters
 from frappe.tests.dokos_specificities.email_groups import (
 	TestDokosContactCommunicationPreferences,
 	TestDokosEmailGroupNatureLock,

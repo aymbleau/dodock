@@ -104,7 +104,7 @@ class TestSequence(IntegrationTestCase):
 		self.assertIsInstance(create_missing_sequences(), list)
 
 	def test_create_missing_sequences_ignores_non_numeric_names(self):
-		# A doctype switched to autoincrement can keep a varchar name column with
+		# @dokos: a doctype switched to autoincrement can keep a varchar name column with
 		# legacy names. MAX(name) is then a text compare, where "stock" > "9" > "10".
 		if frappe.db.db_type == "sqlite":
 			self.skipTest("sequences are emulated on SQLite")

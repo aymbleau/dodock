@@ -19,6 +19,28 @@ import type { ComponentEvent } from "@/types/ComponentEvent"
 
 export type styleProperty = keyof CSSProperties | `__${string}`;
 
+// @dokos: the HTML elements a layout container can render as. Landmarks (header, nav, main, aside,
+// footer), regions (section, article), groups (hgroup, figure, form, fieldset) and lists give
+// assistive technologies the page structure that a tree of divs hides.
+export const CONTAINER_ELEMENTS = [
+	"div",
+	"header",
+	"nav",
+	"main",
+	"section",
+	"article",
+	"aside",
+	"footer",
+	"hgroup",
+	"figure",
+	"form",
+	"fieldset",
+	"ul",
+	"ol",
+	"li",
+] as const
+export type ContainerElement = (typeof CONTAINER_ELEMENTS)[number]
+
 class Block implements BlockOptions {
 	componentId: string
 	componentName: string
@@ -267,7 +289,8 @@ class Block implements BlockOptions {
 	}
 
 	isContainer() {
-		return this.originalElement === "div" || this.originalElement === "header" || this.componentName === "Container";
+		// @dokos: a container renders as any semantic element (landmark, list, figure), not only div/header
+		return CONTAINER_ELEMENTS.includes(this.originalElement as ContainerElement) || this.componentName === "Container";
 	}
 
 	// a library component studio no longer registers, e.g. one a frappe-ui release removed

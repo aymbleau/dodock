@@ -99,3 +99,29 @@ describe("slot content", () => {
 		expect(copy.componentSlots.default.slotContent[0].componentId).to.equal("row-1")
 	})
 })
+
+// @dokos: a layout block renders as a semantic element, so pages expose landmarks and lists
+describe("semantic containers", () => {
+	beforeEach(() => {
+		Block.setComponents(COMPONENTS)
+		setActivePinia(pinia)
+	})
+
+	it("treats every container element as a container, whatever the block is named", () => {
+		for (const element of ["div", "header", "nav", "main", "section", "article", "aside", "footer", "ul", "li"]) {
+			expect(container(element, { originalElement: element }).isContainer(), element).to.be.true
+		}
+	})
+
+	it("does not treat a component or an inline element as a container", () => {
+		expect(getBlockInstance({ componentId: "button", componentName: "Button" }).isContainer()).to.be.false
+		expect(container("span", { originalElement: "span" }).isContainer()).to.be.false
+	})
+
+	it("keeps the element when the page is copied", () => {
+		const nav = container("nav", { originalElement: "nav" })
+		const copy = getBlockInstance(JSON.parse(getBlockString(nav)))
+		expect(copy.originalElement).to.equal("nav")
+		expect(copy.isContainer()).to.be.true
+	})
+})

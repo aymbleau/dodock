@@ -94,7 +94,8 @@ const canvasStore = useCanvasStore()
 const showComponentSettings = computed(
 	() => canvasStore.editingMode === "component" && !blockController.isAnyBlockSelected(),
 )
-const showPropertiesTab = computed(() => !(blockController.isRoot() || blockController.isContainer()))
+// @dokos: containers get the tab too, for their element and their attributes (aria-label, id…)
+const showPropertiesTab = computed(() => !blockController.isRoot())
 const combinePropsAndStylesTab = computed(() => blockController.isText())
 const tabs = computed(() => {
 	const _tabs = ["Properties", "Styles", "Events"]

@@ -165,6 +165,7 @@ class StudioApp(WebsiteGenerator):
 		context.app_name = self.app_name
 		context.app_route = self.route
 		context.app_title = self.app_title
+		context.lang = frappe.local.lang or "en"  # @dokos: screen readers pick their voice from <html lang>
 		context.app_home = self.app_home
 		context.favicon = self.favicon
 		context.frappe_app = self.frappe_app or ""

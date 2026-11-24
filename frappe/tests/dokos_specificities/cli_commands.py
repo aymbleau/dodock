@@ -367,7 +367,7 @@ class TestDokosParallelShardsByRecordedDuration(FrappeTestCase):
 			tests = [[app_path, name] for name in ("test_a.py", "test_b.py", "test_c.py", "test_d.py")]
 
 			runner = object.__new__(parallel_test_runner.ParallelTestRunner)
-			runner.app, runner.total_builds = "app", 2
+			runner.app, runner.total_builds, runner.selected_tests = "app", 2, None
 			with (
 				patch.object(frappe, "get_app_path", lambda app, *parts: os.path.join(app_path, *parts)),
 				patch.object(parallel_test_runner, "get_all_tests", lambda app: tests),

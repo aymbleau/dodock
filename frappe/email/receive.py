@@ -13,7 +13,6 @@ import ssl
 from contextlib import suppress
 from email.errors import HeaderParseError
 from email.header import Header, decode_header
-from typing import TYPE_CHECKING  # @dokos: the fork uses Communication type hints below
 from urllib.parse import unquote
 
 import chardet

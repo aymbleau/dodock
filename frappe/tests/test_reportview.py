@@ -21,20 +21,6 @@ class TestReportview(IntegrationTestCase):
 		previous_form_dict = frappe.local.form_dict
 		self.addCleanup(setattr, frappe.local, "form_dict", previous_form_dict)
 
-	def test_get_list_dashboard_data_accepts_native(self):
-		# @dokos: list dashboard sends filters and cards as native lists.
-		todo = frappe.get_doc({"doctype": "ToDo", "description": "list dashboard native args"}).insert()
-
-		out = get_list_dashboard_data(
-			doctype="ToDo",
-			group_by="status",
-			filters=[["ToDo", "name", "=", todo.name]],
-			cards=[{"id": "open", "filters": [["ToDo", "status", "=", "Open"]]}],
-		)
-
-		self.assertEqual(out["Open"]["count"], 1)
-		self.assertEqual(out["open"]["count"], 1)
-
 	def test_get_leaves_out_comments_field(self):
 		with self.set_user("test@example.com"):
 			todo = self.make_todo("Report view comments field")

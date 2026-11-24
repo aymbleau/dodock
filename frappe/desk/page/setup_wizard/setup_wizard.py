@@ -444,6 +444,25 @@ def fill_required_system_settings(language: str | None = None):
 		frappe.db.set_single_value("System Settings", missing)
 
 
+def fill_required_system_settings(language: str | None = None):
+	"""Write what the site runs on into the System Settings it requires but left empty, so a later
+	save of the doc, from the form or an app, gets past its mandatory fields."""
+	runs_on = {
+		"language": language or "en",
+		"time_zone": get_system_timezone(),
+		"date_format": "yyyy-mm-dd",
+		"time_format": "HH:mm:ss",
+		"number_format": "#,###.##",
+	}
+	missing = {
+		field: value
+		for field, value in runs_on.items()
+		if not frappe.db.get_single_value("System Settings", field)
+	}
+	if missing:
+		frappe.db.set_single_value("System Settings", missing)
+
+
 def create_or_update_user(args):  # nosemgrep
 	email = args.get("email")
 	if not email:

@@ -25,9 +25,8 @@ class TestGuestApi(ApiCase):
 				"description": "The user this tool runs as.",
 				"type": "Imported",
 				"import_path": "frappe.flow.tests.test_daemon_callback.whoami",
-				"is_system_generated": 1,  # @dokos
 			}
-		).insert(ignore_permissions=True)  # @dokos: as an app writes Imported tools
+		).insert()
 		self.agent.update({"public": 1, "tools": [{"tool": GUEST_TOOL}]})
 		self.agent.save()
 		self.manager, self.other = _ensure_manager(), _ensure_user(OTHER)

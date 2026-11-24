@@ -199,8 +199,6 @@ def init(
 	local.response_headers = Headers()
 	local.task_id = None
 
-	from frappe.config import get_site_config
-
 	local.conf = get_site_config(sites_path=sites_path, site_path=site_path, cached=is_request)
 	local.lang = local.conf.lang or "en"
 

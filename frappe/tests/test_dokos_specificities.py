@@ -1276,6 +1276,11 @@ List row activity (comment-count icon/highlight)
   composer redesign port #42170 rewrote the method without the unmarked loop (Mode B).
   #44357 added two lines right below it and its conflict resolution deleted the tagged
   loop again (Mode A, +2/-0 upstream arriving as +2/-7); restored.
+- Email Account auto-replies skip no-reply senders, "Re:"/"AW:" subjects and automatic    -> HERE (TestDokosAutoReplySkipsAutomaticMail)
+  mail (Auto-Submitted, Precedence bulk/junk/list, List-Id) via is_an_automatic_email.
+  The frappe#48224 port (!13547) deleted the five fork tests in test_email_account.py
+  (Mode A); restored. Upstream's own is_auto_submitted() runs first and lets
+  Precedence: list through; the fork's helper still blocks it.
 - Email Template link search (get_email_templates) applies User Permissions yet stays      -> HERE (TestDokosEmailTemplatePermissions)
   readable to every plain desk user; get_email_template checks read (origin 0130b957b93).
   Its tests lived in the upstream email_template/test_email_template.py, which #42170
@@ -2329,7 +2334,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosContactFormAcknowledgementTemplate
   communication.py     -> TestDokosCommunicationDoctypeSearch,
                           TestDokosInboundMailReloadsAfterAttachments, TestDokosCommentCacheSeenFlag,
-                          TestDokosComposerDraftDropsAddressing
+                          TestDokosComposerDraftDropsAddressing,
+                          TestDokosAutoReplySkipsAutomaticMail
   translations.py      -> TestDokosTranslationContextKey, TestDokosJsExtendTranslations,
                           TestDokosStdFieldLabelsLazyTranslated
   gettext_extractors.py-> TestDokosGettextExtractors
@@ -2399,6 +2405,7 @@ from frappe.tests.dokos_specificities.cli_commands import (
 	TestDokosTranslateCommands,
 )
 from frappe.tests.dokos_specificities.communication import (
+	TestDokosAutoReplySkipsAutomaticMail,
 	TestDokosCommentCacheSeenFlag,
 	TestDokosCommunicationDoctypeSearch,
 	TestDokosComposerDraftDropsAddressing,
@@ -2642,6 +2649,7 @@ __all__ = [
 	"TestDokosAutoRepeatRuntimeBindings",
 	"TestDokosAutoRepeatSubmitAfterCreation",
 	"TestDokosAutoRepeatTestModuleImports",
+	"TestDokosAutoReplySkipsAutomaticMail",
 	"TestDokosAwesomeBarSearchMemory",
 	"TestDokosBlockEditorFieldtype",
 	"TestDokosBlockableModulesFromWorkspaces",

@@ -254,3 +254,44 @@ class TestDokosComposerDraftDropsAddressing(FrappeTestCase):
 			"sender from the cached draft before dialog.set_values — the composer redesign "
 			"port (frappe#42170) dropped it, so a stale draft overrides a reply's recipients.",
 		)
+
+
+class TestDokosAutoReplySkipsAutomaticMail(FrappeTestCase):
+	"""@dokos: an Email Account does not auto-reply to automatic mail or to replies.
+
+	``send_auto_reply`` skips no-reply senders, "Re:" / "RE :" / "AW:" subjects and mail that
+	``is_an_automatic_email`` flags (Auto-Submitted, Precedence bulk/junk/list, List-Id).
+	Their integration tests live in the upstream ``test_email_account.py``; the frappe#48224
+	port (!13547) resolved its conflict to upstream's side and deleted all five (Mode A).
+	"""
+
+	def test_helpers(self):
+		from frappe.email.doctype.email_account.email_account import (
+			is_a_response_email_subject,
+			is_an_automatic_email,
+		)
+
+		for subject in ("Re: x", "RE : x", "re:x", "AW: x"):
+			self.assertTrue(is_a_response_email_subject(subject), subject)
+		self.assertFalse(is_a_response_email_subject("Remarks"))
+
+		for headers, expected in (
+			({}, False),
+			({"Auto-Submitted": "no"}, False),
+			({"Auto-Submitted": "auto-generated"}, True),
+			({"Precedence": "bulk"}, True),
+			({"List-Id": "<news.example.com>"}, True),
+		):
+			self.assertEqual(is_an_automatic_email(headers), expected, headers)
+
+	def test_integration_tests_kept(self):
+		from frappe.email.doctype.email_account.test_email_account import TestEmailAccount
+
+		for name in (
+			"receive_variant_of_test_mail",
+			"test_auto_reply_to_regular_sender",
+			"test_no_auto_reply_to_noreply_addresses",
+			"test_no_auto_reply_to_automatic_emails",
+			"test_no_auto_reply_to_responses",
+		):
+			self.assertTrue(hasattr(TestEmailAccount, name), f"@dokos: TestEmailAccount.{name} was dropped")

@@ -3,7 +3,7 @@
 import smtplib
 import textwrap
 from email import message_from_bytes, message_from_string
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, patch  # @dokos: mailing list tests
 
 import frappe
 from frappe.email.doctype.email_queue.email_queue import SendMailContext, get_email_retry_limit

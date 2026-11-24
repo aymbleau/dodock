@@ -291,6 +291,7 @@ $.extend(frappe.meta, {
 			if (
 				!print_format_list.includes(d.name) &&
 				d.print_format_type !== "JS" &&
+				d.print_format_for === "DocType" && // @dokos: Exclude report formats from document printing.
 				(cint(enable_raw_printing) || !d.raw_printing) &&
 				!restricted.includes(d.name)
 			) {
@@ -303,6 +304,7 @@ $.extend(frappe.meta, {
 			default_print_format != "Standard" &&
 			!restricted.includes(default_print_format)
 		) {
+			print_format_list.shift(); // @dokos: Keep Standard only when the default is unavailable.
 			var index = print_format_list.indexOf(default_print_format);
 			print_format_list.splice(index, 1).sort();
 			print_format_list.unshift(default_print_format);

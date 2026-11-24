@@ -384,6 +384,61 @@ class TestEmailAccount(IntegrationTestCase):
 			if communication.sender in [r.recipient for r in queue.recipients]
 		]
 
+	def receive_variant_of_test_mail(self, sender, subject="test mail", extra_headers=""):  # @dokos
+		"""Receive incoming-1.raw from another sender and return the auto-replies queued for it."""
+		cleanup(sender)
+		mail = (
+			self.get_test_mail("incoming-1.raw")
+			.replace("test_sender@example.com", sender)
+			.replace("Subject: test mail 🦄🌈😎", f"{extra_headers}Subject: {subject}")
+			.replace("9143999C-8456-4399-9CF1-4A2DA9DD7711", frappe.generate_hash())
+		)
+		messages = {'"INBOX"': {"latest_messages": [mail], "seen_status": {2: "UNSEEN"}, "uid_list": [2]}}
+
+		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
+		TestEmailAccount.mocked_email_receive(email_account, messages)
+
+		self.assertTrue(frappe.db.exists("Communication", {"sender": sender}))
+		return frappe.get_all("Email Queue Recipient", filters={"recipient": sender}, pluck="parent")
+
+	def test_auto_reply_to_regular_sender(self):  # @dokos
+		self.assertTrue(self.receive_variant_of_test_mail("customer@example.com"))
+
+	def test_no_auto_reply_to_noreply_addresses(self):  # @dokos
+		frappe.db.delete("Email Rule", {"email_id": "notification@automated.example.com"})
+		frappe.get_doc(
+			{"doctype": "Email Rule", "email_id": "notification@automated.example.com", "is_no_reply": 1}
+		).insert(ignore_permissions=True)
+
+		for sender in (
+			"no-reply@example.com",
+			"postmaster@example.com",
+			"MAILER-DAEMON@example.com",
+			"notification@automated.example.com",
+		):
+			with self.subTest(sender=sender):
+				self.assertFalse(self.receive_variant_of_test_mail(sender))
+
+	def test_no_auto_reply_to_automatic_emails(self):  # @dokos
+		for i, headers in enumerate(
+			("Auto-Submitted: auto-generated\n", "Precedence: bulk\n", "List-Id: <news.example.com>\n")
+		):
+			with self.subTest(headers=headers):
+				self.assertFalse(
+					self.receive_variant_of_test_mail(f"robot{i}@example.com", extra_headers=headers)
+				)
+
+		self.assertTrue(
+			self.receive_variant_of_test_mail("human@example.com", extra_headers="Auto-Submitted: no\n")
+		)
+
+	def test_no_auto_reply_to_responses(self):  # @dokos
+		for i, subject in enumerate(("Re: x", "RE : x", "re:x", "AW: x")):
+			with self.subTest(subject=subject):
+				self.assertFalse(
+					self.receive_variant_of_test_mail(f"replier{i}@example.com", subject=subject)
+				)
+
 	def test_handle_bad_emails(self):
 		mail_content = self.get_test_mail(fname="incoming-1.raw")
 		message_id = Email(mail_content).mail.get("Message-ID")

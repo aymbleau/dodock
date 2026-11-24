@@ -1388,9 +1388,6 @@ def get_form_data(
 	if doctype != web_form.doc_type:
 		frappe.throw(_("Not Permitted"), frappe.PermissionError)
 
-	if doctype != web_form.doc_type:
-		frappe.throw(_("Not Permitted"), frappe.PermissionError)
-
 	if web_form.login_required and frappe.session.user == "Guest":
 		frappe.throw(_("Not Permitted"), frappe.PermissionError)
 

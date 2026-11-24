@@ -478,6 +478,11 @@ frappe.ui.Filter = class {
 	}
 
 	make_field(df, old_fieldtype) {
+		// @dokos: filter editor fields with a plain Data box (819f988cacb)
+		if (["JSON", "Code", "Markdown Editor", "HTML Editor"].includes(df.fieldtype)) {
+			df = { ...df, fieldtype: "Data" };
+		}
+
 		const same_field =
 			this.field?.df.fieldname === df.fieldname && this.field?.df.parent === df.parent;
 		let old_text = same_field ? this.field.get_value() : null;

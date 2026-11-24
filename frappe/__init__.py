@@ -58,8 +58,8 @@ from .utils.jinja import (
 	render_template,
 )
 
-__version__ = "16.61.0"
-__title__ = "Frappe Framework"
+__version__ = "5.61.1"
+__title__ = "Dodock Framework"
 
 if TYPE_CHECKING:  # pragma: no cover
 	from logging import Logger
@@ -198,6 +198,8 @@ def init(
 	local.response = _dict({"docs": []})
 	local.response_headers = Headers()
 	local.task_id = None
+
+	from frappe.config import get_site_config
 
 	local.conf = get_site_config(sites_path=sites_path, site_path=site_path, cached=is_request)
 	local.lang = local.conf.lang or "en"

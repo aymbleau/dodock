@@ -361,7 +361,8 @@ Build / dependency manifest (package.json)
   in boot.py) — now guarded too.
   The datatable 1.21.3 bump #44482 clobbered it a fourth time and also downgraded
   highlight.js ^11 -> ^10 and unpinned vue / vue-router / pinia / sass. Guarded
-  generically: every package.json spec must have a yarn.lock entry.
+  generically: every package.json spec must have a yarn.lock entry. The Moment bump
+  #48209 (!13535) repeated the manifest clobber; repository metadata is guarded too.
 
 UI tests (Cypress -> Playwright, upstream #44053)
 - The fork's UI tests stay in playwright/tests and run there. The Playwright port took      -> dokos_specificities/desk_ui.py
@@ -1822,6 +1823,13 @@ class TestDokosPackageJson(FrappeTestCase):
 			"@dokos: package.json 'name' must stay 'dodock' — a value of 'frappe-framework' "
 			"means the whole manifest was clobbered with upstream's package.json.",
 		)
+
+	def test_package_keeps_dodock_metadata(self):
+		pkg = self._load_package_json()
+		self.assertEqual(pkg["repository"]["url"], "git+https://gitlab.com/dokos/dodock.git")
+		self.assertEqual(pkg["author"], "Dokos SAS")
+		self.assertEqual(pkg["bugs"]["url"], "https://gitlab.com/dokos/dokos/issues")
+		self.assertEqual(pkg["homepage"], "https://dokos.io")
 
 	def test_fork_specific_dependencies_present(self):
 		pkg = self._load_package_json()

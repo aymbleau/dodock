@@ -274,3 +274,27 @@ class TestDokosEmailTemplatePermissions(IntegrationTestCase):
 
 		with self.set_user(PLAIN_USER):
 			self.assertTrue(get_email_template(RESTRICTED_TEMPLATE, doc)["subject"])
+
+
+class TestDokosEmailSubjectHeader(FrappeTestCase):
+	"""@dokos: ``EMail.make`` encodes the Subject with ``email.header.Header``.
+
+	Dodock sends mail with ``policy.SMTP`` (a2140d2d0aa) and encodes the subject itself, so a
+	non-ASCII subject goes out as an RFC 2047 encoded word. Upstream builds the Subject from the
+	plain string and no longer imports ``Header``. The port of frappe#48155 removed the import
+	because its last upstream use went away, which left the fork's Subject line with an
+	undefined name: every outgoing email failed with ``NameError``.
+	"""
+
+	def test_non_ascii_subject_is_encoded(self):
+		from frappe.email.email_body import get_email
+
+		mail = get_email(
+			recipients=["recipient@example.com"],
+			sender="sender@example.com",
+			subject="Réunion d'équipe",
+			msg="Bonjour",
+		).as_string()
+
+		subject_line = next(line for line in mail.splitlines() if line.startswith("Subject:"))
+		self.assertIn("=?utf-8?", subject_line.lower())

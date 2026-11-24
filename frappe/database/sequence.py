@@ -116,7 +116,6 @@ def _get_existing_sequences() -> set[str]:
 def create_missing_sequences() -> list[str]:
 	"""Recreate sequences for autoincrement doctypes whose sequence object is missing."""
 	import frappe
-	from frappe.query_builder.functions import Max
 
 	if db.db_type == "sqlite":
 		return []
@@ -138,9 +137,122 @@ def create_missing_sequences() -> list[str]:
 
 		# align past existing rows to avoid name collisions; empty tables fall
 		# back to the default start (1), same as normal sequence creation
-		table = frappe.qb.DocType(doctype)
-		max_name = frappe.qb.from_(table).select(Max(table["name"])).run()[0][0]
-		create_sequence(doctype, check_not_exists=True, start_value=int(max_name) + 1 if max_name else 0)
+		max_name = _get_max_numeric_name(doctype)
+		create_sequence(doctype, check_not_exists=True, start_value=max_name + 1 if max_name else 0)
 		created.append(doctype)
 
 	return created
+
+
+# --- helpers ---------------------------------------------------------------
+
+
+def _sqlite_get_next_val(doctype_name: str, slug: str) -> int:
+	sequence_name = scrub(f"{doctype_name}{slug}")
+
+	# The backing table is created at site setup (create_sequence_table), so the
+	# read-modify-write below can assume it exists - no per-call DDL on the hot path.
+	# Fast, fully-atomic path for unbounded sequences (which is every autoname
+	# sequence): the read-modify-write happens as one statement under SQLite's
+	# write lock, so concurrent callers can never be handed the same value.
+	# Requires SQLite >= 3.35 for RETURNING, well below any version frappe targets.
+	# Safe: f-string interpolates only the trusted SQLITE_SEQUENCE_TABLE constant.
+	# nosemgrep
+	row = db.sql(
+		f"UPDATE `{SQLITE_SEQUENCE_TABLE}` SET current = current + increment "
+		"WHERE name = %s AND max_value IS NULL RETURNING current",
+		(sequence_name,),
+	)
+	if row:
+		return row[0][0]
+
+	# Safe: f-string interpolates only the trusted SQLITE_SEQUENCE_TABLE constant.
+	# nosemgrep
+	existing = db.sql(
+		f"SELECT max_value FROM `{SQLITE_SEQUENCE_TABLE}` WHERE name = %s",
+		(sequence_name,),
+	)
+	if not existing:
+		# Auto-created (un-declared) sequence, e.g. autoname naming: seed past any
+		# existing rows so emulated names never collide, and leave it unbounded.
+		# The upsert makes a concurrent first-use increment the freshly-created
+		# row instead of colliding on the primary key.
+		# Safe: f-string interpolates only the trusted SQLITE_SEQUENCE_TABLE constant.
+		# nosemgrep
+		row = db.sql(
+			f"INSERT INTO `{SQLITE_SEQUENCE_TABLE}` (name, current) VALUES (%s, %s) "
+			"ON CONFLICT(name) DO UPDATE SET current = current + increment RETURNING current",
+			(sequence_name, _sqlite_seed_value(doctype_name)),
+		)
+		return row[0][0]
+
+	if existing[0][0] is None:  # pragma: no cover - only reachable under a concurrent first-use race
+		# Unbounded row created concurrently between the statements above; the
+		# fast path missed it, so increment it atomically now.
+		# Safe: f-string interpolates only the trusted SQLITE_SEQUENCE_TABLE constant.
+		# nosemgrep
+		return db.sql(
+			f"UPDATE `{SQLITE_SEQUENCE_TABLE}` SET current = current + increment "
+			"WHERE name = %s RETURNING current",
+			(sequence_name,),
+		)[0][0]
+
+	# Bounded sequence (max_value set): advance / cycle in one statement so the
+	# read-modify-write is atomic. The WHERE clause withholds the row when a
+	# non-cycling sequence would overflow, so RETURNING comes back empty and we
+	# raise instead of handing out a duplicate or out-of-range value.
+	# Safe: f-string interpolates only the trusted SQLITE_SEQUENCE_TABLE constant.
+	# nosemgrep
+	row = db.sql(
+		f"UPDATE `{SQLITE_SEQUENCE_TABLE}` SET current = "
+		"CASE WHEN current + increment > max_value THEN min_value ELSE current + increment END "
+		"WHERE name = %s AND (current + increment <= max_value OR cycle) RETURNING current",
+		(sequence_name,),
+	)
+	if not row:
+		raise db.SequenceGeneratorLimitExceeded
+	return row[0][0]
+
+
+def _sqlite_seed_value(doctype_name: str) -> int:
+	# Seed past any rows that already exist so emulated names never collide with
+	# pre-existing ones (mirrors how create_missing_sequences seeds real ones).
+	# Cast to integer so a non-numeric legacy name (from import or an old naming
+	# scheme) doesn't break MAX; built via the query builder so the table name is
+	# safely quoted.
+	import frappe
+	from frappe.query_builder.functions import Cast_, Max
+
+	table = frappe.qb.DocType(doctype_name)
+	max_name = frappe.qb.from_(table).select(Max(Cast_(table.name, "integer"))).run()[0][0]
+	return int(max_name or 0) + 1
+
+
+def _get_existing_sequences() -> set[str]:
+	if db.db_type == "postgres":
+		rows = db.sql(
+			"""SELECT sequence_name FROM information_schema.sequences
+			WHERE sequence_schema = 'public'"""
+		)
+	else:
+		rows = db.sql(
+			"""SELECT TABLE_NAME FROM information_schema.TABLES
+			WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'SEQUENCE'"""
+		)
+	return {r[0] for r in rows}
+
+
+def _get_max_numeric_name(doctype: str) -> int | None:
+	"""Highest integer name in the doctype's table, ignoring non-numeric names.
+
+	The name column can still be a varchar holding legacy names (e.g. a doctype
+	switched to autoincrement later), where MAX(name) is a text compare.
+	"""
+	if db.db_type == "postgres":
+		query = f"""SELECT MAX(CAST(name AS BIGINT)) FROM "tab{doctype}"
+			WHERE CAST(name AS TEXT) ~ '^[0-9]+$'"""
+	else:
+		query = f"""SELECT MAX(CAST(name AS UNSIGNED)) FROM `tab{doctype}`
+			WHERE name REGEXP '^[0-9]+$'"""
+	max_name = db.sql(query)[0][0]
+	return int(max_name) if max_name is not None else None

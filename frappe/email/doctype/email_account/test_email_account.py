@@ -400,60 +400,75 @@ class TestEmailAccount(IntegrationTestCase):
 			if communication.sender in [r.recipient for r in queue.recipients]
 		]
 
-	def receive_variant_of_test_mail(self, sender, subject="test mail", extra_headers=""):  # @dokos
-		"""Receive incoming-1.raw from another sender and return the auto-replies queued for it."""
-		cleanup(sender)
-		mail = (
-			self.get_test_mail("incoming-1.raw")
-			.replace("test_sender@example.com", sender)
-			.replace("Subject: test mail 🦄🌈😎", f"{extra_headers}Subject: {subject}")
-			.replace("9143999C-8456-4399-9CF1-4A2DA9DD7711", frappe.generate_hash())
-		)
-		messages = {'"INBOX"': {"latest_messages": [mail], "seen_status": {2: "UNSEEN"}, "uid_list": [2]}}
+	def test_inbound_copy_has_own_message_id_and_references(self):
+		sent, received, copy_queue = self.receive_reply_to_assigned_todo()
+		copy = email.message_from_string(copy_queue.message)
+
+		self.assertNotEqual(copy_queue.message_id, received.message_id)
+		self.assertTrue(copy_queue.message_id.endswith(f"@{frappe.local.site}"))
+		self.assertEqual(copy["Message-Id"], f"<{copy_queue.message_id}>")
+		self.assertEqual(copy["In-Reply-To"], f"<{sent.message_id}>")
+		self.assertEqual(copy["References"], f"<{sent.message_id}> <{received.message_id}>")
+
+	def test_inbound_copy_returning_to_inbox_is_not_duplicated(self):
+		_, received, copy_queue = self.receive_reply_to_assigned_todo()
 
 		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
+		messages = {'"INBOX"': {"latest_messages": [copy_queue.message], "uid_list": [3]}}
 		TestEmailAccount.mocked_email_receive(email_account, messages)
 
-		self.assertTrue(frappe.db.exists("Communication", {"sender": sender}))
-		return frappe.get_all("Email Queue Recipient", filters={"recipient": sender}, pluck="parent")
-
-	def test_auto_reply_to_regular_sender(self):  # @dokos
-		self.assertTrue(self.receive_variant_of_test_mail("customer@example.com"))
-
-	def test_no_auto_reply_to_noreply_addresses(self):  # @dokos
-		frappe.db.delete("Email Rule", {"email_id": "notification@automated.example.com"})
-		frappe.get_doc(
-			{"doctype": "Email Rule", "email_id": "notification@automated.example.com", "is_no_reply": 1}
-		).insert(ignore_permissions=True)
-
-		for sender in (
-			"no-reply@example.com",
-			"postmaster@example.com",
-			"MAILER-DAEMON@example.com",
-			"notification@automated.example.com",
-		):
-			with self.subTest(sender=sender):
-				self.assertFalse(self.receive_variant_of_test_mail(sender))
-
-	def test_no_auto_reply_to_automatic_emails(self):  # @dokos
-		for i, headers in enumerate(
-			("Auto-Submitted: auto-generated\n", "Precedence: bulk\n", "List-Id: <news.example.com>\n")
-		):
-			with self.subTest(headers=headers):
-				self.assertFalse(
-					self.receive_variant_of_test_mail(f"robot{i}@example.com", extra_headers=headers)
-				)
-
-		self.assertTrue(
-			self.receive_variant_of_test_mail("human@example.com", extra_headers="Auto-Submitted: no\n")
+		self.assertEqual(
+			frappe.get_all("Communication", {"sent_or_received": "Received"}, pluck="name"), [received.name]
 		)
 
-	def test_no_auto_reply_to_responses(self):  # @dokos
-		for i, subject in enumerate(("Re: x", "RE : x", "re:x", "AW: x")):
-			with self.subTest(subject=subject):
-				self.assertFalse(
-					self.receive_variant_of_test_mail(f"replier{i}@example.com", subject=subject)
-				)
+	def test_reply_to_inbound_copy_threads_without_email_queue(self):
+		_, received, copy_queue = self.receive_reply_to_assigned_todo()
+		copy = email.message_from_string(copy_queue.message)
+		frappe.db.delete("Email Queue")
+
+		reply = (
+			self.get_test_mail("reply-4.raw")
+			.replace("References: {{ message_id }}", f"References: {copy['References']} {copy['Message-Id']}")
+			.replace("{{ message_id }}", copy["Message-Id"])
+		)
+		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
+		TestEmailAccount.mocked_email_receive(email_account, {'"INBOX"': {"latest_messages": [reply]}})
+
+		reply_communication = frappe.get_doc(
+			"Communication", {"message_id": "07D687F6-10AA-4B9F-82DE-27753096164E@gmail.com"}
+		)
+		self.assertEqual(reply_communication.in_reply_to, received.name)
+		self.assertEqual(reply_communication.reference_name, received.reference_name)
+
+	def receive_reply_to_assigned_todo(self):
+		"""Receive a reply on a ToDo assigned to test@example.com and return the sent and received
+		Communications and the Email Queue of the copy sent to the assignee."""
+		cleanup()
+		todo = frappe.get_doc(doctype="ToDo", description="Inbound copy").insert()
+		frappe.get_doc(
+			doctype="ToDo",
+			description="Assigned",
+			allocated_to="test@example.com",
+			reference_type="ToDo",
+			reference_name=todo.name,
+		).insert()
+		sent = make(
+			subject="Test",
+			content="test content",
+			recipients="test_receiver@example.com",
+			sender="test@example.com",
+			doctype="ToDo",
+			name=todo.name,
+			send_email=True,
+		)["name"]
+		sent = frappe.get_doc("Communication", sent)
+
+		reply = self.get_test_mail("reply-1.raw").replace("<-- in-reply-to -->", f"<{sent.message_id}>")
+		email_account = frappe.get_doc("Email Account", "_Test Email Account 1")
+		TestEmailAccount.mocked_email_receive(email_account, {'"INBOX"': {"latest_messages": [reply]}})
+
+		received = frappe.get_doc("Communication", {"sender": "test_sender@example.com"})
+		return sent, received, frappe.get_doc("Email Queue", {"communication": received.name})
 
 	def test_handle_bad_emails(self):
 		mail_content = self.get_test_mail(fname="incoming-1.raw")

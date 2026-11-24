@@ -160,7 +160,6 @@ def set_next_val(
 def create_missing_sequences() -> list[str]:
 	"""Recreate sequences for autoincrement doctypes whose sequence object is missing."""
 	import frappe
-	from frappe.query_builder.functions import Max
 
 	if db.db_type == "sqlite":
 		return []
@@ -182,9 +181,8 @@ def create_missing_sequences() -> list[str]:
 
 		# align past existing rows to avoid name collisions; empty tables fall
 		# back to the default start (1), same as normal sequence creation
-		table = frappe.qb.DocType(doctype)
-		max_name = frappe.qb.from_(table).select(Max(table["name"])).run()[0][0]
-		create_sequence(doctype, check_not_exists=True, start_value=int(max_name) + 1 if max_name else 0)
+		max_name = _get_max_numeric_name(doctype)  # @dokos
+		create_sequence(doctype, check_not_exists=True, start_value=max_name + 1 if max_name else 0)
 		created.append(doctype)
 
 	return created
@@ -286,3 +284,20 @@ def _get_existing_sequences() -> set[str]:
 			WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'SEQUENCE'"""
 		)
 	return {r[0] for r in rows}
+
+
+# @dokos: legacy non-numeric names in autoincrement tables
+def _get_max_numeric_name(doctype: str) -> int | None:
+	"""Highest integer name in the doctype's table, ignoring non-numeric names.
+
+	The name column can still be a varchar holding legacy names (e.g. a doctype
+	switched to autoincrement later), where MAX(name) is a text compare.
+	"""
+	if db.db_type == "postgres":
+		query = f"""SELECT MAX(CAST(name AS BIGINT)) FROM "tab{doctype}"
+			WHERE CAST(name AS TEXT) ~ '^[0-9]+$'"""
+	else:
+		query = f"""SELECT MAX(CAST(name AS UNSIGNED)) FROM `tab{doctype}`
+			WHERE name REGEXP '^[0-9]+$'"""
+	max_name = db.sql(query)[0][0]
+	return int(max_name) if max_name is not None else None

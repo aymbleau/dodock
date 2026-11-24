@@ -28,8 +28,10 @@ It returns an error for these. Use the props that this file gives for them.
 
 ## Layout
 
-- `div`: the layout block. Set `originalElement` to `"div"`. It has no props.
-  Use `baseStyles` for flex, gap, padding, and size.
+- `div`: the layout block. <!-- @dokos --> Set `originalElement` to the element it renders
+  as: `"div"`, or a semantic element such as `"section"` or `"nav"` (see
+  SKILL.md). It has no props. Use `baseStyles` for flex, gap, padding, and
+  size.
 - `Repeater`: repeats its children one time for each row of `data`.
   - Props: `data` (bind it to `{{ source.data }}`), `dataKey` (required: the
     field with a stable, unique value for each row, usually `"name"`),
@@ -49,6 +51,14 @@ It returns an error for these. Use the props that this file gives for them.
     empty state.
   - Its own layout is a wrapping row with a gap. For a vertical list, set
     `flexDirection: "column"` and the gap in its `baseStyles`.
+  - <!-- @dokos --> It renders as a `div`. For a list of cards, set `attributes` to
+    `{"role": "list"}` on the `Repeater` and `{"role": "listitem"}` on the
+    row template.
+  - For table columns that come from data, put a `Repeater` of
+    `ListHeaderCell` in `ListHeader` and a `Repeater` of `ListCell` in
+    `ListRow`, each with `display: "contents"`. The cells then stay in the
+    grid of the `List`. Bind the `columns` of the `List` to one track for each
+    cell.
 - `Divider`: no props.
 
 There is no `Card`. Make a surface from a `div`: a background, a border, a
@@ -99,8 +109,11 @@ radius, and padding from DESIGN.md.
 
 - `Button`: `label`, `variant` (`solid`, `subtle`, `outline`, `ghost`),
   `theme`, `size`, `icon`, `iconLeft`, `iconRight`, `loading`, `disabled`,
-  `route`. A primary action is `variant: "solid"`. Use `theme: "red"` only
-  for a destructive action. Slots: `prefix`, `suffix`.
+  `route`, `href`. A primary action is `variant: "solid"`. Use `theme: "red"`
+  only for a destructive action. Slots: `prefix`, `suffix`.
+  - <!-- @dokos --> With `route`, the button renders as a link inside the app. With `href`,
+    it renders as a link that opens in a new tab. Use one of them for
+    navigation, not a `click` event with `router.push`.
 - `Dropdown`: `options` (`[{label, icon, onClick}]`, or groups of them) and
   `button` (`{label}`).
 - `ContextMenu`: `options`. Its child is the area that opens the menu.
@@ -183,6 +196,11 @@ radius, and padding from DESIGN.md.
 
   Add a `componentId` to each block. Bind `items` with `|| []`: the source
   has no data until it loads.
+  - <!-- @dokos --> With a `ListHeader`, the list is a table for screen readers: rows,
+    column headers and cells. Name it with `attributes`
+    `{"aria-labelledby": "<id of the section heading>"}`. Set
+    `{"role": "rowheader"}` on the first `ListCell` when that cell names the
+    row.
 - `Tree`: `nodes` (`[{name, label, children}]`, required), `nodeKey`,
   `guides`. Slots: `item`, `item-label`.
 - `Calendar`: `events` (required), `config`.
@@ -201,6 +219,10 @@ radius, and padding from DESIGN.md.
   `{"title": "Sales", "data": "{{ sales.data }}", "x": "month", "y": "amount"}`.
   `y` takes an array for more than one series. `DonutChart` and
   `FunnelChart` use `category` and `value`.
+- <!-- @dokos --> Set `title`. It is the accessible name of the chart. The chart has a
+  legend, and a keyboard user moves through its values with the arrow keys.
+  Show the same numbers in a table on the page when people must read exact
+  values.
 - A chart fills its parent. Give the chart block a height in `baseStyles`,
   such as `{"width": "100%", "height": "300px"}`. Without a height it is 0px
   tall.

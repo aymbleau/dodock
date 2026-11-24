@@ -48,6 +48,8 @@ class BlockCodec:
 			out["events"] = BlockCodec._compress_events(events)
 		if vis := block.get("visibilityCondition"):
 			out["visibility"] = vis
+		if attributes := block.get("attributes"):  # @dokos: aria-*, id, role…
+			out["attrs"] = attributes
 
 		children = [
 			BlockCodec.compress(c, depth + 1) for c in block.get("children", []) if isinstance(c, dict)
@@ -124,6 +126,8 @@ class BlockCodec:
 			block["componentEvents"] = BlockCodec._expand_events(events)
 		if vis := node.get("visibility"):
 			block["visibilityCondition"] = vis
+		if isinstance(attributes := node.get("attrs"), dict) and attributes:  # @dokos
+			block["attributes"] = attributes
 
 		return block
 

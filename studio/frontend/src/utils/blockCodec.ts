@@ -21,6 +21,8 @@ export function expandBlock(node: Record<string, any>): BlockOptions {
 	if (node.label) block.blockName = node.label
 	if (node.events) block.componentEvents = expandEvents(node.events)
 	if (node.visibility) block.visibilityCondition = node.visibility
+	// @dokos: HTML attributes (aria-*, id, role…)
+	if (node.attrs && typeof node.attrs === "object" && Object.keys(node.attrs).length) block.attributes = node.attrs
 
 	return block
 }

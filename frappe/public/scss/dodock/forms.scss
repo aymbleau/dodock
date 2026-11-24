@@ -2,8 +2,15 @@
 	// ── Form Tabs ─────────────────────────────────────────────────────────────
 
 	--dodock-nav-active-color: var(--primary);
+	// Editable fields: a white fill and light sides, grounded by a darker bottom edge (3.4:1 on white)
+	--dodock-field-bg: var(--surface-white);
+	--dodock-field-edge: var(--outline-gray-3);
+	--dodock-field-edge-strong: color-mix(in srgb, var(--gray-500) 60%, var(--gray-600));
 	&[data-theme="dark"] {
 		--dodock-nav-active-color: var(--text-color);
+		--dodock-field-bg: var(--control-bg);
+		--dodock-field-edge: var(--outline-gray-2);
+		--dodock-field-edge-strong: var(--outline-gray-4);
 	}
 	// feat: Increase active form tab contrast
 	.form-tabs-list {
@@ -60,16 +67,27 @@
 		> form
 		> .frappe-control:not(.has-error)
 		.form-control:not([type="checkbox"]):not([readonly]):not(:disabled) {
-		border-color: var(--ink-gray-5);
+		background-color: var(--dodock-field-bg);
+		border-color: var(--dodock-field-edge);
+		box-shadow: inset 0 -1px 0 var(--dodock-field-edge-strong);
+		transition: border-color 0.12s, box-shadow 0.12s;
 
 		&:hover {
-			border-color: var(--ink-gray-6);
+			border-color: var(--dodock-field-edge-strong);
 		}
 
 		&:focus {
 			border-color: var(--dodock-nav-active-color);
-			outline-color: var(--dodock-nav-active-color);
+			box-shadow: 0 0 0 2px
+				color-mix(in oklch, var(--dodock-nav-active-color) 22%, transparent);
+			outline: none;
 		}
+	}
+
+	// Read-only fields stay flat, so editable ones stand out
+	.form-page .form-column > form > .frappe-control .form-control:is([readonly], :disabled) {
+		background-color: var(--surface-gray-2);
+		border-color: transparent;
 	}
 
 	// ── Form Labels ───────────────────────────────────────────────────────────

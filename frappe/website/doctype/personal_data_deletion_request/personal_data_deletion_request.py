@@ -68,9 +68,6 @@ class PersonalDataDeletionRequest(Document):
 			"Name": "REDACTED",
 		}
 
-	def before_insert(self):
-		self.email = (self.email or "").strip().lower()
-
 	def autoname(self):
 		from frappe.model.naming import set_name_from_naming_options
 
@@ -304,7 +301,7 @@ class PersonalDataDeletionRequest(Document):
 
 		if filter_by_meta and filter_by_meta.fieldtype != "Link":
 			value = doc[filter_by]
-			if self.email in value:
+			if self.email_regex.search(value):
 				value = re.sub(self.email_regex, self.anon, value)
 				value = re.sub(self.full_name_regex, self.anonymization_value_map["Data"], value)
 				self.anonymize_fields_dict[filter_by] = value
@@ -320,6 +317,7 @@ class PersonalDataDeletionRequest(Document):
 			frappe.rename_doc(ref["doctype"], doc["name"], self.anon, force=True, show_alert=False)
 
 	def _anonymize_data(self, email=None, anon=None, set_data=True, commit=False):
+		self.email = self.email.strip().lower()
 		email = email or self.email
 		anon = anon or self.name
 
@@ -510,37 +508,4 @@ def get_user_values(user: str, email: str) -> tuple[str, ...]:
 
 
 def get_pattern(full_match):
-	return re.compile(rf"(?<!\.)\b{re.escape(full_match)}\b(?!\.)")
-
-
-class UserRetentionHandler(DataRetentionHandler):
-	"""Delete an expired user account through a Personal Data Deletion Request."""
-
-	notice_template = "inactive_account_warning"
-
-	def is_excluded(self, name) -> bool:
-		return name in frappe.STANDARD_USERS
-
-	def get_notice_subject(self):
-		return _("Your account will be deleted")
-
-	def get_notice_args(self, doc, action_date):
-		return {
-			"email": doc.email,
-			"host_name": get_url(),
-			"deletion_date": format_date(action_date),
-			"login_url": get_url("/login"),
-		}
-
-	def apply(self, name):
-		request = frappe.new_doc("Personal Data Deletion Request")
-		request.email = frappe.db.get_value("User", name, "email")
-		request.status = "Pending Approval"
-		request.flags.skip_verification_mail = True
-		request.flags.deleted_for_inactivity = True
-		request.insert(ignore_permissions=True)
-		request.add_comment(
-			"Comment", _("Created by the Data Retention Policy {0}.").format(self.policy.name)
-		)
-		request.trigger_data_deletion()
-		self.policy.log_action(self.policy.action_type, request.name)
+	return re.compile(rf"(?<!\.)\b{re.escape(full_match)}\b(?!\.)", re.IGNORECASE)

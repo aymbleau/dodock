@@ -212,6 +212,7 @@ frappe.patches.v14_0.modify_value_column_size_for_singles
 frappe.integrations.doctype.oauth_bearer_token.patches.clear_old_tokens
 execute:frappe.db.truncate("Desktop Icon")
 frappe.patches.v16_0.merge_studio_into_frappe
+frappe.patches.v16_0.merge_flow_into_frappe
 
 # @dokos
 frappe.patches.dokos.v1_0.make_auto_repeat_non_submittable

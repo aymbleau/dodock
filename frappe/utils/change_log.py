@@ -233,6 +233,7 @@ def check_for_update():
 						available_version=str(github_version),
 						org_name=org_name,
 						app_name=app,
+						repo_name=repo,
 						title=apps[app]["title"],
 						security_issues=[],  # @dokos
 					)
@@ -398,6 +399,7 @@ def show_update_popup():
 			release_links = ""
 			for app in updates[update_type]:
 				app = frappe._dict(app)
+				repo_name = app.repo_name or app.app_name
 				security_msg = ""
 				if app.security_issues:
 					security_msg = (
@@ -406,14 +408,15 @@ def show_update_popup():
 						else _("Contains {0} security fix")
 					)
 					security_msg = security_msg.format(frappe.bold(app.security_issues))
-					security_msg = f"""( <a href='https://github.com/{app.org_name}/{app.app_name}/security/advisories'
+					security_msg = f"""( <a href='https://github.com/{app.org_name}/{repo_name}/security/advisories'
 						 target='_blank'>{security_msg}</a> )"""
-				release_links += "<b>{title}</b>: <a href='https://gitlab.com/{org_name}/{app_name}/-/releases/v{available_version}'>v{available_version}</a><br>".format(
-					available_version=app.available_version,
-					org_name=app.org_name,
-					app_name=app.app_name,
-					title=app.title,
-				)  # @dokos
+				release_links += f"""
+					<b>{app.title}</b>:
+						<a href='https://github.com/{app.org_name}/{repo_name}/releases/tag/v{app.available_version}'
+							target="_blank">
+							v{app.available_version}
+						</a> {security_msg}<br>
+					"""
 			if release_links:
 				message = _("New {} releases for the following apps are available").format(_(update_type))
 				update_message += f"<div class='new-version-log'>{message}<div class='new-version-links'>{release_links}</div></div>"

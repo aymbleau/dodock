@@ -1323,6 +1323,9 @@ Event reminders and Google Calendar deletions
   rrule but no repeat_till at all. Keying on ends_on would close every recurring event on
   the first nightly run and silence all recurring reminders. It is also registered in the
   daily scheduler — it was dead code, defined but hooked nowhere.
+- google_calendar keeps upstream's insert/update/delete_event_*_google_calendar names as   -> HERE (TestDokosGoogleCalendarUpstreamHelpers)
+  aliases of EventGCalSync: LMS imports delete_event_from_google_calendar at module level,
+  and the missing name aborted the migration of a site running LMS.
 - sync_events_from_google_calendar() advances next_sync_token only after every event in    -> HERE (TestDokosGoogleCalendarSyncGuards)
   the batch was applied. Persisting it up front (upstream's shape) loses a deletion
   tombstone for good whenever the per-event `except` swallows a failure: Google never
@@ -2292,6 +2295,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosNotificationLogUnknownFromUser
   calendar_events.py   -> TestDokosCalendarUpdateEvent, TestDokosGetEventsFieldMap,
                           TestDokosEventReminderGuards, TestDokosGoogleCalendarSyncGuards,
+                          TestDokosGoogleCalendarUpstreamHelpers,
                           TestDokosCalendarPyForkSurface, TestDokosCalendarSortingPortGuards,
                           TestDokosEventParticipantContactMatch
   reportview.py        -> TestDokosListDashboardData, TestDokosBulkDeleteSuccessMessage,
@@ -2373,6 +2377,7 @@ from frappe.tests.dokos_specificities.calendar_events import (
 	TestDokosEventWebView,
 	TestDokosGetEventsFieldMap,
 	TestDokosGoogleCalendarSyncGuards,
+	TestDokosGoogleCalendarUpstreamHelpers,
 )
 from frappe.tests.dokos_specificities.cli_commands import (
 	TestDokosAppCoverageConfig,

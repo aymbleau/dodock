@@ -72,6 +72,12 @@ class TestStudioApp(FrappeTestCase):
 			html = get_website_response("shop-demo/board").get_data(as_text=True)
 		self.assertNotIn("Could not find app assets", html)
 
+	# @dokos: screen readers choose their voice from <html lang>, so the page declares the user's language
+	def test_app_page_declares_the_user_language(self):
+		app = make_studio_app(app_title="Lang App", app_name="lang-app")
+		with patch.object(frappe.local, "lang", "fr"):
+			self.assertIn('<html lang="fr"', render_app_template(app))
+
 	def test_app_favicon(self):
 		app = make_studio_app(app_title="Favicon App", app_name="favicon-app")
 		self.assertIn('href="/assets/frappe/studio/favicon.png"', render_app_template(app))

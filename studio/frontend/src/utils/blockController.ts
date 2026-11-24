@@ -172,6 +172,12 @@ const blockController = {
 	isText: () => {
 		return blockController.isAnyBlockSelected() && blockController.getFirstSelectedBlock().isText();
 	},
+	// @dokos: the HTML element the selected containers render as
+	setElement: (element: string) => {
+		canvasStore.activeCanvas?.selectedBlocks.forEach((block) => {
+			if (block.isContainer() && !block.isRoot()) block.originalElement = element
+		})
+	},
 	isContainer: () => {
 		return blockController.isAnyBlockSelected() && blockController.getFirstSelectedBlock().isContainer();
 	}

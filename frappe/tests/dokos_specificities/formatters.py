@@ -101,3 +101,21 @@ class TestDokosCurrencyControlPrecision(FrappeTestCase):
 	def test_website_boot_keeps_explicit_zero_currency_precision(self):
 		self.set_system_setting("currency_precision", "0")
 		self.assertEqual(get_boot_data()["sysdefaults"]["currency_precision"], 0)
+
+
+class TestDokosSelectFormatterTranslationContext(FrappeTestCase):
+	"""@dokos: the Select formatter translates with a context (origin 4563a32282f).
+
+	The ``fieldtype`` field is translated with the "DocField" context, every other Select
+	with its parent doctype. The frappe#48204 port (!13546) resolved its conflict to
+	upstream's context-free ``__()`` and dropped both (Mode A).
+	"""
+
+	def test_select_formatter_passes_translation_context(self):
+		js = Path(frappe.get_app_path("frappe")) / "public/js/frappe/form/formatters.js"
+		source = js.read_text(encoding="utf-8")
+		select = re.search(r"\n\tSelect: function \(value, df\) \{(.*?)\n\t\},", source, re.S)
+		self.assertIsNotNone(select, "frappe.form.formatters.Select not found")
+		body = select.group(1)
+		self.assertIn('__(txt, null, "DocField")', body, "@dokos: fieldtype lost its DocField context")
+		self.assertIn("__(txt, null, df?.parent)", body, "@dokos: Select lost its parent context")

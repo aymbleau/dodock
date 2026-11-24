@@ -517,7 +517,6 @@ frappe.views.Calendar = class frappeCalendar {
 			},
 			height: "calc(100svh - 220px)",
 			editable: true,
-			droppable: true,
 			selectable: frappe.model.can_create(me.doctype) && !frappe.boot.read_only,
 			selectMirror: true,
 			forceEventDuration: true,

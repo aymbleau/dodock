@@ -64,7 +64,8 @@ frappe.ui.form.Footer = class FormFooter {
 							comment_email: frappe.session.user_email,
 							comment_by: frappe.session.user_fullname,
 						})
-						.then(() => {
+						// @dokos: the response is applied to the timeline below (origin 06ec8a398b4)
+						.then((comment) => {
 							if (this.frm.docname === docname) {
 								this.frm.comment_box.set_value("");
 							} else {

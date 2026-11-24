@@ -197,8 +197,9 @@ class TestAuth(IntegrationTestCase):
 
 	def test_login_lands_on_default_app(self):
 		from frappe.auth import LoginManager
-		from frappe.hooks import app_home
 		from frappe.utils import set_request
+
+		app_home = "/desk"  # @dokos: Dodock's apps-screen route for frappe is /desk, not hooks.app_home
 
 		def home_page_after_login():
 			frappe.cache.hdel("home_page", self.test_user_email)

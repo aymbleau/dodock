@@ -5240,7 +5240,10 @@ class TestDokosAdministrationSurfaceRoles(FrappeTestCase):
 		frappe.set_user(user)
 		try:
 			clear_desktop_icons_cache(user)
-			bootinfo = frappe._dict(workspace_sidebar_item={})
+			# A frappe sidebar both users can open, so the roles table stays the only discriminator.
+			bootinfo = frappe._dict(
+				workspace_sidebar_item={}, module_sidebars={"Core": {"module": "Core", "app": "frappe"}}
+			)
 			return {icon.label for icon in get_desktop_icons(user=user, bootinfo=bootinfo)}
 		finally:
 			clear_desktop_icons_cache(user)

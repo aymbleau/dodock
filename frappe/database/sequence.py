@@ -137,7 +137,7 @@ def create_missing_sequences() -> list[str]:
 
 		# align past existing rows to avoid name collisions; empty tables fall
 		# back to the default start (1), same as normal sequence creation
-		max_name = _get_max_numeric_name(doctype)
+		max_name = _get_max_numeric_name(doctype)  # @dokos
 		create_sequence(doctype, check_not_exists=True, start_value=max_name + 1 if max_name else 0)
 		created.append(doctype)
 
@@ -242,6 +242,7 @@ def _get_existing_sequences() -> set[str]:
 	return {r[0] for r in rows}
 
 
+# @dokos: legacy non-numeric names in autoincrement tables
 def _get_max_numeric_name(doctype: str) -> int | None:
 	"""Highest integer name in the doctype's table, ignoring non-numeric names.
 

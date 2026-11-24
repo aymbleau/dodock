@@ -1084,6 +1084,10 @@ class QueueBuilder:
 		if self.read_receipt:
 			mail.msg_root["Disposition-Notification-To"] = self.sender
 		self.set_thread_headers(mail)
+
+		if self.reply_to and self._add_unsubscribe_link:  # @dokos
+			mail.msg_root["List-Unsubscribe"] = self.reply_to
+
 		return mail
 
 	def set_thread_headers(self, mail):

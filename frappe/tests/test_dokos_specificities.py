@@ -1216,6 +1216,9 @@ Email Account auto-replies (frappe/email/doctype/email_account/email_account.py)
   automatic mails, Precedence: list and List-Id included (upstream's is_auto_submitted()     (TestDokosAutoReplyFilters)
   auto-replies to lists). The backport of frappe#48224 (dokos/dodock!13524, -Xtheirs)     + test_email_account.py
   deleted the fork's tests for these filters.                                               (test_no_auto_reply_to_*)
+- QueueBuilder sets List-Unsubscribe to reply_to when add_unsubscribe_link is on. The     -> dokos_specificities/email_auto_reply.py
+  backport of frappe#48289 (dokos/dodock!13555, -Xtheirs) deleted it with the old            (TestDokosListUnsubscribeHeader)
+  In-Reply-To block it followed, and the fork's auto-reply tests again.
 """
 
 import inspect
@@ -1252,7 +1255,10 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosQueryReportTabulatorAndCsv,
 )
 from frappe.tests.dokos_specificities.document_model import TestDokosDocumentModelMerge
-from frappe.tests.dokos_specificities.email_auto_reply import TestDokosAutoReplyFilters
+from frappe.tests.dokos_specificities.email_auto_reply import (
+	TestDokosAutoReplyFilters,
+	TestDokosListUnsubscribeHeader,
+)
 from frappe.tests.dokos_specificities.email_groups import (
 	TestDokosContactCommunicationPreferences,
 	TestDokosEmailGroupNatureLock,

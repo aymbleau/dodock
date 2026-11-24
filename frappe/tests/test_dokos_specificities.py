@@ -183,6 +183,11 @@ Grid (table field) UI — JS, no runtime Python test
   with more rows than its page length, so no pagination strip rendered at all (Mode A).
   Restored + re-tagged; the guard also scans the module for any `this.<method>()` with no
   definition, which is what catches the rename itself.
+- Grid rows added without a form (dialog / field group) take their defaults from        -> HERE (TestDokosGridRowSpecificities)
+  `frappe.model.set_default_values` when the grid has a doctype (origin bc3733da10f), so
+  dynamic defaults and the doctype key are set. ft-pr-48201 (#48201, !13515) re-applied
+  upstream's raw `df.default` reduce over it; restored, with upstream's numeric parsing
+  kept in the no-doctype branch.
 
 Link control (`link_filters` with operators + `eval:`) — JS, no runtime Python test
 - ControlLink.parse_filters() returns a LIST of [fieldname, operator, value] triples,   -> inline // @dokos in

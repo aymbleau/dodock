@@ -295,3 +295,25 @@ class TestDokosAutoReplySkipsAutomaticMail(FrappeTestCase):
 			"test_no_auto_reply_to_responses",
 		):
 			self.assertTrue(hasattr(TestEmailAccount, name), f"@dokos: TestEmailAccount.{name} was dropped")
+
+
+class TestDokosCommentAppliedFromResponse(FrappeTestCase):
+	"""@dokos: a posted comment is added to the timeline from the add_comment response.
+
+	The form footer passes the response of ``add_comment`` to ``frm.apply_docinfo_update``,
+	so the comment shows without the realtime event (origin 06ec8a398b4). The frappe#48204
+	port (!13546) changed the callback to ``.then(() => ...)``: ``comment`` then named the
+	HTML content, which apply_docinfo_update ignores, and the comment only showed after a
+	reload when the socket was down (Mode B).
+	"""
+
+	def test_footer_applies_the_add_comment_response(self):
+		js = Path(frappe.get_app_path("frappe")) / "public/js/frappe/form/footer/footer.js"
+		source = js.read_text(encoding="utf-8")
+		callback = re.search(
+			r'"frappe\.desk\.form\.utils\.add_comment".*?\.then\(\((\w*)\) => \{(.*?)\.finally', source, re.S
+		)
+		self.assertIsNotNone(callback, "add_comment callback not found in footer.js")
+		param, body = callback.groups()
+		self.assertTrue(param, "@dokos: the add_comment callback discards the response")
+		self.assertRegex(body, rf"apply_docinfo_update\(\{{\s*doc: {param},")

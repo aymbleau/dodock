@@ -375,6 +375,9 @@ class TestDokosEmailGroupUnsubscribeEndpoint(FrappeTestCase):
 	The port of frappe#48305 (dokos/dodock!13559, -Xtheirs) deleted the Email Group branch,
 	the constants and methods=["GET", "POST"]: a newsletter link then wrote a plain
 	Email Unsubscribe on the group. Its encrypted `token` must be decoded before that branch.
+
+	The preference and confirmation links the fork builds carry the address encrypted too,
+	and the POST check verifies the signed token (encryption is randomised).
 	"""
 
 	def setUp(self):
@@ -417,3 +420,35 @@ class TestDokosEmailGroupUnsubscribeEndpoint(FrappeTestCase):
 		self.assertIn("POST", frappe.allowed_http_methods_for_whitelisted_func[queue.unsubscribe])
 		self.assertEqual(queue.MAILING_LIST_PREFERENCE_TOKEN_TTL, 1800)
 		self.assertEqual(queue.MAILING_LIST_PREFERENCE_REQUEST_TTL, 300)
+
+	def test_preference_links_hide_the_address(self):
+		from urllib.parse import parse_qs, urlparse
+
+		from frappe.email.queue import (
+			return_mailing_list_confirmation,
+			return_mailing_list_preferences,
+			verify_mailing_list_confirmation,
+		)
+
+		with patch("frappe.respond_as_web_page") as page:
+			return_mailing_list_preferences(self.email, self.group.name)
+			return_mailing_list_confirmation(self.email, self.group.name, "list")
+		urls = [
+			url.replace("&amp;", "&")
+			for call in page.call_args_list
+			for url in re.findall(r'(?:href|action)="([^"]+)"', call.args[1])
+		]
+		self.assertEqual(len(urls), 3)
+		for url in urls:
+			self.assertNotIn("guard.", url)
+			self.assertIn("token=", url)
+
+		query = urlparse(urls[-1]).query
+		args = frappe._dict({key: values[0] for key, values in parse_qs(query).items()})
+		frappe.local.request = frappe._dict(query_string=query.encode(), args=args)
+		self.assertTrue(verify_mailing_list_confirmation("Email Group", self.group.name, self.email))
+		frappe.local.request = frappe._dict(
+			query_string=query.replace("confirm-list", "confirm-marketing").encode(),
+			args=frappe._dict(args, action="confirm-marketing"),
+		)
+		self.assertFalse(verify_mailing_list_confirmation("Email Group", self.group.name, self.email))

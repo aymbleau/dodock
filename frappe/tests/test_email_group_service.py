@@ -19,6 +19,7 @@ from frappe.email.doctype.email_group.email_group_service import (
 )
 from frappe.email.doctype.email_group.test_utils import make_contact, make_email_group
 from frappe.tests import IntegrationTestCase
+from frappe.utils.password import decrypt
 
 
 # @dokos
@@ -588,7 +589,8 @@ class TestEmailGroupService(IntegrationTestCase):
 		with self.set_user(user.name), patch("frappe.utils.get_url", side_effect=lambda url: url):
 			url = get_my_email_group_unsubscribe_url(contact_email, group.name)
 			params = parse_qs(urlparse(url).query)
-			self.assertEqual(params["email"], [contact_email])
+			self.assertNotIn("email", params)
+			self.assertEqual(decrypt(params["token"][0]), contact_email)
 			self.assertEqual(params["action"], ["confirm-list"])
 			marketing_url = get_my_email_group_unsubscribe_url(contact_email)
 			self.assertEqual(parse_qs(urlparse(marketing_url).query)["action"], ["confirm-marketing"])
@@ -628,7 +630,8 @@ class TestEmailGroupService(IntegrationTestCase):
 			params = {
 				key: values[0] for key, values in parse_qs(parsed_url.query, keep_blank_values=True).items()
 			}
-			self.assertEqual(params["email"], email)
+			self.assertNotIn("email", params)
+			self.assertEqual(decrypt(params["token"]), email)
 			self.assertEqual(params["action"], "confirm-marketing")
 			self.assertEqual(params["name"], "")
 			frappe.local.form_dict = frappe._dict(params)
@@ -636,7 +639,7 @@ class TestEmailGroupService(IntegrationTestCase):
 				method="POST", query_string=parsed_url.query.encode(), args=frappe._dict(params)
 			)
 			with patch("frappe.respond_as_web_page"):
-				unsubscribe("Email Group", "", email=email)
+				unsubscribe("Email Group", "", token=params["token"])
 
 		self.assertTrue(
 			frappe.db.exists(

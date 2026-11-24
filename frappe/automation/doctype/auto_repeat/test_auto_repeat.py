@@ -367,7 +367,7 @@ class TestAutoRepeat(IntegrationTestCase):
 		reference = frappe.get_doc(doctype=doctype, test="test unlink auto repeat").insert()
 		reference.submit()
 		auto_repeat = make_auto_repeat(
-			reference_doctype=doctype, reference_document=reference.name, submit_on_creation=1
+			reference_doctype=doctype, reference_document=reference.name, submit_after_creation=1
 		)
 		generated = [auto_repeat.make_new_document() for _ in range(2)]
 		self.assertEqual(generated[0].docstatus, 1)

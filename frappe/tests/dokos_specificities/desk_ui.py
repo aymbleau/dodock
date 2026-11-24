@@ -359,6 +359,23 @@ class TestDokosGridRowSpecificities(FrappeTestCase):
 			"(toggle_add_delete_button_display); the grid-sidebar revert (#40178) dropped it.",
 		)
 
+	def test_formless_add_row_uses_set_default_values(self):
+		"""Rows added to a grid without a form (dialog / field group) take their defaults
+		from ``frappe.model.set_default_values`` when the grid has a doctype (origin
+		bc3733da10f), so dynamic defaults (Today, __user, link defaults) and the doctype
+		key are set. Upstream builds the row from raw ``df.default`` values; the port of
+		#48201 (ft-pr-48201 / !13515) re-applied that over the fork block.
+		"""
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/form/grid.js"
+		source = path.read_text(encoding="utf-8")
+		add_row = source[source.index("\tadd_new_row(idx") : source.index("this.df.on_add_row")]
+		self.assertIn(
+			"frappe.model.set_default_values(defaults)",
+			add_row,
+			"@dokos: grid.js add_new_row() must fill form-less rows through "
+			"frappe.model.set_default_values when the grid has a doctype (origin bc3733da10f).",
+		)
+
 
 def _view_select_js():
 	path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/list/list_view_select.js"

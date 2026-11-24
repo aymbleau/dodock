@@ -1287,7 +1287,9 @@ export default class Grid {
 				} else {
 					for (const df of this.docfields) {
 						if (df.default && df.fieldname) {
-							defaults[df.fieldname] = df.default;
+							defaults[df.fieldname] = frappe.model.is_numeric_field(df.fieldtype) // @dokos
+								? flt(df.default, null, "#,###.##") // @dokos
+								: df.default; // @dokos
 						}
 					}
 				}

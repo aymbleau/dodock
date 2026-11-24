@@ -68,7 +68,7 @@ class Contact(Document):
 
 	def validate(self):
 		self.full_name = self._get_full_name()
-		self.normalize_email_ids()
+		self.normalize_email_ids()  # @dokos
 		self.set_primary_email()
 		self.clear_primary_phone_numbers()
 		self.set_primary("phone")
@@ -148,6 +148,17 @@ class Contact(Document):
 			.where(DynamicLink.parentfield == "links")
 			.where(link_filter)
 		).run(pluck=True)
+
+	def normalize_email_ids(self):  # @dokos
+		"""Strip surrounding whitespace from every email so that lookups by address match.
+
+		Addresses are compared verbatim across `Contact Email`, `Contact.email_id` and
+		`Email Group Member.email`. MariaDB ignores trailing spaces but not leading ones,
+		so an untrimmed child row silently breaks every one of those lookups.
+		"""
+		for d in self.email_ids:
+			if d.email_id:
+				d.email_id = d.email_id.strip()
 
 	def validate_user(self):
 		if not self.user or self.flags.ignore_permissions or not self.has_value_changed("user"):

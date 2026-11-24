@@ -1565,6 +1565,10 @@ Contacts (Address portal web list)
   contact_query→query-builder port (#42376, PR!10766) deleted all four, and the
   contact-search port (#43594, PR!11318) dropped their `make_email_group` import
   (NameError, Mode A). Moved here so a rewrite of test_contact.py cannot reach them.
+  The frappe#48013 port (!13552) replaced the normalize_email_ids() definition with
+  upstream's validate_user() and kept the call in validate() (AttributeError on every
+  Contact save, Mode A); restored and tagged. It also swapped test_user.py's
+  `generate_keys` import for `create_contact` (NameError in test_revoke_keys).
 
 Email Group (distribution lists)
 - EmailGroup.import_data raises "No Email field found" when the import doctype has no      -> email_groups.py (TestDokosEmailGroupImportSource)

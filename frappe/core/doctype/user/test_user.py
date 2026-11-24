@@ -17,6 +17,7 @@ from frappe.core.doctype.user.user import (
 	bulk_remove_roles,
 	change_password,
 	create_contact,
+	generate_keys,  # @dokos
 	get_all_roles,
 	get_perm_info,
 	handle_password_test_fail,

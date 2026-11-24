@@ -1622,6 +1622,9 @@ Emails (transactional templates)
   reverted them to Frappe's (frappeframework.com / frappe-framework-logo.svg) — a Mode-B
   clobber that renders fine but ships Frappe branding on a dokos email. Restored +
   re-tagged inline with a {# @dokos #} marker.
+- EMail.make encodes the Subject with email.header.Header (a2140d2d0aa, policy.SMTP):      -> email_templates.py (TestDokosEmailSubjectHeader)
+  upstream dropped Header, so the port of frappe#48155 removed its import and left the
+  fork's Subject line with an undefined name (NameError on every outgoing email).
 
 Fieldtypes (fork-only "Block Editor" control)
 - "Block Editor" stays selectable: present in the fieldtype Select options of         -> HERE (TestDokosBlockEditor
@@ -2311,7 +2314,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosWebFormFieldTypeHints,
   data_protection.py   -> TestDokosAddressPIIFields, TestDokosDocFieldDataRetentionSchema,
                           TestDokosPIIFieldManifest, TestDokosUserRetentionNoticeArgs
-  email_templates.py   -> TestDokosEmailMastheadBranding, TestDokosEmailTemplatePermissions
+  email_templates.py   -> TestDokosEmailMastheadBranding, TestDokosEmailSubjectHeader,
+                          TestDokosEmailTemplatePermissions
   fieldtypes.py        -> TestDokosBlockEditorFieldtype
   formatters.py        -> TestDokosCurrencyPrecisionFloatFallback, TestDokosCurrencyControlPrecision
   contacts.py          -> TestDokosAddressListHidesDisabled, TestDokosContactEmailGroupTrimming,
@@ -2507,6 +2511,7 @@ from frappe.tests.dokos_specificities.email_groups import (
 )
 from frappe.tests.dokos_specificities.email_templates import (
 	TestDokosEmailMastheadBranding,
+	TestDokosEmailSubjectHeader,
 	TestDokosEmailTemplatePermissions,
 )
 from frappe.tests.dokos_specificities.fieldtypes import TestDokosBlockEditorFieldtype
@@ -2682,6 +2687,7 @@ __all__ = [
 	"TestDokosEmailGroupOppositionTargetPermission",
 	"TestDokosEmailGroupUnsubscribeActiveKey",
 	"TestDokosEmailMastheadBranding",
+	"TestDokosEmailSubjectHeader",
 	"TestDokosEmailTemplatePermissions",
 	"TestDokosEventParticipantContactMatch",
 	"TestDokosEventReminderGuards",

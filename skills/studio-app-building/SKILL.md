@@ -239,14 +239,20 @@ is slow to produce, can time out, and loses all of the pages when one fails.
   `originalElement` set to `"body"`, and the width and height that make it
   fill the page. Add the page's own styles to it, such as
   `flexDirection: "column"` for a page that stacks a header and a body.
-- Set `originalElement` to `"div"` on containers. Without this field, the
-  block and its children render blank. Do not set `originalElement` on
-  component blocks.
+- Set `originalElement` on containers. Without this field, the block and its
+  children render blank. Do not set `originalElement` on component blocks.
+  <!-- @dokos --> Choose the element that says what the container is: `header`, `nav`,
+  `main`, `section`, `article`, `aside`, `footer`, `hgroup`, `figure`,
+  `form`, `fieldset`, `ul`, `ol` or `li`. Use `"div"` only for a wrapper that
+  is layout alone. See "Accessibility" in RULES.md.
 - Each `componentId` must be unique in the page. Studio generates
   `<componentName>-<random string>`.
 - `tabletStyles` works like `mobileStyles`. Both hold only the properties that
   change from `baseStyles`.
 - Put a slot's blocks in `slotContent`, not directly under the slot name.
+- <!-- @dokos --> Blocks can also have `attributes`: HTML attributes such as `id`, `role`,
+  `aria-label`, `aria-labelledby`, `aria-describedby` and `tabindex`. A value
+  can be a `{{ }}` binding.
 - Blocks can also have `classes`, `blockName`, and `visibilityCondition`. Follow
   an existing export when writing JSON files directly.
 

@@ -128,7 +128,7 @@ OUTPUT_FORMAT_RULES = """JSON OUTPUT RULES (critical — invalid JSON breaks par
 
 BLOCK_SCHEMA = """BLOCK SCHEMA (each block is a JSON object with these optional keys):
 - "name": componentName        — required, must match the catalog exactly
-- "originalElement": "div"|"body" — ONLY for layout blocks: REQUIRED on "container" blocks and the root (without it the block and ALL its children fail to render — blank canvas). NEVER put it on a component block (TextInput, Button, TextBlock, …) — a component with originalElement renders as an empty <div> instead of the component.
+- "originalElement": "body" on the root, a container element on "container" blocks (see LAYOUT CONTAINERS) — ONLY for layout blocks: REQUIRED on "container" blocks and the root (without it the block and ALL its children fail to render — blank canvas). NEVER put it on a component block (TextInput, Button, TextBlock, …) — a component with originalElement renders as an empty <div> instead of the component.
 - "label": descriptive name
 - "props": { }                  — component-specific props
 - "style": { }                  — camelCase CSS (see STYLE PROPERTY ROUTING below)
@@ -136,6 +136,7 @@ BLOCK_SCHEMA = """BLOCK SCHEMA (each block is a JSON object with these optional 
 - "tstyle": { }                 — tablet style overrides
 - "events": { }                 — event handlers, eventName → JS script, e.g. {"click":"counter.value++"}. Variables are refs (write with .value); the script also sees data sources and route/router.
 - "visibility": "expr"          — render the block only when a {{ }} expression is truthy, e.g. "{{ todos.data.length > 0 }}"
+- "attrs": { }                  — @dokos: HTML attributes the block passes through: "id", "role", "aria-label", "aria-labelledby", "aria-describedby", "aria-current", "aria-hidden", "tabindex"; values may be {{ }} bindings
 - "c": [ ]                       — children list (array of block objects). These are the block's DEFAULT-slot content (e.g. a Dialog's body, a ContextMenu's target surface).
 - "slots": { }                  — NAMED slots only, for components that expose them: {"<slotName>": [ ...child block objects... ]} (each value is a block list in THIS same schema — a slot holds blocks only, so use a TextBlock for a plain label). Default content goes in "c" — use "slots" only for a component's named slots. On an EXISTING block, fill a named slot with set_slot(component_id, slot_name, blocks) and drop a wrong one with remove_slot(component_id, slot_name).
   NAMED SLOTS RULE: use ONLY a component's real slot names — the ones listed after `# slots:` in its catalog entry below. NEVER invent a slot name (e.g. Dialog's footer is called "actions", not "footer"); content placed in a slot the component doesn't declare silently does not render. If a component shows no `# slots:`, treat it as having none — use its props or default-slot "c".
@@ -146,6 +147,11 @@ ROOT BLOCK — the page root is:
 LAYOUT CONTAINERS (CRITICAL — originalElement is required or children won't render):
 {"name":"container","originalElement":"div","label":"container","style":{"display":"flex","flexDirection":"row"|"column","gap":"...","padding":"..."},"c":[ ... ]}
 - Use container for all inner layout wrappers — never use "div" as name for inner blocks
+- @dokos: pick the element that says what the container is, so screen readers get the page structure:
+  "header" (top bar), "nav" (navigation links), "main" (the page content, once per page), "section" (a titled part, its heading inside),
+  "article" (a self-contained card), "aside", "footer", "hgroup" (heading + subtitle), "figure" (a chart or a wide table),
+  "form", "fieldset", "ul"/"ol" with "li" children (a list of items). Use "div" only for a wrapper with no meaning (pure layout).
+  Name a "nav", "section" or "aside" through "attrs": {"aria-label": "..."} or {"aria-labelledby": "<heading id>"}.
 - flexDirection "row" for horizontal layouts, "column" for vertical
 - Use gap, padding for spacing. width "100%" for full-width sections. flex "1" to fill space.
 """

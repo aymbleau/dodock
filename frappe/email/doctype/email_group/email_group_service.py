@@ -459,15 +459,9 @@ def get_my_email_group_unsubscribe_url(email: str, email_group: str | None = Non
 		email_group = marketing_groups[0] if marketing_groups else ""
 		action = "confirm-marketing"
 
-	from frappe.utils.verified_command import get_signed_params
+	from frappe.email.queue import get_mailing_list_action_url
 
-	params = {
-		"doctype": "Email Group",
-		"name": email_group,
-		"email": normalize_email(email),
-		"action": action,
-	}
-	return frappe.utils.get_url("api/method/frappe.email.queue.unsubscribe?" + get_signed_params(params))
+	return get_mailing_list_action_url(normalize_email(email), email_group, action)
 
 
 # @dokos

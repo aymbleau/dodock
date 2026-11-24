@@ -572,25 +572,23 @@ def scrub_custom_query(query, key, txt):
 	return query
 
 
-def relevance_sorter(key, query, as_dict, context=None):
-	value = _(key.name if as_dict else key[0], context=context)  # @dokos
-	return (cstr(value).casefold().startswith(query.casefold()) is not True, value)
+def relevance_sorter(key, query, as_dict):
+	name = cstr(key.name if as_dict else key[0])
+	value = _(name)
+	return (not any(text.casefold().startswith(query.casefold()) for text in (name, value)), value)
 
 
-def filter_translated(
-	values: list, txt: str, get_values: Callable[[Any], list], context: str | None = None
-) -> list:
-	"""Return rows where a translated value from `get_values(row)` contains txt as `LIKE %txt%` would match it.
-
-	@dokos: `context` is the DocType, so a name translates the same way here as where it is displayed.
-	"""
+def filter_translated(values: list, txt: str, get_values: Callable[[Any], list]) -> list:
+	"""Return rows where a value from `get_values(row)` or its translation contains txt as `LIKE %txt%` would."""
 	if not txt:
 		return values
 
 	return [
 		row
 		for row in values
-		if any(like_contains(_(cstr(value), context=context) or "", txt) for value in get_values(row))
+		if any(
+			like_contains(text, txt) for value in get_values(row) for text in (cstr(value), _(cstr(value)))
+		)
 	]
 
 
@@ -618,10 +616,11 @@ def find_like_part(value: str, part: str, start: int) -> int:
 	return -1
 
 
-def get_translated_relevance(name: str, txt: str, context: str | None = None) -> float:
-	"""Position of txt in the translated name, like the SQL `_relevance` (no match ranks last)."""
-	position = _(cstr(name), context=context).casefold().find(txt.replace("%", "").casefold())
-	return math.inf if position < 0 else position
+def get_translated_relevance(name: str, txt: str) -> float:
+	"""Position of txt in the name or its translation, like the SQL `_relevance` (no match ranks last)."""
+	txt = txt.replace("%", "").casefold()
+	positions = (text.casefold().find(txt) for text in (cstr(name), _(cstr(name))))
+	return min((position for position in positions if position >= 0), default=math.inf)
 
 
 MAX_MENTIONS_PAGE_LENGTH = 20

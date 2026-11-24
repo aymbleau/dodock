@@ -68,3 +68,28 @@ class TestDokosAutoReplyFilters(FrappeTestCase):
 			with self.subTest(headers=headers):
 				self.assertFalse(self.send_auto_reply(headers=headers))
 		self.assertTrue(self.send_auto_reply(headers="Auto-Submitted: no\n"))
+
+
+class TestDokosListUnsubscribeHeader(FrappeTestCase):
+	"""@dokos: QueueBuilder.prepare_email_content() sets List-Unsubscribe to the reply-to
+	address when the mail carries an unsubscribe link (fork backport, dokos/dodock!9146).
+
+	The port of frappe#48289 (dokos/dodock!13555, -Xtheirs) replaced the In-Reply-To block
+	with set_thread_headers() and deleted the header with it.
+	"""
+
+	def prepare(self, add_unsubscribe_link):
+		from frappe.email.doctype.email_queue.email_queue import QueueBuilder
+
+		return QueueBuilder(
+			recipients=["guard@example.com"],
+			sender="admin@example.com",
+			subject="Guard",
+			message="body",
+			reply_to="replies@example.com",
+			add_unsubscribe_link=add_unsubscribe_link,
+		).prepare_email_content()
+
+	def test_list_unsubscribe_follows_reply_to(self):
+		self.assertEqual(self.prepare(1).msg_root["List-Unsubscribe"], "replies@example.com")
+		self.assertIsNone(self.prepare(0).msg_root["List-Unsubscribe"])

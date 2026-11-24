@@ -966,6 +966,7 @@ Event reminders and Google Calendar deletions
   rrule but no repeat_till at all. Keying on ends_on would close every recurring event on
   the first nightly run and silence all recurring reminders. It is also registered in the
   daily scheduler — it was dead code, defined but hooked nowhere.
+- Google Calendar keeps upstream Event push helper names for dependent apps -> HERE (TestDokosGoogleCalendarUpstreamHelpers)
 - sync_events_from_google_calendar() advances next_sync_token only after every event in     -> HERE (TestDokosGoogleCalendarSyncGuards)
   the batch was applied. Persisting it up front (upstream's shape) loses a deletion
   tombstone for good whenever the per-event `except` swallows a failure: Google never

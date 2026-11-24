@@ -30,6 +30,8 @@ row implies — check the class before relying on the row.
 
 Coverage catalog — every identified specificity and where it is guarded.
 - Cached link fields remain available after conflicting metadata ports -> document_runtime.py (TestDokosCachedLinkFields)
+- PackageRelease.export_files() calls create_folders() before writing the package files    -> document_runtime.py (TestDokosPackageReleaseCreatesFolders)
+  (origin 34fa69d45f1). The frappe#48218 port (!13550) dropped the call (Mode A).
 "HERE" = a test in the suite (see the file manifest below for which module);
 otherwise the existing test file that exercises it, or "inline // @dokos in <path>" for
 JS/Vue/HTML behaviour that has no runtime Python test.
@@ -2251,6 +2253,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosDeduplicationJobIdMessage
   document_runtime.py  -> TestDokosCachedLinkFields, TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
                           TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled,
+                          TestDokosPackageReleaseCreatesFolders,
                           TestDokosBootGoogleMapsEnabled,
                           TestDokosDeskSaveEmitsNoTelemetry, TestDokosTelemetryOptOut,
                           TestDokosOnboardingEmitsNoTelemetry,
@@ -2491,6 +2494,7 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosOnboardingEmitsNoTelemetry,
 	TestDokosOutOfRangeIntSerialization,
 	TestDokosOverrideFallbackForExtension,
+	TestDokosPackageReleaseCreatesFolders,
 	TestDokosRegionalJsHookCountry,
 	TestDokosSafeExecNamespace,
 	TestDokosSafeExecRecursionFlag,
@@ -2760,6 +2764,7 @@ __all__ = [
 	"TestDokosOverrideFallbackForExtension",
 	"TestDokosPIIFieldManifest",
 	"TestDokosPackageJson",
+	"TestDokosPackageReleaseCreatesFolders",
 	"TestDokosPageMenuItemDescription",
 	"TestDokosPasswordChangedNotification",
 	"TestDokosPatchesTxt",

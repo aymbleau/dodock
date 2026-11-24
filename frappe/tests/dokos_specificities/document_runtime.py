@@ -1563,3 +1563,31 @@ class TestDokosOverrideFallbackForExtension(IntegrationTestCase):
 	def test_extension_already_inherited_by_the_base_is_skipped(self):
 		with self.patch_hooks({"extend_doctype_class": {"ToDo": [self.EXTENSION]}}):
 			self.assertIs(_get_extended_class(DokosFallbackToDo, "ToDo"), DokosFallbackToDo)
+
+
+class TestDokosPackageReleaseCreatesFolders(IntegrationTestCase):
+	"""@dokos: PackageRelease.export_files() creates sites/<site>/packages/<package> first.
+
+	export_package_files() writes README.md / LICENSE.md / <package>.json into that folder.
+	Upstream relies on export_modules() having created it, so a package whose modules
+	export nothing fails with FileNotFoundError. The fork calls create_folders() first
+	(origin 34fa69d45f1). The frappe#48218 port (!13550) dropped the call (Mode A).
+	"""
+
+	def test_export_files_creates_the_package_folder(self):
+		import shutil
+
+		package_name = "dokos-guard-package"
+		package_path = Path(frappe.get_site_path("packages", package_name))
+		shutil.rmtree(package_path, ignore_errors=True)
+		self.addCleanup(shutil.rmtree, package_path, ignore_errors=True)
+
+		package = frappe.new_doc("Package", package_name=package_name, readme="readme", license="license")
+		release = frappe.new_doc("Package Release")
+		with (
+			patch.object(type(release), "export_modules", return_value=[]),
+			patch.object(type(release), "make_tarfile"),
+		):
+			release.export_files(package)
+
+		self.assertTrue((package_path / "README.md").exists())

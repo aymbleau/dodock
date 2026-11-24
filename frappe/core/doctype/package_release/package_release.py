@@ -84,6 +84,8 @@ class PackageRelease(Document):
 	def export_files(self, package):
 		"""Export all the documents in this package to site/packages folder"""
 
+		# @dokos: a package without exported docs has no folder yet (34fa69d45f1)
+		self.create_folders(package)
 		stale_folders = self.export_modules()
 		self.export_package_files(package)
 		self.make_tarfile(package, stale_folders)

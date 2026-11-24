@@ -1024,3 +1024,25 @@ class TestDokosPlanningInactiveResources(FrappeTestCase):
 		with patch_hooks({"active_record_filters": hook}):
 			ids = self._resource_ids("ToDo", "allocated_to")
 		self.assertNotIn(self.active_user, ids)
+
+
+class TestDokosGoogleCalendarUpstreamHelpers(FrappeTestCase):
+	"""@dokos: apps written for upstream Frappe import the Event push helpers from the
+	google_calendar module. LMS imports delete_event_from_google_calendar at module level, so
+	without these names its doctype fails to load and every migration of the site aborts."""
+
+	def test_upstream_helpers_delegate_to_the_event_sync_controller(self):
+		from unittest.mock import patch
+
+		from frappe.desk.doctype.event import event
+		from frappe.integrations.doctype.google_calendar import google_calendar
+
+		doc = frappe._dict(name="_Test Dokos GCal Event")
+		for name, push in (
+			("insert_event_in_google_calendar", "push_insert"),
+			("update_event_in_google_calendar", "push_update"),
+			("delete_event_from_google_calendar", "push_delete"),
+		):
+			with self.subTest(helper=name), patch.object(event._gcal_sync, push) as pushed:
+				getattr(google_calendar, name)(doc)
+				pushed.assert_called_once_with(doc)

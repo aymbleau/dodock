@@ -857,3 +857,24 @@ def get_timezone_naive_datetime(gcalendar_date_object):
 			- BYDAY: -2, -1, 1, 2, 3, 4 with weekdays (-2 edge case for April 2017 had 6 weeks in a month)
 		- Yearly Event: ['RRULE:FREQ=YEARLY;']
 		- Custom Event: ['RRULE:FREQ=WEEKLY;WKST=SU;UNTIL=20191028;BYDAY=MO,WE']"""
+
+
+# @dokos: Event push helpers under the names upstream Frappe defines here. The fork moved them
+# to EventGCalSync (frappe.desk.doctype.event.event); apps written for Frappe (e.g. LMS) still
+# import them from this module, and a failed import aborts the whole migration.
+def insert_event_in_google_calendar(doc, method=None):
+	from frappe.desk.doctype.event.event import insert_event_in_google_calendar as push
+
+	push(doc, method)
+
+
+def update_event_in_google_calendar(doc, method=None):
+	from frappe.desk.doctype.event.event import update_event_in_google_calendar as push
+
+	push(doc, method)
+
+
+def delete_event_from_google_calendar(doc, method=None):
+	from frappe.desk.doctype.event.event import delete_event_in_google_calendar as push
+
+	push(doc, method)

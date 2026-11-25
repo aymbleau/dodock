@@ -1249,6 +1249,13 @@ Fork tests clobbered by the service-aware test port (PR #48312, dokos/dodock!136
   request carrying no credentials. The port deleted the fork's test for it.                  (test_token_request_without_client_credentials_is_rejected)
 - test_multi_queue_burst_consumption_worker_pool stays skipped ("@dokos: Not working       -> inline @dokos in
   in CI"); requires_test_service(BACKGROUND_WORKER) replaced the skip.                        frappe/core/doctype/rq_job/test_rq_job.py
+Fork code clobbered by the SQLite hardening port (PR #48387, dokos/dodock!13642, -Xtheirs)
+- frappe.model.document.get_docs() and its helpers were deleted while frappe/__init__.py  -> dokos_specificities/document_model.py
+  still imports get_docs: `import frappe` failed.
+- execute_job() drops frappe.local.job after an inline (is_async=False) job.              -> HERE (TestDokosJobLanguageResolution)
+- SQLiteSearch._set_pragmas() sets PRAGMA busy_timeout so a concurrent indexer waits     -> HERE (TestDokosSQLiteSearchBusyTimeout)
+  instead of failing with "database is locked".
+- TestFrappeClientPostProcess (remote message kept when only exc_type is returned).       -> test_frappe_client.py
 """
 
 import inspect
@@ -7049,3 +7056,21 @@ class TestDokosEmailReceiverImport(TestCase):
 		from frappe.email.receive import Email
 
 		self.assertTrue(callable(Email))
+
+
+class TestDokosSQLiteSearchBusyTimeout(TestCase):
+	"""@dokos: the search index connection waits on a locked database instead of failing."""
+
+	def test_set_pragmas_sets_busy_timeout(self):
+		from unittest.mock import MagicMock
+
+		from frappe.search.sqlite_search import SQLiteSearch
+
+		cursor = MagicMock()
+		SQLiteSearch._set_pragmas(None, cursor)
+
+		statements = [call.args[0] for call in cursor.execute.call_args_list]
+		self.assertTrue(
+			any("busy_timeout" in statement for statement in statements),
+			"@dokos: SQLiteSearch._set_pragmas() lost PRAGMA busy_timeout",
+		)

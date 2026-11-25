@@ -227,3 +227,24 @@ class TestDokosUserRetentionNoticeArgs(FrappeTestCase):
 				"login_url": get_url("/login"),
 			},
 		)
+
+
+class TestDokosDataRetentionHandlersResolve(FrappeTestCase):
+	"""@dokos: every class named in the data_retention_handlers hook exists.
+
+	The handlers are fork-only classes that live in files shared with upstream, such as
+	UserRetentionHandler at the end of personal_data_deletion_request.py. The frappe#48299
+	port (!13585) resolved a conflict on that file to the upstream side and deleted the
+	class, while hooks.py still names it: the daily retention job for User raised
+	AttributeError in frappe.get_attr.
+	"""
+
+	def test_handlers_resolve(self):
+		from frappe.core.doctype.data_retention_policy.data_retention_policy import DataRetentionHandler
+
+		handlers = frappe.get_hooks("data_retention_handlers")
+		self.assertIn("User", handlers)
+		for doctype, paths in handlers.items():
+			for path in paths:
+				with self.subTest(doctype=doctype, path=path):
+					self.assertTrue(issubclass(frappe.get_attr(path), DataRetentionHandler))

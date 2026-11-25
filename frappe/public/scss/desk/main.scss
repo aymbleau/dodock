@@ -40,8 +40,7 @@ body {
 	height: 100dvh; // tracks the mobile browser bar
 	overflow: scroll;
 	overflow-x: hidden;
-	overflow-y: auto; // @dokos: was overflow-y: visible — broken on Safari iOS
-	-webkit-overflow-scrolling: touch; // @dokos
+	overflow-y: visible;
 	scrollbar-gutter: stable;
 }
 

@@ -54,7 +54,9 @@ function search() {
 	}
 }
 
+// @dokos: a pick here is remembered for its query, as in the modal (frappe.search.memory)
 function open(item, event) {
+	window.frappe.search.memory.record(text.value, item.option.value); // @dokos
 	awesome_bar.open_option(item.option, event);
 	text.value = "";
 }

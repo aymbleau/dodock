@@ -28,6 +28,19 @@ const MARK_ALL_AS_READ = "frappe.desk.doctype.notification_log.notification_log.
 const logs = ref([]);
 const loading = ref(true);
 const active_tab = ref("unread");
+// @dokos: "Notifications tab" context, so French can agree "Non lues" / "Lues" with "notifications"
+const tabs = [
+	{
+		label: __("Unread", null, "Notifications tab"),
+		value: "unread",
+		filter: (log) => !log.read,
+	},
+	{
+		label: __("Read", null, "Notifications tab"),
+		value: "read",
+		filter: (log) => Boolean(log.read),
+	},
+];
 const unread_count = computed(() => logs.value.filter((log) => !log.read).length);
 
 function load() {
@@ -97,6 +110,7 @@ const ICONS = {
 <template>
 	<Notifications
 		v-model:active-tab="active_tab"
+		:tabs="tabs"
 		:notifications="logs"
 		:unread-count="unread_count"
 		:loading="loading"

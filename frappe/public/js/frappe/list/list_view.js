@@ -3267,11 +3267,7 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 				fieldname: "tags",
 			},
 		];
-		// @dokos: filter the list by the user who submitted the document
-		if (frappe.model.is_tracking_field(this.doctype, "_submitted_by")) {
-			default_fields_dict.push({ label: "Submitted By", fieldname: "_submitted_by" });
-		}
-		fields = fields.concat(default_fields_dict);
+		if (!this.meta.is_virtual) fields = fields.concat(default_fields_dict);
 
 		group_by_fields.push({
 			label: __(this.doctype),

@@ -187,7 +187,9 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 			title ? frappe.utils.escape_html(title) : null
 		);
 		let text = Object.keys(this.list_fields).reduce((prev, f) => {
-			return `${prev}<p><b>${__(this.list_fields[f])}</b>: ${__(value[f] || "")}</p>`;
+			const label = frappe.utils.escape_html(__(this.list_fields[f])); // @dokos
+			const field_value = frappe.utils.escape_html(__(value[f] || "")); // @dokos
+			return `${prev}<p><b>${label}</b>: ${field_value}</p>`; // @dokos
 		}, `<div class="text-center"><strong>${form_link}</strong></div>`);
 
 		if (latlng?.lat && latlng?.lng) {
@@ -213,7 +215,7 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 	}
 
 	get_tooltip(value) {
-		return `<b>${value.name}</b>`;
+		return `<b>${frappe.utils.escape_html(value.name)}</b>`; // @dokos
 	}
 
 	render_map_data() {

@@ -5,12 +5,16 @@
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import inspect
 import json
 from io import BytesIO
+from pathlib import Path
 
 from frappe.gettext.extractors import utils as extractor_utils
+from frappe.gettext.extractors.dashboard_chart import extract as extract_dashboard_chart
 from frappe.gettext.extractors.doctype import extract as extract_doctype
 from frappe.gettext.extractors.workspace import extract as extract_workspace
+from frappe.gettext.translate import update_po
 from frappe.tests.utils import FrappeTestCase
 
 
@@ -129,3 +133,26 @@ class TestDokosGettextExtractors(FrappeTestCase):
 		}
 
 		self.assertIsNotNone(extracted["Commandes"])
+
+
+class TestDokosGettextPortSurvivors(FrappeTestCase):
+	"""@dokos: gettext fork behaviour that upstream ports of translate.py / extractors rewrite."""
+
+	def test_update_po_keeps_the_keep_obsolete_argument(self):
+		"""@dokos: ``update_po(keep_obsolete=)`` is read in the body and passed by ``update-po-files``."""
+		self.assertIn("keep_obsolete", inspect.signature(update_po).parameters)
+
+	def test_dashboard_chart_extractor_yields_document_name(self):
+		"""@dokos: the Dashboard Chart ``name`` is extracted next to upstream's ``chart_name``."""
+		data = {"doctype": "Dashboard Chart", "name": "Ventes mensuelles", "chart_name": "Ventes"}
+		messages = _messages(extract_dashboard_chart, data)
+
+		self.assertIn("Ventes mensuelles", messages)
+		self.assertIn("Ventes", messages)
+
+	def test_vue_and_ts_sources_are_extracted(self):
+		"""@dokos: ``ui/src`` Vue/TS files go through the ui_package extractor."""
+		manifest = (Path(__file__).resolve().parents[3] / "babel_extractors.csv").read_text().splitlines()
+
+		self.assertIn("ui/src/**.vue,frappe.gettext.extractors.ui_package.extract", manifest)
+		self.assertIn("ui/src/**.ts,frappe.gettext.extractors.ui_package.extract", manifest)

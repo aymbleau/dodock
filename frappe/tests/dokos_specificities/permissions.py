@@ -644,3 +644,25 @@ class TestDokosDashboardSettingsConcurrentCreate(FrappeTestCase):
 
 		with patch.object(frappe.db, "exists", return_value=False), patch.object(frappe.db, "commit"):
 			create_dashboard_settings(user)
+
+
+class TestDokosUserTypePermissionMessageTranslated(FrappeTestCase):
+	"""@dokos: the User Type "set the {2} field" message translates its role, field and DocType.
+
+	``user_linked_with_permission_on_doctype`` wraps the role, the field label and the
+	DocType in ``_()``, so a French user reads them in French (f6809d49ea2). The frappe#48330
+	port (!13632, -Xtheirs) took upstream's untranslated arguments.
+	"""
+
+	def test_message_arguments_are_translated(self):
+		import inspect
+
+		from frappe.core.doctype.user_type.user_type import user_linked_with_permission_on_doctype
+
+		source = inspect.getsource(user_linked_with_permission_on_doctype)
+		for argument in (
+			"frappe.bold(_(doc.role))",
+			"frappe.bold(_(label))",
+			"frappe.bold(_(doc.apply_user_permission_on))",
+		):
+			self.assertIn(argument, source, f"@dokos: the User Type message lost {argument}.")

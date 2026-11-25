@@ -39,6 +39,10 @@ JS/Vue/HTML behaviour that has no runtime Python test.
 - Queued mail with an unsubscribe link sets List-Unsubscribe to Reply-To (5ceea19f334);      -> communication.py (TestDokosListUnsubscribeHeader)
   the frappe#48265 port (!13569) dropped it with the set_thread_headers extraction (Mode A).
 - Auto email report links retain encoded filters -> email/doctype/auto_email_report/test_auto_email_report.py (test_report_url_has_filters)
+  and query_report.py (TestDokosAutoEmailReportUrlFilters): the frappe#48330 port (!13632) dropped
+  the get_url_to_report_with_filters import (Mode A, NameError).
+- The User Type "set the {2} field" message translates its role, label and DocType     -> permissions.py (TestDokosUserTypePermissionMessageTranslated)
+  (f6809d49ea2); the frappe#48330 port (!13632) took upstream's untranslated arguments (Mode B).
 - Mailing-list preference links accept POST and omit email; help categories retain their list provider -> guest_endpoints.py (TestDokosGuestPort)
 
 Desk UI
@@ -1304,6 +1308,7 @@ List row activity (comment-count icon/highlight)
   block to add get_email_address and dropped the helper while the filter stayed (Mode A,
   NameError on every email notification); import restored + tagged. #46455 resolved its
   conflict to upstream's plain return and dropped filter + import (Mode A); restored.
+  The frappe#48330 port (!13632) dropped the import again; restored.
 - Notification Log clears a from_user that is not a User (_drop_unknown_from_user, origin  -> HERE (TestDokosNotificationLogUnknownFromUser)
   7db0901078c). #46455 overwrote the upstream-file test that covered it; test restored.
 - frappe.model.std_fields labels are all `_lt()`-wrapped (dokos revert 7c4948ce08c of       -> HERE (TestDokosStdFieldLabelsLazyTranslated)
@@ -2359,7 +2364,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   route_history.py     -> TestDokosFrecencyScoreVisits, TestDokosFrecencyVisitKey,
                           TestDokosFrecencyIsPermittedLink, TestDokosFrequentlyVisitedLinks
   query_report.py      -> TestDokosRunCustomColumnsParsing, TestDokosCustomExportFileName,
-                          TestDokosReportPrintDefaultsPort
+                          TestDokosReportPrintDefaultsPort, TestDokosAutoEmailReportUrlFilters
   permissions.py       -> TestDokosMaskRightSurvivesPermlevelCollapse,
                           TestDokosDisabledAppQueryConditions,
                           TestDokosAdministrationSurfaceRoles,
@@ -2368,7 +2373,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosUserDoctypePermissionsReportColumns,
                           TestDokosBlockableModulesFromWorkspaces,
                           TestDokosDashboardChartChildTablePermission,
-                          TestDokosDashboardSettingsConcurrentCreate
+                          TestDokosDashboardSettingsConcurrentCreate,
+                          TestDokosUserTypePermissionMessageTranslated
   notifications.py     -> TestDokosNotificationExternalCollaboration, TestDokosNotificationDefaultCalendar,
                           TestDokosSystemNotificationRuleBackfill, TestDokosEventsPortalMenu,
                           TestDokosExternalLinkSummaryFields, TestDokosNotificationFormEditorSelect,
@@ -2666,6 +2672,7 @@ from frappe.tests.dokos_specificities.permissions import (
 	TestDokosMaskRightSurvivesPermlevelCollapse,
 	TestDokosSelectGrantPortPreservesFixtures,
 	TestDokosUserDoctypePermissionsReportColumns,
+	TestDokosUserTypePermissionMessageTranslated,
 )
 from frappe.tests.dokos_specificities.printing import (
 	TestDokosCoverPages,
@@ -2684,6 +2691,7 @@ from frappe.tests.dokos_specificities.query_builder import (
 	TestDokosPostgresQueryEngineCasts,
 )
 from frappe.tests.dokos_specificities.query_report import (
+	TestDokosAutoEmailReportUrlFilters,
 	TestDokosCustomExportFileName,
 	TestDokosReportPrintDefaultsPort,
 	TestDokosRunCustomColumnsParsing,
@@ -2735,6 +2743,7 @@ __all__ = [
 	"TestDokosAppDataRowIntegrity",
 	"TestDokosAppScreenPermissionCallback",
 	"TestDokosAttachmentsFolderUpload",
+	"TestDokosAutoEmailReportUrlFilters",
 	"TestDokosAutoRepeatFieldDefinitions",
 	"TestDokosAutoRepeatLog",
 	"TestDokosAutoRepeatReferenceTitle",
@@ -2915,6 +2924,7 @@ __all__ = [
 	"TestDokosUploadFileTags",
 	"TestDokosUserDoctypePermissionsReportColumns",
 	"TestDokosUserRetentionNoticeArgs",
+	"TestDokosUserTypePermissionMessageTranslated",
 	"TestDokosViewSelectGroupPlaceholder",
 	"TestDokosViewSwitcherCustomViews",
 	"TestDokosViewSwitcherPlanningView",

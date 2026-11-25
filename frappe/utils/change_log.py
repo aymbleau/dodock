@@ -410,13 +410,12 @@ def show_update_popup():
 					security_msg = security_msg.format(frappe.bold(app.security_issues))
 					security_msg = f"""( <a href='https://github.com/{app.org_name}/{repo_name}/security/advisories'
 						 target='_blank'>{security_msg}</a> )"""
-				release_links += f"""
-					<b>{app.title}</b>:
-						<a href='https://github.com/{app.org_name}/{repo_name}/releases/tag/v{app.available_version}'
-							target="_blank">
-							v{app.available_version}
-						</a> {security_msg}<br>
-					"""
+				release_links += "<b>{title}</b>: <a href='https://gitlab.com/{org_name}/{app_name}/-/releases/v{available_version}'>v{available_version}</a><br>".format(
+					available_version=app.available_version,
+					org_name=app.org_name,
+					app_name=app.app_name,
+					title=app.title,
+				)  # @dokos
 			if release_links:
 				message = _("New {} releases for the following apps are available").format(_(update_type))
 				update_message += f"<div class='new-version-log'>{message}<div class='new-version-links'>{release_links}</div></div>"

@@ -2634,9 +2634,27 @@ class TestDokosAwesomeBarSearchMemory(FrappeTestCase):
 		)
 
 	def test_phone_search_page_records_and_pins(self):
-		self.assertIn("window.frappe.search.memory.record(text.value, item.value);", self.search_page)
-		self.assertIn('@click="(event) => open(item, event)"', self.search_page)
+		self.assertIn("window.frappe.search.memory.record(text.value, item.option.value);", self.search_page)
+		self.assertIn('@select="open"', self.search_page)
 		self.assertIn("awesome_bar.merge_hook_results(results.value, from_hook, txt)", self.search_page)
+
+
+class TestDokosPhoneNotificationsTabContext(FrappeTestCase):
+	"""@dokos: the phone notifications page labels its tabs in the "Notifications tab" context.
+
+	fr.po translates that context in the feminine plural, "Non lues" / "Lues", to agree
+	with "notifications" (9bf92f7578d). The frappe#48367 port (!13630) moved the tabs into
+	@framework/ui/mobile's Notifications, whose default labels carry no context; the desk
+	page passes its own tabs to keep it.
+	"""
+
+	def test_tabs_keep_their_context(self):
+		page = (Path(frappe.get_app_path("frappe")) / "desk/page/notifications/notifications.vue").read_text(
+			encoding="utf-8"
+		)
+		for label in ('__("Unread", null, "Notifications tab")', '__("Read", null, "Notifications tab")'):
+			self.assertIn(label, page, f"@dokos: the notifications page lost {label}.")
+		self.assertIn(':tabs="tabs"', page, "@dokos: the notifications page no longer passes its tabs.")
 
 
 class TestDokosPageMenuItemDescription(FrappeTestCase):

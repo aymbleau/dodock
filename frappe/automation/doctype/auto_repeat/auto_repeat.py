@@ -278,8 +278,9 @@ class AutoRepeat(Document):
 						self.add_auto_repeat_log(new_doc)  # @dokos
 				else:
 					self.send_notification(new_docs)
-					self.add_auto_repeat_log(new_docs)  # @dokos
-		except Exception:
+		except Exception as e:
+			if frappe.db.is_deadlocked(e) or frappe.db.is_timedout(e):
+				raise
 			error_log = self.log_error(
 				_("Auto repeat failed. Please enable auto repeat after fixing the issues.")
 			)

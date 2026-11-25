@@ -1982,6 +1982,9 @@ Translation (frappe.utils.translations._())
     * workspace.extract keys the Workspace name off `title`, upstream off `label`.
     * workspace.extract yields header/paragraph content through strip_html_tags(), so the
       msgid is plain text, not the raw HTML upstream emits.
+    * dashboard_chart.extract also yields the document `name`; update_po keeps its
+      `keep_obsolete` argument; babel_extractors.csv keeps the ui/src .vue/.ts lines
+      (TestDokosGettextPortSurvivors; ft-pr-48341 dropped all three).
   Known defect, left alone (needs a human decision): the second, `# @dokos`-tagged
   header/paragraph block in workspace.extract has its `yield` indented inside the `else`
   of the ASCII-match branch, so it emits nothing when the text matches `[\u0000-\u007f]+`
@@ -2591,7 +2594,10 @@ from frappe.tests.dokos_specificities.formatters import (
 	TestDokosCurrencyPrecisionFloatFallback,
 	TestDokosSelectFormatterTranslationContext,
 )
-from frappe.tests.dokos_specificities.gettext_extractors import TestDokosGettextExtractors
+from frappe.tests.dokos_specificities.gettext_extractors import (
+	TestDokosGettextExtractors,
+	TestDokosGettextPortSurvivors,
+)
 from frappe.tests.dokos_specificities.guest_endpoints import TestDokosGuestPort
 from frappe.tests.dokos_specificities.impact_map import (
 	TestDokosImpactMapBuild,
@@ -2790,6 +2796,7 @@ __all__ = [
 	"TestDokosGetEventsFieldMap",
 	"TestDokosGetPrintSpecificities",
 	"TestDokosGettextExtractors",
+	"TestDokosGettextPortSurvivors",
 	"TestDokosGlobalUnsubscribeMatch",
 	"TestDokosGoogleCalendarSyncGuards",
 	"TestDokosGridPaginationButtons",

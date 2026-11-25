@@ -3,6 +3,7 @@ import json
 from .utils import get_line_number
 
 FIELDS = {
+	"name": "Name of the Dashboard Chart",  # @dokos: the fork also extracts the document name
 	"chart_name": "Name of a Dashboard Chart",
 	"report_name": "Name of a report",
 	"empty_state_message": "Message shown when a Dashboard Chart has no data",

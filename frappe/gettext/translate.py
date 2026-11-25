@@ -312,7 +312,7 @@ def _has_valid_placeholders(message) -> bool:
 		return not allowed
 
 
-def update_po(target_app: str | None = None, locale: str | None = None):
+def update_po(target_app: str | None = None, locale: str | None = None, keep_obsolete=False):  # @dokos
 	"""
 	Add keys to available PO files, from POT file. This could be used to keep
 	track of available keys, and missing translations

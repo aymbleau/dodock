@@ -148,7 +148,9 @@ frappe.search.AwesomeBar = class AwesomeBar {
 						)
 					);
 				}
-				let html = `<span>${__(d.label || d.value)}</span>`;
+				let html = `<kbd class="awesomebar-enter-hint float-right">↵</kbd><span>${__(
+					d.label || d.value
+				)}</span>`;
 
 				if (d.description && d.value !== d.description) {
 					html +=
@@ -448,7 +450,6 @@ frappe.search.AwesomeBar = class AwesomeBar {
 						frappe.search.utils.make_icon("search") +
 						__("Search for {0}", [frappe.utils.xss_sanitise(txt).bold()]) // @dokos
 					}</span>
-					<kbd>↵</kbd>
 				</span>
 			`,
 			value: __("Search for {0}", [frappe.utils.xss_sanitise(txt)]),

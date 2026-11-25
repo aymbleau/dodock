@@ -182,3 +182,5 @@ export default class Section {
 		return `collapsed:${this.df.parent || "*"}.${this.df.fieldname || this.df.label}`;
 	}
 }
+
+frappe.ui.form.Section = Section;

@@ -64,6 +64,9 @@ Desk UI
 - The phone notifications page labels its Unread / Read tabs in the "Notifications tab"   -> desk_ui.py (TestDokosPhoneNotificationsTabContext)
   context ("Non lues" / "Lues", 9bf92f7578d). The frappe#48367 port (!13630) moved the
   tabs into @framework/ui/mobile without context; the page passes its own tabs again.
+- The awesome bar's "Search for {0}" option starts with the search icon, kept outside     -> desk_ui.py (TestDokosAwesomeBarSearchForIcon)
+  the translated string (make_icon("search") + __(...)). The frappe#48394 port (!13636)
+  took upstream's label without the icon; restored.
 - Page menu items pass their menu_description data to the menu as `description`           -> desk_ui.py (TestDokosPageMenuItemDescription)
   (grouped list actions, 5f0813df1fc). The frappe#45680 port (!12485) replaced it with
   upstream's `theme`; both are kept.
@@ -2218,7 +2221,8 @@ Automation (Auto Repeat)
   the branch lost is the common one, taken whenever
   generate_separate_documents_for_each_assignee is off, so history silently stopped being
   recorded for ordinary schedules while the marker count still looked nearly right).
-  Restored.
+  Restored. The frappe#48394 port (!13636) dropped the same `else` line again in its
+  deadlock-retry hunk; restored.
 - Auto Repeat's shipped DocPerms grant `System Manager` and nothing else.              -> HERE (TestDokosAutoRepeatRoleFixture)
   Upstream's auto_repeat.json also grants `Accounts Manager` and `Accounts User`, ERPNext
   roles Dodock does not ship; a29ac30640 ("Remove Dokos specific roles") stripped them.
@@ -2315,7 +2319,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosDesktopIconArgumentShape, TestDokosChartWidgetForkMethods,
                           TestDokosOnboardingStepLanguage,
                           TestDokosLinkPreviewFollowsTheElement,
-                          TestDokosAwesomeBarSearchMemory, TestDokosFormBuilderOptionsMaxHeight,
+                          TestDokosAwesomeBarSearchMemory, TestDokosAwesomeBarSearchForIcon,
+                          TestDokosFormBuilderOptionsMaxHeight,
                           TestDokosFilterPanelPortSpecificities,
                           TestDokosFormBuilderContainerBackground,
                           TestDokosPageMenuItemDescription,
@@ -2520,6 +2525,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosAboutDialogBranding,
 	TestDokosActionIconAriaLabel,
 	TestDokosAttachmentsFolderUpload,
+	TestDokosAwesomeBarSearchForIcon,
 	TestDokosAwesomeBarSearchMemory,
 	TestDokosCalendarSystemDatetimeEnglish,
 	TestDokosChartCustomOptionsPrependArrays,
@@ -2760,6 +2766,7 @@ __all__ = [
 	"TestDokosAutoRepeatSubmitAfterCreation",
 	"TestDokosAutoRepeatTestModuleImports",
 	"TestDokosAutoReplySkipsAutomaticMail",
+	"TestDokosAwesomeBarSearchForIcon",
 	"TestDokosAwesomeBarSearchMemory",
 	"TestDokosBlockEditorFieldtype",
 	"TestDokosBlockableModulesFromWorkspaces",

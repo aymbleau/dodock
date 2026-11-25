@@ -2657,6 +2657,25 @@ class TestDokosPhoneNotificationsTabContext(FrappeTestCase):
 		self.assertIn(':tabs="tabs"', page, "@dokos: the notifications page no longer passes its tabs.")
 
 
+class TestDokosAwesomeBarSearchForIcon(FrappeTestCase):
+	"""@dokos: the awesome bar's "Search for {0}" option starts with the search icon.
+
+	The icon is concatenated outside ``__()``, so the msgid stays the plain text that
+	fr.po translates. The frappe#48394 port (!13636) took upstream's label, which has no
+	icon, when it moved the enter hint onto the highlighted item.
+	"""
+
+	def test_search_for_option_has_the_icon(self):
+		source = (
+			Path(frappe.get_app_path("frappe")) / "public/js/frappe/ui/toolbar/awesome_bar.js"
+		).read_text(encoding="utf-8")
+		self.assertRegex(
+			source,
+			r'frappe\.search\.utils\.make_icon\("search"\) \+\s*__\("Search for \{0\}"',
+			"@dokos: the awesome bar's Search for option lost its search icon.",
+		)
+
+
 class TestDokosPageMenuItemDescription(FrappeTestCase):
 	"""@dokos: a page menu item's ``menu_description`` data shows as the menu's second line.
 

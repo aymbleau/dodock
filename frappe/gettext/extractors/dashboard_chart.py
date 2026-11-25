@@ -1,14 +1,23 @@
 import json
 
+from .utils import get_line_number
+
+FIELDS = {
+	"name": "Name of the Dashboard Chart",  # @dokos: the fork also extracts the document name
+	"chart_name": "Name of a Dashboard Chart",
+	"report_name": "Name of a report",
+	"empty_state_message": "Message shown when a Dashboard Chart has no data",
+}
+
 
 def extract(fileobj, *args, **kwargs):
 	"""
-	Extract messages from Dashboard Chart JSON files.
-
+	Extract messages from Dashboard Chart JSON files. To be used to babel extractor
 	:param fileobj: the file-like object the messages should be extracted from
 	:rtype: `iterator`
 	"""
-	data = json.load(fileobj)
+	text = fileobj.read().decode()
+	data = json.loads(text)
 
 	if isinstance(data, list):
 		return
@@ -16,8 +25,6 @@ def extract(fileobj, *args, **kwargs):
 	if data.get("doctype") != "Dashboard Chart":
 		return
 
-	if dashboard_chart := data.get("name"):
-		yield None, "_", dashboard_chart, [f"Name of the Dashboard Chart'{dashboard_chart}'"]
-
-	if message := data.get("empty_state_message"):
-		yield None, "_", message, [f"Empty state message of Dashboard Chart '{data.get('name', '')}'"]
+	for key, comment in FIELDS.items():
+		if value := data.get(key):
+			yield get_line_number(text, key, value), "_", value, [comment]

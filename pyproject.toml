@@ -82,10 +82,10 @@ dependencies = [
     "rq==2.6.1",
     "rsa~=4.9.1",
     "semantic-version~=2.10.0",
-    "sentry-sdk~=1.45.1",
+    "sentry-sdk~=2.60.0", # @dokos
     "sqlglot~=30.16.0",
-    "sqlparse~=0.6.0",
-    "sql_metadata~=3.0.1",
+    "sqlparse~=0.5.5",
+    "sql_metadata~=2.19.0",
     "tenacity~=9.1.2",
     "terminaltables~=3.1.10",
     "traceback-with-variables~=2.2.1",

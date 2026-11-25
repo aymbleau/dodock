@@ -23,7 +23,7 @@ class TestWebFormModuleImports(FrappeTestCase):
 	def test_module_has_no_undefined_names(self):
 		from frappe.website.doctype.web_form import web_form as module
 
-		for name in ("cstr", "Literal"):
+		for name in ("cstr", "Literal", "Document", "DoesNotExistError", "load_doctype_module"):
 			self.assertTrue(
 				hasattr(module, name),
 				f"web_form.py must import `{name}` — it is used at runtime/in annotations and "

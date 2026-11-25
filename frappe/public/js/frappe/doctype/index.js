@@ -247,7 +247,8 @@ frappe.model.DocTypeController = class DocTypeController extends frappe.ui.form.
 
 		let dropped_columns = await frappe.xcall(
 			"frappe.custom.doctype.customize_form.customize_form.get_orphaned_columns",
-			{ doctype: doctype }
+			{ doctype: doctype },
+			"GET" // @dokos
 		);
 
 		if (!dropped_columns?.length) {

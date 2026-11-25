@@ -38,6 +38,7 @@ $.extend(frappe.model.user_settings, {
 
 		return frappe.call({
 			method: "frappe.model.utils.user_settings.save",
+			type: "QUERY",
 			args: {
 				doctype: doctype,
 				user_settings: user_settings,

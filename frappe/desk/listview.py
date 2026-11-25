@@ -7,7 +7,7 @@ from typing import Any
 import frappe
 from frappe import _
 from frappe.database.query import _cast_autoincrement_name
-from frappe.model import is_default_field
+from frappe.model import get_tracking_fields, is_default_field  # @dokos
 from frappe.model.utils.mask import as_aliased_field, mask_dict_results
 from frappe.query_builder import Field, Order
 from frappe.query_builder.functions import Avg, Count, Max, Min, Sum

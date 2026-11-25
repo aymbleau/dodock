@@ -1420,6 +1420,9 @@ Report view (List dashboards feature)
   51b0942b5b9) and a plain-text `__("Grouped by {0}")` label reused as its tooltip (origin           Button) + inline // @dokos
   0dc707950a9; the only wording fr.po translates). Untagged until #44219 (MR !11668) replaced
   both with upstream's `btn-sm` and markup-in-msgid label: Mode B. Restored + tagged.
+- listview.py `get_group_by_count` accepts the tracking columns (`get_tracking_fields`,       -> reportview.py (TestDokosGroupBy
+  origin 73d22d13439). The assignee group-by port #48281 (MR !13579) took upstream's import    CountTrackingFields)
+  line and dropped the `# @dokos` import while the check stayed: NameError. Mode A. Restored.
 
 Printing (NF525 fiscal print certification, cover pages)
 - Print Designer cleanup clears retained design fields -> printing.py (TestDokosPrintDesignerCleanup)
@@ -2339,7 +2342,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosCalendarPyForkSurface, TestDokosCalendarSortingPortGuards,
                           TestDokosEventParticipantContactMatch
   reportview.py        -> TestDokosListDashboardData, TestDokosBulkDeleteSuccessMessage,
-                          TestDokosStandardReportColumns, TestDokosGroupByButton
+                          TestDokosStandardReportColumns, TestDokosGroupByButton,
+                          TestDokosGroupByCountTrackingFields
   printing.py          -> TestDokosPrintCertificationHook, TestDokosCoverPages,
                           TestDokosGetPrintSpecificities,
                           TestDokosSaferGetVisibleColumnsRehydration,
@@ -2633,6 +2637,7 @@ from frappe.tests.dokos_specificities.query_report import (
 from frappe.tests.dokos_specificities.reportview import (
 	TestDokosBulkDeleteSuccessMessage,
 	TestDokosGroupByButton,
+	TestDokosGroupByCountTrackingFields,
 	TestDokosListDashboardData,
 	TestDokosStandardReportColumns,
 )

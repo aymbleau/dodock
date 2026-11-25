@@ -222,3 +222,26 @@ class TestDokosGroupByButton(FrappeTestCase):
 			r"btn-sm group-by-(x-)?button",
 			"@dokos: the group-by buttons sit beside the `btn-xs` filter buttons",
 		)
+
+
+class TestDokosGroupByCountTrackingFields(FrappeTestCase):
+	"""`get_group_by_count` accepts the fork's tracking columns (_submitted, _submitted_by, _printed).
+
+	frappe/desk/listview.py checks the group-by field against `get_tracking_fields(meta)` (origin
+	73d22d13439). The assignee group-by port #48281 (MR !13579) resolved its import conflict to
+	upstream's line and dropped `get_tracking_fields` from the import, while the check stayed:
+	NameError on every sidebar group-by count whose field is not a regular docfield.
+	"""
+
+	def test_listview_imports_get_tracking_fields(self):
+		from frappe.desk import listview
+		from frappe.model import get_tracking_fields
+
+		self.assertIs(getattr(listview, "get_tracking_fields", None), get_tracking_fields)
+
+	def test_tracking_field_on_a_doctype_without_it_is_refused_not_a_name_error(self):
+		from frappe.desk.listview import get_group_by_count
+
+		# ToDo is not submittable: `_submitted_by` reaches the tracking-field check and is refused.
+		with self.assertRaises(ValueError):
+			get_group_by_count("ToDo", [], "_submitted_by")

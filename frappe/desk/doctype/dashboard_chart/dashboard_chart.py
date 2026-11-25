@@ -303,6 +303,10 @@ def get_group_by_chart_config(chart, filters) -> dict | None:
 				item.name = _(
 					item.get("name", "Not Specified"), context=group_by_field_field.options
 				)  # @dokos
+	elif data and group_by_field_field.fieldtype == "Select":
+		for item in data:
+			if item.name:
+				item.name = _(item.name)
 
 	if data:
 		empty_label = (

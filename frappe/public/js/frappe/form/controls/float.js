@@ -1,3 +1,6 @@
+// @dokos: Float is the base for Int in Dodock (origin 4f037011f89): it extends ControlData and
+// owns eval_expression/set_input/get_number_format. Upstream's ControlFloat extends ControlInt,
+// so a port resolved to upstream deletes these methods (ft-pr-48298 left a syntax error).
 frappe.ui.form.ControlFloat = class ControlFloat extends frappe.ui.form.ControlData {
 	static trigger_change_on_input_event = false;
 	static trigger_dirty_on_input_event = true; // mark dirty without reformatting

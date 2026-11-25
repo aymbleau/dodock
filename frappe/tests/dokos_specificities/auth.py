@@ -351,3 +351,21 @@ class TestDokosOtpQrCodeCleanupHomeFolder(FrappeTestCase):
 		delete_otp_qr_code_images.execute()
 
 		self.assertFalse(frappe.db.exists("File", qr_code.name))
+
+
+class TestDokosDodockSocialLoginProvider(UnitTestCase):
+	"""@dokos: `login_via_frappe` signs in with the Social Login Key named "dodock".
+
+	The fork renamed the Frappe provider to Dodock (origin 4a243ef59bc), so its Social Login Key
+	is "dodock". The social-login-cancel port #48298 (MR !13582) resolved oauth2_logins.py to
+	upstream's `login_via_oauth2("frappe", ...)`, which looks up a key that does not exist.
+	"""
+
+	def test_login_via_frappe_uses_the_dodock_key(self):
+		from unittest.mock import patch
+
+		from frappe.integrations import oauth2_logins
+
+		with patch.object(oauth2_logins, "login_via_oauth2") as login:
+			oauth2_logins.login_via_frappe("code", "state")
+		self.assertEqual(login.call_args.args[0], "dodock")

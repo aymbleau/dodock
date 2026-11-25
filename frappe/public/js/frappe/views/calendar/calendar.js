@@ -493,11 +493,21 @@ frappe.views.Calendar = class frappeCalendar {
 	}
 
 	setup_options(defaults) {
-		const me = this;
-
+		var me = this;
+		defaults.meridiem = "false";
+		const time_format = {
+			hour: "numeric",
+			minute: "2-digit",
+			hour12: !frappe.datetime.get_user_time_fmt().includes("H"),
+		};
 		this.cal_options = {
-			locale: frappe.get_cookie("preferred_language") || frappe.boot.lang || "en",
-			plugins: frappe.FullCalendar.LimitedPlugins,
+			plugins: frappe.FullCalendar.Plugins,
+			initialView: defaults.initialView || "dayGridMonth",
+			locales: frappe.FullCalendar.locales,
+			locale: frappe.boot.lang,
+			eventTimeFormat: time_format,
+			slotLabelFormat: time_format,
+			firstDay: frappe.datetime.get_first_day_of_the_week_index(),
 			eventDisplay: "block",
 			eventOrder: "_calendar_order",
 			eventOrderStrict: true,

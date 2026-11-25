@@ -1,4 +1,5 @@
 import Quill from "quill";
+import TemplateFieldSelector from "./template_field_selector"; // @dokos: email/print template field picker (insert template blot, see feat: Email response templates)
 import ImageResize from "./text_editor_image_resize";
 import MagicUrl from "quill-magic-url";
 

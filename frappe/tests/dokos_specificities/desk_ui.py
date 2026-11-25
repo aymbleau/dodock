@@ -3032,3 +3032,27 @@ class TestDokosNavbarStandardItems(FrappeTestCase):
 
 		labels = [item.item_label for item in frappe.get_single("Navbar Settings").help_dropdown]
 		self.assertNotIn("Guard Obsolete Item", labels)
+
+
+class TestDokosTextEditorTemplateFieldSelector(FrappeTestCase):
+	"""@dokos: the Text Editor keeps importing TemplateFieldSelector while it uses it.
+
+	The template field picker (insert template blot, origin ed8344d49ae "feat: Email
+	response templates") is a fork addition: ``text_editor.js`` instantiates
+	``new TemplateFieldSelector(...)`` from ``./template_field_selector``. The quill image
+	resize port #48141 conflicted on the import block and took upstream's side, which
+	dropped the import while the call site stayed. The bundle still builds, but opening
+	the field picker throws ``ReferenceError: TemplateFieldSelector is not defined``.
+	"""
+
+	def test_template_field_selector_imported_where_used(self):
+		js = Path(frappe.get_app_path("frappe")) / "public/js/frappe/form/controls/text_editor.js"
+		source = js.read_text(encoding="utf-8")
+		if "new TemplateFieldSelector(" not in source:
+			return
+		self.assertRegex(
+			source,
+			r'import TemplateFieldSelector from "\./template_field_selector";',
+			"@dokos: text_editor.js uses TemplateFieldSelector but no longer imports it "
+			"(ReferenceError when the template field picker opens).",
+		)

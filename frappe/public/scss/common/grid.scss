@@ -850,6 +850,10 @@
 }
 
 .form-grid-container:has(.grid-row.grid-row-open) {
+	// @dokos: iOS Safari (WebKit bug 160953) clips a position: fixed descendant to a positioned
+	// ancestor that has overflow. The open row form (.form-in-grid) then shows inside the table box
+	// instead of over the page. Same reason grid_row.js show_form() unsets .form-grid's position on xs.
+	position: static; // @dokos
 	overflow-x: clip;
 	white-space: normal;
 	overflow-y: unset;

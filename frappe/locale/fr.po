@@ -9303,7 +9303,7 @@ msgstr "Identifiants du Client"
 #: frappe/integrations/doctype/oauth_client/oauth_client.json:41
 #: frappe/integrations/doctype/social_login_key/social_login_key.json:62
 msgid "Client ID"
-msgstr "ID client"
+msgstr "Identifiant client"
 
 #: frappe/email/doctype/email_account/email_account_list.js:254
 #: ui/src/components/EmailAccounts/GmailConnect.vue:111
@@ -10196,7 +10196,7 @@ msgstr "Compressé"
 #: frappe/website/doctype/web_form/web_form.js:304
 #: frappe/workflow/doctype/workflow_transition/workflow_transition.json:78
 msgid "Condition"
-msgstr "Conditions"
+msgstr "Condition"
 
 #. Label of the condition_json (JSON) field in DocType 'Web Form'
 #: frappe/website/doctype/web_form/web_form.json:416
@@ -18264,7 +18264,7 @@ msgstr "Evénements synchronisés avec Google Agenda"
 #: frappe/core/doctype/recorder/recorder.json:122
 #: frappe/desk/doctype/event/event.json:87
 msgid "Event Type"
-msgstr "Type d'Événement"
+msgstr "Type d'événement"
 
 #: frappe/desk/doctype/event/event.js:58
 msgid "Event category"
@@ -24372,7 +24372,7 @@ msgstr "Origine inactive"
 #: frappe/desk/doctype/form_tour/form_tour.json:167
 #: frappe/email/doctype/email_account/email_account_list.js:36
 msgid "Inbox"
-msgstr "Boîte de Réception"
+msgstr "Boîte de réception"
 
 #. Name of a role
 #: frappe/core/doctype/communication/communication.json:440
@@ -35894,7 +35894,7 @@ msgstr "Aperçu avec points d'ancrage (faites glisser la poignée entre la moiti
 #: frappe/integrations/doctype/integration_request/integration_request_list.js:6
 #: frappe/website/doctype/personal_data_deletion_step/personal_data_deletion_step.json:30
 msgid "Pending"
-msgstr "En cours"
+msgstr "En attente"
 
 #. Option for the 'Status' (Select) field in DocType 'Personal Data Deletion
 #. Request'
@@ -39374,7 +39374,7 @@ msgstr "Onboarding de module de référence"
 #: frappe/integrations/doctype/incoming_webhook_url/incoming_webhook_url.js:30
 #: frappe/workflow/doctype/workflow_action/workflow_action.json:30
 msgid "Reference Name"
-msgstr "Nom de la référence"
+msgstr "Nom de référence"
 
 #. Label of the reference_owner (Read Only) field in DocType 'Activity Log'
 #. Label of the reference_owner (Data) field in DocType 'Comment'
@@ -46975,7 +46975,7 @@ msgstr "StartTLD"
 #. Option for the 'Status' (Select) field in DocType 'Prepared Report'
 #: frappe/core/doctype/prepared_report/prepared_report.json:41
 msgid "Started"
-msgstr "Commencé"
+msgstr "Démarré"
 
 #. Label of the started_at (Datetime) field in DocType 'Automation Run'
 #. Label of the started_at (Datetime) field in DocType 'RQ Job'

@@ -98,3 +98,45 @@ class TestDokosDropdownItemsNavbarLogin(FrappeTestCase):
 
 	def test_no_divider_in_navbar_list(self):
 		self.assertNotIn('class="divider"', self._render())
+
+
+class TestDokosUpdatePopupGitlabLinks(FrappeTestCase):
+	"""@dokos: the "new releases" popup links to the GitLab releases of the Dokos apps
+	(``gitlab.com/<org>/<app>/-/releases/v<version>``). The port of #48344 (!13610) took
+	upstream's github.com/releases/tag link with -Xtheirs; restored.
+	"""
+
+	def test_release_link_points_to_gitlab(self):
+		import json
+		from unittest.mock import patch
+
+		import frappe
+		from frappe.utils.change_log import show_update_popup
+
+		info = {
+			"major": [],
+			"minor": [
+				{
+					"current_version": "5.0.0",
+					"available_version": "5.1.0",
+					"org_name": "dokos",
+					"app_name": "dodock",
+					"repo_name": "dodock",
+					"title": "Dodock",
+					"security_issues": [],
+				}
+			],
+			"patch": [],
+		}
+		frappe.cache.set_value("changelog-update-info", json.dumps(info))
+		frappe.cache.sadd("changelog-update-user-set", frappe.session.user)
+		try:
+			with patch("frappe.msgprint") as msgprint:
+				show_update_popup()
+		finally:
+			frappe.cache.delete_value("changelog-update-info")
+			frappe.cache.srem("changelog-update-user-set", frappe.session.user)
+
+		message = msgprint.call_args.args[0]
+		self.assertIn("https://gitlab.com/dokos/dodock/-/releases/v5.1.0", message)
+		self.assertNotIn("github.com/dokos/dodock/releases/tag", message)

@@ -985,6 +985,13 @@ Update check (GitLab remotes)
   github.com, so the "released" app is skipped and the test fails. Restored the
   `# @dokos` GitLab URL.
 
+Update popup links (GitLab)
+- show_update_popup() links each app to gitlab.com/<org>/<app>/-/releases/v<version>.     -> HERE (TestDokosUpdatePopupGitlabLinks)
+  The port of #48344 (!13610) took upstream's github.com/releases/tag block with
+  -Xtheirs; restored the `# @dokos` line.
+- web_form.py keeps its Document / DoesNotExistError / load_doctype_module imports        -> HERE (TestWebFormModuleImports)
+  (the same port dropped them while the callers stayed).
+
 Password changed notification
 - User.set_new_password() sends an Alert "Your password was changed by {0}" when someone   -> HERE (TestDokosPasswordChangedNotification)
   else sets the password (upstream #44525). The port of #44396 resolved its conflict with
@@ -2698,6 +2705,7 @@ from frappe.tests.dokos_specificities.web_form import (
 from frappe.tests.dokos_specificities.website import (
 	TestDokosDropdownItemsNavbarLogin,
 	TestDokosHelpArticleSidebarTitle,
+	TestDokosUpdatePopupGitlabLinks,
 	TestDokosWebSearchPhraseMatch,
 )
 
@@ -2888,6 +2896,7 @@ __all__ = [
 	"TestDokosTreeViewForkMethods",
 	"TestDokosUiPackageJson",
 	"TestDokosUpdatePasswordExpiredLink",
+	"TestDokosUpdatePopupGitlabLinks",
 	"TestDokosUploadFileTags",
 	"TestDokosUserDoctypePermissionsReportColumns",
 	"TestDokosUserRetentionNoticeArgs",

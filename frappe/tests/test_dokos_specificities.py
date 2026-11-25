@@ -1656,6 +1656,9 @@ Data protection (GDPR / data retention)
   upstream `from frappe.utils import (...)` block. The frappe#47929 port (!13295)
   resolved a conflict there to the upstream side and dropped get_url: NameError in
   the daily retention job as soon as a user is warned.
+- Every class in the data_retention_handlers hook (fork-only) resolves. The             -> HERE (TestDokosDataRetention
+  frappe#48299 port (!13585) took the upstream side of personal_data_deletion_request.py   HandlersResolve)
+  and deleted UserRetentionHandler while hooks.py still named it.
 
 Emails (transactional templates)
 - The standard email masthead (templates/emails/standard.html) falls back to Dokos       -> HERE (TestDokosEmailMastheadBranding)
@@ -2358,7 +2361,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosWebFormTableMultiSelectLinkFilters,
                           TestDokosWebFormFieldTypeHints,
   data_protection.py   -> TestDokosAddressPIIFields, TestDokosDocFieldDataRetentionSchema,
-                          TestDokosPIIFieldManifest, TestDokosUserRetentionNoticeArgs
+                          TestDokosPIIFieldManifest, TestDokosUserRetentionNoticeArgs,
+                          TestDokosDataRetentionHandlersResolve
   email_templates.py   -> TestDokosEmailMastheadBranding, TestDokosEmailSubjectHeader,
                           TestDokosEmailTemplatePermissions
   fieldtypes.py        -> TestDokosBlockEditorFieldtype
@@ -2461,6 +2465,7 @@ from frappe.tests.dokos_specificities.contacts import (
 )
 from frappe.tests.dokos_specificities.data_protection import (
 	TestDokosAddressPIIFields,
+	TestDokosDataRetentionHandlersResolve,
 	TestDokosDocFieldDataRetentionSchema,
 	TestDokosPIIFieldManifest,
 	TestDokosUserRetentionNoticeArgs,

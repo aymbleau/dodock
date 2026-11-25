@@ -115,6 +115,17 @@ tests:
         path: sites/coverage.xml
     expire_in: 1 week
 
+# Merges the shards' impact maps of the nightly develop run and publishes the result for the
+# MR test planner (docli .tia_merge_map). A failure here never hides a test result: the
+# planner then uses the previous map, or the full suite once it is too old.
+impact_map:
+  extends: .tia_merge_map
+  needs:
+    - job: tests
+      artifacts: true
+      optional: true
+  allow_failure: true
+
 ui_tests:
   image:
     name: $DOCLI_IMAGE

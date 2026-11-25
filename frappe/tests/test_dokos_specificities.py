@@ -36,6 +36,8 @@ Coverage catalog — every identified specificity and where it is guarded.
 otherwise the existing test file that exercises it, or "inline // @dokos in <path>" for
 JS/Vue/HTML behaviour that has no runtime Python test.
 
+- Queued mail with an unsubscribe link sets List-Unsubscribe to Reply-To (5ceea19f334);      -> communication.py (TestDokosListUnsubscribeHeader)
+  the frappe#48265 port (!13569) dropped it with the set_thread_headers extraction (Mode A).
 - Auto email report links retain encoded filters -> email/doctype/auto_email_report/test_auto_email_report.py (test_report_url_has_filters)
 - Mailing-list preference links accept POST and omit email; help categories retain their list provider -> guest_endpoints.py (TestDokosGuestPort)
 
@@ -2349,7 +2351,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   communication.py     -> TestDokosCommunicationDoctypeSearch,
                           TestDokosInboundMailReloadsAfterAttachments, TestDokosCommentCacheSeenFlag,
                           TestDokosComposerDraftDropsAddressing, TestDokosCommentAppliedFromResponse,
-                          TestDokosAutoReplySkipsAutomaticMail
+                          TestDokosAutoReplySkipsAutomaticMail, TestDokosListUnsubscribeHeader
   translations.py      -> TestDokosTranslationContextKey, TestDokosJsExtendTranslations,
                           TestDokosStdFieldLabelsLazyTranslated
   gettext_extractors.py-> TestDokosGettextExtractors
@@ -2425,6 +2427,7 @@ from frappe.tests.dokos_specificities.communication import (
 	TestDokosCommunicationDoctypeSearch,
 	TestDokosComposerDraftDropsAddressing,
 	TestDokosInboundMailReloadsAfterAttachments,
+	TestDokosListUnsubscribeHeader,
 )
 from frappe.tests.dokos_specificities.contact_us import (
 	TestDokosContactFormAcknowledgementTemplate,
@@ -2764,6 +2767,7 @@ __all__ = [
 	"TestDokosListDashboardData",
 	"TestDokosListLayoutActiveLabel",
 	"TestDokosListPagingAreaLayout",
+	"TestDokosListUnsubscribeHeader",
 	"TestDokosLogReadersUseTheLogDatabase",
 	"TestDokosMaskRightSurvivesPermlevelCollapse",
 	"TestDokosNavbarStandardItems",

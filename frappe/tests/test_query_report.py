@@ -795,6 +795,7 @@ data = columns, result
 		frappe.db.delete("Email Queue")
 		user_email = frappe.get_cached_value("User", frappe.session.user, "email")
 		frappe.db.delete("Email Unsubscribe", {"email": user_email})
+		frappe.db.commit()
 		export_query()
 
 		email_queue = frappe.get_all("Email Queue")

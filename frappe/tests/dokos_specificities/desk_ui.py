@@ -3056,3 +3056,24 @@ class TestDokosTextEditorTemplateFieldSelector(FrappeTestCase):
 			"@dokos: text_editor.js uses TemplateFieldSelector but no longer imports it "
 			"(ReferenceError when the template field picker opens).",
 		)
+
+
+class TestDokosCalendarSystemDatetimeEnglish(FrappeTestCase):
+	"""@dokos: the calendar formats the dates it sends to the server in English.
+
+	moment's global locale is the user's language (desk.js setup_moment), and locales such
+	as ar or fa write non-Latin digits. get_system_datetime() therefore formats with
+	``locale("en")`` (ec397d6d417). The frappe#48345 port (!13609) took upstream's new
+	``moment(date).format(...)``, which used the user locale again.
+	"""
+
+	def test_get_system_datetime_formats_in_english(self):
+		path = Path(frappe.get_app_path("frappe")) / "public/js/frappe/views/calendar/calendar.js"
+		source = path.read_text(encoding="utf-8")
+		body = source[source.index("\tget_system_datetime(date) {") :]
+		body = body[: body.index("\n\t}")]
+		self.assertIn(
+			'.locale("en")',
+			body,
+			"@dokos: calendar.js get_system_datetime() formats dates in the user locale (ec397d6d417).",
+		)

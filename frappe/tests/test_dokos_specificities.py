@@ -33,6 +33,11 @@ User / password
 File uploader
 - Let the dialog manage its loading state so failed uploads remain retryable.          -> inline // @dokos in frappe/public/js/frappe/file_uploader/FileUploader.vue
 
+Map view
+- Popups are built from the full row in get_popup (get_feature_properties returns   -> inline // @dokos in frappe/public/js/frappe/views/map/map_view.js
+  the row, get_popup_content stays disabled); the PR #48334 port of the
+  show_title_field_in_link title is applied in get_popup_title instead.
+
 Migration manifest (patches.txt — the marker-less clobber)
 - Every entry in frappe/patches.txt must resolve on *this* branch.                  -> HERE (TestDokosPatchesTxtIsResolvable)
   patches.txt carries no @dokos marker, so it is clobbered exactly like DocType JSON:

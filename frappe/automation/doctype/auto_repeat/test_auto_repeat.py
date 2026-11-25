@@ -8,6 +8,7 @@ from unittest.mock import patch
 import frappe
 from frappe.automation.doctype.auto_repeat.auto_repeat import (
 	AutoRepeat,
+	AutoRepeatScheduler,  # @dokos
 	create_repeated_entries,
 	generate_message_preview,
 	get_auto_repeat_entries,
@@ -20,6 +21,7 @@ from frappe.core.doctype.communication.mixins import ToDo  # @dokos
 from frappe.core.doctype.user.test_user import test_user
 from frappe.custom.doctype.custom_field.custom_field import create_custom_field
 from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+from frappe.permissions import reset_perms  # @dokos
 from frappe.tests import IntegrationTestCase
 from frappe.tests.test_model_utils import set_user
 from frappe.tests.utils.test_capabilities import TestService, requires_test_service
@@ -348,9 +350,8 @@ class TestAutoRepeat(IntegrationTestCase):
 				repeat_on_last_day=1,
 			).insert()
 
-		self.assertEqual(
-			doc.get_next_schedule_date("2025-01-01", for_full_schedule=True), getdate("2025-02-28")
-		)
+		# @dokos: the fork schedules through AutoRepeatScheduler, not AutoRepeat.get_next_schedule_date
+		self.assertEqual(AutoRepeatScheduler(doc).get_next_date("2025-01-01"), getdate("2025-02-28"))
 		doc.next_schedule_date = getdate("2025-02-28")
 		new_todo = frappe.copy_doc(todo)
 		doc.set_auto_repeat_period(new_todo)

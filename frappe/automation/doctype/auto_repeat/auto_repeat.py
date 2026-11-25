@@ -278,7 +278,6 @@ class AutoRepeat(Document):
 						self.add_auto_repeat_log(new_doc)  # @dokos
 				else:
 					self.send_notification(new_docs)
-					self.add_auto_repeat_log(new_docs)  # @dokos
 		except Exception:
 			error_log = self.log_error(
 				_("Auto repeat failed. Please enable auto repeat after fixing the issues.")

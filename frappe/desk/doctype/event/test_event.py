@@ -13,14 +13,14 @@ from frappe.desk.doctype.event.event import (
 )
 from frappe.tests import IntegrationTestCase, UnitTestCase
 from frappe.tests.utils import make_test_objects, toggle_test_mode
-from frappe.utils import get_datetime
+from frappe.utils import get_datetime, get_user_by_email
 
 
 class TestEvent(IntegrationTestCase):
 	def setUp(self):
 		frappe.db.delete("Event")
 		make_test_objects("Event", reset=True)
-		self.test_user = "test1@example.com"
+		self.test_user = get_user_by_email("test1@example.com")
 
 	def tearDown(self):
 		frappe.set_user("Administrator")
@@ -64,7 +64,7 @@ class TestEvent(IntegrationTestCase):
 			{
 				"doctype": "Contact",
 				"first_name": "_Test Event Participant",
-				"email_ids": [{"email_id": self.test_user, "is_primary": 1}],
+				"email_ids": [{"email_id": "test1@example.com", "is_primary": 1}],
 			}
 		).insert()
 		event = frappe.get_doc(
@@ -73,7 +73,7 @@ class TestEvent(IntegrationTestCase):
 				"subject": "_Test Participant Event",
 				"event_type": "Private",
 				"starts_on": "2025-05-10 10:00:00",
-				"event_participants": [{"contact": contact.name, "email": self.test_user}],
+				"event_participants": [{"contact": contact.name, "email": "test1@example.com"}],
 			}
 		).insert()
 
@@ -238,10 +238,11 @@ class TestEvent(IntegrationTestCase):
 		from frappe.desk.form.assign_to import add
 
 		ev = frappe.get_doc(self.globalTestRecords["Event"][0]).insert()
+		user = get_user_by_email("test@example.com")
 
 		add(
 			{
-				"assign_to": ["test@example.com"],
+				"assign_to": [user],
 				"doctype": "Event",
 				"name": ev.name,
 				"description": "Test Assignment",
@@ -250,7 +251,7 @@ class TestEvent(IntegrationTestCase):
 
 		ev = frappe.get_doc("Event", ev.name)
 
-		self.assertEqual(ev._assign, json.dumps(["test@example.com"]))
+		self.assertEqual(ev._assign, json.dumps([user]))
 
 		# add another one
 		add(
@@ -264,7 +265,7 @@ class TestEvent(IntegrationTestCase):
 
 		ev = frappe.get_doc("Event", ev.name)
 
-		self.assertEqual(set(json.loads(ev._assign)), {"test@example.com", self.test_user})
+		self.assertEqual(set(json.loads(ev._assign)), {user, self.test_user})
 
 		# Remove an assignment
 		todo = frappe.get_doc(
@@ -279,7 +280,7 @@ class TestEvent(IntegrationTestCase):
 		todo.save()
 
 		ev = frappe.get_doc("Event", ev.name)
-		self.assertEqual(ev._assign, json.dumps(["test@example.com"]))
+		self.assertEqual(ev._assign, json.dumps([user]))
 
 		# cleanup
 		ev.delete()

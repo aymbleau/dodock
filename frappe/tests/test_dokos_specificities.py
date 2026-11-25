@@ -782,6 +782,14 @@ DocType fixtures rewritten wholesale by the icon / documentation-link port (#430
   reference_doctype/reference_docname. The frappe#47563 port (!13281) read those columns   ContactMatch)
   (unknown column on every Event list) and its -Xtheirs resolution replaced the fork's
   query-builder _get_events (field_map, cancelled occurrences, dedup) with raw SQL.
+- Test fixtures follow the fork's schema and role set: Event participants are built from a  -> the tests themselves
+  Contact + email (test_event, test_web_form_request.create_participant), Dodock roles      (test_event, test_web_form_request,
+  stand in for ERPNext ones (Desk User in test_importer, Translator in test_permissions,     test_importer, test_permissions,
+  recreated Accounts/Sales User grants in test_form_load), notifications are unmuted in     test_form_load, test_notification)
+  test_notification. The frappe#48056 port (!13574, -Xtheirs) reverted all of them to
+  upstream, dropped imports still in use (nowdate, connection_for, get_datetime,
+  db_type_is, run_only_if) and revived the legacy test_build_match_conditions that the
+  fork removed with the db_query engine (5676dc2ba40); restored.
 - Event keeps `has_web_view: 1` + `is_published_field: published`, and its controller    -> calendar_events.py
   stays a WebsiteGenerator (fork commit fb3c5b6e33 "feat: Event registrations").         (TestDokosEventWebView)
   Upstream's Event has no web view, so #43092 dropped the flag while adding an icon:

@@ -446,7 +446,10 @@ frappe.search.AwesomeBar = class AwesomeBar {
 		this.options.push({
 			label: `
 				<span class="flex justify-between text-medium">
-					<span class="ellipsis">${__("Search for {0}", [frappe.utils.xss_sanitise(txt).bold()])}</span>
+					<span class="ellipsis">${
+						frappe.search.utils.make_icon("search") +
+						__("Search for {0}", [frappe.utils.xss_sanitise(txt).bold()]) // @dokos
+					}</span>
 				</span>
 			`,
 			value: __("Search for {0}", [frappe.utils.xss_sanitise(txt)]),

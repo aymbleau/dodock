@@ -1,3 +1,6 @@
+// @dokos: Float is the base for Int in Dodock (origin 4f037011f89): it extends ControlData and
+// owns eval_expression/set_input/get_number_format. Upstream's ControlFloat extends ControlInt,
+// so a port resolved to upstream deletes these methods (ft-pr-48298 left a syntax error).
 frappe.ui.form.ControlFloat = class ControlFloat extends frappe.ui.form.ControlData {
 	static trigger_change_on_input_event = false;
 	static trigger_dirty_on_input_event = true; // mark dirty without reformatting
@@ -157,12 +160,46 @@ frappe.ui.form.ControlFloat = class ControlFloat extends frappe.ui.form.ControlD
 		return format_number(value, this.get_number_format(), this.get_precision());
 	}
 
-	get_number_format() {
-		if (
-			this.df.fieldtype === "Rating" ||
-			(this.df.fieldtype === "Float" && (!this.df.options?.trim() || this.df.is_virtual))
-		)
-			return;
+	eval_expression(value) {
+		if (typeof value === "string") {
+			const formatInfo = get_number_format_info(this.get_number_format());
+			value = value.replace(this.NUMBER_REGEX, (match) => {
+				const thousandSeparator = formatInfo?.group_sep || "";
+				const decimalSeparator = formatInfo?.decimal_str || "";
+				if (thousandSeparator) {
+					match = match.replace(thousandSeparator, "_");
+				}
+				if (decimalSeparator) {
+					match = match.replace(decimalSeparator, ".");
+				}
+				return match;
+			});
+			value = value.replace(/['_\s\u066c]/g, ""); // remove generic thousands separators
+			value = value.replace(/[,\u066b]/g, "."); // replace generic decimal separator with dot
+			// Remove all characters except digits, operators, and dot
+			value = value.replace(/[^\d+\-\/*\.()]/g, "");
+		}
+		if (typeof value === "string" && value.match(this.constructor.EXPR_REGEX)) {
+			try {
+				// If it is a string containing operators
+				return eval(value);
+			} catch (e) {
+				// When the expression is invalid, return null instead of
+				// returning the expression itself so that parseFloat doesn't
+				// try to extract a number from the beginning of the string.
+				return null;
+			}
+		}
+		return value;
+	}
+
+	// Slider
+	set_input(value) {
+		super.set_input(value);
+		if (this.slider_input) {
+			this.slider_input.value = value;
+		}
+	}
 
 	refresh_input() {
 		super.refresh_input();

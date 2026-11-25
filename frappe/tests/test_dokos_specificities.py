@@ -953,6 +953,11 @@ Repository README
 
 Sign up (separate first/last name)
 - OAuth header authentication retains all route variants and IP checks.                  -> HERE (TestDokosOAuthHeaderAuth)
+- login_via_frappe signs in with the "dodock" Social Login Key (origin 4a243ef59bc). Port     -> auth.py (TestDokosDodock
+  #48298 (MR !13582) resolved oauth2_logins.py to upstream's "frappe" key. Mode B. Restored.     SocialLoginProvider)
+- float.js: ControlFloat extends ControlData and owns eval_expression/set_input/           -> inline // @dokos in
+  get_number_format (Float is the base for Int, origin 4f037011f89). Port #48298 (MR !13582)    frappe/public/js/frappe/
+  resolved it to upstream's lines: methods deleted, syntax error. Mode A. Restored.             form/controls/float.js
 - sign_up(email, first_name, last_name, redirect_to) takes first_name and last_name,    -> HERE (TestDokosSignUpNameContract)
   not a single full_name (the User is created with both fields). The login redesign
   port #39997 reverted the signup form + login.js to upstream's single "full name"
@@ -2008,6 +2013,8 @@ Translation (frappe.utils.translations._())
   context again; page_translated() now takes the DocType (`# @dokos` in search.py).
   Port #43751 replaced page_translated() with filter_translated(get_values) and
   get_translated_relevance() without a context; both take the DocType as `context` again.
+  Port #48298 (MR !13582) also matches the untranslated name; it took upstream's context-free
+  signatures (TypeError at both call sites). The three helpers take `context` again.
 
 Connected App / OAuth (token refresh resilience + Google offline access)
 - ConnectedApp.get_active_token() degrades gracefully when an expired Token Cache has   -> test_connected_app.py
@@ -2274,7 +2281,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
   auth.py              -> TestDokosOAuthHeaderAuth, TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink,
                           TestDokosRevokeApiKeys,
                           TestDokosPasswordChangedNotification,
-                          TestDokosOtpIssuerDefault, TestDokosOtpQrCodeCleanupHomeFolder
+                          TestDokosOtpIssuerDefault, TestDokosOtpQrCodeCleanupHomeFolder,
+                          TestDokosDodockSocialLoginProvider
   automation.py        -> TestDokosAutoRepeatReferenceTitle,
                           TestDokosAutoRepeatSubmitAfterCreation, TestDokosAutoRepeatLog,
                           TestDokosAutoRepeatRuntimeBindings
@@ -2374,6 +2382,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
 # are consumed by the unittest loader, not by code — hence the explicit __all__ below.
 from frappe.tests.dokos_specificities.auth import (
+	TestDokosDodockSocialLoginProvider,
 	TestDokosOAuthHeaderAuth,
 	TestDokosOtpIssuerDefault,
 	TestDokosOtpQrCodeCleanupHomeFolder,
@@ -2724,6 +2733,7 @@ __all__ = [
 	"TestDokosDocumentFollowThrowFeedback",
 	"TestDokosDocumentGetTags",
 	"TestDokosDocumentationLinksPointAtDokos",
+	"TestDokosDodockSocialLoginProvider",
 	"TestDokosDraftNameClientRename",
 	"TestDokosDropdownItemsNavbarLogin",
 	"TestDokosEmailGroupComposerRecipientsCheck",

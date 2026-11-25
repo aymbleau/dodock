@@ -31,7 +31,8 @@ def login_via_facebook(code: str | None = None, state: str | None = None):
 @frappe.whitelist(allow_guest=True, methods=["GET", "POST"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=60, seconds=60)
 def login_via_frappe(code: str | None = None, state: str | None = None):
-	login_via_oauth2("frappe", code, state, decoder=decoder_compat)
+	# @dokos: the fork names this provider's Social Login Key "dodock" (origin 4a243ef59bc)
+	login_via_oauth2("dodock", code, state, decoder=decoder_compat)
 
 
 @frappe.whitelist(allow_guest=True, methods=["GET", "POST"])  # nosemgrep: guest-whitelisted-method

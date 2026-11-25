@@ -572,14 +572,19 @@ def scrub_custom_query(query, key, txt):
 	return query
 
 
-def relevance_sorter(key, query, as_dict):
+def relevance_sorter(key, query, as_dict, context=None):
 	name = cstr(key.name if as_dict else key[0])
-	value = _(name)
+	value = _(name, context=context)  # @dokos
 	return (not any(text.casefold().startswith(query.casefold()) for text in (name, value)), value)
 
 
-def filter_translated(values: list, txt: str, get_values: Callable[[Any], list]) -> list:
-	"""Return rows where a value from `get_values(row)` or its translation contains txt as `LIKE %txt%` would."""
+def filter_translated(
+	values: list, txt: str, get_values: Callable[[Any], list], context: str | None = None
+) -> list:
+	"""Return rows where a value from `get_values(row)` or its translation contains txt as `LIKE %txt%` would.
+
+	@dokos: `context` is the DocType, so a name translates the same way here as where it is displayed.
+	"""
 	if not txt:
 		return values
 
@@ -587,7 +592,9 @@ def filter_translated(values: list, txt: str, get_values: Callable[[Any], list])
 		row
 		for row in values
 		if any(
-			like_contains(text, txt) for value in get_values(row) for text in (cstr(value), _(cstr(value)))
+			like_contains(text, txt)
+			for value in get_values(row)
+			for text in (cstr(value), _(cstr(value), context=context))  # @dokos
 		)
 	]
 
@@ -616,10 +623,10 @@ def find_like_part(value: str, part: str, start: int) -> int:
 	return -1
 
 
-def get_translated_relevance(name: str, txt: str) -> float:
+def get_translated_relevance(name: str, txt: str, context: str | None = None) -> float:
 	"""Position of txt in the name or its translation, like the SQL `_relevance` (no match ranks last)."""
 	txt = txt.replace("%", "").casefold()
-	positions = (text.casefold().find(txt) for text in (cstr(name), _(cstr(name))))
+	positions = (text.casefold().find(txt) for text in (cstr(name), _(cstr(name), context=context)))  # @dokos
 	return min((position for position in positions if position >= 0), default=math.inf)
 
 

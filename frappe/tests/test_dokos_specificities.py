@@ -2016,6 +2016,7 @@ class TestDokosUiPackageJson(FrappeTestCase):
 		"./InviteUser",
 		"./experimental/List",
 		"./AutomationCanvas",
+		"./AutomationBuilder",
 		"./ListView",
 		"./SortBy",
 		"./Filter",

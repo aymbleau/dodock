@@ -297,6 +297,31 @@ class TestDokosAutoReplySkipsAutomaticMail(FrappeTestCase):
 			self.assertTrue(hasattr(TestEmailAccount, name), f"@dokos: TestEmailAccount.{name} was dropped")
 
 
+class TestDokosListUnsubscribeHeader(FrappeTestCase):
+	"""@dokos: a queued mail with an unsubscribe link carries ``List-Unsubscribe: <Reply-To>``.
+
+	``QueueBuilder.prepare_email_content`` sets the header from ``reply_to`` (origin
+	5ceea19f334). The frappe#48265 port (!13569) moved the thread headers into
+	``set_thread_headers`` and its conflict resolution dropped the header (Mode A).
+	"""
+
+	def build(self, add_unsubscribe_link):
+		from frappe.email.doctype.email_queue.email_queue import QueueBuilder
+
+		return QueueBuilder(
+			recipients=["someone@example.com"],
+			sender="admin@example.com",
+			reply_to="unsubscribe@example.com",
+			subject="List-Unsubscribe guard",
+			message="<p>body</p>",
+			add_unsubscribe_link=add_unsubscribe_link,
+		).prepare_email_content()
+
+	def test_header_follows_reply_to(self):
+		self.assertEqual(self.build(1).msg_root["List-Unsubscribe"], "unsubscribe@example.com")
+		self.assertIsNone(self.build(0).msg_root["List-Unsubscribe"])
+
+
 class TestDokosCommentAppliedFromResponse(FrappeTestCase):
 	"""@dokos: a posted comment is added to the timeline from the add_comment response.
 

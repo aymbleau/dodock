@@ -312,7 +312,11 @@ class TestDokosAutoRepeatRuntimeBindings(AutoRepeatFixture):
 		)
 		new_doc = frappe._dict(meta=frappe._dict(get_field=lambda fieldname: True))
 		new_doc.set = new_doc.__setitem__
-		reference_doc = frappe._dict(from_date=getdate("2025-01-01"))
+		reference_doc = frappe._dict(
+			from_date=getdate("2025-01-01"),
+			posting_date=getdate("2025-01-01"),
+			meta=frappe._dict(fields=[frappe._dict(fieldname="posting_date", fieldtype="Date", reqd=1)]),
+		)
 
 		AutoRepeat.set_auto_repeat_period(auto_repeat, new_doc, reference_doc)
 

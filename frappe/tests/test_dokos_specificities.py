@@ -55,7 +55,11 @@ Desk UI
   awesomebar_search hook results. The mobile-shell port (frappe#44070, !11869) moved both
   paths into open_option / merge_hook_results and dropped the two calls; the phone search
   page now records and pins through the same methods. The frappe#45680 port (!12485)
-  dropped the phone page's record call again; restored.
+  dropped the phone page's record call again; restored. The frappe#48367 port (!13630)
+  dropped it a third time (the page now wraps each option as item.option); restored.
+- The phone notifications page labels its Unread / Read tabs in the "Notifications tab"   -> desk_ui.py (TestDokosPhoneNotificationsTabContext)
+  context ("Non lues" / "Lues", 9bf92f7578d). The frappe#48367 port (!13630) moved the
+  tabs into @framework/ui/mobile without context; the page passes its own tabs again.
 - Page menu items pass their menu_description data to the menu as `description`           -> desk_ui.py (TestDokosPageMenuItemDescription)
   (grouped list actions, 5f0813df1fc). The frappe#45680 port (!12485) replaced it with
   upstream's `theme`; both are kept.
@@ -2305,7 +2309,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosFilterPanelPortSpecificities,
                           TestDokosFormBuilderContainerBackground,
                           TestDokosPageMenuItemDescription,
-                          TestDokosCalendarSystemDatetimeEnglish
+                          TestDokosCalendarSystemDatetimeEnglish,
+                          TestDokosPhoneNotificationsTabContext
   auth.py              -> TestDokosOAuthHeaderAuth, TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink,
                           TestDokosRevokeApiKeys,
                           TestDokosPasswordChangedNotification,
@@ -2537,6 +2542,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosNavbarStandardItems,
 	TestDokosOnboardingStepLanguage,
 	TestDokosPageMenuItemDescription,
+	TestDokosPhoneNotificationsTabContext,
 	TestDokosSetupWizardSlideApi,
 	TestDokosSetupWizardTimezone,
 	TestDokosSetupWizardTranslateButtons,
@@ -2863,6 +2869,7 @@ __all__ = [
 	"TestDokosPageMenuItemDescription",
 	"TestDokosPasswordChangedNotification",
 	"TestDokosPatchesTxt",
+	"TestDokosPhoneNotificationsTabContext",
 	"TestDokosPostgresDatePartFunctions",
 	"TestDokosPostgresQueryEngineCasts",
 	"TestDokosPrintCertificationHook",

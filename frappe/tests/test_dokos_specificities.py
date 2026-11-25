@@ -414,6 +414,8 @@ Build / dependency manifest (pyproject.toml)
   both — gunicorn bump #39978 dropped googlemaps entirely (ImportError when the
   Google Settings geolocation path runs) and downgraded Faker, exactly as the two
   prior bumps did (restored by fixes 500337439d and e84c866e20).
+  "sentry-sdk~=2.60.0" (# @dokos): frappe/utils/sentry.py uses the 2.x API, but upstream
+  version-16 pins 1.45.1, so v16 backport #48371 (!13619) reverted it.
 
 Sign up (separate first/last name)
 - sign_up(email, first_name, last_name, redirect_to) takes first_name and last_name,    -> HERE (TestDokosSignUpNameContract)
@@ -2185,6 +2187,24 @@ class TestDokosPyprojectToml(FrappeTestCase):
 			40,
 			"@dokos: 'Faker' was downgraded below the fork's pinned 40.x — a gunicorn bump "
 			"clobbered it back to upstream's 18.10.1.",
+		)
+
+	def test_sentry_sdk_pinned_to_2x(self):
+		# frappe/utils/sentry.py calls sentry_sdk.get_current_scope / new_scope /
+		# get_client, which only exist in sentry-sdk 2.x. Upstream version-16 still
+		# pins 1.45.1, so v16 backports touching pyproject.toml revert the pin (#48371).
+		pyproject = self._read_pyproject()
+		self.assertRegex(
+			pyproject,
+			r'"sentry-sdk~=[\d.]+",\s*#\s*@dokos',
+			"@dokos: the '# @dokos' marker on the 'sentry-sdk' pin was dropped.",
+		)
+		match = re.search(r'"sentry-sdk~=(\d+)', pyproject)
+		self.assertIsNotNone(match, "@dokos: 'sentry-sdk' dependency missing from pyproject.toml.")
+		self.assertGreaterEqual(
+			int(match.group(1)),
+			2,
+			"@dokos: 'sentry-sdk' was downgraded below 2.x — frappe/utils/sentry.py needs the 2.x API.",
 		)
 
 

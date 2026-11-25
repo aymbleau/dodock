@@ -1267,7 +1267,11 @@ class Document(_DocumentBase):
 				show_alert=False,
 			)
 
+		# @dokos: on_submit hooks may reload the document (Notification.evaluate_alert does), which
+		# resets _draft_name from its empty column; the desk needs it to follow the rename
+		draft_name = self._draft_name
 		self.run_post_save_methods()
+		self._draft_name = draft_name
 
 		if self._action == "submit":
 			self.add_submitted_record()

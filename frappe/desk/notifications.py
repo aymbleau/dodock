@@ -501,19 +501,27 @@ def get_external_links_in_child_tables(
 ):
 	"""A filter on a fieldname that several child tables share resolves to whichever of them
 	is scanned first, so match the link in any of them and let the client route by name."""
-	names = get_list_unless_timed_out(
-		frappe.get_list,
-		doctype,
-		filters=filters,
-		or_filters=[[child_doctype, fieldname, "=", name] for child_doctype in child_doctypes],
-		limit=100,
-		distinct=True,
-		ignore_ifnull=True,
-		order_by=None,
-		pluck="name",
-	)
-	if names is None:
-		return {"doctype": doctype, "fieldname": fieldname, "count": "?", "open_count": 0}
+	names = []
+	for child_doctype in child_doctypes:
+		# @dokos: go through get_list_unless_timed_out, which rolls back to a savepoint (a timed
+		# out statement aborts the Postgres transaction) and also treats a missing table/column
+		# as "?" instead of 500ing the whole Connections tab
+		child_names = get_list_unless_timed_out(
+			frappe.get_list,
+			doctype,
+			filters=filters,
+			or_filters=[[child_doctype, fieldname, "=", name]],
+			limit=100,
+			distinct=True,
+			ignore_ifnull=True,
+			order_by=None,
+			pluck="name",
+		)
+		if child_names is None:
+			return {"doctype": doctype, "fieldname": fieldname, "count": "?", "open_count": 0}
+		names = unique(names + child_names)[:100]
+		if len(names) == 100:
+			break
 
 	base_filters = {"name": ("in", names)}  # @dokos: reused for the field sums below
 

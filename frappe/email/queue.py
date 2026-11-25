@@ -19,6 +19,10 @@ EMAIL_QUEUE_BATCH_FAILURE_THRESHOLD_COUNT = 10
 
 UNSUBSCRIBE_METHOD = "/api/method/frappe.email.queue.unsubscribe"
 
+# @dokos
+MAILING_LIST_PREFERENCE_TOKEN_TTL = 1800
+MAILING_LIST_PREFERENCE_REQUEST_TTL = 300
+
 
 def get_emails_sent_this_month(email_account=None):
 	"""Get count of emails sent from a specific email account.
@@ -99,7 +103,8 @@ def get_unsubcribed_url(reference_doctype, reference_name, email, unsubscribe_me
 	return get_url(unsubscribe_method + "?" + get_signed_params(params))
 
 
-@frappe.whitelist(allow_guest=True, methods=["GET"], rate_limit=None)  # nosemgrep: guest-whitelisted-method
+# @dokos: preference forms submit by POST and shared links omit email.
+@frappe.whitelist(allow_guest=True, methods=["GET", "POST"], rate_limit=None)  # nosemgrep: guest-whitelisted-method  # fmt: skip
 def unsubscribe(doctype: str, name: str, email: str | None = None, token: str | None = None):
 	# unsubsribe from comments and communications
 	# @dokos
@@ -124,6 +129,10 @@ def unsubscribe(doctype: str, name: str, email: str | None = None, token: str | 
 		if not verify_request():
 			return
 		return return_mailing_list_preference_form(name, token)
+	# @dokos: decrypt only here. The "verify" branch above reads `token` as its own cache key,
+	# and the email check below must see the recipient that upstream's link encrypts.
+	if token:
+		email = decrypt(token)
 	if not email:
 		return invalid_mailing_list_link()
 	if request_method == "POST":
@@ -137,8 +146,59 @@ def unsubscribe(doctype: str, name: str, email: str | None = None, token: str | 
 	elif not frappe.in_test and not verify_request():
 		return
 
-	if token:
-		email = decrypt(token)
+	# @dokos
+	if doctype == "Email Group":
+		group = frappe.db.get_value("Email Group", name, ["name", "email_group_type"], as_dict=True)
+		if (not group and not (not name and action == "confirm-marketing")) or (
+			group and group.email_group_type != "Marketing"
+		):
+			frappe.throw(_("This unsubscribe link is invalid."))
+		if action in ("confirm-list", "confirm-marketing") and request_method != "POST":
+			return return_mailing_list_confirmation(
+				email, name, "list" if action == "confirm-list" else "marketing"
+			)
+		if action in ("list", "marketing"):
+			return return_mailing_list_confirmation(email, name, action)
+		if action not in ("confirm-list", "confirm-marketing"):
+			return return_mailing_list_preferences(email, name)
+
+		from frappe.email.doctype.email_group.email_group_service import (
+			normalize_email,
+			preserve_legacy_unsubscribes,
+			refresh_legacy_unsubscribed,
+		)
+
+		normalized_email = normalize_email(email)
+		canonical_email = normalized_email.casefold()
+		scope = "List" if action == "confirm-list" else "Type"
+		target = name if scope == "List" else "Marketing"
+		active_key = "|".join([canonical_email, scope, target])
+		if not frappe.db.exists("Email Group Unsubscribe", {"active_key": active_key}):
+			preserve_legacy_unsubscribes(canonical_email)
+			try:
+				frappe.get_doc(
+					{
+						"doctype": "Email Group Unsubscribe",
+						"email": normalized_email,
+						"scope": scope,
+						"email_group": name if scope == "List" else None,
+						"email_group_type": "Marketing" if scope == "Type" else None,
+						"status": "Active",
+						"source": "Self Service",
+					}
+				).insert(ignore_permissions=True)
+			except frappe.DuplicateEntryError:
+				frappe.db.rollback()
+			else:
+				refresh_legacy_unsubscribed(canonical_email)
+				frappe.db.commit()
+		if not name and action == "confirm-marketing":
+			return frappe.respond_as_web_page(
+				_("Unsubscribed"),
+				_("This email address has been opted out of all commercial communications."),
+				indicator_color="green",
+			)
+		return return_unsubscribed_page(email, doctype, name)
 
 	try:
 		frappe.get_doc(

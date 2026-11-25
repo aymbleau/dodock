@@ -5,6 +5,7 @@ import json
 
 import frappe
 from frappe.tests import IntegrationTestCase
+from frappe.utils import get_user_by_email
 from frappe.website.doctype.web_form.web_form import get_published_web_forms
 from frappe.website.doctype.web_form_request.web_form_request import (
 	InvalidFieldsInValuesError,
@@ -24,7 +25,7 @@ IGNORE_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
 
 class TestWebFormRequest(IntegrationTestCase):
 	def setUp(self):
-		self.user = "test@example.com"
+		self.user = get_user_by_email("test@example.com")
 		user = frappe.get_doc("User", self.user)
 		user.add_roles("Website Manager")
 		self.addCleanup(user.remove_roles, "Website Manager")
@@ -210,10 +211,10 @@ class TestWebFormRequest(IntegrationTestCase):
 			{
 				"doctype": "Contact",
 				"first_name": "_Test Web Form Request Participant",
-				"email_ids": [{"email_id": self.user, "is_primary": 1}],
+				"email_ids": [{"email_id": "test@example.com", "is_primary": 1}],
 			}
 		).insert()
-		return {"contact": contact.name, "email": self.user}
+		return {"contact": contact.name, "email": "test@example.com"}
 
 	def create_web_form_request(self, web_form_values=None, doc_values=None):
 		return frappe.get_doc(

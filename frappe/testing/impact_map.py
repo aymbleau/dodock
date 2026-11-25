@@ -7,9 +7,12 @@ request needs. Upstream builds the same map from `.github/helper/ci.py`, which
 Dodock's GitLab CI does not run.
 
 Contexts are per test file, not per test function (upstream): a test file's
-`setUpClass` and record creation then count for the file. Lines run by the
-shared setup (`before_tests`, `global_test_dependencies`) record the setup
-context; a change to such a file can affect every test.
+`setUpClass` then counts for the file. Lines run by the shared setup record the
+setup context; a change to such a file can affect every test. The shared setup
+is `before_tests`, `global_test_dependencies`, and every test record created
+once and kept for later test files (`ImpactMapRecorder.shared_setup()`):
+otherwise only the first test file that needed a record would map to the code
+that creates it.
 
 Only lines inside function bodies make edges. Module and class level lines run
 once, on the first import, so they would tie a module to whichever test file
@@ -20,6 +23,7 @@ planner runs the full suite for it, as for a change outside function bodies.
 import ast
 import json
 import os
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -32,6 +36,7 @@ class ImpactMapRecorder:
 	"""Labels the lines coverage records with the test file that ran them."""
 
 	coverage = None
+	context = None
 
 	@classmethod
 	def enable(cls, coverage):
@@ -47,8 +52,23 @@ class ImpactMapRecorder:
 
 	@classmethod
 	def switch(cls, context):
+		cls.context = context
 		if cls.coverage:
 			cls.coverage.switch_context(context)
+
+	@classmethod
+	@contextmanager
+	def shared_setup(cls):
+		"""Labels as setup what runs inside: records created once and reused by later test files."""
+		previous = cls.context
+		if not cls.coverage or previous == SETUP_CONTEXT:
+			yield
+			return
+		cls.switch(SETUP_CONTEXT)
+		try:
+			yield
+		finally:
+			cls.switch(previous)
 
 
 class ImpactMap:

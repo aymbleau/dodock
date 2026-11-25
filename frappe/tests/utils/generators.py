@@ -433,12 +433,15 @@ def _clear_test_log():
 
 def make_test_records(doctype, force=False, commit=False):
 	"""Generate test records for the given doctype and its dependencies."""
-	return list(_generate_all_records_towards(doctype, reset=force, commit=commit))
+	# @dokos: test records are kept for later test files, see frappe/testing/impact_map.py
+	with _shared_setup():
+		return list(_generate_all_records_towards(doctype, reset=force, commit=commit))
 
 
 def make_test_records_for_doctype(doctype, force=False, commit=False):
 	"""Create test records for a specific doctype."""
-	return list(r.name for tag, r in _generate_records_for(doctype, reset=force, commit=commit))
+	with _shared_setup():  # @dokos: see make_test_records
+		return list(r.name for tag, r in _generate_records_for(doctype, reset=force, commit=commit))
 
 
 def make_test_objects(doctype=None, test_records=None, reset=False, commit=False):
@@ -449,7 +452,15 @@ def make_test_objects(doctype=None, test_records=None, reset=False, commit=False
 
 	if test_records is None:
 		test_records = load_test_records_for(doctype)
-	return list(r.name for tag, r in _sync_records(doctype, test_records, reset, commit))
+	with _shared_setup():  # @dokos: see make_test_records
+		return list(r.name for tag, r in _sync_records(doctype, test_records, reset, commit))
+
+
+def _shared_setup():
+	# Imported here: importing frappe.testing opens its log file, and this module is imported outside tests.
+	from frappe.testing.impact_map import ImpactMapRecorder
+
+	return ImpactMapRecorder.shared_setup()
 
 
 def _transform_legacy_json_records(test_records, doctype):

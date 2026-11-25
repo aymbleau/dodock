@@ -29,6 +29,8 @@ APP_SOURCES = {
 	"app/setup.py": "def make_records():\n\treturn 3\n",
 	"app/retried.py": "def retried():\n\treturn 4\n",
 	"app/constants.py": "LIMIT = 5\n",
+	"app/records.py": "def create_shared_record():\n\treturn 6\n",
+	"app/after.py": "def after_shared_record():\n\treturn 7\n",
 }
 
 # Runs in a fresh interpreter, so the outer coverage of a CI run does not interfere.
@@ -49,12 +51,15 @@ cov = coverage.Coverage(source=[root], data_file=None)
 ImpactMapRecorder.enable(cov)
 cov.start()
 ImpactMapRecorder.switch(SETUP_CONTEXT)
-import app.models, app.retried, app.setup, app.shared
+import app.after, app.models, app.records, app.retried, app.setup, app.shared
 app.setup.make_records()
 ImpactMapRecorder.switch("app/tests/test_a.py")
 import app.constants  # first imported by test_a: runs at import time only
 app.shared.shared()
 app.models.used_by_a()
+with ImpactMapRecorder.shared_setup():  # a record kept for later test files
+	app.records.create_shared_record()
+app.after.after_shared_record()
 ImpactMapRecorder.switch("app/tests/test_b.py")
 app.shared.shared()
 ImpactMapRecorder.switch(RETRY_CONTEXT)
@@ -89,8 +94,14 @@ class TestDokosImpactMapBuild(FrappeTestCase):
 		self.assertEqual(self.built["map"]["app/models.py"], ["app/tests/test_a.py"])
 
 	def test_only_function_bodies_run_in_setup_count_as_setup(self):
-		# Every module was imported in the setup; only app/setup.py ran a function there.
-		self.assertEqual(self.built["setup"], ["app/setup.py"])
+		# Every module was imported in the setup; only app/setup.py and app/records.py ran a function there.
+		self.assertEqual(self.built["setup"], ["app/records.py", "app/setup.py"])
+
+	def test_shared_records_count_as_setup_not_as_the_first_test_file(self):
+		# Regression guard: later test files reuse the record, so its code must send a change to the full suite.
+		self.assertEqual(self.built["map"]["app/records.py"], [])
+		# The test file's own context comes back after the block.
+		self.assertEqual(self.built["map"]["app/after.py"], ["app/tests/test_a.py"])
 
 	def test_import_time_lines_add_no_edge(self):
 		# A module-level change can affect every importer: no edge sends it to the full suite.
@@ -102,6 +113,37 @@ class TestDokosImpactMapBuild(FrappeTestCase):
 	def test_the_map_names_its_shard(self):
 		self.assertEqual((self.built["build_number"], self.built["total_builds"]), (2, 3))
 		self.assertIn("generated_at", self.built)
+
+
+class TestDokosImpactMapSharedRecords(FrappeTestCase):
+	"""Test records kept for later test files are created inside ``ImpactMapRecorder.shared_setup()``."""
+
+	def test_shared_setup_does_nothing_without_a_map(self):
+		from frappe.testing.impact_map import ImpactMapRecorder
+
+		with (
+			patch.object(ImpactMapRecorder, "coverage", None),
+			patch.object(ImpactMapRecorder, "context", "x.py"),
+		):
+			with ImpactMapRecorder.shared_setup():
+				self.assertEqual(ImpactMapRecorder.context, "x.py")
+
+	def test_record_generators_use_shared_setup(self):
+		from contextlib import nullcontext
+
+		from frappe.tests.utils import generators
+
+		calls = []
+		with (
+			patch.object(generators, "_shared_setup", lambda: calls.append(1) or nullcontext()),
+			patch.object(generators, "_generate_all_records_towards", lambda *a, **k: iter(())),
+			patch.object(generators, "_generate_records_for", lambda *a, **k: iter(())),
+			patch.object(generators, "_sync_records", lambda *a, **k: iter(())),
+		):
+			generators.make_test_records("ToDo")
+			generators.make_test_records_for_doctype("ToDo")
+			generators.make_test_objects("ToDo", test_records={})
+		self.assertEqual(len(calls), 3)
 
 
 class TestDokosSelectedTestsFile(FrappeTestCase):

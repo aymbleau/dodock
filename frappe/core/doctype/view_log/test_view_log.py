@@ -5,6 +5,7 @@
 import frappe
 from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 from frappe.tests import IntegrationTestCase
+from frappe.utils import get_user_by_email
 
 
 class TestViewLog(IntegrationTestCase):
@@ -47,5 +48,5 @@ class TestViewLog(IntegrationTestCase):
 			fieldname=["viewed_by"],
 		)
 
-		self.assertEqual("test@example.com", a)
-		self.assertNotEqual("test1@example.com", a)
+		self.assertEqual(get_user_by_email("test@example.com"), a)
+		self.assertNotEqual(get_user_by_email("test1@example.com"), a)

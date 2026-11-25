@@ -2026,6 +2026,7 @@ class TestDokosUiPackageJson(FrappeTestCase):
 	# upstream.
 	FORK_EXPORT_SUBPATHS = (
 		".",
+		"./socket",
 		"./FormLayout",
 		"./ActivityTimeline",
 		"./FileUpload",

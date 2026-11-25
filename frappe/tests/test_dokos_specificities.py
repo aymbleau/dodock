@@ -51,6 +51,13 @@ Desk UI
 - Studio repository builds include only published page scripts -> frappe/studio/doctype/studio_app/test_studio_app.py (TestStudioAppBuilder)
 - Studio custom component discovery is scoped to the active app -> inline // @dokos in studio/frontend/src/renderer.ts and src/data/vueComponents.ts
 - Attach control renders filenames as text to prevent HTML injection -> inline // @dokos in frappe/public/js/frappe/form/controls/attach.js
+- List sidebar group-by and quick filters offer "Submitted By" (_submitted_by) next to       -> inline // @dokos in
+  assigned_to/owner/tags. The frappe#48396 port (!13648) took upstream's is_virtual guard      frappe/public/js/frappe/list/list_view.js
+  over both lines and dropped it (Mode A); restored inside the is_virtual guard.              and list/base_list.js
+- Workspace block dropdown hides the translated Shrink item when allow_resize is false;       -> inline // @dokos in
+  the frappe#48396 port (!13648) compared against the raw "Shrink" label (Mode B).            frappe/public/js/frappe/views/workspace/blocks/block.js
+- Website Theme text_color also sets $text-color (e19912a401d); the frappe#48396 port        -> website_theme_template.scss (no marker:
+  (!13648) dropped it with upstream's one-line text_color block (Mode B).                       SCSS Jinja template, restored verbatim)
 - Map view popups come from get_popup() with the full row (list/preview fields) and         -> inline // @dokos in
   get_popup_content() stays disabled (c63fb09694a). The frappe#48327 port (!13595)             frappe/public/js/frappe/views/map/map_view.js
   re-enabled upstream's name-only properties and popup (Mode A); restored, and its

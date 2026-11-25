@@ -1241,15 +1241,18 @@ def validate_series(dt, autoname=None, name=None):
 		and (not autoname.startswith("format:"))
 	):
 		prefix = autoname.split(".", 1)[0]
-		doctype = frappe.qb.DocType("DocType")
-		used_in = (
-			frappe.qb.from_(doctype)
-			.select(doctype.name)
-			.where(doctype.autoname.like(f"{prefix}.%"))
-			.where(doctype.name != name)
-		).run()
-		if used_in:
-			frappe.throw(_("Series {0} already used in {1}").format(prefix, used_in[0][0]))
+		# @dokos: a series that starts with a variable (".ABBR.-SI-.YYYY.-") has an empty fixed prefix;
+		# matching it on ".%" would flag any DocType named ".####" (e.g. HD Ticket) as a conflict.
+		if prefix:  # @dokos
+			doctype = frappe.qb.DocType("DocType")
+			used_in = (
+				frappe.qb.from_(doctype)
+				.select(doctype.name)
+				.where(doctype.autoname.like(f"{prefix}.%"))
+				.where(doctype.name != name)
+			).run()
+			if used_in:
+				frappe.throw(_("Series {0} already used in {1}").format(prefix, used_in[0][0]))
 
 	validate_empty_name(dt, autoname)
 

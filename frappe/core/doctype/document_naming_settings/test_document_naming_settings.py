@@ -79,6 +79,15 @@ class TestNamingSeries(IntegrationTestCase):
 		self.dns.update_series()
 		self.assertIn(test_series, frappe.get_meta(self.ns_doctype).get_naming_series_options())
 
+	def test_series_starting_with_variable(self):
+		# @dokos: a leading variable leaves an empty fixed prefix, which must not clash with ".####" DocTypes
+		new_doctype(autoname=".####").insert()
+		self.dns.transaction_type = self.ns_doctype
+		test_series = ".YYYY.-KOOHBEW-.###"
+		self.dns.naming_series_options = self.dns.get_options() + "\n" + test_series
+		self.dns.update_series()
+		self.assertIn(test_series, frappe.get_meta(self.ns_doctype).get_naming_series_options())
+
 	def test_update_series_replaces_default(self):
 		for hidden in (0, 1):
 			with self.subTest(hidden=hidden):

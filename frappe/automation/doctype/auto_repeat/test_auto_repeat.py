@@ -19,6 +19,7 @@ from frappe.custom.doctype.custom_field.custom_field import create_custom_field
 from frappe.permissions import add_permission, update_permission_property
 from frappe.tests import IntegrationTestCase
 from frappe.tests.test_model_utils import set_user
+from frappe.tests.utils.test_capabilities import TestService, requires_test_service
 from frappe.utils import add_days, add_months, getdate, nowdate, today
 
 if TYPE_CHECKING:
@@ -264,6 +265,7 @@ class TestAutoRepeat(IntegrationTestCase):
 		self.assertEqual(getdate(new_todo.from_date), tomorrow())
 		self.assertEqual(getdate(new_todo.to_date), tomorrow())
 
+	@requires_test_service(TestService.WEB_SERVER)
 	def test_notification_is_attached(self):
 		todo = frappe.get_doc(
 			doctype="ToDo",

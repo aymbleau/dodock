@@ -232,6 +232,7 @@ export default class Block {
 
 		this.dropdown_list.forEach((item) => {
 			if (
+				// @dokos: the Shrink label is translated in the fork's dropdown_list
 				(item.label == __("Expand") || item.label == __("Shrink")) &&
 				me.options &&
 				!me.options.allow_resize

@@ -48,6 +48,11 @@ tests:
       when: never
     - if: $CI_COMMIT_TAG != null
       allow_failure: true  # Prevent flaky tests from breaking releases
+    # Test impact analysis: the nightly full run on develop records which test files run
+    # which source files (frappe/testing/impact_map.py), for the MR test planner.
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == "develop"
+      variables:
+        TIA_BUILD_MAP: "true"
     - when: always
 
   services:
@@ -88,6 +93,8 @@ tests:
 
   script:
     - !reference [.tia_run_selected]
+    # Relative to sites/, where bench runs the command.
+    - if [ "$TIA_BUILD_MAP" = "true" ]; then export IMPACT_MAP_OUTFILE="impact-map-$CI_NODE_INDEX.json"; fi
     - bench --site test_site run-parallel-tests --app frappe --build-number $CI_NODE_INDEX --total-builds $CI_NODE_TOTAL --with-coverage
 
   after_script:
@@ -101,6 +108,7 @@ tests:
     paths:
       - bench_start.log
       - sites/coverage.xml
+      - sites/impact-map-*.json
     reports:
       coverage_report:
         coverage_format: cobertura

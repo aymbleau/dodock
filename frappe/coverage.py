@@ -102,10 +102,22 @@ class CodeCoverage:
 	applying the appropriate inclusion and exclusion patterns.
 	"""
 
-	def __init__(self, with_coverage, app, outfile="coverage.xml"):
-		self.with_coverage = with_coverage
+	def __init__(
+		self,
+		with_coverage,
+		app,
+		outfile="coverage.xml",
+		impact_map_outfile=None,
+		build_number=1,
+		total_builds=1,
+	):
+		# @dokos: building a test impact map needs coverage data
+		self.with_coverage = with_coverage or bool(impact_map_outfile)
 		self.app = app or "frappe"
 		self.outfile = outfile
+		self.impact_map_outfile = impact_map_outfile
+		self.build_number = build_number
+		self.total_builds = total_builds
 
 	def __enter__(self):
 		if self.with_coverage:
@@ -133,6 +145,11 @@ class CodeCoverage:
 				include=STANDARD_INCLUSIONS,
 				data_suffix=True,
 			)
+			# @dokos: label each line with the test file that ran it
+			if self.impact_map_outfile:
+				from frappe.testing.impact_map import ImpactMapRecorder
+
+				ImpactMapRecorder.enable(self.coverage)
 			self.coverage.start()
 		return self
 
@@ -142,3 +159,20 @@ class CodeCoverage:
 			self.coverage.save()
 			self.coverage.xml_report(outfile=self.outfile)
 			print("Saved Coverage")
+
+			if self.impact_map_outfile:
+				self.save_impact_map()
+
+	def save_impact_map(self):
+		"""@dokos: write `{source_file: [test_file]}` for the test files this shard ran."""
+		import os
+
+		from frappe.testing.impact_map import ImpactMap, ImpactMapRecorder
+		from frappe.utils import get_bench_path
+
+		ImpactMapRecorder.disable()
+		# Real path: coverage records resolved file names, and an app can be a symlink.
+		root = os.path.realpath(os.path.join(get_bench_path(), "apps", self.app))
+		ImpactMap(self.coverage.get_data(), root, self.build_number, self.total_builds).write(
+			self.impact_map_outfile
+		)

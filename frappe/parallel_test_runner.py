@@ -14,6 +14,7 @@ import requests
 import frappe
 from frappe.tests.utils import make_test_records, toggle_test_mode
 
+from .testing.impact_map import RETRY_CONTEXT, SETUP_CONTEXT, ImpactMapRecorder
 from .testing.result import TestResult
 
 click_ctx = click.get_current_context(True)
@@ -56,8 +57,11 @@ class ParallelTestRunner:
 		self.setup_test_file_list()
 
 	def setup_and_run(self):
+		# @dokos: label the lines each step runs, for the test impact map
+		ImpactMapRecorder.switch(SETUP_CONTEXT)
 		self.setup_test_site()
 		self.run_tests()
+		ImpactMapRecorder.switch(RETRY_CONTEXT)
 		self.retry_failed()
 		self.print_result()
 
@@ -146,6 +150,9 @@ class ParallelTestRunner:
 			)
 			frappe.set_user("Administrator")
 		path, filename = file_info
+		# @dokos: same app-relative path as `selected_tests`, e.g. `frappe/tests/test_api.py`
+		app_root = os.path.dirname(frappe.get_app_path(self.app))
+		ImpactMapRecorder.switch(os.path.relpath(os.path.join(path, filename), app_root))
 		module = self.get_module(path, filename)
 
 		if not self.lightmode:
@@ -194,6 +201,10 @@ class ParallelTestRunner:
 				for test in test_list
 				if os.path.relpath(os.path.join(*test), app_root) in self.selected_tests
 			]
+			# @dokos: a selected test that does not run would pass the job without notice
+			found = {os.path.relpath(os.path.join(*test), app_root) for test in test_list}
+			if missing := sorted(set(self.selected_tests) - found):
+				raise click.UsageError(f"Selected tests not found in {self.app}: {', '.join(missing)}")
 
 		# @dokos: split by recorded duration when the app ships them: test counts put
 		# slow files (e.g. ones that build a company per test) on the same shard.

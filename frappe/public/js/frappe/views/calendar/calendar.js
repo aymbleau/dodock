@@ -494,10 +494,18 @@ frappe.views.Calendar = class frappeCalendar {
 
 	setup_options(defaults) {
 		const me = this;
+		const time_format = {
+			hour: "numeric",
+			minute: "2-digit",
+			hour12: !frappe.datetime.get_user_time_fmt().includes("H"),
+		};
 
 		this.cal_options = {
-			locale: frappe.get_cookie("preferred_language") || frappe.boot.lang || "en",
-			plugins: frappe.FullCalendar.LimitedPlugins,
+			locales: frappe.FullCalendar.locales,
+			locale: frappe.get_cookie("preferred_language") || frappe.boot.lang || "en", // @dokos
+			plugins: frappe.FullCalendar.LimitedPlugins, // @dokos
+			eventTimeFormat: time_format,
+			slotLabelFormat: time_format,
 			eventDisplay: "block",
 			eventOrder: "_calendar_order",
 			eventOrderStrict: true,
@@ -635,9 +643,7 @@ frappe.views.Calendar = class frappeCalendar {
 				const missing_time = info.event.extendedProps._calendar_missing_time;
 				if (missing_time) {
 					const $time = $(info.el).find(".fc-event-time");
-					// @dokos: the fork's cal_options has no `eventTimeFormat`; upstream reads
-					// it straight from cal_options, which would hand FullCalendar an undefined
-					// formatter. Reuse the time it already rendered with the fork's defaults.
+					// @dokos: reuse the time FullCalendar already rendered with eventTimeFormat.
 					const time =
 						$time.text() ||
 						info.view.calendar.formatDate(info.event.start, {

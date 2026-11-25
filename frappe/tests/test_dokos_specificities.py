@@ -93,6 +93,10 @@ Desk UI
 - Form Builder: .form-container keeps no background-color (21e13503ffe).                 -> desk_ui.py (TestDokosFormBuilderContainerBackground)
 - Calendar get_system_datetime() formats in English (ec397d6d417): ar/fa locales write    -> desk_ui.py (TestDokosCalendarSystemDatetimeEnglish)
   non-Latin digits. The frappe#48345 port (!13609) dropped `locale("en")`; restored.          + inline // @dokos in views/calendar/calendar.js
+- frappe.FullCalendar.LimitedPlugins / ResourcesPlugins (calendar view, Planning view,     -> inline // @dokos in
+  bookings app) and the calendar's preferred_language cookie locale. The frappe#48400 port    frappe/public/js/calendar.bundle.js
+  (!13649) replaced the bundle with upstream's and dropped both sets (Mode A); restored         and views/calendar/calendar.js
+  next to upstream's locales-all and user time format.
   The frappe#45027 port (!12166) turned it back on.
 - A Server Script form is disabled while server scripts are off (93e6440086f). The         -> desk_ui.py (TestDokosServerScriptDisabledFormReadOnly)
   frappe#47763 port (!13633) dropped frm.disable_form(); restored.

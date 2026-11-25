@@ -20,6 +20,7 @@ from frappe.utils import (
 	cast,
 	cint,
 	get_email_addresses,
+	get_user_display_id,
 	is_a_noreply_email_address,  # @dokos
 	now_datetime,
 	nowdate,
@@ -720,7 +721,9 @@ def get_context(context):
 			user = doc.get(field)
 			mobile_no = frappe.get_value("User", user, "mobile_no")
 			if not mobile_no:
-				doc.log_error(_("Notification: user {0} has no Mobile number set").format(user))
+				doc.log_error(
+					_("Notification: user {0} has no Mobile number set").format(get_user_display_id(user))
+				)
 		elif option == "Customer":
 			customer = doc.get(field)
 			mobile_no = frappe.get_value("Customer", customer, "mobile_no")

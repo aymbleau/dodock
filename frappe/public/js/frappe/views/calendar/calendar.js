@@ -484,8 +484,12 @@ frappe.views.Calendar = class frappeCalendar {
 	}
 
 	get_system_datetime(date) {
-		date._offset = moment(date).tz(frappe.sys_defaults.time_zone)._offset;
-		return frappe.datetime.convert_to_system_tz(moment(date).locale("en"));
+		// @dokos: format in English (ec397d6d417): moment's global locale is the user's
+		// language, and locales such as ar or fa write non-Latin digits the API cannot parse.
+		return frappe.datetime.convert_to_system_tz(
+			moment(date).locale("en").format(frappe.defaultDatetimeFormat),
+			true
+		);
 	}
 
 	setup_options(defaults) {

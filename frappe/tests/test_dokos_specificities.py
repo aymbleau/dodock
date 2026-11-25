@@ -73,6 +73,8 @@ Desk UI
   The frappe#47986 port (!13320) dropped the JSON / Code / Markdown Editor / HTML Editor
   -> Data coercion of Filter.make_field() (819f988cacb, untagged); restored and tagged.
 - Form Builder: .form-container keeps no background-color (21e13503ffe).                 -> desk_ui.py (TestDokosFormBuilderContainerBackground)
+- Calendar get_system_datetime() formats in English (ec397d6d417): ar/fa locales write    -> desk_ui.py (TestDokosCalendarSystemDatetimeEnglish)
+  non-Latin digits. The frappe#48345 port (!13609) dropped `locale("en")`; restored.          + inline // @dokos in views/calendar/calendar.js
   The frappe#45027 port (!12166) turned it back on.
 - A number card sets --card-color from its color in render_card(), island cards too    -> desk_ui.py (TestDokosNumberCardColorVariable)
   (57fdfe6d2fd). The frappe#45074 port (!12222) dropped it.
@@ -2291,7 +2293,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosAwesomeBarSearchMemory, TestDokosFormBuilderOptionsMaxHeight,
                           TestDokosFilterPanelPortSpecificities,
                           TestDokosFormBuilderContainerBackground,
-                          TestDokosPageMenuItemDescription
+                          TestDokosPageMenuItemDescription,
+                          TestDokosCalendarSystemDatetimeEnglish
   auth.py              -> TestDokosOAuthHeaderAuth, TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink,
                           TestDokosRevokeApiKeys,
                           TestDokosPasswordChangedNotification,
@@ -2490,6 +2493,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosActionIconAriaLabel,
 	TestDokosAttachmentsFolderUpload,
 	TestDokosAwesomeBarSearchMemory,
+	TestDokosCalendarSystemDatetimeEnglish,
 	TestDokosChartCustomOptionsPrependArrays,
 	TestDokosChartWidgetForkMethods,
 	TestDokosDatepickerControls,
@@ -2726,6 +2730,7 @@ __all__ = [
 	"TestDokosCalendarEventColorStyle",
 	"TestDokosCalendarPyForkSurface",
 	"TestDokosCalendarSortingPortGuards",
+	"TestDokosCalendarSystemDatetimeEnglish",
 	"TestDokosCalendarUpdateEvent",
 	"TestDokosCalendarViewHeaderLegend",
 	"TestDokosChartWidgetForkMethods",

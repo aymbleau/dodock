@@ -490,6 +490,7 @@ if (frappe.views.KanbanView) {
 		// Without this, watchers of replaced boards keep firing make_cards/make_columns on
 		// dead DOM and pile up on every re-render.
 		self.teardown = function () {
+			cancelAnimationFrame(self.order_sync_frame);
 			self.unwatchers.forEach((unwatch) => unwatch());
 			self.unwatchers = [];
 			self.columns.forEach((column) => column.unwatch && column.unwatch());
@@ -525,7 +526,7 @@ if (frappe.views.KanbanView) {
 				}, show_empty_state)
 			);
 
-			requestAnimationFrame(() => {
+			self.order_sync_frame = requestAnimationFrame(() => {
 				store.update_order();
 			});
 		}

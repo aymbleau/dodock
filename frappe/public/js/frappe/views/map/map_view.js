@@ -182,7 +182,7 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 			const label = frappe.utils.escape_html(__(this.list_fields[f])); // @dokos
 			const field_value = frappe.utils.escape_html(__(value[f] || "")); // @dokos
 			return `${prev}<p><b>${label}</b>: ${field_value}</p>`; // @dokos
-		}, `<div class="text-center"><strong>${form_link}</strong></div>`);
+		}, `<div class="text-center"><strong>${frappe.utils.get_form_link(this.doctype, value.name, true)}</strong></div>`);
 
 		if (latlng?.lat && latlng?.lng) {
 			let href = "";

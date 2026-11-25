@@ -362,6 +362,23 @@ class TestDokosTranslatedDoctypeNameContext(FrappeTestCase):
 		self.assertEqual(info["gender"].get("translation_context"), "Gender")
 		self.assertEqual(info["name"].get("translation_context"), "User")
 
+	def test_dashboard_chart_group_by_labels_use_the_doctype_context(self):
+		from frappe.desk.doctype.dashboard_chart.dashboard_chart import get_group_by_chart_config
+
+		chart = frappe._dict(
+			name="Users by Gender", document_type="User", group_by_based_on="gender", group_by_type="Count"
+		)
+		rows = [frappe._dict(name="Male", count=2)]
+		translations = {"Male": "Masculin", "Male:::Gender": "Homme (genre)"}
+		frappe.get_meta("User")
+		frappe.get_meta("Gender")
+		with (
+			patch("frappe.get_list", return_value=rows),
+			patch("frappe.translate.get_all_translations", return_value=translations),
+		):
+			config = get_group_by_chart_config(chart, [])
+		self.assertEqual(config["labels"], ["Homme (genre)"])
+
 	def test_desk_call_sites_pass_the_doctype_context(self):
 		js_root = Path(frappe.get_app_path("frappe", "public", "js", "frappe"))
 		expected = {

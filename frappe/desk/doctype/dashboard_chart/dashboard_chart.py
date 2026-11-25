@@ -300,7 +300,9 @@ def get_group_by_chart_config(chart, filters) -> dict | None:
 			if meta.title_field:
 				item.name = frappe.get_value(group_by_field_field.options, item.name, meta.title_field)
 			elif meta.translated_doctype:
-				item.name = _(item.get("name", "Not Specified"))
+				item.name = _(
+					item.get("name", "Not Specified"), context=group_by_field_field.options
+				)  # @dokos
 	elif data and group_by_field_field.fieldtype == "Select":
 		for item in data:
 			if item.name:

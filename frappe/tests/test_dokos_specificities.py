@@ -2204,7 +2204,8 @@ Automation (Auto Repeat)
   the branch lost is the common one, taken whenever
   generate_separate_documents_for_each_assignee is off, so history silently stopped being
   recorded for ordinary schedules while the marker count still looked nearly right).
-  Restored.
+  Restored. The frappe#48394 and frappe#48401 ports (!13636, !13639) dropped the same
+  line again in their except-clause hunk; restored.
 - Auto Repeat's shipped DocPerms grant `System Manager` and nothing else.              -> HERE (TestDokosAutoRepeatRoleFixture)
   Upstream's auto_repeat.json also grants `Accounts Manager` and `Accounts User`, ERPNext
   roles Dodock does not ship; a29ac30640 ("Remove Dokos specific roles") stripped them.

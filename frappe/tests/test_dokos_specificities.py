@@ -84,6 +84,11 @@ Desk UI
 - Calendar get_system_datetime() formats in English (ec397d6d417): ar/fa locales write    -> desk_ui.py (TestDokosCalendarSystemDatetimeEnglish)
   non-Latin digits. The frappe#48345 port (!13609) dropped `locale("en")`; restored.          + inline // @dokos in views/calendar/calendar.js
   The frappe#45027 port (!12166) turned it back on.
+- A Server Script form is disabled while server scripts are off (93e6440086f). The         -> desk_ui.py (TestDokosServerScriptDisabledFormReadOnly)
+  frappe#47763 port (!13633) dropped frm.disable_form(); restored.
+- Trim Table has one handler, on DocTypeController (index.js, 2ff4ae1b1db). The           -> desk_ui.py (TestDokosTrimTableSingleHandler)
+  frappe#47763 port (!13633) re-added upstream's customize_form.js handler (double
+  confirm); removed.
 - A number card sets --card-color from its color in render_card(), island cards too    -> desk_ui.py (TestDokosNumberCardColorVariable)
   (57fdfe6d2fd). The frappe#45074 port (!12222) dropped it.
 - Flow's launcher treats /desk as an app root through frappe's apps-screen tile.         -> desk_ui.py (TestDokosFlowLauncherDeskRoot)
@@ -2315,7 +2320,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosFormBuilderContainerBackground,
                           TestDokosPageMenuItemDescription,
                           TestDokosCalendarSystemDatetimeEnglish,
-                          TestDokosPhoneNotificationsTabContext
+                          TestDokosPhoneNotificationsTabContext,
+                          TestDokosServerScriptDisabledFormReadOnly, TestDokosTrimTableSingleHandler
   auth.py              -> TestDokosOAuthHeaderAuth, TestDokosSignUpNameContract, TestDokosUpdatePasswordExpiredLink,
                           TestDokosRevokeApiKeys,
                           TestDokosPasswordChangedNotification,
@@ -2549,6 +2555,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosOnboardingStepLanguage,
 	TestDokosPageMenuItemDescription,
 	TestDokosPhoneNotificationsTabContext,
+	TestDokosServerScriptDisabledFormReadOnly,
 	TestDokosSetupWizardSlideApi,
 	TestDokosSetupWizardTimezone,
 	TestDokosSetupWizardTranslateButtons,
@@ -2557,6 +2564,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosSlidesEngine,
 	TestDokosTimelineEmailStatusBadge,
 	TestDokosTreeViewForkMethods,
+	TestDokosTrimTableSingleHandler,
 	TestDokosViewSelectGroupPlaceholder,
 	TestDokosViewSwitcherCustomViews,
 	TestDokosViewSwitcherPlanningView,
@@ -2896,6 +2904,7 @@ __all__ = [
 	"TestDokosSchedulerLazyImports",
 	"TestDokosSelectFormatterTranslationContext",
 	"TestDokosSelectGrantPortPreservesFixtures",
+	"TestDokosServerScriptDisabledFormReadOnly",
 	"TestDokosSetupWizardSlideApi",
 	"TestDokosSetupWizardTimezone",
 	"TestDokosSetupWizardTranslateButtons",
@@ -2918,6 +2927,7 @@ __all__ = [
 	"TestDokosTranslatedDoctypeFlag",
 	"TestDokosTranslationContextKey",
 	"TestDokosTreeViewForkMethods",
+	"TestDokosTrimTableSingleHandler",
 	"TestDokosUiPackageJson",
 	"TestDokosUpdatePasswordExpiredLink",
 	"TestDokosUpdatePopupGitlabLinks",

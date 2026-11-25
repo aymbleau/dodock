@@ -59,6 +59,7 @@ frappe.ui.form.on("Server Script", {
 					let msg = __("Server Scripts feature is not available on this site.") + " ";
 					msg += __("To enable server scripts, read the {0}.", [docs]);
 					frm.dashboard.add_comment(msg, "yellow", true);
+					frm.disable_form(); // @dokos
 				}
 			});
 	},

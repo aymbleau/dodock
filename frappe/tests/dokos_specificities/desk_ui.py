@@ -3095,3 +3095,47 @@ class TestDokosCalendarSystemDatetimeEnglish(FrappeTestCase):
 			body,
 			"@dokos: calendar.js get_system_datetime() formats dates in the user locale (ec397d6d417).",
 		)
+
+
+class TestDokosServerScriptDisabledFormReadOnly(FrappeTestCase):
+	"""@dokos: a Server Script form is read-only while server scripts are off on the site.
+
+	check_safe_exec() calls ``frm.disable_form()`` after the "not available" comment
+	(93e6440086f). The frappe#47763 port (!13633) took upstream's rewrapped xcall without it.
+	"""
+
+	def test_check_safe_exec_disables_the_form(self):
+		path = Path(frappe.get_app_path("frappe")) / "core/doctype/server_script/server_script.js"
+		source = path.read_text(encoding="utf-8")
+		body = source[source.index("\tcheck_safe_exec(frm) {") :]
+		body = body[: body.index("\n\t},")]
+		self.assertIn(
+			"frm.disable_form();",
+			body,
+			"@dokos: server_script.js check_safe_exec() no longer disables the form (93e6440086f).",
+		)
+
+
+class TestDokosTrimTableSingleHandler(FrappeTestCase):
+	"""@dokos: Trim Table has one handler, on the shared DocType / Customize Form controller.
+
+	The fork moved ``trim_table`` from customize_form.js into frappe.model.DocTypeController
+	(public/js/frappe/doctype/index.js), so the DocType form gets it too (2ff4ae1b1db).
+	The frappe#47763 port (!13633) brought upstream's form handler back in
+	customize_form.js: one click then asked to confirm the column drop twice.
+	"""
+
+	def test_customize_form_has_no_own_trim_table_handler(self):
+		root = Path(frappe.get_app_path("frappe"))
+		customize_form = (root / "custom/doctype/customize_form/customize_form.js").read_text(
+			encoding="utf-8"
+		)
+		controller = (root / "public/js/frappe/doctype/index.js").read_text(encoding="utf-8")
+		self.assertIn('frm.trigger("trim_table");', customize_form)
+		self.assertIn("\tasync trim_table() {", controller)
+		self.assertNotRegex(
+			customize_form,
+			r"\n\t(async )?trim_table\(frm\)",
+			"@dokos: customize_form.js defines its own trim_table again; the controller in "
+			"public/js/frappe/doctype/index.js already handles it (2ff4ae1b1db).",
+		)

@@ -778,6 +778,9 @@ Document follow
   rewrote the insert as doc.save(ignore_permissions=ignore_permissions), and the
   whitelisted follow_document() passes False — upstream only bypasses on the
   assignment path, the fork bypasses on all of them.
+- frappe.desk.form.utils imports follow_document (# @dokos), which add_comment() calls.     -> HERE (TestDokosFollowDocumentThrow)
+  Upstream imports _follow_document; the sqlite backport #48385 (!13621) took that
+  import and left the call dangling (NameError on comment with auto-follow) (Mode A).
 
 Assignments (assign_to.add)
 - The whitelisted assign_to.add() honours `ignore_permissions=True` from a Python        -> frappe/tests/test_assign.py
@@ -3118,6 +3121,19 @@ class TestDokosFollowDocumentThrow(FrappeTestCase):
 			inspect.signature(_follow_document).parameters,
 			"@dokos: _follow_document() lost its `throw` parameter — follow_document() forwards "
 			"it, and the body's four `if throw:` guards read it.",
+		)
+
+	def test_add_comment_resolves_follow_document(self):
+		# add_comment() auto-follows through the fork's follow_document(); the sqlite
+		# backport #48385 (!13621) imported upstream's _follow_document instead, so a
+		# comment by a user with follow_commented_documents raised NameError.
+		import frappe.desk.form.utils as form_utils
+
+		self.assertIn(
+			"follow_document",
+			vars(form_utils),
+			"@dokos: frappe.desk.form.utils no longer imports follow_document, which "
+			"add_comment() calls — commenting with auto-follow on raises NameError.",
 		)
 
 	def test_blocklisted_doctype_toasts_instead_of_raising(self):

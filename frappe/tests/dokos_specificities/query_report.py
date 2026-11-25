@@ -141,3 +141,25 @@ class TestDokosReportPrintDefaultsPort(FrappeTestCase):
 			"@dokos: a migrate must not reset the snapshot switch the site set on a standard report.",
 		)
 		self.assertIn("site_print_defaults", ignore_values["Report"])
+
+
+class TestDokosAutoEmailReportUrlFilters(FrappeTestCase):
+	"""@dokos: an Auto Email Report links to its report with the email's filters.
+
+	``AutoEmailReport.get_report_url`` builds the link with ``get_url_to_report_with_filters``,
+	imported from ``frappe.utils``. The frappe#48330 port (!13632, -Xtheirs) replaced that
+	import with upstream's ``get_user_display_id`` while the call stayed: a ``NameError`` on
+	every report email with filters. ``test_report_url_has_filters`` in the upstream test
+	file covers it too, but goes with the file.
+	"""
+
+	def test_report_url_carries_filters(self):
+		report = frappe.new_doc("Auto Email Report")
+		report.report = "Permitted Documents For User"
+		report.report_type = "Script Report"
+		report.filters = frappe.as_json({"user": "Administrator", "doctype": "DocType"})
+
+		url = report.get_report_url()
+
+		self.assertIn("/desk/query-report/Permitted%20Documents%20For%20User?", url)
+		self.assertIn("user=Administrator", url)

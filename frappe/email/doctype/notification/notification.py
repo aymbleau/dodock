@@ -21,6 +21,7 @@ from frappe.utils import (
 	cint,
 	get_email_addresses,
 	get_user_display_id,
+	is_a_noreply_email_address,  # @dokos
 	now_datetime,
 	nowdate,
 	validate_email_address,

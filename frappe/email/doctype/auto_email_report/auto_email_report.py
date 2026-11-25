@@ -24,6 +24,7 @@ from frappe.utils import (
 	get_link_to_form,
 	get_quarter_start,
 	get_url_to_report,
+	get_url_to_report_with_filters,  # @dokos
 	get_user_display_id,
 	get_year_start,
 	getdate,

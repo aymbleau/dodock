@@ -268,11 +268,11 @@ def user_linked_with_permission_on_doctype(doc, user):
 			_(
 				"To set the role {0} in the user {1}, kindly set the {2} field as {3} in one of the {4} record."
 			).format(
-				frappe.bold(doc.role),
+				frappe.bold(_(doc.role)),  # @dokos
 				user_display_id,
-				frappe.bold(label),
+				frappe.bold(_(label)),  # @dokos
 				user_display_id,
-				frappe.bold(doc.apply_user_permission_on),
+				frappe.bold(_(doc.apply_user_permission_on)),  # @dokos
 			)
 		)
 

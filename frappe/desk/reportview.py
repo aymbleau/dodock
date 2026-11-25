@@ -1335,6 +1335,7 @@ def get_list_dashboard_data(  # @dokos: endpoint for the "List dashboards" featu
 
 
 @frappe.whitelist()
+@frappe.read_only()
 def get_filter_dashboard_data(stats: str | list, doctype: str, filters: str | list | dict | None = None):
 	"""get tags info"""
 	tags = frappe.parse_json(stats)

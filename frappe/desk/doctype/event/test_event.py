@@ -13,7 +13,7 @@ from frappe.desk.doctype.event.event import (
 )
 from frappe.tests import IntegrationTestCase, UnitTestCase
 from frappe.tests.utils import make_test_objects, toggle_test_mode
-from frappe.utils import get_user_by_email
+from frappe.utils import get_datetime, get_user_by_email
 
 
 class TestEvent(IntegrationTestCase):
@@ -64,7 +64,7 @@ class TestEvent(IntegrationTestCase):
 			{
 				"doctype": "Contact",
 				"first_name": "_Test Event Participant",
-				"email_ids": [{"email_id": self.test_user, "is_primary": 1}],
+				"email_ids": [{"email_id": "test1@example.com", "is_primary": 1}],
 			}
 		).insert()
 		event = frappe.get_doc(
@@ -73,13 +73,7 @@ class TestEvent(IntegrationTestCase):
 				"subject": "_Test Participant Event",
 				"event_type": "Private",
 				"starts_on": "2025-05-10 10:00:00",
-				"event_participants": [
-					{
-						"reference_doctype": "User",
-						"reference_docname": self.test_user,
-						"email": "test1@example.com",
-					}
-				],
+				"event_participants": [{"contact": contact.name, "email": "test1@example.com"}],
 			}
 		).insert()
 

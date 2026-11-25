@@ -52,7 +52,7 @@ class TestPermissions(IntegrationTestCase):
 		user.add_roles("Blogger")
 
 		user = frappe.get_doc("User", cls.test3_user)
-		user.add_roles("Sales User")
+		user.add_roles("Translator")
 
 		user = frappe.get_doc("User", get_user_by_email("testperm@example.com"))
 		user.add_roles("Website Manager")

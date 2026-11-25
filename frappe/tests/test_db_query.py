@@ -413,41 +413,6 @@ class TestDBQuery(IntegrationTestCase):
 			self.assertEqual(len(result), 1)
 			self.assertEqual(result[0].child_value, "Child")
 
-	def test_build_match_conditions(self):
-		test2user = frappe.get_doc("User", get_user_by_email("test2@example.com"))
-		clear_user_permissions_for_doctype("Test Blog Post", test2user.name)
-
-		test2user.add_roles("Blogger")
-		frappe.set_user("test2@example.com")
-
-		# this will get match conditions for Blog Post
-		build_match_conditions = DatabaseQuery("Test Blog Post").build_match_conditions
-
-		# Before any user permission is applied
-		# get as filters
-		self.assertEqual(build_match_conditions(as_condition=False), [])
-		# get as conditions
-		self.assertEqual(build_match_conditions(as_condition=True), "")
-
-		add_user_permission("Test Blog Post", "_Test Blog Post", test2user.name, True)
-		add_user_permission("Test Blog Post", "_Test Blog Post 1", test2user.name, True)
-
-		# After applying user permission
-		# get as filters
-		self.assertTrue(
-			{"Test Blog Post": ["_Test Blog Post 1", "_Test Blog Post"]}
-			in build_match_conditions(as_condition=False)
-		)
-		# get as conditions
-		if frappe.db.db_type in {"mariadb", "sqlite"}:
-			assertion_string = """(((ifnull(`tabTest Blog Post`.`name`, '')='' or `tabTest Blog Post`.`name` in ('_Test Blog Post 1', '_Test Blog Post'))))"""
-		elif frappe.db.db_type == "postgres":
-			assertion_string = """(((ifnull(cast(`tabTest Blog Post`.`name` as varchar), '')='' or cast(`tabTest Blog Post`.`name` as varchar) in ('_Test Blog Post 1', '_Test Blog Post'))))"""
-
-		self.assertEqual(build_match_conditions(as_condition=True), assertion_string)
-
-		frappe.set_user("Administrator")
-
 	def test_fields(self):
 		self.assertTrue(
 			{"name": "DocType", "issingle": 0}

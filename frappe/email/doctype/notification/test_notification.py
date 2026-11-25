@@ -74,6 +74,7 @@ class TestNotification(IntegrationTestCase):
 	def setUp(self):
 		self.enterContext(patch.object(frappe.db, "_disable_transaction_control", 1))
 		frappe.set_user("test@example.com")
+		frappe.conf.mute_notifications = 0  # @dokos
 
 		if not frappe.db.exists("Notification", {"name": "ToDo Status Update"}, "name"):
 			notification = frappe.new_doc("Notification")

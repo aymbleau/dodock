@@ -261,6 +261,14 @@ class TestFormLoad(IntegrationTestCase):
 			}
 		).insert()
 
+		# @dokos: this fork strips ERPNext-style roles (Accounts User, Sales User) out of
+		# Contact's shipped permissions, so neither the Role nor a permlevel-0 grant exists
+		# on a fresh site; recreate both here instead of relying on upstream's fixtures.
+		if not frappe.db.exists("Role", "Accounts User"):
+			frappe.get_doc({"doctype": "Role", "role_name": "Accounts User"}).insert()
+		add("Contact", "Accounts User", 0)
+		update("Contact", "Accounts User", 0, "read", 1)
+
 		user = frappe.get_doc("User", get_user_by_email("test@example.com"))
 		user_roles = frappe.get_roles()
 		user.remove_roles(*user_roles)
@@ -374,6 +382,14 @@ class TestVersionPermlevelFiltering(IntegrationTestCase):
 		# "All" grants every user read at permlevel 0 on Contact, which would mask what
 		# the role and the DocShare are actually contributing
 		update("Contact", "All", 0, "read", 0)
+
+		# @dokos: this fork strips ERPNext-style roles (Sales User) out of Contact's shipped
+		# permissions, so neither the Role nor a permlevel-0 grant exists on a fresh site;
+		# recreate both here instead of relying on upstream's fixtures.
+		if not frappe.db.exists("Role", "Sales User"):
+			frappe.get_doc({"doctype": "Role", "role_name": "Sales User"}).insert()
+		add("Contact", "Sales User", 0)
+		update("Contact", "Sales User", 0, "read", 1)
 
 		self._set_roles(self.RESTRICTED_USER, ["Sales User"])
 		self._set_roles(self.SHARED_USER, [])

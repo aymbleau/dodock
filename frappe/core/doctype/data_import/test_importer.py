@@ -783,7 +783,8 @@ class TestImporter(IntegrationTestCase):
 				"email": email,
 				"first_name": "Data Import Sales User",
 				"send_welcome_email": 0,
-				"roles": [{"role": "Sales User"}],
+				# @dokos: Dodock ships no ERPNext roles; Desk User creates Contacts but not Genders
+				"roles": [{"role": "Desk User"}],
 			}
 		).insert(ignore_permissions=True)
 		frappe.db.commit()  # nosemgrep

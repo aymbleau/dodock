@@ -23,7 +23,7 @@ from frappe.permissions import reset_perms
 from frappe.tests import IntegrationTestCase
 from frappe.tests.test_model_utils import set_user
 from frappe.tests.utils.test_capabilities import TestService, requires_test_service
-from frappe.utils import add_days, add_months, getdate, nowdate, today
+from frappe.utils import add_days, add_months, get_user_by_email, getdate, nowdate, today
 from frappe.utils.logging import connection_for
 
 if TYPE_CHECKING:
@@ -469,15 +469,19 @@ class TestAutoRepeat(IntegrationTestCase):
 		todo = frappe.get_doc(
 			doctype="ToDo", description="test reference permission", assigned_by="Administrator"
 		).insert()
-		owner = "test_auto_repeat_owner@example.com"
-		if not frappe.db.exists("User", owner):
-			frappe.get_doc(
-				doctype="User",
-				email=owner,
-				first_name="Auto Repeat Owner",
-				send_welcome_email=0,
-				roles=[{"role": "System Manager"}],
-			).insert(ignore_permissions=True)
+		email = "test_auto_repeat_owner@example.com"
+		if not (owner := get_user_by_email(email)):
+			owner = (
+				frappe.get_doc(
+					doctype="User",
+					email=email,
+					first_name="Auto Repeat Owner",
+					send_welcome_email=0,
+					roles=[{"role": "System Manager"}],
+				)
+				.insert(ignore_permissions=True)
+				.name
+			)
 
 		doc = make_auto_repeat(reference_document=todo.name)
 		frappe.db.set_value("Auto Repeat", doc.name, "owner", owner)
@@ -536,7 +540,8 @@ class TestAutoRepeat(IntegrationTestCase):
 		todo = frappe.get_doc(doctype="ToDo", description="Test recurring notification print").insert()
 		frappe.set_user("Administrator")
 		doc = make_auto_repeat(reference_document=todo.name, notify=1, recipients="test@example.com")
-		frappe.db.set_value("Auto Repeat", doc.name, "owner", "test@example.com")
+		user = get_user_by_email("test@example.com")
+		frappe.db.set_value("Auto Repeat", doc.name, "owner", user)
 		doc.reload()
 		rendered_as = []
 
@@ -547,7 +552,7 @@ class TestAutoRepeat(IntegrationTestCase):
 		with patch("frappe.attach_print", side_effect=attach_print):
 			doc.create_documents()
 
-		self.assertEqual(rendered_as, ["test@example.com"])
+		self.assertEqual(rendered_as, [user])
 		self.assertEqual(frappe.session.user, "Administrator")
 
 	def test_notification_without_attach_print(self):
@@ -714,24 +719,28 @@ def make_auto_repeat(**args):
 def create_user_without_reference_access():
 	"""Return a user who can write and delete an Auto Repeat but cannot access another user's ToDo."""
 	email = "test_auto_repeat_reference@example.com"
-	if not frappe.db.exists("User", email):
+	if not (user := get_user_by_email(email)):
 		# @dokos: this fork strips ERPNext-style roles out of the shipped fixtures, so
 		# "Accounts User" does not exist on a fresh site; create it instead of relying on
 		# upstream's. Any non-System-Manager role does — ToDo.has_permission() falls back to
 		# the owner/allocated_to/assigned_by check for it, which is what these tests need.
 		if not frappe.db.exists("Role", REFERENCE_TEST_ROLE):
 			frappe.get_doc({"doctype": "Role", "role_name": REFERENCE_TEST_ROLE}).insert()
-		frappe.get_doc(
-			doctype="User",
-			email=email,
-			first_name="Auto Repeat Reference",
-			send_welcome_email=0,
-			roles=[{"role": REFERENCE_TEST_ROLE}],
-		).insert(ignore_permissions=True)
-		frappe.clear_cache(user=email)
+		user = (
+			frappe.get_doc(
+				doctype="User",
+				email=email,
+				first_name="Auto Repeat Reference",
+				send_welcome_email=0,
+				roles=[{"role": REFERENCE_TEST_ROLE}],
+			)
+			.insert(ignore_permissions=True)
+			.name
+		)
+		frappe.clear_cache(user=user)
 
 	grant_auto_repeat_access(REFERENCE_TEST_ROLE)  # @dokos
-	return email
+	return user
 
 
 # @dokos: upstream's auto_repeat.json grants Accounts Manager and Accounts User full rights on

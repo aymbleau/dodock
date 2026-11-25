@@ -384,6 +384,41 @@ class TestNaming(IntegrationTestCase):
 
 		submittable_doctype.delete()
 
+	# @dokos: name_after_submit
+	def test_name_after_submit_keeps_draft_name_when_a_notification_reloads(self):
+		"""The desk renames the open form from `_draft_name`; a Notification on Submit reloads the doc."""
+		submittable_doctype = frappe.get_doc(
+			{
+				"doctype": "DocType",
+				"module": "Core",
+				"custom": 1,
+				"is_submittable": 1,
+				"name_after_submit": 1,
+				"permissions": [{"role": "System Manager", "read": 1}],
+				"name": "NAS Notified Doctype",
+			}
+		).insert(ignore_if_duplicate=True)
+		self.addCleanup(submittable_doctype.delete)
+		notification = frappe.get_doc(
+			{
+				"doctype": "Notification",
+				"subject": "NAS Notified Doctype submitted",
+				"document_type": submittable_doctype.name,
+				"event": "Submit",
+				"channel": "System Notification",
+				"recipients": [{"receiver_by_document_field": "owner"}],
+			}
+		).insert(ignore_if_duplicate=True)
+		self.addCleanup(notification.delete)
+
+		doc = frappe.new_doc(submittable_doctype.name)
+		doc.save()
+		draft_name = doc.name
+		doc.submit()
+
+		self.assertNotEqual(doc.name, draft_name)
+		self.assertEqual(doc.as_dict().get("_draft_name"), draft_name)
+
 	def test_determine_consecutive_week_number(self):
 		from datetime import datetime
 

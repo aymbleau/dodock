@@ -78,6 +78,10 @@ Desk UI
   the frappe#46396 port (!12596) app_home is "/desk", and launcher.py is upstream's.
 - Chart custom options prepend their arrays (colors) to the defaults in make_chart     -> desk_ui.py (TestDokosChartCustomOptionsPrependArrays)
   (953beb236c). The frappe#45942 port (!12494) dropped it.
+- The Text Editor imports TemplateFieldSelector (template field picker, ed8344d49ae).      -> desk_ui.py (TestDokosTextEditorTemplateFieldSelector)
+  The frappe#48141 port (!13573, quill image resize) dropped the import via -Xtheirs
+  while the call site stayed; restored and tagged. The same port also clobbered
+  package.json / yarn.lock (thirteenth recurrence, caught by TestDokosPackageJson).
 - The About dialog (frappe.ui.misc.about, toolbar/about.js) carries Dokos/Dodock         -> HERE (TestDokosAboutDialogBranding)
   branding, not Frappe's: the dodock-logo.svg wordmark, the dokos tagline, the dokos
   community links (dokos.io / gitlab.com/dokos / community.dokos.io), the "Dodock

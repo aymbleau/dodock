@@ -106,6 +106,10 @@ class TestDokosPackageJson(FrappeTestCase):
 	Twelfth recurrence — the CI ui-spec impact-map port #44944 (10 failures, no new gap): a
 	``ci:`` PR, so CI changes can carry the clobber too. Only adding the ``source-map-js``
 	devDependency (imported by ``playwright/support/coverage.js``) was the PR's own change.
+
+	Thirteenth recurrence — the quill image resize port #48141 (!13573): only removing
+	``frappe-quill-image-resize`` (+ its quill v1 lockfile entries) was the PR's own change;
+	package.json and yarn.lock (``qz-tray`` 2.2.6 -> 2.2.3) were otherwise clobbered.
 	"""
 
 	# Dependencies the fork pins *exactly* (no range operator) where upstream ships a

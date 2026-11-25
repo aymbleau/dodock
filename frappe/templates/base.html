@@ -64,7 +64,7 @@
 	{%- block navbar -%}
 		{{ web_block(
 			navbar_template or 'Standard Navbar',
-			values=_context_dict,
+			values=dict(_context_dict, **(navbar_template_values or {})),
 			add_container=0,
 			add_top_padding=0,
 			add_bottom_padding=0,
@@ -78,7 +78,7 @@
 	{%- block footer -%}
 		{{ web_block(
 			footer_template or 'Standard Footer',
-			values=_context_dict,
+			values=dict(_context_dict, **(footer_template_values or {})),
 			add_container=0,
 			add_top_padding=0,
 			add_bottom_padding=0

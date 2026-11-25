@@ -170,7 +170,7 @@ class TestResourceAPI(FrappeAPITestCase):
 		frappe.db.commit()
 
 	@requires_test_service(TestService.WEB_SERVER)
-	def test_unauthorized_call_v1(self):
+	def test_unauthorized_call(self):
 		# test 1: fetch documents without auth
 		response = requests.get(self.resource("User"))
 		self.assertEqual(response.status_code, 403)
@@ -651,7 +651,7 @@ def after_request(*args, **kwargs):
 
 class TestAPIResponse(FrappeAPITestCase):
 	@requires_test_service(TestService.WEB_SERVER)
-	def test_generate_pdf_v1(self):
+	def test_generate_pdf(self):
 		response = self.get(
 			"/api/method/frappe.utils.print_format.download_pdf",
 			{"sid": self.sid, "doctype": "User", "name": "Guest"},

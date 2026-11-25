@@ -1233,6 +1233,11 @@ Email Account auto-replies (frappe/email/doctype/email_account/email_account.py)
 - QueueBuilder sets List-Unsubscribe to reply_to when add_unsubscribe_link is on. The     -> dokos_specificities/email_auto_reply.py
   backport of frappe#48289 (dokos/dodock!13555, -Xtheirs) deleted it with the old            (TestDokosListUnsubscribeHeader)
   In-Reply-To block it followed, and the fork's auto-reply tests again.
+Fork tests clobbered by the service-aware test port (PR #48312, dokos/dodock!13600, -Xtheirs)
+- get_token() answers 400 invalid_client, with no Error Log, to a client_credentials       -> test_oauth20.py
+  request carrying no credentials. The port deleted the fork's test for it.                  (test_token_request_without_client_credentials_is_rejected)
+- test_multi_queue_burst_consumption_worker_pool stays skipped ("@dokos: Not working       -> inline @dokos in
+  in CI"); requires_test_service(BACKGROUND_WORKER) replaced the skip.                        frappe/core/doctype/rq_job/test_rq_job.py
 """
 
 import inspect

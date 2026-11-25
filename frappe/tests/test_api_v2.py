@@ -50,7 +50,7 @@ class TestResourceAPIV2(FrappeAPITestCase):
 		frappe.db.commit()
 
 	@requires_test_service(TestService.WEB_SERVER)
-	def test_unauthorized_call_v2(self):
+	def test_unauthorized_call(self):
 		# test 1: fetch documents without auth
 		response = requests.get(self.resource("User"))
 		self.assertEqual(response.status_code, 403)

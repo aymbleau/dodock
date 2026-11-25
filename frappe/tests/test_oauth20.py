@@ -312,6 +312,22 @@ class TestOAuth20(FrappeRequestTestCase):
 		self.assertEqual(token_response.status_code, 400)
 		self.assertEqual(token_response.json.get("error"), "invalid_grant")
 
+	def test_token_request_without_client_credentials_is_rejected(self):
+		# @dokos: a client_credentials request from a site that has no connector
+		# client id/secret carries no credentials at all. authenticate_client() used to
+		# raise AttributeError on the missing Authorization header (500 + an Error Log).
+		error_logs = frappe.db.count("Error Log")
+
+		token_response = self.post(
+			"/api/method/frappe.integrations.oauth2.get_token",
+			data={"grant_type": "client_credentials"},
+			headers=self.form_header,
+		)
+
+		self.assertEqual(token_response.status_code, 400)
+		self.assertEqual(token_response.json.get("error"), "invalid_client")
+		self.assertEqual(frappe.db.count("Error Log"), error_logs)
+
 	@requires_test_service(TestService.WEB_SERVER)
 	def test_login_using_implicit_token(self):
 		oauth_client = frappe.get_doc("OAuth Client", self.client_id)

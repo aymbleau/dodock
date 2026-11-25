@@ -192,6 +192,14 @@ class ConstantColumn(Term):
 		)
 
 
+# @dokos: MONTHNAME/MONTH/QUARTER/YEAR are MySQL-only. On postgres use to_char / date_part:
+# to_char(.., 'FMMonth') gives the full month name, and date_part gives the numeric part. date_part
+# returns double precision, so _IntegerDatePart casts it back to INTEGER to match MySQL's integer
+# result exactly -- otherwise a `2.0` leaks into report JSON/UI where MariaDB shows `2`.
+def _is_postgres() -> bool:
+	return bool(frappe.db) and frappe.db.db_type == "postgres"
+
+
 def _is_sqlite() -> bool:
 	return getattr(frappe.conf, "db_type", None) == "sqlite"
 
@@ -219,14 +227,17 @@ SQLITE_MONTH_NAME_CASES = " ".join(
 
 
 class _IntegerDatePart:
-	"""Return numeric date parts as integers on every database."""
+	"""Return numeric date parts as integers on every database.
+
+	@dokos: also on postgres, where date_part() returns double precision. Mirrors the
+	UnixTimestamp BIGINT cast. No-op on MariaDB (those branches use the native int function)."""
 
 	def get_sql(self, **kwargs):
-		if not self._sqlite:
+		if not (self._sqlite or self._postgres):
 			return super().get_sql(**kwargs)
 		with_alias = kwargs.pop("with_alias", False)
 		date_part_sql = super().get_sql(**kwargs)
-		if self._date_part == "quarter":
+		if self._sqlite and self._date_part == "quarter":
 			sql = f"CAST((CAST({date_part_sql} AS INTEGER) + 2) / 3 AS INTEGER)"
 		else:
 			sql = f"CAST({date_part_sql} AS INTEGER)"
@@ -240,6 +251,8 @@ class MonthName(Function):
 		self._sqlite = _is_sqlite()
 		if self._sqlite:
 			super().__init__("STRFTIME", field, alias=alias)
+		elif _is_postgres():  # @dokos
+			super().__init__("to_char", field, "FMMonth", alias=alias)
 		else:
 			super().__init__("MONTHNAME", field, alias=alias)
 
@@ -253,9 +266,12 @@ class MonthName(Function):
 class Quarter(_IntegerDatePart, Function):
 	def __init__(self, field, alias=None):
 		self._sqlite = _is_sqlite()
+		self._postgres = not self._sqlite and _is_postgres()  # @dokos
 		self._date_part = "quarter"
 		if self._sqlite:
 			super().__init__("STRFTIME", "%m", field, alias=alias)
+		elif self._postgres:
+			super().__init__("date_part", "quarter", field, alias=alias)
 		else:
 			super().__init__("QUARTER", field, alias=alias)
 
@@ -263,9 +279,12 @@ class Quarter(_IntegerDatePart, Function):
 class Month(_IntegerDatePart, Function):
 	def __init__(self, field, alias=None):
 		self._sqlite = _is_sqlite()
+		self._postgres = not self._sqlite and _is_postgres()  # @dokos
 		self._date_part = "month"
 		if self._sqlite:
 			super().__init__("STRFTIME", "%m", field, alias=alias)
+		elif self._postgres:
+			super().__init__("date_part", "month", field, alias=alias)
 		else:
 			super().__init__("MONTH", field, alias=alias)
 
@@ -273,8 +292,11 @@ class Month(_IntegerDatePart, Function):
 class Year(_IntegerDatePart, Function):
 	def __init__(self, field, alias=None):
 		self._sqlite = _is_sqlite()
+		self._postgres = not self._sqlite and _is_postgres()  # @dokos
 		self._date_part = "year"
 		if self._sqlite:
 			super().__init__("STRFTIME", "%Y", field, alias=alias)
+		elif self._postgres:
+			super().__init__("date_part", "year", field, alias=alias)
 		else:
 			super().__init__("YEAR", field, alias=alias)

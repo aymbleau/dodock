@@ -1256,6 +1256,11 @@ Fork code clobbered by the SQLite hardening port (PR #48387, dokos/dodock!13642,
 - SQLiteSearch._set_pragmas() sets PRAGMA busy_timeout so a concurrent indexer waits     -> HERE (TestDokosSQLiteSearchBusyTimeout)
   instead of failing with "database is locked".
 - TestFrappeClientPostProcess (remote message kept when only exc_type is returned).       -> test_frappe_client.py
+Fork code clobbered by the SQLite query builder port (PR #48383, dokos/dodock!13644, -Xtheirs)
+- Month/Quarter/Year/MonthName lost their postgres branches when upstream added SQLite    -> HERE (TestDokosPostgresDatePartFunctions)
+  ones. The fork's _PostgresIntDatePart cast now lives in upstream's _IntegerDatePart.
+- frappe.desk.form.utils imported _follow_document again (add_comment NameError).         -> HERE (TestDokosFollowDocumentThrow)
+- test_update_fields was re-enabled (Event has no Repeat On field in Dodock).            -> commented out in test_global_search.py
 """
 
 import inspect

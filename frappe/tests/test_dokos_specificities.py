@@ -551,6 +551,9 @@ Form dashboard external-link counts (misconfigured link must not 500 the tab)
   when a doctype is linked through several fields and gets one count per field.
   Origin: the PR #44615 backport (dokos/dodock!11917) resolved its conflict by taking
   upstream's get_external_links(), which returns a bare dict and drops both.
+  The PR #48336 port (dokos/dodock!13575, -Xtheirs) rewrote get_external_links_in_child_tables
+  as one query per child table and dropped `base_filters` (NameError for any doctype with an
+  open filter or summary field) and the get_list_unless_timed_out savepoint/missing-column guard.
   -> also inline // @dokos in frappe/public/js/frappe/form/dashboard.js
      (set_badge_count_for_external_link keeps docname + extra and targets .connection-card)
 
@@ -6438,6 +6441,44 @@ class TestDokosConnectionSummaryFields(FrappeTestCase):
 			self.assertEqual(d["docname"], "SINV-1")
 			self.assertEqual(d["total_sum"], 42)
 			self.assertEqual(d["total_sum_label"], "Total")
+
+	def test_link_shared_by_child_tables_keeps_summary_and_open_filters(self):
+		from frappe.desk import notifications
+
+		get_doc_count = patch.object(notifications, "get_doc_count", return_value=1)
+		with (
+			patch.object(notifications.frappe, "get_list", side_effect=[["SINV-1"], ["SINV-1", "SINV-2"]]),
+			patch.object(notifications, "get_filters_for", return_value={"status": "Unpaid"}),
+			patch.object(notifications, "get_field_sum", return_value=42),
+			get_doc_count as doc_count,
+		):
+			result = notifications.get_external_links_in_child_tables(
+				"Sales Invoice",
+				"ITEM-1",
+				"item_code",
+				["Sales Invoice Item", "Packed Item"],
+				{},
+				{"field": "grand_total", "label": "Total"},
+			)
+
+		self.assertEqual(result["names"], ["SINV-1", "SINV-2"])
+		self.assertEqual(result["total_sum"], 42)
+		self.assertEqual(
+			doc_count.call_args.args[1], {"name": ("in", ["SINV-1", "SINV-2"]), "status": "Unpaid"}
+		)
+
+	def test_link_shared_by_child_tables_counts_unknown_column_as_unknown(self):
+		from frappe.desk import notifications
+
+		with (
+			patch.object(notifications.frappe, "get_list", side_effect=Exception("Unknown column")),
+			patch.object(notifications.frappe.db, "is_missing_table_or_column", return_value=True),
+		):
+			result = notifications.get_external_links_in_child_tables(
+				"Sales Invoice", "ITEM-1", "item_code", ["Sales Invoice Item", "Packed Item"], {}
+			)
+
+		self.assertEqual(result["count"], "?")
 
 
 class TestDokosTestModulesImportUnittest(FrappeTestCase):

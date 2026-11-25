@@ -9,7 +9,7 @@ import frappe.desk.form.load
 import frappe.desk.form.meta
 from frappe import _
 from frappe.core.doctype.file.utils import extract_images_from_html
-from frappe.desk.form.document_follow import follow_document  # @dokos
+from frappe.desk.form.document_follow import _follow_document
 from frappe.query_builder.functions import Cast, IfNull
 
 if TYPE_CHECKING:

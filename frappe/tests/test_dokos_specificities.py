@@ -2328,6 +2328,8 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosNoFrappeCloudMigrateCommand,
                           TestDokosCommandsDatabaseTestsStaySkipped,
                           TestDokosParallelShardsByRecordedDuration
+  impact_map.py        -> TestDokosImpactMapBuild, TestDokosSelectedTestsFile,
+                          TestDokosImpactMapContexts
   query_builder.py     -> TestDokosLinkSearchDraftOrder, TestDokosPostgresDatePartFunctions,
                           TestDokosPostgresQueryEngineCasts
   log_storage.py       -> TestDokosLogReadersUseTheLogDatabase, TestDokosWebsiteAnalyticsLabels
@@ -2587,6 +2589,11 @@ from frappe.tests.dokos_specificities.formatters import (
 )
 from frappe.tests.dokos_specificities.gettext_extractors import TestDokosGettextExtractors
 from frappe.tests.dokos_specificities.guest_endpoints import TestDokosGuestPort
+from frappe.tests.dokos_specificities.impact_map import (
+	TestDokosImpactMapBuild,
+	TestDokosImpactMapContexts,
+	TestDokosSelectedTestsFile,
+)
 from frappe.tests.dokos_specificities.integrations import (
 	TestDokosClientCredentialsGrant,
 	TestDokosConnectedAppForkTests,

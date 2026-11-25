@@ -424,6 +424,18 @@ def run_tests(
 @click.option("--dry-run", is_flag=True, default=False, help="Dont actually run tests")
 @click.option("--lightmode", is_flag=True, default=False, help="Skips all before test setup")
 @click.option("--failfast", is_flag=True, default=False, help="Exit on first failure occurred")
+# @dokos: test impact analysis (see frappe/testing/impact_map.py)
+@click.option(
+	"--impact-map-outfile",
+	envvar="IMPACT_MAP_OUTFILE",
+	help="Write which test files run which source files to this JSON file. Implies --with-coverage.",
+)
+@click.option(
+	"--selected-tests-file",
+	envvar="SELECTED_TESTS_FILE",
+	type=click.Path(exists=True, dir_okay=False),
+	help="Run only the test files listed in this file, one app-relative path per line.",
+)
 @pass_context
 def run_parallel_tests(
 	context: CliCtxObj,
@@ -435,12 +447,21 @@ def run_parallel_tests(
 	dry_run=False,
 	lightmode=False,
 	failfast=False,
+	impact_map_outfile=None,
+	selected_tests_file=None,
 ):
 	from traceback_with_variables import activate_by_import
 
 	from frappe.coverage import CodeCoverage
 
-	with CodeCoverage(with_coverage, app) as cc:
+	selected_tests = read_selected_tests(selected_tests_file) if selected_tests_file else None
+	with CodeCoverage(
+		with_coverage,
+		app,
+		impact_map_outfile=impact_map_outfile,
+		build_number=build_number,
+		total_builds=total_builds,
+	) as cc:
 		site = get_site(context)
 		if use_orchestrator:
 			from frappe.parallel_test_runner import ParallelTestWithOrchestrator
@@ -457,6 +478,7 @@ def run_parallel_tests(
 				dry_run=dry_run,
 				lightmode=lightmode,
 				failfast=failfast,
+				selected_tests=selected_tests,
 			)
 		mode = "Orchestrator" if use_orchestrator else "Parallel"
 		banner = f"""
@@ -476,6 +498,16 @@ def run_parallel_tests(
 		"""
 		print(banner)
 		runner.setup_and_run()
+
+
+# @dokos
+def read_selected_tests(path) -> set[str]:
+	with open(path) as f:
+		tests = {line.strip() for line in f if line.strip()}
+	if not tests:
+		# An empty selection would run no test and pass.
+		raise click.UsageError(f"{path} lists no test file")
+	return tests
 
 
 PLAYWRIGHT_VERSION = "1.63.0"

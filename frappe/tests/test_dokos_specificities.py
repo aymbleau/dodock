@@ -33,6 +33,10 @@ User / password
 File uploader
 - Let the dialog manage its loading state so failed uploads remain retryable.          -> inline // @dokos in frappe/public/js/frappe/file_uploader/FileUploader.vue
 
+List view
+- Date and Datetime column headers carry a period picker that sets a Timespan     -> inline // @dokos in frappe/public/js/frappe/list/list_view.js
+  filter on that column (no upstream counterpart).                                   + playwright/tests/list_view.spec.js
+
 Map view
 - Popups are built from the full row in get_popup (get_feature_properties returns   -> inline // @dokos in frappe/public/js/frappe/views/map/map_view.js
   the row, get_popup_content stays disabled); the PR #48334 port of the

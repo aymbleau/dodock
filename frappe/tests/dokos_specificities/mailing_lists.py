@@ -145,3 +145,51 @@ class TestDokosAddSubscribersAlreadyActive(FrappeTestCase):
 		messages = " ".join(msg.get("message", "") for msg in frappe.get_message_log())
 		self.assertIn("already subscribed", messages)
 		send_welcome_email.assert_not_called()
+
+
+class TestDokosUnsubscribeTokenKeepsPreferenceFlow(FrappeTestCase):
+	"""`frappe.email.queue.unsubscribe` takes upstream's encrypted `token` and keeps the fork's flow.
+
+	The port of #48294 (MR !13580) took upstream's side of three conflicts in queue.py. That
+	dropped the two MAILING_LIST_PREFERENCE_*_TTL constants (ImportError in the Email Group
+	tests), POST on the endpoint (the preference and confirmation forms post to it) and the
+	whole Email Group branch, so a mailing-list link added an Email Unsubscribe for the group
+	instead of showing the preference page. The fork's `if not email` check also ran before
+	the token was decrypted, so every new token link opened "invalid link".
+	"""
+
+	def setUp(self):
+		frappe.local.form_dict = frappe._dict()
+		self.email = f"{frappe.generate_hash(length=8)}@example.com"
+		self.addCleanup(frappe.db.commit)
+		self.addCleanup(frappe.db.delete, "Email Unsubscribe", {"email": self.email})
+
+	def test_fork_constants_and_post_survive(self):
+		from frappe.email import queue
+
+		self.assertTrue(queue.MAILING_LIST_PREFERENCE_TOKEN_TTL)
+		self.assertTrue(queue.MAILING_LIST_PREFERENCE_REQUEST_TTL)
+		self.assertIn("POST", frappe.allowed_http_methods_for_whitelisted_func[queue.unsubscribe])
+
+	def test_token_link_unsubscribes_the_encrypted_recipient(self):
+		from frappe.email.queue import unsubscribe
+		from frappe.utils.password import encrypt
+
+		unsubscribe(doctype="User", name="Administrator", token=encrypt(self.email))
+		self.assertTrue(
+			frappe.db.exists(
+				"Email Unsubscribe",
+				{"email": self.email, "reference_doctype": "User", "reference_name": "Administrator"},
+			)
+		)
+
+	def test_email_group_token_link_opens_the_preference_page(self):
+		from frappe.email.queue import unsubscribe
+		from frappe.utils.password import encrypt
+
+		group = make_email_group(f"Guard {frappe.generate_hash(length=6)}")
+		self.addCleanup(frappe.delete_doc, "Email Group", group.name, force=True)
+
+		unsubscribe(doctype="Email Group", name=group.name, token=encrypt(self.email))
+		self.assertEqual(frappe.local.message_title, "Email Preferences")
+		self.assertFalse(frappe.db.exists("Email Unsubscribe", {"email": self.email}))

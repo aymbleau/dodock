@@ -1614,6 +1614,10 @@ Mailing lists (Email Group service, resolver, oppositions)
 - has_global_email_unsubscribe matches case/space-insensitively (frappe.qb, no raw SQL). -> mailing_lists.py (TestDokosGlobalUnsubscribeMatch)
 - add_subscribers reports an already-active member as "already subscribed", no welcome   -> mailing_lists.py (TestDokosAddSubscribersAlreadyActive)
   email (4524b1427b1, which had only landed on v5-dev).
+- frappe.email.queue.unsubscribe decrypts upstream's `token` (#48294) after the        -> mailing_lists.py (TestDokosUnsubscribe
+  request/verify branches (`verify` reads `token` as its own cache key) and before the     TokenKeepsPreferenceFlow)
+  `if not email` check; keeps POST, the preference TTL constants and the Email Group
+  preference branch. The port (!13580) dropped all three and broke every token link.
 - The mailing-list dialog resumes after "Complete the record" through                     -> inline // @dokos in email_group_dialog/dialog.js
   frappe.route_hooks.after_save (route_options.after_save is never called).
 
@@ -2582,6 +2586,7 @@ from frappe.tests.dokos_specificities.mailing_lists import (
 	TestDokosGlobalUnsubscribeMatch,
 	TestDokosOppositionKeepsExternalOptOut,
 	TestDokosResolverGenericEmailField,
+	TestDokosUnsubscribeTokenKeepsPreferenceFlow,
 )
 from frappe.tests.dokos_specificities.notifications import (
 	TestDokosEventsPortalMenu,

@@ -9,12 +9,15 @@ from frappe import _, msgprint
 from frappe.rate_limiter import rate_limit
 from frappe.utils import cint, cstr, escape_html, get_url, now_datetime
 from frappe.utils.data import add_to_date, getdate
+from frappe.utils.password import decrypt, encrypt
 from frappe.utils.verified_command import get_signed_params, verify_request
 
 # After this percent of failures in every batch, entire batch is aborted.
 # This usually indicates a systemic failure so we shouldn't keep trying to send emails.
 EMAIL_QUEUE_BATCH_FAILURE_THRESHOLD_PERCENT = 0.33
 EMAIL_QUEUE_BATCH_FAILURE_THRESHOLD_COUNT = 10
+
+UNSUBSCRIBE_METHOD = "/api/method/frappe.email.queue.unsubscribe"
 
 # @dokos
 MAILING_LIST_PREFERENCE_TOKEN_TTL = 1800
@@ -84,8 +87,13 @@ def get_unsubscribe_message(unsubscribe_message: str, expose_recipients: str) ->
 
 
 def get_unsubcribed_url(reference_doctype, reference_name, email, unsubscribe_method, unsubscribe_params):
+	recipient = (
+		{"token": encrypt(cstr(email))}
+		if unsubscribe_method == UNSUBSCRIBE_METHOD
+		else {"email": cstr(email)}
+	)
 	params = {
-		"email": cstr(email),
+		**recipient,
 		"doctype": cstr(reference_doctype),
 		"name": cstr(reference_name),
 	}
@@ -97,7 +105,7 @@ def get_unsubcribed_url(reference_doctype, reference_name, email, unsubscribe_me
 
 # @dokos: preference forms submit by POST and shared links omit email.
 @frappe.whitelist(allow_guest=True, methods=["GET", "POST"], rate_limit=None)  # nosemgrep: guest-whitelisted-method  # fmt: skip
-def unsubscribe(doctype: str, name: str, email: str | None = None):
+def unsubscribe(doctype: str, name: str, email: str | None = None, token: str | None = None):
 	# unsubsribe from comments and communications
 	# @dokos
 	request_method = getattr(getattr(frappe.local, "request", None), "method", "GET")
@@ -121,6 +129,10 @@ def unsubscribe(doctype: str, name: str, email: str | None = None):
 		if not verify_request():
 			return
 		return return_mailing_list_preference_form(name, token)
+	# @dokos: decrypt only here. The "verify" branch above reads `token` as its own cache key,
+	# and the email check below must see the recipient that upstream's link encrypts.
+	if token:
+		email = decrypt(token)
 	if not email:
 		return invalid_mailing_list_link()
 	if request_method == "POST":

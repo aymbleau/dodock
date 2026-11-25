@@ -47,6 +47,10 @@ Desk UI
 - Studio repository builds include only published page scripts -> frappe/studio/doctype/studio_app/test_studio_app.py (TestStudioAppBuilder)
 - Studio custom component discovery is scoped to the active app -> inline // @dokos in studio/frontend/src/renderer.ts and src/data/vueComponents.ts
 - Attach control renders filenames as text to prevent HTML injection -> inline // @dokos in frappe/public/js/frappe/form/controls/attach.js
+- Map view popups come from get_popup() with the full row (list/preview fields) and         -> inline // @dokos in
+  get_popup_content() stays disabled (c63fb09694a). The frappe#48327 port (!13595)             frappe/public/js/frappe/views/map/map_view.js
+  re-enabled upstream's name-only properties and popup (Mode A); restored, and its
+  show_title_field_in_link title moved into get_popup().
 - The awesome bar records each pick in frappe.search.memory and re-pins it after the        -> desk_ui.py (TestDokosAwesomeBarSearchMemory)
   awesomebar_search hook results. The mobile-shell port (frappe#44070, !11869) moved both
   paths into open_option / merge_hook_results and dropped the two calls; the phone search

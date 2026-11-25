@@ -23,7 +23,8 @@ from frappe.permissions import reset_perms
 from frappe.tests import IntegrationTestCase
 from frappe.tests.test_model_utils import set_user
 from frappe.tests.utils.test_capabilities import TestService, requires_test_service
-from frappe.utils import add_days, add_months, get_user_by_email, getdate, today
+from frappe.utils import add_days, add_months, get_user_by_email, getdate, nowdate, today
+from frappe.utils.logging import connection_for
 
 if TYPE_CHECKING:
 	from frappe.custom.doctype.custom_field.custom_field import CustomField
@@ -719,19 +720,26 @@ def create_user_without_reference_access():
 	"""Return a user who can write and delete an Auto Repeat but cannot access another user's ToDo."""
 	email = "test_auto_repeat_reference@example.com"
 	if not (user := get_user_by_email(email)):
+		# @dokos: this fork strips ERPNext-style roles out of the shipped fixtures, so
+		# "Accounts User" does not exist on a fresh site; create it instead of relying on
+		# upstream's. Any non-System-Manager role does — ToDo.has_permission() falls back to
+		# the owner/allocated_to/assigned_by check for it, which is what these tests need.
+		if not frappe.db.exists("Role", REFERENCE_TEST_ROLE):
+			frappe.get_doc({"doctype": "Role", "role_name": REFERENCE_TEST_ROLE}).insert()
 		user = (
 			frappe.get_doc(
 				doctype="User",
 				email=email,
 				first_name="Auto Repeat Reference",
 				send_welcome_email=0,
-				roles=[{"role": "Accounts User"}],
+				roles=[{"role": REFERENCE_TEST_ROLE}],
 			)
 			.insert(ignore_permissions=True)
 			.name
 		)
 		frappe.clear_cache(user=user)
 
+	grant_auto_repeat_access(REFERENCE_TEST_ROLE)  # @dokos
 	return user
 
 

@@ -153,7 +153,7 @@ def get_reference_options():
 def get_redirect_uri() -> str:
 	return (
 		f"{get_request_site_address(full_address=True)}"
-		f"?cmd={google_callback.__module__}.{google_callback.__qualname__}"
+		f"/api/method/{google_callback.__module__}.{google_callback.__qualname__}"
 	)
 
 

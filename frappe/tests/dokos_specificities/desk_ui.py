@@ -2830,3 +2830,18 @@ class TestDokosCalendarEventCardStatusAndTitle(FrappeTestCase):
 			r"\.fc \.fc-timegrid-event \.fc-event-title-container \{\s*order: -1;\s*flex-grow: 0;",
 			"Week and day views must show the title first and the time right under it.",
 		)
+
+
+class TestDokosDarkgreyIndicatorContrast(FrappeTestCase):
+	"""@dokos: the darkgrey indicator pill keeps Espresso's light gray surface.
+
+	The palette in espresso/_colors.scss set --surface-gray-5 to #525252 (light) and
+	#afafaf (dark), after colors.css. legacy.css draws the darkgrey pill on that token,
+	so its text was dark on dark gray (e.g. the calendar status legend).
+	"""
+
+	def test_palette_does_not_override_surface_gray_5(self):
+		scss = (Path(frappe.get_app_path("frappe")) / "public/scss/espresso/_colors.scss").read_text(
+			encoding="utf-8"
+		)
+		self.assertNotRegex(scss, r"--surface-gray-5\s*:")

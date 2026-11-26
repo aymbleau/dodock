@@ -55,17 +55,14 @@ tests:
         TIA_BUILD_MAP: "true"
     - when: always
 
-  services:
+  services: &test_services
     - name: mariadb:11.8
       command: ['mariadbd', '--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci', '--character-set-client-handshake=FALSE', '--innodb_read_only_compressed=OFF']
     - name: redis
-      alias: redis_queue
-    - name: redis
-      alias: redis_cache
     - name: rnwood/smtp4dev:3.7.1
       alias: smtp4dev
 
-  variables:
+  variables: &test_variables
     MYSQL_DATABASE: "test_dodock"
     MYSQL_ROOT_PASSWORD: "test_dodock"
 
@@ -78,9 +75,12 @@ tests:
     # whole job.
     - 'retry() { for i in 1 2 3; do "$@" && return 0; echo "retrying: $*" >&2; sleep 5; done; return 1; }'
     - retry bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-path "$CI_PROJECT_DIR"
-    - /ci-utils/setup-redis.sh v1
     - /ci-utils/patch-procfile.sh v1
     - cp -r apps/frappe/test_sites/test_site sites/
+    - &configure_test_redis >-
+      bench config set-common-config -c redis_cache '"redis://redis:6379/0"' -c redis_queue '"redis://redis:6379/1"' ;
+      bench --site test_site set-config redis_cache redis://redis:6379/0 ;
+      bench --site test_site set-config redis_queue redis://redis:6379/1 ;
     - retry bench setup requirements --dev
     - env/bin/pip install --no-deps -e apps/frappe/flow/harness
     - bench --site test_site add-to-hosts
@@ -154,22 +154,10 @@ ui_tests:
         - playwright.config.js
         - .gitlab-ci.yml
 
-  services:
-    - name: mariadb:11.8
-      command: ['mariadbd', '--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci', '--character-set-client-handshake=FALSE', '--innodb_read_only_compressed=OFF']
-    - name: redis
-      alias: redis_queue
-    - name: redis
-      alias: redis_cache
-    # UI tests only: the realtime specs need the socketio process
-    - name: redis
-      alias: redis_socketio
-    - name: rnwood/smtp4dev:3.7.1
-      alias: smtp4dev
+  services: *test_services
 
   variables:
-    MYSQL_DATABASE: "test_dodock"
-    MYSQL_ROOT_PASSWORD: "test_dodock"
+    <<: *test_variables
     PLAYWRIGHT_BROWSERS_PATH: "$CI_PROJECT_DIR/.playwright-browsers"
 
   cache:
@@ -189,11 +177,11 @@ ui_tests:
     - 'retry() { for i in 1 2 3; do "$@" && return 0; echo "retrying: $*" >&2; sleep 5; done; return 1; }'
     - /ci-utils/section.sh collapsed bench-setup "Setting up bench"
     - retry bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-path /builds/dokos/dodock/
-    - /ci-utils/setup-redis.sh v1
     - /ci-utils/patch-procfile.sh v1
     # keep socketio running: playwright/tests/socket_updates.spec.js exercises realtime
     - sed -i 's/^# socketio:/socketio:/' Procfile
     - cp -r apps/frappe/test_sites/test_site sites/
+    - *configure_test_redis
     - retry bench setup requirements --dev
     - bench --site test_site add-to-hosts
     - bench start &> bench_start.log &

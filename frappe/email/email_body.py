@@ -8,6 +8,7 @@ import os
 import re
 from email import policy
 from email.charset import QP, Charset
+from email.header import Header  # @dokos
 from email.mime.multipart import MIMEMultipart
 from email.utils import formataddr
 from typing import TYPE_CHECKING
@@ -357,7 +358,7 @@ class EMail:
 	def make(self):
 		"""build into msg_root"""
 		headers = {
-			"Subject": str(Header(sanitize_email_header(strip(self.subject)), "utf-8")),
+			"Subject": str(Header(sanitize_email_header(strip(self.subject)), "utf-8")),  # @dokos
 			"From": self.sender,
 			"To": ", ".join(self.recipients) if self.expose_recipients == "header" else "<!--recipient-->",
 			"Date": email.utils.formatdate(),

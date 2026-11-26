@@ -221,6 +221,9 @@ Date control and list filters — JS, no runtime Python test
 
 Email receiver
 - The incoming email module imports successfully with its fork-only type hints. -> HERE (TestDokosEmailReceiverImport)
+- EMail.make encodes the Subject with email.header.Header (a2140d2d0aa, policy.SMTP):      -> HERE (TestDokosEmailSubjectHeader)
+  upstream dropped Header, so the backport of frappe#48439 removed its import and left the
+  fork's Subject line with an undefined name (NameError on every outgoing email).
 
 Email Account (per-folder IMAP sync)
 - EmailAccount's per-folder IMAP sync (`# @dokos`): build_email_sync_rule(folder) reads    -> frappe/email/doctype/email_account/
@@ -7061,6 +7064,29 @@ class TestDokosEmailReceiverImport(TestCase):
 		from frappe.email.receive import Email
 
 		self.assertTrue(callable(Email))
+
+
+class TestDokosEmailSubjectHeader(FrappeTestCase):
+	"""@dokos: ``EMail.make`` encodes the Subject with ``email.header.Header``.
+
+	Dodock sends mail with ``policy.SMTP`` (a2140d2d0aa) and encodes the subject itself.
+	Upstream builds the Subject from the plain string and no longer imports ``Header``, so a
+	port that takes the upstream import block leaves the fork's Subject line with an undefined
+	name: every outgoing email fails with ``NameError``.
+	"""
+
+	def test_non_ascii_subject_is_encoded(self):
+		from frappe.email.email_body import get_email
+
+		mail = get_email(
+			recipients=["recipient@example.com"],
+			sender="sender@example.com",
+			subject="Réunion d'équipe",
+			msg="Bonjour",
+		).as_string()
+
+		subject_line = next(line for line in mail.splitlines() if line.startswith("Subject:"))
+		self.assertIn("=?utf-8?", subject_line.lower())
 
 
 class TestDokosSQLiteSearchBusyTimeout(TestCase):

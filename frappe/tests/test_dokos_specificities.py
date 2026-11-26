@@ -1278,6 +1278,12 @@ Calendar (desk view: fork-only status legend, FullCalendar instance, stylesheet 
   Both restored. The `.fc-event` border/radius/margin/padding inside the block stays
   dropped — #41278 rebuilt the chip geometry and now owns it.
 
+Calendar readability (month view, event order, palette)
+- Month-view events stay on one line with the time first; events sort by start, longest   -> desk_ui.py (TestDokosCalendarReadableMonthView)
+  first, before the list order (multi-day events on top); event colors use the
+  surface-3 / ink-9 pair (WCAG AA). Upstream #41278 stacked title over time
+  (column-reverse) and #41804 ordered events strictly by the list sort.
+
 List paging area (footer layout)
 - setup_paging_area() puts "Load More" in `.level-left` and the page-size group in         -> HERE (TestDokosListPagingAreaLayout)
   `.level-right`; upstream has them the other way round (origin d3260d1bf0, "fix: multiple

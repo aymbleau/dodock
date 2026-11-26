@@ -3158,3 +3158,48 @@ class TestDokosTrimTableSingleHandler(FrappeTestCase):
 			"@dokos: customize_form.js defines its own trim_table again; the controller in "
 			"public/js/frappe/doctype/index.js already handles it (2ff4ae1b1db).",
 		)
+
+
+class TestDokosCalendarReadableMonthView(FrappeTestCase):
+	"""@dokos: the calendar keeps the v4 reading order and a readable palette.
+
+	The Espresso port (#41278, 3770f933d46) stacked the title above the time on every
+	event card (``column-reverse``), so each month-view entry took two lines. The
+	attendance sorting port (#41804, cf935ee5f48) ordered events strictly by the list
+	sort order (last modified), so multi-day events landed in the middle of a day. The
+	soft surface-1 / ink-7 pair also failed WCAG AA for several families (amber 3.0:1).
+	Customers who moved from v4 lost a calendar they read at a glance (support ticket,
+	2026-11-26).
+	"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		root = Path(frappe.get_app_path("frappe")) / "public"
+		cls.js = (root / "js/frappe/views/calendar/calendar.js").read_text(encoding="utf-8")
+		cls.scss = (root / "scss/desk/calendar.scss").read_text(encoding="utf-8")
+
+	def test_events_are_ordered_by_start_then_duration(self):
+		self.assertIn(
+			'eventOrder: ["start", "-duration", "-allDay", "_calendar_order"]',
+			self.js,
+			"Events must sort by start, longest first, before the list order: "
+			"multi-day events stay on top of each day.",
+		)
+
+	def test_time_comes_before_the_title(self):
+		self.assertNotIn(
+			"column-reverse",
+			self.scss,
+			"calendar.scss must not put the title above the time (column-reverse).",
+		)
+		self.assertRegex(
+			self.scss,
+			r"\.fc \.fc-daygrid-event \.fc-event-main-frame \{\s*flex-direction: row;",
+			"Month-view events must stay on one line.",
+		)
+
+	def test_palette_uses_the_high_contrast_pair(self):
+		self.assertIn("var(--surface-${name}-3)", self.js)
+		self.assertIn("var(--ink-${name}-9)", self.js)
+		self.assertNotIn("var(--surface-${name}-1)", self.js)

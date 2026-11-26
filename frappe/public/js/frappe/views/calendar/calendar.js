@@ -733,10 +733,23 @@ frappe.views.Calendar = class frappeCalendar {
 		const custom = this.settings?.get_hover_card?.(info, this);
 		if (custom) return custom;
 
-		return this.make_hover_card(
-			info,
-			this.get_preview_rows(info, Object.keys(this.preview_fields || {}))
-		);
+		const rows = this.get_preview_rows(info, Object.keys(this.preview_fields || {}));
+		return this.make_hover_card(info, [...this.get_status_rows(info, rows), ...rows]);
+	}
+
+	// @dokos: the status dot is color-only: spell the status out, unless a preview field shows it
+	get_status_rows(info, rows) {
+		const status_field = this.field_map.secondary_status;
+		const status_value = status_field && info.event.extendedProps[status_field];
+		if (!status_value || rows.some((row) => row.value === __(String(status_value)))) {
+			return [];
+		}
+		return [
+			{
+				label: __(frappe.meta.get_label(this.doctype, status_field)),
+				value: __(status_value),
+			},
+		];
 	}
 
 	// @dokos: rows: [{ label, value }], where value is a string or a Node. Strings stay plain text.
@@ -873,7 +886,11 @@ frappe.views.Calendar = class frappeCalendar {
 			}
 
 			if ((d.secondary_status || d.status) && me.secondary_status_color) {
-				d.classNames.push(me.secondary_status_color[d.secondary_status || d.status] || "");
+				const status_color = me.secondary_status_color[d.secondary_status || d.status];
+				if (status_color) {
+					// @dokos: fc-status-* draws a status dot on the card (see calendar.scss)
+					d.classNames.push(status_color, "fc-status", `fc-status-${status_color}`);
+				}
 			}
 
 			// @dokos: the fork does the exclusive-end conversion through

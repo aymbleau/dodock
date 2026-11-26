@@ -147,8 +147,8 @@ th.fc-col-header-cell {
 // @dokos: time first, as in v4. Upstream stacks the title above the time on every
 // card (reversed flex column), so each month-view entry takes two lines and a month no
 // longer fits on one screen. The month grid keeps one line per event
-// ("10:00 - 12:00 Title", the title cut with an ellipsis); week and day views keep
-// the time above the title.
+// ("10:00 - 12:00 Title", the title cut with an ellipsis); week and day views put
+// the title first and the time right under it, as in Google Calendar.
 .fc .fc-daygrid-event .fc-event-main-frame,
 .fc .fc-timegrid-event .fc-event-main-frame {
 	flex-direction: column;
@@ -172,6 +172,81 @@ th.fc-col-header-cell {
 		min-width: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;
+	}
+}
+
+// @dokos: week and day views: the title first, the time right under it, both at
+// the top of the card (FullCalendar grows the title, which pushed the time down)
+.fc .fc-timegrid-event .fc-event-title-container {
+	order: -1;
+	flex-grow: 0;
+}
+
+// @dokos: events under 30 minutes keep FullCalendar's single line: title, then time
+.fc .fc-timegrid-event-short .fc-event-main-frame {
+	flex-direction: row;
+	gap: 4px;
+
+	.fc-event-time::after {
+		content: none;
+	}
+}
+
+// @dokos: Calendar View secondary status, as a dot left of the title (class set in
+// calendar.js prepare_events); the hover card spells the status out. Not printed
+// (calendar_print.js sets fc--unstyled)
+.fc:not(.fc--unstyled) {
+	.fc-daygrid-event.fc-status .fc-event-main-frame::before,
+	.fc-timegrid-event.fc-status .fc-event-title-container::before {
+		content: "";
+		flex-shrink: 0;
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		box-shadow: 0 0 0 1.5px var(--surface-base);
+		background: currentColor;
+	}
+
+	.fc-daygrid-event.fc-status .fc-event-main-frame::before {
+		align-self: center;
+	}
+
+	.fc-timegrid-event.fc-status .fc-event-title-container {
+		display: flex;
+		gap: 4px;
+
+		&::before {
+			margin-top: calc((1lh - 7px) / 2);
+		}
+	}
+
+	// same color tokens as the legend's indicator pills (indicator.scss)
+	$status-colors: green, cyan, blue, orange, yellow, gray, grey, red, pink, darkgrey, purple,
+		light-blue;
+	@each $color in $status-colors {
+		.fc-status-#{"" + $color} {
+			&.fc-daygrid-event .fc-event-main-frame::before,
+			&.fc-timegrid-event .fc-event-title-container::before {
+				background: var(--text-on-#{$color});
+			}
+
+			// the list view already has a dot: give it the status color (FullCalendar
+			// sets its border-color inline)
+			&.fc-list-event .fc-list-event-dot {
+				border-color: var(--text-on-#{$color}) !important;
+			}
+		}
+	}
+
+	.fc-status-darkgray {
+		&.fc-daygrid-event .fc-event-main-frame::before,
+		&.fc-timegrid-event .fc-event-title-container::before {
+			background: var(--text-on-darkgrey);
+		}
+
+		&.fc-list-event .fc-list-event-dot {
+			border-color: var(--text-on-darkgrey) !important;
+		}
 	}
 }
 

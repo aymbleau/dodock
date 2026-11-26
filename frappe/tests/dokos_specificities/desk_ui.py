@@ -3203,3 +3203,34 @@ class TestDokosCalendarReadableMonthView(FrappeTestCase):
 		self.assertIn("var(--surface-${name}-3)", self.js)
 		self.assertIn("var(--ink-${name}-9)", self.js)
 		self.assertNotIn("var(--surface-${name}-1)", self.js)
+
+
+class TestDokosCalendarEventCardStatusAndTitle(FrappeTestCase):
+	"""@dokos: event cards show the Calendar View secondary status and read like Google Calendar.
+
+	The status dot (56f6b5b7a53) was fixed on v5 only, so develop showed the status in the
+	legend alone. In week and day views FullCalendar grows the title container, which
+	pushed the time to the bottom of long events.
+	"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		root = Path(frappe.get_app_path("frappe")) / "public"
+		cls.js = (root / "js/frappe/views/calendar/calendar.js").read_text(encoding="utf-8")
+		cls.scss = (root / "scss/desk/calendar.scss").read_text(encoding="utf-8")
+
+	def test_events_carry_the_status_classes(self):
+		self.assertIn('d.classNames.push(status_color, "fc-status", `fc-status-${status_color}`)', self.js)
+		self.assertIn(".fc-daygrid-event.fc-status .fc-event-main-frame::before", self.scss)
+		self.assertIn(".fc-timegrid-event.fc-status .fc-event-title-container::before", self.scss)
+
+	def test_hover_card_spells_the_status_out(self):
+		self.assertIn("...this.get_status_rows(info, rows)", self.js)
+
+	def test_week_view_puts_the_time_under_the_title(self):
+		self.assertRegex(
+			self.scss,
+			r"\.fc \.fc-timegrid-event \.fc-event-title-container \{\s*order: -1;\s*flex-grow: 0;",
+			"Week and day views must show the title first and the time right under it.",
+		)

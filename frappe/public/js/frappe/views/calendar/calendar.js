@@ -995,7 +995,7 @@ frappe.views.Calendar = class frappeCalendar {
 		const is_tentative = this.is_tentative_event?.(d);
 		if (is_tentative || frappe.views.is_outlined_event(this.event_color_style, d)) {
 			d.borderColor = d.textColor;
-			d.backgroundColor = "transparent";
+			d.backgroundColor = "var(--card-bg)";
 			d.classNames = (d.classNames || []).concat(
 				is_tentative ? ["fc-event--outlined", "fc-event--tentative"] : "fc-event--outlined"
 			);

@@ -234,7 +234,8 @@ $light-yellow: #fef4e2 !default; // @dokos
 	--surface-gray-2: #f3f3f3;
 	--surface-gray-3: #ededed;
 	--surface-gray-4: #e2e2e2;
-	--surface-gray-5: #525252;
+	// @dokos: --surface-gray-5 comes from css/espresso/colors.css: legacy.css draws the
+	// darkgrey indicator pill on it, and this palette's dark value hid the pill text
 	--surface-gray-6: #383838;
 	--surface-gray-7: #171717;
 	--surface-red-1: #fff7f7;
@@ -309,7 +310,8 @@ $light-yellow: #fef4e2 !default; // @dokos
 	--surface-gray-2: #2b2b2b;
 	--surface-gray-3: #343434;
 	--surface-gray-4: #424242;
-	--surface-gray-5: #afafaf;
+	// @dokos: --surface-gray-5 comes from css/espresso/colors.css: legacy.css draws the
+	// darkgrey indicator pill on it, and this palette's dark value hid the pill text
 	--surface-gray-6: #d4d4d4;
 	--surface-gray-7: #f8f8f8;
 	--surface-red-1: #361515;

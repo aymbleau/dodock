@@ -497,6 +497,13 @@ Query report view (Tabulator grid + CSV prepared reports) — JS, no runtime tes
   port of upstream #43391) raised UnboundLocalError on title_value. It now falls back
   to the name, as upstream does.
 
+Query builder (child table permissions)
+- Engine keeps `child_permission_filters` (the query filters, None with or_filters) and  -> HERE (TestDokosChildPermissionQueryFilters)
+  hands them to the fork's `child_permission_query_conditions` hooks when a child table
+  is read through its parent (Email Group Member Source, origin 842cbfe74e4). The PR
+  #48365 port (dokos/dodock!13660, -Xtheirs) deleted the assignment while the @dokos
+  hook call stayed: AttributeError on every permission-checked child table query.
+
 Query builder (postgres support)
 - The date-part query functions Month/Quarter/Year (frappe/query_builder/custom.py)        -> HERE (TestDokosPostgresDatePartFunctions)
   emit dialect-specific SQL: on MariaDB the native YEAR()/MONTH()/QUARTER(), on
@@ -2397,6 +2404,38 @@ class TestDokosUpdatePasswordExpiredLink(FrappeTestCase):
 				f"@dokos: update-password.html's 410 handler must read '{needle}' — the dokos "
 				"payload is an object {message, indicator, primary_action}, not a plain string.",
 			)
+
+
+class TestDokosChildPermissionQueryFilters(FrappeTestCase):
+	"""child_permission_query_conditions hooks receive the query filters (see catalog)."""
+
+	HOOK = "frappe.email.doctype.email_group_member_source.email_group_member_source.get_permission_query_conditions"
+
+	def _build(self, **kwargs):
+		calls = []
+
+		def fake_hook(user=None, filters=None):
+			calls.append(filters)
+			return "1 = 0"
+
+		with patch(self.HOOK, side_effect=fake_hook):
+			query = frappe.qb.get_query(
+				"Email Group Member Source",
+				fields=["name"],
+				parent_doctype="Email Group Member",
+				ignore_permissions=False,
+				**kwargs,
+			)
+		return calls, query.get_sql()
+
+	def test_hook_receives_query_filters(self):
+		calls, sql = self._build(filters={"parent": "EGM-guard"})
+		self.assertEqual(calls, [{"parent": "EGM-guard"}])
+		self.assertIn("(1 = 0)", sql)
+
+	def test_hook_receives_no_filters_with_or_filters(self):
+		calls, _sql = self._build(filters={"parent": "EGM-guard"}, or_filters={"origin_type": "Manual"})
+		self.assertEqual(calls, [None])
 
 
 class TestDokosPostgresDatePartFunctions(FrappeTestCase):

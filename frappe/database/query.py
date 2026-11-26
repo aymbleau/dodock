@@ -265,6 +265,9 @@ class Engine:
 		self.is_postgres = db_type == "postgres"
 		self.is_sqlite = db_type == "sqlite"
 		self.user = user or frappe.session.user
+		# @dokos: filters handed to child_permission_query_conditions hooks (see apply_permissions);
+		# origin 842cbfe74e4, dropped once by the PR #48365 port (-Xtheirs)
+		self.child_permission_filters = filters if not or_filters else None
 		self.reference_doctype = reference_doctype
 		self.apply_permissions = not ignore_permissions
 		self.ignore_user_permissions = ignore_user_permissions

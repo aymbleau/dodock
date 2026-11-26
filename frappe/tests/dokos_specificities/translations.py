@@ -362,6 +362,14 @@ class TestDokosTranslatedDoctypeNameContext(FrappeTestCase):
 		self.assertEqual(info["gender"].get("translation_context"), "Gender")
 		self.assertEqual(info["name"].get("translation_context"), "User")
 
+	def test_report_export_plain_columns_have_no_translation_context(self):
+		# @dokos: `translation_context` must be reset per column; a port that drops the
+		# initializer raises UnboundLocalError on any column that is not `name` or a translated Link.
+		from frappe.desk.reportview import get_field_info
+
+		info = get_field_info(["`tabUser`.`email`"], "User")
+		self.assertIsNone(info[0]["translation_context"])
+
 	def test_dashboard_chart_group_by_labels_use_the_doctype_context(self):
 		from frappe.desk.doctype.dashboard_chart.dashboard_chart import get_group_by_chart_config
 

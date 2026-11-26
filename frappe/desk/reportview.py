@@ -807,6 +807,7 @@ def get_field_info(fields, parent_doctype, group_by: str | None = None):
 
 		doctype = doctype or parent_doctype
 		options = None
+		translation_context = None  # @dokos
 		ignore_user_permissions = 0
 
 		# Special-case the primary `name` column on the parent doctype

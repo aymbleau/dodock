@@ -115,8 +115,9 @@
 	--fc-today-bg-color: transparent;
 	--fc-highlight-color: var(--surface-blue-2);
 	--fc-now-indicator-color: var(--ink-red-5);
-	--fc-event-bg-color: var(--surface-blue-1);
-	--fc-event-text-color: var(--ink-blue-7);
+	// @dokos: same surface-3 / ink-9 pair as prepare_colors (calendar.js)
+	--fc-event-bg-color: var(--surface-blue-3);
+	--fc-event-text-color: var(--ink-blue-9);
 	// background of the "+n more" popover
 	--fc-page-bg-color: var(--surface-elevation-1);
 	--fc-neutral-bg-color: var(--surface-gray-2);
@@ -194,12 +195,35 @@ th.fc-col-header-cell {
 	display: none;
 }
 
-// title above, time below it
+// @dokos: time first, as in v4. Upstream stacks the title above the time on every
+// card (reversed flex column), so each month-view entry takes two lines and a month no
+// longer fits on one screen. The month grid keeps one line per event
+// ("10:00 - 12:00 Title", the title cut with an ellipsis); week and day views keep
+// the time above the title.
 .fc .fc-daygrid-event .fc-event-main-frame,
 .fc .fc-timegrid-event .fc-event-main-frame {
-	flex-direction: column-reverse;
+	flex-direction: column;
 	min-width: 0;
 	flex: 1;
+}
+
+.fc .fc-daygrid-event .fc-event-main-frame {
+	flex-direction: row;
+	align-items: baseline;
+	gap: 4px;
+	white-space: nowrap;
+
+	.fc-event-time {
+		flex-shrink: 0;
+		margin-right: 0;
+	}
+
+	.fc-event-title-container,
+	.fc-event-title {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
 }
 
 // chip anatomy: [accent bar] [title / time]
@@ -236,11 +260,11 @@ th.fc-col-header-cell {
 
 // in the timegrid the title keeps the event color; the time goes quiet
 .fc-timegrid-event .fc-event-time {
-	color: var(--ink-gray-6);
+	color: var(--ink-gray-7); // @dokos: ink-gray-6 was too faint on the stronger surfaces
 }
 
 .fc-event.fc-event-past {
-	opacity: 0.5;
+	opacity: 0.7; // @dokos: 0.5 halved the text contrast of every past event
 }
 
 .fc-daygrid-day-top {
@@ -255,14 +279,16 @@ th.fc-col-header-cell {
 .fc-daygrid-dot-event {
 	padding: 3px;
 	display: flex;
-	flex-direction: column-reverse;
+	flex-direction: row; // @dokos: time first, on one line (see .fc-daygrid-event above)
+	gap: 4px;
+	white-space: nowrap;
 	align-items: normal;
 	// no !important — per-event inline colors should win
 	color: var(--ink-blue-7);
 
 	.fc-event-time {
 		font-weight: normal;
-		margin-top: 2px;
+		flex-shrink: 0; // @dokos
 	}
 
 	.fc-event-title {

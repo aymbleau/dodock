@@ -6,6 +6,9 @@ import re
 
 import frappe
 from frappe import _
+from frappe.core.doctype.data_retention_policy.data_retention_policy import (  # @dokos
+	DataRetentionHandler,
+)
 from frappe.core.doctype.user.user import rewrite_owner_fields
 from frappe.core.utils import find
 from frappe.desk.doctype.notification_settings.notification_settings import is_email_notifications_enabled

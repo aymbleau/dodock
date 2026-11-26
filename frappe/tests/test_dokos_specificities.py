@@ -718,6 +718,11 @@ Data protection (GDPR / data retention)
   retention policies). The quick-entry/mandatory port #40149 re-imported address.json
   and silently dropped the flag from address_title (DocType JSON carries no @dokos
   marker) -> the address title would leak past its retention period.
+- hooks.py `data_retention_handlers["User"]` resolves to UserRetentionHandler, a         -> HERE (TestDokosDataRetentionHandlersResolve)
+  DataRetentionHandler subclass (origin 44e7f7a9a6d). The owner-sweep port (PR #48459,
+  -Xtheirs) replaced the DataRetentionHandler import in personal_data_deletion_request.py
+  with upstream's rewrite_owner_fields: the module raised NameError on import, which broke
+  every Personal Data Deletion Request and the User retention policy.
 
 Desk theme / SCSS (recorded, not all guarded)
 - #40139 re-enabled letter-spacing (espresso/_typography.scss) and the ::selection         -> accepted by maintainer
@@ -3046,6 +3051,31 @@ class TestDokosDeskTheme(FrappeTestCase):
 			"@dokos: the $light-yellow bridge value (#fef4e2) must stay — it is consumed by "
 			"desk/list.scss (button-variant).",
 		)
+
+
+class TestDokosDataRetentionHandlersResolve(FrappeTestCase):
+	"""@dokos: every hooks.py ``data_retention_handlers`` path resolves to a DataRetentionHandler.
+
+	The handlers live next to the DocType they process (the User one in
+	personal_data_deletion_request.py, origin 44e7f7a9a6d). The PR #48459 port resolved the
+	import conflict in that module to the upstream side and dropped the DataRetentionHandler
+	import, while ``class UserRetentionHandler(DataRetentionHandler)`` stayed: NameError on
+	import, so Personal Data Deletion Requests and the User retention policy both failed.
+	"""
+
+	def test_data_retention_handler_paths_resolve(self):
+		from frappe import hooks
+		from frappe.core.doctype.data_retention_policy.data_retention_policy import DataRetentionHandler
+
+		for doctype, path in hooks.data_retention_handlers.items():
+			with self.subTest(doctype=doctype, path=path):
+				try:
+					handler = frappe.get_attr(path)
+				except Exception as e:
+					self.fail(
+						f"@dokos: data_retention_handlers[{doctype!r}] -> {path} does not resolve ({e!r})."
+					)
+				self.assertTrue(issubclass(handler, DataRetentionHandler))
 
 
 class TestDokosAddressPIIFields(FrappeTestCase):

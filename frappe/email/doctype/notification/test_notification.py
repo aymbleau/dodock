@@ -1053,6 +1053,7 @@ class TestNotification(IntegrationTestCase):
 		email_account = frappe.get_doc(
 			{
 				"doctype": "Email Account",
+				"name": "_Test Signature Account",  # @dokos
 				"email_id": "notifications@example.com",
 				"add_signature": 1,
 				"signature": signature,

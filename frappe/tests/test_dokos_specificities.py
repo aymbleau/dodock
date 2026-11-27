@@ -1281,6 +1281,10 @@ Fork tests clobbered by the service-aware test port (PR #48312, dokos/dodock!136
   request carrying no credentials. The port deleted the fork's test for it.                  (test_token_request_without_client_credentials_is_rejected)
 - test_multi_queue_burst_consumption_worker_pool stays skipped ("@dokos: Not working       -> inline @dokos in
   in CI"); requires_test_service(BACKGROUND_WORKER) replaced the skip.                        frappe/core/doctype/rq_job/test_rq_job.py
+Fork code clobbered by the SQLite minor fixes port (PR #48510, dokos/dodock!13732, -Xtheirs)
+- frappe.tests.utils.wait_for_job() (fork helper, dokos/dodock 6599b683a7a) was deleted   -> HERE (TestDokosWaitForJobHelper)
+  while test_email_oauth.py still imports it: the whole module failed to import. Upstream
+  only wanted it to return at once when the run declares no background worker.
 Fork code clobbered by the SQLite hardening port (PR #48387, dokos/dodock!13642, -Xtheirs)
 - frappe.model.document.get_docs() and its helpers were deleted while frappe/__init__.py  -> dokos_specificities/document_model.py
   still imports get_docs: `import frappe` failed.
@@ -7106,6 +7110,20 @@ class TestDokosFirstPasswordSizeMessage(FrappeTestCase):
 			str(raised.exception),
 			"La taille du mot de passe dépasse la taille maximum autorisée.",
 		)
+
+
+class TestDokosWaitForJobHelper(TestCase):
+	"""@dokos: frappe.tests.utils.wait_for_job() stays, test_email_oauth.py imports it."""
+
+	def test_wait_for_job_returns_at_once_without_a_worker(self):
+		import time
+
+		from frappe.tests import utils
+
+		with patch("frappe.tests.utils.test_capabilities.is_test_service_available", return_value=False):
+			started = time.monotonic()
+			utils.wait_for_job("dokos-never-enqueued", wait_timeout=5)
+		self.assertLess(time.monotonic() - started, 1)
 
 
 class TestDokosInstallerCompatibility(FrappeTestCase):

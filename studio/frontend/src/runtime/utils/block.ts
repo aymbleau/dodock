@@ -18,6 +18,28 @@ import type { ComponentEvent } from "@/runtime/types/ComponentEvent"
 
 export type styleProperty = keyof CSSProperties | `__${string}`;
 
+// @dokos: the HTML elements a layout container can render as. Landmarks (header, nav, main, aside,
+// footer), regions (section, article), groups (hgroup, figure, form, fieldset) and lists give
+// assistive technologies the page structure that a tree of divs hides.
+export const CONTAINER_ELEMENTS = [
+	"div",
+	"header",
+	"nav",
+	"main",
+	"section",
+	"article",
+	"aside",
+	"footer",
+	"hgroup",
+	"figure",
+	"form",
+	"fieldset",
+	"ul",
+	"ol",
+	"li",
+] as const
+export type ContainerElement = (typeof CONTAINER_ELEMENTS)[number]
+
 /** The editor canvas that shows a block. A block reads its breakpoint and selects itself there. */
 interface BlockCanvas {
 	activeBreakpoint: string | null

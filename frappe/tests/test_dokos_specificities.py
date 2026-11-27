@@ -51,9 +51,8 @@ Desk UI
 - Playwright locates the framework tile by the Dodock title -> inline // @dokos in playwright/tests/app_landing.spec.js
 - Web-form uploads and table controls retain Vue and Sortable globals -> inline // @dokos in frappe/public/js/web_form.bundle.js
 - Studio repository builds include only published page scripts -> frappe/studio/doctype/studio_app/test_studio_app.py (TestStudioAppBuilder)
-- Studio custom component discovery is scoped to the active app -> inline // @dokos in studio/frontend/src/renderer.ts and src/data/vueComponents.ts
-- Email composer treats an HTML-only user signature as empty (strip_html, 5348bbabcae);     -> inline // @dokos in
-  the frappe#48487 port (!13699) took upstream's bare !signature check (Mode B).             frappe/public/js/frappe/views/communication.js
+- Studio custom component discovery is scoped to the active app -> inline // @dokos in studio/frontend/src/runtime/renderer.ts and src/runtime/data/vueComponents.ts
+- Studio containers render as semantic elements (CONTAINER_ELEMENTS) -> inline // @dokos in studio/frontend/src/runtime/utils/block.ts, cypress/component/blocks.cy.ts
 - Attach control renders filenames as text to prevent HTML injection -> inline // @dokos in frappe/public/js/frappe/form/controls/attach.js
 - List sidebar group-by and quick filters offer "Submitted By" (_submitted_by) next to       -> inline // @dokos in
   assigned_to/owner/tags. The frappe#48396 port (!13648) took upstream's is_virtual guard      frappe/public/js/frappe/list/list_view.js

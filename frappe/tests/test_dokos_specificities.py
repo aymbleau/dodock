@@ -138,6 +138,9 @@ Contacts <-> Email Groups (fork-only distribution lists on the Contact form)
   create-permission tests, and the insert failed with "Could not find Role: Sales User".
 
 Desk UI
+- An `add_to_apps_screen` `has_permission` callback gets `app_info` only when its first   -> HERE (TestDokosAppScreenPermissionCallback)
+  parameter is named `app_info` or has no default. Insights' check_app_permission(user=None)
+  got the dict as `user`, frappe.get_roles raised, and Insights left the apps screen.
 - Query report "Save" works with the fork's Tabulator renderer (use_tabulator):     -> inline // @dokos in frappe/public/js/frappe/views/reports/tabulator.js
   TabulatorDataTable exposes getResizedColumnWidths(), as frappe-datatable does.
   The port of PR #46150 (dokos/dodock!13226) read the resized widths from
@@ -6916,3 +6919,41 @@ class TestDokosEmailReceiverImport(TestCase):
 		from frappe.email.receive import Email
 
 		self.assertTrue(callable(Email))
+
+
+def app_screen_permission_with_app_info(app_info):
+	"""Guard fixture: an `add_to_apps_screen` callback that takes app_info."""
+	return app_info.get("name") == "guard-app"
+
+
+def app_screen_permission_no_args():
+	"""Guard fixture: the upstream zero-argument callback shape."""
+	return True
+
+
+def app_screen_permission_with_optional_user(user=None):
+	"""Guard fixture: a callback whose optional first argument is not app_info (Insights shape)."""
+	return user is None
+
+
+class TestDokosAppScreenPermissionCallback(TestCase):
+	"""@dokos: `_has_app_screen_permission()` passes app_info only to callbacks that ask for it."""
+
+	def test_callback_receives_app_info_when_it_asks_for_it(self):
+		from frappe.boot import _has_app_screen_permission
+
+		path = f"{__name__}.app_screen_permission_with_app_info"
+		self.assertTrue(_has_app_screen_permission(path, {"name": "guard-app"}))
+		self.assertFalse(_has_app_screen_permission(path, {"name": "other-app"}))
+
+	def test_zero_argument_callback_still_supported(self):
+		from frappe.boot import _has_app_screen_permission
+
+		path = f"{__name__}.app_screen_permission_no_args"
+		self.assertTrue(_has_app_screen_permission(path, {"name": "guard-app"}))
+
+	def test_optional_argument_with_another_name_keeps_its_default(self):
+		from frappe.boot import _has_app_screen_permission
+
+		path = f"{__name__}.app_screen_permission_with_optional_user"
+		self.assertTrue(_has_app_screen_permission(path, {"name": "guard-app"}))

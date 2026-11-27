@@ -343,23 +343,42 @@ def _has_app_screen_permission(has_permission: str, app_info: dict) -> bool:
 	"""Evaluate an ``add_to_apps_screen`` ``has_permission`` callback.
 
 	@dokos: callbacks may optionally accept ``app_info`` for more granular checks, so
-	the argument is passed only when the callback's signature actually accepts one
-	(detected via :mod:`inspect`, instead of catching ``TypeError`` which would also
-	mask genuine ``TypeError``s raised inside the callback).
+	the argument is passed only when the callback's signature asks for it (see
+	`_accepts_app_info`), instead of catching ``TypeError`` which would also mask genuine
+	``TypeError``s raised inside the callback.
 
 	A broken callback in a third-party app must never abort the whole desk boot, so any
 	failure is logged and treated as "no permission" for that app only.
 	"""
 	try:
 		method = frappe.get_attr(has_permission)
-		try:
-			accepts_argument = bool(inspect.signature(method).parameters)
-		except (TypeError, ValueError):
-			accepts_argument = False
-		return bool(method(app_info) if accepts_argument else method())
+		return bool(method(app_info) if _accepts_app_info(method) else method())
 	except Exception:
 		frappe.log_error(title=f"Failed to evaluate app screen permission: {has_permission}")
 		return False
+
+
+def _accepts_app_info(method) -> bool:
+	"""@dokos: whether an apps screen callback asks for ``app_info`` as its first argument.
+
+	It does when that parameter is named ``app_info`` or has no default. A first parameter
+	with a default and another name, such as ``check_app_permission(user=None)`` in Insights,
+	is left to its default: passing the dict there made ``frappe.get_roles`` fail and hid the
+	app from every user.
+	"""
+	try:
+		parameters = list(inspect.signature(method).parameters.values())
+	except (TypeError, ValueError):
+		return False
+
+	if not parameters:
+		return False
+
+	first = parameters[0]
+	if first.kind not in (first.POSITIONAL_ONLY, first.POSITIONAL_OR_KEYWORD):
+		return False
+
+	return first.name == "app_info" or first.default is first.empty
 
 
 def get_app_data(module_sidebars: dict | None = None) -> list[dict]:  # @dokos

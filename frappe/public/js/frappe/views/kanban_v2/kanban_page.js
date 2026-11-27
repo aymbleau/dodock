@@ -788,10 +788,11 @@ frappe.views.KanbanV2Page = class KanbanV2Page {
 			fieldtype = "Data";
 			condition = "like";
 		}
+		// @dokos: Select metadata can also contain labelled options after grouping by the field.
 		if (df.fieldtype === "Select" && df.options) {
-			options = df.options.split("\n");
-			if (options.length && options[0] !== "") options.unshift("");
-			options = options.join("\n");
+			const choices = Array.isArray(df.options) ? df.options : df.options.split("\n");
+			const first_value = choices[0]?.value ?? choices[0];
+			options = choices.length && first_value !== "" ? ["", ...choices] : choices;
 		}
 		// a tree's box takes the branch under the picked node, as on the list view
 		if (df.fieldtype === "Link" && df.options && frappe.boot.treeviews.includes(df.options)) {

@@ -554,6 +554,12 @@ Calendar (PlanningView drag-to-reschedule / drag-to-reassign)
   filter_area.get() as a native list; a str-only annotation makes every resource load
   raise FrappeTypeError.
 
+Calendar readability (month view, event order, palette)
+- Month-view events stay on one line with the time first; events sort by start, longest   -> desk_ui.py (TestDokosCalendarReadableMonthView)
+  first, before the list order (multi-day events on top); event colors use the
+  surface-3 / ink-9 pair (WCAG AA). Upstream #41278 stacked title over time
+  (column-reverse) and #41804 ordered events strictly by the list sort.
+
 Chart custom options (array merge)
 - A chart's custom array options (e.g. "colors") are prepended to the defaults, not      -> desk_ui.py (TestDokosChartCustomOptionArrays)
   merged index by index (origin 953beb236c). The __proto__ port (#45945,

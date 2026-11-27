@@ -42,57 +42,6 @@
 			box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
 		}
 	}
-
-	// secondary status (Calendar View.secondary_status_field): a dot before the title,
-	// ringed so it stays visible whatever the event background color
-	.fc-event.fc-status .fc-event-main-frame {
-		display: flex;
-		align-items: center;
-
-		&::before {
-			content: "";
-			flex-shrink: 0;
-			width: 7px;
-			height: 7px;
-			margin-right: 4px;
-			border-radius: 50%;
-			box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9);
-		}
-	}
-
-	// timegrid cards stack time and title: pin the dot to the top-left corner
-	.fc-timegrid-event.fc-status .fc-event-main-frame {
-		position: relative;
-		padding-left: 11px;
-
-		&::before {
-			position: absolute;
-			top: 5px;
-			left: 1px;
-		}
-	}
-
-	$status-colors: green, cyan, blue, orange, yellow, gray, grey, red, pink, darkgrey, purple,
-		light-blue;
-	// same color tokens as the legend's indicator pills (indicator.scss)
-	@each $color in $status-colors {
-		.fc-event.fc-status-#{"" + $color} .fc-event-main-frame::before {
-			background: var(--text-on-#{$color});
-		}
-
-		// the list view already has a dot: give it the status color
-		.fc-list-event.fc-status-#{"" + $color} .fc-list-event-dot {
-			border-color: var(--text-on-#{$color}) !important;
-		}
-	}
-
-	.fc-event.fc-status-darkgray .fc-event-main-frame::before {
-		background: var(--text-on-darkgrey);
-	}
-
-	.fc-list-event.fc-status-darkgray .fc-list-event-dot {
-		border-color: var(--text-on-darkgrey) !important;
-	}
 }
 
 // @dokos: the planning view sets --resource-row-height on its wrapper and
@@ -115,8 +64,9 @@
 	--fc-today-bg-color: transparent;
 	--fc-highlight-color: var(--surface-blue-2);
 	--fc-now-indicator-color: var(--ink-red-5);
-	--fc-event-bg-color: var(--surface-blue-1);
-	--fc-event-text-color: var(--ink-blue-7);
+	// @dokos: same surface-3 / ink-9 pair as prepare_colors (calendar.js)
+	--fc-event-bg-color: var(--surface-blue-3);
+	--fc-event-text-color: var(--ink-blue-9);
 	// background of the "+n more" popover
 	--fc-page-bg-color: var(--surface-elevation-1);
 	--fc-neutral-bg-color: var(--surface-gray-2);
@@ -194,12 +144,110 @@ th.fc-col-header-cell {
 	display: none;
 }
 
-// title above, time below it
+// @dokos: time first, as in v4. Upstream stacks the title above the time on every
+// card (reversed flex column), so each month-view entry takes two lines and a month no
+// longer fits on one screen. The month grid keeps one line per event
+// ("10:00 - 12:00 Title", the title cut with an ellipsis); week and day views put
+// the title first and the time right under it, as in Google Calendar.
 .fc .fc-daygrid-event .fc-event-main-frame,
 .fc .fc-timegrid-event .fc-event-main-frame {
-	flex-direction: column-reverse;
+	flex-direction: column;
 	min-width: 0;
 	flex: 1;
+}
+
+.fc .fc-daygrid-event .fc-event-main-frame {
+	flex-direction: row;
+	align-items: baseline;
+	gap: 4px;
+	white-space: nowrap;
+
+	.fc-event-time {
+		flex-shrink: 0;
+		margin-right: 0;
+	}
+
+	.fc-event-title-container,
+	.fc-event-title {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+}
+
+// @dokos: week and day views: the title first, the time right under it, both at
+// the top of the card (FullCalendar grows the title, which pushed the time down)
+.fc .fc-timegrid-event .fc-event-title-container {
+	order: -1;
+	flex-grow: 0;
+}
+
+// @dokos: events under 30 minutes keep FullCalendar's single line: title, then time
+.fc .fc-timegrid-event-short .fc-event-main-frame {
+	flex-direction: row;
+	gap: 4px;
+
+	.fc-event-time::after {
+		content: none;
+	}
+}
+
+// @dokos: Calendar View secondary status, as a dot left of the title (class set in
+// calendar.js prepare_events); the hover card spells the status out. Not printed
+// (calendar_print.js sets fc--unstyled)
+.fc:not(.fc--unstyled) {
+	.fc-daygrid-event.fc-status .fc-event-main-frame::before,
+	.fc-timegrid-event.fc-status .fc-event-title-container::before {
+		content: "";
+		flex-shrink: 0;
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		box-shadow: 0 0 0 1.5px var(--surface-base);
+		background: currentColor;
+	}
+
+	.fc-daygrid-event.fc-status .fc-event-main-frame::before {
+		align-self: center;
+	}
+
+	.fc-timegrid-event.fc-status .fc-event-title-container {
+		display: flex;
+		gap: 4px;
+
+		&::before {
+			margin-top: calc((1lh - 7px) / 2);
+		}
+	}
+
+	// same color tokens as the legend's indicator pills (indicator.scss)
+	$status-colors: green, cyan, blue, orange, yellow, gray, grey, red, pink, darkgrey, purple,
+		light-blue;
+	@each $color in $status-colors {
+		.fc-status-#{"" + $color} {
+			&.fc-daygrid-event .fc-event-main-frame::before,
+			&.fc-timegrid-event .fc-event-title-container::before {
+				background: var(--text-on-#{$color});
+			}
+
+			// the list view already has a dot: give it the status color (FullCalendar
+			// sets its border-color inline)
+			&.fc-list-event .fc-list-event-dot {
+				border-color: var(--text-on-#{$color}) !important;
+			}
+		}
+	}
+
+	.fc-status-darkgray {
+		&.fc-daygrid-event .fc-event-main-frame::before,
+		&.fc-timegrid-event .fc-event-title-container::before {
+			background: var(--text-on-darkgrey);
+		}
+
+		&.fc-list-event .fc-list-event-dot {
+			border-color: var(--text-on-darkgrey) !important;
+		}
+	}
 }
 
 // chip anatomy: [accent bar] [title / time]
@@ -236,11 +284,11 @@ th.fc-col-header-cell {
 
 // in the timegrid the title keeps the event color; the time goes quiet
 .fc-timegrid-event .fc-event-time {
-	color: var(--ink-gray-6);
+	color: var(--ink-gray-7); // @dokos: ink-gray-6 was too faint on the stronger surfaces
 }
 
 .fc-event.fc-event-past {
-	opacity: 0.5;
+	opacity: 0.7; // @dokos: 0.5 halved the text contrast of every past event
 }
 
 .fc-daygrid-day-top {
@@ -255,14 +303,16 @@ th.fc-col-header-cell {
 .fc-daygrid-dot-event {
 	padding: 3px;
 	display: flex;
-	flex-direction: column-reverse;
+	flex-direction: row; // @dokos: time first, on one line (see .fc-daygrid-event above)
+	gap: 4px;
+	white-space: nowrap;
 	align-items: normal;
 	// no !important — per-event inline colors should win
 	color: var(--ink-blue-7);
 
 	.fc-event-time {
 		font-weight: normal;
-		margin-top: 2px;
+		flex-shrink: 0; // @dokos
 	}
 
 	.fc-event-title {

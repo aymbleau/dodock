@@ -2754,3 +2754,94 @@ class TestDokosChartCustomOptionArrays(FrappeTestCase):
 			source,
 			"The upstream __proto__ guard must stay in front of the merge.",
 		)
+
+
+class TestDokosCalendarReadableMonthView(FrappeTestCase):
+	"""@dokos: the calendar keeps the v4 reading order and a readable palette.
+
+	The Espresso port (#41278, 3770f933d46) stacked the title above the time on every
+	event card (``column-reverse``), so each month-view entry took two lines. The
+	attendance sorting port (#41804, cf935ee5f48) ordered events strictly by the list
+	sort order (last modified), so multi-day events landed in the middle of a day. The
+	soft surface-1 / ink-7 pair also failed WCAG AA for several families (amber 3.0:1).
+	Customers who moved from v4 lost a calendar they read at a glance (support ticket,
+	2026-11-26).
+	"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		root = Path(frappe.get_app_path("frappe")) / "public"
+		cls.js = (root / "js/frappe/views/calendar/calendar.js").read_text(encoding="utf-8")
+		cls.scss = (root / "scss/desk/calendar.scss").read_text(encoding="utf-8")
+
+	def test_events_are_ordered_by_start_then_duration(self):
+		self.assertIn(
+			'eventOrder: ["start", "-duration", "-allDay", "_calendar_order"]',
+			self.js,
+			"Events must sort by start, longest first, before the list order: "
+			"multi-day events stay on top of each day.",
+		)
+
+	def test_time_comes_before_the_title(self):
+		self.assertNotIn(
+			"column-reverse",
+			self.scss,
+			"calendar.scss must not put the title above the time (column-reverse).",
+		)
+		self.assertRegex(
+			self.scss,
+			r"\.fc \.fc-daygrid-event \.fc-event-main-frame \{\s*flex-direction: row;",
+			"Month-view events must stay on one line.",
+		)
+
+	def test_palette_uses_the_high_contrast_pair(self):
+		self.assertIn("var(--surface-${name}-3)", self.js)
+		self.assertIn("var(--ink-${name}-9)", self.js)
+		self.assertNotIn("var(--surface-${name}-1)", self.js)
+
+
+class TestDokosCalendarEventCardStatusAndTitle(FrappeTestCase):
+	"""@dokos: event cards show the Calendar View secondary status and read like Google Calendar.
+
+	The status dot sat on the main frame, so it took a line of its own when the frame was a
+	column. In week and day views FullCalendar grows the title container, which pushed the
+	time to the bottom of long events.
+	"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		root = Path(frappe.get_app_path("frappe")) / "public"
+		cls.js = (root / "js/frappe/views/calendar/calendar.js").read_text(encoding="utf-8")
+		cls.scss = (root / "scss/desk/calendar.scss").read_text(encoding="utf-8")
+
+	def test_events_carry_the_status_classes(self):
+		self.assertIn('d.classNames.push(status_color, "fc-status", `fc-status-${status_color}`)', self.js)
+		self.assertIn(".fc-daygrid-event.fc-status .fc-event-main-frame::before", self.scss)
+		self.assertIn(".fc-timegrid-event.fc-status .fc-event-title-container::before", self.scss)
+
+	def test_hover_card_spells_the_status_out(self):
+		self.assertIn("...this.get_status_rows(info, rows)", self.js)
+
+	def test_week_view_puts_the_time_under_the_title(self):
+		self.assertRegex(
+			self.scss,
+			r"\.fc \.fc-timegrid-event \.fc-event-title-container \{\s*order: -1;\s*flex-grow: 0;",
+			"Week and day views must show the title first and the time right under it.",
+		)
+
+
+class TestDokosDarkgreyIndicatorContrast(FrappeTestCase):
+	"""@dokos: the darkgrey indicator pill keeps Espresso's light gray surface.
+
+	The palette in espresso/_colors.scss set --surface-gray-5 to #525252 (light) and
+	#afafaf (dark), after colors.css. legacy.css draws the darkgrey pill on that token,
+	so its text was dark on dark gray (e.g. the calendar status legend).
+	"""
+
+	def test_palette_does_not_override_surface_gray_5(self):
+		scss = (Path(frappe.get_app_path("frappe")) / "public/scss/espresso/_colors.scss").read_text(
+			encoding="utf-8"
+		)
+		self.assertNotRegex(scss, r"--surface-gray-5\s*:")

@@ -68,15 +68,12 @@ const click_frappe_call_button = async (page, label, call_opts) => {
 test.describe("Custom group button behaviour on desk", () => {
 	test.beforeEach(async ({ page, desk }) => {
 		await desk.new_form("Note");
-		// @dokos: the sidebar starts expanded whatever localStorage says, so close it.
-		// Dodock keeps the toggle at `visibility: hidden` until the sidebar is hovered
-		// (`.body-sidebar:hover .sidebar-toggle-btn` in scss/desk/sidebar.scss). A real
-		// hover doesn't survive the sidebar re-rendering as the form view boots, so this
-		// setup step clicks through the visibility gate instead of racing it — what this
-		// spec asserts is custom button behaviour, not whether the toggle is discoverable.
+		// @dokos: use the keyboard-accessible toggle on Dodock's sidebar rail.
 		const sidebar = page.locator(".body-sidebar-container");
 		if (await sidebar.evaluate((el) => el.classList.contains("expanded"))) {
-			await page.locator(".body-sidebar .collapse-sidebar-link").dispatchEvent("click");
+			await sidebar
+				.getByRole("button", { name: "Collapse sidebar", exact: true })
+				.press("Enter");
 			await expect(sidebar).not.toHaveClass(/(^|\s)expanded(\s|$)/);
 		}
 	});

@@ -73,8 +73,11 @@ test.describe("Grid", () => {
 					await touch(session, "touchEnd");
 					await expect(checkbox).toBeChecked({ checked: !checked });
 					await expect
-						.poll(() =>
-							page.evaluate(() => Boolean(cur_frm.doc.phone_nos[0].__checked))
+						.poll(
+							() =>
+								page.evaluate(() =>
+									Boolean(cur_frm.doc.child_table_1[0].__checked)
+								) // @dokos
 						)
 						.toBe(!checked);
 				}

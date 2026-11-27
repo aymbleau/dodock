@@ -1952,7 +1952,8 @@ frappe.views.CommunicationComposer = class {
 	async get_signature(sender_email) {
 		let signature = frappe.boot.user.email_signature;
 
-		if (!strip_html(signature)) {
+		// @dokos: strip_html so an HTML-only signature (e.g. "<p></p>") counts as empty (5348bbabcae)
+		if (!strip_html(signature) && frappe.model.can_read("Email Account")) {
 			let filters = {
 				add_signature: 1,
 			};

@@ -46,6 +46,9 @@ Web form
 - accept() uploads an Attach value only when it is a data URL (";base64"),      -> inline # @dokos in frappe/website/doctype/web_form/web_form.py
   so a file URL with "base64" in its name is kept as is.
 
+Studio
+- Containers render as semantic elements (CONTAINER_ELEMENTS)                     -> inline // @dokos in studio/frontend/src/runtime/utils/block.ts
+
 Migration manifest (patches.txt — the marker-less clobber)
 - Every entry in frappe/patches.txt must resolve on *this* branch.                  -> HERE (TestDokosPatchesTxtIsResolvable)
   patches.txt carries no @dokos marker, so it is clobbered exactly like DocType JSON:

@@ -43,6 +43,8 @@ JS/Vue/HTML behaviour that has no runtime Python test.
   the get_url_to_report_with_filters import (Mode A, NameError).
 - The User Type "set the {2} field" message translates its role, label and DocType     -> permissions.py (TestDokosUserTypePermissionMessageTranslated)
   (f6809d49ea2); the frappe#48330 port (!13632) took upstream's untranslated arguments (Mode B).
+- Web Form accept() only decodes Attach values holding the ';base64' data-URI marker     -> web_form.py (TestDokosWebFormBase64AttachDetection)
+  (39753101e58); the frappe#48489 port (!13696) took upstream's bare "base64" (Mode B).
 - Mailing-list preference links accept POST and omit email; help categories retain their list provider -> guest_endpoints.py (TestDokosGuestPort)
 
 Desk UI

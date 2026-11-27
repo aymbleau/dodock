@@ -265,3 +265,53 @@ class TestDokosWebFormFieldTypeHints(FrappeTestCase):
 			if df["fieldtype"] not in no_value_fields and f"\t\t{df['fieldname']}: DF." not in source
 		]
 		self.assertEqual(missing, [], f"@dokos: WebFormField type hints miss fields: {missing}")
+
+
+class TestDokosWebFormBase64AttachDetection(FrappeTestCase):
+	"""@dokos: accept() treats an Attach value as a new upload only when it holds the
+	data-URI marker ``;base64`` (origin 39753101e58). The frappe#48489 port (!13696) took
+	upstream's bare ``"base64" in value``, so a file URL that merely contains "data:" and
+	"base64" was parsed as a data URI and failed on ``split(",")`` (Mode B).
+	"""
+
+	def test_file_url_containing_base64_is_kept_as_value(self):
+		from frappe.website.doctype.web_form.web_form import accept
+
+		web_form = frappe.get_doc(
+			{
+				"doctype": "Web Form",
+				"title": "_Test Dokos Base64 Web Form",
+				"route": "test-dokos-base64-web-form",
+				"doc_type": "Event",
+				"module": "Website",
+				"published": 1,
+				"login_required": 1,
+				"allow_multiple": 1,
+				"web_form_fields": [
+					{"fieldname": "subject", "fieldtype": "Data", "label": "Title", "reqd": 1},
+					{"fieldname": "starts_on", "fieldtype": "Datetime", "label": "Starts On"},
+					{"fieldname": "image", "fieldtype": "Attach Image", "label": "Image"},
+				],
+			}
+		).insert(ignore_permissions=True)
+		self.addCleanup(frappe.delete_doc, "Web Form", web_form.name, force=True, ignore_permissions=True)
+
+		file_url = "/files/metadata:base64.png"
+		event = accept(
+			web_form=web_form.name,
+			data=json.dumps(
+				{
+					"doctype": "Event",
+					"subject": "_Test Dokos Base64 Attach",
+					"starts_on": "2026-01-01 10:00:00",
+					"image": file_url,
+				}
+			),
+		)
+		self.addCleanup(frappe.delete_doc, "Event", event.name, force=True, ignore_permissions=True)
+
+		self.assertEqual(
+			frappe.db.get_value("Event", event.name, "image"),
+			file_url,
+			"@dokos: a file URL without ';base64' must be stored as-is, not decoded as an upload.",
+		)

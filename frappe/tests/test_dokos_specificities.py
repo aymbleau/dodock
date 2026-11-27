@@ -1293,6 +1293,11 @@ Fork code clobbered by the SQLite query builder port (PR #48383, dokos/dodock!13
   ones. The fork's _PostgresIntDatePart cast now lives in upstream's _IntegerDatePart.
 - frappe.desk.form.utils imported _follow_document again (add_comment NameError).         -> HERE (TestDokosFollowDocumentThrow)
 - test_update_fields was re-enabled (Event has no Repeat On field in Dodock).            -> commented out in test_global_search.py
+Fork code clobbered by the SQLite sequences port (PR #48517, dokos/dodock!13730, -Xtheirs)
+- create_missing_sequences() starts a recreated sequence after the highest *numeric*     -> HERE (TestDokosMissingSequenceNumericSeed)
+  name (_get_max_numeric_name), so a legacy varchar name like "stock" no longer wins      + test_sequence.py
+  MAX(name). The port deleted the helper while its call stayed (NameError) and deleted      (test_create_missing_sequences_ignores_non_numeric_names)
+  the fork's test for it.
 """
 
 import inspect
@@ -7191,3 +7196,26 @@ class TestDokosSQLiteSearchBusyTimeout(TestCase):
 			any("busy_timeout" in statement for statement in statements),
 			"@dokos: SQLiteSearch._set_pragmas() lost PRAGMA busy_timeout",
 		)
+
+
+class TestDokosMissingSequenceNumericSeed(TestCase):
+	"""@dokos: a recreated sequence starts after the highest numeric name (PR #48517 port)."""
+
+	def test_create_missing_sequences_seeds_from_numeric_names(self):
+		from unittest.mock import MagicMock
+
+		from frappe.database import sequence
+
+		fake_db = MagicMock(db_type="mariadb")
+		fake_db.sql.return_value = [[10]]
+		with (
+			patch("frappe.get_all", return_value=["Legacy Autoincrement"]),
+			patch.object(sequence, "db", fake_db),
+			patch.object(sequence, "_get_existing_sequences", return_value=set()),
+			patch.object(sequence, "create_sequence") as create_sequence,
+		):
+			self.assertEqual(sequence.create_missing_sequences(), ["Legacy Autoincrement"])
+
+		query = fake_db.sql.call_args.args[0]
+		self.assertIn("REGEXP '^[0-9]+$'", query, "@dokos: non-numeric names must be ignored")
+		create_sequence.assert_called_once_with("Legacy Autoincrement", check_not_exists=True, start_value=11)

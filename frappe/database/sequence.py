@@ -284,3 +284,20 @@ def _get_existing_sequences() -> set[str]:
 			WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'SEQUENCE'"""
 		)
 	return {r[0] for r in rows}
+
+
+# @dokos: legacy non-numeric names in autoincrement tables
+def _get_max_numeric_name(doctype: str) -> int | None:
+	"""Highest integer name in the doctype's table, ignoring non-numeric names.
+
+	The name column can still be a varchar holding legacy names (e.g. a doctype
+	switched to autoincrement later), where MAX(name) is a text compare.
+	"""
+	if db.db_type == "postgres":
+		query = f"""SELECT MAX(CAST(name AS BIGINT)) FROM "tab{doctype}"
+			WHERE CAST(name AS TEXT) ~ '^[0-9]+$'"""
+	else:
+		query = f"""SELECT MAX(CAST(name AS UNSIGNED)) FROM `tab{doctype}`
+			WHERE name REGEXP '^[0-9]+$'"""
+	max_name = db.sql(query)[0][0]
+	return int(max_name) if max_name is not None else None

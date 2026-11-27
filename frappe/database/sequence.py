@@ -17,6 +17,13 @@ from frappe import db, scrub
 # ref: https://stackoverflow.com/questions/21356375/postgres-9-0-4-sequence-skipping-numbers
 SEQUENCE_CACHE = 0
 
+# SQLite has no native sequences. We emulate them with a small bookkeeping table
+# so autoname:autoincrement doctypes can be named the same way as on
+# MariaDB/Postgres - by fetching a value before the insert. The emulation
+# self-seeds from existing rows, so no separate sequence object needs to be
+# created when a table is set up.
+SQLITE_SEQUENCE_TABLE = "__frappe_sqlite_sequences"
+
 
 def create_sequence(
 	doctype_name: str,
@@ -31,8 +38,39 @@ def create_sequence(
 	min_value: int = 0,
 	max_value: int = 0,
 ) -> str:
-	query = "create sequence" if not temporary else "create temporary sequence"
 	sequence_name = scrub(doctype_name + slug)
+
+	if db.db_type == "sqlite":
+		# `current` stores the last value handed out; nextval returns
+		# current + increment. Seed it so the first nextval returns `start_value`
+		# (defaulting to min_value, then 1 - matching postgres defaults).
+		increment = increment_by or 1
+		minv = min_value or 1
+		maxv = max_value or None
+		start = start_value or minv
+		current = start - increment
+		# Write the declared definition. On conflict we only adopt a row that is
+		# still implicit (declared = 0, e.g. one set_next_val/naming created): the
+		# declaration is authoritative, so it overwrites the placeholder counter and
+		# definition wholesale - a placeholder `current` was only meaningful for the
+		# default step, so keeping it would skew a custom increment. An
+		# already-declared row is left untouched, so recreating never resets it.
+		# Safe: f-string interpolates only the trusted SQLITE_SEQUENCE_TABLE constant.
+		# nosemgrep
+		db.sql(
+			f"INSERT INTO `{SQLITE_SEQUENCE_TABLE}` "
+			"(name, current, increment, min_value, max_value, cycle, declared) "
+			"VALUES (%s, %s, %s, %s, %s, %s, 1) "
+			"ON CONFLICT(name) DO UPDATE SET "
+			"current = excluded.current, increment = excluded.increment, "
+			"min_value = excluded.min_value, max_value = excluded.max_value, "
+			"cycle = excluded.cycle, declared = 1 "
+			"WHERE declared = 0",
+			(sequence_name, current, increment, minv, maxv, 1 if cycle else 0),
+		)
+		return sequence_name
+
+	query = "create sequence" if not temporary else "create temporary sequence"
 
 	if check_not_exists:
 		query += " if not exists"
@@ -73,6 +111,9 @@ def create_sequence(
 
 
 def get_next_val(doctype_name: str, slug: str = "_id_seq") -> int:
+	if db.db_type == "sqlite":
+		return _sqlite_get_next_val(doctype_name, slug)
+
 	sequence_name = scrub(f"{doctype_name}{slug}")
 
 	if db.db_type == "postgres":
@@ -89,6 +130,23 @@ def get_next_val(doctype_name: str, slug: str = "_id_seq") -> int:
 def set_next_val(
 	doctype_name: str, next_val: int, *, slug: str = "_id_seq", is_val_used: bool = False
 ) -> None:
+	if db.db_type == "sqlite":
+		sequence_name = scrub(doctype_name + slug)
+		# Persist the value even if the sequence row doesn't exist yet (e.g. an
+		# explicit integer name on a brand-new autoincrement doctype): create it
+		# as an implicit row so a later create_sequence can still declare it. Match
+		# SETVAL semantics: if next_val was already consumed the next nextval
+		# returns next_val + increment, otherwise it returns next_val itself. A new
+		# implicit sequence has the default increment of 1.
+		# Safe: f-string interpolates only the trusted SQLITE_SEQUENCE_TABLE constant.
+		# nosemgrep
+		db.sql(
+			f"INSERT INTO `{SQLITE_SEQUENCE_TABLE}` (name, current) VALUES (%s, %s) "
+			"ON CONFLICT(name) DO UPDATE SET current = %s - (CASE WHEN %s THEN 0 ELSE increment END)",
+			(sequence_name, next_val if is_val_used else next_val - 1, next_val, 1 if is_val_used else 0),
+		)
+		return
+
 	is_val_used = "false" if not is_val_used else "true"
 
 	db.multisql(
@@ -97,20 +155,6 @@ def set_next_val(
 			"mariadb": f"SELECT SETVAL(`{scrub(doctype_name + slug)}`, {next_val}, {is_val_used})",
 		}
 	)
-
-
-def _get_existing_sequences() -> set[str]:
-	if db.db_type == "postgres":
-		rows = db.sql(
-			"""SELECT sequence_name FROM information_schema.sequences
-			WHERE sequence_schema = 'public'"""
-		)
-	else:
-		rows = db.sql(
-			"""SELECT TABLE_NAME FROM information_schema.TABLES
-			WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'SEQUENCE'"""
-		)
-	return {r[0] for r in rows}
 
 
 def create_missing_sequences() -> list[str]:

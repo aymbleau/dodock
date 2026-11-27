@@ -265,6 +265,11 @@ def app_screen_permission_no_args():
 	return True
 
 
+def app_screen_permission_with_optional_user(user=None):
+	"""Guard fixture: a callback whose optional first argument is not app_info (Insights shape)."""
+	return user is None
+
+
 def app_screen_permission_raises():
 	"""Guard fixture: a third-party callback that blows up."""
 	raise ValueError("third-party app screen callback blew up")
@@ -295,6 +300,13 @@ class TestDokosAppScreenPermissionCallback(FrappeTestCase):
 
 		# The upstream callback shape must keep working — app_info is passed only when accepted.
 		path = f"{__name__}.app_screen_permission_no_args"
+		self.assertTrue(frappe.boot._has_app_screen_permission(path, {"name": "guard-app"}))
+
+	def test_optional_argument_with_another_name_keeps_its_default(self):
+		import frappe.boot
+
+		# check_app_permission(user=None) in Insights got app_info as `user` and the app was hidden.
+		path = f"{__name__}.app_screen_permission_with_optional_user"
 		self.assertTrue(frappe.boot._has_app_screen_permission(path, {"name": "guard-app"}))
 
 	def test_broken_callback_denies_the_app_instead_of_aborting_boot(self):

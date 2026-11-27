@@ -42,6 +42,10 @@ Map view
   the row, get_popup_content stays disabled); the PR #48334 port of the
   show_title_field_in_link title is applied in get_popup_title instead.
 
+Web form
+- accept() uploads an Attach value only when it is a data URL (";base64"),      -> inline # @dokos in frappe/website/doctype/web_form/web_form.py
+  so a file URL with "base64" in its name is kept as is.
+
 Migration manifest (patches.txt — the marker-less clobber)
 - Every entry in frappe/patches.txt must resolve on *this* branch.                  -> HERE (TestDokosPatchesTxtIsResolvable)
   patches.txt carries no @dokos marker, so it is clobbered exactly like DocType JSON:

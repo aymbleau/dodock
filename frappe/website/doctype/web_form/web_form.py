@@ -1166,7 +1166,9 @@ def accept(web_form: str, data: str | dict, web_form_request_key: str | None = N
 		value = data.get(fieldname, None)
 
 		if df and df.fieldtype in ("Attach", "Attach Image"):
-			if value and "data:" in value and "base64" in value:
+			# @dokos: match the data-URI marker ";base64", not a bare "base64" (origin 39753101e58):
+			# a file URL such as /files/metadata:base64.png is a plain value, not an upload.
+			if value and ("data:" in value) and (";base64" in value):
 				files.append((fieldname, value))
 				if not doc.name:
 					doc.set(fieldname, "")

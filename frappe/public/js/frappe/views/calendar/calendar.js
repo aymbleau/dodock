@@ -502,7 +502,10 @@ frappe.views.Calendar = class frappeCalendar {
 			locale: frappe.get_cookie("preferred_language") || frappe.boot.lang || "en",
 			plugins: frappe.FullCalendar.LimitedPlugins,
 			eventDisplay: "block",
-			eventOrder: "_calendar_order",
+			// @dokos: start first, then longest first, so multi-day and all-day events
+			// stay on top of each day as in v4; the list sort order (upstream #41804,
+			// used by the attendance calendar) only breaks ties
+			eventOrder: ["start", "-duration", "-allDay", "_calendar_order"],
 			eventOrderStrict: true,
 			// the toolbar is ours (make_toolbar), not FullCalendar's — no
 			// more stripping fc-button classes and re-adding them after every
@@ -945,8 +948,10 @@ frappe.views.Calendar = class frappeCalendar {
 			if (name === "dark-green") name = "green";
 			if (!families.includes(name)) name = "blue";
 			// tokens instead of resolved hexes, so events flip in dark mode
-			d.backgroundColor = `var(--surface-${name}-1)`;
-			d.textColor = `var(--ink-${name}-7)`;
+			// @dokos: surface-3 / ink-9 instead of surface-1 / ink-7: categories stay
+			// apart at a glance and every family passes WCAG AA (4.5:1) in both themes
+			d.backgroundColor = `var(--surface-${name}-3)`; // @dokos
+			d.textColor = `var(--ink-${name}-9)`; // @dokos
 		};
 
 		// known hexes (picker swatches, old standard palette) map to a
@@ -959,8 +964,10 @@ frappe.views.Calendar = class frappeCalendar {
 			if (family) {
 				apply_family(family);
 			} else {
-				d.backgroundColor = `color-mix(in oklab, ${hex} 14%, var(--surface-base))`;
-				d.textColor = `color-mix(in oklab, ${hex} 55%, var(--ink-gray-9))`;
+				// @dokos: a stronger tint (35% instead of 14%) and a darker text, for
+				// the same reason as the family pair above
+				d.backgroundColor = `color-mix(in oklab, ${hex} 35%, var(--surface-base))`; // @dokos
+				d.textColor = `color-mix(in oklab, ${hex} 35%, var(--ink-gray-9))`; // @dokos
 			}
 		};
 
@@ -988,7 +995,7 @@ frappe.views.Calendar = class frappeCalendar {
 		const is_tentative = this.is_tentative_event?.(d);
 		if (is_tentative || frappe.views.is_outlined_event(this.event_color_style, d)) {
 			d.borderColor = d.textColor;
-			d.backgroundColor = "transparent";
+			d.backgroundColor = "var(--card-bg)";
 			d.classNames = (d.classNames || []).concat(
 				is_tentative ? ["fc-event--outlined", "fc-event--tentative"] : "fc-event--outlined"
 			);

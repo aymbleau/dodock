@@ -645,7 +645,7 @@ frappe.views.Planning = class frappePlanning {
 			d.borderColor = color_name
 				? frappe.ui.color.get(color_name, "default")
 				: d.backgroundColor;
-			d.backgroundColor = "transparent";
+			d.backgroundColor = "var(--card-bg)";
 			d.textColor = "var(--text-color)";
 			d.classNames = (d.classNames || []).concat(
 				is_tentative ? ["fc-event--outlined", "fc-event--tentative"] : "fc-event--outlined"

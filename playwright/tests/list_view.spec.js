@@ -67,7 +67,7 @@ test.describe("List View", () => {
 		// run away. Popover filters lead, being the ones with no control on the page.
 		const banner_text = banner.locator(".filter-banner-text");
 		await expect(banner_text).toBeVisible();
-		await expect(banner_text).toContainText("Reference Type = User");
+		await expect(banner_text).toContainText("Reference Type Equals User"); // @dokos
 		await expect(banner_text).toContainText("Status = Open");
 		await expect(banner_text).toContainText("and 1 more");
 		await expect(banner_text).not.toContainText("Description");

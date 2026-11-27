@@ -138,7 +138,12 @@ test.describe("List View — Column resize handle without System Manager", () =>
 
 	async function select_layout(page, label) {
 		await page.locator(VIEW_SWITCHER).click();
-		await page.locator(".es-menu__item", { hasText: "List View" }).first().hover();
+		// @dokos: the view picker uses short view names.
+		await page
+			.locator(".es-menu__item")
+			.filter({ has: page.locator(".es-menu__label", { hasText: /^List$/ }) })
+			.first()
+			.hover();
 		await page.locator(".es-menu__item", { hasText: label }).first().click();
 		await expect(page.locator(VIEW_SWITCHER)).toContainText(label);
 		await expect(page.locator('.list-row-head [data-fieldname="date"]')).toHaveCount(0);

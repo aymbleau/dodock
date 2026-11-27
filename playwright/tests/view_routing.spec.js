@@ -111,7 +111,9 @@ test.describe("View", () => {
 
 			await page.evaluate(() => frappe.set_route("List", "Communication", "List"));
 			await expect_list_view(page, "List");
-			const list_row = page.locator(".list-row-container", { hasText: "Inbox switch test" });
+			const list_row = page.locator(".list-row-container:visible").filter({
+				has: page.locator(`.list-row-checkbox[data-name="${email.name}"]`),
+			});
 			await expect(list_row).toBeVisible();
 			await expect(list_row.locator(".btn-action")).toHaveCount(0);
 		} finally {

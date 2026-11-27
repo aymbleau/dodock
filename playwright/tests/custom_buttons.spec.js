@@ -70,11 +70,12 @@ test.describe("Custom group button behaviour on desk", () => {
 		await desk.new_form("Note");
 		// @dokos: use the keyboard-accessible toggle on Dodock's sidebar rail.
 		const sidebar = page.locator(".body-sidebar-container");
-		if (await sidebar.evaluate((el) => el.classList.contains("expanded"))) {
+		const body = page.locator("body");
+		if (!(await body.evaluate((el) => el.classList.contains("sidebar-collapsed")))) {
 			await sidebar
 				.getByRole("button", { name: "Collapse sidebar", exact: true })
 				.press("Enter");
-			await expect(sidebar).not.toHaveClass(/(^|\s)expanded(\s|$)/);
+			await expect(body).toHaveClass(/(^|\s)sidebar-collapsed(\s|$)/);
 		}
 	});
 

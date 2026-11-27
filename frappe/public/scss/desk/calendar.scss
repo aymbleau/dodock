@@ -261,14 +261,15 @@ th.fc-col-header-cell {
 	padding: 4px 5px;
 }
 
-// currentColor is the event's inline textColor (its ink-X-7 token),
-// so every chip's bar matches its own color without any JS
+// @dokos: --fc-event-accent is the event's own color (set in calendar.js eventDidMount from
+// prepare_colors). The text color (currentColor) is only a fallback: it is mostly ink, so on
+// its own every event's bar looked black and the colors could not be told apart
 .fc-daygrid-event .fc-event-main::before,
 .fc-timegrid-event .fc-event-main::before {
 	content: "";
-	width: 2px;
+	width: 3px; // @dokos
 	border-radius: 2px;
-	background-color: currentColor;
+	background-color: var(--fc-event-accent, currentColor); // @dokos
 	flex-shrink: 0;
 }
 

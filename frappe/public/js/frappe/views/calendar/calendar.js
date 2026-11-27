@@ -512,6 +512,12 @@ frappe.views.Calendar = class frappeCalendar {
 			// used by the attendance calendar) only breaks ties
 			eventOrder: ["start", "-duration", "-allDay", "_calendar_order"],
 			eventOrderStrict: true,
+			// @dokos: a busy month stays one screen high: each day shows the events that fit
+			// its cell, then "+N more" opens the full list (as Google, Outlook and Apple do)
+			views: {
+				dayGridMonth: { dayMaxEvents: true },
+			},
+			moreLinkContent: (arg) => __("+{0} more", [arg.num]), // @dokos
 			// the toolbar is ours (make_toolbar), not FullCalendar's — no
 			// more stripping fc-button classes and re-adding them after every
 			// re-render
@@ -656,6 +662,10 @@ frappe.views.Calendar = class frappeCalendar {
 					$time.text(`${time} · ${missing_time}`);
 				}
 
+				// @dokos: the accent bar takes the event's own color (see calendar.scss)
+				const accent = info.event.extendedProps._accent_color;
+				if (accent) info.el.style.setProperty("--fc-event-accent", accent);
+
 				me.add_hover_card(info); // @dokos: Espresso hover card replaces the Bootstrap tooltip
 				me.addEventPopup(info);
 			},
@@ -734,7 +744,22 @@ frappe.views.Calendar = class frappeCalendar {
 		if (custom) return custom;
 
 		const rows = this.get_preview_rows(info, Object.keys(this.preview_fields || {}));
-		return this.make_hover_card(info, [...this.get_status_rows(info, rows), ...rows]);
+		return this.make_hover_card(info, [
+			...this.get_timed_span_rows(info), // @dokos
+			...this.get_status_rows(info, rows),
+			...rows,
+		]);
+	}
+
+	// @dokos: a multi-day timed event is drawn in the all-day row (see prepare_events),
+	// which shows no time: the card gives its start and end
+	get_timed_span_rows(info) {
+		const span = info.event.extendedProps._timed_span;
+		if (!span) return [];
+		return [
+			{ label: __("Start"), value: frappe.datetime.str_to_user(span.start) },
+			{ label: __("End"), value: frappe.datetime.str_to_user(span.end) },
+		];
 	}
 
 	// @dokos: the status dot is color-only: spell the status out, unless a preview field shows it
@@ -899,6 +924,7 @@ frappe.views.Calendar = class frappeCalendar {
 			// `d.end = add_days(d.end, 1)` — this is the "exclusive-end rule"
 			// the all-day inference above exists to reach.
 			me.fix_end_date_for_event_render(d);
+			me.show_multi_day_as_all_day(d); // @dokos
 
 			// timed events get the accent bar (see calendar.scss)
 			if (!d.allDay) {
@@ -911,6 +937,31 @@ frappe.views.Calendar = class frappeCalendar {
 
 			return d;
 		});
+	}
+
+	/**
+	 * @dokos: a timed event of 24 hours or more is drawn as a bar in the all-day row, as
+	 * Google Calendar and Outlook do. In the week view, the time grid would draw it as a
+	 * full-height column on each day, which hides the events next to it. The real times are
+	 * kept in `_timed_span`: the hover card shows them and get_update_args restores them.
+	 */
+	show_multi_day_as_all_day(d) {
+		if (d.allDay || !frappe.datetime.validate(d.start) || !frappe.datetime.validate(d.end)) {
+			return;
+		}
+		const start = moment(d.start);
+		const end = moment(d.end);
+		if (end.diff(start, "hours", true) < 24) return;
+
+		d._timed_span = { start: d.start, end: d.end };
+		d.allDay = 1;
+		// a resize in the all-day row would round the times to whole days
+		d.durationEditable = false;
+		d.start = start.format("YYYY-MM-DD");
+		// FullCalendar's exclusive end, set here rather than by fix_end_date_for_event_render
+		// (which runs before): that one converts to the system time zone and can move the
+		// end back by a day. An event that ends at midnight does not cover the next day.
+		d.end = end.clone().subtract(1, "second").add(1, "day").format("YYYY-MM-DD");
 	}
 
 	prepare_colors(d) {
@@ -955,6 +1006,9 @@ frappe.views.Calendar = class frappeCalendar {
 			// apart at a glance and every family passes WCAG AA (4.5:1) in both themes
 			d.backgroundColor = `var(--surface-${name}-3)`; // @dokos
 			d.textColor = `var(--ink-${name}-9)`; // @dokos
+			// @dokos: the accent bar keeps the family's full color; the text color is
+			// too dark to tell families apart
+			d._accent_color = `var(--ink-${name}-6)`;
 		};
 
 		// known hexes (picker swatches, old standard palette) map to a
@@ -971,6 +1025,9 @@ frappe.views.Calendar = class frappeCalendar {
 				// the same reason as the family pair above
 				d.backgroundColor = `color-mix(in oklab, ${hex} 35%, var(--surface-base))`; // @dokos
 				d.textColor = `color-mix(in oklab, ${hex} 35%, var(--ink-gray-9))`; // @dokos
+				// @dokos: the accent bar keeps the hex almost pure; the text color above is
+				// mostly ink, so every hand-picked color looked black in the bar
+				d._accent_color = `color-mix(in oklab, ${hex} 85%, var(--ink-gray-9))`;
 			}
 		};
 
@@ -1031,7 +1088,9 @@ frappe.views.Calendar = class frappeCalendar {
 					frappe.show_alert(__("Unable to update event"));
 					info.revert();
 				} else {
-					if (firstEvent.extendedProps?.rrule) {
+					// @dokos: a multi-day timed event dropped in the time grid needs its
+					// real duration back
+					if (firstEvent.extendedProps?.rrule || firstEvent.extendedProps?._timed_span) {
 						// Fetch some instances of the recurring event that might
 						// be missing because they were out of the displayed range
 						// but now should be displayed because the recurring event
@@ -1052,6 +1111,12 @@ frappe.views.Calendar = class frappeCalendar {
 			name: event.id,
 		};
 
+		// @dokos: a multi-day timed event drawn in the all-day row keeps its times
+		const span = event.extendedProps?._timed_span;
+		if (span) {
+			return this.get_timed_span_update_args(event, span, args);
+		}
+
 		args[this.field_map.start] = me.get_system_datetime(event.start);
 
 		if (this.field_map.allDay) args[this.field_map.allDay] = event.allDay;
@@ -1068,6 +1133,31 @@ frappe.views.Calendar = class frappeCalendar {
 			}
 		}
 
+		args.doctype = event.doctype || this.doctype;
+
+		return { args: args, field_map: this.field_map };
+	}
+
+	/**
+	 * @dokos: moved in the all-day row, the event shifts by whole days and keeps its start
+	 * time; dropped in the time grid, it starts there. Either way it keeps its duration and
+	 * stays a timed event.
+	 */
+	get_timed_span_update_args(event, span, args) {
+		const old_start = moment(span.start);
+		let start = moment(event.start);
+		if (event.allDay) {
+			const days = start
+				.clone()
+				.startOf("day")
+				.diff(old_start.clone().startOf("day"), "days");
+			start = old_start.clone().add(days, "days");
+		}
+		const end = start.clone().add(moment(span.end).diff(old_start));
+
+		args[this.field_map.start] = this.get_system_datetime(start);
+		if (this.field_map.end) args[this.field_map.end] = this.get_system_datetime(end);
+		if (this.field_map.allDay) args[this.field_map.allDay] = 0;
 		args.doctype = event.doctype || this.doctype;
 
 		return { args: args, field_map: this.field_map };

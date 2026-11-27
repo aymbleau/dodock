@@ -73,10 +73,9 @@ test.describe("List View", () => {
 		await expect(banner_text).not.toContainText("Description");
 		await expect(banner_text).toHaveAttribute("title", /Description = a/);
 
-		// the button speaks for the popover only: of the four, reference_type is the
-		// one with no standard control to live in
-		await expect(page.locator(".filter-selector .filter-button .filter-count")).toHaveText(
-			"1"
+		// @dokos: the filter counter includes both standard and popover filters.
+		await expect(page.locator(".filter-selector .filter-button .filter-label")).toHaveText(
+			"4"
 		);
 
 		// the three that do land in standard controls get marked there instead
@@ -104,6 +103,7 @@ test.describe("List View", () => {
 			"Apply Assignment Rule",
 			"Add Tags",
 			"Print",
+			"Add to a mailing list", // @dokos
 		];
 		await desk.go_to_list("ToDo");
 		await desk.clear_filters();
@@ -127,7 +127,7 @@ test.describe("List View", () => {
 		await page.getByRole("button", { name: "Actions", exact: true }).click();
 
 		const menu_items = page.locator('.es-menu [role="menuitem"]');
-		await expect(menu_items).toHaveCount(9);
+		await expect(menu_items).toHaveCount(actions.length); // @dokos
 		for (const [index, action] of actions.entries()) {
 			await expect(menu_items.nth(index)).toContainText(action);
 		}

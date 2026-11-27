@@ -57,7 +57,7 @@ test.describe("Dashboard links", () => {
 		await desk.select_form_tab("Connections");
 		await expect(contact_link.filter({ hasText: "Contact" }).first()).toBeVisible();
 
-		await page.locator('.document-link-badge[data-doctype="Contact"]').click();
+		// @dokos: the card's label opens existing contacts; its Add button creates one.
 		const add_contact = page.getByRole("button", { name: "Add Contact", exact: true });
 		await expect(add_contact).toBeVisible();
 		await add_contact.click();

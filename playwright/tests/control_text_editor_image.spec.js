@@ -1,7 +1,7 @@
 import { test, expect } from "../support";
 
 const DOCTYPE = "Test Text Editor Image";
-const IMAGE = "/assets/frappe/images/frappe-framework-logo.png";
+const IMAGE = "/assets/frappe/images/framework.png"; // @dokos
 
 async function set_content(page, html) {
 	await page.evaluate((html) => cur_frm.set_value("content", html), html);
@@ -35,6 +35,7 @@ test.describe("Text Editor images", () => {
 		await set_content(page, `<p><img src="${IMAGE}" width="120"></p>`);
 
 		const image = desk.get_field("content", "Text Editor").locator("img");
+		await expect.poll(() => image.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0); // @dokos
 		await image.click();
 		const handle = await page.locator(".ql-image-handle-se").boundingBox();
 		await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);

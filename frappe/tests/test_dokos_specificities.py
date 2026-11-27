@@ -1293,6 +1293,10 @@ Fork code clobbered by the SQLite query builder port (PR #48383, dokos/dodock!13
   ones. The fork's _PostgresIntDatePart cast now lives in upstream's _IntegerDatePart.
 - frappe.desk.form.utils imported _follow_document again (add_comment NameError).         -> HERE (TestDokosFollowDocumentThrow)
 - test_update_fields was re-enabled (Event has no Repeat On field in Dodock).            -> commented out in test_global_search.py
+Fork code clobbered by the SQLite minor fixes port (PR #48510, dokos/dodock!13732, -Xtheirs)
+- frappe.tests.utils.wait_for_job() (fork helper, dokos/dodock 6599b683a7a) was deleted   -> HERE (TestDokosWaitForJobHelper)
+  while test_email_oauth.py still imports it: the whole module failed to import. Upstream
+  only wanted it to return at once when the run declares no background worker.
 """
 
 import inspect
@@ -7191,3 +7195,17 @@ class TestDokosSQLiteSearchBusyTimeout(TestCase):
 			any("busy_timeout" in statement for statement in statements),
 			"@dokos: SQLiteSearch._set_pragmas() lost PRAGMA busy_timeout",
 		)
+
+
+class TestDokosWaitForJobHelper(TestCase):
+	"""@dokos: frappe.tests.utils.wait_for_job() stays, test_email_oauth.py imports it."""
+
+	def test_wait_for_job_returns_at_once_without_a_worker(self):
+		import time
+
+		from frappe.tests import utils
+
+		with patch("frappe.tests.utils.test_capabilities.is_test_service_available", return_value=False):
+			started = time.monotonic()
+			utils.wait_for_job("dokos-never-enqueued", wait_timeout=5)
+		self.assertLess(time.monotonic() - started, 1)

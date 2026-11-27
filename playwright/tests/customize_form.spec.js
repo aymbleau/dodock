@@ -72,7 +72,7 @@ test.describe("Customize Form", () => {
 			.click();
 		// @dokos: the original grid row stays visible when its edit form opens.
 		await page
-			.locator('.grid-row-open .form-in-grid select[data-fieldname="color"]')
+			.locator('.grid-row-open .form-in-grid [data-fieldname="color"] select')
 			.selectOption("Green");
 		await page.locator(".grid-row-open .grid-collapse-row").click();
 		await desk.click_primary_button("Update");

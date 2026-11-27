@@ -430,8 +430,12 @@ test.describe("Desk URL shell segment", () => {
 
 		try {
 			await expect.poll(() => pathname(page)).toBe(`/desk/build/todo/${saved}`);
+			await on_route(page, ["Form", "ToDo", saved]);
+			await expect
+				.poll(() => page.evaluate(() => !!frappe.route_flags.replace_route))
+				.toBe(false);
 
-			await page.evaluate(() => frappe.set_route("List", "User"));
+			await page.evaluate(() => frappe.set_route("List", "User", "List"));
 			await on_route(page, ["List", "User", "List"]);
 
 			await page.goBack();

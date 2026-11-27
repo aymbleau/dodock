@@ -80,7 +80,9 @@ test.describe("List View", () => {
 
 		// the three that do land in standard controls get marked there instead
 		const standard_filter = (fieldname) =>
-			page.locator(`.standard-filter-section [data-fieldname="${fieldname}"]`);
+			page.locator(
+				`.standard-filter-section .frappe-control[data-fieldname="${fieldname}"]`
+			); // @dokos
 		await expect(standard_filter("status")).toHaveClass(/has-filter-value/);
 		await expect(standard_filter("description")).toHaveClass(/has-filter-value/);
 
@@ -103,7 +105,6 @@ test.describe("List View", () => {
 			"Apply Assignment Rule",
 			"Add Tags",
 			"Print",
-			"Add to a mailing list", // @dokos
 		];
 		await desk.go_to_list("ToDo");
 		await desk.clear_filters();
@@ -126,8 +127,11 @@ test.describe("List View", () => {
 		).toHaveCSS("display", "none");
 		await page.getByRole("button", { name: "Actions", exact: true }).click();
 
-		const menu_items = page.locator('.es-menu [role="menuitem"]');
-		await expect(menu_items).toHaveCount(actions.length); // @dokos
+		// @dokos: mailing-list eligibility is fetched separately from workflow actions.
+		const menu_items = page.getByRole("menuitem").filter({
+			hasNotText: "Add to a mailing list",
+		});
+		await expect(menu_items).toHaveCount(actions.length);
 		for (const [index, action] of actions.entries()) {
 			await expect(menu_items.nth(index)).toContainText(action);
 		}

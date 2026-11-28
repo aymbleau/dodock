@@ -677,6 +677,10 @@ Mailing lists (Email Group service, resolver, oppositions)
   decoded after the "request"/"verify" actions, whose `token` is a cache token.
   Follow-up: the fork's preference/confirmation links (get_mailing_list_action_url) carry
   the encrypted `token` too; verify_mailing_list_confirmation still accepts `email` links.
+- EmailQueue.send() sends a mailing list email only to the addresses still eligible     -> email_groups.py (TestDokosEmailQueueMailingListEligibility)
+  when it runs, and marks the queue "Sent" when none is left. The frappe#48557 backport
+  (!13748, -Xtheirs) replaced the block with upstream's claim(); restored around it:
+  eligibility before the claim (a refusal stays "Not Sent"), filter after its reload.
 - The mailing-list dialog resumes after "Complete the record" through                     -> inline // @dokos in email_group_dialog/dialog.js
   frappe.route_hooks.after_save, and "Create a contact" pre-fills email_ids (v5 has no
   ContactQuickEntryForm to map a contact_email field).
@@ -1348,6 +1352,7 @@ from frappe.tests.dokos_specificities.email_groups import (
 	TestDokosEmailGroupSendingPreferences,
 	TestDokosEmailGroupSourcesDisplay,
 	TestDokosEmailGroupUnsubscribeEndpoint,
+	TestDokosEmailQueueMailingListEligibility,
 )
 from frappe.tests.dokos_specificities.role_migration import TestDokosRoleDeskSettingsMigration
 from frappe.tests.utils import FrappeTestCase

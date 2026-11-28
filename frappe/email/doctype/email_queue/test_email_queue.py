@@ -113,6 +113,8 @@ class TestEmailQueue(IntegrationTestCase):
 				mail_context.smtp_server.session.sendmail.side_effect = smtplib.SMTPRecipientsRefused(
 					{allowed_email: (code, message)}
 				)
+				# @dokos: the mocked SendMailContext does not release the claim on exit
+				frappe.db.set_value("Email Queue", queue.name, "status", "Not Sent")
 				with patch(
 					"frappe.email.doctype.email_queue.email_queue.SendMailContext", return_value=mail_context
 				):
@@ -137,6 +139,8 @@ class TestEmailQueue(IntegrationTestCase):
 
 		with self.assertRaises(frappe.ValidationError):
 			get_copy_addresses_data(email_group.name, selected_emails=[allowed_email], for_sending=True)
+		# @dokos: the mocked SendMailContext does not release the claim on exit
+		frappe.db.set_value("Email Queue", queue.name, "status", "Not Sent")
 		with (
 			patch.object(queue, "update_status"),
 			patch("frappe.email.doctype.email_queue.email_queue.notify_email_group_delivery_result"),

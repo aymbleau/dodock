@@ -363,7 +363,9 @@ class TestDokosContactCommunicationPreferences(FrappeTestCase):
 		for name in ("get_communication_preferences", "set_commercial_opposition"):
 			method = getattr(contact_module, name, None)
 			self.assertTrue(callable(method), f"@dokos: Contact is missing the {name} endpoint.")
-			self.assertIn(method, frappe.whitelisted, f"@dokos: Contact.{name} must be callable from the form.")
+			self.assertIn(
+				method, frappe.whitelisted, f"@dokos: Contact.{name} must be callable from the form."
+			)
 			self.assertIn(name, contact_js, f"@dokos: the Contact form must call {name}.")
 
 
@@ -452,3 +454,64 @@ class TestDokosEmailGroupUnsubscribeEndpoint(FrappeTestCase):
 			args=frappe._dict(args, action="confirm-marketing"),
 		)
 		self.assertFalse(verify_mailing_list_confirmation("Email Group", self.group.name, self.email))
+
+
+class TestDokosEmailQueueMailingListEligibility(FrappeTestCase):
+	"""@dokos: ``EmailQueue.send()`` sends a mailing list email only to the addresses that are
+	still eligible when it runs, and marks the queue "Sent" when none is left.
+
+	The frappe#48557 backport (!13748, -Xtheirs) replaced this block with the new
+	``claim()`` call. The eligibility check runs before the claim, so a refused send stays
+	"Not Sent"; the filter runs after it, because the claim reloads the recipients.
+	"""
+
+	def setUp(self):
+		self.group = make_email_group(f"_Test Guard Queue {frappe.generate_hash(length=8)}")
+		self.allowed = f"allowed.{frappe.generate_hash(length=8)}@example.com"
+		self.blocked = f"blocked.{frappe.generate_hash(length=8)}@example.com"
+		self.queue = frappe.get_doc(
+			{
+				"doctype": "Email Queue",
+				"reference_doctype": "Email Group",
+				"reference_name": self.group.name,
+				"sender": "sender@example.com",
+				"message": "Test message",
+				"status": "Not Sent",
+				"priority": 1,
+				"recipients": [
+					{"recipient": self.allowed, "status": "Not Sent"},
+					{"recipient": self.blocked, "status": "Not Sent"},
+				],
+			}
+		).insert(ignore_permissions=True)
+		self.addCleanup(frappe.db.commit)
+		self.addCleanup(frappe.delete_doc, "Email Queue", self.queue.name, force=True)
+
+	def send(self, eligible):
+		mail_context = MagicMock()
+		mail_context.__enter__.return_value = mail_context
+		mail_context.build_message.return_value = "Test message"
+		with (
+			patch.object(type(self.queue), "get_current_email_group_recipients", **eligible),
+			patch("frappe.email.doctype.email_queue.email_queue.SendMailContext", return_value=mail_context),
+			patch(
+				"frappe.email.doctype.email_queue.email_queue.notify_email_group_delivery_result"
+			) as notify,
+		):
+			self.queue.send(force_send=True)
+		return mail_context, notify
+
+	def test_send_skips_addresses_no_longer_eligible(self):
+		mail_context, _notify = self.send({"return_value": {self.allowed}})
+		self.assertEqual([call.args for call in mail_context.build_message.call_args_list], [(self.allowed,)])
+
+	def test_queue_is_sent_when_no_address_is_eligible(self):
+		mail_context, notify = self.send({"return_value": set()})
+		mail_context.build_message.assert_not_called()
+		notify.assert_called_once()
+		self.assertEqual(frappe.db.get_value("Email Queue", self.queue.name, "status"), "Sent")
+
+	def test_refused_send_leaves_queue_not_sent(self):
+		with self.assertRaises(frappe.ValidationError):
+			self.send({"side_effect": frappe.ValidationError})
+		self.assertEqual(frappe.db.get_value("Email Queue", self.queue.name, "status"), "Not Sent")

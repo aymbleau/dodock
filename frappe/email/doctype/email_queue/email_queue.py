@@ -217,8 +217,25 @@ class EmailQueue(Document):
 		if not self.can_send_now() and not force_send:
 			return
 
+		# @dokos: checked before the claim, so a refused mailing list send stays "Not Sent"
+		eligible_recipients = (
+			self.get_current_email_group_recipients() if self.reference_doctype == "Email Group" else None
+		)
+
 		if not self.claim():
 			return
+
+		# @dokos: filtered after the claim, because the claim reloads the recipients
+		if eligible_recipients is not None:
+			self.recipients = [
+				recipient
+				for recipient in self.recipients
+				if recipient.is_mail_sent() or recipient.recipient.strip().casefold() in eligible_recipients
+			]
+			if not any(recipient.is_mail_to_be_sent() for recipient in self.recipients):
+				self.update_status(status="Sent", commit=True)
+				notify_email_group_delivery_result(self)
+				return
 
 		with SendMailContext(self, smtp_server_instance, frappe_mail_client) as ctx:
 			ctx.fetch_outgoing_server()

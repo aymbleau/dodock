@@ -943,6 +943,8 @@ export default class GridRow {
 	make_column(df, width, txt, ci) {
 		let me = this;
 		let add_class = this._get_fieldtype_class(df.fieldtype);
+		// @dokos: lets the theme mark read-only columns (lock icon in the heading)
+		if (df.read_only) add_class += " grid-col-read-only";
 
 		let add_style = `flex: 1 0 ${width}px; width: ${width}px;`;
 		if (df.sticky) {

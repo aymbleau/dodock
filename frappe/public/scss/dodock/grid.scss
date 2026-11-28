@@ -91,4 +91,22 @@
 			overflow: auto;
 		}
 	}
+
+	// ── Read-only Columns ─────────────────────────────────────────────────────
+
+	// A lock after the heading of a read-only column, while the document is editable
+	.editable-form .grid-heading-row .grid-static-col.grid-col-read-only .static-area::after {
+		content: "";
+		display: inline-block;
+		width: 12px;
+		height: 12px;
+		margin-left: 6px;
+		vertical-align: -1px;
+		background: var(--dodock-field-lock-icon) center / contain no-repeat;
+	}
+
+	// Read-only cells carry a light tint; editable cells stay white
+	.editable-form .grid-body .grid-static-col.grid-col-read-only {
+		background-color: color-mix(in srgb, var(--dodock-field-readonly-bg) 45%, transparent);
+	}
 }

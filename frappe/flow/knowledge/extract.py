@@ -77,6 +77,7 @@ def _extract_url_source(source) -> list[ExtractedDoc]:
 	for adapter in session.adapters.values():
 		adapter.max_retries = Retry(total=0, read=False)
 	# a redirect could point a validated public URL at an internal service
+	# @dokos: the guarded session checks the address it connects to, so DNS rebinding fails too
 	response = session.get(
 		url,
 		timeout=URL_TIMEOUT,

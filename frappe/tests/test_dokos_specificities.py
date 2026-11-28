@@ -1676,6 +1676,9 @@ Mailing lists (Email Group service, resolver, oppositions)
   request/verify branches (`verify` reads `token` as its own cache key) and before the     TokenKeepsPreferenceFlow)
   `if not email` check; keeps POST, the preference TTL constants and the Email Group
   preference branch. The port (!13580) dropped all three and broke every token link.
+- EmailQueue.send() resolves the Email Group audience before upstream's claim() (#48548) -> mailing_lists.py (TestDokosEmailQueue
+  and filters the reloaded recipients after it; a validation error leaves the queue         SendRechecksEmailGroup)
+  "Not Sent". The port (!13744) dropped the block and mailed opposed members.
 - The mailing-list dialog resumes after "Complete the record" through                     -> inline // @dokos in email_group_dialog/dialog.js
   frappe.route_hooks.after_save (route_options.after_save is never called).
 
@@ -2677,6 +2680,7 @@ from frappe.tests.dokos_specificities.log_storage import (
 from frappe.tests.dokos_specificities.mailing_lists import (
 	TestDokosAddSubscribersAlreadyActive,
 	TestDokosEmailGroupImportFailsLoudly,
+	TestDokosEmailQueueSendRechecksEmailGroup,
 	TestDokosGlobalUnsubscribeMatch,
 	TestDokosOppositionKeepsExternalOptOut,
 	TestDokosResolverGenericEmailField,

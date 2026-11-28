@@ -5,7 +5,7 @@
 See ``frappe/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import frappe
 from frappe.email.doctype.email_group import email_group as email_group_module
@@ -193,3 +193,80 @@ class TestDokosUnsubscribeTokenKeepsPreferenceFlow(FrappeTestCase):
 		unsubscribe(doctype="Email Group", name=group.name, token=encrypt(self.email))
 		self.assertEqual(frappe.local.message_title, "Email Preferences")
 		self.assertFalse(frappe.db.exists("Email Unsubscribe", {"email": self.email}))
+
+
+class TestDokosEmailQueueSendRechecksEmailGroup(FrappeTestCase):
+	"""@dokos: EmailQueue.send() rechecks Email Group eligibility at send time.
+
+	It resolves the audience before upstream's claim() (#48548), so that a validation error
+	leaves the queue "Not Sent", and filters the recipients after it, since claim() reloads
+	them. The port (!13744) dropped the whole block and mailed opposed members.
+	"""
+
+	def setUp(self):
+		from frappe.email.doctype.email_group.email_group_service import add_members
+
+		self.group = make_email_group(f"_Test Guard Queue {frappe.generate_hash(length=8)}")
+		self.allowed = f"allowed.{frappe.generate_hash(length=8)}@example.com"
+		self.blocked = f"blocked.{frappe.generate_hash(length=8)}@example.com"
+		add_members(
+			self.group.name, [self.allowed, self.blocked], origin={"origin_type": "Manual", "active": 1}
+		)
+		self.addCleanup(frappe.db.commit)
+
+	def make_queue(self):
+		communication = frappe.get_doc(
+			{
+				"doctype": "Communication",
+				"communication_type": "Communication",
+				"communication_medium": "Email",
+				"reference_doctype": "Email Group",
+				"reference_name": self.group.name,
+				"sent_or_received": "Sent",
+				"subject": "List message",
+				"sender": "sender@example.com",
+				"bcc": f"{self.allowed}, {self.blocked}",
+			}
+		).insert(ignore_permissions=True)
+		queue = frappe.get_doc(
+			{
+				"doctype": "Email Queue",
+				"communication": communication.name,
+				"reference_doctype": "Email Group",
+				"reference_name": self.group.name,
+				"sender": "sender@example.com",
+				"message": "Test message",
+				"status": "Not Sent",
+				"priority": 1,
+				"recipients": [
+					{"recipient": self.allowed, "status": "Not Sent"},
+					{"recipient": self.blocked, "status": "Not Sent"},
+				],
+			}
+		).insert(ignore_permissions=True)
+		self.addCleanup(frappe.delete_doc, "Email Queue", queue.name, force=True)
+		return queue
+
+	def send(self, queue):
+		mail_context = MagicMock()
+		mail_context.__enter__.return_value = mail_context
+		mail_context.email_account_doc.append_emails_to_sent_folder = False
+		mail_context.build_message.return_value = "Test message"
+		with patch("frappe.email.doctype.email_queue.email_queue.SendMailContext", return_value=mail_context):
+			queue.send()
+		return [call.args for call in mail_context.build_message.call_args_list]
+
+	def test_opposed_member_is_not_mailed(self):
+		from frappe.email.doctype.email_group.email_group_service import create_opposition
+
+		queue = self.make_queue()
+		create_opposition(self.blocked, scope="List", email_group=self.group.name)
+
+		self.assertEqual(self.send(queue), [(self.allowed,)])
+
+	def test_invalid_mailing_list_queue_is_not_claimed(self):
+		queue = self.make_queue()
+		frappe.db.set_value("Communication", queue.communication, "recipients", self.allowed)
+
+		self.assertRaises(frappe.ValidationError, self.send, queue)
+		self.assertEqual(frappe.db.get_value("Email Queue", queue.name, "status"), "Not Sent")

@@ -550,6 +550,12 @@ Automation Flow (Trigger Notification)
   flow-sent notification. The patch move_repeating_notifications_to_automation_flows
   replaced the former Notification.repeat fields with Date Based flows.
 
+Flow Knowledge (URL sources)
+- _extract_url_source() fetches through get_safe_request_session(), which checks the       -> frappe/flow/tests/test_knowledge.py
+  address it connects to, so a host that resolves public for _validate_public_url() and       (test_url_fetch_rechecks_resolved_address)
+  then rebinds to 127.0.0.1 is refused (fork fix 7ff94bb0c8). Upstream #48561 adopted the
+  same session; its -Xtheirs port (dokos/dodock!13749) dropped the `# @dokos` why-comment.
+
 Notifications (generalized external collaboration webhook + Block Editor)
 - Notification dispatches channel "External Collaboration Tool" to                          -> HERE (TestDokosNotificationExternalCollaboration)
   send_an_external_collaboration_tool_msg(), which posts through the generalized

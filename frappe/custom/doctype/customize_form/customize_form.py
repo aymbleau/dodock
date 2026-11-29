@@ -171,7 +171,7 @@ class CustomizeForm(Document):
 		"""
 		if self.allow_auto_repeat:
 			if not meta.has_field("auto_repeat"):
-				insert_after = self.fields[len(self.fields) - 1].fieldname
+				insert_after = self.fields[-1].fieldname if self.fields else None
 				df = dict(
 					fieldname="auto_repeat",
 					label="Auto Repeat",

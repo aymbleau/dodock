@@ -1021,6 +1021,8 @@ Update popup links (GitLab)
   -Xtheirs; restored the `# @dokos` line.
 - web_form.py keeps its Document / DoesNotExistError / load_doctype_module imports        -> HERE (TestWebFormModuleImports)
   (the same port dropped them while the callers stayed).
+- web_form.py keeps `docfield_properties` imported for the fork-only use_meta_fields().    -> HERE (TestWebFormModuleImports)
+  The frappe#48590 port (!13767) resolved its import conflict with -Xtheirs and dropped it.
 
 Password changed notification
 - User.set_new_password() sends an Alert "Your password was changed by {0}" when someone   -> HERE (TestDokosPasswordChangedNotification)

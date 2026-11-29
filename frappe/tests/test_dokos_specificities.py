@@ -1135,6 +1135,10 @@ Auto Repeat (fork-only title sync, `submit_after_creation` field name, repeat lo
   fork's Auto Repeat Log rows stopped being written.
 - AutoRepeat.add_auto_repeat_log() itself stays defined. The port of upstream #44193      -> HERE (TestDokosAutoRepeatSpecificities)
   (ft-pr-44193) deleted the method but kept both `# @dokos` call sites.
+- customize_form.create_auto_repeat_custom_field_if_required() keeps the fork's            -> HERE (TestDokosAutoRepeatSpecificities)
+  `meta.has_field` / `df = dict(...)` shape. The #48602 port (!13769) took upstream's
+  inline create_custom_field(dict(...)) with -Xtheirs, left an unclosed `dict(` and made
+  the module a SyntaxError.
 - AutoRepeatScheduler (fork-only) keeps its frappe.utils imports. The same port            -> HERE (TestDokosAutoRepeatSpecificities)
   stripped add_months/add_years/add_to_date/cint/get_first_day/get_last_day, which only
   the scheduler uses, so every schedule computation raised NameError.
@@ -5940,6 +5944,25 @@ class TestDokosAutoRepeatSpecificities(FrappeTestCase):
 						"(add_months, add_years, add_to_date, cint, get_first_day, get_last_day) "
 						"makes it raise NameError.",
 					)
+
+	def test_customize_form_auto_repeat_field_keeps_fork_shape(self):
+		"""The frappe#48602 port (!13769) merged upstream's create_custom_field(...) call
+		into the fork's ``df = dict(...)`` block with -Xtheirs, which left an unclosed
+		``dict(`` and made customize_form.py a SyntaxError. Import the module and run the
+		method on a DocType without fields: it must add the field with no insert_after.
+		"""
+		from frappe.custom.doctype.customize_form import customize_form
+
+		form = frappe._dict(allow_auto_repeat=1, doc_type="_Test Dokos Empty", fields=[])
+		meta = frappe._dict(has_field=lambda fieldname: False)
+		with patch.object(customize_form, "create_custom_field") as create:
+			customize_form.CustomizeForm.create_auto_repeat_custom_field_if_required(form, meta)
+
+		create.assert_called_once()
+		doctype, df = create.call_args.args
+		self.assertEqual(
+			(doctype, df["fieldname"], df["insert_after"]), ("_Test Dokos Empty", "auto_repeat", None)
+		)
 
 
 class TestDokosPageToolbar(FrappeTestCase):

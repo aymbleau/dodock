@@ -795,7 +795,7 @@ data = columns, result
 		frappe.db.delete("Email Queue")
 		user_email = frappe.get_cached_value("User", frappe.session.user, "email")
 		frappe.db.delete("Email Unsubscribe", {"email": user_email})
-		frappe.db.commit()
+		frappe.db.commit()  # nosemgrep
 		export_query()
 
 		email_queue = frappe.get_all("Email Queue")
@@ -803,7 +803,7 @@ data = columns, result
 		self.assertTrue(email_queue, "Email was not enqueued")
 
 		frappe.delete_doc("Report", REPORT_NAME, delete_permanently=True)
-		frappe.db.commit()
+		frappe.db.commit()  # nosemgrep
 
 	def test_run_sends_link_titles(self):
 		report = self.make_link_column_report()

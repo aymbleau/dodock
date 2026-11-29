@@ -170,15 +170,9 @@ class CustomizeForm(Document):
 		Create auto repeat custom field if it's not already present
 		"""
 		if self.allow_auto_repeat:
-			all_fields = [df.fieldname for df in meta.fields]
-
-			if "auto_repeat" in all_fields:
-				return
-
-			insert_after = self.fields[-1].fieldname if self.fields else None
-			create_custom_field(
-				self.doc_type,
-				dict(
+			if not meta.has_field("auto_repeat"):
+				insert_after = self.fields[-1].fieldname if self.fields else None
+				df = dict(
 					fieldname="auto_repeat",
 					label="Auto Repeat",
 					fieldtype="Link",

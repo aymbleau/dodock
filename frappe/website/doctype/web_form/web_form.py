@@ -10,7 +10,7 @@ from frappe import _, scrub
 from frappe.core.api.file import get_max_file_size
 from frappe.core.doctype.doctype.doctype import HiddenAndMandatoryWithoutDefaultError
 from frappe.core.doctype.file.utils import remove_file_by_url
-from frappe.custom.doctype.customize_form.customize_form import docfield_properties
+from frappe.custom.doctype.customize_form.customize_form import docfield_properties  # @dokos
 from frappe.desk.form.meta import get_code_files_via_hooks
 from frappe.exceptions import DoesNotExistError
 from frappe.model.document import Document
@@ -1151,6 +1151,8 @@ def accept(web_form: str, data: str | dict, web_form_request_key: str | None = N
 		):
 			frappe.throw(_("You have already submitted a response to this form"))
 		doc = frappe.new_doc(doctype)
+
+	doc.flags.uploaded_by = user
 
 	# Set ignore_mandatory flag if allow_incomplete is enabled
 	if web_form.allow_incomplete:

@@ -17,13 +17,23 @@ class TestWebFormModuleImports(FrappeTestCase):
 	"""The #39194 port reworked web_form.py's imports and dropped names still used at
 	runtime: ``cstr`` (used in get_full_route_string) and ``Literal`` (used in the
 	``@dokos`` webform_accept_doc return annotation). A bare ``render_template`` call also
-	survived from before the port. Guard that every name the module references resolves.
+	survived from before the port. The frappe#48590 port (!13767) resolved an import
+	conflict with -Xtheirs and dropped ``docfield_properties``, used by the fork-only
+	``use_meta_fields()`` (NameError on every standard Web Form render).
+	Guard that every name the module references resolves.
 	"""
 
 	def test_module_has_no_undefined_names(self):
 		from frappe.website.doctype.web_form import web_form as module
 
-		for name in ("cstr", "Literal", "Document", "DoesNotExistError", "load_doctype_module"):
+		for name in (
+			"cstr",
+			"Literal",
+			"Document",
+			"DoesNotExistError",
+			"load_doctype_module",
+			"docfield_properties",
+		):
 			self.assertTrue(
 				hasattr(module, name),
 				f"web_form.py must import `{name}` — it is used at runtime/in annotations and "

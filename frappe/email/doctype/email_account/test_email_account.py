@@ -5,7 +5,6 @@ import email
 import imaplib
 import os
 import re
-import unittest
 from datetime import datetime, timedelta
 from unittest.mock import MagicMock, patch
 

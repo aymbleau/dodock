@@ -1366,6 +1366,7 @@ List row activity (comment-count icon/highlight)
 - The Select formatter translates `fieldtype` with the "DocField" context and other       -> HERE (TestDokosSelectFormatterTranslationContext)
   Selects with df.parent (origin 4563a32282f). The frappe#48204 port (!13546) resolved     + inline // @dokos in
   its conflict to upstream's context-free __() (Mode A); restored after the label lookup.  public/js/frappe/form/formatters.js
+  The frappe#48682 port adopted df.parent upstream but dropped the DocField case (Mode A).
 - Email Template link search (get_email_templates) applies User Permissions yet stays      -> HERE (TestDokosEmailTemplatePermissions)
   readable to every plain desk user; get_email_template checks read (origin 0130b957b93).
   Its tests lived in the upstream email_template/test_email_template.py, which #42170

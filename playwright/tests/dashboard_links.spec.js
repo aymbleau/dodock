@@ -43,6 +43,7 @@ test.describe("Dashboard links", () => {
 	});
 
 	test("Adding a new contact, checking for the counter on the dashboard and deleting the created contact", async ({
+		api,
 		page,
 		desk,
 		test_user_id,
@@ -97,7 +98,10 @@ test.describe("Dashboard links", () => {
 			confirm.getByRole("button", { name: "Delete", exact: true }).click(),
 		]);
 		expect(deleted.status()).toBe(200);
-		await expect(row).toHaveCount(0);
+		expect((await deleted.json()).message).toEqual([]);
+		// @dokos: verify deletion without relying on the filtered list re-rendering.
+		const remaining = await api.get_list("Contact", ["name"], [["name", "=", contact.name]]);
+		expect(remaining.data).toEqual([]);
 
 		await page.goto(`/desk/user/${test_user_id}`); // @dokos
 		await desk.select_form_tab("Connections");

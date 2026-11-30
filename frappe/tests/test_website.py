@@ -144,6 +144,14 @@ class TestWebsite(IntegrationTestCase):
 		self.assertTrue("// login.js" in html)
 		self.assertTrue("<!-- login.html -->" in html)
 
+	def test_update_password_logo(self):
+		# @dokos: the page printed a literal "{{ logo }}" because get_context did not set it
+		from frappe.core.doctype.navbar_settings.navbar_settings import get_app_logo
+
+		content = get_response_content("/update-password")
+		self.assertIn(f'src="{frappe.utils.escape_html(get_app_logo())}"', content)
+		self.assertNotIn("{{ logo }}", content)
+
 	def test_app(self):
 		frappe.set_user("Administrator")
 		set_request(method="GET", path="/desk")

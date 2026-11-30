@@ -84,6 +84,28 @@ test.describe("Timeline Realtime Updates", () => {
 		await expect(page.locator(".form-footer .comment-count")).toContainText("(1)");
 	});
 
+	test("removes a deleted comment without the realtime event", async ({ page, api }) => {
+		const doc = await api.insert_doc(doctype, { title: "Delete without realtime" });
+
+		await page.goto(`/desk/${route}/${doc.name}`);
+		await expect(page.locator(timeline)).toBeAttached();
+		await page.evaluate(() => frappe.realtime.off("docinfo_update"));
+
+		const content = `Deleted comment ${Date.now()}`;
+		await submit_comment(page, content);
+		await expect(page.locator(timeline)).toContainText(content);
+
+		const comment = await page
+			.locator(`${timeline} .timeline-item[data-doctype="Comment"]`, { hasText: content })
+			.getAttribute("data-name");
+		await page.evaluate((name) => {
+			frappe.confirm = (message, confirm_action) => confirm_action();
+			cur_frm.timeline.delete_comment(name);
+		}, comment);
+
+		await expect(page.locator(timeline)).not.toContainText(content);
+	});
+
 	test("shows the comment of the current user once when the realtime event comes back", async ({
 		page,
 		api,

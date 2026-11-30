@@ -774,24 +774,20 @@ class FormTimeline extends BaseTimeline {
 
 	delete_comment(comment_name) {
 		frappe.confirm(__("Delete comment?"), () => {
-			return frappe
-				.xcall("frappe.client.delete", {
-					doctype: "Comment",
-					name: comment_name,
-				})
-				.then(() => {
-					frappe.utils.play_sound("delete");
-					this.frm.apply_docinfo_update({
-						doc: {
-							doctype: "Comment",
-							name: comment_name,
-							reference_doctype: this.frm.doctype,
-							reference_name: this.frm.docname,
-						},
-						key: "comments",
-						action: "delete",
-					});
+			return frappe.db.delete_doc("Comment", comment_name).then(() => {
+				frappe.utils.play_sound("delete");
+				// @dokos: do not wait for the realtime event (origin 06ec8a398b4)
+				this.frm.apply_docinfo_update({
+					doc: {
+						doctype: "Comment",
+						name: comment_name,
+						reference_doctype: this.frm.doctype,
+						reference_name: this.frm.docname,
+					},
+					key: "comments",
+					action: "delete",
 				});
+			});
 		});
 	}
 

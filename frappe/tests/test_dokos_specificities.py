@@ -48,6 +48,9 @@ JS/Vue/HTML behaviour that has no runtime Python test.
 - Mailing-list preference links accept POST and omit email; help categories retain their list provider -> guest_endpoints.py (TestDokosGuestPort)
 
 Desk UI
+- Comment deletion updates the timeline without realtime (06ec8a398b4), delete_doc shares  -> desk_ui.py (TestDokosDeskRestV2PortSpecificities)
+  one request with skip_confirm, MultiSelectDialog accepts get_child_result overrides.
+  The frappe#48636 port (!13793) broke the three.
 - Playwright locates the framework tile by the Dodock title -> inline // @dokos in playwright/tests/app_landing.spec.js
 - Web-form uploads and table controls retain Vue and Sortable globals -> inline // @dokos in frappe/public/js/web_form.bundle.js
 - Studio repository builds include only published page scripts -> frappe/studio/doctype/studio_app/test_studio_app.py (TestStudioAppBuilder)
@@ -2560,6 +2563,7 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosChartWidgetForkMethods,
 	TestDokosDatepickerControls,
 	TestDokosDeskBundleJs,
+	TestDokosDeskRestV2PortSpecificities,
 	TestDokosDeskTheme,
 	TestDokosDesktopIconArgumentShape,
 	TestDokosDesktopOpenCount,
@@ -2826,6 +2830,7 @@ __all__ = [
 	"TestDokosDashboardSettingsConcurrentCreate",
 	"TestDokosDatepickerControls",
 	"TestDokosDeduplicationJobIdMessage",
+	"TestDokosDeskRestV2PortSpecificities",
 	"TestDokosDeskSaveEmitsNoTelemetry",
 	"TestDokosDeskTheme",
 	"TestDokosDesktopIconArgumentShape",

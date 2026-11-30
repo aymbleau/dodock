@@ -67,12 +67,7 @@ frappe.form.formatters = {
 			const option = df.options.find((o) => o?.label && cstr(o.value) === cstr(value));
 			if (option) value = option.label;
 		}
-		// @dokos: translate with the DocField / parent doctype context (origin 4563a32282f)
-		const txt = frappe.form.formatters["Data"](value, df);
-		if (df?.fieldname === "fieldtype") {
-			return __(txt, null, "DocField");
-		}
-		return __(txt, null, df?.parent);
+		return __(frappe.form.formatters["Data"](value, df), null, df?.parent);
 	},
 	Float: function (value, docfield, options, doc) {
 		if (value === null) {

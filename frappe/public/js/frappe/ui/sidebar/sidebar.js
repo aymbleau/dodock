@@ -1,4 +1,5 @@
 import "./sidebar_item";
+import "./sidebar_counts"; // @dokos
 import "./dock";
 
 // A module's icon. The dock row wins over the Sidebar's `header_icon`, so the header matches the tile.
@@ -107,6 +108,7 @@ frappe.ui.Sidebar = class Sidebar {
 		this.$sidebar = this.wrapper.find(".body-sidebar");
 		this.items = [];
 		this.cards = [];
+		this.item_counts = new frappe.ui.SidebarCounts(this); // @dokos
 		this.setup_events();
 		this.standard_items_setup = false;
 	}
@@ -243,6 +245,7 @@ frappe.ui.Sidebar = class Sidebar {
 			// setup() is skipped when the sidebar did not change, so the header is refreshed here.
 			frappe.app.sidebar.refresh_header();
 			frappe.app.sidebar.refresh_dock();
+			me.item_counts.refresh(); // @dokos
 		});
 
 		frappe.ui.keys.add_shortcut({
@@ -582,6 +585,7 @@ frappe.ui.Sidebar = class Sidebar {
 
 		this.highlight_active_item();
 		this.restore_expanded_state();
+		this.item_counts.refresh(); // @dokos
 	}
 	create_sidebar(items) {
 		this.empty();

@@ -183,9 +183,17 @@ def package_of(specifier: str) -> str:
 
 
 def declared_packages(root: Path) -> set[str]:
-	"""Every package ui/package.json declares, in any dependency field."""
+	"""Every package ui/package.json declares, in any dependency field, plus itself.
+
+	The package's own name counts: a self-reference ("@framework/ui" in a story's
+	usage snippet, or a real self-import) resolves in every host app, since that
+	app installs this package under that name.
+	"""
 	manifest = json.loads((root / PACKAGE_MANIFEST).read_text(encoding="utf8"))
-	return {name for field in MANIFEST_FIELDS for name in (manifest.get(field) or {})}
+	declared = {name for field in MANIFEST_FIELDS for name in (manifest.get(field) or {})}
+	if manifest.get("name"):
+		declared.add(manifest["name"])
+	return declared
 
 
 def exported_names(path: Path, seen: frozenset[Path] = frozenset()):

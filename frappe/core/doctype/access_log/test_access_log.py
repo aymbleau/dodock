@@ -231,6 +231,9 @@ class TestAccessLog(IntegrationTestCase):
 		self.addCleanup(self._remove_role, role.name, existing_perms)
 		frappe.permissions.add_permission("Access Log", role.name)
 		reader = self._make_user("access-log-website-user@example.com", role.name, "Website User")
+		# The DocType meta, permissions included, is cached in Redis for every process of the site.
+		# Until this is committed, a worker that rebuilds it caches the old permissions for us too.
+		frappe.db.commit()  # nosemgrep
 		log = frappe.get_doc({"doctype": "Access Log", "user": "Administrator"})
 		log.db_insert()
 		self.addCleanup(self._delete_log, log.name)

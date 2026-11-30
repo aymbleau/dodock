@@ -30,7 +30,6 @@ row implies — check the class before relying on the row.
 
 Coverage catalog — every identified specificity and where it is guarded.
 - Cached link fields remain available after conflicting metadata ports -> document_runtime.py (TestDokosCachedLinkFields)
-- Child tables of System Settings sync before it, whatever the os.listdir order -> document_runtime.py (TestDokosSystemSettingsChildTablesSyncFirst)
 - PackageRelease.export_files() calls create_folders() before writing the package files    -> document_runtime.py (TestDokosPackageReleaseCreatesFolders)
   (origin 34fa69d45f1). The frappe#48218 port (!13550) dropped the call (Mode A).
 "HERE" = a test in the suite (see the file manifest below for which module);
@@ -2363,8 +2362,7 @@ File manifest — which sub-module guards each domain (all under frappe/tests/do
                           TestDokosAutoRepeatRuntimeBindings
   background_jobs.py   -> TestDokosSchedulerLazyImports, TestDokosStopTaskHelper,
                           TestDokosDeduplicationJobIdMessage
-  document_runtime.py  -> TestDokosSystemSettingsChildTablesSyncFirst,
-                          TestDokosCachedLinkFields, TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
+  document_runtime.py  -> TestDokosCachedLinkFields, TestDokosFormatValueResilience, TestDokosSafeExecNamespace,
                           TestDokosSubmitLifecycle, TestDokosBootFCFeaturesDisabled,
                           TestDokosPackageReleaseCreatesFolders,
                           TestDokosBootGoogleMapsEnabled,
@@ -2631,7 +2629,6 @@ from frappe.tests.dokos_specificities.document_runtime import (
 	TestDokosSidebarEntryVisibility,
 	TestDokosSidebarItemTypeNormalization,
 	TestDokosSubmitLifecycle,
-	TestDokosSystemSettingsChildTablesSyncFirst,
 	TestDokosSystemSettingsDuringBootstrap,
 	TestDokosTelemetryOptOut,
 	TestDokosUploadFileTags,

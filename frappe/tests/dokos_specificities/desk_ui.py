@@ -2800,6 +2800,24 @@ class TestDokosCalendarReadableMonthView(FrappeTestCase):
 		self.assertIn("var(--ink-${name}-9)", self.js)
 		self.assertNotIn("var(--surface-${name}-1)", self.js)
 
+	def test_accent_bar_keeps_the_event_color(self):
+		"""The text color is mostly ink: as the bar color, every hex event looked black."""
+		self.assertIn("var(--fc-event-accent, currentColor)", self.scss)
+		self.assertIn('style.setProperty("--fc-event-accent", accent)', self.js)
+		self.assertIn("d._accent_color = `var(--ink-${name}-6)`", self.js)
+		self.assertIn("d._accent_color = `color-mix(in oklab, ${hex} 85%, var(--ink-gray-9))`", self.js)
+
+	def test_month_view_caps_events_per_day(self):
+		"""Twenty events a day made one month-view week taller than the screen."""
+		self.assertIn("dayGridMonth: { dayMaxEvents: true }", self.js)
+		self.assertIn('moreLinkContent: (arg) => __("+{0} more", [arg.num])', self.js)
+
+	def test_multi_day_timed_events_go_to_the_all_day_row(self):
+		"""A 24 h+ timed event filled whole time-grid columns and hid the events next to it."""
+		self.assertIn("me.show_multi_day_as_all_day(d);", self.js)
+		self.assertIn("d._timed_span = { start: d.start, end: d.end };", self.js)
+		self.assertIn("return this.get_timed_span_update_args(event, span, args);", self.js)
+
 
 class TestDokosCalendarEventCardStatusAndTitle(FrappeTestCase):
 	"""@dokos: event cards show the Calendar View secondary status and read like Google Calendar.

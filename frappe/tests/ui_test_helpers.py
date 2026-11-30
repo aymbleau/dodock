@@ -6,7 +6,7 @@ from frappe import _
 from frappe.permissions import AUTOMATIC_ROLES
 from frappe.tests.test_helpers import create_test_blog_category
 from frappe.tests.utils import whitelist_for_tests
-from frappe.utils import add_to_date, get_user_by_email, now
+from frappe.utils import add_to_date, cint, get_user_by_email, now  # @dokos
 
 UI_TEST_USER = "frappe@example.com"
 

@@ -5,31 +5,48 @@ import { drop_file } from "../support/drop_file";
 const HEADER = "Number (phone),Is Primary Phone (is_primary_phone)";
 const PARSE_FILE = "/api/method/frappe.desk.form.grid_import.parse_file";
 
-test.describe("Child Table Data Import", () => {
-	let contact;
+// @dokos: Dodock hides the standard phone grid on Contact.
+const FIXTURE_DOCTYPE = "Test Grid Import";
+const FIXTURE_NAME = "Grid Import";
 
+test.describe("Child Table Data Import", () => {
+	// @dokos: use the same child fields on a form that renders the standard grid.
 	test.beforeAll(async ({ admin }) => {
-		const doc = await admin.insert_doc("Contact", {
-			first_name: "Grid Import",
+		await admin.insert_doc("DocType", {
+			name: FIXTURE_DOCTYPE,
+			module: "Custom",
+			custom: 1,
+			autoname: "field:title",
+			fields: [
+				{ fieldname: "title", label: "Title", fieldtype: "Data", unique: 1 },
+				{
+					fieldname: "phone_nos",
+					label: "Contact Numbers",
+					fieldtype: "Table",
+					options: "Contact Phone",
+					allow_bulk_edit: 1,
+				},
+			],
+			permissions: [{ role: "Desk User", read: 1, write: 1 }],
+		});
+		await admin.insert_doc(FIXTURE_DOCTYPE, {
+			title: FIXTURE_NAME,
 			phone_nos: Array.from({ length: 5 }, (_, i) => ({ phone: `+91-90000000${i}` })),
 		});
-		contact = doc.name;
 	});
 
 	test.afterAll(async ({ admin }) => {
-		await admin.remove_doc("Contact", contact, true);
+		await admin.remove_doc(FIXTURE_DOCTYPE, FIXTURE_NAME, true); // @dokos
+		await admin.remove_doc("DocType", FIXTURE_DOCTYPE, true); // @dokos
 	});
 
 	test.beforeEach(async ({ page }) => {
-		await page.goto(`/desk/contact/${contact}`);
+		// @dokos: the fixture enables bulk edit in its DocType metadata.
+		await page.goto(`/desk/test-grid-import/${FIXTURE_NAME}`);
 		await page.waitForFunction(
 			(name) => window.cur_frm?.doc.name === name && cur_frm.get_field("phone_nos"),
-			contact
+			FIXTURE_NAME
 		);
-		await page.evaluate(() => {
-			cur_frm.get_docfield("phone_nos").allow_bulk_edit = 1;
-			cur_frm.get_field("phone_nos").grid.setup_allow_bulk_edit();
-		});
 	});
 
 	const dialog = (page) => page.locator(".grid-import-dialog:visible");

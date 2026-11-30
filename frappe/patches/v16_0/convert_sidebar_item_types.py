@@ -5,7 +5,19 @@ import frappe
 from frappe.desk.doctype.sidebar.sidebar import is_linked, item_key
 from frappe.desk.doctype.sidebar_item.sidebar_item import as_item_type_columns, set_legacy_columns
 
-ROW_FIELDS = ["name", "parenttype", "type", "link_type", "link_to", "url", "filters", "route", "label", "key"]
+ROW_FIELDS = [
+	"name",
+	"parenttype",
+	"type",
+	"link_type",
+	"link_to",
+	"url",
+	"filters",
+	"route",
+	"doc_view",  # @dokos: part of an item's identity (`item_key`)
+	"label",
+	"key",
+]
 
 
 def execute():

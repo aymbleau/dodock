@@ -91,7 +91,7 @@
    "options": "Emojis"
   },
   {
-   "depends_on": "eval: doc.type == 'Link' && doc.link_type == \"DocType\"",
+   "depends_on": "eval: doc.item_type == \"DocType\"",
    "fieldname": "doc_view",
    "fieldtype": "Select",
    "label": "View",

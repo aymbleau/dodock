@@ -579,6 +579,10 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   ft-pr-48631 moved `ADDED_ITEM_FIELDS` to `custom_sidebar/arrangement.py` without it (Mode A):
   an added Calendar or Planning link lost its view, and its save raised a KeyError. Restored
   and guarded there.
+  ft-pr-48639 (item types as records) dropped it from `filter_sidebar_items()` again and from
+  `item_key()`, whose unpacking then changed the identity of every linked item (Mode B). Its
+  `depends_on` also read the now hidden `type`/`link_type`, and `convert_sidebar_item_types`
+  computed identities without it. It dropped the `normalize_sidebar_item_type` import as well.
 - get_app_data()'s "allowed" branch (comment, `dock = get_app_entry_set(app_name)`,           -> HERE (TestDeskViewsDokosSpecificities
   `app_data.append(dict(...))`) must stay indented *inside*                                        in test_boot.py,
   `for app_info in apps or [{}]:` — ft-pr-41636 dedented it one level, so every                    TestDokosAppDataRowIntegrity)

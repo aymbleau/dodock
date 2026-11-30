@@ -46,6 +46,7 @@ from frappe.desk.doctype.sidebar_item.sidebar_item import (
 	set_item_columns,
 )
 from frappe.desk.doctype.workspace.workspace import PRIVATE_MODULE
+from frappe.desk.utils import normalize_sidebar_item_type  # @dokos
 from frappe.model.document import Document
 from frappe.model.rename_doc import rename_doc
 from frappe.utils.modules import get_code_only_module_heirs, get_module_placement
@@ -1121,9 +1122,11 @@ def item_key(item) -> str:
 		return key
 
 	type, link_type = payload_columns(item)
-	*columns, route = (type, link_type, *(item.get(field) for field in LINKED_IDENTITY_FIELDS[2:]))
+	# @dokos: doc_view is appended after route, only when set, like route
+	*columns, route, doc_view = (type, link_type, *(item.get(field) for field in LINKED_IDENTITY_FIELDS[2:]))
 	key = "|".join(column or "" for column in columns)
-	return f"{key}|{route}" if route else key
+	key = f"{key}|{route}" if route else key  # @dokos
+	return f"{key}|{doc_view}" if doc_view else key  # @dokos
 
 
 def is_computed_key(key: str) -> bool:
@@ -2266,6 +2269,7 @@ def filter_sidebar_items(items, perm_ctx, check_permission: bool = True, keep_un
 			"label": _(item.label),
 			"link_to": item.link_to,
 			"link_type": link_type,
+			"doc_view": item.doc_view,  # @dokos: drives which DocType view (Calendar, Planning, Kanban...) opens
 			"type": type,
 			"icon": item.icon,
 			"child": item.child,

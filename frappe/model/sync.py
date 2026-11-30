@@ -100,12 +100,6 @@ def sync_for(app_name, force=0, reset_permissions=False):
 		for dt in ["user", "docshare", "custom_docperm", "docperm", "permission_type"]:
 			files.append(os.path.join(FRAPPE_PATH, "core", "doctype", dt, f"{dt}.json"))
 
-		# @dokos: every `now()` loads System Settings with its child tables. The module walk below
-		# follows os.listdir order, so a child table can otherwise come after its parent, and the
-		# install then stops on a missing table. Sync the child tables of System Settings first.
-		for child_table in ["mcp_access_role"]:
-			files.append(os.path.join(FRAPPE_PATH, "core", "doctype", child_table, f"{child_table}.json"))
-
 		for custom_module in ["custom_field", "property_setter"]:
 			files.append(
 				os.path.join(FRAPPE_PATH, "custom", "doctype", custom_module, f"{custom_module}.json")

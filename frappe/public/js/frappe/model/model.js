@@ -796,13 +796,13 @@ $.extend(frappe.model, {
 				title = `${value} (${docname})`;
 			}
 		}
+		// @dokos: shared with the skip_confirm path, which the bookings app uses
 		const perform_delete = function () {
+			const path = `${encodeURIComponent(doctype)}/${encodeURIComponent(docname)}`;
 			return frappe.call({
-				method: "frappe.client.delete",
-				args: {
-					doctype: doctype,
-					name: docname,
-				},
+				url: `/api/v2/document/${path}/`,
+				type: "DELETE",
+				api_version: "v2",
 				freeze: true,
 				freeze_message: __("Deleting {0}...", [title]),
 				callback: function (r, rt) {
@@ -822,23 +822,7 @@ $.extend(frappe.model, {
 		frappe.warn(
 			__("Confirm"),
 			__("Permanently delete {0}?", [title.bold()]),
-			function () {
-				const path = `${encodeURIComponent(doctype)}/${encodeURIComponent(docname)}`;
-				return frappe.call({
-					url: `/api/v2/document/${path}/`,
-					type: "DELETE",
-					api_version: "v2",
-					freeze: true,
-					freeze_message: __("Deleting {0}...", [title]),
-					callback: function (r, rt) {
-						if (!r.exc) {
-							frappe.utils.play_sound("delete");
-							frappe.model.delete_from_locals(doctype, docname);
-							if (callback) callback(r, rt);
-						}
-					},
-				});
-			},
+			perform_delete, // @dokos
 			__("Delete")
 		);
 	},

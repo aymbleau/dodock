@@ -152,7 +152,8 @@ frappe.ui.form.MultiSelectDialog = class MultiSelectDialog {
 	show_child_results() {
 		this.child_search_filters = [];
 		this.child_search_id = (this.child_search_id || 0) + 1;
-		this.get_child_result().then((rows) => {
+		// @dokos: get_child_rows
+		this.get_child_rows().then((rows) => {
 			this.child_results = rows;
 			this.render_child_datatable();
 
@@ -250,7 +251,7 @@ frappe.ui.form.MultiSelectDialog = class MultiSelectDialog {
 		if (!this.child_search_filters.length) return;
 
 		const search_id = (this.child_search_id = (this.child_search_id || 0) + 1);
-		const rows = await this.get_child_result();
+		const rows = await this.get_child_rows(); // @dokos
 		if (search_id !== this.child_search_id) return;
 		this.child_results = this.child_results.slice(
 			0,
@@ -722,6 +723,12 @@ frappe.ui.form.MultiSelectDialog = class MultiSelectDialog {
 				}
 			});
 		}
+	}
+
+	// @dokos: ocr and etransactions override get_child_result() and return the frappe.call response
+	async get_child_rows() {
+		const result = await this.get_child_result();
+		return (Array.isArray(result) ? result : result?.message) || [];
 	}
 
 	async get_child_result() {

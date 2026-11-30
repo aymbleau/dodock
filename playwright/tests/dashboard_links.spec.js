@@ -86,11 +86,18 @@ test.describe("Dashboard links", () => {
 		await expect(row).toContainText("Dashboard Contact");
 		await row.locator(".list-row-checkbox").click();
 		await desk.click_action_button("Delete");
-		const deleted = page.waitForResponse((res) =>
-			res.url().includes("/api/method/frappe.desk.reportview.delete_items")
-		);
-		await page.getByRole("button", { name: "Delete", exact: true }).click();
-		expect((await deleted).status()).toBe(200);
+		// @dokos: the list also contains a Delete button behind the confirmation.
+		const confirm = page.getByRole("dialog").filter({
+			hasText: "Delete 1 item permanently?",
+		});
+		const [deleted] = await Promise.all([
+			page.waitForResponse((res) =>
+				res.url().includes("/api/method/frappe.desk.reportview.delete_items")
+			),
+			confirm.getByRole("button", { name: "Delete", exact: true }).click(),
+		]);
+		expect(deleted.status()).toBe(200);
+		await expect(row).toHaveCount(0);
 
 		await page.goto(`/desk/user/${test_user_id}`); // @dokos
 		await desk.select_form_tab("Connections");

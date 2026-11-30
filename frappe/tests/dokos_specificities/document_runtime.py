@@ -606,6 +606,29 @@ class TestDokosSidebarItemDocView(FrappeTestCase):
 			"@dokos: 'doc_view' belongs right after `link_to`, where the sidebar editor shows it.",
 		)
 
+	def test_an_added_link_keeps_its_view_through_a_save(self):
+		# ft-pr-48631 moved ADDED_ITEM_FIELDS to arrangement.py without `doc_view`. `item_key`
+		# includes it, so the added item no longer matched its own row and the save failed.
+		from frappe.desk.doctype.custom_sidebar.arrangement import reduce_arrangement, resolve_rows
+
+		views = [
+			{
+				"type": "Link",
+				"label": view,
+				"link_type": "DocType",
+				"link_to": "ToDo",
+				"doc_view": view,
+				"added": 1,
+			}
+			for view in ("Planning", "Calendar")
+		]
+
+		stored = [frappe._dict(row) for row in reduce_arrangement([], {}, views)]
+		resolved, _hidden = resolve_rows([], [stored])
+
+		self.assertEqual([row.doc_view for row in stored], ["Planning", "Calendar"])
+		self.assertEqual([item["doc_view"] for item in resolved], ["Planning", "Calendar"])
+
 
 class TestDokosDesktopNotificationImport(FrappeTestCase):
 	"""@dokos: desktop.py's item counts need `get_notification_for_doctype` in scope.

@@ -2607,8 +2607,8 @@ class TestDokosPostgresSchemaScopedQueries(FrappeTestCase):
 		db = frappe.local.db
 		with (
 			patch.object(db, "db_type", db_type),
-			patch.object(db, "db_schema", "alt_schema"),
-			patch.object(db, "cur_db_name", "site_db"),
+			patch.object(db, "db_schema", "alt_schema", create=True),
+			patch.object(db, "cur_db_name", "site_db", create=True),
 			patch.object(db, "sql", fake_sql),
 			patch.object(frappe.local, "qb", Postgres if db_type == "postgres" else MariaDB),
 		):

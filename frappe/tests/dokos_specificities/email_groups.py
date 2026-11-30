@@ -363,5 +363,155 @@ class TestDokosContactCommunicationPreferences(FrappeTestCase):
 		for name in ("get_communication_preferences", "set_commercial_opposition"):
 			method = getattr(contact_module, name, None)
 			self.assertTrue(callable(method), f"@dokos: Contact is missing the {name} endpoint.")
-			self.assertIn(method, frappe.whitelisted, f"@dokos: Contact.{name} must be callable from the form.")
+			self.assertIn(
+				method, frappe.whitelisted, f"@dokos: Contact.{name} must be callable from the form."
+			)
 			self.assertIn(name, contact_js, f"@dokos: the Contact form must call {name}.")
+
+
+class TestDokosEmailGroupUnsubscribeEndpoint(FrappeTestCase):
+	"""@dokos: frappe.email.queue.unsubscribe sends an Email Group link to the mailing-list
+	preference pages (List/Marketing oppositions), accepts POST from their forms, and keeps
+	the TTL constants the preference links import.
+
+	The port of frappe#48305 (dokos/dodock!13559, -Xtheirs) deleted the Email Group branch,
+	the constants and methods=["GET", "POST"]: a newsletter link then wrote a plain
+	Email Unsubscribe on the group. Its encrypted `token` must be decoded before that branch.
+
+	The preference and confirmation links the fork builds carry the address encrypted too,
+	and the POST check verifies the signed token (encryption is randomised).
+	"""
+
+	def setUp(self):
+		previous_form_dict = frappe.local.form_dict
+		previous_request = getattr(frappe.local, "request", None)
+		self.addCleanup(setattr, frappe.local, "form_dict", previous_form_dict)
+		self.addCleanup(setattr, frappe.local, "request", previous_request)
+		self.group = make_email_group(f"Guard unsubscribe {frappe.generate_hash(length=8)}")
+		self.email = f"guard.{frappe.generate_hash(length=8)}@example.com"
+
+	def call(self, method, action=None):
+		from frappe.email.queue import UNSUBSCRIBE_METHOD, get_unsubcribed_url, unsubscribe
+		from frappe.utils.password import encrypt
+
+		url = get_unsubcribed_url("Email Group", self.group.name, self.email, UNSUBSCRIBE_METHOD, None)
+		self.assertNotIn("guard.", url)
+		frappe.local.form_dict = frappe._dict(action=action) if action else frappe._dict()
+		frappe.local.request = frappe._dict(method=method)
+		unsubscribe("Email Group", self.group.name, token=encrypt(self.email))
+
+	def test_token_link_opens_preferences(self):
+		with patch("frappe.email.queue.return_mailing_list_preferences") as preferences:
+			self.call("GET")
+		preferences.assert_called_once_with(self.email, self.group.name)
+		self.assertFalse(frappe.db.exists("Email Unsubscribe", {"email": self.email}))
+
+	def test_confirmed_post_creates_list_opposition(self):
+		with patch.object(frappe.db, "commit"):
+			self.call("POST", action="confirm-list")
+		self.assertTrue(
+			frappe.db.exists(
+				"Email Group Unsubscribe",
+				{"canonical_email": self.email, "scope": "List", "email_group": self.group.name},
+			)
+		)
+
+	def test_endpoint_contract(self):
+		from frappe.email import queue
+
+		self.assertIn("POST", frappe.allowed_http_methods_for_whitelisted_func[queue.unsubscribe])
+		self.assertEqual(queue.MAILING_LIST_PREFERENCE_TOKEN_TTL, 1800)
+		self.assertEqual(queue.MAILING_LIST_PREFERENCE_REQUEST_TTL, 300)
+
+	def test_preference_links_hide_the_address(self):
+		from urllib.parse import parse_qs, urlparse
+
+		from frappe.email.queue import (
+			return_mailing_list_confirmation,
+			return_mailing_list_preferences,
+			verify_mailing_list_confirmation,
+		)
+
+		with patch("frappe.respond_as_web_page") as page:
+			return_mailing_list_preferences(self.email, self.group.name)
+			return_mailing_list_confirmation(self.email, self.group.name, "list")
+		urls = [
+			url.replace("&amp;", "&")
+			for call in page.call_args_list
+			for url in re.findall(r'(?:href|action)="([^"]+)"', call.args[1])
+		]
+		self.assertEqual(len(urls), 3)
+		for url in urls:
+			self.assertNotIn("guard.", url)
+			self.assertIn("token=", url)
+
+		query = urlparse(urls[-1]).query
+		args = frappe._dict({key: values[0] for key, values in parse_qs(query).items()})
+		frappe.local.request = frappe._dict(query_string=query.encode(), args=args)
+		self.assertTrue(verify_mailing_list_confirmation("Email Group", self.group.name, self.email))
+		frappe.local.request = frappe._dict(
+			query_string=query.replace("confirm-list", "confirm-marketing").encode(),
+			args=frappe._dict(args, action="confirm-marketing"),
+		)
+		self.assertFalse(verify_mailing_list_confirmation("Email Group", self.group.name, self.email))
+
+
+class TestDokosEmailQueueMailingListEligibility(FrappeTestCase):
+	"""@dokos: ``EmailQueue.send()`` sends a mailing list email only to the addresses that are
+	still eligible when it runs, and marks the queue "Sent" when none is left.
+
+	The frappe#48557 backport (!13748, -Xtheirs) replaced this block with the new
+	``claim()`` call. The eligibility check runs before the claim, so a refused send stays
+	"Not Sent"; the filter runs after it, because the claim reloads the recipients.
+	"""
+
+	def setUp(self):
+		self.group = make_email_group(f"_Test Guard Queue {frappe.generate_hash(length=8)}")
+		self.allowed = f"allowed.{frappe.generate_hash(length=8)}@example.com"
+		self.blocked = f"blocked.{frappe.generate_hash(length=8)}@example.com"
+		self.queue = frappe.get_doc(
+			{
+				"doctype": "Email Queue",
+				"reference_doctype": "Email Group",
+				"reference_name": self.group.name,
+				"sender": "sender@example.com",
+				"message": "Test message",
+				"status": "Not Sent",
+				"priority": 1,
+				"recipients": [
+					{"recipient": self.allowed, "status": "Not Sent"},
+					{"recipient": self.blocked, "status": "Not Sent"},
+				],
+			}
+		).insert(ignore_permissions=True)
+		self.addCleanup(frappe.db.commit)
+		self.addCleanup(frappe.delete_doc, "Email Queue", self.queue.name, force=True)
+
+	def send(self, eligible):
+		mail_context = MagicMock()
+		mail_context.__enter__.return_value = mail_context
+		mail_context.build_message.return_value = "Test message"
+		with (
+			patch.object(type(self.queue), "get_current_email_group_recipients", **eligible),
+			patch("frappe.email.doctype.email_queue.email_queue.SendMailContext", return_value=mail_context),
+			patch(
+				"frappe.email.doctype.email_queue.email_queue.notify_email_group_delivery_result"
+			) as notify,
+		):
+			self.queue.send(force_send=True)
+		return mail_context, notify
+
+	def test_send_skips_addresses_no_longer_eligible(self):
+		mail_context, _notify = self.send({"return_value": {self.allowed}})
+		self.assertEqual([call.args for call in mail_context.build_message.call_args_list], [(self.allowed,)])
+
+	def test_queue_is_sent_when_no_address_is_eligible(self):
+		mail_context, notify = self.send({"return_value": set()})
+		mail_context.build_message.assert_not_called()
+		notify.assert_called_once()
+		self.assertEqual(frappe.db.get_value("Email Queue", self.queue.name, "status"), "Sent")
+
+	def test_refused_send_leaves_queue_not_sent(self):
+		with self.assertRaises(frappe.ValidationError):
+			self.send({"side_effect": frappe.ValidationError})
+		self.assertEqual(frappe.db.get_value("Email Queue", self.queue.name, "status"), "Not Sent")

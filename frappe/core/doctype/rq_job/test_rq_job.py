@@ -13,6 +13,7 @@ import frappe
 from frappe.core.doctype.rq_job.rq_job import RQJob, remove_failed_jobs, stop_job
 from frappe.installer import update_site_config
 from frappe.tests import IntegrationTestCase, timeout
+from frappe.tests.utils.test_capabilities import TestService, requires_test_service
 from frappe.utils import cstr, execute_in_shell
 from frappe.utils.background_jobs import get_job_status, is_job_enqueued
 
@@ -39,6 +40,7 @@ class TestRQJob(IntegrationTestCase):
 			wait_for_completion(job)
 		self.assertEqual(frappe.get_doc("RQ Job", job.id).status, status)
 
+	@requires_test_service(TestService.BACKGROUND_WORKER)
 	def test_serialization(self):
 		job = frappe.enqueue(method=self.BG_JOB, queue="short")
 		rq_job = frappe.get_doc("RQ Job", job.id)
@@ -73,6 +75,7 @@ class TestRQJob(IntegrationTestCase):
 			rq_job = frappe.get_doc("RQ Job", job.id)
 		self.assertEqual(rq_job.job_name, job.description)
 
+	@requires_test_service(TestService.BACKGROUND_WORKER)
 	@timeout
 	def test_get_list_filtering(self):
 		# Check failed job clearning and filtering
@@ -109,6 +112,7 @@ class TestRQJob(IntegrationTestCase):
 		with self.assertRaises(rq_exc.NoSuchJobError):
 			job.refresh()
 
+	@requires_test_service(TestService.BACKGROUND_WORKER)
 	@timeout
 	def test_multi_queue_burst_consumption(self):
 		for _ in range(3):
@@ -119,6 +123,7 @@ class TestRQJob(IntegrationTestCase):
 		self.assertIn("quitting", cstr(stderr))
 
 	@unittest.skip("@dokos: Not working in CI")
+	@requires_test_service(TestService.BACKGROUND_WORKER)
 	@timeout
 	def test_multi_queue_burst_consumption_worker_pool(self):
 		for _ in range(3):
@@ -131,6 +136,7 @@ class TestRQJob(IntegrationTestCase):
 		)
 		self.assertIn("quitting", cstr(stderr))
 
+	@requires_test_service(TestService.BACKGROUND_WORKER)
 	def test_job_id_manual_dedup(self):
 		job_id = "test_dedup"
 		job = frappe.enqueue(self.BG_JOB, sleep=5, job_id=job_id)
@@ -138,6 +144,7 @@ class TestRQJob(IntegrationTestCase):
 		self.check_status(job, "finished")
 		self.assertFalse(is_job_enqueued(job_id))
 
+	@requires_test_service(TestService.BACKGROUND_WORKER)
 	def test_auto_job_dedup(self):
 		job_id = "test_dedup"
 		job1 = frappe.enqueue(self.BG_JOB, sleep=2, job_id=job_id, deduplicate=True)
@@ -171,6 +178,7 @@ class TestRQJob(IntegrationTestCase):
 		frappe.db.commit()
 		self.assertIsNone(get_job_status(job_id))
 
+	@requires_test_service(TestService.BACKGROUND_WORKER)
 	def test_memory_usage(self):
 		if frappe.db.db_type != "mariadb":
 			return
@@ -196,6 +204,7 @@ class TestRQJob(IntegrationTestCase):
 
 		self.assertLessEqual(rss, LAST_MEASURED_USAGE * 1.05, msg)
 
+	@requires_test_service(TestService.BACKGROUND_WORKER)
 	def test_clear_failed_jobs(self):
 		limit = 10
 		update_site_config("rq_failed_jobs_limit", limit)

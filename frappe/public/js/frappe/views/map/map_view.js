@@ -177,12 +177,25 @@ frappe.views.MapView = class MapView extends frappe.views.ListView {
 
 	// }
 
+	get_popup_title(value) {
+		// @dokos: the fork renders popups from the full row in get_popup (get_popup_content is unused),
+		// so upstream's show_title_field_in_link support (frappe#48334) is applied here
+		const title = this.meta.show_title_field_in_link ? value[this.meta.title_field] : null;
+		return title ? frappe.utils.escape_html(title) : null;
+	}
+
 	get_popup(value, latlng) {
+		const form_link = frappe.utils.get_form_link(
+			this.doctype,
+			value.name,
+			true,
+			this.get_popup_title(value) // @dokos
+		);
 		let text = Object.keys(this.list_fields).reduce((prev, f) => {
 			const label = frappe.utils.escape_html(__(this.list_fields[f])); // @dokos
 			const field_value = frappe.utils.escape_html(__(value[f] || "")); // @dokos
 			return `${prev}<p><b>${label}</b>: ${field_value}</p>`; // @dokos
-		}, `<div class="text-center"><strong>${frappe.utils.get_form_link(this.doctype, value.name, true)}</strong></div>`);
+		}, `<div class="text-center"><strong>${form_link}</strong></div>`);
 
 		if (latlng?.lat && latlng?.lng) {
 			let href = "";

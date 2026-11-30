@@ -10,6 +10,14 @@
 		.hover {
 			background-color: var(--sidebar-hover-color);
 		}
+
+		.standard-sidebar-item.active-sidebar .item-anchor {
+			box-shadow: inset 3px 0 var(--dodock-nav-active-color);
+		}
+
+		.standard-sidebar-item.active-sidebar .sidebar-item-label {
+			font-weight: var(--weight-semibold);
+		}
 	}
 
 	.body-sidebar-bottom {

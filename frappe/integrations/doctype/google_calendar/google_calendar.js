@@ -26,7 +26,12 @@ frappe.ui.form.on("Google Calendar", {
 			}
 		});
 
-		if (frm.doc.refresh_token) {
+		const paused = frappe.integrations.google_calendar.is_disconnected(frm.doc);
+		if (paused) {
+			frm.trigger("show_disconnection");
+		}
+
+		if (frm.doc.refresh_token && !paused) {
 			frm.add_custom_button(
 				__("Sync Calendar"),
 				function () {
@@ -64,6 +69,29 @@ frappe.ui.form.on("Google Calendar", {
 				},
 				__("Actions")
 			);
+		}
+	},
+	show_disconnection(frm) {
+		// @dokos: tell why the calendar stopped syncing and offer the way back
+		const since = frm.doc.authorization_failed_on
+			? frappe.datetime.str_to_user(frm.doc.authorization_failed_on)
+			: "";
+		const message =
+			frm.doc.authorization_status === "Calendar not found"
+				? __("Google can no longer find this calendar since {0}. Sync is paused.", [since])
+				: __(
+						"Google refused the stored authorization on {0} (expired or revoked). Sync is paused.",
+						[since]
+				  );
+		frm.dashboard.set_headline_alert(
+			`<span class="sr-only">${__("Error")}:</span>${frappe.utils.escape_html(message)}`,
+			"red"
+		);
+
+		if (frm.perm[0]?.write) {
+			frm.add_custom_button(__("Reconnect Google"), () =>
+				frappe.integrations.google_calendar.reconnect(frm.doc.name)
+			).addClass("btn-primary");
 		}
 	},
 	authorize_google_calendar_access: function (frm) {

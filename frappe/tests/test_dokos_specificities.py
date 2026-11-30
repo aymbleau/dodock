@@ -9,6 +9,9 @@ Coverage catalog — every identified specificity and where it is guarded.
 "HERE" = a test in this module; otherwise the existing test file that exercises it,
 or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no runtime Python test.
 
+List dashboard
+- Native list filters and cards remain accepted by get_list_dashboard_data.            -> test_reportview.py (test_get_list_dashboard_data_accepts_native)
+
 Document controllers
 - `import_controller()` skips an `override_doctype_class` path whose class already      -> HERE (TestDokosOverrideFallbackForExtension)
   inherits an `extend_doctype_class` mixin of the DocType, and `_get_extended_class()`
@@ -29,6 +32,26 @@ User / password
 
 File uploader
 - Let the dialog manage its loading state so failed uploads remain retryable.          -> inline // @dokos in frappe/public/js/frappe/file_uploader/FileUploader.vue
+
+List view
+- Date and Datetime column headers carry a period picker that sets a Timespan     -> inline // @dokos in frappe/public/js/frappe/list/list_view.js
+  filter on that column (no upstream counterpart).                                   + playwright/tests/list_view.spec.js
+
+Map view
+- Popups are built from the full row in get_popup (get_feature_properties returns   -> inline // @dokos in frappe/public/js/frappe/views/map/map_view.js
+  the row, get_popup_content stays disabled); the PR #48334 port of the
+  show_title_field_in_link title is applied in get_popup_title instead.
+
+Web form
+- accept() uploads an Attach value only when it is a data URL (";base64"),      -> inline # @dokos in frappe/website/doctype/web_form/web_form.py
+  so a file URL with "base64" in its name is kept as is.
+
+Studio
+- Containers render as semantic elements (CONTAINER_ELEMENTS)                     -> inline // @dokos in studio/frontend/src/runtime/utils/block.ts
+
+Email composer
+- get_signature() treats an HTML-only user signature as empty before it falls back    -> inline // @dokos in frappe/public/js/frappe/views/communication.js
+  to the Email Account signature.
 
 Migration manifest (patches.txt — the marker-less clobber)
 - Every entry in frappe/patches.txt must resolve on *this* branch.                  -> HERE (TestDokosPatchesTxtIsResolvable)
@@ -138,6 +161,9 @@ Contacts <-> Email Groups (fork-only distribution lists on the Contact form)
   create-permission tests, and the insert failed with "Could not find Role: Sales User".
 
 Desk UI
+- An `add_to_apps_screen` `has_permission` callback gets `app_info` only when its first   -> HERE (TestDokosAppScreenPermissionCallback)
+  parameter is named `app_info` or has no default. Insights' check_app_permission(user=None)
+  got the dict as `user`, frappe.get_roles raised, and Insights left the apps screen.
 - Query report "Save" works with the fork's Tabulator renderer (use_tabulator):     -> inline // @dokos in frappe/public/js/frappe/views/reports/tabulator.js
   TabulatorDataTable exposes getResizedColumnWidths(), as frappe-datatable does.
   The port of PR #46150 (dokos/dodock!13226) read the resized widths from
@@ -198,8 +224,20 @@ Link control (`link_filters` with operators + `eval:`) — JS, no runtime Python
   dict branch. Restored merge_link_field_filters(); upstream's intent (a 4-element filter on
   ANOTHER doctype sharing the fieldname is kept) folded into its list branch.
 
+Date control and list filters — JS, no runtime Python test
+- ControlDate.parse() is the fork's own (99996b6fec8): it always returns a string,     -> inline // @dokos in
+  "" for an empty box, and never calls eval_expression. The PR #47992 port              public/js/frappe/form/controls/date.js
+  (dokos/dodock!13443, -Xtheirs) appended upstream's parse() as a second method of        + playwright/tests/list_filter.spec.js
+  the class, which silently replaced the fork's ("today"/"now" stopped working).
+- Filter.make_field() gives JSON / Code / Markdown Editor / HTML Editor fields a plain    -> inline // @dokos in
+  Data box (819f988cacb); set_fieldtype() skips JSON and any given fieldtype. The         public/js/frappe/ui/filters/filter.js
+  same port dropped it with the same_field change.
+
 Email receiver
 - The incoming email module imports successfully with its fork-only type hints. -> HERE (TestDokosEmailReceiverImport)
+- EMail.make encodes the Subject with email.header.Header (a2140d2d0aa, policy.SMTP):      -> HERE (TestDokosEmailSubjectHeader)
+  upstream dropped Header, so the backport of frappe#48439 removed its import and left the
+  fork's Subject line with an undefined name (NameError on every outgoing email).
 
 Email Account (per-folder IMAP sync)
 - EmailAccount's per-folder IMAP sync (`# @dokos`): build_email_sync_rule(folder) reads    -> frappe/email/doctype/email_account/
@@ -349,7 +387,8 @@ Build / dependency manifest (package.json)
   in boot.py) — now guarded too.
   The datatable 1.21.3 bump #44482 clobbered it a fourth time and also downgraded
   highlight.js ^11 -> ^10 and unpinned vue / vue-router / pinia / sass. Guarded
-  generically: every package.json spec must have a yarn.lock entry.
+  generically: every package.json spec must have a yarn.lock entry. The Moment bump
+  #48209 (!13535) repeated the manifest clobber; repository metadata is guarded too.
 
 UI tests (Cypress -> Playwright, upstream #44053)
 - The fork's UI tests stay in playwright/tests and run there. The Playwright port took      -> dokos_specificities/desk_ui.py
@@ -396,6 +435,8 @@ Build / dependency manifest (pyproject.toml)
   both — gunicorn bump #39978 dropped googlemaps entirely (ImportError when the
   Google Settings geolocation path runs) and downgraded Faker, exactly as the two
   prior bumps did (restored by fixes 500337439d and e84c866e20).
+  "sentry-sdk~=2.60.0" (# @dokos): frappe/utils/sentry.py uses the 2.x API, but upstream
+  version-16 pins 1.45.1, so v16 backport #48371 (!13619) reverted it.
 
 Sign up (separate first/last name)
 - sign_up(email, first_name, last_name, redirect_to) takes first_name and last_name,    -> HERE (TestDokosSignUpNameContract)
@@ -473,6 +514,13 @@ Query report view (Tabulator grid + CSV prepared reports) — JS, no runtime tes
   port of upstream #43391) raised UnboundLocalError on title_value. It now falls back
   to the name, as upstream does.
 
+Query builder (child table permissions)
+- Engine keeps `child_permission_filters` (the query filters, None with or_filters) and  -> HERE (TestDokosChildPermissionQueryFilters)
+  hands them to the fork's `child_permission_query_conditions` hooks when a child table
+  is read through its parent (Email Group Member Source, origin 842cbfe74e4). The PR
+  #48365 port (dokos/dodock!13660, -Xtheirs) deleted the assignment while the @dokos
+  hook call stayed: AttributeError on every permission-checked child table query.
+
 Query builder (postgres support)
 - The date-part query functions Month/Quarter/Year (frappe/query_builder/custom.py)        -> HERE (TestDokosPostgresDatePartFunctions)
   emit dialect-specific SQL: on MariaDB the native YEAR()/MONTH()/QUARTER(), on
@@ -504,6 +552,12 @@ Automation Flow (Trigger Notification)
   (sent only by flows). A port of evaluate_alert()/send() that drops the kwarg breaks every
   flow-sent notification. The patch move_repeating_notifications_to_automation_flows
   replaced the former Notification.repeat fields with Date Based flows.
+
+Flow Knowledge (URL sources)
+- _extract_url_source() fetches through get_safe_request_session(), which checks the       -> frappe/flow/tests/test_knowledge.py
+  address it connects to, so a host that resolves public for _validate_public_url() and       (test_url_fetch_rechecks_resolved_address)
+  then rebinds to 127.0.0.1 is refused (fork fix 7ff94bb0c8). Upstream #48561 adopted the
+  same session; its -Xtheirs port (dokos/dodock!13749) dropped the `# @dokos` why-comment.
 
 Notifications (generalized external collaboration webhook + Block Editor)
 - Notification dispatches channel "External Collaboration Tool" to                          -> HERE (TestDokosNotificationExternalCollaboration)
@@ -538,6 +592,9 @@ Form dashboard external-link counts (misconfigured link must not 500 the tab)
   when a doctype is linked through several fields and gets one count per field.
   Origin: the PR #44615 backport (dokos/dodock!11917) resolved its conflict by taking
   upstream's get_external_links(), which returns a bare dict and drops both.
+  The PR #48336 port (dokos/dodock!13575, -Xtheirs) rewrote get_external_links_in_child_tables
+  as one query per child table and dropped `base_filters` (NameError for any doctype with an
+  open filter or summary field) and the get_list_unless_timed_out savepoint/missing-column guard.
   -> also inline // @dokos in frappe/public/js/frappe/form/dashboard.js
      (set_badge_count_for_external_link keeps docname + extra and targets .connection-card)
 
@@ -623,6 +680,16 @@ Mailing lists (Email Group service, resolver, oppositions)
   Email Campaign, Newsletter): preserve_legacy_unsubscribes turns it into a List
   opposition before refresh_legacy_unsubscribed rebuilds the flag from oppositions.
 - has_global_email_unsubscribe matches case/space-insensitively (frappe.qb, no raw SQL). -> HERE (TestDokosGlobalUnsubscribeMatch)
+- frappe.email.queue.unsubscribe routes an Email Group link to the preference pages      -> email_groups.py (TestDokosEmailGroupUnsubscribeEndpoint)
+  (List/Marketing oppositions), accepts POST and keeps MAILING_LIST_PREFERENCE_*_TTL. The
+  frappe#48305 port (!13559, -Xtheirs) deleted all three; upstream's encrypted `token` is
+  decoded after the "request"/"verify" actions, whose `token` is a cache token.
+  Follow-up: the fork's preference/confirmation links (get_mailing_list_action_url) carry
+  the encrypted `token` too; verify_mailing_list_confirmation still accepts `email` links.
+- EmailQueue.send() sends a mailing list email only to the addresses still eligible     -> email_groups.py (TestDokosEmailQueueMailingListEligibility)
+  when it runs, and marks the queue "Sent" when none is left. The frappe#48557 backport
+  (!13748, -Xtheirs) replaced the block with upstream's claim(); restored around it:
+  eligibility before the claim (a refusal stays "Not Sent"), filter after its reload.
 - The mailing-list dialog resumes after "Complete the record" through                     -> inline // @dokos in email_group_dialog/dialog.js
   frappe.route_hooks.after_save, and "Create a contact" pre-fills email_ids (v5 has no
   ContactQuickEntryForm to map a contact_email field).
@@ -681,6 +748,15 @@ Data protection (GDPR / data retention)
   retention policies). The quick-entry/mandatory port #40149 re-imported address.json
   and silently dropped the flag from address_title (DocType JSON carries no @dokos
   marker) -> the address title would leak past its retention period.
+- hooks.py `data_retention_handlers["User"]` resolves to UserRetentionHandler, a         -> HERE (TestDokosDataRetentionHandlersResolve)
+  DataRetentionHandler subclass (origin 44e7f7a9a6d). The owner-sweep port (PR #48459,
+  -Xtheirs) replaced the DataRetentionHandler import in personal_data_deletion_request.py
+  with upstream's rewrite_owner_fields: the module raised NameError on import, which broke
+  every Personal Data Deletion Request and the User retention policy.
+- UserRetentionHandler.get_notice_args() builds the account-deletion notice with         -> HERE (TestDokosUserRetentionNoticeArgs)
+  format_date and get_url (origin 44e7f7a9a6d). The SQLite port (PR #48605, -Xtheirs)
+  replaced that import line with upstream's add_days/now_datetime one: NameError when the
+  User retention policy sends its notice.
 
 Desk theme / SCSS (recorded, not all guarded)
 - #40139 re-enabled letter-spacing (espresso/_typography.scss) and the ::selection         -> accepted by maintainer
@@ -755,6 +831,9 @@ Document follow
   rewrote the insert as doc.save(ignore_permissions=ignore_permissions), and the
   whitelisted follow_document() passes False — upstream only bypasses on the
   assignment path, the fork bypasses on all of them.
+- frappe.desk.form.utils imports follow_document (# @dokos), which add_comment() calls.     -> HERE (TestDokosFollowDocumentThrow)
+  Upstream imports _follow_document; the sqlite backport #48385 (!13621) took that
+  import and left the call dangling (NameError on comment with auto-follow) (Mode A).
 
 Assignments (assign_to.add)
 - The whitelisted assign_to.add() honours `ignore_permissions=True` from a Python        -> frappe/tests/test_assign.py
@@ -959,6 +1038,7 @@ Event reminders and Google Calendar deletions
   rrule but no repeat_till at all. Keying on ends_on would close every recurring event on
   the first nightly run and silence all recurring reminders. It is also registered in the
   daily scheduler — it was dead code, defined but hooked nowhere.
+- Google Calendar keeps upstream Event push helper names for dependent apps -> HERE (TestDokosGoogleCalendarUpstreamHelpers)
 - sync_events_from_google_calendar() advances next_sync_token only after every event in     -> HERE (TestDokosGoogleCalendarSyncGuards)
   the batch was applied. Persisting it up front (upstream's shape) loses a deletion
   tombstone for good whenever the per-event `except` swallows a failure: Google never
@@ -1014,6 +1094,10 @@ CSV export (configurable quoting)
   DocField, Custom Field, Customize Form Field, Report Column, Report Filter, Web Form         TranslatedAsCheckbox)
   Field and Web Template Field. Without one, the lookup falls back to the context-free
   "Check", which ERPNext's fr catalog translates as "Chèque" (Customize Form showed it).
+- fr.po defines each (msgctxt, msgid) once. Backport bots resolve fr.po conflicts with     -> dokos_specificities/
+  -Xtheirs and append the source's entries even when the target has them (dodock!13470       translations.py
+  added a second "Connected"); gettext then rejects the catalog.                             (TestDokosFrenchCatalog
+                                                                                              HasNoDuplicateEntry)
 
 DocType JSON permission grants (link-target `select` port, upstream #42018/#42014)
 - Domain / Dashboard Chart Source / Email Account / Currency / Help Category /              -> HERE
@@ -1058,6 +1142,10 @@ Auto Repeat (fork-only title sync, `submit_after_creation` field name, repeat lo
   fork's Auto Repeat Log rows stopped being written.
 - AutoRepeat.add_auto_repeat_log() itself stays defined. The port of upstream #44193      -> HERE (TestDokosAutoRepeatSpecificities)
   (ft-pr-44193) deleted the method but kept both `# @dokos` call sites.
+- customize_form.create_auto_repeat_custom_field_if_required() keeps the fork's            -> HERE (TestDokosAutoRepeatSpecificities)
+  `meta.has_field` / `df = dict(...)` shape. The #48602 port (!13769) took upstream's
+  inline create_custom_field(dict(...)) with -Xtheirs, left an unclosed `dict(` and made
+  the module a SyntaxError.
 - AutoRepeatScheduler (fork-only) keeps its frappe.utils imports. The same port            -> HERE (TestDokosAutoRepeatSpecificities)
   stripped add_months/add_years/add_to_date/cint/get_first_day/get_last_day, which only
   the scheduler uses, so every schedule computation raised NameError.
@@ -1137,6 +1225,8 @@ Email Template link search
   The email composer port (#42170) deleted the fork's permission tests, so the next port
   (#44308, dokos/dodock!11722) removed the three arguments while the body kept using them
   -> NameError on every Email Template search from the composer.
+  Recurred in PR #46313 (dokos/dodock!13208): the conflict resolution of the test file
+  replaced TestEmailTemplatePermissions with upstream's single test again.
 
 Email composer draft restore
 - CommunicationComposer.set_values_from_last_edited_communication never restores        -> inline // @dokos in
@@ -1199,6 +1289,40 @@ SBOM (frappe/utils/sbom/spdx.py)
 - An app's repository purl is "pkg:gitlab/<owner>/<repo>@<commit>", not "pkg:github/":    -> HERE (TestDokosSBOMGitLabPurl)
   the fork's parse_github_url() matches gitlab.com URLs only. Origin: the SBOM port
   (PR #46772, dokos/dodock!12839) labelled every GitLab-hosted Dokos app as GitHub.
+Email Account auto-replies (frappe/email/doctype/email_account/email_account.py)
+- send_auto_reply() skips no-reply/bounce senders, "Re:"/"RE :"/"AW:" subjects and        -> dokos_specificities/email_auto_reply.py
+  automatic mails, Precedence: list and List-Id included (upstream's is_auto_submitted()     (TestDokosAutoReplyFilters)
+  auto-replies to lists). The backport of frappe#48224 (dokos/dodock!13524, -Xtheirs)     + test_email_account.py
+  deleted the fork's tests for these filters.                                               (test_no_auto_reply_to_*)
+- QueueBuilder sets List-Unsubscribe to reply_to when add_unsubscribe_link is on. The     -> dokos_specificities/email_auto_reply.py
+  backport of frappe#48289 (dokos/dodock!13555, -Xtheirs) deleted it with the old            (TestDokosListUnsubscribeHeader)
+  In-Reply-To block it followed, and the fork's auto-reply tests again.
+Fork tests clobbered by the service-aware test port (PR #48312, dokos/dodock!13600, -Xtheirs)
+- get_token() answers 400 invalid_client, with no Error Log, to a client_credentials       -> test_oauth20.py
+  request carrying no credentials. The port deleted the fork's test for it.                  (test_token_request_without_client_credentials_is_rejected)
+- test_multi_queue_burst_consumption_worker_pool stays skipped ("@dokos: Not working       -> inline @dokos in
+  in CI"); requires_test_service(BACKGROUND_WORKER) replaced the skip.                        frappe/core/doctype/rq_job/test_rq_job.py
+Fork code clobbered by the SQLite minor fixes port (PR #48510, dokos/dodock!13732, -Xtheirs)
+- frappe.tests.utils.wait_for_job() (fork helper, dokos/dodock 6599b683a7a) was deleted   -> HERE (TestDokosWaitForJobHelper)
+  while test_email_oauth.py still imports it: the whole module failed to import. Upstream
+  only wanted it to return at once when the run declares no background worker.
+Fork code clobbered by the SQLite hardening port (PR #48387, dokos/dodock!13642, -Xtheirs)
+- frappe.model.document.get_docs() and its helpers were deleted while frappe/__init__.py  -> dokos_specificities/document_model.py
+  still imports get_docs: `import frappe` failed.
+- execute_job() drops frappe.local.job after an inline (is_async=False) job.              -> HERE (TestDokosJobLanguageResolution)
+- SQLiteSearch._set_pragmas() sets PRAGMA busy_timeout so a concurrent indexer waits     -> HERE (TestDokosSQLiteSearchBusyTimeout)
+  instead of failing with "database is locked".
+- TestFrappeClientPostProcess (remote message kept when only exc_type is returned).       -> test_frappe_client.py
+Fork code clobbered by the SQLite query builder port (PR #48383, dokos/dodock!13644, -Xtheirs)
+- Month/Quarter/Year/MonthName lost their postgres branches when upstream added SQLite    -> HERE (TestDokosPostgresDatePartFunctions)
+  ones. The fork's _PostgresIntDatePart cast now lives in upstream's _IntegerDatePart.
+- frappe.desk.form.utils imported _follow_document again (add_comment NameError).         -> HERE (TestDokosFollowDocumentThrow)
+- test_update_fields was re-enabled (Event has no Repeat On field in Dodock).            -> commented out in test_global_search.py
+Fork code clobbered by the SQLite sequences port (PR #48517, dokos/dodock!13730, -Xtheirs)
+- create_missing_sequences() starts a recreated sequence after the highest *numeric*     -> HERE (TestDokosMissingSequenceNumericSeed)
+  name (_get_max_numeric_name), so a legacy varchar name like "stock" no longer wins      + test_sequence.py
+  MAX(name). The port deleted the helper while its call stayed (NameError) and deleted      (test_create_missing_sequences_ignores_non_numeric_names)
+  the fork's test for it.
 """
 
 import inspect
@@ -1235,11 +1359,17 @@ from frappe.tests.dokos_specificities.desk_ui import (
 	TestDokosQueryReportTabulatorAndCsv,
 )
 from frappe.tests.dokos_specificities.document_model import TestDokosDocumentModelMerge
+from frappe.tests.dokos_specificities.email_auto_reply import (
+	TestDokosAutoReplyFilters,
+	TestDokosListUnsubscribeHeader,
+)
 from frappe.tests.dokos_specificities.email_groups import (
 	TestDokosContactCommunicationPreferences,
 	TestDokosEmailGroupNatureLock,
 	TestDokosEmailGroupSendingPreferences,
 	TestDokosEmailGroupSourcesDisplay,
+	TestDokosEmailGroupUnsubscribeEndpoint,
+	TestDokosEmailQueueMailingListEligibility,
 )
 from frappe.tests.dokos_specificities.role_migration import TestDokosRoleDeskSettingsMigration
 from frappe.tests.utils import FrappeTestCase
@@ -1813,6 +1943,13 @@ class TestDokosPackageJson(FrappeTestCase):
 			"means the whole manifest was clobbered with upstream's package.json.",
 		)
 
+	def test_package_keeps_dodock_metadata(self):
+		pkg = self._load_package_json()
+		self.assertEqual(pkg["repository"]["url"], "git+https://gitlab.com/dokos/dodock.git")
+		self.assertEqual(pkg["author"], "Dokos SAS")
+		self.assertEqual(pkg["bugs"]["url"], "https://gitlab.com/dokos/dokos/issues")
+		self.assertEqual(pkg["homepage"], "https://dokos.io")
+
 	def test_fork_specific_dependencies_present(self):
 		pkg = self._load_package_json()
 		deps = pkg.get("dependencies", {})
@@ -1964,12 +2101,14 @@ class TestDokosUiPackageJson(FrappeTestCase):
 	# upstream.
 	FORK_EXPORT_SUBPATHS = (
 		".",
+		"./socket",
 		"./FormLayout",
 		"./ActivityTimeline",
 		"./FileUpload",
 		"./InviteUser",
 		"./experimental/List",
 		"./AutomationCanvas",
+		"./AutomationBuilder",
 		"./ListView",
 		"./SortBy",
 		"./Filter",
@@ -2131,6 +2270,24 @@ class TestDokosPyprojectToml(FrappeTestCase):
 			40,
 			"@dokos: 'Faker' was downgraded below the fork's pinned 40.x — a gunicorn bump "
 			"clobbered it back to upstream's 18.10.1.",
+		)
+
+	def test_sentry_sdk_pinned_to_2x(self):
+		# frappe/utils/sentry.py calls sentry_sdk.get_current_scope / new_scope /
+		# get_client, which only exist in sentry-sdk 2.x. Upstream version-16 still
+		# pins 1.45.1, so v16 backports touching pyproject.toml revert the pin (#48371).
+		pyproject = self._read_pyproject()
+		self.assertRegex(
+			pyproject,
+			r'"sentry-sdk~=[\d.]+",\s*#\s*@dokos',
+			"@dokos: the '# @dokos' marker on the 'sentry-sdk' pin was dropped.",
+		)
+		match = re.search(r'"sentry-sdk~=(\d+)', pyproject)
+		self.assertIsNotNone(match, "@dokos: 'sentry-sdk' dependency missing from pyproject.toml.")
+		self.assertGreaterEqual(
+			int(match.group(1)),
+			2,
+			"@dokos: 'sentry-sdk' was downgraded below 2.x — frappe/utils/sentry.py needs the 2.x API.",
 		)
 
 
@@ -2303,6 +2460,38 @@ class TestDokosUpdatePasswordExpiredLink(FrappeTestCase):
 				f"@dokos: update-password.html's 410 handler must read '{needle}' — the dokos "
 				"payload is an object {message, indicator, primary_action}, not a plain string.",
 			)
+
+
+class TestDokosChildPermissionQueryFilters(FrappeTestCase):
+	"""child_permission_query_conditions hooks receive the query filters (see catalog)."""
+
+	HOOK = "frappe.email.doctype.email_group_member_source.email_group_member_source.get_permission_query_conditions"
+
+	def _build(self, **kwargs):
+		calls = []
+
+		def fake_hook(user=None, filters=None):
+			calls.append(filters)
+			return "1 = 0"
+
+		with patch(self.HOOK, side_effect=fake_hook):
+			query = frappe.qb.get_query(
+				"Email Group Member Source",
+				fields=["name"],
+				parent_doctype="Email Group Member",
+				ignore_permissions=False,
+				**kwargs,
+			)
+		return calls, query.get_sql()
+
+	def test_hook_receives_query_filters(self):
+		calls, sql = self._build(filters={"parent": "EGM-guard"})
+		self.assertEqual(calls, [{"parent": "EGM-guard"}])
+		self.assertIn("(1 = 0)", sql)
+
+	def test_hook_receives_no_filters_with_or_filters(self):
+		calls, _sql = self._build(filters={"parent": "EGM-guard"}, or_filters={"origin_type": "Manual"})
+		self.assertEqual(calls, [None])
 
 
 class TestDokosPostgresDatePartFunctions(FrappeTestCase):
@@ -2912,6 +3101,64 @@ class TestDokosDeskTheme(FrappeTestCase):
 		)
 
 
+class TestDokosDataRetentionHandlersResolve(FrappeTestCase):
+	"""@dokos: every hooks.py ``data_retention_handlers`` path resolves to a DataRetentionHandler.
+
+	The handlers live next to the DocType they process (the User one in
+	personal_data_deletion_request.py, origin 44e7f7a9a6d). The PR #48459 port resolved the
+	import conflict in that module to the upstream side and dropped the DataRetentionHandler
+	import, while ``class UserRetentionHandler(DataRetentionHandler)`` stayed: NameError on
+	import, so Personal Data Deletion Requests and the User retention policy both failed.
+	"""
+
+	def test_data_retention_handler_paths_resolve(self):
+		from frappe import hooks
+		from frappe.core.doctype.data_retention_policy.data_retention_policy import DataRetentionHandler
+
+		for doctype, path in hooks.data_retention_handlers.items():
+			with self.subTest(doctype=doctype, path=path):
+				try:
+					handler = frappe.get_attr(path)
+				except Exception as e:
+					self.fail(
+						f"@dokos: data_retention_handlers[{doctype!r}] -> {path} does not resolve ({e!r})."
+					)
+				self.assertTrue(issubclass(handler, DataRetentionHandler))
+
+
+class TestDokosUserRetentionNoticeArgs(TestCase):
+	"""@dokos: the User retention notice keeps the names it formats its arguments with.
+
+	The PR #48605 port resolved the ``frappe.utils`` import conflict in
+	personal_data_deletion_request.py to the upstream side and dropped ``format_date`` and
+	``get_url``, which only UserRetentionHandler.get_notice_args (origin 44e7f7a9a6d) uses.
+	"""
+
+	def test_get_notice_args_formats_date_and_urls(self):
+		from frappe.website.doctype.personal_data_deletion_request import (
+			personal_data_deletion_request as pddr,
+		)
+
+		for name in ("format_date", "get_url"):
+			self.assertTrue(hasattr(pddr, name), f"@dokos: {name} must stay imported in {pddr.__name__}")
+
+		handler = pddr.UserRetentionHandler.__new__(pddr.UserRetentionHandler)
+		with (
+			patch.object(pddr, "get_url", side_effect=lambda path=None: f"https://site{path or ''}"),
+			patch.object(pddr, "format_date", return_value="01-01-2027"),
+		):
+			args = handler.get_notice_args(frappe._dict(email="user@example.com"), "2027-01-01")
+		self.assertEqual(
+			args,
+			{
+				"email": "user@example.com",
+				"host_name": "https://site",
+				"deletion_date": "01-01-2027",
+				"login_url": "https://site/login",
+			},
+		)
+
+
 class TestDokosAddressPIIFields(FrappeTestCase):
 	"""@dokos: personal fields on the Address DocType keep is_personal_identification_data.
 
@@ -3044,6 +3291,19 @@ class TestDokosFollowDocumentThrow(FrappeTestCase):
 			inspect.signature(_follow_document).parameters,
 			"@dokos: _follow_document() lost its `throw` parameter — follow_document() forwards "
 			"it, and the body's four `if throw:` guards read it.",
+		)
+
+	def test_add_comment_resolves_follow_document(self):
+		# add_comment() auto-follows through the fork's follow_document(); the sqlite
+		# backport #48385 (!13621) imported upstream's _follow_document instead, so a
+		# comment by a user with follow_commented_documents raised NameError.
+		import frappe.desk.form.utils as form_utils
+
+		self.assertIn(
+			"follow_document",
+			vars(form_utils),
+			"@dokos: frappe.desk.form.utils no longer imports follow_document, which "
+			"add_comment() calls — commenting with auto-follow on raises NameError.",
 		)
 
 	def test_blocklisted_doctype_toasts_instead_of_raising(self):
@@ -5725,6 +5985,25 @@ class TestDokosAutoRepeatSpecificities(FrappeTestCase):
 						"makes it raise NameError.",
 					)
 
+	def test_customize_form_auto_repeat_field_keeps_fork_shape(self):
+		"""The frappe#48602 port (!13769) merged upstream's create_custom_field(...) call
+		into the fork's ``df = dict(...)`` block with -Xtheirs, which left an unclosed
+		``dict(`` and made customize_form.py a SyntaxError. Import the module and run the
+		method on a DocType without fields: it must add the field with no insert_after.
+		"""
+		from frappe.custom.doctype.customize_form import customize_form
+
+		form = frappe._dict(allow_auto_repeat=1, doc_type="_Test Dokos Empty", fields=[])
+		meta = frappe._dict(has_field=lambda fieldname: False)
+		with patch.object(customize_form, "create_custom_field") as create:
+			customize_form.CustomizeForm.create_auto_repeat_custom_field_if_required(form, meta)
+
+		create.assert_called_once()
+		doctype, df = create.call_args.args
+		self.assertEqual(
+			(doctype, df["fieldname"], df["insert_after"]), ("_Test Dokos Empty", "auto_repeat", None)
+		)
+
 
 class TestDokosPageToolbar(FrappeTestCase):
 	"""@dokos: frappe.ui.Page keeps the fork's toolbar customizations.
@@ -6401,6 +6680,44 @@ class TestDokosConnectionSummaryFields(FrappeTestCase):
 			self.assertEqual(d["total_sum"], 42)
 			self.assertEqual(d["total_sum_label"], "Total")
 
+	def test_link_shared_by_child_tables_keeps_summary_and_open_filters(self):
+		from frappe.desk import notifications
+
+		get_doc_count = patch.object(notifications, "get_doc_count", return_value=1)
+		with (
+			patch.object(notifications.frappe, "get_list", side_effect=[["SINV-1"], ["SINV-1", "SINV-2"]]),
+			patch.object(notifications, "get_filters_for", return_value={"status": "Unpaid"}),
+			patch.object(notifications, "get_field_sum", return_value=42),
+			get_doc_count as doc_count,
+		):
+			result = notifications.get_external_links_in_child_tables(
+				"Sales Invoice",
+				"ITEM-1",
+				"item_code",
+				["Sales Invoice Item", "Packed Item"],
+				{},
+				{"field": "grand_total", "label": "Total"},
+			)
+
+		self.assertEqual(result["names"], ["SINV-1", "SINV-2"])
+		self.assertEqual(result["total_sum"], 42)
+		self.assertEqual(
+			doc_count.call_args.args[1], {"name": ("in", ["SINV-1", "SINV-2"]), "status": "Unpaid"}
+		)
+
+	def test_link_shared_by_child_tables_counts_unknown_column_as_unknown(self):
+		from frappe.desk import notifications
+
+		with (
+			patch.object(notifications.frappe, "get_list", side_effect=Exception("Unknown column")),
+			patch.object(notifications.frappe.db, "is_missing_table_or_column", return_value=True),
+		):
+			result = notifications.get_external_links_in_child_tables(
+				"Sales Invoice", "ITEM-1", "item_code", ["Sales Invoice Item", "Packed Item"], {}
+			)
+
+		self.assertEqual(result["count"], "?")
+
 
 class TestDokosTestModulesImportUnittest(FrappeTestCase):
 	"""A test module that uses ``unittest.<x>`` (the fork's @dokos skips) keeps ``import unittest``."""
@@ -6869,6 +7186,20 @@ class TestDokosFirstPasswordSizeMessage(FrappeTestCase):
 		)
 
 
+class TestDokosWaitForJobHelper(TestCase):
+	"""@dokos: frappe.tests.utils.wait_for_job() stays, test_email_oauth.py imports it."""
+
+	def test_wait_for_job_returns_at_once_without_a_worker(self):
+		import time
+
+		from frappe.tests import utils
+
+		with patch("frappe.tests.utils.test_capabilities.is_test_service_available", return_value=False):
+			started = time.monotonic()
+			utils.wait_for_job("dokos-never-enqueued", wait_timeout=5)
+		self.assertLess(time.monotonic() - started, 1)
+
+
 class TestDokosInstallerCompatibility(FrappeTestCase):
 	"""@dokos: app aliases and Dodock version compatibility survive upstream ports."""
 
@@ -6916,3 +7247,105 @@ class TestDokosEmailReceiverImport(TestCase):
 		from frappe.email.receive import Email
 
 		self.assertTrue(callable(Email))
+
+
+class TestDokosEmailSubjectHeader(FrappeTestCase):
+	"""@dokos: ``EMail.make`` encodes the Subject with ``email.header.Header``.
+
+	Dodock sends mail with ``policy.SMTP`` (a2140d2d0aa) and encodes the subject itself.
+	Upstream builds the Subject from the plain string and no longer imports ``Header``, so a
+	port that takes the upstream import block leaves the fork's Subject line with an undefined
+	name: every outgoing email fails with ``NameError``.
+	"""
+
+	def test_non_ascii_subject_is_encoded(self):
+		from frappe.email.email_body import get_email
+
+		mail = get_email(
+			recipients=["recipient@example.com"],
+			sender="sender@example.com",
+			subject="Réunion d'équipe",
+			msg="Bonjour",
+		).as_string()
+
+		subject_line = next(line for line in mail.splitlines() if line.startswith("Subject:"))
+		self.assertIn("=?utf-8?", subject_line.lower())
+
+
+class TestDokosSQLiteSearchBusyTimeout(TestCase):
+	"""@dokos: the search index connection waits on a locked database instead of failing."""
+
+	def test_set_pragmas_sets_busy_timeout(self):
+		from unittest.mock import MagicMock
+
+		from frappe.search.sqlite_search import SQLiteSearch
+
+		cursor = MagicMock()
+		SQLiteSearch._set_pragmas(None, cursor)
+
+		statements = [call.args[0] for call in cursor.execute.call_args_list]
+		self.assertTrue(
+			any("busy_timeout" in statement for statement in statements),
+			"@dokos: SQLiteSearch._set_pragmas() lost PRAGMA busy_timeout",
+		)
+
+
+class TestDokosMissingSequenceNumericSeed(TestCase):
+	"""@dokos: a recreated sequence starts after the highest numeric name (PR #48517 port)."""
+
+	def test_create_missing_sequences_seeds_from_numeric_names(self):
+		from unittest.mock import MagicMock
+
+		from frappe.database import sequence
+
+		fake_db = MagicMock(db_type="mariadb")
+		fake_db.sql.return_value = [[10]]
+		with (
+			patch("frappe.get_all", return_value=["Legacy Autoincrement"]),
+			patch.object(sequence, "db", fake_db),
+			patch.object(sequence, "_get_existing_sequences", return_value=set()),
+			patch.object(sequence, "create_sequence") as create_sequence,
+		):
+			self.assertEqual(sequence.create_missing_sequences(), ["Legacy Autoincrement"])
+
+		query = fake_db.sql.call_args.args[0]
+		self.assertIn("REGEXP '^[0-9]+$'", query, "@dokos: non-numeric names must be ignored")
+		create_sequence.assert_called_once_with("Legacy Autoincrement", check_not_exists=True, start_value=11)
+
+
+def app_screen_permission_with_app_info(app_info):
+	"""Guard fixture: an `add_to_apps_screen` callback that takes app_info."""
+	return app_info.get("name") == "guard-app"
+
+
+def app_screen_permission_no_args():
+	"""Guard fixture: the upstream zero-argument callback shape."""
+	return True
+
+
+def app_screen_permission_with_optional_user(user=None):
+	"""Guard fixture: a callback whose optional first argument is not app_info (Insights shape)."""
+	return user is None
+
+
+class TestDokosAppScreenPermissionCallback(TestCase):
+	"""@dokos: `_has_app_screen_permission()` passes app_info only to callbacks that ask for it."""
+
+	def test_callback_receives_app_info_when_it_asks_for_it(self):
+		from frappe.boot import _has_app_screen_permission
+
+		path = f"{__name__}.app_screen_permission_with_app_info"
+		self.assertTrue(_has_app_screen_permission(path, {"name": "guard-app"}))
+		self.assertFalse(_has_app_screen_permission(path, {"name": "other-app"}))
+
+	def test_zero_argument_callback_still_supported(self):
+		from frappe.boot import _has_app_screen_permission
+
+		path = f"{__name__}.app_screen_permission_no_args"
+		self.assertTrue(_has_app_screen_permission(path, {"name": "guard-app"}))
+
+	def test_optional_argument_with_another_name_keeps_its_default(self):
+		from frappe.boot import _has_app_screen_permission
+
+		path = f"{__name__}.app_screen_permission_with_optional_user"
+		self.assertTrue(_has_app_screen_permission(path, {"name": "guard-app"}))

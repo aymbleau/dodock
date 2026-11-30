@@ -6,11 +6,22 @@ import re
 
 import frappe
 from frappe import _
-from frappe.core.doctype.data_retention_policy.data_retention_policy import DataRetentionHandler
+from frappe.core.doctype.data_retention_policy.data_retention_policy import (  # @dokos
+	DataRetentionHandler,
+)
+from frappe.core.doctype.user.user import rewrite_owner_fields
 from frappe.core.utils import find
 from frappe.desk.doctype.notification_settings.notification_settings import is_email_notifications_enabled
 from frappe.model.document import Document
-from frappe.utils import format_date, get_datetime, get_fullname, get_url, time_diff_in_hours
+from frappe.utils import (
+	add_days,
+	format_date,  # @dokos: UserRetentionHandler.get_notice_args
+	get_datetime,
+	get_fullname,
+	get_url,  # @dokos: UserRetentionHandler.get_notice_args
+	now_datetime,
+	time_diff_in_hours,
+)
 from frappe.utils.user import get_system_managers
 from frappe.utils.verified_command import get_signed_params, verify_request
 
@@ -294,7 +305,12 @@ class PersonalDataDeletionRequest(Document):
 			if commit:
 				frappe.db.commit()
 
-		frappe.rename_doc("User", email, anon, force=True, show_alert=False)
+		frappe.flags.in_personal_data_deletion = True
+		try:
+			frappe.rename_doc("User", email, anon, force=True, show_alert=False)
+		finally:
+			frappe.flags.in_personal_data_deletion = False
+		rewrite_owner_fields(email, anon, commit=commit)
 		self.db_set("status", "Deleted")
 
 		if commit:
@@ -382,7 +398,8 @@ def remove_unverified_record():
 		"""
 		DELETE FROM `tabPersonal Data Deletion Request`
 		WHERE `status` = 'Pending Verification'
-		AND `creation` < (NOW() - INTERVAL '7' DAY)"""
+		AND `creation` < %(cutoff)s""",
+		{"cutoff": add_days(now_datetime(), -7)},
 	)
 
 

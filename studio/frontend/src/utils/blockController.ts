@@ -1,5 +1,5 @@
 import { CSSProperties } from "vue"
-import Block from "./block"
+import Block from "@/runtime/utils/block"
 
 import type { StyleValue } from "@/types"
 import useCanvasStore from "@/stores/canvasStore"
@@ -171,6 +171,12 @@ const blockController = {
 	},
 	isText: () => {
 		return blockController.isAnyBlockSelected() && blockController.getFirstSelectedBlock().isText();
+	},
+	// @dokos: the HTML element the selected containers render as
+	setElement: (element: string) => {
+		canvasStore.activeCanvas?.selectedBlocks.forEach((block) => {
+			if (block.isContainer() && !block.isRoot()) block.originalElement = element
+		})
 	},
 	isContainer: () => {
 		return blockController.isAnyBlockSelected() && blockController.getFirstSelectedBlock().isContainer();

@@ -81,6 +81,14 @@ class Tool:
 		return definition
 
 
+@dataclass(frozen=True)
+class ToolResult:
+	"""A tool's JSON value, with content blocks such as images that follow its text."""
+
+	value: dict
+	content: tuple[dict, ...] = ()
+
+
 def registry() -> tuple[Tool, ...]:
 	"""The built-in tools, then the tools that apps list under the `mcp_tools` hook."""
 	if (tools := getattr(frappe.local, "mcp_tools", None)) is not None:
@@ -159,7 +167,10 @@ def call(params: dict) -> dict:
 		return error_result(validation_message(error))
 
 	with form_dict(arguments.model_dump()):
-		return success_result(tool.handler(**frappe.form_dict))
+		result = tool.handler(**frappe.form_dict)
+		if isinstance(result, ToolResult):
+			return success_result(result.value, result.content)
+		return success_result(result)
 
 
 @contextmanager
@@ -176,12 +187,12 @@ def form_dict(arguments: dict) -> Iterator[dict]:
 		frappe.local.response = original_response
 
 
-def success_result(value: Any) -> dict:
+def success_result(value: Any, content: tuple[dict, ...] = ()) -> dict:
 	structured = value if isinstance(value, dict) else {"result": value}
 	# Normalize dates and other Frappe values before the request commits.
 	text = json.dumps(structured, default=json_handler, allow_nan=False)
 	return {
-		"content": [{"type": "text", "text": text}],
+		"content": [{"type": "text", "text": text}, *content],
 		"structuredContent": json.loads(text),
 		"isError": False,
 	}

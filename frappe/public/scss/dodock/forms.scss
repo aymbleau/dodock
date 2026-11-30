@@ -2,8 +2,24 @@
 	// ── Form Tabs ─────────────────────────────────────────────────────────────
 
 	--dodock-nav-active-color: var(--primary);
+	// Editable fields: white with a warm 1px border (outline variant).
+	// Read-only fields: a flat warm fill, no border, and a lock icon.
+	--dodock-field-bg: var(--surface-white);
+	--dodock-field-bg-hover: var(--surface-white);
+	--dodock-field-edge: hsl(40 7% 70%);
+	--dodock-field-edge-hover: hsl(30 4% 53%);
+	--dodock-field-readonly-bg: var(--secondary);
+	--dodock-field-readonly-edge: transparent;
+	--dodock-field-lock-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2352525c' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='7' width='9' height='6.5' rx='1.5'/%3E%3Cpath d='M5.5 7V5a2.5 2.5 0 0 1 5 0v2'/%3E%3C/svg%3E");
 	&[data-theme="dark"] {
-		--dodock-nav-active-color: var(--invert-neutral);
+		--dodock-nav-active-color: var(--text-color);
+		--dodock-field-bg: var(--control-bg);
+		--dodock-field-bg-hover: var(--control-bg);
+		--dodock-field-edge: var(--outline-gray-2);
+		--dodock-field-edge-hover: var(--outline-gray-4);
+		--dodock-field-readonly-bg: transparent;
+		--dodock-field-readonly-edge: var(--border-color);
+		--dodock-field-lock-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23999999' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='7' width='9' height='6.5' rx='1.5'/%3E%3Cpath d='M5.5 7V5a2.5 2.5 0 0 1 5 0v2'/%3E%3C/svg%3E");
 	}
 	// feat: Increase active form tab contrast
 	.form-tabs-list {
@@ -26,7 +42,7 @@
 
 				&.active {
 					color: var(--dodock-nav-active-color);
-					background: transparent;
+					background: var(--subtle-fg);
 					box-shadow: inset 0 -3px 0 var(--dodock-nav-active-color);
 					border: none;
 				}
@@ -50,11 +66,63 @@
 		margin: unset !important;
 	}
 
+	.form-page .form-section .section-head {
+		color: var(--heading-color);
+		font-weight: var(--weight-semibold);
+	}
+
+	.form-page
+		.form-column
+		> form
+		> .frappe-control:not(.has-error)
+		.form-control:not([type="checkbox"]):not([readonly]):not(:disabled) {
+		background-color: var(--dodock-field-bg);
+		border-color: var(--dodock-field-edge);
+		transition: background-color 0.12s, border-color 0.12s, box-shadow 0.12s;
+
+		&:hover {
+			background-color: var(--dodock-field-bg-hover);
+			border-color: var(--dodock-field-edge-hover);
+		}
+
+		&:focus {
+			background-color: var(--fg-color);
+			border-color: var(--dodock-nav-active-color);
+			box-shadow: 0 0 0 2px
+				color-mix(in oklch, var(--dodock-nav-active-color) 22%, transparent);
+			outline: none;
+		}
+	}
+
+	// Read-only fields stay flat and keep full-strength text, so editable ones stand out
+	.form-page .form-column > form > .frappe-control {
+		.form-control:not([type="checkbox"]):is([readonly], :disabled),
+		.like-disabled-input {
+			background-color: var(--dodock-field-readonly-bg);
+			border: 1px solid var(--dodock-field-readonly-edge);
+			color: var(--text-muted);
+			opacity: 1;
+		}
+	}
+
+	// The lock only shows while the document is editable: on a submitted or cancelled
+	// document every field is read-only and the icon would say nothing.
+	.editable-form .form-column > form > .frappe-control {
+		.form-control:not([type="checkbox"]):is([readonly], :disabled),
+		.like-disabled-input {
+			background-image: var(--dodock-field-lock-icon);
+			background-repeat: no-repeat;
+			background-position: right 8px top 7px;
+			background-size: 14px 14px;
+			padding-right: 28px;
+		}
+	}
+
 	// ── Form Labels ───────────────────────────────────────────────────────────
 
 	// style(input): Increase font weight for labels
 	.control-label {
-		font-weight: var(--weight-medium);
+		font-weight: var(--weight-semibold);
 	}
 
 	.checkbox .label-area {

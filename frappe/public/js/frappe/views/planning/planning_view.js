@@ -273,6 +273,8 @@ frappe.views.Planning = class frappePlanning {
 				initialView: initialView ? initialView : "resourceTimelineDay",
 				weekends: weekends ? weekends : true,
 				eventMaxStack: 12,
+				filterResourcesWithEvents:
+					localStorage.getItem("planning_hide_empty_resources") === "1",
 			};
 			resolve(defaults);
 		}).then((defaults) => {
@@ -315,6 +317,14 @@ frappe.views.Planning = class frappePlanning {
 		const btnTitle = defaults.weekends ? __("Hide Weekends") : __("Show Weekends");
 		const btn = `<button class="btn btn-default btn-xs btn-weekend">${btnTitle}</button>`;
 		me.footnote_area.append(btn);
+
+		$(me.footnote_area).find(".btn-empty-resources").detach();
+		const emptyTitle = defaults.filterResourcesWithEvents
+			? __("Show Empty Rows")
+			: __("Hide Empty Rows");
+		me.footnote_area.append(
+			`<button class="btn btn-default btn-xs btn-empty-resources ml-2">${emptyTitle}</button>`
+		);
 	}
 
 	set_localStorage_option(option, value) {
@@ -339,6 +349,18 @@ frappe.views.Planning = class frappePlanning {
 			me.cal_options.weekends = !me.cal_options.weekends;
 			me.fullcalendar.setOption("weekends", me.cal_options.weekends);
 			me.set_localStorage_option("cal_weekends", me.cal_options.weekends);
+			me.setup_view_mode_button(me.cal_options);
+		});
+		me.$wrapper.on("click", ".btn-empty-resources", function () {
+			me.cal_options.filterResourcesWithEvents = !me.cal_options.filterResourcesWithEvents;
+			me.fullcalendar.setOption(
+				"filterResourcesWithEvents",
+				me.cal_options.filterResourcesWithEvents
+			);
+			me.set_localStorage_option(
+				"planning_hide_empty_resources",
+				me.cal_options.filterResourcesWithEvents ? "1" : "0"
+			);
 			me.setup_view_mode_button(me.cal_options);
 		});
 	}

@@ -94,7 +94,7 @@ frappe.ui.document_timeline = class DocumentTimeline {
 			{ ...doc, date: frappe.datetime.str_to_user(doc.date), status, color },
 			{ current, link: !current }
 		);
-		return `<div class="timeline-item">${card}</div>`;
+		return `<div class="timeline-item ${current ? "is-current" : ""}">${card}</div>`;
 	}
 
 	/**

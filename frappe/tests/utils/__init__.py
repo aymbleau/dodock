@@ -63,6 +63,7 @@ def toggle_test_mode(enable: bool):
 	frappe.local.flags.in_test = enable
 
 
+# @dokos: used by test_email_oauth.py; upstream version-16 has no such helper
 def wait_for_job(job_id: str, wait_timeout: float = 10):
 	"""Wait for an enqueued job to stop running, so a test does not race the worker.
 
@@ -70,7 +71,11 @@ def wait_for_job(job_id: str, wait_timeout: float = 10):
 	NOWAIT, so a test that writes the same rows fails instead of queueing. Returns quietly after
 	`wait_timeout` seconds if the job never runs, e.g. when no worker is up.
 	"""
+	from frappe.tests.utils.test_capabilities import TestService, is_test_service_available
 	from frappe.utils.background_jobs import is_job_enqueued
+
+	if not is_test_service_available(TestService.BACKGROUND_WORKER):
+		return
 
 	deadline = time.monotonic() + wait_timeout
 

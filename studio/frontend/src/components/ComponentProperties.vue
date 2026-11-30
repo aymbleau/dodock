@@ -3,6 +3,17 @@
 		<EmptyState v-if="mixedTypeSelection" message="Select blocks of the same component to edit properties" />
 		<EmptyState v-else-if="!block?.componentName" message="Select a block to edit properties" />
 		<div v-else class="flex flex-col gap-3">
+			<!-- @dokos: the HTML element of a container -->
+			<SectionContainer title="Element" v-show="filteredSections.includes('element')">
+				<InlineInput
+					label="Renders as"
+					type="select"
+					:options="containerElementOptions"
+					:modelValue="block?.originalElement || 'div'"
+					@update:modelValue="(element: string) => blockController.setElement(element)"
+				/>
+			</SectionContainer>
+
 			<!-- props -->
 			<SectionContainer title="Props" v-show="filteredSections.includes('props')">
 				<PropsEditor ref="propsEditor" :block="block" :multiEdit="multipleBlocksSelected" />
@@ -110,10 +121,12 @@
 <script setup lang="ts">
 import { ref, computed, toValue, watchEffect } from "vue"
 import { Combobox, Button, Tooltip, Badge } from "frappe-ui"
-import Block from "@/utils/block"
+import Block from "@/runtime/utils/block"
 import { getComponentSlots } from "@/utils/componentSlots"
 import PropsEditor from "@/components/PropsEditor.vue"
 import ObjectEditor from "@/components/ObjectEditor.vue"
+import InlineInput from "@/components/InlineInput.vue" // @dokos
+import { CONTAINER_ELEMENTS } from "@/runtime/utils/block" // @dokos
 import EmptyState from "@/components/EmptyState.vue"
 import SectionContainer from "@/components/SectionContainer.vue"
 import CollapsibleSection from "@/components/CollapsibleSection.vue"
@@ -201,7 +214,35 @@ const selectSlot = (slotName: string) => {
 	if (slot) canvasStore.activeCanvas?.selectSlot(slot)
 }
 
+// @dokos: what each element tells assistive technologies, shown in the picker
+const CONTAINER_ELEMENT_LABELS: Record<string, string> = {
+	div: "div (no meaning)",
+	header: "header (banner)",
+	nav: "nav (navigation)",
+	main: "main (main content)",
+	section: "section (region)",
+	article: "article (self-contained)",
+	aside: "aside (complementary)",
+	footer: "footer (content info)",
+	hgroup: "hgroup (heading group)",
+	figure: "figure (figure)",
+	form: "form (form)",
+	fieldset: "fieldset (group of fields)",
+	ul: "ul (list)",
+	ol: "ol (ordered list)",
+	li: "li (list item)",
+}
+const containerElementOptions = CONTAINER_ELEMENTS.map((element) => ({
+	label: CONTAINER_ELEMENT_LABELS[element] || element,
+	value: element,
+}))
+
 const sections: Record<string, { condition?: any; collapsed?: any; searchKeyWords: string }> = {
+	// @dokos
+	element: {
+		condition: computed(() => Boolean(props.block?.isContainer()) && !props.block?.isRoot()),
+		searchKeyWords: "Element, Tag, HTML, Semantic, Landmark, Section, Nav, Main, Header, Footer, List, Accessibility",
+	},
 	props: {
 		condition: computed(() => !props.block?.isContainer()),
 		searchKeyWords: "Props, Properties, Inputs",

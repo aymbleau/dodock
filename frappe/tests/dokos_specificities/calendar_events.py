@@ -705,3 +705,82 @@ class TestDokosCalendarSortingPortGuards(FrappeTestCase):
 			"prepare_events() must stamp the server's ordering onto each event; cal_options "
 			"sorts on _calendar_order with eventOrderStrict.",
 		)
+
+
+class TestDokosPlanningInactiveResources(FrappeTestCase):
+	"""PlanningView rows skip disabled records and records excluded by `active_record_filters`."""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.active_user = cls._make_user("planning-active@example.com", enabled=1)
+		cls.disabled_user = cls._make_user("planning-disabled@example.com", enabled=0)
+		for user in (cls.active_user, cls.disabled_user):
+			frappe.get_doc(
+				{
+					"doctype": "ToDo",
+					"description": "Planning resource test",
+					"allocated_to": user,
+					"reference_type": "Event",
+				}
+			).insert(ignore_permissions=True)
+
+	@staticmethod
+	def _make_user(email, enabled):
+		if not frappe.db.exists("User", email):
+			frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": email,
+					"first_name": email.split("@")[0],
+					"send_welcome_email": 0,
+				}
+			).insert(ignore_permissions=True)
+		frappe.db.set_value("User", email, "enabled", enabled)
+		return email
+
+	def _resource_ids(self, doctype, resource):
+		from frappe.desk.calendar import get_resource_ids
+
+		with self.set_user("test@example.com"):
+			return [r["id"] for r in get_resource_ids(doctype=doctype, resource=resource)]
+
+	def test_link_resource_skips_disabled_records(self):
+		ids = self._resource_ids("ToDo", "allocated_to")
+		self.assertIn(self.active_user, ids)
+		self.assertNotIn(self.disabled_user, ids)
+
+	def test_assign_resource_skips_disabled_users(self):
+		ids = self._resource_ids("Event", "_assign")
+		self.assertIn(self.active_user, ids)
+		self.assertNotIn(self.disabled_user, ids)
+
+	def test_active_record_filters_hook_is_applied(self):
+		from frappe.tests.classes.context_managers import patch_hooks
+
+		hook = {"User": [["User", "name", "!=", self.active_user]]}
+		with patch_hooks({"active_record_filters": hook}):
+			ids = self._resource_ids("ToDo", "allocated_to")
+		self.assertNotIn(self.active_user, ids)
+
+
+class TestDokosGoogleCalendarUpstreamHelpers(FrappeTestCase):
+	"""@dokos: apps written for upstream Frappe import the Event push helpers from the
+	google_calendar module. LMS imports delete_event_from_google_calendar at module level, so
+	without these names its doctype fails to load and every migration of the site aborts."""
+
+	def test_upstream_helpers_delegate_to_the_event_sync_controller(self):
+		from unittest.mock import patch
+
+		from frappe.desk.doctype.event import event
+		from frappe.integrations.doctype.google_calendar import google_calendar
+
+		doc = frappe._dict(name="_Test Dokos GCal Event")
+		for name, push in (
+			("insert_event_in_google_calendar", "push_insert"),
+			("update_event_in_google_calendar", "push_update"),
+			("delete_event_from_google_calendar", "push_delete"),
+		):
+			with self.subTest(helper=name), patch.object(event._gcal_sync, push) as pushed:
+				getattr(google_calendar, name)(doc)
+				pushed.assert_called_once_with(doc)

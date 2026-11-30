@@ -9,6 +9,7 @@ from frappe import _, msgprint
 from frappe.rate_limiter import rate_limit
 from frappe.utils import cint, cstr, escape_html, get_url, now_datetime
 from frappe.utils.data import add_to_date, getdate
+from frappe.utils.password import decrypt, encrypt
 from frappe.utils.verified_command import get_signed_params, verify_request
 
 # After this percent of failures in every batch, entire batch is aborted.
@@ -19,6 +20,8 @@ EMAIL_QUEUE_BATCH_FAILURE_THRESHOLD_COUNT = 10
 # @dokos
 MAILING_LIST_PREFERENCE_TOKEN_TTL = 1800
 MAILING_LIST_PREFERENCE_REQUEST_TTL = 300
+
+UNSUBSCRIBE_METHOD = "/api/method/frappe.email.queue.unsubscribe"
 
 
 def get_emails_sent_this_month(email_account=None):
@@ -84,8 +87,13 @@ def get_unsubscribe_message(unsubscribe_message: str, expose_recipients: str) ->
 
 
 def get_unsubcribed_url(reference_doctype, reference_name, email, unsubscribe_method, unsubscribe_params):
+	recipient = (
+		{"token": encrypt(cstr(email))}
+		if unsubscribe_method == UNSUBSCRIBE_METHOD
+		else {"email": cstr(email)}
+	)
 	params = {
-		"email": cstr(email),
+		**recipient,
 		"doctype": cstr(reference_doctype),
 		"name": cstr(reference_name),
 	}
@@ -95,9 +103,9 @@ def get_unsubcribed_url(reference_doctype, reference_name, email, unsubscribe_me
 	return get_url(unsubscribe_method + "?" + get_signed_params(params))
 
 
-# @dokos
-@frappe.whitelist(allow_guest=True, methods=["GET", "POST"])
-def unsubscribe(doctype: str, name: str, email: str | None = None):
+# @dokos: GET and POST, the mailing-list preference forms post back here
+@frappe.whitelist(allow_guest=True, methods=["GET", "POST"])  # nosemgrep: guest-whitelisted-method
+def unsubscribe(doctype: str, name: str, email: str | None = None, token: str | None = None):
 	# unsubsribe from comments and communications
 	# @dokos
 	request_method = getattr(getattr(frappe.local, "request", None), "method", "GET")
@@ -121,6 +129,10 @@ def unsubscribe(doctype: str, name: str, email: str | None = None):
 		if not verify_request():
 			return
 		return return_mailing_list_preference_form(name, token)
+	# @dokos: decrypt after the "request"/"verify" actions above, whose `token` is a
+	# preference-verification cache token, not an encrypted address.
+	if token:
+		email = decrypt(token)
 	if not email:
 		return invalid_mailing_list_link()
 	if request_method == "POST":
@@ -465,14 +477,9 @@ def return_unsubscribed_page(email, doctype, name):
 
 # @dokos
 def return_mailing_list_preferences(email: str, email_group: str):
-	params = {"doctype": "Email Group", "name": email_group, "email": email}
 	# @dokos
-	list_url = get_url(
-		"api/method/frappe.email.queue.unsubscribe?" + get_signed_params({**params, "action": "list"})
-	)
-	marketing_url = get_url(
-		"api/method/frappe.email.queue.unsubscribe?" + get_signed_params({**params, "action": "marketing"})
-	)
+	list_url = get_mailing_list_action_url(email, email_group, "list")
+	marketing_url = get_mailing_list_action_url(email, email_group, "marketing")
 	group_title = escape_html(frappe.db.get_value("Email Group", email_group, "title") or email_group)
 	html = '<p>{0}</p><ul><li><a href="{1}">{2}</a></li><li><a href="{3}">{4}</a></li></ul>'.format(
 		_("Choose how you want to update your email preferences for {0}.").format(group_title),
@@ -486,12 +493,8 @@ def return_mailing_list_preferences(email: str, email_group: str):
 
 # @dokos
 def return_mailing_list_confirmation(email: str, email_group: str, action: str):
-	params = {"doctype": "Email Group", "name": email_group, "email": email}
 	confirmed_action = "confirm-list" if action == "list" else "confirm-marketing"
-	confirmation_url = get_url(
-		"api/method/frappe.email.queue.unsubscribe?"
-		+ get_signed_params({**params, "action": confirmed_action})
-	)
+	confirmation_url = get_mailing_list_action_url(email, email_group, confirmed_action)
 	group_title = escape_html(frappe.db.get_value("Email Group", email_group, "title") or email_group)
 	if action == "list":
 		message = _("Confirm that you want to unsubscribe {0} from {1}.").format(
@@ -514,12 +517,22 @@ def return_mailing_list_confirmation(email: str, email_group: str, action: str):
 
 
 # @dokos
+def get_mailing_list_action_url(email: str, email_group: str, action: str) -> str:
+	"""Signed link to a mailing-list preference action, with the address encrypted (frappe#48305)."""
+	params = {"doctype": "Email Group", "name": email_group, "token": encrypt(email), "action": action}
+	return get_url(UNSUBSCRIBE_METHOD.lstrip("/") + "?" + get_signed_params(params))
+
+
+# @dokos
 def verify_mailing_list_confirmation(doctype: str, name: str, email: str) -> bool:
 	query_string = frappe.safe_decode(frappe.request.query_string)
+	# @dokos: encryption is randomised, so check the token that was signed, not a new one.
+	# Links sent before the address was encrypted carry `email` and stay valid.
+	token = frappe.request.args.get("token")
 	params = {
 		"doctype": doctype,
 		"name": name,
-		"email": email,
+		**({"token": token} if token else {"email": email}),
 		"action": frappe.request.args.get("action"),
 	}
 	return query_string == get_signed_params(params) and params["action"] in (
@@ -549,7 +562,7 @@ def flush():
 	failed_email_queues = []
 	for row in email_queue_batch:
 		try:
-			email_queue: EmailQueue = frappe.get_doc("Email Queue", row.name, for_update=True)
+			email_queue: EmailQueue = frappe.get_doc("Email Queue", row.name)
 			email_queue.send()
 		except Exception:
 			frappe.get_doc("Email Queue", row.name).log_error()

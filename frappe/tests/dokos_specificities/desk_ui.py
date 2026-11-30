@@ -3252,3 +3252,39 @@ class TestDokosCalendarEventCardStatusAndTitle(FrappeTestCase):
 			r"\.fc \.fc-timegrid-event \.fc-event-title-container \{\s*order: -1;\s*flex-grow: 0;",
 			"Week and day views must show the title first and the time right under it.",
 		)
+
+
+class TestDokosDeskRestV2PortSpecificities(FrappeTestCase):
+	"""@dokos: fork behaviour around the desk helpers that frappe#48636 moved to REST v2.
+
+	The port (!13793) removed the local timeline update after a comment is deleted
+	(06ec8a398b4), left ``skip_confirm`` deletions on another endpoint than confirmed ones,
+	and changed what ``MultiSelectDialog.get_child_result()`` returns. The ocr and
+	etransactions apps override that method and return the ``frappe.call`` response.
+	"""
+
+	@staticmethod
+	def _body(relpath, start, end):
+		js = (Path(frappe.get_app_path("frappe")) / "public/js/frappe" / relpath).read_text(encoding="utf-8")
+		return js.split(start, 1)[1].split(end, 1)[0]
+
+	def test_comment_deletion_updates_the_timeline(self):
+		body = self._body("form/footer/form_timeline.js", "\tdelete_comment(comment_name) {", "\n\t}\n")
+		update = body.split("this.frm.apply_docinfo_update({", 1)
+		self.assertEqual(
+			len(update), 2, "A deleted comment stays in the timeline without the realtime event."
+		)
+		self.assertIn('action: "delete"', update[1])
+
+	def test_delete_doc_has_one_delete_request(self):
+		body = self._body("model/model.js", "\tdelete_doc: function (", "\n\t},\n")
+		self.assertEqual(body.count("frappe.call("), 1)
+		self.assertRegex(body, r"if \(skip_confirm\) \{\s*perform_delete\(\);\s*return;")
+		self.assertRegex(body, r"\n\t\t\tperform_delete,")
+
+	def test_multi_select_dialog_reads_child_rows_from_overrides(self):
+		js = self._body("form/multi_select_dialog.js", "MultiSelectDialog = ", "\n};\n")
+		self.assertEqual(js.count("this.get_child_result()"), 1)
+		rows = js.split("\tasync get_child_rows() {", 1)[1].split("\n\t}\n", 1)[0]
+		self.assertIn("this.get_child_result()", rows)
+		self.assertIn("result?.message", rows)

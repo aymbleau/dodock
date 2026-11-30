@@ -89,7 +89,7 @@ test.describe("MultiSelectDialog", () => {
 		await expect(rows()).toHaveCount(20);
 
 		const more_records = shared.page.waitForResponse((res) =>
-			res.url().includes("api/method/frappe.client.get_list")
+			res.url().includes("/api/v2/document/")
 		);
 		// @dokos: a Button control renders twice in Dodock: the live control under
 		// `.control-input` and a hidden duplicate from the `Button` formatter

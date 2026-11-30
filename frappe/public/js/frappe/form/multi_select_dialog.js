@@ -152,8 +152,9 @@ frappe.ui.form.MultiSelectDialog = class MultiSelectDialog {
 	show_child_results() {
 		this.child_search_filters = [];
 		this.child_search_id = (this.child_search_id || 0) + 1;
-		this.get_child_result().then((r) => {
-			this.child_results = r.message || [];
+		// @dokos: get_child_rows
+		this.get_child_rows().then((rows) => {
+			this.child_results = rows;
 			this.render_child_datatable();
 
 			this.$wrapper.addClass("hidden");
@@ -250,14 +251,14 @@ frappe.ui.form.MultiSelectDialog = class MultiSelectDialog {
 		if (!this.child_search_filters.length) return;
 
 		const search_id = (this.child_search_id = (this.child_search_id || 0) + 1);
-		const r = await this.get_child_result();
+		const rows = await this.get_child_rows(); // @dokos
 		if (search_id !== this.child_search_id) return;
 		this.child_results = this.child_results.slice(
 			0,
 			this.child_datatable.datamanager.rows.length
 		);
 		const loaded = new Set(this.child_results.map((d) => d.name));
-		const new_rows = (r.message || []).filter((d) => !loaded.has(d.name));
+		const new_rows = rows.filter((d) => !loaded.has(d.name));
 		if (!new_rows.length) return;
 
 		this.child_results.push(...new_rows);
@@ -724,23 +725,24 @@ frappe.ui.form.MultiSelectDialog = class MultiSelectDialog {
 		}
 	}
 
+	// @dokos: ocr and etransactions override get_child_result() and return the frappe.call response
+	async get_child_rows() {
+		const result = await this.get_child_result();
+		return (Array.isArray(result) ? result : result?.message) || [];
+	}
+
 	async get_child_result() {
 		let filters = [["parentfield", "=", this.child_fieldname]];
 
 		await this.add_parent_filters(filters);
 		this.add_custom_child_filters(filters);
 
-		return frappe.call({
-			method: "frappe.client.get_list",
-			args: {
-				doctype: this.child_doctype,
-				filters: filters,
-				fields: ["name", "parent", ...this.child_columns],
-				parent: this.doctype,
-				limit_page_length: this.child_page_length + 5,
-				order_by: "parent",
-			},
-			type: "QUERY",
+		return frappe.db.get_list(this.child_doctype, {
+			filters,
+			fields: ["name", "parent", ...this.child_columns],
+			parent_doctype: this.doctype,
+			limit: this.child_page_length + 5,
+			order_by: "parent",
 		});
 	}
 };

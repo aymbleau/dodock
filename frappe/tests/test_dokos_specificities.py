@@ -573,6 +573,9 @@ Desk boot (Frappe Cloud / marketplace features disabled)
   for every DocType link on the new sidebar model. Field + propagation restored.
   ft-pr-43050 then dropped `doc_view` from `field_order` while resolving its `route` insertion
   (field definition kept), so it is also guarded there.
+  ft-pr-48631 moved `ADDED_ITEM_FIELDS` to `custom_sidebar/arrangement.py` without it (Mode A):
+  an added Calendar or Planning link lost its view, and its save raised a KeyError. Restored
+  and guarded there.
 - get_app_data()'s "allowed" branch (comment, `dock = get_app_entry_set(app_name)`,           -> HERE (TestDeskViewsDokosSpecificities
   `app_data.append(dict(...))`) must stay indented *inside*                                        in test_boot.py,
   `for app_info in apps or [{}]:` — ft-pr-41636 dedented it one level, so every                    TestDokosAppDataRowIntegrity)

@@ -13,8 +13,8 @@ export * from "./components/Grid";
 export * from "./components/Phone";
 export * from "./components/TableMultiSelect";
 export * from "./components/Notifications";
-export * from './components/ActivityTimeline'
-export * from './components/Link'
+export * from "./components/ActivityTimeline";
+export * from "./components/SidePanel";
 export * from "./components/InviteUser";
 export * from "./components/EmailAccounts";
 // Moved out of `frappe-ui/frappe` (frappe/frappe-ui#923). They all know about

@@ -750,6 +750,10 @@ Data protection (GDPR / data retention)
   -Xtheirs) replaced the DataRetentionHandler import in personal_data_deletion_request.py
   with upstream's rewrite_owner_fields: the module raised NameError on import, which broke
   every Personal Data Deletion Request and the User retention policy.
+- UserRetentionHandler.get_notice_args() builds the account-deletion notice with         -> HERE (TestDokosUserRetentionNoticeArgs)
+  format_date and get_url (origin 44e7f7a9a6d). The SQLite port (PR #48605, -Xtheirs)
+  replaced that import line with upstream's add_days/now_datetime one: NameError when the
+  User retention policy sends its notice.
 
 Desk theme / SCSS (recorded, not all guarded)
 - #40139 re-enabled letter-spacing (espresso/_typography.scss) and the ::selection         -> accepted by maintainer
@@ -2603,8 +2607,8 @@ class TestDokosPostgresSchemaScopedQueries(FrappeTestCase):
 		db = frappe.local.db
 		with (
 			patch.object(db, "db_type", db_type),
-			patch.object(db, "db_schema", "alt_schema", create=True),
-			patch.object(db, "cur_db_name", "site_db", create=True),
+			patch.object(db, "db_schema", "alt_schema"),
+			patch.object(db, "cur_db_name", "site_db"),
 			patch.object(db, "sql", fake_sql),
 			patch.object(frappe.local, "qb", Postgres if db_type == "postgres" else MariaDB),
 		):
@@ -3117,6 +3121,39 @@ class TestDokosDataRetentionHandlersResolve(FrappeTestCase):
 						f"@dokos: data_retention_handlers[{doctype!r}] -> {path} does not resolve ({e!r})."
 					)
 				self.assertTrue(issubclass(handler, DataRetentionHandler))
+
+
+class TestDokosUserRetentionNoticeArgs(TestCase):
+	"""@dokos: the User retention notice keeps the names it formats its arguments with.
+
+	The PR #48605 port resolved the ``frappe.utils`` import conflict in
+	personal_data_deletion_request.py to the upstream side and dropped ``format_date`` and
+	``get_url``, which only UserRetentionHandler.get_notice_args (origin 44e7f7a9a6d) uses.
+	"""
+
+	def test_get_notice_args_formats_date_and_urls(self):
+		from frappe.website.doctype.personal_data_deletion_request import (
+			personal_data_deletion_request as pddr,
+		)
+
+		for name in ("format_date", "get_url"):
+			self.assertTrue(hasattr(pddr, name), f"@dokos: {name} must stay imported in {pddr.__name__}")
+
+		handler = pddr.UserRetentionHandler.__new__(pddr.UserRetentionHandler)
+		with (
+			patch.object(pddr, "get_url", side_effect=lambda path=None: f"https://site{path or ''}"),
+			patch.object(pddr, "format_date", return_value="01-01-2027"),
+		):
+			args = handler.get_notice_args(frappe._dict(email="user@example.com"), "2027-01-01")
+		self.assertEqual(
+			args,
+			{
+				"email": "user@example.com",
+				"host_name": "https://site",
+				"deletion_date": "01-01-2027",
+				"login_url": "https://site/login",
+			},
+		)
 
 
 class TestDokosAddressPIIFields(FrappeTestCase):

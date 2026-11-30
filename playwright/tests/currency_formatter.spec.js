@@ -27,6 +27,7 @@ test.describe("Currency Formatter", () => {
 					currency: "AED",
 					number_format: "#,###.##",
 					currency_precision: "",
+					float_precision: "", // @dokos: otherwise Dodock falls back to Float Precision.
 					use_number_format_from_currency: 1,
 					...defaults,
 				};

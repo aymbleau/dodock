@@ -73,8 +73,11 @@ test.describe("Grid", () => {
 					await touch(session, "touchEnd");
 					await expect(checkbox).toBeChecked({ checked: !checked });
 					await expect
-						.poll(() =>
-							page.evaluate(() => Boolean(cur_frm.doc.phone_nos[0].__checked))
+						.poll(
+							() =>
+								page.evaluate(() =>
+									Boolean(cur_frm.doc.child_table_1[0].__checked)
+								) // @dokos
 						)
 						.toBe(!checked);
 				}
@@ -318,23 +321,41 @@ test.describe("Grid", () => {
 	});
 });
 
-// The Contact `links` grid is not one Dodock hides, so this one stays on Contact.
-test.describe("Grid on Contact", () => {
-	test.beforeAll(async ({ admin }) => {
-		await admin.call("frappe.tests.ui_test_helpers.create_contact_phone_nos_records");
-	});
+// @dokos: Dodock renders cards instead of Contact's standard links grid.
+test.describe("Grid with a Link column", () => {
+	const doctype = "Test Desk Grid Links";
 
-	test.beforeEach(async ({ page }) => {
-		await page.goto("/desk/contact/Test Contact");
-		await page.waitForFunction(
-			() =>
-				window.cur_frm && cur_frm.doc.name === "Test Contact" && cur_frm.get_field("links")
+	test.beforeAll(async ({ admin }) => {
+		await admin.insert_doc(
+			"DocType",
+			{
+				name: doctype,
+				module: "Custom",
+				custom: 1,
+				fields: [
+					...Array.from({ length: 8 }, (_, i) => ({
+						fieldname: `notes_${i}`,
+						fieldtype: "Small Text",
+						label: `Notes ${i + 1}`,
+					})),
+					{
+						fieldname: "links",
+						fieldtype: "Table",
+						label: "Links",
+						options: "Dynamic Link",
+					},
+				],
+				permissions: [{ role: "System Manager", read: 1, write: 1, create: 1 }],
+			},
+			true
 		);
 	});
 
 	test("parks the Link dropdown on the grid and puts it back when it closes", async ({
 		page,
+		desk, // @dokos
 	}) => {
+		await desk.new_form(doctype); // @dokos
 		const table = get_table(page, "links");
 		await table.scrollIntoViewIfNeeded();
 		// the drift comes from page scroll, so scroll .main-section: Desk never scrolls the window

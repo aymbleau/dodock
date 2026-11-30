@@ -67,21 +67,22 @@ test.describe("List View", () => {
 		// run away. Popover filters lead, being the ones with no control on the page.
 		const banner_text = banner.locator(".filter-banner-text");
 		await expect(banner_text).toBeVisible();
-		await expect(banner_text).toContainText("Reference Type = User");
+		await expect(banner_text).toContainText("Reference Type Equals User"); // @dokos
 		await expect(banner_text).toContainText("Status = Open");
 		await expect(banner_text).toContainText("and 1 more");
 		await expect(banner_text).not.toContainText("Description");
 		await expect(banner_text).toHaveAttribute("title", /Description = a/);
 
-		// the button speaks for the popover only: of the four, reference_type is the
-		// one with no standard control to live in
-		await expect(page.locator(".filter-selector .filter-button .filter-count")).toHaveText(
-			"1"
+		// @dokos: the filter counter includes both standard and popover filters.
+		await expect(page.locator(".filter-selector .filter-button .filter-label")).toHaveText(
+			"4"
 		);
 
 		// the three that do land in standard controls get marked there instead
 		const standard_filter = (fieldname) =>
-			page.locator(`.standard-filter-section [data-fieldname="${fieldname}"]`);
+			page.locator(
+				`.standard-filter-section .frappe-control[data-fieldname="${fieldname}"]`
+			); // @dokos
 		await expect(standard_filter("status")).toHaveClass(/has-filter-value/);
 		await expect(standard_filter("description")).toHaveClass(/has-filter-value/);
 
@@ -126,8 +127,11 @@ test.describe("List View", () => {
 		).toHaveCSS("display", "none");
 		await page.getByRole("button", { name: "Actions", exact: true }).click();
 
-		const menu_items = page.locator('.es-menu [role="menuitem"]');
-		await expect(menu_items).toHaveCount(9);
+		// @dokos: mailing-list eligibility is fetched separately from workflow actions.
+		const menu_items = page.getByRole("menuitem").filter({
+			hasNotText: "Add to a mailing list",
+		});
+		await expect(menu_items).toHaveCount(actions.length);
 		for (const [index, action] of actions.entries()) {
 			await expect(menu_items.nth(index)).toContainText(action);
 		}

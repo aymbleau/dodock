@@ -27,7 +27,7 @@ test.describe("Dashboard links", () => {
 			"Contact",
 			["name"],
 			[
-				["first_name", "=", "Admin"],
+				["first_name", "=", "Dashboard Contact"], // @dokos
 				["user", "=", test_user_id],
 			]
 		);
@@ -43,6 +43,7 @@ test.describe("Dashboard links", () => {
 	});
 
 	test("Adding a new contact, checking for the counter on the dashboard and deleting the created contact", async ({
+		api,
 		page,
 		desk,
 		test_user_id,
@@ -57,39 +58,56 @@ test.describe("Dashboard links", () => {
 		await desk.select_form_tab("Connections");
 		await expect(contact_link.filter({ hasText: "Contact" }).first()).toBeVisible();
 
-		await page.locator('.document-link-badge[data-doctype="Contact"]').click();
+		// @dokos: the card's label opens existing contacts; its Add button creates one.
 		const add_contact = page.getByRole("button", { name: "Add Contact", exact: true });
 		await expect(add_contact).toBeVisible();
 		await add_contact.click();
-		await page
+		// @dokos: the background User form also has a Save button.
+		const quick_entry = page.getByRole("dialog");
+		await quick_entry
 			.locator('[data-doctype="Contact"][data-fieldname="first_name"]')
-			.pressSequentially("Admin");
-		const saved = page.waitForResponse((res) =>
-			res.url().includes("/api/method/frappe.client.save")
-		);
-		await page.getByRole("button", { name: "Save", exact: true }).click();
-		expect((await saved).status()).toBe(200);
+			.fill("Dashboard Contact");
+		const [saved] = await Promise.all([
+			page.waitForResponse((res) => res.url().includes("/api/method/frappe.client.save")),
+			quick_entry.getByRole("button", { name: "Save", exact: true }).click(),
+		]);
+		expect(saved.status()).toBe(200);
+		const { message: contact } = await saved.json();
 		await page.goto(`/desk/user/${test_user_id}`);
 
 		await desk.select_form_tab("Connections");
 		await expect(
 			page.locator('.connection-card[data-doctype="Contact"] .count:visible')
 		).toContainText("2");
-		await contact_link.getByText("Contact").first().click();
-
-		await page.goto("/desk/contact");
-		await expect(desk.listview_row_items.nth(0)).toContainText("Admin");
-		await page.locator(".list-subject > .select-like > .list-row-checkbox").nth(0).click();
+		// @dokos: the card's badge opens the contacts linked to this user.
+		await page.locator('.document-link-badge[data-doctype="Contact"] .badge-link').click();
+		const row = page.locator(".list-row-container:visible").filter({
+			has: page.locator(`.list-row-checkbox[data-name="${contact.name}"]`),
+		});
+		await expect(row).toContainText("Dashboard Contact");
+		await row.locator(".list-row-checkbox").click();
 		await desk.click_action_button("Delete");
-		const deleted = page.waitForResponse((res) =>
-			res.url().includes("/api/method/frappe.desk.reportview.delete_items")
-		);
-		await page.getByRole("button", { name: "Delete", exact: true }).click();
-		expect((await deleted).status()).toBe(200);
+		// @dokos: the list also contains a Delete button behind the confirmation.
+		const confirm = page.getByRole("dialog").filter({
+			hasText: "Delete 1 item permanently?",
+		});
+		const [deleted] = await Promise.all([
+			page.waitForResponse((res) =>
+				res.url().includes("/api/method/frappe.desk.reportview.delete_items")
+			),
+			confirm.getByRole("button", { name: "Delete", exact: true }).click(),
+		]);
+		expect(deleted.status()).toBe(200);
+		expect((await deleted.json()).message).toEqual([]);
+		// @dokos: verify deletion without relying on the filtered list re-rendering.
+		const remaining = await api.get_list("Contact", ["name"], [["name", "=", contact.name]]);
+		expect(remaining.data).toEqual([]);
 
-		await page.goto("/desk/user");
-		await page.locator(".list-row-col > .level-item > .ellipsis").nth(0).click();
-		await expect(contact_link.filter({ hasText: "Contact" }).first()).toBeAttached();
+		await page.goto(`/desk/user/${test_user_id}`); // @dokos
+		await desk.select_form_tab("Connections");
+		await expect(
+			page.locator('.connection-card[data-doctype="Contact"] .count:visible')
+		).toHaveText("1");
 	});
 
 	test("Report link in dashboard", async ({ page, desk, test_user_id }) => {

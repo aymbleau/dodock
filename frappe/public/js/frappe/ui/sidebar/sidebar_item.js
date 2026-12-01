@@ -191,6 +191,7 @@ frappe.ui.sidebar_item.TypeLink = class SidebarItem {
 			})
 		);
 		$(this.container).append(this.wrapper);
+		frappe.app.sidebar.item_counts?.decorate(this.item, this.wrapper); // @dokos
 		this.setup_click();
 	}
 

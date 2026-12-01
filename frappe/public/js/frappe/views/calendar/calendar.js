@@ -346,7 +346,9 @@ frappe.views.Calendar = class frappeCalendar {
 			},
 		});
 
-		this.$toolbar = $('<div class="flex items-center gap-2 pt-4"></div>').append(
+		// @dokos: flex-wrap — the toolbar is wider than a phone, and the overflow is hidden
+		// below the sm breakpoint
+		this.$toolbar = $('<div class="flex flex-wrap items-center gap-2 pt-4"></div>').append(
 			frappe.ui.button({
 				icon: "chevron-left",
 				variant: "ghost",

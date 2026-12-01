@@ -446,6 +446,10 @@ Sign up (separate first/last name)
   -> sign_up raises TypeError on every signup. Frontend wiring guarded inline via
   // @dokos in templates/signup.html + templates/includes/login/login.js.
 
+Email login link form
+- login.js keeps the translated "Valid Login id required." message of the login link       -> HERE (TestDokosLoginLinkForm)
+  form while posting redirect_to; v16 backport #48724 swapped in "Invalid Email.".
+
 Update password (expired reset-link UX)
 - _get_user_for_update_password() returns the 410 payload as an object carrying          -> HERE (TestDokosUpdatePasswordExpiredLink)
   `indicator` ("red") and `primary_action` ("Send me a new link") for an expired
@@ -2367,6 +2371,23 @@ class TestDokosSignUpNameContract(FrappeTestCase):
 			"@dokos: login.js must not post a single 'full_name' — sign_up() requires "
 			"first_name/last_name and will raise TypeError.",
 		)
+
+
+class TestDokosLoginLinkForm(FrappeTestCase):
+	"""@dokos: the email login link form keeps the fork's error message.
+
+	The v16 backport #48724 only had to add ``redirect_to`` here, but its conflict was resolved
+	to upstream's redesigned check, whose "Invalid Email." message has no French translation.
+	"""
+
+	def test_login_link_form_keeps_fork_message_and_sends_redirect(self):
+		js = (Path(frappe.get_app_path("frappe")) / "templates/includes/login/login.js").read_text(
+			encoding="utf-8"
+		)
+		handler = js.split('args.cmd = "frappe.www.login.send_login_link";', 1)[1].split("login.call(", 1)[0]
+		self.assertIn("args.redirect_to", handler)
+		self.assertIn("Valid Login id required.", handler)
+		self.assertNotIn("Invalid Email.", handler)
 
 
 class TestDokosUpdatePasswordExpiredLink(FrappeTestCase):

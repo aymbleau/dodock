@@ -1411,6 +1411,8 @@ Event participants and Google Calendar owner
   Event tour. The !12912 port overwrote the file with upstream's.                               frappe/desk/doctype/event/event.js
 - The interaction composer offers a Participants (Event Participants) multiselect where       -> inline // @dokos in
   upstream has Assigned To; the fork's Assigned To sits in the first column. !12912 clobbered.   frappe/public/js/frappe/views/interaction.js
+  Its "created successfully" alert shows the DocType name translated (bd420f274ff); the
+  frappe#48704 port (!13824) took upstream's untranslated name (Mode B).
 
 Event reminders and Google Calendar deletions
 - The daily digest filters out terminal statuses (INACTIVE_EVENT_STATUSES) before          -> HERE (TestDokosEventReminderGuards)

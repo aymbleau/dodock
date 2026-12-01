@@ -278,7 +278,9 @@ frappe.views.InteractionComposer = class InteractionComposer {
 			.insert(interaction_values)
 			.then((doc) => {
 				frappe.show_alert({
-					message: __("{0} created successfully", [form_values.interaction_type]),
+					message: __("{0} created successfully", [
+						__(form_values.interaction_type), // @dokos: the doctype name is shown translated
+					]),
 					indicator: "green",
 				});
 

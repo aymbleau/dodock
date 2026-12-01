@@ -288,6 +288,7 @@ def load_desktop_data(bootinfo, desk_views: DeskViews | None = None):
 	"""
 	from frappe.desk.doctype.dock.dock import resolve_dock
 	from frappe.desk.doctype.sidebar.sidebar import build_canonical_shells
+	from frappe.desk.sidebar_counts import get_counted_links
 	from frappe.studio.doctype.studio_app.studio_app import get_desktop_apps
 
 	desk_views = desk_views or DeskViews()
@@ -312,6 +313,7 @@ def load_desktop_data(bootinfo, desk_views: DeskViews | None = None):
 	# the desk reconcile four keyspaces for one identity.
 	bootinfo.module_sidebars = get_module_sidebars()
 	bootinfo.entity_module = build_entity_module_map(bootinfo.module_sidebars)
+	bootinfo.sidebar_counted_links = get_counted_links()  # @dokos
 	# Where each thing a desk route can name opens when nothing else states a shell: a bare
 	# `/desk/item`, a URL naming a shell that cannot show the entity, and the server's own URL
 	# builders. Keyed by kind, then by name, because entity names are not unique across kinds.

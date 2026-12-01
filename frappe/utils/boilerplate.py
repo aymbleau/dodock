@@ -437,6 +437,15 @@ use_json_request_body = True
 # `mount_on` on that same record, and its entries are appended to the host's rail. Mounting keeps
 # the companion off the apps screen, so it takes precedence over any add_to_apps_screen above.
 
+# A count beside a sidebar link: the method takes no argument and returns the count for the session
+# user. `frappe.desk.sidebar_counts.publish_change` refreshes it on the open desks.
+
+# sidebar_item_counts = {{
+# 	"Page": {{
+# 		"my-page": "{app_name}.utils.get_my_page_count"
+# 	}}
+# }}
+
 # Includes in <head>
 # ------------------
 

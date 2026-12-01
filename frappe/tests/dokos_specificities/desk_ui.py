@@ -3222,6 +3222,10 @@ class TestDokosCalendarReadableMonthView(FrappeTestCase):
 		self.assertIn("d._timed_span = { start: d.start, end: d.end };", self.js)
 		self.assertIn("return this.get_timed_span_update_args(event, span, args);", self.js)
 
+	def test_toolbar_wraps_on_phones(self):
+		"""A one-line toolbar (#41278) made the grid wider than a phone; #41333 hides the overflow."""
+		self.assertRegex(self.js, r"this\.\$toolbar = \$\('<div class=\"[^\"]*\bflex-wrap\b")
+
 
 class TestDokosCalendarEventCardStatusAndTitle(FrappeTestCase):
 	"""@dokos: event cards show the Calendar View secondary status and read like Google Calendar.

@@ -273,9 +273,9 @@ frappe.ui.form.QuickEntryForm = class QuickEntryForm extends frappe.ui.Dialog {
 								});
 							},
 						]);
-					} else {
-						me.process_after_insert({ message: doc });
 					}
+					// @dokos: preserve navigation, calling-link updates and save callbacks for drafts.
+					me.process_after_insert({ message: doc });
 					resolve(me.dialog.doc);
 				},
 				() => {

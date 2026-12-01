@@ -76,6 +76,8 @@ login.bind_events = function () {
 		var args = {};
 		args.cmd = "frappe.www.login.send_login_link";
 		args.email = ($("#login_with_email_link_email").val() || "").trim();
+		args.redirect_to = frappe.utils.sanitise_redirect(frappe.utils.get_url_arg("redirect-to"));
+		// @dokos: same check and (translated) message as the forgot password form
 		if (!args.email) {
 			login.set_status({{ _("Valid Login id required.") | tojson }}, 'red');
 			return false;

@@ -29,6 +29,7 @@ Where a class is still named, it still exists but may now guard less than the
 row implies — check the class before relying on the row.
 
 Coverage catalog — every identified specificity and where it is guarded.
+- Quick entry runs post-save callbacks for submittable drafts -> playwright/tests/dialog_primary_action.spec.js; inline // @dokos in frappe/public/js/frappe/form/quick_entry.js
 - Cached link fields remain available after conflicting metadata ports -> document_runtime.py (TestDokosCachedLinkFields)
 - PackageRelease.export_files() calls create_folders() before writing the package files    -> document_runtime.py (TestDokosPackageReleaseCreatesFolders)
   (origin 34fa69d45f1). The frappe#48218 port (!13550) dropped the call (Mode A).

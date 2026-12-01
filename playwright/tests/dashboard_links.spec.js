@@ -66,13 +66,15 @@ test.describe("Dashboard links", () => {
 		const quick_entry = page.getByRole("dialog");
 		await quick_entry
 			.locator('[data-doctype="Contact"][data-fieldname="first_name"]')
-			.fill("Dashboard Contact");
-		const [saved] = await Promise.all([
-			page.waitForResponse((res) => res.url().includes("/api/method/frappe.client.save")),
-			quick_entry.getByRole("button", { name: "Save", exact: true }).click(),
-		]);
-		expect(saved.status()).toBe(200);
-		const { message: contact } = await saved.json();
+			.fill("Dashboard Contact"); // @dokos
+		const saved = page.waitForResponse(
+			(res) =>
+				res.request().method() === "POST" && res.url().includes("/api/v2/document/Contact")
+		);
+		await quick_entry.getByRole("button", { name: "Save", exact: true }).click(); // @dokos
+		const response = await saved; // @dokos
+		expect(response.status()).toBe(200);
+		const { data: contact } = await response.json(); // @dokos
 		await page.goto(`/desk/user/${test_user_id}`);
 
 		await desk.select_form_tab("Connections");

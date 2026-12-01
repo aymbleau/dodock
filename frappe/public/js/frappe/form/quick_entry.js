@@ -251,14 +251,17 @@ frappe.ui.form.QuickEntryForm = class QuickEntryForm extends frappe.ui.Dialog {
 		let me = this;
 		return new Promise((resolve) => {
 			me.update_doc(values);
-			frappe.call({
-				method: "frappe.client.save",
-				args: {
-					doc: me.dialog.doc,
-				},
-				callback: function (r) {
+			const draft = me.dialog.doc;
+			const save =
+				draft.__islocal || !draft.name
+					? frappe.db.insert(draft)
+					: frappe.db
+							.set_value(me.doctype, draft.name, draft)
+							.then(({ message }) => message);
+			save.then(
+				(doc) => {
 					if (
-						r?.message?.docstatus === 0 &&
+						doc.docstatus === 0 &&
 						frappe.model.can_submit(me.doctype) &&
 						!frappe.model.has_workflow(me.doctype)
 					) {
@@ -266,25 +269,22 @@ frappe.ui.form.QuickEntryForm = class QuickEntryForm extends frappe.ui.Dialog {
 							() => (me.dialog.working = true),
 							() => {
 								me.dialog.set_primary_action(__("Submit"), function () {
-									me.submit(r.message);
+									me.submit(doc);
 								});
 							},
 						]);
 					}
-
-					// @dokos: keep process_after_insert so navigation, calling-link
-					// auto-set and after_insert/after_save callbacks still fire
-					me.process_after_insert(r);
+					// @dokos: preserve navigation, calling-link updates and save callbacks for drafts.
+					me.process_after_insert({ message: doc });
 					resolve(me.dialog.doc);
 				},
-				error: function () {
+				() => {
 					if (!me.skip_redirect_on_error) {
 						me.open_doc(true);
 					}
-				},
-				always: function () {
-					me.dialog.working = false;
-				},
+				}
+			).finally(() => {
+				me.dialog.working = false;
 			});
 		});
 	}

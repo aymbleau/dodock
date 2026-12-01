@@ -629,6 +629,37 @@ class TestDokosSidebarItemDocView(FrappeTestCase):
 		self.assertEqual([row.doc_view for row in stored], ["Planning", "Calendar"])
 		self.assertEqual([item["doc_view"] for item in resolved], ["Planning", "Calendar"])
 
+	def test_item_key_ends_with_the_view_whatever_shape_the_row_has(self):
+		# ft-pr-48639 rewrote `item_key` against upstream's LINKED_IDENTITY_FIELDS, which ends with
+		# `route`. With `doc_view` last, the unpacking put `route` in the columns and changed the
+		# identity of every linked item, so no stored customization matched its item any more.
+		from frappe.desk.doctype.sidebar.sidebar import item_key
+
+		old_shape = {"type": "Link", "link_type": "DocType", "link_to": "ToDo"}
+		new_shape = {"item_type": "DocType", "link_doctype": "DocType", "link_to": "ToDo"}
+		for row in (old_shape, new_shape):
+			with self.subTest(row=row):
+				self.assertEqual(item_key(row), "Link|DocType|ToDo||")
+				self.assertEqual(item_key({**row, "route": "a"}), "Link|DocType|ToDo|||a")
+				self.assertEqual(item_key({**row, "doc_view": "Planning"}), "Link|DocType|ToDo|||Planning")
+
+	def test_doc_view_is_shown_by_item_type(self):
+		# ft-pr-48639 hid `type` and `link_type`, and fills them only on save. A condition on them
+		# shows View for every new row, whatever its item type.
+		path = Path(frappe.get_app_path("frappe")) / "desk/doctype/sidebar_item/sidebar_item.json"
+		fields = {
+			field["fieldname"]: field for field in json.loads(path.read_text(encoding="utf-8"))["fields"]
+		}
+		self.assertEqual(fields["doc_view"]["depends_on"], 'eval: doc.item_type == "DocType"')
+
+	def test_item_type_conversion_reads_the_whole_identity(self):
+		# The patch re-points layer rows from the old identity to the new one. Both must be computed
+		# with `doc_view`, or a layer's reference to a Planning link is not found.
+		from frappe.desk.doctype.sidebar.sidebar import LINKED_IDENTITY_FIELDS
+		from frappe.patches.v16_0.convert_sidebar_item_types import ROW_FIELDS
+
+		self.assertLessEqual(set(LINKED_IDENTITY_FIELDS), set(ROW_FIELDS))
+
 
 class TestDokosDesktopNotificationImport(FrappeTestCase):
 	"""@dokos: desktop.py's item counts need `get_notification_for_doctype` in scope.

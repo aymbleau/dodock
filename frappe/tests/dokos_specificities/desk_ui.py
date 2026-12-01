@@ -2819,8 +2819,15 @@ class TestDokosCalendarReadableMonthView(FrappeTestCase):
 		self.assertIn("return this.get_timed_span_update_args(event, span, args);", self.js)
 
 	def test_toolbar_wraps_on_phones(self):
-		"""A one-line toolbar (#41278) made the grid wider than a phone; #41333 hides the overflow."""
+		"""The one-line toolbar (#41278) is wider than a phone; #41333 hides the overflow."""
 		self.assertRegex(self.js, r"this\.\$toolbar = \$\('<div class=\"[^\"]*\bflex-wrap\b")
+
+	def test_list_result_is_a_table_above_phones_only(self):
+		"""An unconditional `display: table` beats the phone rule: lists and calendars outgrow the screen."""
+		path = Path(frappe.get_app_path("frappe")) / "public/scss/desk/list.scss"
+		rule = path.read_text(encoding="utf-8").split(".result {", 1)[1]
+		self.assertNotIn("display: table", rule.split("@media", 1)[0])
+		self.assertRegex(rule, r"@media \(min-width: [^{]*\{\s*display: table;")
 
 
 class TestDokosCalendarEventCardStatusAndTitle(FrappeTestCase):

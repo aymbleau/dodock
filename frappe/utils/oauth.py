@@ -355,7 +355,7 @@ def update_oauth_user(user: str, data: dict, provider: str):
 		user.flags.no_welcome_mail = True
 
 		if default_role := frappe.db.get_single_value("Portal Settings", "default_role"):
-			user.add_roles(default_role)
+			user.append_roles(default_role)  # @dokos: hooks can save the new user, so save it only once
 
 		user.save()
 

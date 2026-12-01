@@ -282,6 +282,8 @@ def shape_added_item(row) -> dict:
 	item = {field: row.get(field) for field in ADDED_ITEM_FIELDS}
 	# A stored row says what it is with `item_type`; the payload still says it the old way.
 	item["type"], item["link_type"] = payload_columns(row)
+	# @dokos: a Select saves no view as "", and a row stored before the column has null
+	item["doc_view"] = item["doc_view"] or None  # @dokos
 	item.update(
 		{
 			"key": item_key(row),

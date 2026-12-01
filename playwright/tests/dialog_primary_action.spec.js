@@ -52,6 +52,39 @@ test.describe("Dialog primary action", () => {
 		expect(await page.evaluate(() => window.prompt_values)).toBeUndefined();
 	});
 
+	// @dokos: submittable drafts must run the same post-save callbacks as other documents.
+	test("quick entry processes a submittable draft after saving", async ({ page }) => {
+		const processed = await page.evaluate(async () => {
+			const original = {
+				insert: frappe.db.insert,
+				can_submit: frappe.model.can_submit,
+				has_workflow: frappe.model.has_workflow,
+				run_serially: frappe.run_serially,
+			};
+			const doc = { doctype: "Note", name: "saved-note", docstatus: 0 };
+			let result;
+			try {
+				frappe.db.insert = async () => doc;
+				frappe.model.can_submit = () => true;
+				frappe.model.has_workflow = () => false;
+				frappe.run_serially = () => Promise.resolve();
+				const entry = Object.create(frappe.ui.form.QuickEntryForm.prototype);
+				entry.doctype = doc.doctype;
+				entry.dialog = { doc: { __islocal: true } };
+				entry.update_doc = () => {};
+				entry.process_after_insert = (response) => (result = response.message);
+				await entry.insert({});
+				return result;
+			} finally {
+				frappe.db.insert = original.insert;
+				frappe.model.can_submit = original.can_submit;
+				frappe.model.has_workflow = original.has_workflow;
+				frappe.run_serially = original.run_serially;
+			}
+		});
+		expect(processed).toMatchObject({ name: "saved-note", docstatus: 0 });
+	});
+
 	test("quick entry keeps typed values", async ({ page }) => {
 		const dialog = await page.evaluateHandle(() =>
 			frappe.ui.form.make_quick_entry(

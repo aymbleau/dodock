@@ -615,7 +615,8 @@ Calendar readability (month view, event order, palette)
 - Month-view events stay on one line with the time first; events sort by start, longest   -> desk_ui.py (TestDokosCalendarReadableMonthView)
   first, before the list order (multi-day events on top); event colors use the
   surface-3 / ink-9 pair (WCAG AA). Upstream #41278 stacked title over time
-  (column-reverse) and #41804 ordered events strictly by the list sort.
+  (column-reverse) and #41804 ordered events strictly by the list sort. The calendar
+  toolbar wraps on phones (#41278 made it one line, wider than the screen).
 
 Chart custom options (array merge)
 - A chart's custom array options (e.g. "colors") are prepended to the defaults, not      -> desk_ui.py (TestDokosChartCustomOptionArrays)

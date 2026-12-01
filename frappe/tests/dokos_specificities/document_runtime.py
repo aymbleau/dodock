@@ -643,6 +643,32 @@ class TestDokosSidebarItemDocView(FrappeTestCase):
 				self.assertEqual(item_key({**row, "route": "a"}), "Link|DocType|ToDo|||a")
 				self.assertEqual(item_key({**row, "doc_view": "Planning"}), "Link|DocType|ToDo|||Planning")
 
+	def test_two_views_of_one_doctype_are_not_a_duplicate(self):
+		# ft-pr-48701 refuses a layer save with two rows for one item. Two views of one DocType are
+		# two items, whatever shape the editor sends them in.
+		from frappe.desk.doctype.custom_sidebar.arrangement import as_sent
+		from frappe.desk.doctype.custom_sidebar.custom_sidebar import refuse_duplicate_items
+
+		old_shape = {"type": "Link", "link_type": "DocType", "link_to": "ToDo", "added": 1}
+		new_shape = {"item_type": "DocType", "link_doctype": "DocType", "link_to": "ToDo", "added": 1}
+		for row in (old_shape, new_shape):
+			with self.subTest(row=row):
+				planning, calendar = (
+					as_sent({**row, "label": view, "doc_view": view}) for view in ("Planning", "Calendar")
+				)
+				refuse_duplicate_items([planning, calendar], [])
+				with self.assertRaises(frappe.ValidationError):
+					refuse_duplicate_items([planning, planning], [])
+
+	def test_a_blank_view_reads_as_no_view(self):
+		# A layer row stored with a null view is saved with "", and must give the same boot entry.
+		from frappe.desk.doctype.custom_sidebar.arrangement import shape_added_item
+
+		row = {"type": "Link", "label": "My ToDos", "link_type": "DocType", "link_to": "ToDo", "added": 1}
+		for view in ({}, {"doc_view": None}, {"doc_view": ""}):
+			with self.subTest(view=view):
+				self.assertIsNone(shape_added_item(frappe._dict(row, **view))["doc_view"])
+
 	def test_doc_view_is_shown_by_item_type(self):
 		# ft-pr-48639 hid `type` and `link_type`, and fills them only on save. A condition on them
 		# shows View for every new row, whatever its item type.

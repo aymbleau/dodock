@@ -1479,12 +1479,14 @@ def sign_up(email: str, first_name: str, last_name: str, redirect_to: str) -> tu
 	)
 	user.flags.ignore_permissions = True
 	user.flags.ignore_password_policy = True
-	user.insert()
 
 	# set default signup role as per Portal Settings
+	# @dokos: add the role before the insert, hooks can save the new user again
 	default_role = frappe.get_single_value("Portal Settings", "default_role")
 	if default_role:
-		user.add_roles(default_role)
+		user.append_roles(default_role)  # @dokos
+
+	user.insert()  # @dokos
 
 	if redirect_to:
 		frappe.cache.hset("redirect_after_login", user.name, sanitize_redirect(redirect_to))

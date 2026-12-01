@@ -742,6 +742,38 @@ class TestUser(IntegrationTestCase):
 			finally:
 				frappe.local.response = response
 
+	# @dokos
+	def test_sign_up_when_a_hook_saves_the_new_user(self):
+		from frappe.utils.oauth import update_oauth_user
+
+		role = "_Test Portal Sign Up Role"
+		frappe.get_doc(doctype="Role", role_name=role, desk_access=0).insert(ignore_if_duplicate=True)
+		after_insert = User.after_insert
+
+		def save_again(user):
+			after_insert(user)
+			copy = frappe.get_doc("User", user.name)
+			copy.flags.no_welcome_mail = True
+			copy.save(ignore_permissions=True)
+
+		def social_login(email):
+			update_oauth_user(email, {"email": email, "given_name": "Jane", "sub": email}, "frappe")
+
+		def website_sign_up(email):
+			sign_up(email, "Jane", "Doe", "/welcome")
+
+		for create_user in (social_login, website_sign_up):
+			with (
+				self.subTest(create_user.__name__),
+				change_settings("Portal Settings", default_role=role),
+				patch.object(User, "after_insert", save_again),
+			):
+				email = f"{create_user.__name__}@example.com"
+				with self.set_user("Guest"):
+					create_user(email)
+				user = frappe.get_doc("User", get_user_by_email(email))
+				self.assertIn(role, [row.role for row in user.roles])
+
 	@IntegrationTestCase.change_settings("System Settings", password_reset_limit=6)
 	def test_reset_password(self):
 		from frappe.auth import CookieManager, LoginManager
